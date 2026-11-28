@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.43",
-  data: "23/11/2026",
+  versao: "3.44",
+  data: "28/11/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.44", data: "28/11/2026", mudou: "Primeiros passos: como usar o calendário nos campos de data e a barra de páginas das listas." },
     { versao: "3.43", data: "23/11/2026", mudou: "Modelos: a coluna **Pastas** abre com tudo fechado; abrir uma pasta fecha as outras do mesmo nível; a coluna rola sozinha (a tela de trás não sobe) e as letras ficam tão fortes quanto as do menu lateral. **Planilhas** fica só como pasta dentro de Modelos (o item do menu lateral saiu)." },
     { versao: "3.42", data: "23/11/2026", mudou: "**Planilhas** como pasta de Modelos: lista de todas as planilhas (de clientes, do escritório, modelos de planilha e Planilhas Contábeis), busca e + Nova planilha. O editor abre em **tela inteira** com o botão **Voltar** e funções de planilha: caixa de nome, arrastar para preencher, ordenar, filtrar, congelar, cores da letra e do fundo, bordas, autossoma, clique direito, zoom e atalhos do Excel. Print novo no sistema simulado." },
     { versao: "3.41", data: "23/11/2026", mudou: "Teses e oportunidades: parte nova **Mapa dos servidores** (só o administrador): eventos do Portal da Transparência mês a mês com os meses em massa à parte, lista com a oportunidade de cada evento, clientes do SAGA com evento, conferência dos prováveis falecidos e exportação em CSV e PDF." },
@@ -155,6 +156,27 @@ window.SAGA_MANUAL = {
           ],
           img: "topo",
           marcas: ["Abre e fecha o menu da esquerda (no celular, o menu fica escondido aqui).", "Busca: cliente, CPF, processo, telefone, e-mail ou endereço.", "Sino: os seus avisos.", "Olho: modo privacidade (esconde nomes, CPF, números e valores para gravar a tela). Ao lado dele fica o cadeado (trava contra voltar sem querer).", "Tema claro ou escuro.", "Sua foto: menu com perfil, preferências, sugestões e sair."]
+        },
+        { id: "calendario_campos", titulo: "Usar o calendário nos campos de data",
+          quando: "Para preencher ou mudar uma data em qualquer tela do SAGA, inclusive se o campo também pedir a hora.",
+          passos: [
+            "Clique ou toque no botão de **calendário** ao lado do campo. Na grade de dias, as setas do painel voltam ou avançam um mês.",
+            "Clique no nome do **mês** para ver os 12 meses do ano. Clique no **ano** para ver 20 anos de uma vez. Nessa grade, cada seta pula 20 anos. Ao escolher um ano, o painel mostra os meses. Escolha o mês e depois o dia.",
+            "Use [[Hoje]] para preencher a data de hoje. Nos campos de data e hora, o botão se chama [[Agora]]. Use [[Limpar]] para apagar o valor do campo.",
+            "Quando o campo também pedir a hora, preencha **Hora** no painel (por exemplo, **14:30**) antes de escolher o dia. Se a data já estiver preenchida, ajuste a hora e clique em [[OK]].",
+            "No computador, com o calendário aberto e o foco no campo, use as setas esquerda e direita para andar um dia e as setas para cima e para baixo para andar uma semana. **PageUp** e **PageDown** mudam o mês. Segure **Shift** junto com essas teclas para mudar o ano. **Enter** escolhe o dia destacado e **Esc** fecha o painel."
+          ],
+          dicas: ["No celular, o painel abre na parte de baixo da tela. Toque em [[Digitar]] para fechar o painel e abrir o teclado numérico."]
+        },
+        { id: "paginas_listas", titulo: "Usar a barra de páginas das listas",
+          quando: "Para mudar quantas linhas aparecem por vez ou chegar a uma página específica em uma lista com páginas.",
+          passos: [
+            "Em **Mostrar**, escolha [[5]], [[10]], [[50]], [[100]] ou [[Todos]]. O SAGA lembra essa escolha para cada lista.",
+            "Clique no número da página que quer abrir. O número destacado é a página atual. As reticências (…) indicam números que ficaram fora da barra.",
+            "Use **‹** para voltar uma página, **›** para avançar, **«** para ir à primeira e **»** para ir à última. Para ir direto a uma página, digite o número em **Ir para** e pressione **Enter**.",
+            "Leia a contagem para saber onde está na lista. Por exemplo, **Mostrando 51–100 de 1.234** quer dizer que você está vendo da linha 51 à 100, de um total de 1.234."
+          ],
+          atencao: ["[[Todos]] mostra até 2.000 linhas de uma vez. Se a lista passar desse limite, aparece um aviso amarelo e o SAGA divide os resultados em páginas de até 2.000 linhas."]
         },
         { id: "busca", titulo: "Achar um cliente ou processo pela busca do alto",
           quando: "Quando o colaborador recebe uma ligação, uma mensagem ou um documento e precisa achar a ficha rápido.",
