@@ -21,7 +21,7 @@
     {k:'recursos',col:'meio',nome:'Recursos deste processo',resumo:function(c){var b=c.querySelector('.rec-tit b');return b?n(b.textContent,'recurso','recursos'):'nenhum';}},
     {k:'andamentos',col:'meio',nome:'Andamentos no tribunal (CNJ)',resumo:function(c){var b=c.querySelector('.and-tit b');return b?n(b.textContent,'andamento','andamentos'):'';}},
     {k:'resumo_agente',col:'meio',nome:'Resumo do agente de petições'},
-    {k:'checklists',col:'meio',nome:'Checklists',resumo:function(c){var q=c.querySelectorAll('.checklist-bloco').length;return q?n(q,'checklist','checklists'):'nenhum';}},
+    {k:'checklists',col:'meio',nome:'Listas de verificação',resumo:function(c){var q=c.querySelectorAll('.checklist-bloco').length;return q?n(q,'lista de verificação','listas de verificação'):'nenhum';}},
     {k:'atendimentos',col:'meio',nome:'Atendimentos'},
     // 21/11 (ideia 3 do check-up): começa FECHADO e só carrega quando a pessoa abre (saga_linha_tempo.js)
     {k:'linha_tempo',col:'meio',nome:'Linha do tempo',fechadoPadrao:true},

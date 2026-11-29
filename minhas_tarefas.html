@@ -4060,7 +4060,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') fecharM
 function htmlStatusTarefa(t, podeMexer){
   var atrasada = t.status !== 'concluida' && tarefaEstaAtrasada(t);
   return '<div class="linha-status-card">' +
-    '<button type="button" class="btn-status-tarefa st-' + t.status + '" style="--c-st:' + escaparHtml(corStatusTarefa(t.status)) + '"' + (podeMexer ? '' : ' disabled') + ' title=""' + (podeMexer ? 'Mudar o status' : 'Status') + '"><i></i>' + rotuloStatusTarefa(t) + (podeMexer ? ' <span class="seta-status">▾</span>' : '') + '</button>' +
+    '<button type="button" class="btn-status-tarefa st-' + t.status + '" style="--c-st:' + escaparHtml(corStatusTarefa(t.status)) + '"' + (podeMexer ? '' : ' disabled') + ' title="' + (podeMexer ? 'Mudar o status' : 'Status') + '"><i></i>' + rotuloStatusTarefa(t) + (podeMexer ? ' <span class="seta-status">▾</span>' : '') + '</button>' +
     (atrasada ? '<span class="selo-atrasada-card">Atrasada</span>' : '') + '</div>';
 }
 
