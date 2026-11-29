@@ -228,11 +228,11 @@ function faixa(){
     else linhas.push('<div class="linha2">'+ul+'</div>');
   }else if(c.ativo&&contas.length)linhas.push('<div class="linha2">O robô ainda não rodou.</div>');
   if(c.ativo&&d.proxima_rodada)linhas.push('<div class="linha2">Próxima conferência: '+dh(d.proxima_rodada)+' (só manda se houver e-mail na fila e estiver no horário).</div>');
-  ruins.forEach(function(k){cor='vermelho';linhas.push('<div class="erro-linha"><b>'+esc(k.email)+'</b>: '+(k.situacao==='erro_login'?'o provedor recusou a senha':'falhou '+k.erros_seguidos+' vezes seguidas')+' ('+dh(k.ultimo_erro_em)+'). '+esc(k.ultimo_erro||'')+' Os e-mails dele saem pelos outros remetentes; corrija a senha em "Remetentes" e clique em "Testar".</div>');});
+  ruins.forEach(function(k){cor='vermelho';linhas.push('<div class="erro-linha"><b>'+esc(k.email)+'</b>: '+(k.situacao==='erro_login'?'o provedor recusou a senha':'falhou '+k.erros_seguidos+(k.erros_seguidos===1?' vez':' vezes seguidas'))+' ('+dh(k.ultimo_erro_em)+'). '+esc(k.ultimo_erro||'')+' Os e-mails dele saem pelos outros remetentes; corrija a senha em "Remetentes" e clique em "Testar".</div>');});
   pausadas.forEach(function(k){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha"><b>'+esc(k.email)+'</b> pausado até '+dh(k.pausada_ate)+': '+esc(k.pausa_motivo||'')+'</div>');});
-  if(cont.aguardando_tentativa){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha">'+cont.aguardando_tentativa+' e-mail(s) aguardando nova tentativa (erro passageiro; o robô tenta de novo em 30 min).</div>');}
-  if(cont.sem_anexo){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha">'+cont.sem_anexo+' e-mail(s) esperando o espelho do tribunal na pasta do cliente (saem sozinhos quando o espelho for guardado).</div>');}
-  if(cont.erros){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha">'+cont.erros+' e-mail(s) não saíram: veja o motivo em "Com erro".</div>');}
+  if(cont.aguardando_tentativa){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha">'+cont.aguardando_tentativa+(cont.aguardando_tentativa===1?' e-mail':' e-mails')+' aguardando nova tentativa (erro passageiro; o robô tenta de novo em 30 min).</div>');}
+  if(cont.sem_anexo){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha">'+cont.sem_anexo+(cont.sem_anexo===1?' e-mail esperando o espelho do tribunal na pasta do cliente (sai sozinho quando o espelho for guardado).':' e-mails esperando o espelho do tribunal na pasta do cliente (saem sozinhos quando o espelho for guardado).')+'</div>');}
+  if(cont.erros){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha">'+cont.erros+(cont.erros===1?' e-mail não saiu':' e-mails não saíram')+': veja o motivo em "Com erro".</div>');}
   el.className='faixa '+cor;el.innerHTML='<span class="ponto"></span><div><div>'+l1+'</div>'+linhas.join('')+'</div>';
 }
 
@@ -274,7 +274,7 @@ function linhaHtml(i){
   var podeMarcar=i.pode_mexer&&['na_fila','erro','cancelado'].indexOf(i.situacao)>=0;
   var quando=i.situacao==='enviado'||i.situacao==='respondido'?'Enviado em <b>'+dh(i.enviado_em)+'</b> por <b>'+esc(i.conta_usada||'?')+'</b>'+(i.respondido_em?' · respondeu em '+dh(i.respondido_em):'')
     :i.situacao==='cancelado'?'Cancelado em '+dh(i.cancelado_em)+(i.motivo_cancelamento?' · '+esc(i.motivo_cancelamento):'')
-    :'Sai por <b>'+esc(i.conta_escolhida||'rodízio')+'</b>'+(i.tentativas?' · '+i.tentativas+' tentativa(s)':'');
+    :'Sai por <b>'+esc(i.conta_escolhida||'rodízio')+'</b>'+(i.tentativas?' · '+i.tentativas+(i.tentativas===1?' tentativa':' tentativas'):'');
   var acs=[];
   acs.push('<button class="btn btn-p" type="button" data-ver="'+esc(i.id)+'">'+(D.abertos.has(i.id)?'Fechar':'Ver e-mail')+'</button>');
   if(D.dados.admin&&(i.situacao==='na_fila'||i.situacao==='erro'))acs.push('<button class="btn btn-p" type="button" data-ja="'+esc(i.id)+'" title="Só o administrador: manda agora, fora do horário e do limite do turno">Enviar agora mesmo</button>');
@@ -283,7 +283,7 @@ function linhaHtml(i){
   if(D.dados.pode_enviar&&i.situacao==='enviado')acs.push('<button class="btn btn-p" type="button" data-respondeu="'+esc(i.id)+'" title="O cliente respondeu este e-mail">Respondeu</button>');
   if(D.dados.pode_enviar&&i.situacao==='respondido')acs.push('<button class="btn btn-p" type="button" data-desresp="'+esc(i.id)+'">Desfazer respondido</button>');
   var erro=i.erro&&(i.situacao==='erro'||i.situacao==='na_fila')?'<div class="err'+(i.situacao==='na_fila'?' amarelo':'')+'">'+(i.situacao==='erro'?'<b>Por que não saiu:</b> ':'')+esc(i.erro)+(i.erro_em?' ('+dh(i.erro_em)+')':'')+'</div>':'';
-  var anx=(i.anexos||[]).length?'Anexos: '+i.anexos.map(function(a){return esc(a.nome)+' ('+SagaDisparos.tamanhoTxt(a.tamanho)+')';}).join(', '):i.anexos_escolhidos?i.anexos_escolhidos+' anexo(s) escolhido(s) na ficha':i.anexo_regra==='espelho'?'Vai com o espelho do tribunal da pasta do cliente':'';
+  var anx=(i.anexos||[]).length?(i.anexos.length===1?'Anexo: ':'Anexos: ')+i.anexos.map(function(a){return esc(a.nome)+' ('+SagaDisparos.tamanhoTxt(a.tamanho)+')';}).join(', '):i.anexos_escolhidos?i.anexos_escolhidos+(i.anexos_escolhidos===1?' anexo escolhido na ficha':' anexos escolhidos na ficha'):i.anexo_regra==='espelho'?'Vai com o espelho do tribunal da pasta do cliente':'';
   var corpo=D.abertos.has(i.id)?'<div class="corpo"><b>Assunto: '+esc(i.assunto||'(montado na hora do envio)')+'</b>'+(anx?'<span style="display:block;color:var(--muted);margin-bottom:6px">'+anx+'</span>':'')+esc(i.corpo||'O texto é montado na hora do envio, com o modelo "'+(i.modelo||'')+'" e os dados do cliente naquele momento.')+'</div>':'';
   return '<div class="lin" data-id="'+esc(i.id)+'"><div>'+(podeMarcar?'<input type="checkbox" data-marcar="'+esc(i.id)+'"'+(D.marcados.has(i.id)?' checked':'')+' aria-label="Marcar">':'')+'</div>'+
     '<div><div class="nome"><a href="'+esc(linkFicha(i))+'">'+esc(i.cliente)+'</a></div><div class="sub">'+esc(i.codigo||'')+(i.tese?' · '+esc(i.tese):'')+'<br>para <b>'+esc(i.para)+'</b></div></div>'+
@@ -292,11 +292,11 @@ function linhaHtml(i){
     '<div class="acs">'+acs.join('')+'</div>'+erro+corpo+'</div>';
 }
 function desenharFila(){
-  var l=filtrados(),area=$('area'),nomes={fila:'na fila',enviados:'enviados',erros:'com erro',cancelados:'cancelados'};
+  var l=filtrados(),area=$('area'),nomes={fila:'na fila',enviados:l.length===1?'enviado':'enviados',erros:'com erro',cancelados:l.length===1?'cancelado':'cancelados'};
   var marc=D.marcados.size;
   $('resumo').innerHTML='<span><b>'+l.length+'</b> '+nomes[D.aba]+(D.busca?' nesta busca':'')+'</span>'+
-    (D.aba==='enviados'&&D.dados.contagem?'<span>· <b>'+(D.dados.contagem.enviados_hoje||0)+'</b> hoje · <b>'+(D.dados.contagem.respondidos||0)+'</b> respondidos</span>':'')+
-    (marc?'<span>· <b>'+marc+'</b> marcado(s):</span>'+(D.aba!=='cancelados'?'<button class="btn btn-p" type="button" id="bCancMarc">Cancelar marcados</button>':'')+(D.aba!=='fila'?'<button class="btn btn-p" type="button" id="bVoltMarc">Voltar marcados para a fila</button>':''):'');
+    (D.aba==='enviados'&&D.dados.contagem?'<span>· <b>'+(D.dados.contagem.enviados_hoje||0)+'</b> hoje · <b>'+(D.dados.contagem.respondidos||0)+'</b> '+(D.dados.contagem.respondidos===1?'respondido':'respondidos')+'</span>':'')+
+    (marc?'<span>· <b>'+marc+'</b> '+(marc===1?'marcado':'marcados')+':</span>'+(D.aba!=='cancelados'?'<button class="btn btn-p" type="button" id="bCancMarc">'+(marc===1?'Cancelar marcado':'Cancelar marcados')+'</button>':'')+(D.aba!=='fila'?'<button class="btn btn-p" type="button" id="bVoltMarc">'+(marc===1?'Voltar marcado para a fila':'Voltar marcados para a fila')+'</button>':''):'');
   if(!l.length){
     area.innerHTML='<div class="vazio"><b>'+(D.busca?'Nada encontrado nesta busca.':{fila:'Nenhum e-mail na fila.',enviados:'Nenhum e-mail enviado ainda.',erros:'Nenhum e-mail com erro.',cancelados:'Nenhum e-mail cancelado.'}[D.aba])+'</b>'+
       (D.aba==='fila'&&!D.busca&&D.dados.pode_enviar?'Use "+ Novo disparo" ou o botão "Enviar e-mail" na ficha do cliente.':'')+'</div>';
@@ -414,7 +414,7 @@ function desenharModelos(){
       if(d.admin)acs.push('<button class="btn btn-p" type="button" data-editar-ident="'+esc(x.id)+'">Editar</button>');
       if(d.admin&&!x.padrao)acs.push('<button class="btn btn-p" type="button" data-ativar-ident="'+esc(x.id)+'" data-v="'+(x.ativo?'0':'1')+'">'+(x.ativo?'Tirar da lista':'Voltar para a lista')+'</button>');
       return '<div class="ident'+(x.ativo?'':' fora')+'"><div class="cab" style="background:'+esc(x.cor_principal)+'"><b>'+esc(x.nome)+'</b>'+(x.subtitulo?'<small style="color:'+esc(x.cor_destaque)+'">'+esc(x.subtitulo)+'</small>':'')+'</div><div class="faixa-cor" style="background:'+esc(x.cor_destaque)+'"></div>'+
-        '<div class="cp"><div><b>'+esc(x.chave)+'</b>'+(x.padrao?' · <span class="selo ok">Padrão</span>':'')+(x.logo_caminho?' · com logo':'')+'<br>'+(x.modelos||0)+' modelo(s) · '+(x.remetentes||0)+' remetente(s)'+(x.whatsapp?' · WhatsApp '+esc(foneMasc(x.whatsapp)):'')+'</div>'+(acs.length?'<div class="acs">'+acs.join('')+'</div>':'')+'</div></div>';
+        '<div class="cp"><div><b>'+esc(x.chave)+'</b>'+(x.padrao?' · <span class="selo ok">Padrão</span>':'')+(x.logo_caminho?' · com logo':'')+'<br>'+(x.modelos||0)+(x.modelos===1?' modelo':' modelos')+' · '+(x.remetentes||0)+(x.remetentes===1?' remetente':' remetentes')+(x.whatsapp?' · WhatsApp '+esc(foneMasc(x.whatsapp)):'')+'</div>'+(acs.length?'<div class="acs">'+acs.join('')+'</div>':'')+'</div></div>';
     }).join('')+(d.admin?'<button class="ident" type="button" id="bNovaIdent" style="align-items:center;justify-content:center;min-height:120px;border-style:dashed;color:var(--muted);font-size:12.5px">+ Nova identidade</button>':'')+'</div>';
   if(!l.length){$('area').innerHTML=htmlIds+'<div class="vazio"><b>Nenhum modelo ainda.</b>'+(d.admin?'Clique em "+ Novo modelo" e escreva o texto de uma tese com os campos {nome}, {tese}, {numero_processo}...':'O administrador cria os modelos de cada tese.')+'</div>';return;}
   var ativos=l.filter(function(m){return m.ativo;});
@@ -428,7 +428,7 @@ function desenharModelos(){
     if(d.admin)acs.push('<button class="btn btn-p" type="button" data-ativar-modelo="'+esc(m.id)+'" data-v="'+(m.ativo?'0':'1')+'">'+(m.ativo?'Tirar da lista':'Voltar para a lista')+'</button>');
     return '<div class="cartao'+(m.ativo?'':' fora')+'"><h3>'+esc(m.nome)+'</h3><div class="sub">'+(m.tese?'Tese: <b>'+esc(m.tese)+'</b>':'<b>Todas as teses</b> (quando a tese não tem modelo próprio)')+
       '<br>Assunto: '+esc(m.assunto)+'<br>Identidade: <b>'+esc(idn?idn.chave:'a do remetente (ou a padrão)')+'</b> · Anexo: <b>'+(m.anexo_regra==='espelho'?'espelho do tribunal':'nenhum')+'</b>'+
-      '<br>'+(m.enviados||0)+' enviado(s) · '+(m.na_fila||0)+' na fila · mudado em '+dh(m.atualizado_em)+'</div><div class="trecho">'+esc(m.corpo)+'</div><div class="acs">'+acs.join('')+'</div></div>';
+      '<br>'+(m.enviados||0)+(m.enviados===1?' enviado':' enviados')+' · '+(m.na_fila||0)+' na fila · mudado em '+dh(m.atualizado_em)+'</div><div class="trecho">'+esc(m.corpo)+'</div><div class="acs">'+acs.join('')+'</div></div>';
   }).join('')+'</div>';
 }
 async function janelaModelo(m){
@@ -440,7 +440,7 @@ async function janelaModelo(m){
   var corpo='<div class="sd-g2"><div class="sd-campo"><label for="mNome">Nome do modelo</label><input class="sd-in" id="mNome" value="'+esc(m.nome||'')+'" placeholder="Ex.: PSS · primeiro contato"'+ro+'></div>'+
     '<div class="sd-campo"><label for="mTese">Tese</label><select class="sd-in" id="mTese"'+ro+'>'+optsT+'</select></div></div>'+
     '<div class="sd-g2"><div class="sd-campo"><label for="mIdent">Identidade (marca do e-mail)</label><select class="sd-in" id="mIdent"'+ro+'>'+optsIdent(m.identidade_id||'','A do remetente (ou a padrão)')+'</select><div class="dica">Ex.: VMM para clientes do escritório, ANCREF para a captação pela associação.</div></div>'+
-    '<div class="sd-campo"><label for="mAnexo">Anexar documentos do cliente</label><select class="sd-in" id="mAnexo"'+ro+'><option value="nenhum"'+(m.anexo_regra!=='espelho'?' selected':'')+'>Não anexar</option><option value="espelho"'+(m.anexo_regra==='espelho'?' selected':'')+'>O(s) espelho(s) do tribunal</option></select>'+
+    '<div class="sd-campo"><label for="mAnexo">Anexar documentos do cliente</label><select class="sd-in" id="mAnexo"'+ro+'><option value="nenhum"'+(m.anexo_regra!=='espelho'?' selected':'')+'>Não anexar</option><option value="espelho"'+(m.anexo_regra==='espelho'?' selected':'')+'>Espelho do tribunal</option></select>'+
     '<div class="dica">O sistema acha sozinho na pasta do processo (arquivo ou pasta com "espelho" no nome). Sem espelho, o e-mail <b>espera na fila</b> (amarelo) e não sai sem ele.</div></div></div>'+
     '<div class="sd-campo"><label for="mAssunto">Assunto</label><input class="sd-in" id="mAssunto" value="'+esc(m.assunto||'')+'" placeholder="Ex.: {primeiro_nome}, há um valor a receber na ação do PSS"'+ro+'></div>'+
     (adm?'<div class="sd-campo"><label>Pôr um campo (clique para inserir onde está o cursor)</label><div class="campos-modelo">'+CAMPOS.map(function(c){return '<button type="button" data-campo="'+c[0]+'" title="'+esc(c[1])+'">{'+c[0]+'}</button>';}).join('')+'</div></div>':'')+
@@ -607,11 +607,11 @@ function janelaNovo(){
   var corpo='<div class="pills" role="group" aria-label="Como escolher"><button class="pill active" type="button" data-modo="buscar">Procurar cliente</button><button class="pill" type="button" data-modo="lista">Colar uma lista</button></div>'+
     '<div id="nBuscar"><input class="sd-in" id="nTermo" type="search" autocomplete="off" placeholder="Nome, CPF ou código (VMM-01234)"><div class="dica" style="margin:6px 0">Marque os clientes; dá para procurar várias vezes e ir juntando.</div><div class="res-busca" id="nRes"></div></div>'+
     '<div id="nLista" hidden><textarea class="sd-in" id="nLinhas" rows="7" placeholder="Um cliente por linha: código VMM, CPF ou nome completo"></textarea><div style="margin:8px 0"><button class="btn" type="button" id="nConferir">Conferir a lista</button></div><div class="res-busca" id="nResL"></div></div>'+
-    '<div class="dica" id="nConta"><b>0</b> cliente(s) escolhido(s).</div>';
+    '<div class="dica" id="nConta"><b>0</b> clientes escolhidos.</div>';
   var j=SagaDisparos.abrirJanela('Novo disparo','Escolha os clientes; na próxima janela, o modelo, o remetente e a prévia.',corpo,
     '<span class="esp"></span><button class="btn" type="button" data-sd-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="nOk" disabled>Continuar</button>');
   var q=j.q;
-  function conta(){q('#nConta').innerHTML='<b>'+sel.size+'</b> cliente(s) escolhido(s).';q('#nOk').disabled=!sel.size;}
+  function conta(){q('#nConta').innerHTML='<b>'+sel.size+'</b> '+(sel.size===1?'cliente escolhido.':'clientes escolhidos.');q('#nOk').disabled=!sel.size;}
   function itHtml(c,linha){
     var ok=c.email&&!c.descadastrado&&c.processos.length;
     var motivo=!c.email?'sem e-mail cadastrado':c.descadastrado?'pediu para não receber e-mails':!c.processos.length?'sem processo':'';
@@ -676,7 +676,7 @@ function mostrarResultado(titulo,d,erro){
   if(erro){cor='vermelho';txt='<b>'+esc(titulo)+': não deu certo.</b> '+esc(erro)+'<br>Nada foi enviado. Se continuar, avise o administrador com esta mensagem.';}
   else if(d.ok===false){cor='vermelho';txt='<b>'+esc(titulo)+': falhou.</b> '+esc(d.erro||'sem mensagem');}
   else if(!d.reservados){cor=d.fora_horario||d.sem_anexo?'amarelo':'';txt='<b>'+esc(titulo)+': nenhum e-mail saiu.</b> '+esc(d.mensagem||'')+(d.fora_horario&&D.dados&&D.dados.admin?' Para mandar um e-mail escolhido agora, use "Enviar agora mesmo" na linha dele.':'');}
-  else{cor=d.erros?'amarelo':'verde';txt='<b>'+esc(titulo)+': '+d.enviados+' enviado(s)'+(d.erros?', '+d.erros+' com erro':'')+'.</b> '+esc(d.mensagem||'')+
+  else{cor=d.erros?'amarelo':'verde';txt='<b>'+esc(titulo)+': '+d.enviados+(d.enviados===1?' enviado':' enviados')+(d.erros?', '+d.erros+' com erro':'')+'.</b> '+esc(d.mensagem||'')+
     ((d.detalhe||[]).length?'<ul>'+d.detalhe.map(function(x){return '<li>'+esc(x.para)+': '+esc(x.erro)+'</li>';}).join('')+'</ul>':'');}
   el.className='res-rodada'+(cor?' '+cor:'');
   el.innerHTML='<div>'+txt+'<div class="dica" style="margin-top:4px">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</div></div><button class="x" type="button" id="resFechar" aria-label="Fechar">✕</button>';
@@ -721,8 +721,8 @@ function ligar(){
     if(ds.voltar){acaoFila('disparo_voltar_fila',{p_ids:[ds.voltar]},function(n){return n?'Voltou para a fila.':'Não voltou: o e-mail pediu para sair ou já está na fila.';});return;}
     if(ds.respondeu){acaoFila('disparo_marcar_respondido',{p_id:ds.respondeu,p_respondido:true,p_obs:null},'Marcado como respondido.');return;}
     if(ds.desresp){acaoFila('disparo_marcar_respondido',{p_id:ds.desresp,p_respondido:false,p_obs:null},'Desmarcado.');return;}
-    if(t.id==='bCancMarc'){if(!await confirmar('Cancelar marcados','Os '+D.marcados.size+' e-mails marcados saem da fila.','Cancelar e-mails',true))return;acaoFila('disparo_cancelar',{p_ids:Array.from(D.marcados),p_motivo:null},function(n){return n+' cancelado(s).';});return;}
-    if(t.id==='bVoltMarc'){acaoFila('disparo_voltar_fila',{p_ids:Array.from(D.marcados)},function(n){return n+' voltaram para a fila.';});return;}
+    if(t.id==='bCancMarc'){if(!await confirmar(D.marcados.size===1?'Cancelar marcado':'Cancelar marcados',D.marcados.size===1?'O e-mail marcado sai da fila.':'Os '+D.marcados.size+' e-mails marcados saem da fila.',D.marcados.size===1?'Cancelar e-mail':'Cancelar e-mails',true))return;acaoFila('disparo_cancelar',{p_ids:Array.from(D.marcados),p_motivo:null},function(n){return n+(n===1?' cancelado.':' cancelados.');});return;}
+    if(t.id==='bVoltMarc'){acaoFila('disparo_voltar_fila',{p_ids:Array.from(D.marcados)},function(n){return n+(n===1?' voltou para a fila.':' voltaram para a fila.');});return;}
     if(t.id==='bNovaConta'){janelaConta(null);return;}
     if(ds.editarConta){janelaConta((D.dados.contas||[]).filter(function(k){return k.id===ds.editarConta;})[0]);return;}
     if(ds.testar){testarConta(ds.testar,t);return;}

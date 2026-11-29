@@ -1288,8 +1288,13 @@
       }
       var semFicha={};marcados.forEach(function(g){if(!g.existente&&!g.pessoaId)semFicha[window.SagaFichas?SagaFichas.normalizar(g.nome):g.nome]=1;});
       var ligados=marcados.filter(function(g){return g.existente;}).length,novos=marcados.length-ligados,clientes=Object.keys(semFicha).length;
-      var resumo=marcados.length+' processos selecionados. Previsão: '+novos+' processos novos, '+clientes+' clientes novos e '+ligados+' apenas ligados a existentes.';
-      if(reaproveitadas.length)resumo+=' '+reaproveitadas.length+' processo(s) vão para fichas que já existem ('+reaproveitadas.slice(0,5).join(', ')+(reaproveitadas.length>5?'…':'')+'); se algum for outra pessoa com o mesmo nome, cancele e use "Criar ficha nova" na linha.';
+      var resumo=marcados.length+(marcados.length===1?' processo selecionado.':' processos selecionados.')+' Previsão: '+
+        novos+(novos===1?' processo novo, ':' processos novos, ')+clientes+(clientes===1?' cliente novo e ':' clientes novos e ')+
+        ligados+(ligados===1?' apenas ligado a existentes.':' apenas ligados a existentes.');
+      if(reaproveitadas.length){
+        resumo+=' '+reaproveitadas.length+(reaproveitadas.length===1?' processo vai para uma ficha que já existe (':' processos vão para fichas que já existem (')+
+          reaproveitadas.slice(0,5).join(', ')+(reaproveitadas.length>5?'…':'')+'). Se a ficha for de outra pessoa com o mesmo nome, cancele e use "Criar ficha nova" na linha.';
+      }
       resumo+=' O mesmo cliente repetido neste lote fica com uma ficha só.';
       resumo+=' O banco também pode localizar um processo que não esteja visível nesta conferência; nesse caso, apenas ligará as intimações.';
       if(r.error)resumo+=' A consulta de processos existentes não ficou disponível; as quantidades de novos são estimadas.';

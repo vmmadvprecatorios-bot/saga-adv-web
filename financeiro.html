@@ -530,10 +530,10 @@ function renderVisao(){
   var resultado=soma(recPer,'valor_recebido')+parcelasRec+receitasAv-despesasAv-pago;
   var rotPer={mes:'neste mês',ano:'neste ano',tudo:'no total'}[per];
   var cards=[
-    ['Expectativa de honorários',somaRest(exp),exp.length+' processo(s) aguardando sentença','#4b8af5'],
-    ['A receber (após sentença)',somaRest(sen),sen.length+' processo(s) com sentença','#e0a93b'],
-    ['Recebido '+rotPer,soma(recPer,'valor_recebido'),recPer.length+' processo(s) com valor sacado','#2fae7a'],
-    ['Honorários parcelados recebidos '+rotPer,parcelasRec,Lp.length+' parcela(s) paga(s)'+(state.temParcelas?' · a receber '+moeda(aReceberParc):''),'#1f9d74'],
+    ['Expectativa de honorários',somaRest(exp),exp.length+(exp.length===1?' processo':' processos')+' aguardando sentença','#4b8af5'],
+    ['A receber (após sentença)',somaRest(sen),sen.length+(sen.length===1?' processo':' processos')+' com sentença','#e0a93b'],
+    ['Recebido '+rotPer,soma(recPer,'valor_recebido'),recPer.length+(recPer.length===1?' processo':' processos')+' com valor sacado','#2fae7a'],
+    ['Honorários parcelados recebidos '+rotPer,parcelasRec,Lp.length+(Lp.length===1?' parcela paga':' parcelas pagas')+(state.temParcelas?' · a receber '+moeda(aReceberParc):''),'#1f9d74'],
     ['Lançamentos avulsos '+rotPer,receitasAv-despesasAv,'Entradas '+moeda(receitasAv)+' · Saídas '+moeda(despesasAv),'#8a6fd6'],
     ['Pago aos colaboradores '+rotPer,pago,'Total distribuído (todas as etapas): '+moeda(distribuido),'#c46a9c'],
     ['Resultado do escritório '+rotPer,resultado,'Recebido + parcelas + avulsos − saídas − pagamentos','#13233a']
@@ -546,7 +546,7 @@ function renderVisao(){
     ['expectativa',exp.length,somaRest(exp)],['sentenca',sen.length,somaRest(sen)],
     ['recebido',rec.length,soma(rec,'valor_recebido')],['sem_percentual',semPct.length,null]
   ].map(function(e){var E=ETAPAS[e[0]];return '<div class="etapa-box" style="border-left:4px solid '+E.cor+'"><div class="n">'+e[1]+'</div><div class="t">'+E.nome+'</div><div class="v">'+(e[2]==null?'Sem cálculo':moeda(e[2]))+'</div></div>';}).join('');
-  document.getElementById('avisoSemPercentual').innerHTML=semPct.length?'<div class="aviso">⚠ '+semPct.length+' processo(s) sem percentual de honorários: a expectativa não pode ser calculada.<button type="button" id="verSemPct">Ver processos</button></div>':'';
+  document.getElementById('avisoSemPercentual').innerHTML=semPct.length?'<div class="aviso">⚠ '+semPct.length+(semPct.length===1?' processo':' processos')+' sem percentual de honorários: a expectativa não pode ser calculada.<button type="button" id="verSemPct">Ver processos</button></div>':'';
   var vs=document.getElementById('verSemPct');
   if(vs)vs.addEventListener('click',function(){state.filtroEtapa='sem_percentual';trocarAba('processos');});
 }
@@ -634,7 +634,7 @@ function atualizarResumoModal(){
     if(!ehDono){html+=linhaHtml(r,i,bruto,desc,true,false);return;}
     html+=linhaHtml(r,i,bruto,desc+' · parte bruta',true,false);
     var prev=previaEquipeJuridico(r);
-    html+='<div class="sub" style="padding:8px 0 2px 18px">Sai desta parte: <b>equipe</b> '+fmtPct(prev.eqTotal)+' ponto(s) da causa · <b>Jurídico</b> '+fmtPct(R.juridico_pct)+'% da sobra ('+fmtPct(prev.jurTotal)+'% da causa'+(prev.linhas.some(function(x){return x.origem==='juridico';})?'':'; ninguém do Jurídico marcado: fica com '+esc(nomeBeneficiario(r)))+')</div>';
+    html+='<div class="sub" style="padding:8px 0 2px 18px">Sai desta parte: <b>equipe</b> '+fmtPct(prev.eqTotal)+(prev.eqTotal===1?' ponto':' pontos')+' da causa · <b>Jurídico</b> '+fmtPct(R.juridico_pct)+'% da sobra ('+fmtPct(prev.jurTotal)+'% da causa'+(prev.linhas.some(function(x){return x.origem==='juridico';})?'':'; ninguém do Jurídico marcado: fica com '+esc(nomeBeneficiario(r)))+')</div>';
     prev.linhas.forEach(function(x){
       var idx=x.idx;var rr=idx!=null?state.rateioModal[idx]:{usuario_id:x.usuario_id};
       html+=linhaHtml(rr,idx,b.pct?Math.round(b.base*x.pct/b.pct*100)/100:0,ROTULO_ORIGEM[x.origem]+' · '+fmtPct(x.pct)+'% da causa'+(x.pagoAntes?' · já paga (não muda)':''),false,true);
@@ -792,10 +792,10 @@ function renderParcelas(){
   var pagasMes=hon.filter(function(p){return p.pago_em&&String(p.pago_em).slice(0,7)===mes;});
   var somaV=function(l){return l.reduce(function(s,p){return s+val(p);},0);};
   document.getElementById('kpisParcelas').innerHTML=[
-    ['Honorários a receber',somaV(abertas),abertas.length+' parcela(s) em aberto','#e0a93b'],
-    ['Atrasadas',somaV(atras),atras.length+' parcela(s) vencida(s) sem pagamento','#e5636a'],
-    ['Vencem em 30 dias',somaV(prox30),prox30.length+' parcela(s)','#4b8af5'],
-    ['Recebido neste mês',somaV(pagasMes),pagasMes.length+' parcela(s) paga(s)','#2fae7a']
+    ['Honorários a receber',somaV(abertas),abertas.length+(abertas.length===1?' parcela':' parcelas')+' em aberto','#e0a93b'],
+    ['Atrasadas',somaV(atras),atras.length+(atras.length===1?' parcela vencida':' parcelas vencidas')+' sem pagamento','#e5636a'],
+    ['Vencem em 30 dias',somaV(prox30),prox30.length+(prox30.length===1?' parcela':' parcelas'),'#4b8af5'],
+    ['Recebido neste mês',somaV(pagasMes),pagasMes.length+(pagasMes.length===1?' parcela paga':' parcelas pagas'),'#2fae7a']
   ].map(function(c){return '<div class="kpi-card" style="--c:'+c[3]+'"><span class="faixa"></span><div class="rotulo">'+esc(c[0])+'</div><div class="kpi-value">'+moeda(c[1])+'</div><div class="meta">'+esc(c[2])+'</div></div>';}).join('');
   var b=state.buscaPa.trim().toLowerCase(),bd=b.replace(/\D/g,'');
   var lista=state.parcelas.filter(function(p){
@@ -901,7 +901,7 @@ function renderRegraDistribuicao(){
   var nEq=(state.equipeIds||[]).length,dono=R.dono_id?nomeUsuario(R.dono_id):'Dr. Victor';
   el.innerHTML='<div class="panel-title">Equipe e Jurídico (saem só da parte de '+esc(dono)+')</div>'+
     '<div class="sub" style="line-height:1.6">'+
-    '<b>Equipe:</b> '+fmtPct(R.equipe_pp)+' ponto(s) percentual(is) do valor da causa, em partes iguais entre os '+nEq+' colaboradores em operação (sem '+esc(dono)+' e sem as agentes). Quem sai do escritório deixa de receber o que ainda não foi pago.<br>'+
+    '<b>Equipe:</b> '+fmtPct(R.equipe_pp)+(Number(R.equipe_pp)===1?' ponto percentual':' pontos percentuais')+' do valor da causa, em partes iguais '+(nEq===1?'para 1 colaborador':'entre os '+nEq+' colaboradores')+' em operação (sem '+esc(dono)+' e sem as agentes). Quem sai do escritório deixa de receber o que ainda não foi pago.<br>'+
     '<b>Jurídico:</b> '+fmtPct(R.juridico_pct)+'% do que sobra da parte de '+esc(dono)+' depois da equipe, em partes iguais entre quem do Jurídico trabalhou no processo (escolhido na janela do processo; padrão: perfil Jurídico).<br>'+
     'A parte de outros parceiros (ex.: Sarmento) não entra. Parte marcada como paga não muda mais.</div>'+
     (state.admin?'<div class="rateio-novo" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><div class="campo"><label>Equipe (pontos da causa)</label><input id="rgEquipe" inputmode="decimal" value="'+String(R.equipe_pp).replace('.',',')+'"></div>'+
@@ -936,7 +936,7 @@ function renderDistribuicao(){
   var el=document.getElementById('gradeDistribuicao');
   if(!lista.length){el.innerHTML='<div class="panel vazio" style="grid-column:1/-1">Nenhuma distribuição cadastrada. Abra um processo em "Honorários por processo" e adicione quem recebe parte dos honorários.</div>';return;}
   el.innerHTML=lista.map(function(g){
-    return '<div class="dist-card"><h3>'+esc(g.nome)+(g.externo?' <span class="sub">(externo)</span>':'')+'</h3><div class="sub">'+g.processos+' processo(s)</div>'+
+    return '<div class="dist-card"><h3>'+esc(g.nome)+(g.externo?' <span class="sub">(externo)</span>':'')+'</h3><div class="sub">'+g.processos+(g.processos===1?' processo':' processos')+'</div>'+
       '<div class="dist-linha"><span>Previsto (todas as etapas)</span><b>'+moeda(g.previsto)+'</b></div>'+
       '<div class="dist-linha"><span>A pagar (já recebido pelo escritório)</span><b class="'+(g.aPagar?'neg':'')+'">'+moeda(g.aPagar)+'</b></div>'+
       '<div class="dist-linha"><span>Pago</span><b class="pos">'+moeda(g.pago)+'</b></div></div>';
@@ -960,14 +960,14 @@ function renderEscritorios(){
     var com=L.filter(function(p){return p[x[0]]!=null;}),tot=com.reduce(function(s,p){return s+reaisDe(p,x[0]);},0);
     var medio=com.length?com.reduce(function(s,p){return s+Number(p[x[0]]);},0)/com.length:0;
     return '<div class="kpi-card escolhivel'+(state.escPart===x[0]?' ativo':'')+'" data-part="'+x[0]+'" role="button" tabindex="0" style="--c:'+x[2]+'"><span class="faixa"></span><div class="rotulo">'+esc(x[1])+'</div><div class="kpi-value">'+moeda(tot)+'</div>'+
-      '<div class="meta">'+com.length+' processo(s)'+(com.length?' · média '+(Math.round(medio*100)/100).toLocaleString('pt-BR')+'% da causa':'')+'</div></div>';
+      '<div class="meta">'+com.length+(com.length===1?' processo':' processos')+(com.length?' · média '+(Math.round(medio*100)/100).toLocaleString('pt-BR')+'% da causa':'')+'</div></div>';
   }).join('');
   // avisos: sem valor da causa, e partes que passam do total
   var semCausa=L.filter(function(p){return !(Number(p.valor_causa)>0);}).length;
   var passa=L.filter(function(p){if(p.pct_total==null)return false;var soma=['pct_vmm','pct_sarmento','pct_ancref','pct_parceiros','pct_equipe'].reduce(function(s,k){return s+(Number(p[k])||0);},0);return soma>Number(p.pct_total)+0.001;});
   var av='';
-  if(semCausa)av+='<div class="aviso">⚠ '+semCausa+' processo(s) com percentual, mas sem valor da causa: entram com R$ 0,00. Preencha o valor da causa na planilha ou na ficha.</div>';
-  if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+' processo(s) a soma das partes (VMM, Sarmento, Ancref, Parceiros, Equipe) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'.</div>';
+  if(semCausa)av+='<div class="aviso">⚠ '+semCausa+(semCausa===1?' processo':' processos')+' com percentual, mas sem valor da causa: '+(semCausa===1?'entra':'entram')+' com R$ 0,00. Preencha o valor da causa na planilha ou na ficha.</div>';
+  if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+(passa.length===1?' processo':' processos')+', a soma das partes (VMM, Sarmento, Ancref, Parceiros, Equipe) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'.</div>';
   if(!state.escritorios.length)av+='<div class="aviso">Nenhum processo com honorários em percentual ainda. Preencha as colunas "Honorários - Totais", "Honorários - VMM" etc. na planilha do Jurídico ou da Captação.</div>';
   document.getElementById('avisoEscritorios').innerHTML=av;
   // tabela por tipo de ação

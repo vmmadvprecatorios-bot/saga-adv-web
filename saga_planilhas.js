@@ -309,7 +309,7 @@
     var todos = S.calc.tudo();
     $('plAbas').innerHTML = S.pasta.abas.map(function(a, i){
       var n = Object.keys(todos[i] || {}).filter(function(r){ return M.ehErro(todos[i][r]); }).length;
-      return '<button type="button" class="pl-aba' + (i === S.ativa ? ' active' : '') + '" data-aba="' + i + '" title="Clique duas vezes para renomear">' + esc(a.nome) + (n ? '<span class="err" title="' + n + ' célula(s) com erro">● ' + n + '</span>' : '') + '</button>';
+      return '<button type="button" class="pl-aba' + (i === S.ativa ? ' active' : '') + '" data-aba="' + i + '" title="Clique duas vezes para renomear">' + esc(a.nome) + (n ? '<span class="err" title="' + n + (n === 1 ? ' célula' : ' células') + ' com erro">● ' + n + '</span>' : '') + '</button>';
     }).join('') + (S.pode.criar ? '<button type="button" class="btn ic" id="plAbaNova" title="Nova aba" aria-label="Nova aba">+</button>' : '')
       + (S.pasta.abas.length > 1 && S.pode.criar ? '<button type="button" class="btn ic" id="plAbaMenu" title="Mover, renomear ou tirar esta aba" aria-label="Opções da aba">⋯</button>' : '');
     $('plAbas').querySelectorAll('[data-aba]').forEach(function(b){
@@ -401,7 +401,7 @@
       var v = S.calc.valor(S.ativa, r); if(v !== '' && v != null) q++; if(typeof v === 'number'){ s += v; nums++; if(v < mn) mn = v; if(v > mx) mx = v; }
     });
     var f = function(x){ return esc(M.mostrar(x, { t: 'num', casas: 2 })); };
-    $('plSoma').innerHTML = nums ? 'Soma <b>' + f(s) + '</b> · Média <b>' + f(s / nums) + '</b> · Mín. <b>' + f(mn) + '</b> · Máx. <b>' + f(mx) + '</b> · <b>' + q + '</b> preenchida(s)' : '<b>' + q + '</b> preenchida(s)';
+    $('plSoma').innerHTML = nums ? 'Soma <b>' + f(s) + '</b> · Média <b>' + f(s / nums) + '</b> · Mín. <b>' + f(mn) + '</b> · Máx. <b>' + f(mx) + '</b> · <b>' + q + '</b>' + (q === 1 ? ' preenchida' : ' preenchidas') : '<b>' + q + '</b>' + (q === 1 ? ' preenchida' : ' preenchidas');
   }
   function irPara(c, l, estender, semRolar){
     c = Math.max(1, Math.min(c, 16384)); l = Math.max(1, Math.min(l, 100000));
@@ -602,7 +602,7 @@
     if(n.c1 === n.c2 && n.l1 === n.l2){ toast('Marque duas ou mais células para mesclar.'); return; }
     var cheias = 0; cadaCelula(function(c, r){ if(r !== M.ref(n.c1, n.l1) && (c.v !== undefined && c.v !== '' || c.f)) cheias++; });
     function faz(){ guardarDesfazer(); a.mesclas.push(alvo); S.sel = { c1: n.c1, l1: n.l1, c2: n.c2, l2: n.l2 }; mudou(); }
-    if(cheias) confirmar('Mesclar as células?', 'Mesclar mantém só o conteúdo da 1ª célula; ' + cheias + ' outra(s) célula(s) marcadas têm conteúdo e vão ficar escondidas.', 'Mesclar', faz);
+    if(cheias) confirmar('Mesclar as células?', 'Mesclar mantém só o conteúdo da 1ª célula; ' + cheias + (cheias === 1 ? ' outra célula marcada tem conteúdo e vai ficar escondida.' : ' outras células marcadas têm conteúdo e vão ficar escondidas.'), 'Mesclar', faz);
     else faz();
   }
   function nota(){
@@ -744,7 +744,7 @@
     var f = filtroAtual(), el = $('plFiltroInfo'); if(!el) return;
     if(!f){ el.innerHTML = ''; return; }
     var esc0 = escondidas(), n = Object.keys(esc0).length, tot = f.l2 - f.l;
-    el.innerHTML = 'Filtro: <b>' + (tot - n) + '</b> de ' + tot + ' linha(s)' + (n ? ' <button type="button" class="lnk" id="plFiltroLimpar">Mostrar todas</button>' : '');
+    el.innerHTML = 'Filtro: <b>' + (tot - n) + '</b> de ' + tot + (tot === 1 ? ' linha' : ' linhas') + (n ? ' <button type="button" class="lnk" id="plFiltroLimpar">Mostrar todas</button>' : '');
     if($('plFiltroLimpar')) $('plFiltroLimpar').onclick = function(){ f.ex = {}; geo(); pintar(true); infoFiltro(); };
   }
   function abrirFiltroColuna(c, ancora){
@@ -1213,7 +1213,7 @@
     if(conferir.length) h += '<div class="aviso atencao"><div><b>A conferir com o Dr. Victor (' + conferir.length + ')</b><ul>' + conferir.map(function(x){ return '<li><span class="lnk" data-ir="' + x.i + '|' + x.r + '">' + esc(S.pasta.abas[x.i].nome + ' › ' + x.r) + '</span>: ' + esc(x.t) + '</li>'; }).join('') + '</ul></div></div>';
     if(erros.length){
       var porTipo = {}; erros.forEach(function(x){ porTipo[x.e] = (porTipo[x.e] || 0) + 1; });
-      h += '<div class="aviso erro"><div><b>' + erros.length + ' célula(s) com erro na conta</b>' + Object.keys(porTipo).map(function(t){ return esc(t) + ' (' + porTipo[t] + '): ' + esc(M.ERROS[t] || ''); }).join('<br>')
+      h += '<div class="aviso erro"><div><b>' + erros.length + (erros.length === 1 ? ' célula' : ' células') + ' com erro na conta</b>' + Object.keys(porTipo).map(function(t){ return esc(t) + ' (' + porTipo[t] + '): ' + esc(M.ERROS[t] || ''); }).join('<br>')
         + '<br>Onde: ' + erros.slice(0, 12).map(function(x){ return '<span class="lnk" data-ir="' + x.i + '|' + x.r + '">' + esc(S.pasta.abas[x.i].nome + ' › ' + x.r) + '</span>'; }).join(', ') + (erros.length > 12 ? '…' : '') + '</div></div>';
     }
     box.innerHTML = h;
@@ -1394,7 +1394,7 @@
       guardarDesfazer(); S.pasta = nova; S.ativa = 0; S.sel = { c1: 1, l1: 1, c2: 1, l2: 1 };
       if(!$('plTitulo').value.trim() || /^Planilha( \d+)?$/.test($('plTitulo').value.trim())) $('plTitulo').value = arquivo.name.replace(/\.xlsx$/i, '');
       S.avisosTela = (S.avisosTela || []).filter(function(a){ return !a.importou && !a.importar; });
-      S.avisosTela.push({ tipo: 'atencao', importou: true, titulo: 'Excel aberto: "' + arquivo.name + '" (' + nova.abas.length + ' aba(s)).', texto: 'O arquivo foi lido neste computador (não foi para nenhum site). Confira as contas: fórmulas que o SAGA ainda não conhece aparecem com #NAME?. ' + avisos.join(' ') + ' Salve para guardar no SAGA.' });
+      S.avisosTela.push({ tipo: 'atencao', importou: true, titulo: 'Excel aberto: "' + arquivo.name + '" (' + nova.abas.length + (nova.abas.length === 1 ? ' aba).' : ' abas).'), texto: 'O arquivo foi lido neste computador (não foi para nenhum site). Confira as contas: fórmulas que o SAGA ainda não conhece aparecem com #NAME?. ' + avisos.join(' ') + ' Salve para guardar no SAGA.' });
       mudou();
     }catch(e){ avisoErro('Não consegui abrir o Excel.', e); }
   }
@@ -1543,7 +1543,7 @@
       var t = papel === 'timbrado' && $('jpTimbrado') ? timbrados[+$('jpTimbrado').value] : null;
       if(t && ehAncref(t) && !confirm('O papel da ANCREF só vale quando o Dr. Victor pede. Usar mesmo assim?')) return;
       var nErros = 0, todos = S.calc.tudo(); abas.forEach(function(i){ Object.keys(todos[i]).forEach(function(r){ if(M.ehErro(todos[i][r])) nErros++; }); });
-      if(tipo === 'pdf' && nErros && !confirm('As abas escolhidas têm ' + nErros + ' célula(s) com erro na conta (aparecem em vermelho no PDF). Gerar mesmo assim?')) return;
+      if(tipo === 'pdf' && nErros && !confirm('As abas escolhidas têm ' + nErros + (nErros === 1 ? ' célula com erro na conta (aparece em vermelho no PDF).' : ' células com erro na conta (aparecem em vermelho no PDF).') + ' Gerar mesmo assim?')) return;
       b.disabled = true; b.textContent = 'Montando…';
       try{
         var bytes, nome, mime;
