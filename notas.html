@@ -203,13 +203,13 @@ body.arrastando-notas{user-select:none;-webkit-user-select:none;cursor:grabbing}
   <div class="page-head">
     <div>
       <h1>Notas</h1>
-      <p>Suas anotações pessoais, checklists, senhas, e-mails funcionais e telefones. Só você vê o que criou; você pode compartilhar uma nota com colegas (só ver ou também editar).</p>
+      <p>Suas anotações pessoais, listas de verificação, senhas, e-mails funcionais e telefones. Só você vê o que criou; você pode compartilhar uma nota com colegas (só ver ou também editar).</p>
     </div>
     <div class="novas">
       <button class="btn-nova" type="button" id="btnNova" aria-haspopup="menu" aria-expanded="false"><span class="mais">+</span>Nova nota<span class="seta">▼</span></button>
       <div class="menu-nova" id="menuNova" role="menu">
         <button type="button" role="menuitem" data-nova="texto"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4M9.5 12h5M9.5 15.5h5"/></svg></span><b>Nota</b><small>Texto livre, com formatação</small></button>
-        <button type="button" role="menuitem" data-nova="lista"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l1.5 1.5L9 6M5 13l1.5 1.5L9 12M5 19l1.5 1.5L9 18"/><path d="M12 7.5h7M12 13.5h7M12 19.5h7"/></svg></span><b>Checklist</b><small>Lista com caixinhas para marcar</small></button>
+        <button type="button" role="menuitem" data-nova="lista"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l1.5 1.5L9 6M5 13l1.5 1.5L9 12M5 19l1.5 1.5L9 18"/><path d="M12 7.5h7M12 13.5h7M12 19.5h7"/></svg></span><b>Lista de verificação</b><small>Lista com caixinhas para marcar</small></button>
         <button type="button" role="menuitem" data-nova="senha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="3.5"/><path d="M10.5 11.5L19 3M15.5 6.5l2.5 2.5M13.5 8.5l2 2"/></svg></span><b>Senha / link</b><small>Acessos de sites, com senha protegida</small></button>
         <button type="button" role="menuitem" data-nova="emails"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span><b>E-mails funcionais</b><small>E-mail e senha de cada colaboradora</small></button>
         <button type="button" role="menuitem" data-nova="telefones"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 005.2 5.2l1.3-2 4 1.5v3a2 2 0 01-2 2A15 15 0 014.5 5.5a2 2 0 012-2z"/></svg></span><b>Telefones</b><small>Números e a responsável por cada um</small></button>
@@ -270,7 +270,7 @@ var ICO_ABRIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 var ICO_TRAVADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 var ICO_DESTRAVADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/></svg>';
 var ICO_OLHO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-var TIPO_NOME={texto:'Nota',lista:'Checklist',senha:'Senha',emails:'E-mails',telefones:'Telefones'};
+var TIPO_NOME={texto:'Nota',lista:'Lista de verificação',senha:'Senha',emails:'E-mails',telefones:'Telefones'};
 // tipos que guardam acessos com senha criptografada (notas_credenciais)
 function temCreds(t){return t==='senha'||t==='emails';}
 function fmtTel(v){var d=String(v||'').replace(/\D/g,'').slice(0,11);if(!d)return '';if(d.length<=2)return '('+d;if(d.length<=6)return '('+d.slice(0,2)+') '+d.slice(2);if(d.length<=10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);}
