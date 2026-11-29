@@ -86,11 +86,11 @@ table.tab tbody tr:hover{background:color-mix(in srgb,var(--gold) 6%,transparent
   <div class="page-head">
     <div>
       <h1>Relatórios</h1>
-      <p>Relatórios processuais dos clientes: quem pediu, quem prepara, quando foi enviado e, principalmente, <b>quando foi o último</b>. O relatório fica na pasta "Relatórios processuais" da ficha do cliente: o que é guardado lá aparece aqui, e o que é feito aqui aparece na ficha.</p>
+      <p>Relatórios processuais dos clientes: quem pediu, quem prepara, quando foi enviado e, principalmente, <b>quando o último foi enviado</b>. O relatório fica na pasta "Relatórios processuais" da ficha do cliente: o que é guardado lá aparece aqui, e o que é feito aqui aparece na ficha.</p>
     </div>
     <div class="topo-acoes">
       <button class="btn btn-ouro" type="button" id="btnPedir">+ Pedir relatório</button>
-      <button class="btn" type="button" id="btnPrazos" hidden>Prazos das cores</button>
+      <button class="btn" type="button" id="btnPrazos" hidden>Prazos por cor</button>
       <button class="btn" type="button" id="btnAtualizar">Atualizar</button>
     </div>
   </div>
@@ -98,12 +98,12 @@ table.tab tbody tr:hover{background:color-mix(in srgb,var(--gold) 6%,transparent
   <div class="barra">
     <div class="pills" role="group" aria-label="Como ver">
       <button class="pill active" type="button" data-visao="lista">Lista</button>
-      <button class="pill" type="button" data-visao="kanban">Kanban</button>
+      <button class="pill" type="button" data-visao="kanban">Por situação</button>
       <button class="pill" type="button" data-visao="cartoes">Cartões</button>
     </div>
     <input class="ent busca" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, código, número do processo ou tese">
     <select class="ent" id="fResp" aria-label="Responsável"><option value="">Todos os responsáveis</option></select>
-    <label class="chk" title="Mostra também os processos ativos do Jurídico que ainda não têm relatório"><input type="checkbox" id="fAtivos" checked> Todos os ativos do Jurídico</label>
+    <label class="chk" title="Mostra também os processos ativos do Jurídico que ainda não têm relatório"><input type="checkbox" id="fAtivos" checked> Todos os processos ativos do Jurídico</label>
   </div>
   <div class="resumo" id="resumo">Carregando…</div>
   <div id="area"></div>
@@ -143,12 +143,12 @@ function rotulo(x){return (x.nome||'Cliente')+(x.codigo?' · '+x.codigo:'');}
 async function carregar(){
   $('resumo').textContent='Carregando…';
   var r=await _sb.rpc('relatorios_painel',{p_incluir_ativos:R.ativos});
-  if(r.error){R.erro=r.error.message||String(r.error);R.lista=[];desenhar();return;}
+  if(r.error){R.erro=window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message||String(r.error);R.lista=[];desenhar();return;}
   R.erro=null;R.lista=r.data||[];
   // responsáveis da lista
   var vistos={},opts='<option value="">Todos os responsáveis</option>';
   R.lista.forEach(function(x){var id=x.aberto&&x.aberto.responsavel_id||x.responsavel_id,n=x.aberto&&x.aberto.responsavel||x.responsavel;if(id&&!vistos[id]){vistos[id]=n||'—';}});
-  Object.keys(vistos).sort(function(a,b){return vistos[a].localeCompare(vistos[b],'pt-BR');}).forEach(function(id){opts+='<option value="'+esc(id)+'">'+esc(vistos[id])+'</option>';});
+  Object.keys(vistos).sort(function(a,b){return vistos[a].localeCompare(vistos[b],'pt-BR');}).forEach(function(id){opts+='<option value="'+esc(id)+'">'+esc(vistos[id]==='—'?'Não informado':vistos[id])+'</option>';});
   $('fResp').innerHTML=opts;$('fResp').value=vistos[R.resp]?R.resp:'';if(!vistos[R.resp])R.resp='';
   desenhar();
 }
@@ -187,23 +187,23 @@ function filtrados(){
 function kpis(){
   var t={todos:R.lista.length,abertos:0,pronto:0,vermelho:0,nunca:0,sem_envio:0};
   R.lista.forEach(function(x){if(x.aberto)t.abertos++;if(x.aberto&&x.aberto.situacao==='pronto')t.pronto++;if(cor(x)==='vermelho')t.vermelho++;if(!x.ultimo_envio)t.nunca++;if(x.docs_sem_envio>0)t.sem_envio++;});
-  var it=[['todos','Processos na lista',''],['abertos','Pedidos em aberto',''],['pronto','Prontos, falta enviar','amarelo'],
-          ['vermelho','Último há mais de '+(R.cfg?R.cfg.amarelo:120)+' dias','vermelho'],['nunca','Nunca enviado',''],['sem_envio','Guardados sem envio marcado','amarelo']];
+  var it=[['todos','Processos na lista',''],['abertos','Pedidos em aberto',''],['pronto','Prontos para enviar','amarelo'],
+          ['vermelho','Último há mais de '+(R.cfg?R.cfg.amarelo:120)+(R.cfg&&Number(R.cfg.amarelo)===1?' dia':' dias'),'vermelho'],['nunca','Nunca enviado',''],['sem_envio','Guardados sem envio marcado','amarelo']];
   $('kpis').innerHTML=it.map(function(k){return '<button type="button" class="kpi '+k[2]+(R.filtro===k[0]?' active':'')+'" data-filtro="'+k[0]+'"><b>'+t[k[0]]+'</b><span>'+esc(k[1])+'</span></button>';}).join('');
 }
 function celulaUltimo(x){return SagaRelatorios.seloUltimo(x.ultimo_envio,x.ultimo_canal)+(x.envios>1?'<div class="mini">'+x.envios+' relatórios enviados</div>':'');}
 function celulaAberto(x){
   var a=x.aberto;
-  if(!a)return x.docs_sem_envio>0?'<span class="mini">'+x.docs_sem_envio+' guardado'+(x.docs_sem_envio>1?'s':'')+' sem envio marcado</span>':'<span class="mini">—</span>';
+  if(!a)return x.docs_sem_envio>0?'<span class="mini">'+x.docs_sem_envio+(x.docs_sem_envio===1?' relatório guardado':' relatórios guardados')+' sem registro de envio</span>':'<span class="mini">Sem pedido em aberto</span>';
   var h=new Date();var hoje=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');
-  return SagaRelatorios.seloSituacao(a.situacao)+'<div class="mini">'+(a.solicitante==='cliente'?'O cliente pediu':'Interno')+' · '+esc(a.pedido_por||'—')+' em '+esc(dataLoc(a.criado_em))+
+  return SagaRelatorios.seloSituacao(a.situacao)+'<div class="mini">'+(a.solicitante==='cliente'?'Pedido do cliente':'Pedido da equipe')+' · '+esc(a.pedido_por||'Solicitante não informado')+(a.criado_em?' em '+esc(dataLoc(a.criado_em)):' · Data não informada')+
     (a.prazo?' · <span style="'+(a.prazo<hoje?'color:var(--danger,#e5484d)':'')+'">prazo '+esc(a.prazo.split('-').reverse().join('/'))+'</span>':'')+'</div>';
 }
 function htmlNome(x){
   return '<div class="nome"><a href="'+esc(linkFicha(x))+'" data-ficha>'+esc(x.nome||'Cliente')+'</a></div><div class="cod">'+esc(x.codigo||'')+'</div>';
 }
 function htmlNumero(x){
-  if(!x.numero)return '<span class="mini">sem número</span>';
+  if(!x.numero)return '<span class="mini">Sem número</span>';
   var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=' '+SagaTribunais.icone(x.numero);}catch(e){}
   return '<span class="num-cnj">'+esc(SagaRelatorios.cnj(x.numero))+'</span>'+ic;
 }
@@ -213,35 +213,35 @@ function paginar(l){var P=pag();P.pagina=(R.pag||0)+1;var pg=P.fatia(l);R.pag=P.
 function desenharLista(l){
   var pg=paginar(l);
   return '<div class="tabela-wrap"><table class="tab"><thead><tr><th>Cliente</th><th>Processo</th><th>Tese</th><th>Último relatório enviado</th><th>Pedido em aberto</th><th>Responsável</th></tr></thead><tbody>'+
-    pg.map(function(x){return '<tr data-proc="'+esc(x.processo_id)+'"><td>'+htmlNome(x)+'</td><td>'+htmlNumero(x)+'</td><td class="mini">'+esc(x.tese||'—')+'</td><td>'+celulaUltimo(x)+'</td><td>'+celulaAberto(x)+'</td><td class="mini">'+esc((x.aberto&&x.aberto.responsavel)||x.responsavel||'—')+'</td></tr>';}).join('')+
+    pg.map(function(x){return '<tr data-proc="'+esc(x.processo_id)+'"><td>'+htmlNome(x)+'</td><td>'+htmlNumero(x)+'</td><td class="mini">'+esc(x.tese||'Sem tese')+'</td><td>'+celulaUltimo(x)+'</td><td>'+celulaAberto(x)+'</td><td class="mini">'+esc((x.aberto&&x.aberto.responsavel)||x.responsavel||'Não informado')+'</td></tr>';}).join('')+
     '</tbody></table></div>'+pag().html();
 }
 function htmlCartao(x){
   return '<div class="cartao" data-proc="'+esc(x.processo_id)+'">'+htmlNome(x)+'<div>'+htmlNumero(x)+'</div><div class="mini">'+esc(x.tese||'')+'</div><div>'+celulaUltimo(x)+'</div>'+(x.aberto?'<div>'+celulaAberto(x)+'</div>':'')+'</div>';
 }
 function desenharKanban(l){
-  var cols=[['pedido','Pedido'],['em_preparacao','Em preparação'],['pronto','Pronto, falta enviar'],['enviado','Enviados (30 dias)']];
+  var cols=[['pedido','Pedido'],['em_preparacao','Em preparação'],['pronto','Pronto para enviar'],['enviado','Enviados nos últimos 30 dias']];
   return '<div class="kanban">'+cols.map(function(c){
     var it=l.filter(function(x){return c[0]==='enviado'?(!x.aberto&&x.ultimo_envio&&dias(x)<=30):(x.aberto&&x.aberto.situacao===c[0]);});
-    return '<div class="col"><h3><span>'+esc(c[1])+'</span><span>'+it.length+'</span></h3><div class="itens">'+(it.length?it.map(htmlCartao).join(''):'<div class="vazio">Nada aqui.</div>')+'</div></div>';
+    return '<div class="col"><h3><span>'+esc(c[1])+'</span><span>'+it.length+'</span></h3><div class="itens">'+(it.length?it.map(htmlCartao).join(''):'<div class="vazio">Nenhum relatório nesta situação.</div>')+'</div></div>';
   }).join('')+'</div>';
 }
 function desenhar(){
   var area=$('area');
   if(R.erro){
-    area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar os relatórios.</b>Motivo: '+esc(R.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';
+    area.innerHTML='<div class="erro-caixa"><b>Não foi possível carregar os relatórios.</b>Motivo: '+esc(R.erro)+'<br>Clique em Atualizar. Se a falha continuar, avise o administrador com esta mensagem.</div>';
     $('resumo').textContent='';$('kpis').innerHTML='';return;
   }
   kpis();
   var l=filtrados();
   if(!l.length){
-    area.innerHTML='<div class="vazio"><b>'+(R.lista.length?'Nada encontrado com estes filtros.':'Nenhum relatório ainda.')+'</b>'+(R.lista.length?'':'Use "+ Pedir relatório" ou guarde um relatório na pasta "Relatórios processuais" da ficha do cliente: ele aparece aqui.')+'</div>';
+    area.innerHTML='<div class="vazio"><b>'+(R.lista.length?'Nenhum processo corresponde aos filtros.':'Nenhum relatório ainda.')+'</b>'+(R.lista.length?'':'Use "+ Pedir relatório" ou guarde um relatório na pasta "Relatórios processuais" da ficha do cliente: ele aparece aqui.')+'</div>';
     $('resumo').innerHTML='';return;
   }
   area.innerHTML=R.visao==='kanban'?desenharKanban(l):(R.visao==='cartoes'?'<div class="cartoes">'+paginar(l).map(htmlCartao).join('')+'</div>'+pag().html():desenharLista(l));
   if(R.visao!=='kanban')pag().ligar(area);
   var ab=l.filter(function(x){return x.aberto;}).length;
-  $('resumo').innerHTML='<b>'+l.length+'</b> processo'+(l.length>1?'s':'')+(ab?' · <b>'+ab+'</b> com pedido em aberto':'')+' · cores: verde até '+R.cfg.verde+' dias, amarelo até '+R.cfg.amarelo+', vermelho acima';
+  $('resumo').innerHTML='<b>'+l.length+'</b> processo'+(l.length>1?'s':'')+(ab?' · <b>'+ab+'</b> com pedido em aberto':'')+' · Cores: verde até '+R.cfg.verde+(Number(R.cfg.verde)===1?' dia':' dias')+', amarelo até '+R.cfg.amarelo+(Number(R.cfg.amarelo)===1?' dia':' dias')+' e vermelho acima desse prazo';
 }
 function achar(id){return R.lista.filter(function(x){return x.processo_id===id;})[0];}
 function abrirDetalhe(x){SagaRelatorios.detalhe({processo_id:x.processo_id,pessoa_id:x.pessoa_id,rotulo:rotulo(x)+(x.numero?' · '+SagaRelatorios.cnj(x.numero):''),depois:carregar});}
@@ -254,7 +254,7 @@ function janelaBusca(){
     mo.addEventListener('mousedown',function(e){if(e.target===mo)mo.classList.remove('aberto');});}
   var md=mo.firstChild,seq=0;
   md.innerHTML='<div class="sr-cab"><div><h2>Pedir relatório</h2><p>Procure o cliente pelo nome, CPF, código (VMM-...) ou número do processo.</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
-    '<div class="sr-corpo"><div class="sr-campo"><label for="bTermo">Cliente ou processo</label><input id="bTermo" type="search" autocomplete="off" placeholder="Digite pelo menos 2 letras"></div><div class="lista-busca" id="bLista"></div></div>';
+    '<div class="sr-corpo"><div class="sr-campo"><label for="bTermo">Cliente ou processo</label><input id="bTermo" type="search" autocomplete="off" placeholder="Digite pelo menos 2 letras ou números"></div><div class="lista-busca" id="bLista"></div></div>';
   md.querySelector('[data-f]').addEventListener('click',function(){mo.classList.remove('aberto');});
   var t=null;
   $('bTermo').addEventListener('input',function(){clearTimeout(t);t=setTimeout(buscar,280);});
@@ -263,7 +263,7 @@ function janelaBusca(){
     if(termo.length<2){lista.innerHTML='';return;}
     lista.innerHTML='<div class="mini">Procurando…</div>';
     var r=await _sb.rpc('busca_global',{p_termo:termo});if(n!==seq)return;
-    if(r.error){lista.innerHTML='<div class="erro-caixa">A busca falhou: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'')+'</div>';return;}
+    if(r.error){lista.innerHTML='<div class="erro-caixa">Não foi possível buscar o cliente ou processo. Confira o termo e tente de novo. Detalhes: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'')+'</div>';return;}
     var d=r.data||{},pes=(d.pessoas||[]).slice(0,10),pro=(d.processos||[]).slice(0,10);
     var ids=pes.map(function(p){return p.id;});
     var procs=[];
@@ -290,18 +290,18 @@ function janelaPrazos(){
   if(!mo){mo=document.createElement('div');mo.id='srPrazos';mo.className='sr-mo';mo.setAttribute('data-saga-movimento-proprio','');mo.innerHTML='<div class="sr-md"></div>';document.body.appendChild(mo);
     mo.addEventListener('mousedown',function(e){if(e.target===mo)mo.classList.remove('aberto');});}
   var md=mo.firstChild,c=R.cfg;
-  md.innerHTML='<div class="sr-cab"><div><h2>Prazos das cores</h2><p>Quanto tempo desde o último relatório enviado para cada cor. Vale para todos (tela Relatórios, ficha e conector).</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
+  md.innerHTML='<div class="sr-cab"><div><h2>Prazos por cor</h2><p>Defina quantos dias após o último envio cada cor aparece. Os prazos valem para todos.</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
     '<div class="sr-corpo"><div class="sr-linha2"><div class="sr-campo"><label for="pVerde">Verde até (dias)</label><input id="pVerde" type="number" min="1" max="3650" value="'+c.verde+'"></div>'+
     '<div class="sr-campo"><label for="pAmarelo">Amarelo até (dias)</label><input id="pAmarelo" type="number" min="2" max="3650" value="'+c.amarelo+'"></div></div>'+
-    '<div class="sr-campo"><label for="pAviso">Avisar no sino o pedido parado há mais de (dias)</label><input id="pAviso" type="number" min="1" max="365" value="'+(c.aviso_dias||5)+'"></div>'+
-    '<div class="sr-aviso">Acima do amarelo fica vermelho. O aviso de pedido parado vai para quem prepara, uma vez por dia (8h35).</div><div class="sr-erro" id="pErro"></div></div>'+
+    '<div class="sr-campo"><label for="pAviso">Avisar no sino quando o pedido estiver parado há mais de (dias)</label><input id="pAviso" type="number" min="1" max="365" value="'+(c.aviso_dias||5)+'"></div>'+
+    '<div class="sr-aviso">Passado o prazo do amarelo, o relatório aparece em vermelho. Quem prepara o relatório recebe o aviso de pedido parado uma vez por dia, às 8h35.</div><div class="sr-erro" id="pErro"></div></div>'+
     '<div class="sr-rod"><button class="sr-btn" type="button" data-f>Cancelar</button><button class="sr-btn ouro" type="button" id="pOk">Salvar prazos</button></div>';
   md.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){mo.classList.remove('aberto');});});
   $('pOk').addEventListener('click',async function(){
     this.disabled=true;
     var r=await _sb.rpc('relatorios_config_salvar',{p_verde:parseInt($('pVerde').value,10),p_amarelo:parseInt($('pAmarelo').value,10),p_aviso_dias:parseInt($('pAviso').value,10)});
     this.disabled=false;
-    if(r.error){var e=$('pErro');e.innerHTML='<b>Não salvei.</b> '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'');e.classList.add('ver');return;}
+    if(r.error){var e=$('pErro');e.innerHTML='<b>Não foi possível salvar os prazos.</b> Confira os valores e clique em Salvar prazos novamente. Detalhes: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'');e.classList.add('ver');return;}
     R.cfg=r.data;SagaRelatorios.limparCache();await SagaRelatorios.config();mo.classList.remove('aberto');SagaRelatorios.toast('Prazos salvos.','success');desenhar();
   });
   requestAnimationFrame(function(){mo.classList.add('aberto');});

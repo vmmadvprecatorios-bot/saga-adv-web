@@ -416,7 +416,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
 
   <div class="toolbar">
     <div class="pills" id="pillsPeriodo" aria-label="Período dos números"></div>
-    <div class="busca"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M16.5 16.5L20 20" stroke="currentColor" stroke-width="1.7"/></svg><input id="busca" placeholder="Buscar arte, texto do post, campanha ou responsável..." autocomplete="off"></div>
+    <div class="busca"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M16.5 16.5L20 20" stroke="currentColor" stroke-width="1.7"/></svg><input id="busca" placeholder="Buscar arte, legenda, campanha ou responsável…" autocomplete="off"></div>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -466,7 +466,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
       <div class="campo"><label for="mcResp">Responsável</label><select id="mcResp"></select></div>
     </div>
     <div class="grid2">
-      <div class="campo"><label for="mcStatus">Status</label><select id="mcStatus"></select></div>
+      <div class="campo"><label for="mcStatus">Situação</label><select id="mcStatus"></select></div>
       <div class="campo"><label for="mcOrcamento">Orçamento previsto (R$)</label><input id="mcOrcamento" inputmode="numeric" placeholder="0,00"></div>
     </div>
     <div class="grid2">
@@ -487,7 +487,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
       <div id="mcGastos"></div>
       <div class="gasto-novo" id="mcGastoNovo">
         <div class="campo"><label for="gnCategoria">Categoria</label><select id="gnCategoria"><option>Anúncios</option><option>Impulsionamento</option><option>Produção de conteúdo</option><option>Gráfica / impressos</option><option>Eventos</option><option>Ferramentas</option><option>Outros</option></select></div>
-        <div class="campo"><label for="gnDescricao">Descrição</label><input id="gnDescricao" placeholder="Ex.: Meta Ads - semana 1"></div>
+        <div class="campo"><label for="gnDescricao">Descrição</label><input id="gnDescricao" placeholder="Ex.: Anúncios do Meta, semana 1"></div>
         <div class="campo"><label for="gnValor">Valor (R$)</label><input id="gnValor" inputmode="numeric" placeholder="0,00"></div>
         <div class="campo"><label for="gnData">Data</label><input id="gnData" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
         <button class="btn-secondary btn-sm" id="gnAdicionar" type="button" style="height:38px">Adicionar</button>
@@ -520,7 +520,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
       <div class="campo"><label for="mmCanal">Onde vai sair</label><select id="mmCanal"></select></div>
       <div class="campo"><label for="mmData">Publicar em</label><input id="mmData" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
     </div>
-    <div class="campo"><label for="mmLegenda">Texto do post (legenda)</label><textarea id="mmLegenda" placeholder="O texto que vai junto da arte. Ele é aprovado junto."></textarea><span class="ajuda">Vale para todos os itens da lista; dá para mudar depois em cada cartão.</span></div>
+    <div class="campo"><label for="mmLegenda">Legenda da publicação</label><textarea id="mmLegenda" placeholder="O texto que vai junto da arte. Ele é aprovado junto."></textarea><span class="ajuda">Vale para todos os itens da lista; dá para mudar depois em cada cartão.</span></div>
     <div class="espaco" id="mmEspaco"></div>
   </div>
   <div class="modal-foot"><button class="btn-secondary" data-fechar="modalMaterial" type="button">Cancelar</button><button class="btn-primary" id="mmEnviar" type="button">Enviar para aprovação</button></div>
@@ -707,7 +707,7 @@ function ehAprovador(){return state.pode.matAprovar;}
 function souDono(m){return !!m&&m.usuario_id===state.meuId;}
 function tamanho(b){b=Number(b)||0;return b>=1073741824?(b/1073741824).toFixed(1).replace('.',',')+' GB':b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';}
 function dataHoraBR(ts){if(!ts)return '';var d=new Date(ts);return d.toLocaleDateString('pt-BR',{timeZone:'America/Maceio'})+' '+d.toLocaleTimeString('pt-BR',{timeZone:'America/Maceio',hour:'2-digit',minute:'2-digit'});}
-function erroTexto(e){var t=(e&&e.message)||'';if(/duplicate key|unique/i.test(t))return 'Já existe uma pasta com esse nome.';if(/row-level security|permission denied/i.test(t))return 'Você não tem permissão para isso.';return t.replace(/^.*?:\s*/,'')||'Não foi possível concluir.';}
+function erroTexto(e){var t=(e&&e.message)||'';if(/duplicate key|unique/i.test(t))return 'Já existe um registro com esses dados. Confira o nome ou o código'+(e.code?' (código '+e.code+')':'');if(/row-level security|permission denied/i.test(t))return 'Você não tem permissão para isso'+(e.code?' (código '+e.code+')':'');return window.sagaErroBanco?window.sagaErroBanco(e):t.replace(/^.*?:\s*/,'')||'Sem informação do sistema';}
 // texto puro (sem carregar nada: o template não busca imagens nem roda nada)
 function textoPuro(t){var tp=document.createElement('template');tp.innerHTML=String(t||'');return (tp.content.textContent||'').replace(/\s+/g,' ').trim();}
 function cortar(t,n){t=String(t||'');return t.length>n?t.slice(0,n)+'…':t;}
@@ -793,8 +793,8 @@ async function carregarTudo(){
     window.SagaOrigem?SagaOrigem.carregar(true):null,
     state.pode.verCampanhas?_sb.rpc('marketing_painel'):vazio
   ]);
-  if(r[0].error){showToast('Erro ao carregar campanhas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[0].error):r[0].error.message)),'error');return;}
-  if(r[2].error){showToast('Erro ao carregar as artes: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[2].error):r[2].error.message)),'error');}
+  if(r[0].error){showToast('Não foi possível carregar as campanhas. Use o botão Atualizar no alto da tela. Detalhes: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[0].error):r[0].error.message)),'error');return;}
+  if(r[2].error){showToast('Não foi possível carregar as artes. Use o botão Atualizar no alto da tela. Detalhes: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[2].error):r[2].error.message)),'error');}
   state.campanhas=r[0].data||[];state.gastos=r[1].data||[];state.materiais=r[2].data||[];state.usuarios=r[3].data||[];
   state.comentarios=r[4].data||[];
   state.temas=r[5].error?[]:(r[5].data||[]);
@@ -975,7 +975,7 @@ function cartaoArte(m){
 // grupo de escolha montado uma vez: depois só troca o "active" (o destaque desliza e a barra não pisca)
 function grupoFixo(el,html,attr,valor){if(!el.dataset.montado){el.innerHTML=html;el.dataset.montado='1';}el.querySelectorAll('['+attr+']').forEach(function(b){b.classList.toggle('active',b.getAttribute(attr)===valor);});}
 function renderBarraArtes(base){
-  grupoFixo(document.getElementById('segVisao'),[['quadros','Quadros',ICO.quadros],['kanban','Kanban',ICO.kanban],['lista','Lista',ICO.lista]].map(function(o){return '<button type="button" data-visao="'+o[0]+'">'+o[2]+o[1]+'</button>';}).join(''),'data-visao',state.visaoArt);
+  grupoFixo(document.getElementById('segVisao'),[['quadros','Quadros',ICO.quadros],['kanban','Por situação',ICO.kanban],['lista','Lista',ICO.lista]].map(function(o){return '<button type="button" data-visao="'+o[0]+'">'+o[2]+o[1]+'</button>';}).join(''),'data-visao',state.visaoArt);
   var ps=document.getElementById('pillsSit');
   ps.hidden=state.visaoArt==='kanban';
   var ops=[['todos','Todas']].concat(ORDEM_FLUXO.filter(function(k){return k!=='rascunho'||base.some(function(m){return m.status_fluxo==='rascunho';});}).map(function(k){return [k,FLUXO[k].nome];}));
@@ -1081,8 +1081,8 @@ function renderDados(m){
     +'<div class="grid2"><div class="campo"><label for="mdTipo">Tipo</label><select id="mdTipo"'+dis+'>'+Object.keys(TIPOS_MAT).map(function(k){return '<option value="'+k+'"'+(k===m.tipo_material?' selected':'')+'>'+TIPOS_MAT[k]+'</option>';}).join('')+'</select></div>'
     +'<div class="campo"><label for="mdCanal">Onde vai sair</label><select id="mdCanal">'+opcoesCanais(m.canal_id,true)+'</select></div></div>'
     +'<div class="grid2"><div class="campo"><label for="mdData">Publicar em</label><input id="mdData" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" value="'+esc(isoParaBR(m.publicar_em))+'"></div>'
-    +'<div class="campo"><label for="mdLink">Link do post publicado</label><input id="mdLink" inputmode="url" placeholder="https://..." value="'+esc(m.link_publicacao||'')+'"></div></div>'
-    +'<div class="campo"><label for="mdLegenda">Texto do post (legenda)</label><textarea id="mdLegenda" rows="4"'+dis+'>'+esc(m.legenda||'')+'</textarea>'+(!podeTudo?'<span class="ajuda">Já decidido: o nome, o texto e a pasta só mudam por quem aprova.</span>':'')+'</div>'
+    +'<div class="campo"><label for="mdLink">Link da publicação</label><input id="mdLink" inputmode="url" placeholder="https://..." value="'+esc(m.link_publicacao||'')+'"></div></div>'
+    +'<div class="campo"><label for="mdLegenda">Legenda da publicação</label><textarea id="mdLegenda" rows="4"'+dis+'>'+esc(m.legenda||'')+'</textarea>'+(!podeTudo?'<span class="ajuda">Já decidido: o nome, o texto e a pasta só mudam por quem aprova.</span>':'')+'</div>'
     +'<div class="rodape"><button class="btn-primary btn-sm" id="mdSalvar" type="button">Salvar dados</button></div>';
   mascaraData(document.getElementById('mdData'));
   ligarSelectTema(document.getElementById('mdTema'));ligarSelectCanal(document.getElementById('mdCanal'));
@@ -1092,7 +1092,7 @@ function renderDados(m){
 async function salvarDados(m,podeTudo,btn){
   var d=lerData('mdData','Publicar em');if(!d.ok)return;
   var link=document.getElementById('mdLink').value.trim();
-  if(link&&!/^https?:\/\//i.test(link)){showToast('O link do post precisa começar com https://','error');document.getElementById('mdLink').focus();return;}
+  if(link&&!/^https?:\/\//i.test(link)){showToast('Use o endereço completo da publicação, começando com https://.','error');document.getElementById('mdLink').focus();return;}
   var campos={canal_id:document.getElementById('mdCanal').value||null,publicar_em:d.iso,link_publicacao:link||null};
   if(podeTudo){
     var nome=document.getElementById('mdNome').value.trim();if(!nome){showToast('Dê um nome à arte.','error');return;}
@@ -1104,7 +1104,7 @@ async function salvarDados(m,podeTudo,btn){
   btn.disabled=true;
   var r=await _sb.rpc('material_salvar',{p_material:m.id,p_campos:campos});
   btn.disabled=false;
-  if(r.error){showToast(esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível salvar os dados da arte. Confira os campos e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   showToast('Dados salvos.','success');await carregarTudo();abrirMaterial(m.id,{manterDados:true,manterPino:true,manterTexto:true});
 }
 function renderHist(m){
@@ -1129,7 +1129,7 @@ function renderDecisao(m){
   if(ap&&(s==='em_revisao'||s==='rascunho'))dica='Para pedir ajuste ou recusar, escreva no comentário o que precisa mudar (e, se quiser, marque o ponto na arte).';
   else if(!ap&&s==='em_revisao')dica='Aguardando quem aprova as artes.';
   else if(s==='ajuste')dica=dono||ap?'Ajuste pedido: mande a nova versão ou, se mudou só o texto, ajuste em "Dados da arte" e clique em "Reenviar para aprovação".':'Ajuste pedido para quem enviou.';
-  else if(s==='aprovado')dica=ap?'Aprovada. Depois de postar, clique em "Marcar publicado" e cole o link do post em "Dados da arte".':'Aprovada: pode publicar. Depois cole o link do post em "Dados da arte".';
+  else if(s==='aprovado')dica=ap?'Aprovada. Depois de publicar, clique em "Marcar publicado" e cole o link da publicação em "Dados da arte".':'Aprovada: pode publicar. Depois cole o link da publicação em "Dados da arte".';
   else if(s==='reprovado')dica='Recusada. Se for refazer, mande uma nova arte.';
   document.getElementById('mvDica').textContent=dica;
 }
@@ -1142,10 +1142,10 @@ function renderAcoesComentario(m){
 }
 function renderLegenda(m){
   var el=document.getElementById('mvLegendaBox');
-  if(m.legenda)el.innerHTML='<div class="mv-legenda-cab"><span>Texto do post</span><button class="lnk" type="button" id="mvCopiarLeg">Copiar texto</button></div><div class="mv-legenda">'+esc(m.legenda)+'</div>';
-  else el.innerHTML=(souDono(m)||ehAprovador())?'<div class="sub">Sem texto do post. Escreva em "Dados da arte" para ser aprovado junto.</div>':'';
+  if(m.legenda)el.innerHTML='<div class="mv-legenda-cab"><span>Legenda da publicação</span><button class="lnk" type="button" id="mvCopiarLeg">Copiar texto</button></div><div class="mv-legenda">'+esc(m.legenda)+'</div>';
+  else el.innerHTML=(souDono(m)||ehAprovador())?'<div class="sub">Sem legenda. Escreva em "Dados da arte" para enviar a legenda junto com a arte para aprovação.</div>':'';
   var bc=document.getElementById('mvCopiarLeg');
-  if(bc)bc.addEventListener('click',function(){if(typeof window.sagaCopiar==='function')window.sagaCopiar(m.legenda,'Texto do post');else if(navigator.clipboard)navigator.clipboard.writeText(m.legenda).then(function(){showToast('Texto copiado.','success');});});
+  if(bc)bc.addEventListener('click',function(){if(typeof window.sagaCopiar==='function')window.sagaCopiar(m.legenda,'Legenda da publicação');else if(navigator.clipboard)navigator.clipboard.writeText(m.legenda).then(function(){showToast('Texto copiado.','success');});});
 }
 async function renderPreview(m,id){
   var pv=document.getElementById('mvPreview');pv.innerHTML='<div class="vazio">Carregando…</div>';
@@ -1163,13 +1163,13 @@ async function renderPreview(m,id){
 async function abrirMaterial(id,o){
   o=o||{};
   var m=state.materiais.find(function(x){return x.id===id;});
-  if(!m){showToast('Arte não encontrada.','error');return;}
+  if(!m){showToast('Não foi possível encontrar a arte. Volte à lista e abra a arte novamente.','error');return;}
   if(!o.manterPino){state.pino=null;state.marcando=false;}
   state.matAberto=id;
   var f=FLUXO[m.status_fluxo]||FLUXO.rascunho,t=temaDe(m.tema_id),c=campDe(m.campanha_id),ca=canalDe(m.canal_id);
   document.getElementById('mvTitulo').textContent=m.nome_arquivo;
   document.getElementById('mvSub').textContent=(TIPOS_MAT[m.tipo_material]||'Material')+' · '+([t?t.nome:'Sem pasta',c?c.nome:null].filter(Boolean).join(' · '))+' · enviado por '+(nomeUsuario(m.usuario_id)||'—')+' em '+dataBR(m.criado_em)+(m.versao>1?' · versão '+m.versao:'');
-  document.getElementById('mvSituacao').innerHTML=etq(f.nome,f.cor)+(ca?'<span>'+esc(ca.nome)+'</span>':'')+(m.publicar_em?'<span>sai em '+dataBR(m.publicar_em)+'</span>':'')+(m.link_publicacao?'<a href="'+esc(linkSeguro(m.link_publicacao))+'" target="_blank" rel="noopener noreferrer">ver o post</a>':'');
+  document.getElementById('mvSituacao').innerHTML=etq(f.nome,f.cor)+(ca?'<span>'+esc(ca.nome)+'</span>':'')+(m.publicar_em?'<span>sai em '+dataBR(m.publicar_em)+'</span>':'')+(m.link_publicacao?'<a href="'+esc(linkSeguro(m.link_publicacao))+'" target="_blank" rel="noopener noreferrer">Ver a publicação</a>':'');
   renderDecisao(m);renderLegenda(m);
   var box=document.getElementById('mvDadosBox');renderDados(m);
   if(!o.manterDados)box.open=souDono(m)&&m.status_fluxo==='ajuste';
@@ -1199,8 +1199,8 @@ async function decidirMaterial(acao,btn){
   var args=Object.assign({p_material:state.matAberto,p_acao:acao,p_texto:txt||null},(acao==='ajuste'||acao==='reprovado')?pontoAtual():{});
   var r=await _sb.rpc('material_decidir',args);
   btn.disabled=false;
-  if(r.error){showToast(esc(erroTexto(r.error)),'error');return;}
-  showToast({aprovado:'Arte aprovada. Quem enviou foi avisado.',ajuste:'Ajuste pedido. Quem enviou foi avisado.',reprovado:'Arte recusada. Quem enviou foi avisado.',publicado:'Marcada como publicada. Cole o link do post em "Dados da arte".'}[acao],'success');
+  if(r.error){showToast('Não foi possível mudar a situação da arte. Tente executar a ação novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
+  showToast({aprovado:'Arte aprovada. Quem enviou foi avisado.',ajuste:'Ajuste pedido. Quem enviou foi avisado.',reprovado:'Arte recusada. Quem enviou foi avisado.',publicado:'Marcada como publicada. Cole o link da publicação em "Dados da arte".'}[acao],'success');
   state.pino=null;state.marcando=false;
   await carregarTudo();await abrirMaterial(state.matAberto);
   if(acao==='publicado'){document.getElementById('mvDadosBox').open=true;var l=document.getElementById('mdLink');if(l)l.focus();}
@@ -1213,11 +1213,11 @@ async function comentarMaterial(btn){
     var r=await _sb.rpc('material_comentar',Object.assign({p_material:id,p_texto:txt},pontoAtual()));if(r.error)throw r.error;
     var avisou=true;
     if(ids.length){try{var aviso=await _sb.rpc('marcar_colegas',{p_tabela:'materiais_marketing',p_registro_id:id,p_usuarios:ids,p_trecho:txt});if(aviso.error)throw aviso.error;}catch(e){avisou=false;}}
-    showToast(avisou?'Comentário registrado.':'Comentário salvo, mas não foi possível avisar os colegas.',avisou?'success':'error');
+    showToast(avisou?'Comentário registrado.':'Comentário salvo. Não foi possível avisar os colegas. Avise-os pelo chat, se necessário.',avisou?'success':'error');
     state.pino=null;state.marcando=false;
     if(state.matAberto===id){campo.value='';if(window.SagaMencoes)SagaMencoes.limpar(campo);}
     await carregarTudo();if(state.matAberto===id)await abrirMaterial(id);
-  }catch(e){showToast(esc(erroTexto(e)),'error');}
+  }catch(e){showToast('Não foi possível salvar o comentário. Tente enviar novamente. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{btn.disabled=false;campo.readOnly=false;}
 }
 async function reenviarMaterial(btn){
@@ -1225,7 +1225,7 @@ async function reenviarMaterial(btn){
   btn.disabled=true;
   var r=await _sb.rpc('material_reenviar',{p_material:id,p_texto:txt||null});
   btn.disabled=false;
-  if(r.error){showToast(esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível reenviar a arte para aprovação. Tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   showToast('Reenviado para aprovação. Quem aprova foi avisado.','success');
   await carregarTudo();abrirMaterial(id);
 }
@@ -1235,7 +1235,7 @@ function caminhoNovo(nome){
 }
 async function enviarNovaVersao(arq){
   var m=state.materiais.find(function(x){return x.id===state.matAberto;});if(!m||!arq)return;
-  if(arq.size>LIMITE_ARQ){showToast('O arquivo passa de 50 MB. Vídeo grande: suba no Google Drive e use "Nova versão (link)".','error');return;}
+  if(arq.size>LIMITE_ARQ){showToast('O arquivo passa de 50 MB. Vídeo grande: envie o vídeo ao Google Drive e use "Nova versão (link)".','error');return;}
   var b=document.getElementById('mvVersao');b.disabled=true;b.textContent='Enviando…';
   try{
     var caminho=caminhoNovo(arq.name);
@@ -1245,7 +1245,7 @@ async function enviarNovaVersao(arq){
     if(r.error){await _sb.storage.from('marketing-materiais').remove([caminho]);throw r.error;}
     showToast('Versão '+r.data+' enviada para aprovação.','success');document.getElementById('mvTexto').value='';
     await carregarTudo();abrirMaterial(m.id);
-  }catch(e){showToast('Não foi possível enviar: '+esc(erroTexto(e)),'error');}
+  }catch(e){showToast('Não foi possível enviar a nova versão. Escolha o arquivo novamente. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{b.disabled=false;b.textContent='Nova versão (arquivo)';document.getElementById('mvArquivoVersao').value='';}
 }
 async function enviarVersaoLink(){
@@ -1255,7 +1255,7 @@ async function enviarVersaoLink(){
   var b=document.getElementById('mvLinkVerOk');b.disabled=true;
   var r=await _sb.rpc('material_nova_versao',{p_material:m.id,p_caminho:null,p_nome:null,p_tipo_arquivo:null,p_texto:document.getElementById('mvTexto').value.trim()||null,p_link:url,p_tamanho:null});
   b.disabled=false;
-  if(r.error){showToast(esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível enviar o link da nova versão. Confira o endereço e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   showToast('Versão '+r.data+' enviada para aprovação.','success');inp.value='';document.getElementById('mvTexto').value='';
   await carregarTudo();abrirMaterial(m.id);
 }
@@ -1263,7 +1263,7 @@ async function excluirMaterial(id){
   var m=state.materiais.find(function(x){return x.id===id;});if(!m||!(await sagaConfirmar('Excluir arte','Excluir "'+m.nome_arquivo+'" e o histórico dela? Isso não pode ser desfeito.','Excluir')))return;
   var antigos=histDe(id).map(function(c){return c.caminho_anterior;}).filter(Boolean);
   var r=await _sb.from('materiais_marketing').delete().eq('id',id).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível excluir'+(r.error?': '+esc(erroTexto(r.error)):'.'),'error');return;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível excluir a arte. Tente excluir novamente.'+(r.error?' Detalhes: '+esc(erroTexto(r.error)):''),'error');return;}
   var arqs=[m.caminho_storage].concat(antigos).filter(Boolean);if(arqs.length)await _sb.storage.from('marketing-materiais').remove(arqs);
   fecharModal('modalVerMaterial');showToast('Arte excluída.','success');await carregarTudo();
 }
@@ -1288,7 +1288,7 @@ function adicionarArquivos(lista){
   Array.prototype.forEach.call(lista||[],function(a){
     if(state.itens.some(function(x){return x.arq&&x.arq.name===a.name&&x.arq.size===a.size;}))return;
     var grande=a.size>LIMITE_ARQ,video=/^video\//.test(a.type);
-    state.itens.push({arq:a,nome:nomeSemExtensao(a.name),st:grande?'erro':'',msg:grande?(video?'Vídeo acima de 50 MB: suba no Google Drive e cole o link acima':'Passa de 50 MB'):''});
+    state.itens.push({arq:a,nome:nomeSemExtensao(a.name),st:grande?'erro':'',msg:grande?(video?'Vídeo acima de 50 MB: envie o vídeo ao Google Drive e cole o link acima':'Passa de 50 MB'):''});
   });
   renderItens();
 }
@@ -1355,7 +1355,7 @@ async function enviarMateriais(){
   var falhas=fila.length-ok;
   if(ok){trocarAba('artes');await carregarTudo();}
   if(!falhas){fecharModal('modalMaterial');showToast(ok>1?ok+' itens enviados para aprovação. Quem aprova foi avisado.':'Enviado para aprovação. Quem aprova foi avisado.','success');}
-  else showToast(ok+' enviado(s), '+falhas+' com erro. Veja a lista.','error');
+  else showToast(ok+(ok===1?' item enviado':' itens enviados')+' e '+falhas+(falhas===1?' item com erro.':' itens com erro.')+' Veja o motivo na lista e tente de novo nos itens com erro.','error');
 }
 
 /* ---------- pastas: nova, editar, organizar ---------- */
@@ -1392,7 +1392,7 @@ async function salvarTema(){
     if(ret){var sel=document.getElementById(ret);if(sel){if(ret==='mmTema'){sel.innerHTML=opcoesTemas(id,true,true);sel.value=id;sel.dispatchEvent(new Event('change'));}else if(ret==='mcTema'){sel.innerHTML=opcoesTemas(id,true,true);sel.value=id;}else if(ret==='mdTema'){sel.innerHTML=opcoesTemas(id,true,true);sel.value=id;}}}
     else if(novo){trocarAba('artes');escolherPasta('tema:'+id);}
     if(document.getElementById('modalPastas').classList.contains('open'))renderGerPastas();
-  }catch(e){showToast(esc(erroTexto(e)),'error');}
+  }catch(e){showToast('Não foi possível salvar a pasta. Confira os campos e tente de novo. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{btn.disabled=false;}
 }
 function ligarSelectTema(sel){
@@ -1413,7 +1413,7 @@ function ligarSelectCanal(sel){
       if(state.canais.some(function(c){return c.ativo!==false&&c.nome.toLowerCase()===nome.toLowerCase();})){showToast('Já existe uma opção com esse nome.','warning');return;}
       var ordem=state.canais.reduce(function(mx,c){return Math.max(mx,c.ordem||0);},0)+1;
       var r=await _sb.from('etiquetas_catalogo').insert({categoria:'mkt_canal',nome:nome.slice(0,60),cor:'#8a94a8',ordem:ordem,ativo:true}).select('id,nome,cor,ordem,ativo,categoria').single();
-      if(r.error){showToast('Não foi possível criar: '+esc(erroTexto(r.error)),'error');return;}
+      if(r.error){showToast('Não foi possível criar a opção de publicação. Confira o nome e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
       state.canais.push(r.data);sel.innerHTML=opcoesCanais(r.data.id,true);sel.value=r.data.id;anterior=r.data.id;return;
     }
     anterior=sel.value;
@@ -1431,7 +1431,7 @@ function renderGerPastas(){
 }
 async function salvarTemaCampos(id,campos){
   var r=await _sb.from('marketing_temas').update(campos).eq('id',id).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar'+(r.error?': '+esc(erroTexto(r.error)):'.'),'error');return false;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar a pasta. Confira os dados e tente de novo.'+(r.error?' Detalhes: '+esc(erroTexto(r.error)):''),'error');return false;}
   Object.assign(temaDe(id)||{},campos);return true;
 }
 function abrirOpcoes(retorno){state.opcoesRetorno=retorno||null;renderGerOpcoes();abrirModal('modalOpcoes');}
@@ -1445,7 +1445,7 @@ function renderGerOpcoes(){
 }
 async function salvarOpcao(id,campos){
   var r=await _sb.from('etiquetas_catalogo').update(campos).eq('id',id).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar'+(r.error?': '+esc(erroTexto(r.error)):'.'),'error');return false;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar a opção de publicação. Confira os dados e tente de novo.'+(r.error?' Detalhes: '+esc(erroTexto(r.error)):''),'error');return false;}
   Object.assign(canalDe(id)||{},campos);return true;
 }
 function aoFecharOpcoes(){
@@ -1468,14 +1468,14 @@ function cartaoCampanha(c){
     +'<div class="resp">'+(resp?'<span class="mini" data-saga-nome="'+esc(resp)+'">'+esc(iniciais(resp))+'</span>'+esc(resp.split(' ')[0]):'Sem responsável')+(state.pode.verMateriais?'<span class="artes">'+na+' arte'+(na===1?'':'s')+'</span>':'')+'</div></div>';
 }
 function renderCampanhas(){
-  grupoFixo(document.getElementById('segCamp'),[['kanban','Kanban',ICO.kanban],['lista','Lista',ICO.lista]].map(function(o){return '<button type="button" data-vcamp="'+o[0]+'">'+o[2]+o[1]+'</button>';}).join(''),'data-vcamp',state.visaoCamp);
+  grupoFixo(document.getElementById('segCamp'),[['kanban','Por situação',ICO.kanban],['lista','Lista',ICO.lista]].map(function(o){return '<button type="button" data-vcamp="'+o[0]+'">'+o[2]+o[1]+'</button>';}).join(''),'data-vcamp',state.visaoCamp);
   var ft=document.getElementById('filtroCampTema');
   ft.innerHTML='<option value="">Todas as pastas</option>'+temasAtivos().map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.nome)+'</option>';}).join('')+'<option value="sem">Sem pasta</option>';
   ft.value=state.filtroCampTema;if(ft.value!==state.filtroCampTema){state.filtroCampTema='';ft.value='';}
   var lista=campanhasFiltradas(),el=document.getElementById('vistaCampanhas');
   if(!state.pode.verCampanhas){el.innerHTML='<div class="panel vazio">Você não tem permissão para ver as campanhas.</div>';return;}
   if(state.visaoCamp==='lista'){
-    el.innerHTML='<div class="tabela-wrap"><table><thead><tr><th>Campanha</th><th>Pasta</th><th>Status</th><th>Responsável</th><th>Período</th><th class="num">Orçamento</th><th class="num">Investido</th><th class="num">Saldo</th><th class="num">Contatos</th><th class="num">Fecharam</th><th class="num">Custo por cliente</th></tr></thead><tbody>'
+    el.innerHTML='<div class="tabela-wrap"><table><thead><tr><th>Campanha</th><th>Pasta</th><th>Situação</th><th>Responsável</th><th>Período</th><th class="num">Orçamento</th><th class="num">Investido</th><th class="num">Saldo</th><th class="num">Contatos</th><th class="num">Fecharam</th><th class="num">Custo por cliente</th></tr></thead><tbody>'
       +(lista.length?lista.map(function(c){
         var s=statusInfo(c.status),inv=investido(c.id,false),orc=c.orcamento_previsto,t=temaDe(c.tema_id);
         var rs=(state.resultados||{})[c.id]||{},fe=Number(rs.fecharam||0);
@@ -1564,7 +1564,7 @@ async function salvarCampanha(){
   var nome=document.getElementById('mcNome').value.trim();
   if(!nome){showToast('Dê um nome para a campanha.','error');return;}
   var di=lerData('mcInicio','Início');if(!di.ok)return;var df=lerData('mcFim','Fim');if(!df.ok)return;
-  if(di.iso&&df.iso&&df.iso<di.iso){showToast('A data de fim é anterior ao início.','error');return;}
+  if(di.iso&&df.iso&&df.iso<di.iso){showToast('A data final vem antes da data inicial. Escolha a mesma data do início ou uma data posterior.','error');return;}
   var tema=document.getElementById('mcTema').value||null;if(tema==='__nova')tema=null;
   var dados={nome:nome,status:document.getElementById('mcStatus').value,responsavel_id:document.getElementById('mcResp').value||null,tema_id:tema,
     data_inicio:di.iso,data_fim:df.iso,orcamento_previsto:moedaParaNumero(document.getElementById('mcOrcamento').value),observacao:document.getElementById('mcObs').value.trim()||null};
@@ -1596,14 +1596,14 @@ async function salvarCampanha(){
       }
     }
     fecharModal('modalCampanha');showToast('Campanha salva.','success');await carregarTudo();
-  }catch(e){showToast('Não foi possível salvar: '+esc(erroTexto(e)),'error');}
+  }catch(e){showToast('Não foi possível salvar a campanha ou seus gastos. Confira os dados e tente de novo. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{btn.disabled=false;}
 }
 async function excluirCampanha(){
   var c=state.editando;if(!c)return;
   if(!(await sagaConfirmar('Excluir campanha','Excluir a campanha "'+c.nome+'" e todos os gastos dela? As artes continuam, sem campanha.','Excluir')))return;
   var r=await _sb.from('campanhas').delete().eq('id',c.id).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível excluir'+(r.error?': '+esc(erroTexto(r.error)):'.'),'error');return;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível excluir a campanha. Tente excluir novamente.'+(r.error?' Detalhes: '+esc(erroTexto(r.error)):''),'error');return;}
   fecharModal('modalCampanha');showToast('Campanha excluída.','success');await carregarTudo();
 }
 
@@ -1640,7 +1640,7 @@ function renderLinkCampanha(){
     +(cod?'<div class="url">'+esc(url)+'</div>':'<div>O código da campanha é criado ao salvar; depois disso o link fica pronto para copiar.</div>')
     +'<div class="acoes"><button class="btn-secondary btn-sm" type="button" id="mcCopiarLink"'+(cod?'':' disabled')+'>Copiar link</button>'
     +(cod?'<a class="btn-secondary btn-sm" href="'+esc(url)+'" target="_blank" rel="noopener">Testar no WhatsApp</a>':'')+'</div>'
-    +'<div>Use o link no anúncio, na bio do Instagram ou no botão do post. Ao responder, a equipe cola a mensagem na ficha do cliente (Como chegou).</div>';
+    +'<div>Use o link no anúncio, na descrição do perfil no Instagram ou no botão da publicação. Ao responder, a equipe cola a mensagem na ficha do cliente (Como chegou).</div>';
   var b=document.getElementById('mcCopiarLink');
   if(b&&cod)b.onclick=function(){
     if(typeof window.sagaCopiar==='function')window.sagaCopiar(url,'Link da campanha');
@@ -1669,7 +1669,7 @@ function ligarOrigemCampanha(){
       if(os.some(function(x){return x.ativo!==false&&x.nome.toLowerCase()===nome.toLowerCase();})){showToast('Já existe uma opção com esse nome.','warning');return;}
       var ordem=os.reduce(function(mx,x){return Math.max(mx,x.ordem||0);},0)+1;
       var r=await _sb.from('etiquetas_catalogo').insert({categoria:cat,nome:nome.slice(0,60),cor:'#8a94a8',ordem:ordem,ativo:true}).select('id');
-      if(r.error){showToast('Não foi possível criar: '+esc(erroTexto(r.error)),'error');return;}
+      if(r.error){showToast('Não foi possível criar a origem. Confira o nome e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
       await recarregarOrigens();return;
     }
     var b=e.target.closest('button[data-r]');if(!b)return;
@@ -1683,7 +1683,7 @@ function ligarOrigemCampanha(){
     var a=irmas[i],c=irmas[j],oa=a.ordem||i+1,oc=c.ordem||j+1;if(oa===oc){oa=i+1;oc=j+1;}
     var r1=await _sb.from('etiquetas_catalogo').update({ordem:oc}).eq('id',a.id).select('id');
     var r2=await _sb.from('etiquetas_catalogo').update({ordem:oa}).eq('id',c.id).select('id');
-    if(r1.error||r2.error){showToast('Não foi possível mudar a ordem.','error');}
+    if(r1.error||r2.error){showToast('Não foi possível mudar a ordem das origens. Tente de novo. Detalhes: '+esc(erroTexto(r1.error||r2.error)),'error');}
     await recarregarOrigens();
   });
 }
@@ -1697,7 +1697,7 @@ async function recarregarOrigens(){
 }
 async function salvarOrigem(id,campos){
   var r=await _sb.from('etiquetas_catalogo').update(campos).eq('id',id).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar'+(r.error?': '+esc(erroTexto(r.error)):'.'),'error');}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar a origem. Confira os dados e tente de novo.'+(r.error?' Detalhes: '+esc(erroTexto(r.error)):''),'error');}
   await recarregarOrigens();
 }
 function renderGerOrigens(){
@@ -1800,7 +1800,7 @@ function htmlRobo(){
   var quando=k?dataHoraCurta(k.fim||k.inicio):'';
   if(!r.configurado){cls='desligado';txt='<b>Robô do Meta ainda não ligado.</b> '+(k?'Os números do Meta abaixo foram trazidos em '+quando+'. ':'Ainda não há números do Meta. ')+(r.sou_admin?'Para atualizar sozinho todo dia, clique em “Robô do Meta” e cole a chave de leitura.':'Para atualizar sozinho todo dia, o administrador cola a chave de leitura do Meta.');}
   else if(!r.ativo){cls='desligado';txt='<b>Robô do Meta desligado pelo administrador.</b>'+(k?' Última atualização: '+quando+'.':'');}
-  else if(u&&!u.ok){cls='erro';txt='<b>A última atualização do Meta não deu certo</b> ('+dataHoraCurta(u.inicio)+'): '+esc(u.erro||'sem detalhe')+(k?' Números até '+quando+'.':'');}
+  else if(u&&!u.ok){cls='erro';txt='<b>A última atualização dos anúncios do Meta falhou</b> ('+dataHoraCurta(u.inicio)+'): '+esc(u.erro||'sem detalhe')+(k?' Números até '+quando+'.':'')+(r.pode_atualizar?' Clique em Atualizar agora para tentar de novo.':' Avise o administrador se a falha continuar.');}
   else{cls='ok';txt='<b>Robô do Meta ligado:</b> traz os números sozinho todo dia às 6h35.'+(k?' Última atualização: '+quando+'.':'');}
   if(ult)txt+=' Último mês com anúncio no ar: '+nomeMes(ult,true)+'.';
   var ac='';
@@ -1975,13 +1975,13 @@ function htmlRankingLista(){
       +'<div class="de" title="'+esc((mc.nome||'')+(saga?' · '+saga.nome:''))+'">'+esc(mc.nome||'')+(saga?' · '+esc(saga.nome):'')+'</div>'
       +'<div class="nums">'+n('Investido',moeda(a.gasto))+n('Conversas',num0(a.conversas))+n('Por conversa',a.conversas>0?moeda(a.gasto/a.conversas):'—')
       +n('Impressões',num0(a.impressoes))+n('Cliques',num0(a.cliques))+n('Taxa de clique',pct(a.cliques,a.impressoes))+'</div>'
-      +(post?'<a class="lk" href="'+esc(post)+'" target="_blank" rel="noopener">Ver o post</a>':'')+'</div></article>';
+      +(post?'<a class="lk" href="'+esc(post)+'" target="_blank" rel="noopener">Ver a publicação</a>':'')+'</div></article>';
   }).join('');
 }
 function htmlRanking(){
   var ops=[['conversas','Mais conversas'],['custo','Menor custo por conversa'],['cliques','Mais cliques'],['gasto','Maior gasto']];
-  return '<section class="mp-bloco"><div class="mp-bloco-cab"><div><h3>Ranking dos anúncios</h3><div class="sub2">Cada arte, vídeo ou carrossel que rodou no Meta '+esc(rotuloPeriodo())+'.</div></div>'
-    +'<div class="seg mp-seg" id="mpRankOrdem" aria-label="Ordem do ranking">'+ops.map(function(o){return '<button type="button" data-rank="'+o[0]+'"'+(o[0]===state.rankOrdem?' class="active"':'')+'>'+o[1]+'</button>';}).join('')+'</div></div>'
+  return '<section class="mp-bloco"><div class="mp-bloco-cab"><div><h3>Classificação dos anúncios</h3><div class="sub2">Cada arte, vídeo ou carrossel que rodou no Meta '+esc(rotuloPeriodo())+'.</div></div>'
+    +'<div class="seg mp-seg" id="mpRankOrdem" aria-label="Ordem da classificação">'+ops.map(function(o){return '<button type="button" data-rank="'+o[0]+'"'+(o[0]===state.rankOrdem?' class="active"':'')+'>'+o[1]+'</button>';}).join('')+'</div></div>'
     +'<div class="mp-rank" id="mpRankLista">'+htmlRankingLista()+'</div></section>';
 }
 
@@ -2001,7 +2001,7 @@ function htmlOrigensPainel(){
 function renderPainel(){
   var el=document.getElementById('painelMkt');if(!el)return;
   if(!state.pode.verCampanhas){el.innerHTML='<div class="panel vazio">Você não tem permissão para ver o painel do marketing.</div>';return;}
-  if(!state.painelOk){el.innerHTML='<div class="panel vazio">'+(state.painelErro?'Não consegui carregar o painel: '+esc(state.painelErro):'Carregando o painel...')+'</div>';return;}
+  if(!state.painelOk){el.innerHTML='<div class="panel vazio">'+(state.painelErro?'Não foi possível carregar o painel de Marketing. Use o botão Atualizar no alto da tela. Detalhes: '+esc(state.painelErro):'Carregando o painel...')+'</div>';return;}
   state.painelLinhas=linhasMes();
   el.innerHTML=htmlRobo()+htmlKpisPainel()+htmlMesAMes(state.painelLinhas)+htmlCampanhasPainel()+htmlMetaPainel()+htmlTesesPainel()+htmlRanking()+htmlOrigensPainel()
     +'<p class="mp-nota">Conversas: quantas pessoas começaram uma conversa (WhatsApp, Direct ou Messenger) depois de ver o anúncio, segundo o Meta. Contatos e clientes: fichas do SAGA com a campanha marcada em “Como chegou”. Quando a campanha do SAGA está ligada ao Meta, o gasto com anúncios vem sozinho do Meta e os lançamentos de “Anúncios” e “Impulsionamento” dela não somam de novo.</p>';
@@ -2015,12 +2015,12 @@ function painelVisivel(){var p=document.getElementById('aba-painel');return !!(p
 async function respostaRobo(r){
   var d=r.data||{};
   if(r.error&&!d.mensagem){try{var ctx=r.error.context;d=ctx&&ctx.json?await ctx.json():d;}catch(e){}}
-  return {ok:!!d.ok,mensagem:d.mensagem||(r.error&&r.error.message)||'Pronto.',d:d};
+  return {ok:!!d.ok,mensagem:d.mensagem||(r.error&&erroTexto(r.error))||(d.ok?'Pronto.':'Não foi possível concluir a operação do robô do Meta. Confira a conexão e tente de novo.'),d:d};
 }
 async function atualizarMeta(btn){
   btn.disabled=true;var antes=btn.textContent;btn.textContent='Atualizando...';
   try{var x=await respostaRobo(await _sb.functions.invoke('meta-anuncios',{body:{acao:'atualizar'}}));showToast(esc(x.mensagem),x.ok?'success':'error');}
-  catch(e){showToast(esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'Não consegui falar com o robô.'),'error');}
+  catch(e){showToast('Não foi possível falar com o robô do Meta. Use Atualizar agora para tentar de novo. Detalhes: '+esc(erroTexto(e)),'error');}
   btn.disabled=false;btn.textContent=antes;
   await carregarTudo();
 }
@@ -2028,7 +2028,7 @@ async function ligarMeta(sel){
   var id=sel.dataset.ligar,v=sel.value||null;sel.disabled=true;
   var r=await _sb.rpc('meta_campanha_ligar',{p_meta_id:id,p_campanha:v});
   sel.disabled=false;
-  if(r.error){showToast('Não consegui ligar: '+esc(erroTexto(r.error)),'error');renderPainel();return;}
+  if(r.error){showToast('Não foi possível vincular a campanha do Meta. Confira a escolha e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');renderPainel();return;}
   var m=metaCampDe(id);if(m){m.campanha_id=v;m.ligacao_manual=true;m.ligada_auto=false;}
   showToast(v?'Campanha do Meta ligada à campanha do SAGA.':'Ligação desfeita: o gasto dela fica fora da campanha do SAGA.','success');
   renderKpis();renderCampanhas();renderPainel();
@@ -2062,14 +2062,14 @@ function painelPdf(){
   var rank=anunciosDoPeriodo().slice(0,10);
   var rankHtml=rank.length?tab([['#'],['Anúncio'],['Investido',1],['Impressões',1],['Cliques',1],['Conversas',1],['Por conversa',1]],rank.map(function(a,i){var an=anuncioDe(a.id)||{};return '<tr><td>'+(i+1)+'º</td><td>'+esc(an.nome||a.id)+'</td><td class="num">'+moeda(a.gasto)+'</td><td class="num">'+num0(a.impressoes)+'</td><td class="num">'+num0(a.cliques)+'</td><td class="num">'+num0(a.conversas)+'</td><td class="num">'+(a.conversas>0?moeda(a.gasto/a.conversas):'—')+'</td></tr>';}).join('')):'<p class="nada">Sem anúncios no período.</p>';
   SagaPdf.imprimir({titulo:'Painel do marketing',subtitulo:'Período: '+nomePeriodo(),arquivo:'painel-marketing-'+hojeISO(),paisagem:true,
-    paginas:[k+'<div class="secao">Mês a mês</div>'+mes+'<div class="secao">Por campanha do SAGA</div>'+campHtml+'<div class="secao">Campanhas do Meta</div>'+metaHtml+'<div class="secao">Ranking dos anúncios (10 primeiros, ordem: '+esc({conversas:'mais conversas',custo:'menor custo por conversa',cliques:'mais cliques',gasto:'maior gasto'}[state.rankOrdem]||'')+')</div>'+rankHtml]});
+    paginas:[k+'<div class="secao">Mês a mês</div>'+mes+'<div class="secao">Por campanha do SAGA</div>'+campHtml+'<div class="secao">Campanhas do Meta</div>'+metaHtml+'<div class="secao">Classificação dos anúncios (10 primeiros, ordem: '+esc({conversas:'mais conversas',custo:'menor custo por conversa',cliques:'mais cliques',gasto:'maior gasto'}[state.rankOrdem]||'')+')</div>'+rankHtml]});
 }
 
 /* janela "Robô do Meta" (só o administrador geral) */
 function abrirRobo(){
   var r=state.robo||{},k=r.ultima_ok;
   document.getElementById('rbSituacao').innerHTML=r.configurado
-    ?'<b>Chave gravada</b>'+(r.chave_final?' (termina em …'+esc(r.chave_final)+')':'')+(r.chave_em?' em '+esc(dataHoraCurta(r.chave_em)):'')+'. '+(r.ativo?'Robô ligado: atualiza todo dia às 6h35.':'Robô desligado.')+(k?' Última atualização boa: '+esc(dataHoraCurta(k.fim||k.inicio))+'.':'')
+    ?'<b>Chave gravada</b>'+(r.chave_final?' (termina em …'+esc(r.chave_final)+')':'')+(r.chave_em?' em '+esc(dataHoraCurta(r.chave_em)):'')+'. '+(r.ativo?'Robô ligado: atualiza todo dia às 6h35.':'Robô desligado.')+(k?' Última atualização bem-sucedida: '+esc(dataHoraCurta(k.fim||k.inicio))+'.':'')
     :'<b>Ainda sem chave.</b> Com a chave, o SAGA traz sozinho, todo dia às 6h35, o gasto, as impressões, os cliques e as conversas de cada anúncio. A chave só LÊ os números: não cria, não pausa e não gasta nada nos anúncios.';
   document.getElementById('rbChave').value='';
   document.getElementById('rbContas').value=(r.contas||[]).join(', ');
@@ -2095,7 +2095,7 @@ async function salvarRobo(testar){
       var contasTxt=(x.d.contas||[]).filter(function(c){return !c.erro;}).map(function(c){return c.nome+(c.moeda?' ('+c.moeda+')':'');}).join(', ');
       res.className='rb-res '+(x.ok?'ok':'erro');res.textContent=x.mensagem+(x.ok&&contasTxt?' Conta: '+contasTxt+'.':'');
     }else{res.className='rb-res ok';res.textContent='Salvo.';}
-  }catch(e){res.className='rb-res erro';res.textContent=(window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'Não consegui salvar.';}
+  }catch(e){res.className='rb-res erro';res.textContent='Não foi possível salvar ou testar o robô do Meta. Confira os campos e tente de novo. Detalhes: '+erroTexto(e);}
   bs.forEach(function(b){b.disabled=false;});
   await carregarTudo();
 }
@@ -2199,7 +2199,7 @@ function ligarEventos(){
     var m=state.materiais.find(function(x){return x.id===state.matAberto;});if(!m)return;
     if(!m.caminho_storage&&m.link_externo){var l=linkSeguro(m.link_externo);if(l)window.open(l,'_blank','noopener');return;}
     var r=await _sb.storage.from('marketing-materiais').createSignedUrl(m.caminho_storage,600);
-    if(r.error||!r.data){showToast('Não foi possível abrir o arquivo.','error');return;}
+    if(r.error||!r.data){showToast('Não foi possível abrir o arquivo. Volte à arte e tente abrir novamente.','error');return;}
     window.open(r.data.signedUrl,'_blank','noopener');
   });
   document.getElementById('mvVersao').addEventListener('click',function(){document.getElementById('mvArquivoVersao').click();});
@@ -2226,7 +2226,7 @@ function ligarEventos(){
     if(b.dataset.linkAnterior){window.open(b.dataset.linkAnterior,'_blank','noopener');return;}
     if(!b.dataset.anterior)return;
     var r=await _sb.storage.from('marketing-materiais').createSignedUrl(b.dataset.anterior,600);
-    if(r.data)window.open(r.data.signedUrl,'_blank','noopener');else showToast('Não foi possível abrir a versão anterior.','error');
+    if(r.data)window.open(r.data.signedUrl,'_blank','noopener');else showToast('Não foi possível abrir a versão anterior. Abra os comentários da arte e tente de novo.','error');
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&state.marcando){e.stopPropagation();state.marcando=false;atualizarMarcar();}},true);
   // pastas: nova, editar, organizar
@@ -2246,7 +2246,7 @@ function ligarEventos(){
     var l=temasAtivos(),i=l.findIndex(function(x){return x.id===id;});
     if(b.dataset.g==='tira'){
       var n=state.materiais.filter(function(m){return m.tema_id===id;}).length,nc=state.campanhas.filter(function(c){return c.tema_id===id;}).length;
-      if(!(await sagaConfirmar('Remover pasta','"'+l[i].nome+'" sai da lista de pastas. '+(n||nc?'As '+n+' artes e '+nc+' campanhas dela continuam guardadas e passam a aparecer em "Sem pasta".':'Ela está vazia.'),'Remover')))return;
+      if(!(await sagaConfirmar('Remover pasta','"'+l[i].nome+'" sai da lista de pastas. '+(n||nc?n+(n===1?' arte e ':' artes e ')+nc+(nc===1?' campanha':' campanhas')+' continuam guardadas e passam a aparecer em "Sem pasta".':'Ela está vazia.'),'Remover')))return;
       if(!(await salvarTemaCampos(id,{ativo:false})))return;
       if(state.pasta.tipo==='tema'&&state.pasta.id===id)state.pasta={tipo:'tudo'};
       await carregarTudo();
@@ -2264,7 +2264,7 @@ function ligarEventos(){
     if(state.canais.some(function(c){return c.ativo!==false&&c.nome.toLowerCase()===nome.toLowerCase();})){showToast('Já existe uma opção com esse nome.','warning');return;}
     var ordem=state.canais.reduce(function(mx,c){return Math.max(mx,c.ordem||0);},0)+1;
     var r=await _sb.from('etiquetas_catalogo').insert({categoria:'mkt_canal',nome:nome.slice(0,60),cor:'#8a94a8',ordem:ordem,ativo:true}).select('id,nome,cor,ordem,ativo,categoria').single();
-    if(r.error){showToast('Não foi possível criar: '+esc(erroTexto(r.error)),'error');return;}
+    if(r.error){showToast('Não foi possível criar a opção de publicação. Confira o nome e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
     state.canais.push(r.data);renderGerOpcoes();
   });
   var mo=document.getElementById('moLista');
@@ -2331,7 +2331,7 @@ async function init(){
   await carregarTudo();
   if(alvo){trocarAba('artes');abrirMaterial(alvo);}
 }
-init().catch(function(e){showToast('Erro ao abrir o marketing: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){showToast('Não foi possível abrir o Marketing. Use o botão Atualizar no alto da tela. Detalhes: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
 </body>
 </html>

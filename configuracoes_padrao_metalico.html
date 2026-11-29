@@ -266,7 +266,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   <section class="tab-pane ativo" id="aba-perfil">
     <div class="panel">
       <div class="panel-title">Meu perfil</div>
-      <div class="panel-sub">A foto e o nome aparecem para a equipe no menu, no chat e em quem está online.</div>
+      <div class="panel-sub">A foto e o nome aparecem para a equipe no menu, no chat e na lista de pessoas conectadas.</div>
       <div class="foto-linha">
         <div class="foto" id="pfFoto">--</div>
         <div>
@@ -350,7 +350,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
         </div>
       </div>
       <div data-pr="tela" class="linha-opcao">
-        <div><div class="t">Efeitos de movimento</div><div class="s">Telas, janelas e cartões entram e saem com movimento suave. Desligado, tudo troca na hora.</div></div>
+        <div><div class="t">Efeitos de movimento</div><div class="s">Telas, janelas e cartões entram e saem com movimento suave. Com os efeitos desligados, as telas mudam na hora.</div></div>
         <div class="seg" id="prMov"><button type="button" data-v="ligado">Ligados</button><button type="button" data-v="reduzido">Desligados</button></div>
       </div>
       <div data-pr="tela" class="linha-opcao">
@@ -412,7 +412,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
             <button class="btn-secondary btn-sm" id="esTrocarLogo" type="button">Enviar logo</button>
             <button class="btn-secondary btn-sm" id="esTirarLogo" type="button" style="display:none">Remover logo</button>
           </div>
-          <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Aparece na barra do alto de todas as telas e na tela de login. PNG com fundo transparente fica melhor.</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Aparece na barra do alto de todas as telas e na tela de entrada. PNG com fundo transparente fica melhor.</div>
           <input id="esArquivo" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
         </div>
       </div>
@@ -451,7 +451,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     <div class="panel">
       <div class="panel-title">Banco de dados</div>
       <div class="panel-sub">Fichas, processos, tarefas, registros e tudo o que o sistema grava.</div>
-      <div class="arm-num"><b id="armBancoUsado">—</b><span id="armBancoDe"></span><em class="arm-pct" id="armBancoPct" style="font-style:normal"></em></div>
+      <div class="arm-num"><b id="armBancoUsado">Sem leitura</b><span id="armBancoDe"></span><em class="arm-pct" id="armBancoPct" style="font-style:normal"></em></div>
       <div class="arm-barra" id="armBancoBarra" role="img" aria-label="Uso do banco de dados"></div>
       <div class="arm-leg" id="armBancoLeg"></div>
       <div class="arm-aviso" id="armBancoAviso"></div>
@@ -459,7 +459,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     <div class="panel">
       <div class="panel-title">Arquivos</div>
       <div class="panel-sub">Documentos, fotos e vídeos enviados ao sistema.</div>
-      <div class="arm-num"><b id="armArqUsado">—</b><span id="armArqDe"></span><em class="arm-pct" id="armArqPct" style="font-style:normal"></em></div>
+      <div class="arm-num"><b id="armArqUsado">Sem leitura</b><span id="armArqDe"></span><em class="arm-pct" id="armArqPct" style="font-style:normal"></em></div>
       <div class="arm-barra" id="armArqBarra" role="img" aria-label="Uso dos arquivos"></div>
       <div class="arm-leg" id="armArqLeg"></div>
       <div class="arm-aviso" id="armArqAviso"></div>
@@ -488,13 +488,13 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     </div>
     <div class="panel">
       <div class="panel-title">Erros recentes</div>
-      <div class="panel-sub">Últimos 7 dias, de todos os robôs e agendadores, o mais novo em cima.</div>
+      <div class="panel-sub">Erros dos robôs e dos agendadores nos últimos 7 dias, do mais recente ao mais antigo.</div>
       <div class="sd-filtro"><label for="sdFiltro" style="font-size:12px;color:var(--muted)">Robô</label><select id="sdFiltro"><option value="">Todos os robôs</option></select><span class="sd-fez" id="sdErrosConta"></span></div>
       <div class="sd-erros" id="sdErros"></div>
     </div>
     <div class="panel">
       <div class="panel-title">Agendadores do banco</div>
-      <div class="panel-sub">Cada rotina que o banco roda sozinho (pg_cron), com a última e a próxima rodada e a última falha. Horários de Maceió.</div>
+      <div class="panel-sub">Rotinas automáticas do banco, com a última execução, a próxima execução e a última falha. Horários de Maceió.</div>
       <div style="overflow-x:auto"><table class="sd-tab"><thead><tr><th>Situação</th><th>Agendador</th><th>Última rodada</th><th>Próxima</th><th>24 h</th></tr></thead><tbody id="sdAgendadores"></tbody></table></div>
     </div>
   </section>
@@ -503,7 +503,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
 
 <!-- Ajustar imagem antes de enviar -->
 <div class="modal-overlay" id="modalCorte"><div class="modal">
-  <div class="modal-head"><div><h2 id="corteTitulo">Ajustar imagem</h2><p>Arraste a imagem para posicionar e use o zoom para aumentar ou diminuir.</p></div><button class="modal-close" id="corteFechar" type="button" aria-label="Fechar">✕</button></div>
+  <div class="modal-head"><div><h2 id="corteTitulo">Ajustar imagem</h2><p>Arraste para posicionar a imagem. Use os botões + e − para ajustar o tamanho.</p></div><button class="modal-close" id="corteFechar" type="button" aria-label="Fechar">✕</button></div>
   <div class="modal-body">
     <div class="corte-area"><canvas id="corteCanvas" width="320" height="320"></canvas></div>
     <div class="corte-zoom">
@@ -512,7 +512,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <button class="btn-secondary btn-sm" id="corteMais" type="button" aria-label="Aumentar">+</button>
       <span id="corteZoomTxt">100%</span>
     </div>
-    <div class="corte-dicas">Dica: a rodinha do mouse também dá zoom. <button class="btn-secondary btn-sm" id="corteCentralizar" type="button" style="margin-left:6px">Centralizar</button></div>
+    <div class="corte-dicas">Dica: gire a roda do mouse para aumentar ou diminuir a imagem. <button class="btn-secondary btn-sm" id="corteCentralizar" type="button" style="margin-left:6px">Centralizar</button></div>
   </div>
   <div class="modal-foot"><button class="btn-secondary" id="corteCancelar" type="button">Cancelar</button><button class="btn-primary" id="corteUsar" type="button">Usar esta imagem</button></div>
 </div></div>
@@ -549,7 +549,7 @@ var state={eu:null,authId:null,escritorio:null,admin:false};
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function showToast(msg,tipo){var w=document.getElementById('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},4200);}
 function iniciais(n){return String(n||'').trim().split(/\s+/).slice(0,2).map(function(p){return p[0]||'';}).join('').toUpperCase()||'--';}
-function erroTexto(e){return (e&&(e.message||e.error_description))||'Não foi possível concluir.';}
+function erroTexto(e){if(!e)return 'O sistema não confirmou a operação';return window.sagaErroBanco?window.sagaErroBanco(e):(e.message||e.error_description||'Sem informação do sistema')+(e.code?' (código '+e.code+')':'');}
 function trocarAba(aba){
   if((aba==='areas-teses'||aba==='armazenamento'||aba==='saude')&&!state.adminGeral)aba='perfil';
   document.querySelectorAll('#abas .tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.aba===aba);});
@@ -574,7 +574,7 @@ function quandoTexto(iso){
 async function carregarAparelhos(){
   var box=document.getElementById('sgAparelhos');if(!box)return;
   var r=await _sb.rpc('minhas_sessoes');
-  if(r.error){box.innerHTML='<div class="s">Não foi possível listar os aparelhos agora.</div>';return;}
+  if(r.error){box.innerHTML='<div class="s">Não foi possível listar os aparelhos. Abra a aba Segurança novamente. Detalhes: '+esc(erroTexto(r.error))+'</div>';return;}
   var lista=r.data||[];
   if(!lista.length){box.innerHTML='<div class="s">Nenhum aparelho encontrado.</div>';return;}
   box.innerHTML=lista.map(function(a){var d=descreverAparelho(a.aparelho);
@@ -585,7 +585,7 @@ async function carregarAparelhos(){
   box.querySelectorAll('[data-sair-sessao]').forEach(function(b){b.addEventListener('click',async function(){
     var ok=window.sagaConfirmar?await sagaConfirmar('Sair deste aparelho','O SAGA será encerrado nesse aparelho (em até 1 hora ele pede para entrar de novo).','Sair'):confirm('Sair deste aparelho?');if(!ok)return;
     b.disabled=true;var rr=await _sb.rpc('encerrar_sessao',{p_id:b.dataset.sairSessao});
-    if(rr.error){b.disabled=false;showToast('Não foi possível: '+esc(erroTexto(rr.error)),'error');return;}
+    if(rr.error){b.disabled=false;showToast('Não foi possível desconectar o aparelho. Tente de novo. Detalhes: '+esc(erroTexto(rr.error)),'error');return;}
     var linha=b.closest('.aparelho');
     if(window.sagaRecolher)sagaRecolher(linha,true);else linha.remove();
     setTimeout(function(){if(linha.parentNode)linha.remove();},450);
@@ -599,7 +599,7 @@ var salvandoSituacao=false;
 async function carregarSituacoesAcao(){
   if(!state.adminGeral)return;
   var r=await _sb.from('etiquetas_catalogo').select('id,nome,cor,ativo,ordem,conta_protocolada').eq('categoria','situacao_acao').order('ordem');
-  if(r.error){showToast('Não foi possível carregar as situações. '+esc(erroTexto(r.error)),'error');return false;}
+  if(r.error){showToast('Não foi possível carregar as situações. Use o botão Atualizar no alto da tela. Detalhes: '+esc(erroTexto(r.error)),'error');return false;}
   situacoesAcao=r.data||[];renderSituacoesAcao();return true;
 }
 function renderSituacoesAcao(){
@@ -622,7 +622,7 @@ async function gravarSituacaoAcao(item){
   if(!state.adminGeral||salvandoSituacao)return;
   salvandoSituacao=true;document.querySelectorAll('#catalogoSituacoes button').forEach(b=>b.disabled=true);
   try{var r=await _sb.rpc('catalogo_salvar',parametrosSituacao(item));if(r.error)throw r.error;if(await carregarSituacoesAcao())showToast('Situação salva.','success');else showToast('Situação salva, mas a lista não foi atualizada. Recarregue a tela.','error');}
-  catch(e){showToast('Não foi possível salvar: '+esc(erroTexto(e)),'error');renderSituacoesAcao();}
+  catch(e){showToast('Não foi possível salvar a situação. Confira os dados e tente de novo. Detalhes: '+esc(erroTexto(e)),'error');renderSituacoesAcao();}
   finally{salvandoSituacao=false;renderSituacoesAcao();}
 }
 async function reordenarSituacaoAcao(index,delta){
@@ -632,7 +632,7 @@ async function reordenarSituacaoAcao(index,delta){
   try{
     for(var i=0;i<lista.length;i++){var r=await _sb.rpc('catalogo_salvar',Object.assign(parametrosSituacao(lista[i]),{p_ordem:i+1}));if(r.error)throw r.error;}
     if(await carregarSituacoesAcao())showToast('Ordem das situações salva.','success');else showToast('Ordem salva, mas a lista não foi atualizada. Recarregue a tela.','error');
-  }catch(e){showToast('Não foi possível salvar a ordem: '+esc(erroTexto(e)),'error');await carregarSituacoesAcao();}
+  }catch(e){showToast('Não foi possível salvar a ordem das situações. Tente reorganizá-las novamente. Detalhes: '+esc(erroTexto(e)),'error');await carregarSituacoesAcao();}
   finally{salvandoSituacao=false;renderSituacoesAcao();}
 }
 
@@ -662,7 +662,7 @@ async function salvarPerfil(){
   dados.possui_registro_oab=!!dados.numero_oab;
   var r=await _sb.from('usuarios').update(dados).eq('id',state.eu.id).select('id');
   b.disabled=false;
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar: '+esc(erroTexto(r.error)),'error');return;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar o perfil. Confira os dados e clique em Salvar perfil novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   Object.assign(state.eu,dados);
   try{localStorage.setItem('saga-iniciais',iniciais(nome));}catch(e){}
   if(window.SagaUI&&SagaUI.atualizarPerfil)SagaUI.atualizarPerfil();
@@ -702,7 +702,7 @@ function abrirCorte(arq,modo){
       document.getElementById('corteTitulo').textContent=modo==='foto'?'Ajustar foto de perfil':'Ajustar logo do escritório';
       ajustarZoom(1);document.getElementById('modalCorte').classList.add('open');
     };
-    img.onerror=function(){URL.revokeObjectURL(url);showToast('Não foi possível ler a imagem.','error');ok(null);};
+    img.onerror=function(){URL.revokeObjectURL(url);showToast('Não foi possível abrir a imagem. Escolha outro arquivo.','error');ok(null);};
     img.src=url;
   });
 }
@@ -749,14 +749,14 @@ async function enviarFoto(arq){
     state.eu.foto_url=url;mostrarFoto(url);
     if(window.SagaUI&&SagaUI.atualizarPerfil)SagaUI.atualizarPerfil();
     showToast('Foto atualizada.','success');
-  }catch(e){showToast('Não foi possível enviar a foto: '+esc(erroTexto(e)),'error');}
+  }catch(e){showToast('Não foi possível enviar a foto. Tente enviar a imagem novamente. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{b.disabled=false;b.textContent='Trocar foto';document.getElementById('pfArquivo').value='';}
 }
 async function removerFoto(){
   if(!(await sagaConfirmar('Remover foto','Remover a sua foto de perfil? No lugar dela aparecem as suas iniciais.','Remover')))return;
   var antiga=caminhoDaUrl(state.eu.foto_url);
   var r=await _sb.from('usuarios').update({foto_url:null}).eq('id',state.eu.id).select('id');
-  if(r.error){showToast('Não foi possível remover: '+esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível remover a foto. Clique em Remover foto novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   if(antiga)_sb.storage.from('avatares').remove([antiga]);
   state.eu.foto_url=null;mostrarFoto(null);
   if(window.SagaUI&&SagaUI.atualizarPerfil)SagaUI.atualizarPerfil();
@@ -778,18 +778,18 @@ async function trocarSenha(){
   var atual=document.getElementById('sgAtual').value,nova=document.getElementById('sgNova').value,conf=document.getElementById('sgConfirma').value;
   if(!atual){showToast('Digite a senha atual.','error');return;}
   if(nova.length<8||!/[A-Za-z]/.test(nova)||!/\d/.test(nova)){showToast('A nova senha precisa ter pelo menos 8 caracteres, com letras e números.','error');return;}
-  if(nova!==conf){showToast('A confirmação não bate com a nova senha.','error');return;}
-  if(nova===atual){showToast('A nova senha é igual à atual.','error');return;}
+  if(nova!==conf){showToast('As senhas são diferentes. Digite a nova senha nos dois campos.','error');return;}
+  if(nova===atual){showToast('Escolha uma senha diferente da atual.','error');return;}
   var b=document.getElementById('sgSalvar');b.disabled=true;
   try{
     // confere a senha atual antes de trocar
     var ok=await _sb.auth.signInWithPassword({email:state.eu.email,password:atual});
-    if(ok.error){showToast('A senha atual está incorreta.','error');return;}
+    if(ok.error){showToast('A senha atual está incorreta. Confira e tente de novo.','error');return;}
     var r=await _sb.auth.updateUser({password:nova});
     if(r.error)throw r.error;
     ['sgAtual','sgNova','sgConfirma'].forEach(function(id){document.getElementById(id).value='';});mostrarForca();
     showToast('Senha trocada. Use a nova senha na próxima vez que entrar.','success');
-  }catch(e){showToast('Não foi possível trocar a senha: '+esc(erroTexto(e)),'error');}
+  }catch(e){showToast('Não foi possível trocar a senha. Confira os campos e tente de novo. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{b.disabled=false;}
 }
 async function sairDeTodos(){
@@ -815,7 +815,7 @@ async function salvarPreferencias(mudancas,msg){
     if(!r.error&&(!r.data||!r.data.length)){showToast('A preferência não foi gravada (o banco recusou). Tente de novo ou avise o administrador.','error');return false;}
     if(!r.error)r={data:p,error:null};
   }
-  if(r.error){showToast('Não foi possível salvar: '+esc(erroTexto(r.error)),'error');return false;}
+  if(r.error){showToast('Não foi possível salvar a preferência. Tente escolher a opção novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return false;}
   state.eu.preferencias=(r.data&&typeof r.data==='object')?r.data:Object.assign({},prefs(),mudancas);
   if(msg)showToast(msg,'success');return true;
 }
@@ -866,7 +866,7 @@ async function salvarAvisos(){
   var desl=[];document.querySelectorAll('[data-aviso]').forEach(function(c){if(!c.checked)desl.push(c.dataset.aviso);});
   var p=Object.assign({},state.eu.preferencias_notificacao||{},{desligados:desl});
   var r=await _sb.from('usuarios').update({preferencias_notificacao:p}).eq('id',state.eu.id).select('id');
-  if(r.error){showToast('Não foi possível salvar: '+esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível salvar os avisos do sino. Tente fazer a alteração de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   state.eu.preferencias_notificacao=p;
   if(window.SagaUI&&SagaUI.atualizarPerfil)SagaUI.atualizarPerfil();
   showToast('Avisos do sino atualizados.','success');
@@ -965,9 +965,9 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
   var m=document.getElementById('prSincMsg');b.disabled=true;if(m)m.textContent='Guardando na sua conta…';
   try{await sagaSinc.usarEsteAparelho();await new Promise(function(ok){setTimeout(ok,2600);});
     var er=sagaSinc.ultimoErro||sagaSinc.fotoErro;
-    if(er){if(m){m.textContent='Não deu: '+(er.motivo||'erro')+'. Tente de novo.';m.style.color='var(--danger,#e05656)';}}
+    if(er){if(m){m.textContent='Não foi possível guardar as escolhas na conta. Tente novamente. Detalhes: '+(er.motivo||'sem informação do sistema');m.style.color='var(--danger,#e05656)';}}
     else{if(m){m.textContent='Pronto: guardado na conta. No celular, feche e abra o SAGA de novo.';m.style.color='';}showToast('Escolhas deste aparelho guardadas na sua conta.','success');}
-  }catch(x){if(m){m.textContent='Não deu: '+(x.message||x);m.style.color='var(--danger,#e05656)';}}finally{b.disabled=false;}});
+  }catch(x){if(m){m.textContent='Não foi possível guardar as escolhas na conta. Tente novamente. Detalhes: '+erroTexto(x);m.style.color='var(--danger,#e05656)';}}finally{b.disabled=false;}});
 // erro ao mandar a foto para a conta: aparece à vista (regra de 12/11)
 document.addEventListener('saga-foto-fundo-erro',function(e){var d=e.detail||{};showToast('A foto de fundo ficou só neste aparelho: não deu para guardar na sua conta ('+esc(d.motivo||'erro desconhecido')+'). Tente escolher a imagem de novo.','error');});
 function ehVidro(cor){var c=coresDisponiveis().find(function(x){return x.id===cor;});return !!(c&&c.vidro);}
@@ -1016,7 +1016,7 @@ async function usarImagemVidro(arq){
     var d=await diminuirImagem(arq,1920,.8);if(d.length>1800000)d=await diminuirImagem(arq,1366,.7);
     if(!sagaVidro.definir('imagem',d)){showToast('A imagem é grande demais para guardar neste navegador. Tente outra.','error');return;}
     sagaVidro.definir('fundo','imagem');montarVidro();showToast('Imagem de fundo aplicada. Ela também vai para a sua conta (aparece no celular e nos outros computadores).','success');
-  }catch(e){showToast(esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'Não deu para usar a imagem.'),'error');}
+  }catch(e){showToast('Não foi possível aplicar a imagem de fundo. Escolha a imagem novamente. Detalhes: '+esc(erroTexto(e)),'error');}
 }
 document.addEventListener('click',function(e){
   var ef=e.target.closest&&e.target.closest('#prVidroEfeito [data-v],#prVidroInt [data-v],#prVidroVel [data-v]');
@@ -1063,7 +1063,7 @@ async function montarTemasRegra(){
     var todos=box.querySelector('input[name="temasModo"]:checked').value==='todos';
     var lib=Array.prototype.map.call(box.querySelectorAll('.temas-lista input:checked'),function(i){return i.value;});
     this.disabled=true;var rr=await _sb.rpc('temas_regra_salvar',{p_todos:todos,p_liberados:lib});this.disabled=false;
-    if(rr.error){showToast('Não foi possível salvar: '+esc(erroTexto(rr.error)),'error');return;}
+    if(rr.error){showToast('Não foi possível salvar as cores permitidas para a equipe. Tente salvar de novo. Detalhes: '+esc(erroTexto(rr.error)),'error');return;}
     window._sagaTemasRegra=rr.data;showToast(todos?'Todas as cores liberadas para a equipe.':'Regra salva: a equipe só escolhe entre as cores marcadas.','success');montarCoresEquipe();
   });
 }
@@ -1082,7 +1082,7 @@ function montarTemaMes(){
     var ativo=box.querySelector('#temaMesAtivo').checked,mm={};
     box.querySelectorAll('[data-mes]').forEach(function(sel){if(sel.value)mm[sel.dataset.mes]=sel.value;});
     this.disabled=true;var rr=await _sb.rpc('temas_mes_salvar',{p_ativo:ativo,p_meses:mm});this.disabled=false;
-    if(rr.error){showToast('Não foi possível salvar: '+esc(erroTexto(rr.error)),'error');return;}
+    if(rr.error){showToast('Não foi possível salvar o tema do mês. Confira as escolhas e tente salvar de novo. Detalhes: '+esc(erroTexto(rr.error)),'error');return;}
     window._sagaTemasRegra=rr.data;
     var agora=window.sagaTemaDoMes?sagaTemaDoMes(rr.data):null;
     showToast(ativo?(agora?'Tema do mês ligado: neste mês a equipe usa o '+nomeCor(agora)+'.':'Tema do mês ligado. Este mês não tem cor marcada: cada um usa a própria escolha.'):'Tema do mês desligado: cada um volta a usar a própria escolha.','success');
@@ -1096,7 +1096,7 @@ async function montarCoresEquipe(){
   painel.hidden=false;var lista=document.getElementById('listaCoresEquipe');lista.innerHTML='<div class="s">Carregando...</div>';
   if(!document.getElementById('temasRegra').innerHTML)montarTemasRegra();
   var r=await _sb.from('usuarios').select('id,nome_completo,tema_cor_fixo,temas_modo,preferencias,eh_administrador').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo');
-  if(r.error){lista.innerHTML='<div class="s">Não foi possível carregar a equipe.</div>';return;}
+  if(r.error){lista.innerHTML='<div class="s">Não foi possível carregar a lista da equipe. Use o botão Atualizar no alto da tela. Detalhes: '+esc(erroTexto(r.error))+'</div>';return;}
   var opcoes=function(v){return '<option value="">Segue a regra do escritório</option><option value="__todos"'+(v==='__todos'?' selected':'')+'>Todos os temas liberados para ela</option>'+coresDisponiveis().map(function(c){return '<option value="'+esc(c.id)+'"'+(v===c.id?' selected':'')+'>Só '+esc(nomeCorV(c))+' (fixo; troca só claro/escuro)</option>';}).join('');};
   lista.innerHTML=(r.data||[]).filter(function(u){return u.id!==state.eu.id;}).map(function(u){
     var escolhida=(u.preferencias||{}).cor||'azul',nomeEsc=nomeCor(escolhida);
@@ -1108,7 +1108,7 @@ async function montarCoresEquipe(){
     var r1=await _sb.rpc('usuario_definir_tema_cor',{p_usuario:uid,p_cor:v&&v!=='__todos'?v:null});
     var r2=r1.error?r1:await _sb.rpc('usuario_definir_temas_modo',{p_usuario:uid,p_modo:v==='__todos'?'todos':null});
     sel.disabled=false;
-    if(r2.error){showToast('Não foi possível salvar: '+esc(erroTexto(r2.error)),'error');return;}
+    if(r2.error){showToast('Não foi possível salvar a cor desse colaborador. Escolha a opção novamente. Detalhes: '+esc(erroTexto(r2.error)),'error');return;}
     showToast(v==='__todos'?'Todos os temas liberados para o colaborador.':v?'Cor fixada para o colaborador.':'O colaborador segue a regra do escritório.','success');montarCoresEquipe();
   });});
 }
@@ -1139,13 +1139,13 @@ async function salvarEscritorio(){
   var nome=document.getElementById('esNome').value.trim(),cnpj=document.getElementById('esCnpj').value.trim(),email=document.getElementById('esEmail').value.trim();
   if(!nome){showToast('Informe o nome do escritório.','error');return;}
   if(cnpj&&!cnpjValido(cnpj)){showToast('CNPJ inválido. Confira os números.','error');return;}
-  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showToast('E-mail do escritório inválido.','error');return;}
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showToast('O e-mail do escritório é inválido. Confira o endereço e tente de novo.','error');return;}
   var b=document.getElementById('esSalvar');b.disabled=true;
   var dados={nome_escritorio:nome,cnpj:cnpj||null,oab_principal:document.getElementById('esOab').value.trim()||null,telefone:document.getElementById('esTelefone').value.trim()||null,
     email:email||null,endereco:document.getElementById('esEndereco').value.trim()||null,atualizado_por_id:state.eu.id,atualizado_em:new Date().toISOString()};
   var r=await _sb.from('configuracoes_sistema').update(dados).eq('id',state.escritorio.id).select('id');
   b.disabled=false;
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar: '+esc(erroTexto(r.error)),'error');return;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar os dados do escritório. Confira os campos e clique em Salvar dados do escritório novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   Object.assign(state.escritorio,dados);showToast('Dados do escritório salvos.','success');
 }
 async function enviarLogo(arq){
@@ -1165,15 +1165,15 @@ async function enviarLogo(arq){
     if(antiga)_sb.storage.from('avatares').remove([antiga]);
     state.escritorio.logo_url=url;mostrarLogo(url);
     if(window.SagaUI&&SagaUI.atualizarPerfil)SagaUI.atualizarPerfil();
-    showToast('Logo atualizado: já aparece na barra do alto e na tela de login.','success');
-  }catch(e){showToast('Não foi possível enviar o logo: '+esc(erroTexto(e)),'error');}
+    showToast('Logo atualizado: já aparece na barra do alto e na tela de entrada.','success');
+  }catch(e){showToast('Não foi possível enviar o logo. Tente enviar a imagem novamente. Detalhes: '+esc(erroTexto(e)),'error');}
   finally{b.disabled=false;document.getElementById('esArquivo').value='';}
 }
 async function removerLogo(){
   if(!(await sagaConfirmar('Remover logo','Remover o logo do escritório?','Remover')))return;
   var antiga=caminhoDaUrl(state.escritorio.logo_url);
   var r=await _sb.from('configuracoes_sistema').update({logo_url:null}).eq('id',state.escritorio.id).select('id');
-  if(r.error){showToast('Não foi possível remover: '+esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível remover o logo. Clique em Remover logo novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   if(antiga)_sb.storage.from('avatares').remove([antiga]);
   state.escritorio.logo_url=null;mostrarLogo(null);
   if(window.SagaUI&&SagaUI.atualizarPerfil)SagaUI.atualizarPerfil();
@@ -1189,7 +1189,7 @@ var ARM_NOME={'Registro de atividades e históricos':'Registros e históricos','
 var ARM_PLANOS={gratuito:{banco:500,arq:1024},pro:{banco:8192,arq:102400}};
 var arm={dados:null,timer:null,lendo:false};
 function armTam(b){b=Number(b)||0;var u=['bytes','KB','MB','GB','TB'],i=0;while(b>=1024&&i<u.length-1){b/=1024;i++;}
-  return (i===0?String(Math.round(b)):b.toLocaleString('pt-BR',{minimumFractionDigits:b<10?1:0,maximumFractionDigits:1}))+' '+u[i];}
+  return (i===0?String(Math.round(b)):b.toLocaleString('pt-BR',{minimumFractionDigits:b<10?1:0,maximumFractionDigits:1}))+' '+(i===0&&Math.round(b)===1?'byte':u[i]);}
 function armPct(v,t){if(!t)return 0;return v/t*100;}
 function armPctTxt(p){return (p>0&&p<0.1?'< 0,1':p.toLocaleString('pt-BR',{maximumFractionDigits:p<10?1:0}))+'%';}
 function armMilhar(v){var d=String(v==null?'':v).replace(/\D/g,'');return d?Number(d).toLocaleString('pt-BR'):'';}
@@ -1243,7 +1243,7 @@ async function armCarregar(){
   if(!state.adminGeral||arm.lendo)return;arm.lendo=true;
   var bt=document.getElementById('armAtualizar');bt.disabled=true;
   try{var r=await _sb.rpc('armazenamento_painel');
-    if(r.error){document.getElementById('armLido').textContent='Não foi possível ler o armazenamento agora.';return;}
+    if(r.error){document.getElementById('armLido').textContent='Não foi possível consultar o espaço usado. Clique em Atualizar agora para tentar de novo. Detalhes: '+erroTexto(r.error);return;}
     armMostrar(r.data||{});
   }finally{arm.lendo=false;bt.disabled=false;}
 }
@@ -1257,7 +1257,7 @@ async function armSalvarPlano(){
   var b=document.getElementById('armSalvarPlano');b.disabled=true;
   var r=await _sb.rpc('armazenamento_limites_salvar',{p_plano:pl,p_limite_banco_mb:banco,p_limite_arquivos_mb:arq});
   b.disabled=false;
-  if(r.error){showToast(esc(erroTexto(r.error)),'error');return;}
+  if(r.error){showToast('Não foi possível salvar os limites do plano. Confira os valores e clique em Salvar limites novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   showToast('Limites do plano salvos.','success');document.activeElement&&document.activeElement.blur&&document.activeElement.blur();armCarregar();
 }
 function armLigarEventos(){
@@ -1276,12 +1276,12 @@ var SD_SIT={verde:'Funcionando',amarelo:'Atenção',vermelho:'Com problema',cinz
 var SD_ORDEM={vermelho:0,amarelo:1,verde:2,cinza:3};
 var sd={dados:null,timer:null,lendo:false};
 function sdData(v){if(!v)return null;var d=new Date(v);return isNaN(d)?null:d;}
-function sdHora(v){var d=sdData(v);if(!d)return '—';
+function sdHora(v){var d=sdData(v);if(!d)return 'Sem data';
   return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Maceio'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Maceio'});}
 function sdRel(v){var d=sdData(v);if(!d)return '';var s=Math.round((d.getTime()-Date.now())/1000),a=Math.abs(s),t;
   if(a<60)t='menos de 1 min';else if(a<3600)t=Math.round(a/60)+' min';else if(a<172800)t=Math.round(a/3600)+' h';else t=Math.round(a/86400)+' dias';
   return s>=0?'em '+t:'há '+t;}
-function sdQuando(v){var d=sdData(v);return d?sdHora(v)+' <span style="color:var(--muted)">('+esc(sdRel(v))+')</span>':'—';}
+function sdQuando(v){var d=sdData(v);return d?sdHora(v)+' <span style="color:var(--muted)">('+esc(sdRel(v))+')</span>':'Sem data';}
 function sdSit(s){s=SD_SIT[s]?s:'cinza';return '<span class="sd-sit sd-'+s+'"><span class="sd-bol sd-'+s+'"></span>'+SD_SIT[s]+'</span>';}
 function sdRobos(d){
   var lista=(d.robos||[]).slice().sort(function(a,b){return (SD_ORDEM[a.situacao]-SD_ORDEM[b.situacao]);});
@@ -1304,8 +1304,8 @@ function sdResumo(d){
   var ag={verde:0,amarelo:0,vermelho:0,cinza:0};(d.agendadores||[]).forEach(function(a){ag[SD_SIT[a.situacao]?a.situacao:'cinza']++;});
   var nomes={verde:'funcionando',amarelo:'com atenção',vermelho:'com problema',cinza:'parados'};
   document.getElementById('sdResumo').innerHTML=['vermelho','amarelo','verde','cinza'].filter(function(k){return c[k];}).map(function(k){
-      return '<span class="sd-chip sd-'+k+'"><span class="sd-bol"></span><b>'+c[k]+'</b> '+(c[k]===1?'robô':'robôs')+' '+nomes[k]+'</span>';}).join('')+
-    '<span class="sd-chip"><span><b>'+(d.agendadores||[]).length+'</b> agendadores'+(ag.vermelho?' · <b style="color:var(--danger)">'+ag.vermelho+'</b> com problema':'')+(ag.amarelo?' · <b style="color:var(--warning)">'+ag.amarelo+'</b> com atenção':'')+'</span></span>'+
+      return '<span class="sd-chip sd-'+k+'"><span class="sd-bol"></span><b>'+c[k]+'</b> '+(c[k]===1?'robô':'robôs')+' '+(k==='cinza'&&c[k]===1?'parado':nomes[k])+'</span>';}).join('')+
+    '<span class="sd-chip"><span><b>'+(d.agendadores||[]).length+'</b> '+((d.agendadores||[]).length===1?'agendador':'agendadores')+(ag.vermelho?' · <b style="color:var(--danger)">'+ag.vermelho+'</b> com problema':'')+(ag.amarelo?' · <b style="color:var(--warning)">'+ag.amarelo+'</b> com atenção':'')+'</span></span>'+
     '<span class="sd-chip"><b>'+(d.erros||[]).length+'</b> '+((d.erros||[]).length===1?'erro':'erros')+' em 7 dias</span>';
 }
 function sdErros(){
@@ -1344,11 +1344,11 @@ async function sdCarregar(){
   var bt=document.getElementById('sdAtualizar'),fa=document.getElementById('sdFalhou');bt.disabled=true;
   try{var r=await _sb.rpc('saude_painel');
     if(r.error){var q=new Date();
-      fa.innerHTML='<b>Não foi possível ler a saúde do sistema</b> ('+esc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+esc(erroTexto(r.error))+(r.error.code?' (código '+esc(r.error.code)+')':'')+'. Tenta de novo sozinho em 1 minuto.';
+      fa.innerHTML='<b>Não foi possível ler a saúde do sistema</b> ('+esc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+esc(erroTexto(r.error))+'. O sistema tenta de novo em 1 minuto.';
       fa.classList.add('mostrar');if(!sd.dados)document.getElementById('sdLido').textContent='Sem leitura: veja o erro abaixo.';return;}
     fa.classList.remove('mostrar');fa.textContent='';
     sdMostrar(r.data||{});
-  }catch(e){fa.innerHTML='<b>Não foi possível ler a saúde do sistema:</b> '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||String(e))+'. Tenta de novo sozinho em 1 minuto.';fa.classList.add('mostrar');}
+  }catch(e){fa.innerHTML='<b>Não foi possível ler a saúde do sistema:</b> '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||String(e))+'. O sistema tenta de novo em 1 minuto.';fa.classList.add('mostrar');}
   finally{sd.lendo=false;bt.disabled=false;}
 }
 function sdLigarTimer(ligar){
@@ -1408,7 +1408,7 @@ function ligarEventos(){
     var c=lerSonsPref();c[i.dataset.som]=i.checked;salvarSonsPref(c,'Som salvo.');
   });});
   document.querySelectorAll('#prSonsLista [data-ouvir]').forEach(function(b){b.addEventListener('click',function(){
-    if(!window.SagaSons||!SagaSons.testar(b.dataset.ouvir,lerSonsPref().volume))showToast('Este navegador não deixou tocar o som (sem suporte a áudio).','error');
+    if(!window.SagaSons||!SagaSons.testar(b.dataset.ouvir,lerSonsPref().volume))showToast('Não foi possível tocar o som. Tente em outro navegador.','error');
   });});
   document.querySelectorAll('#prLetra button').forEach(function(b){b.addEventListener('click',function(){
     marcarSeg('prLetra',b.dataset.v);aplicarLetra(b.dataset.v);salvarPreferencias({letra:b.dataset.v},'Tamanho da letra salvo.');
@@ -1442,7 +1442,7 @@ async function carregar(){
   if(!s.data||!s.data.session){window.location.href='login_padrao_metalico.html';return;}
   state.authId=s.data.session.user.id;
   var r=await _sb.from('usuarios').select('id,nome_completo,email,cargo_titulo,telefone,numero_oab,uf_oab,foto_url,eh_administrador,preferencias,preferencias_notificacao,tema_preferido,tema_cor_fixo,temas_modo').eq('auth_user_id',state.authId).maybeSingle();
-  if(r.error||!r.data){showToast('Não foi possível carregar o seu perfil.','error');return;}
+  if(r.error||!r.data){showToast('Não foi possível carregar seu perfil. Use o botão Atualizar no alto da tela. Detalhes: '+esc(r.error?erroTexto(r.error):'Perfil não encontrado'),'error');return;}
   state.eu=r.data;
   state.adminGeral=r.data.eh_administrador===true;
   document.getElementById('abaAreasTesesBtn').style.display=state.adminGeral?'':'none';
@@ -1473,7 +1473,7 @@ async function init(){
   await carregar();
   var aba=new URLSearchParams(location.search).get('aba');if(aba&&document.getElementById('aba-'+aba))trocarAba(aba);
 }
-init().catch(function(e){showToast('Erro ao abrir as configurações: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){showToast('Não foi possível abrir as configurações. Use o botão Atualizar no alto da tela. Detalhes: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
 <script>
 /* 21/11 (ideia 10 do check-up): Preferências em abas (Aparência, Vidro, Tela e aparelhos, Avisos e sons, Cores da equipe).

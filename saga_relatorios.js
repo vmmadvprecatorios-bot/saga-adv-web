@@ -10,7 +10,7 @@
   'use strict';
   var BUCKET='documentos-clientes';
   var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
-  var SIT={pedido:'Pedido',em_preparacao:'Em preparação',pronto:'Pronto, falta enviar',enviado:'Enviado ao cliente',cancelado:'Cancelado'};
+  var SIT={pedido:'Pedido',em_preparacao:'Em preparação',pronto:'Pronto para enviar',enviado:'Enviado ao cliente',cancelado:'Cancelado'};
   var CANAIS=['WhatsApp','E-mail','Em mãos','Correio','Área do cliente','Outro'];
   var S={cfg:null,perms:null,usuarios:null,det:null};
   function sb(){return global._sb;}
@@ -23,7 +23,7 @@
   function diasDesde(d){if(!d)return null;var h=new Date();h=new Date(h.getFullYear(),h.getMonth(),h.getDate());return Math.round((h-diaLocal(d))/86400000);}
   function hojeISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function cnj(n){try{return global.sagaFmt&&global.sagaFmt.cnj?global.sagaFmt.cnj(n):n;}catch(e){return n;}}
-  function msgErro(e){return (e&&(e.message||e.error_description))||String(e||'erro desconhecido');}
+  function msgErro(e){return global.sagaErroBanco?global.sagaErroBanco(e):(e&&(e.message||e.error_description))||String(e||'Sem informação do sistema');}
   function toast(msg,tipo){
     var w=$('srToast');if(!w){w=document.createElement('div');w.id='srToast';w.className='sr-toast-wrap';document.body.appendChild(w);}
     var t=document.createElement('div');t.className='sr-toast '+(tipo||'');t.textContent=msg;w.appendChild(t);setTimeout(function(){t.remove();},5200);
@@ -135,7 +135,7 @@
     if(e.key!=='Escape')return;
     var abertas=document.querySelectorAll('.sr-mo.aberto');if(abertas.length)fechar(abertas[abertas.length-1]);
   });
-  function mostrarErro(el,msg){el.innerHTML='<b>Não deu certo.</b> '+esc(msg);el.classList.add('ver');}
+  function mostrarErro(el,msg){el.innerHTML='<b>Não foi possível concluir.</b> '+esc(msg);el.classList.add('ver');}
 
   // ---------- PEDIR RELATÓRIO ----------
   async function pedir(op){
@@ -144,10 +144,10 @@
     var us=await usuarios();
     md.innerHTML='<div class="sr-cab"><div><h2>Pedir relatório</h2><p>'+esc(op.rotulo||'')+'</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
       '<div class="sr-corpo">'+
-        '<div class="sr-campo"><label>Quem pediu</label><div class="sr-esc" id="srSol"><button type="button" class="active" data-v="cliente">O cliente pediu</button><button type="button" data-v="interno">Pedido interno</button></div></div>'+
-        '<div class="sr-linha2"><div class="sr-campo"><label for="srResp">Quem prepara</label><select id="srResp"><option value="">Responsável do processo</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.nome_completo)+'</option>';}).join('')+'</select></div>'+
+        '<div class="sr-campo"><label>Quem pediu</label><div class="sr-esc" id="srSol"><button type="button" class="active" data-v="cliente">Pedido do cliente</button><button type="button" data-v="interno">Pedido da equipe</button></div></div>'+
+        '<div class="sr-linha2"><div class="sr-campo"><label for="srResp">Quem prepara</label><select id="srResp"><option value="">Responsável pelo processo</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.nome_completo)+'</option>';}).join('')+'</select></div>'+
         '<div class="sr-campo"><label for="srPrazo">Prazo (opcional)</label><input id="srPrazo" type="date" min="'+hojeISO()+'"></div></div>'+
-        '<div class="sr-campo"><label for="srObs">Observação (opcional)</label><textarea id="srObs" maxlength="2000" placeholder="Ex.: o cliente quer saber quando sai o pagamento"></textarea></div>'+
+        '<div class="sr-campo"><label for="srObs">Observação (opcional)</label><textarea id="srObs" maxlength="2000" placeholder="Ex.: o cliente quer saber quando o pagamento será feito"></textarea></div>'+
         '<div class="sr-erro" id="srPedirErro"></div>'+
       '</div><div class="sr-rod"><button class="sr-btn" type="button" data-f>Cancelar</button><button class="sr-btn ouro" type="button" id="srPedirOk">Pedir relatório</button></div>';
     var sol='cliente';
@@ -157,7 +157,7 @@
       var bt=this;bt.disabled=true;$('srPedirErro').classList.remove('ver');
       var r=await sb().rpc('relatorio_pedir',{p_processo:op.processo_id,p_solicitante:sol,p_responsavel:$('srResp').value||null,p_prazo:$('srPrazo').value||null,p_observacao:$('srObs').value.trim()||null});
       bt.disabled=false;
-      if(r.error){mostrarErro($('srPedirErro'),msgErro(r.error));return;}
+      if(r.error){mostrarErro($('srPedirErro'),'Não foi possível pedir o relatório. Confira os campos e tente de novo. Detalhes: '+msgErro(r.error));return;}
       fechar(mo);toast('Pedido de relatório registrado.','success');
       if(op.depois)op.depois();
     });
@@ -188,11 +188,11 @@
   // ---------- GUARDAR O RELATÓRIO (sobe para a pasta oficial da ficha) ----------
   async function guardarArquivo(proc,arquivo,aoProgresso){
     var tam=arquivo.size||0;
-    if(tam>50*1024*1024)throw new Error('o arquivo tem '+(tam/1048576).toFixed(1)+' MB; o limite é 50 MB');
+    if(tam>50*1024*1024)throw new Error('O arquivo tem '+(tam/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB. Escolha um arquivo de até 50 MB.');
     var s=await sb().auth.getSession();var uid=s.data&&s.data.session&&s.data.session.user&&s.data.session.user.id;
-    if(!uid)throw new Error('sua sessão expirou; entre de novo no SAGA');
+    if(!uid)throw new Error('Sua sessão expirou. Entre de novo no SAGA.');
     var us=await sb().from('usuarios').select('id').eq('auth_user_id',uid).maybeSingle();
-    if(us.error||!us.data)throw new Error('não achei o seu cadastro de usuário');
+    if(us.error||!us.data)throw new Error('Não foi possível encontrar seu cadastro. Entre de novo no SAGA ou fale com o administrador.');
     if(aoProgresso)aoProgresso(15);
     var pa=await sb().rpc('relatorio_pasta_garantir',{p_pessoa:proc.pessoa_id});
     if(pa.error)throw pa.error;
@@ -204,7 +204,7 @@
     if(aoProgresso)aoProgresso(80);
     var ext=(nome.match(/\.([a-z0-9]+)$/i)||[])[1];
     var ins=await sb().from('documentos').insert({processo_id:proc.processo_id,pessoa_id:proc.pessoa_id,usuario_id:us.data.id,nome_arquivo:nome,caminho_storage:caminho,tipo_documento:ext?ext.toLowerCase():null,tamanho_bytes:tam,pasta_id:pa.data,visivel_portal_cliente:false,excluido_logico:false}).select('id').single();
-    if(ins.error){var rm=await sb().storage.from(BUCKET).remove([caminho]);throw new Error(msgErro(ins.error)+(rm.error?' (e o arquivo enviado ficou solto: avise o administrador)':''));}
+    if(ins.error){var rm=await sb().storage.from(BUCKET).remove([caminho]);throw new Error(msgErro(ins.error)+(rm.error?' (o arquivo foi enviado, mas ficou sem vínculo com o processo. Avise o administrador)':''));}
     if(aoProgresso)aoProgresso(100);
     return ins.data.id;
   }
@@ -226,7 +226,7 @@
     var docsOk=await podeDocs();
     var corpo;
     if(r.error){
-      corpo='<div class="sr-erro ver"><b>Não consegui ler os relatórios deste processo.</b> Motivo: '+esc(msgErro(r.error))+'. Tente de novo; se continuar, avise o administrador com esta mensagem.</div>';
+      corpo='<div class="sr-erro ver"><b>Não foi possível carregar os relatórios deste processo.</b> Motivo: '+esc(msgErro(r.error))+'. Feche a janela e abra os relatórios de novo. Se a falha continuar, avise o administrador com esta mensagem.</div>';
     }else{
       var d=r.data||{},peds=d.pedidos||[],docs=d.documentos||[],nomes=d.nomes||{};
       var aberto=peds.filter(function(p){return ['pedido','em_preparacao','pronto'].indexOf(p.situacao)>=0;})[0];
@@ -240,14 +240,14 @@
         var acoes='';
         if(docsOk){
           if(aberto.situacao==='pedido')acoes+='<button class="sr-btn peq" type="button" data-sit="em_preparacao">Começar a preparar</button>';
-          if(aberto.situacao!=='pedido')acoes+='<button class="sr-btn peq" type="button" data-sit="pedido">Voltar para pedido</button>';
+          if(aberto.situacao!=='pedido')acoes+='<button class="sr-btn peq" type="button" data-sit="pedido">Voltar à situação Pedido</button>';
           if(aberto.situacao==='em_preparacao'&&aberto.documento_id)acoes+='<button class="sr-btn peq" type="button" data-sit="pronto">Pronto</button>';
           if(aberto.documento_id)acoes+='<button class="sr-btn peq ouro" type="button" data-sit="enviado">Enviado ao cliente</button>';
         }
         if(admin())acoes+='<button class="sr-btn peq perigo" type="button" data-sit="cancelado">Cancelar pedido</button>';
         corpo+='<div class="sr-sec"><h3>Pedido em aberto</h3><div class="sr-item"><div style="flex:1;min-width:220px">'+
-          '<div class="t">'+seloSituacao(aberto.situacao)+' '+(aberto.solicitante==='cliente'?'O cliente pediu':'Pedido interno')+'</div>'+
-          '<div class="d">Pedido por <b>'+esc(aberto.pedido_por||'—')+'</b> em '+esc(dataHoraBR(aberto.criado_em))+' · prepara: <b>'+esc(aberto.responsavel||'—')+'</b>'+(aberto.prazo?' · prazo '+esc(dataBR(aberto.prazo)):'')+'</div>'+
+          '<div class="t">'+seloSituacao(aberto.situacao)+' '+(aberto.solicitante==='cliente'?'Pedido do cliente':'Pedido da equipe')+'</div>'+
+          '<div class="d">Pedido por <b>'+esc(aberto.pedido_por||'Não informado')+'</b> em '+esc(dataHoraBR(aberto.criado_em))+' · prepara: <b>'+esc(aberto.responsavel||'Não informado')+'</b>'+(aberto.prazo?' · prazo '+esc(dataBR(aberto.prazo)):'')+'</div>'+
           (aberto.observacao?'<div class="d">'+esc(aberto.observacao)+'</div>':'')+
           '<div class="d">Relatório: '+(aberto.documento?'<b>'+esc(aberto.documento)+'</b>':'ainda não guardado na pasta "Relatórios processuais"')+'</div>'+
           '</div><div class="ac">'+acoes+'</div></div>'+
@@ -264,14 +264,14 @@
         }
         return '<div class="sr-item"><div style="flex:1;min-width:200px"><div class="t">'+esc(x.nome)+'</div><div class="d">'+esc(x.pasta)+' · guardado em '+esc(dataHoraBR(x.criado_em))+
           ' · '+(x.enviado_em?'<span class="sr-selo verde">Enviado em '+esc(dataLoc(x.enviado_em))+'</span>':'<span class="sr-selo">Não marcado como enviado</span>')+'</div></div><div class="ac">'+ac+'</div></div>';
-      }).join(''):'<div class="sr-vazio">Nenhum relatório na pasta "Relatórios processuais" deste processo.'+(docsOk&&!aberto?' Para guardar um, peça o relatório (ou suba direto pela ficha, na pasta).':'')+'</div>')+'</div>';
+      }).join(''):'<div class="sr-vazio">Nenhum relatório na pasta "Relatórios processuais" deste processo.'+(docsOk&&!aberto?' Para guardar um relatório, peça-o aqui ou envie o arquivo pela pasta na ficha do cliente.':'')+'</div>')+'</div>';
       // histórico
       var fechados=peds.filter(function(p){return p!==aberto;});
       corpo+='<div class="sr-sec"><h3>Histórico de pedidos e envios ('+fechados.length+')</h3>'+(fechados.length?fechados.map(function(p){
         return '<div class="sr-item" style="display:block"><div class="t">'+seloSituacao(p.situacao)+' '+(p.situacao==='enviado'?'em '+esc(dataHoraBR(p.enviado_em))+(p.canal_envio?' por '+esc(p.canal_envio):'')+(p.enviado_por?' · '+esc(p.enviado_por):''):'')+'</div>'+
-          '<div class="d">'+(p.solicitante==='cliente'?'O cliente pediu':'Pedido interno')+' · pedido por '+esc(p.pedido_por||'—')+' em '+esc(dataLoc(p.criado_em))+(p.documento?' · relatório: '+esc(p.documento):'')+'</div>'+
+          '<div class="d">'+(p.solicitante==='cliente'?'Pedido do cliente':'Pedido da equipe')+' · pedido por '+esc(p.pedido_por||'Não informado')+' em '+esc(dataLoc(p.criado_em))+(p.documento?' · relatório: '+esc(p.documento):'')+'</div>'+
           historico(p.historico,nomes)+'</div>';
-      }).join(''):'<div class="sr-vazio">Ainda não há relatórios enviados neste processo.</div>')+'</div>';
+      }).join(''):'<div class="sr-vazio">Ainda não há histórico de pedidos e envios neste processo.</div>')+'</div>';
       if(aberto)corpo+='<details class="sr-aviso"><summary style="cursor:pointer">Histórico do pedido em aberto</summary>'+historico(aberto.historico,nomes)+'</details>';
       op._aberto=aberto;
     }
@@ -298,25 +298,25 @@
       b.disabled=true;
       var r=await sb().rpc('relatorio_situacao',Object.assign({p_id:ab.id,p_situacao:sit},extra));
       b.disabled=false;
-      if(r.error){mostrarErro(erro,msgErro(r.error));return;}
-      toast(sit==='enviado'?'Envio registrado: o último relatório agora é de hoje.':'Pedido atualizado: '+(SIT[sit]||sit)+'.','success');
+      if(r.error){mostrarErro(erro,'Não foi possível atualizar o pedido. Tente fazer a alteração de novo. Detalhes: '+msgErro(r.error));return;}
+      toast(sit==='enviado'?'Envio do relatório registrado.':'Pedido atualizado: '+(SIT[sit]||sit)+'.','success');
       depoisMudar();
     });});
     md.querySelectorAll('[data-abrir]').forEach(function(b){b.addEventListener('click',async function(){
       var w=window.open('about:blank','_blank');
       var u=await sb().storage.from(BUCKET).createSignedUrl(b.dataset.abrir,300);
-      if(u.error||!u.data){if(w)w.close();mostrarErro(erro,'não consegui abrir o arquivo: '+msgErro(u.error));return;}
+      if(u.error||!u.data){if(w)w.close();mostrarErro(erro,'Não foi possível abrir o arquivo. Clique em Abrir novamente. Detalhes: '+msgErro(u.error));return;}
       if(w)w.location.href=u.data.signedUrl;else location.href=u.data.signedUrl;
     });});
     md.querySelectorAll('[data-ligar]').forEach(function(b){b.addEventListener('click',async function(){
       b.disabled=true;var r=await sb().rpc('relatorio_ligar_documento',{p_id:op._aberto.id,p_documento:b.dataset.ligar});b.disabled=false;
-      if(r.error){mostrarErro(erro,msgErro(r.error));return;}
-      toast('Relatório ligado ao pedido: ele está pronto para enviar.','success');depoisMudar();
+      if(r.error){mostrarErro(erro,'Não foi possível ligar o relatório ao pedido. Clique em Usar neste pedido novamente. Detalhes: '+msgErro(r.error));return;}
+      toast('Relatório ligado ao pedido e pronto para enviar.','success');depoisMudar();
     });});
     md.querySelectorAll('[data-envio]').forEach(function(b){b.addEventListener('click',async function(){
       var e=await perguntarEnvio('Registrar envio do relatório',op.rotulo);if(!e)return;
       b.disabled=true;var r=await sb().rpc('relatorio_registrar_envio',{p_documento:b.dataset.envio,p_canal:e.canal,p_enviado_em:e.quando,p_solicitante:'cliente',p_texto:e.texto});b.disabled=false;
-      if(r.error){mostrarErro(erro,msgErro(r.error));return;}
+      if(r.error){mostrarErro(erro,'Não foi possível registrar o envio. Confira os dados e clique em Registrar envio novamente. Detalhes: '+msgErro(r.error));return;}
       toast('Envio registrado.','success');depoisMudar();
     });});
     var arq=$('srArq'),inp=$('srArqIn');
@@ -324,7 +324,7 @@
       async function subir(f){
         if(!f)return;var prog=$('srProg'),bar=prog.firstChild;prog.classList.add('ver');$('srArqErro').classList.remove('ver');
         try{await guardarArquivo(op,f,function(p){bar.style.width=p+'%';});toast('Relatório guardado na pasta "Relatórios processuais".','success');depoisMudar();}
-        catch(e){prog.classList.remove('ver');mostrarErro($('srArqErro'),msgErro(e));}
+        catch(e){prog.classList.remove('ver');mostrarErro($('srArqErro'),'Não foi possível guardar o relatório. Confira o arquivo e tente de novo. Detalhes: '+msgErro(e));}
       }
       inp.addEventListener('change',function(){subir(inp.files&&inp.files[0]);inp.value='';});
       arq.addEventListener('dragover',function(e){e.preventDefault();arq.classList.add('sobre');});
@@ -340,7 +340,7 @@
     await config();
     el.innerHTML='<div class="sr-ficha"><span class="rot">Relatórios</span><span class="sr-selo">Carregando…</span></div>';
     var r=await sb().rpc('relatorios_do_processo',{p_processo:op.processo_id});
-    if(r.error){el.innerHTML='<div class="sr-ficha"><span class="rot">Relatórios</span><span class="sr-selo vermelho" title="'+esc(msgErro(r.error))+'">Não consegui ler: '+esc(msgErro(r.error))+'</span></div>';return;}
+    if(r.error){el.innerHTML='<div class="sr-ficha"><span class="rot">Relatórios</span><span class="sr-selo vermelho" title="'+esc(msgErro(r.error))+'">Não foi possível carregar os relatórios. Use Atualizar no alto da tela. Detalhes: '+esc(msgErro(r.error))+'</span></div>';return;}
     var peds=(r.data&&r.data.pedidos)||[];
     var envs=peds.filter(function(p){return p.situacao==='enviado'&&p.enviado_em;}).sort(function(a,b){return a.enviado_em<b.enviado_em?1:-1;});
     var ab=peds.filter(function(p){return ['pedido','em_preparacao','pronto'].indexOf(p.situacao)>=0;})[0];
