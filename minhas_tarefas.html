@@ -1910,7 +1910,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="header-pagina-tarefas">
       <div>
         <h1>Minhas Tarefas</h1>
-        <div class="subtitulo-pagina">Quadro pessoal e coletivo - <strong id="textoResumoVisao">visualizando como Dr. Victor (Admin)</strong></div>
+        <div class="subtitulo-pagina">Quadro pessoal e coletivo - <strong id="textoResumoVisao">visualizando como Dr. Victor (Administrador)</strong></div>
       </div>
       <div class="acoes-header-tarefas">
         <div class="toggle-visoes-tarefas">
@@ -1927,9 +1927,9 @@ html.saga-embed #modalTarefa{background:transparent}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="12" width="3.5" height="8" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="10.25" y="7" width="3.5" height="13" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="16.5" y="4" width="3.5" height="16" rx="1" stroke="currentColor" stroke-width="1.6"/></svg>
           <span id="textoBtnResumo">Mostrar resumo</span><span class="badge-resumo-atrasadas" id="badgeResumoAtrasadas" style="display:none;"></span>
         </button>
-        <button class="btn-secundario btn-toggle-calendario" id="btnToggleCalendario" aria-controls="miniCalendarioLateral" aria-expanded="true" title="Ocultar ou mostrar o calendario lateral">
+        <button class="btn-secundario btn-toggle-calendario" id="btnToggleCalendario" aria-controls="miniCalendarioLateral" aria-expanded="true" title="Ocultar ou mostrar o calendário lateral">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="1.6"/><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <span id="textoBtnToggleCalendario">Ocultar calendario</span>
+          <span id="textoBtnToggleCalendario">Ocultar calendário</span>
         </button>
         <button class="btn-primario dourado-metalico" id="btnNovaTarefa">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="#0a0e1a" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="#0a0e1a" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -1960,7 +1960,7 @@ html.saga-embed #modalTarefa{background:transparent}
       </button>
       <button type="button" class="card-kpi-tarefa kpi-filtro" data-faixa="concluidas" aria-pressed="false" title="Clique para filtrar">
         <div class="kpi-tarefa-valor" id="kpiConcluidasHoje">0</div>
-        <div class="kpi-tarefa-label">Concluidas Hoje</div>
+        <div class="kpi-tarefa-label">Concluídas hoje</div>
       </button>
     </div>
 
@@ -1971,7 +1971,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <!-- ===== MINI CALENDARIO INTERATIVO ===== -->
     <div class="mini-calendario-lateral" id="miniCalendarioLateral">
       <div class="mini-calendario-header">
-        <button type="button" class="btn-navegar-mini-calendario" id="btnMesAnteriorMiniCalendario" aria-label="Ver mes anterior">
+        <button type="button" class="btn-navegar-mini-calendario" id="btnMesAnteriorMiniCalendario" aria-label="Ver mês anterior">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M14.5 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <span class="mini-calendario-titulo" id="tituloMiniCalendario">Junho 2026</span>
@@ -2071,7 +2071,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <div class="dropdown-custom-lista">
             <div class="dropdown-custom-opcao selecionada">Todas</div>
             <div class="dropdown-custom-opcao">Baixa</div>
-            <div class="dropdown-custom-opcao">Media</div>
+            <div class="dropdown-custom-opcao" data-valor="Media">Média</div>
             <div class="dropdown-custom-opcao">Alta</div>
             <div class="dropdown-custom-opcao">Urgente</div>
           </div>
@@ -2102,9 +2102,9 @@ html.saga-embed #modalTarefa{background:transparent}
             <div class="dropdown-custom-valor"><span id="textoFiltroFase">Todas as fases</span><div class="seta-dropdown"></div></div>
             <div class="dropdown-custom-lista dropdown-multi-lista" id="listaMultiFase">
               <div class="opcao-multi-check" data-valor="Inicial"><div class="caixa-check-multi"></div>Inicial</div>
-              <div class="opcao-multi-check" data-valor="Replica"><div class="caixa-check-multi"></div>Replica</div>
+              <div class="opcao-multi-check" data-valor="Replica"><div class="caixa-check-multi"></div>Réplica</div>
               <div class="opcao-multi-check" data-valor="Recurso"><div class="caixa-check-multi"></div>Recurso</div>
-              <div class="opcao-multi-check" data-valor="Cumprimento de Sentenca"><div class="caixa-check-multi"></div>Cumprimento de Sentenca</div>
+              <div class="opcao-multi-check" data-valor="Cumprimento de Sentenca"><div class="caixa-check-multi"></div>Cumprimento de Sentença</div>
               <div class="opcao-multi-check" data-valor="Impugnação"><div class="caixa-check-multi"></div>Impugnação</div>
               <div class="opcao-multi-check" data-valor="Execução"><div class="caixa-check-multi"></div>Execução</div>
               <div class="opcao-multi-check" data-valor="Habilitação de Herdeiros"><div class="caixa-check-multi"></div>Habilitação de Herdeiros</div>
@@ -2155,7 +2155,7 @@ html.saga-embed #modalTarefa{background:transparent}
                   <th data-coluna="prioridade">Prioridade<span class="seta-ordenacao"></span></th>
                   <th>Etiqueta</th>
                   <th data-coluna="prazo">Prazo<span class="seta-ordenacao"></span></th>
-                  <th style="width:70px;">Acoes</th>
+                  <th style="width:70px;">Ações</th>
                 </tr>
               </thead>
               <tbody id="corpoTabelaTarefas"></tbody>
@@ -2195,7 +2195,7 @@ html.saga-embed #modalTarefa{background:transparent}
 
     <div class="campo-tf">
       <label for="inputTituloTarefa">Título</label>
-      <input type="text" id="inputTituloTarefa" autocomplete="off" placeholder="Ex: Protocolar peticao de cumprimento de sentenca">
+      <input type="text" id="inputTituloTarefa" autocomplete="off" placeholder="Ex.: Protocolar petição de cumprimento de sentença">
     </div>
 
     <!-- 11/11 (Dr. Victor): janela mais organizada, sem tirar nada: o texto da tarefa à esquerda e os detalhes à direita -->
@@ -2230,7 +2230,7 @@ html.saga-embed #modalTarefa{background:transparent}
         </div>
 
         <div class="campo-tf">
-          <label>Subtarefas / Checklist</label>
+          <label>Subtarefas / Lista de verificação</label>
           <div class="lista-subtarefas-modal" id="listaSubtarefasModal"></div>
           <div class="btn-add-subtarefa" id="btnAddSubtarefa">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -2360,7 +2360,7 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="modal-overlay-tf" id="modalConfirmarExclusaoTarefa">
   <div class="modal-tf modal-tf-pequeno">
     <h3>Excluir tarefa</h3>
-    <div class="aviso-confirmacao-tf">Tem certeza que deseja excluir a tarefa <strong id="nomeTarefaExclusao">esta tarefa</strong>? Esta ação não pode ser desfeita.</div>
+    <div class="aviso-confirmacao-tf">Tem certeza de que deseja excluir a tarefa <strong id="nomeTarefaExclusao">esta tarefa</strong>? Esta ação não pode ser desfeita.</div>
     <div class="rodape-modal-tf" style="margin-top:0;">
       <button class="btn-cancelar-tf" id="btnCancelarExclusaoTarefa">Cancelar</button>
       <button class="btn-confirmar-tf" id="btnConfirmarExclusaoTarefa" style="background:linear-gradient(120deg,#e85d5d,#f08989,#e85d5d); color:#fff;">Excluir Tarefa</button>
@@ -2375,7 +2375,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="modal-tf-sub">Crie uma nova coluna para organizar as tarefas do Kanban pessoal.</div>
     <div class="campo-tf">
       <label for="inputNomeNovaColuna">Nome da coluna</label>
-      <input type="text" id="inputNomeNovaColuna" placeholder="Ex: TRF3">
+      <input type="text" id="inputNomeNovaColuna" placeholder="Ex.: TRF3">
     </div>
     <div class="rodape-modal-tf" style="margin-top:6px;">
       <button class="btn-cancelar-tf" id="btnCancelarNovaColuna">Cancelar</button>
@@ -2883,8 +2883,8 @@ function atualizarVisibilidadeCalendario(){
   if('inert' in painelLateralTarefas) painelLateralTarefas.inert = calendarioLateralOculto;
   btnToggleCalendario.classList.toggle('ativo', calendarioLateralOculto);
   btnToggleCalendario.setAttribute('aria-expanded', String(!calendarioLateralOculto));
-  textoBtnToggleCalendario.textContent = calendarioLateralOculto ? 'Mostrar calendario' : 'Ocultar calendario';
-  btnToggleCalendario.title = calendarioLateralOculto ? 'Mostrar o calendario lateral' : 'Ocultar o calendario lateral';
+  textoBtnToggleCalendario.textContent = calendarioLateralOculto ? 'Mostrar calendário' : 'Ocultar calendário';
+  btnToggleCalendario.title = calendarioLateralOculto ? 'Mostrar o calendário lateral' : 'Ocultar o calendário lateral';
 }
 
 btnToggleCalendario.addEventListener('click', function(){
@@ -2976,8 +2976,9 @@ var mapaChaveFiltroSimples = { dropFiltroTipo:'tipo', dropFiltroStatus:'status',
       opcao.classList.add('selecionada');
       var texto = opcao.textContent.trim();
       dropdown.querySelector('.dropdown-custom-valor span').textContent = prefixo + ': ' + texto;
-      dropdown.setAttribute('data-valor', texto);
-      filtrosAtivos[mapaChaveFiltroSimples[idDrop]] = texto;
+      var valor = opcao.dataset.valor || texto;
+      dropdown.setAttribute('data-valor', valor);
+      filtrosAtivos[mapaChaveFiltroSimples[idDrop]] = valor;
       dropdown.classList.remove('aberto');
       paginaAtualLista = 1;
       aplicarFiltrosERenderizar();
@@ -3296,10 +3297,10 @@ function renderizarChipsFiltros(){
   if(filtrosAtivos.faixa) chips.push({ label:'Painel: ' + rotFaixa[filtrosAtivos.faixa], limpar:function(){ filtrosAtivos.faixa=''; } });
   if(filtrosAtivos.tipo !== 'Todas') chips.push({ label:'Tipo: ' + filtrosAtivos.tipo, limpar:function(){ resetarDropdownSimples('dropFiltroTipo','Tipo'); filtrosAtivos.tipo='Todas'; } });
   if(filtrosAtivos.status !== 'Todos') chips.push({ label:'Status: ' + filtrosAtivos.status, limpar:function(){ resetarDropdownSimples('dropFiltroStatus','Status'); filtrosAtivos.status='Todos'; } });
-  if(filtrosAtivos.prioridade !== 'Todas') chips.push({ label:'Prioridade: ' + filtrosAtivos.prioridade, limpar:function(){ resetarDropdownSimples('dropFiltroPrioridade','Prioridade'); filtrosAtivos.prioridade='Todas'; } });
+  if(filtrosAtivos.prioridade !== 'Todas') chips.push({ label:'Prioridade: ' + rotuloPrioridadeTarefa(filtrosAtivos.prioridade, 'filtro'), limpar:function(){ resetarDropdownSimples('dropFiltroPrioridade','Prioridade'); filtrosAtivos.prioridade='Todas'; } });
   if(filtrosAtivos.prazo !== 'Todos') chips.push({ label:'Prazo: ' + filtrosAtivos.prazo, limpar:function(){ resetarDropdownSimples('dropFiltroPrazo','Prazo'); filtrosAtivos.prazo='Todos'; } });
   filtrosAtivos.tribunais.forEach(function(t){ chips.push({ label:'Tribunal: ' + t, limpar:function(){ filtrosAtivos.tribunais = filtrosAtivos.tribunais.filter(function(x){ return x!==t; }); desmarcarOpcaoMulti('listaMultiTribunal', t); document.getElementById('textoFiltroTribunal').textContent = filtrosAtivos.tribunais.length === 0 ? 'Todos os tribunais' : filtrosAtivos.tribunais.length + ' tribunal(is) selecionado(s)'; } }); });
-  filtrosAtivos.fases.forEach(function(f){ chips.push({ label:'Fase: ' + f, limpar:function(){ filtrosAtivos.fases = filtrosAtivos.fases.filter(function(x){ return x!==f; }); desmarcarOpcaoMulti('listaMultiFase', f); document.getElementById('textoFiltroFase').textContent = filtrosAtivos.fases.length === 0 ? 'Todas as fases' : filtrosAtivos.fases.length + ' fase(s) selecionada(s)'; } }); });
+  filtrosAtivos.fases.forEach(function(f){ chips.push({ label:'Fase: ' + rotuloFaseTarefa(f), limpar:function(){ filtrosAtivos.fases = filtrosAtivos.fases.filter(function(x){ return x!==f; }); desmarcarOpcaoMulti('listaMultiFase', f); document.getElementById('textoFiltroFase').textContent = filtrosAtivos.fases.length === 0 ? 'Todas as fases' : filtrosAtivos.fases.length + ' fase(s) selecionada(s)'; } }); });
   filtrosAtivos.responsaveis.forEach(function(r){ chips.push({ label:'Responsável: ' + (r || 'Sem responsável'), limpar:function(){ filtrosAtivos.responsaveis = filtrosAtivos.responsaveis.filter(function(x){ return x!==r; }); desmarcarOpcaoMulti('listaMultiResponsavel', r); document.getElementById('textoFiltroResponsavel').textContent = filtrosAtivos.responsaveis.length === 0 ? 'Todos os responsáveis' : filtrosAtivos.responsaveis.length + ' selecionado(s)'; } }); });
   filtrosAtivos.etiquetas.forEach(function(id){
     var e = catalogoEtiquetas && catalogoEtiquetas.porId(id);
@@ -3431,6 +3432,15 @@ try{graficosTarefasOcultos=localStorage.getItem('saga-tarefas-graficos-ocultos')
 function nomeResponsavelFiltroTarefa(t){var c=getColaborador(t.responsavelId);return c?c.nome:(nomesUsuarios[t.responsavelId]||'');}
 function nomesResponsaveisTarefa(t){var ids=idsResponsaveisTarefa(t);if(!ids.length)return [''];return ids.map(function(id){var c=getColaborador(id);return c?c.nome:(nomesUsuarios[id]||'');});}
 function nomeCurtoRoscaTarefa(nome){var partes=nome.trim().split(/\s+/);return partes.length>1?partes[0]+' '+partes[partes.length-1]:nome;}
+function rotuloPrioridadeTarefa(valor, campo){
+  var prioridade = PRIORIDADES_GRAFICOS_TAREFAS.find(function(p){ return p[campo || 'v'] === valor; });
+  return prioridade ? prioridade.nome : valor;
+}
+function rotuloFaseTarefa(fase){
+  if(fase === 'Replica') return 'Réplica';
+  if(fase === 'Cumprimento de Sentenca') return 'Cumprimento de Sentença';
+  return fase;
+}
 function classePrazoRoscaTarefa(t){var s=situacaoPrazoTarefa(t.status==='concluida'?Object.assign({},t,{status:'pendente'}):t);return s?s.classe:'sem';}
 function dadosGraficosTarefas(){
   var abertas=obterTarefasFiltradas().filter(function(t){return t.status!=='concluida';});
@@ -3508,8 +3518,9 @@ function renderGraficosTarefas(){
   });
 }
 function selecionarFiltroRoscaTarefa(id,valor,prefixo){
-  var d=document.getElementById(id);d.dataset.valor=valor;d.querySelector('.dropdown-custom-valor span').textContent=prefixo+': '+valor;
-  d.querySelectorAll('.dropdown-custom-opcao').forEach(function(o){o.classList.toggle('selecionada',o.textContent.trim()===valor);});
+  var d=document.getElementById(id);d.dataset.valor=valor;
+  d.querySelector('.dropdown-custom-valor span').textContent=prefixo+': '+(id==='dropFiltroPrioridade'?rotuloPrioridadeTarefa(valor,'filtro'):valor);
+  d.querySelectorAll('.dropdown-custom-opcao').forEach(function(o){o.classList.toggle('selecionada',(o.dataset.valor||o.textContent.trim())===valor);});
 }
 function aplicarFatiaTarefa(chave,valor){
   var x=(gruposRoscasTarefas[chave]||[]).find(function(i){return i.v===valor;});if(!x)return;
@@ -3684,13 +3695,13 @@ var colunasConcluidasExpandidas = {};
 var organizacaoColunasKanban = {};
 
 var opcoesOrganizacaoKanban = {
-  inteligente:{ rotulo:'Prioridade por prazo', curto:'Prazo', descricao:'Prazos proximos sobem automaticamente' },
-  manual:{ rotulo:'Manual', curto:'Manual', descricao:'Definida ao arrastar os cards' },
+  inteligente:{ rotulo:'Prioridade por prazo', curto:'Prazo', descricao:'Prazos próximos sobem automaticamente' },
+  manual:{ rotulo:'Manual', curto:'Manual', descricao:'Definida ao arrastar os cartões' },
   prazo_proximo:{ rotulo:'Prazo mais próximo', curto:'Prazo', descricao:'Da data mais próxima para a mais distante' },
   prazo_distante:{ rotulo:'Prazo mais distante', curto:'Prazo', descricao:'Da data mais distante para a mais próxima' },
   titulo_az:{ rotulo:'Título, A a Z', curto:'A a Z', descricao:'Ordem alfabética crescente' },
   titulo_za:{ rotulo:'Título, Z a A', curto:'Z a A', descricao:'Ordem alfabética decrescente' },
-  prioridade:{ rotulo:'Prioridade', curto:'Prioridade', descricao:'Urgente, alta, media e baixa' },
+  prioridade:{ rotulo:'Prioridade', curto:'Prioridade', descricao:'Urgente, alta, média e baixa' },
   responsavel:{ rotulo:'Responsável', curto:'Responsável', descricao:'Em ordem alfabética do responsável' }
 };
 
@@ -3793,7 +3804,7 @@ function definirOrganizacaoColuna(colunaId, modo){
   if(!opcoesOrganizacaoKanban[modo]) return;
   organizacaoColunasKanban[colunaId] = modo;
   aplicarFiltrosERenderizar();
-  mostrarToast('Organizacao da coluna atualizada para <strong>' + escaparHtml(obterTextoOrdenacaoColuna(colunaId, false)) + '</strong>.', 'info');
+  mostrarToast('Organização da coluna atualizada para <strong>' + escaparHtml(obterTextoOrdenacaoColuna(colunaId, false)) + '</strong>.', 'info');
 }
 
 function htmlOpcoesOrganizacaoColuna(colunaId){
@@ -4089,7 +4100,7 @@ function criarCardTarefaEl(tarefa){
     metaProcessoHtml = '<div class="meta-processo-card icone-processo-tooltip">' +
       '<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="#8b93a8" stroke-width="1.4"/></svg>' +
       escaparHtml(tarefa.processoVinculado.cliente) +
-      '<div class="tooltip-processo">Processo: ' + escaparHtml(tarefa.processoVinculado.numero) + '<br>Tribunal: ' + escaparHtml(tarefa.processoVinculado.tribunal) + '<br>Fase: ' + escaparHtml(tarefa.processoVinculado.fase) + '</div>' +
+      '<div class="tooltip-processo">Processo: ' + escaparHtml(tarefa.processoVinculado.numero) + '<br>Tribunal: ' + escaparHtml(tarefa.processoVinculado.tribunal) + '<br>Fase: ' + escaparHtml(rotuloFaseTarefa(tarefa.processoVinculado.fase)) + '</div>' +
       '</div>';
   }
 
@@ -4102,7 +4113,7 @@ function criarCardTarefaEl(tarefa){
   // T183 (14/11, Dr. Victor: "muita informação"): à vista só o essencial (etiqueta, título, cliente, subtarefas,
   // responsável e prazo; desde 14/11 também o NÚMERO DO PROCESSO; prioridade só quando é alta ou urgente); o resto (status, quem passou, compartilhada,
   // atalhos Ficha/Intimações) fica só na janela (17/11: o cartão não expande ao passar o mouse).
-  var prioridadeHtml = (tarefa.prioridade === 'alta' || tarefa.prioridade === 'urgente') ? '<span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + tarefa.prioridade + '</span>' : '';
+  var prioridadeHtml = (tarefa.prioridade === 'alta' || tarefa.prioridade === 'urgente') ? '<span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span>' : '';
   var seloPedidoHtml = tarefaPedidoClaude(tarefa) ? '<div class="selo-pedido-claude" title="O Saga IA pediu isto para você trazer; quando você trouxer na conversa, ele mesmo dá como concluído">Pedido do Saga IA</div>' : '';
   var compartilhadaHtml = !podeMexer ? '<div class="selo-compartilhada-card"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>Compartilhada com você</div>' : ((tarefa.compartilhadaCom || []).length ? '<div class="selo-compartilhada-card"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="2"/></svg>Compartilhada com ' + tarefa.compartilhadaCom.length + '</div>' : '');
   // 14/11 (Dr. Victor: "bater o olho e SEMPRE ver o número do processo"): o número fica À VISTA no cartão, como texto
@@ -4290,18 +4301,18 @@ function renderizarKanban(tarefasFiltradas){
       : '';
     var menuAdministrativo = podeGerenciarColunas
       ? '<div class="divisor-menu-coluna"></div>' +
-          '<div class="menu-coluna-secao-titulo">Administracao</div>' +
+          '<div class="menu-coluna-secao-titulo">Administração</div>' +
           '<button type="button" class="item-menu-coluna" data-acao="renomear">Renomear coluna</button>' +
           '<button type="button" class="item-menu-coluna item-excluir" data-acao="excluir">Excluir coluna</button>'
       : '';
 
     var menuColunaHtml =
       '<div class="menu-coluna-kanban">' +
-        '<button class="btn-menu-coluna" data-acao="menu-coluna" aria-label="Organizar cards da coluna" title="Organizar cards">' +
+        '<button class="btn-menu-coluna" data-acao="menu-coluna" aria-label="Organizar cartões da coluna" title="Organizar cartões">' +
           '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h10M5 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
         '</button>' +
         '<div class="dropdown-menu-coluna">' +
-          '<div class="menu-coluna-secao-titulo">Organizar cards</div>' +
+          '<div class="menu-coluna-secao-titulo">Organizar cartões</div>' +
           htmlOpcoesOrganizacaoColuna(coluna.id) +
           itemOcultar +
           menuAdministrativo +
@@ -4313,7 +4324,7 @@ function renderizarKanban(tarefasFiltradas){
         '<div class="coluna-kanban-titulo-wrap">' +
           '<span class="coluna-kanban-titulo">' + escaparHtml(coluna.nome) + '</span>' +
           '<span class="contagem-coluna-kanban">' + tarefasDaColuna.length + '</span>' +
-          '<span class="indicador-ordenacao-coluna" title="Organizacao: ' + escaparHtml(obterTextoOrdenacaoColuna(coluna.id, false)) + '">' + escaparHtml(obterTextoOrdenacaoColuna(coluna.id, true)) + '</span>' +
+          '<span class="indicador-ordenacao-coluna" title="Organização: ' + escaparHtml(obterTextoOrdenacaoColuna(coluna.id, false)) + '">' + escaparHtml(obterTextoOrdenacaoColuna(coluna.id, true)) + '</span>' +
         '</div>' +
         menuColunaHtml +
       '</div>' +
@@ -4592,9 +4603,9 @@ function criarLinhaTabela(tarefa){
     '<td>' + (tarefa.tipo === 'pessoal' ? 'Pessoal' : 'Processo') + '</td>' +
     '<td>' + (tarefa.processoVinculado ? '<span class="lista-proc-num">' + escaparHtml(tarefa.processoVinculado.numero) + (window.SagaTribunais ? SagaTribunais.icone(tarefa.processoVinculado.numero) : '') + '</span>' + htmlAtalhosLigacao(tarefa.processoVinculado) : '-') + '</td>' +
     '<td>' + (tarefa.processoVinculado ? tarefa.processoVinculado.tribunal : '-') + '</td>' +
-    '<td>' + (tarefa.processoVinculado ? tarefa.processoVinculado.fase : '-') + '</td>' +
+    '<td>' + (tarefa.processoVinculado ? escaparHtml(rotuloFaseTarefa(tarefa.processoVinculado.fase)) : '-') + '</td>' +
     '<td>' + escaparHtml(idsResponsaveisTarefa(tarefa).map(nomeUsuario).join(', ') || '-') + '</td>' +
-    '<td><span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + tarefa.prioridade + '</span></td>' +
+    '<td><span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span></td>' +
     '<td>' + seloEtiquetaTarefa(tarefa) + '</td>' +
     '<td>' + badgePrazoHtml + '</td>' +
     '<td><div class="acoes-linha-tarefa">' +
@@ -4705,7 +4716,7 @@ document.getElementById('btnConfirmarExclusaoTarefa').addEventListener('click', 
   document.getElementById('modalTarefa').classList.remove('aberto');
   idTarefaParaExcluir = null;
   aplicarFiltrosERenderizar();
-  mostrarToast('Tarefa excluida.', 'sucesso');
+  mostrarToast('Tarefa excluída.', 'sucesso');
 });
 
 /* =====================================================================
@@ -5137,7 +5148,7 @@ function selecionarProcessoNoModal(processo){
   } else cliRO.textContent = processo.cliente;
   var infoTrib = window.SagaTribunais ? SagaTribunais.tribunal(processo.numero) : null;
   document.getElementById('readonlyTribunal').textContent = infoTrib ? infoTrib.sigla + (infoTrib.secao ? ' · ' + infoTrib.uf : '') : processo.tribunal;
-  document.getElementById('readonlyFase').textContent = processo.fase;
+  document.getElementById('readonlyFase').textContent = rotuloFaseTarefa(processo.fase);
   // (11/11, Dr. Victor) o mesmo atalho das Intimações: copia o número e abre o site do tribunal (para peticionar)
   var atalhoTrib = window.SagaTribunais ? SagaTribunais.icone(processo.numero, {botao:true}) : '';
   var boxTrib = document.getElementById('readonlyTribAtalhoBox');
@@ -5182,7 +5193,7 @@ async function buscarProcessosModal(termo){
     encontrados.forEach(function(p){
       var item = document.createElement('div');
       item.className = 'item-autocomplete-processo';
-      item.innerHTML = '<div>' + escaparHtml(p.numero) + '</div><div class="meta-autocomplete">' + escaparHtml(p.cliente + ' - ' + p.tribunal + ' - ' + p.fase) + '</div>';
+      item.innerHTML = '<div>' + escaparHtml(p.numero) + '</div><div class="meta-autocomplete">' + escaparHtml(p.cliente + ' - ' + p.tribunal + ' - ' + rotuloFaseTarefa(p.fase)) + '</div>';
       item.addEventListener('click', function(){ selecionarProcessoNoModal(p); });
       resultado.appendChild(item);
     });
@@ -5532,7 +5543,7 @@ document.getElementById('btnSalvarTarefa').addEventListener('click', async funct
    SECAO: MINI CALENDARIO INTERATIVO
 ===================================================================== */
 
-var nomesMeses = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var nomesMeses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var diasSemanaLabels = ['D','S','T','Q','Q','S','S'];
 var dataMiniCalendarioAtiva = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 var dataMiniCalendarioSelecionada = null;
@@ -5566,7 +5577,7 @@ function abrirEventosDoDia(isoDate){
   lista.innerHTML = '';
 
   if(tarefas.length === 0){
-    lista.innerHTML = '<div class="estado-vazio-eventos-dia">Não existem tarefas com prazo nesta data.<br>Use o botao Nova Tarefa para criar uma.</div>';
+    lista.innerHTML = '<div class="estado-vazio-eventos-dia">Não existem tarefas com prazo nesta data.<br>Use o botão Nova Tarefa para criar uma.</div>';
   } else {
     tarefas.forEach(function(tarefa){
       var item = document.createElement('button');
@@ -5578,7 +5589,7 @@ function abrirEventosDoDia(isoDate){
         '<span class="corpo-evento-dia">' +
           '<span class="titulo-evento-dia">' + escaparHtml(tarefa.titulo) + '</span>' +
           '<span class="meta-evento-dia">' +
-            '<span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + tarefa.prioridade + '</span>' +
+            '<span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span>' +
             '<span>' + escaparHtml(processo) + '</span>' +
             (tarefa.status === 'concluida' ? '<span style="color:var(--success); font-weight:700;">Concluída</span>' : '') +
           '</span>' +
@@ -5676,7 +5687,7 @@ function reconstruirOpcoesMulti(idLista, itens){
     var el = document.createElement('div');
     el.className = 'opcao-multi-check';
     el.setAttribute('data-valor', item.valor);
-    el.innerHTML = '<div class="caixa-check-multi"></div>' + (item.prefixoHtml || '') + escaparHtml(item.valor);
+    el.innerHTML = '<div class="caixa-check-multi"></div>' + (item.prefixoHtml || '') + escaparHtml(item.rotulo || item.valor);
     lista.insertBefore(el, botao);
   });
   ativarOpcoesMultiCheck(lista);
@@ -5691,7 +5702,7 @@ function atualizarListasDeFiltro(){
   }));
   var fases = {};
   window.SAGA_TASKS.forEach(function(t){ if(t.processoVinculado) fases[t.processoVinculado.fase] = true; });
-  reconstruirOpcoesMulti('listaMultiFase', Object.keys(fases).sort().map(function(f){ return { valor:f }; }));
+  reconstruirOpcoesMulti('listaMultiFase', Object.keys(fases).sort().map(function(f){ return { valor:f, rotulo:rotuloFaseTarefa(f) }; }));
 }
 
 /* 17/11 (Dr. Victor): voltar sem perder os filtros. O estado da tela (filtros, busca, visão, lista, página,
@@ -5724,9 +5735,9 @@ function sincronizarUiFiltrosTarefas(){
     var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Status', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
     var valor = filtrosAtivos[mapaChaveFiltroSimples[idDrop]];
     var opcoes = dropdown.querySelectorAll('.dropdown-custom-opcao');
-    var achou = Array.prototype.find.call(opcoes, function(o){ return o.textContent.trim() === valor; }) || opcoes[0];
+    var achou = Array.prototype.find.call(opcoes, function(o){ return (o.dataset.valor || o.textContent.trim()) === valor; }) || opcoes[0];
     opcoes.forEach(function(o){ o.classList.toggle('selecionada', o === achou); });
-    if(achou){ dropdown.querySelector('.dropdown-custom-valor span').textContent = prefixo + ': ' + achou.textContent.trim(); dropdown.setAttribute('data-valor', achou.textContent.trim()); }
+    if(achou){ dropdown.querySelector('.dropdown-custom-valor span').textContent = prefixo + ': ' + achou.textContent.trim(); dropdown.setAttribute('data-valor', achou.dataset.valor || achou.textContent.trim()); }
   });
   document.querySelectorAll('#visaoTarefas [data-visao]').forEach(function(x){ x.classList.toggle('ativo', x.dataset.visao === filtrosAtivos.visao); });
 }

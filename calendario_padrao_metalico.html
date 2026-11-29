@@ -6,7 +6,7 @@
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMMADV Sistema | Calendario</title>
+<title>VMMADV Sistema | Calendário</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -503,7 +503,7 @@
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="ano-texto" id="anoRapidoTexto">2026</div>
-      <button class="btn-nav-cal" id="anoSeguinteRapido" aria-label="Proximo ano">
+      <button class="btn-nav-cal" id="anoSeguinteRapido" aria-label="Próximo ano">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -516,7 +516,7 @@
   <div class="modal-comp">
     <div class="modal-comp-header">
       <h3 id="modalCompTitulo">Novo Compromisso</h3>
-      <button class="btn-fechar-modal" id="btnFecharModalComp" aria-label="Fechar modal">
+      <button class="btn-fechar-modal" id="btnFecharModalComp" aria-label="Fechar janela">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -524,7 +524,7 @@
     <div class="aviso-serie" id="avisoSerie" hidden></div>
     <div class="campo-modal sat-evento" id="satEvento" hidden></div>
     <div class="campo-modal">
-      <label>Titulo</label>
+      <label>Título</label>
       <input type="text" id="compTitulo" placeholder="Ex.: Audiência - Cliente Fulano" maxlength="200">
     </div>
     <div class="campo-modal">
@@ -539,7 +539,7 @@
     </div>
     <div class="grid-2-campos">
       <div class="campo-modal">
-        <label>Inicio</label>
+        <label>Início</label>
         <input type="datetime-local" id="compInicio">
       </div>
       <div class="campo-modal">
@@ -576,7 +576,7 @@
       <input type="hidden" id="compProcessoId">
     </div>
     <div class="campo-modal">
-      <label>Observacao</label>
+      <label>Observação</label>
       <textarea id="compObservacao" placeholder="Informações adicionais..."></textarea>
     </div>
     <div class="campo-modal" id="campoAtribuir">
@@ -618,13 +618,13 @@
   <div class="modal-comp modal-tarefa">
     <div class="modal-comp-header">
       <h3>Tarefa</h3>
-      <button class="btn-fechar-modal" id="btnFecharModalTarefa" aria-label="Fechar modal">
+      <button class="btn-fechar-modal" id="btnFecharModalTarefa" aria-label="Fechar janela">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
     <div id="tarefaBadge" class="badge-prazo-modal normal">No prazo</div>
     <div class="campo-modal">
-      <label>Titulo</label>
+      <label>Título</label>
       <input type="text" id="tarefaTitulo" disabled>
     </div>
     <div class="campo-modal">
@@ -645,7 +645,7 @@
 <!-- MODAL CONFIRMAR EXCLUSAO -->
 <div class="modal-gen-overlay" id="modalConfirmarExclusao">
   <div class="modal-gen-caixa">
-    <h4>Confirmar exclusao</h4>
+    <h4>Confirmar exclusão</h4>
     <p id="textoConfirmarExclusao">Deseja realmente excluir este compromisso? Esta ação não pode ser desfeita.</p>
     <div class="modal-gen-botoes">
       <button class="btn-gen-cancelar" id="btnCancelarExclusao">Cancelar</button>
@@ -707,8 +707,8 @@ var visSelecionada = 'particular';
 var compAbertoAg = null; // compromisso aberto na janela (num evento que se repete: a data clicada, com _serie)
 var COLUNAS_COMP = 'id, titulo, tipo, data_hora_inicio, data_hora_fim, local_ou_link, observacao, criado_por_id, processo_id, responsavel_id, concluido, concluido_em, comentario_conclusao, situacao, visibilidade, repete, repete_ate, ocorrencias_concluidas, pessoa_id, modalidade, canal, contato_telefone, contato_email, atendimento_resposta_id';
 
-var NOMES_MESES  = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-var NOMES_SEMANA = ['Dom','Seg','Ter','Qua','Qui','Sex','Sab'];
+var NOMES_MESES  = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var NOMES_SEMANA = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 
 // ================================================================
 // TOAST
@@ -1416,7 +1416,7 @@ function renderizarMes() {
   // Header dias da semana
   var header = document.createElement('div');
   header.className = 'dias-semana-header';
-  ['Dom','Seg','Ter','Qua','Qui','Sex','Sab'].forEach(function(d) {
+  ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(function(d) {
     var el = document.createElement('div');
     el.className = 'dia-semana-label';
     el.textContent = d;
@@ -1663,7 +1663,7 @@ function abrirPainelDia(date) {
   var ev = eventosNoDia(date);
   var total = ev.comp.length + ev.tar.length;
 
-  var meses = ['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   document.getElementById('painelDiaData').textContent = date.getDate() + ' de ' + meses[date.getMonth()];
   document.getElementById('painelDiaSub').textContent  = total + (total === 1 ? ' evento agendado' : ' eventos agendados');
 
@@ -1778,7 +1778,7 @@ function renderizarLegenda() {
 
     popover.querySelector('.btn-excluir-legenda').addEventListener('click', function(e) {
       e.stopPropagation();
-      document.getElementById('textoConfirmarExclusao').textContent = 'Deseja remover a categoria "' + cat.nome + '" da legenda? Os compromissos existentes com este tipo não serão alterados.';
+      document.getElementById('textoConfirmarExclusao').textContent = 'Deseja remover a categoria "' + nomeDoTipo(tipo) + '" da legenda? Os compromissos existentes com este tipo não serão alterados.';
       _cbExcluir = function() {
         delete categoriasMap[tipo];
         salvarPreferencias();
@@ -1789,7 +1789,7 @@ function renderizarLegenda() {
       popover.classList.remove('aberto');
     });
 
-    item.innerHTML = '<div class="pontinho-legenda" style="background:' + escaparHtml(cat.cor) + ';"></div><span>' + escaparHtml(cat.nome) + '</span>';
+    item.innerHTML = '<div class="pontinho-legenda" style="background:' + escaparHtml(cat.cor) + ';"></div><span>' + escaparHtml(nomeDoTipo(tipo)) + '</span>';
     item.appendChild(popover);
 
     item.addEventListener('click', function(e) {
@@ -2047,7 +2047,7 @@ document.getElementById('btnSalvarComp').addEventListener('click', async functio
   var procId  = document.getElementById('compProcessoId').value || null;
 
   if (!titulo)          { showToast('Informe o título do compromisso.', 'erro'); return; }
-  if (!inicio)          { showToast('Informe a data e hora de inicio.', 'erro'); return; }
+  if (!inicio)          { showToast('Informe a data e a hora de início.', 'erro'); return; }
   if (!tipoSelecionado) { showToast('Selecione o tipo do compromisso.', 'erro'); return; }
 
   var payload = {
@@ -2121,7 +2121,7 @@ document.getElementById('btnExcluirComp').addEventListener('click', function() {
     try {
       var r = await _sb.from('compromissos').delete().eq('id', editandoId);
       if (r.error) throw r.error;
-      showToast('Compromisso excluido.', 'sucesso');
+      showToast('Compromisso excluído.', 'sucesso');
       document.getElementById('modalCompromisso').classList.remove('aberto');
       await carregarEventos();
     } catch(e) {

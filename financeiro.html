@@ -214,7 +214,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   <section class="tab-pane" id="aba-escritorios">
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-title">Honorários por escritório e participante</div>
-      <div class="panel-sub">Vem das colunas de honorários da planilha do Jurídico e da Captação (Totais, VMM, Sarmento, Ancref, Parceiros, Equipe), todas em <b>% do valor da causa</b>. Ex.: honorários de 25% → VMM 12%, Sarmento 12%, Ancref 1%. O valor em R$ é o percentual aplicado ao valor da causa.</div>
+      <div class="panel-sub">Vêm das colunas de honorários da planilha do Jurídico e da Captação (Totais, VMM, Sarmento, Ancref, Parceiros, Equipe), todas em <b>% do valor da causa</b>. Ex.: honorários de 25% → VMM 12%, Sarmento 12%, Ancref 1%. O valor em R$ é o percentual aplicado ao valor da causa.</div>
     </div>
     <div class="esc-filtros">
       <label for="escTese">Tipo de ação</label><select id="escTese"><option value="">Todos</option></select>
@@ -333,9 +333,9 @@ var state={escritorios:[],escTese:'',escFase:'',escPart:'',aba:'visao',processos
   parcelas:[],temParcelas:false,filtroParc:'abertas',tipoParc:'honorarios',buscaPa:''};
 
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function moeda(n){return n==null||isNaN(n)?'—':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function moeda(n){return n==null||isNaN(n)?'Sem valor':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function num(v){return v==null||v===''?null:Number(v);}
-function dataBR(d){if(!d)return '—';var p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function dataBR(d){if(!d)return 'Sem data';var p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
 function hojeISO(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function mascaraCpf(c){var l=String(c||'').replace(/\D/g,'');return l.length===11?l.slice(0,3)+'.'+l.slice(3,6)+'.'+l.slice(6,9)+'-'+l.slice(9):(c||'');}
 function showToast(msg,tipo){var w=document.getElementById('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},4200);}
@@ -569,11 +569,11 @@ function renderProcessos(){
       '<td><div class="cli">'+esc(p.cliente)+'</div><div class="sub">'+esc(mascaraCpf(p.cpf))+'</div></td>'+
       '<td>'+(p.tese?etq(p.tese,p.tese_cor):'')+'<div class="sub">'+esc(p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):'Sem número')+'</div></td>'+
       '<td class="num">'+moeda(p.valor_causa)+'</td>'+
-      '<td class="num">'+(p.percentual_honorarios==null?'—':Number(p.percentual_honorarios).toLocaleString('pt-BR')+'%')+'</td>'+
+      '<td class="num">'+(p.percentual_honorarios==null?'Sem percentual':Number(p.percentual_honorarios).toLocaleString('pt-BR')+'%')+'</td>'+
       '<td class="num">'+moeda(p.valor_expectativa)+'</td>'+
       '<td class="num">'+moeda(p.valor_honorarios_sentenca)+'</td>'+
       '<td class="num">'+moeda(p.valor_recebido)+'</td>'+
-      '<td class="num">'+(Number(p.valor_distribuido)?moeda(p.valor_distribuido):'—')+'</td>'+
+      '<td class="num">'+(Number(p.valor_distribuido)?moeda(p.valor_distribuido):'Sem distribuição')+'</td>'+
       '<td>'+etq(E.nome,E.cor)+'</td></tr>';
   }).join('');
   tb.querySelectorAll('[data-proc]').forEach(function(tr){tr.addEventListener('click',function(){abrirProcesso(tr.dataset.proc);});});
@@ -766,8 +766,8 @@ function renderLancamentos(){
     var v=Number(l.valor)*(l.tipo==='despesa'?-1:1);if(l.situacao==='confirmado')total+=v;
     var p=state.processos.find(function(x){return x.processo_id===l.processo_id;});
     return '<tr data-lanc="'+esc(l.id)+'"><td>'+dataBR(l.data_lancamento)+'</td><td>'+etq(l.tipo==='receita'?'Receita':'Despesa',l.tipo==='receita'?'#2fae7a':'#e5636a')+'</td>'+
-      '<td><div class="cli">'+esc(l.descricao)+'</div>'+(l.observacao?'<div class="sub">'+(window.SagaTexto?SagaTexto.html(l.observacao):esc(l.observacao))+'</div>':'')+'</td><td>'+esc(l.categoria||'—')+'</td>'+
-      '<td>'+(p?esc(p.cliente)+'<div class="sub">'+esc(p.tese||'')+'</div>':'—')+'</td><td>'+(l.situacao==='previsto'?etq('Previsto','#e0a93b'):etq('Confirmado','#4b8af5'))+'</td>'+
+      '<td><div class="cli">'+esc(l.descricao)+'</div>'+(l.observacao?'<div class="sub">'+(window.SagaTexto?SagaTexto.html(l.observacao):esc(l.observacao))+'</div>':'')+'</td><td>'+esc(l.categoria||'Sem categoria')+'</td>'+
+      '<td>'+(p?esc(p.cliente)+'<div class="sub">'+esc(p.tese||'')+'</div>':'Sem processo')+'</td><td>'+(l.situacao==='previsto'?etq('Previsto','#e0a93b'):etq('Confirmado','#4b8af5'))+'</td>'+
       '<td class="num '+(l.tipo==='receita'?'pos':'neg')+'">'+(l.tipo==='despesa'?'− ':'')+moeda(l.valor)+'</td></tr>';
   }).join('')+'<tr><td colspan="6" style="text-align:right;font-weight:700">Saldo confirmado no filtro</td><td class="num '+(total<0?'neg':'pos')+'" style="font-weight:700">'+moeda(total)+'</td></tr>';
   tb.querySelectorAll('[data-lanc]').forEach(function(tr){tr.addEventListener('click',function(){abrirLancamento(tr.dataset.lanc);});});
@@ -819,9 +819,9 @@ function renderParcelas(){
     else if(p.pago_em)sit=etq('Paga em '+dataBR(p.pago_em),'#2fae7a')+(p.forma?'<div class="sub">'+esc(p.forma)+'</div>':'')+(Number(p.desconto||0)>0?'<div class="sub">desconto de '+moeda(p.desconto)+'</div>':'');
     else if(d<0)sit=etq('Atrasada há '+(-d)+' dia'+(d===-1?'':'s'),'#e5636a');
     else sit=etq(d===0?'Vence hoje':'Vence em '+d+' dia'+(d===1?'':'s'),d<=7?'#e0a93b':'#4b8af5');
-    var proc=p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):(p.processo_id?'Sem número':'—');
+    var proc=p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):(p.processo_id?'Sem número':'Sem processo');
     return '<tr data-pessoa="'+esc(p.pessoa_id)+'" style="cursor:pointer" title="Abrir a ficha do cliente"><td>'+dataBR(p.vencimento)+'</td>'+
-      '<td><div class="cli">'+esc(p.cliente||'—')+'</div>'+((p.descricao||p.tipo_nome)?'<div class="sub">'+esc(p.descricao||p.tipo_nome)+(p.pagador?' · paga: '+esc(p.pagador):'')+'</div>':'')+'</td>'+
+      '<td><div class="cli">'+esc(p.cliente||'Não informado')+'</div>'+((p.descricao||p.tipo_nome)?'<div class="sub">'+esc(p.descricao||p.tipo_nome)+(p.pagador?' · pagador: '+esc(p.pagador):'')+'</div>':'')+'</td>'+
       '<td>'+esc(proc)+'</td><td>'+p.numero+'/'+p.n_parcelas+'</td><td>'+sit+'</td><td class="num">'+moeda(val(p))+'</td></tr>';
   }).join('')+'<tr><td colspan="5" style="text-align:right;font-weight:700">Total no filtro</td><td class="num" style="font-weight:700">'+moeda(total)+'</td></tr>';
   tb.querySelectorAll('[data-pessoa]').forEach(function(tr){tr.addEventListener('click',function(){var u='ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(tr.dataset.pessoa)+'&foco=pagamentos';if(window.sagaIrPara)sagaIrPara(u);else location.href=u;});});
@@ -966,7 +966,7 @@ function renderEscritorios(){
   var semCausa=L.filter(function(p){return !(Number(p.valor_causa)>0);}).length;
   var passa=L.filter(function(p){if(p.pct_total==null)return false;var soma=['pct_vmm','pct_sarmento','pct_ancref','pct_parceiros','pct_equipe'].reduce(function(s,k){return s+(Number(p[k])||0);},0);return soma>Number(p.pct_total)+0.001;});
   var av='';
-  if(semCausa)av+='<div class="aviso">⚠ '+semCausa+' processo(s) com percentual mas sem valor da causa: entram com R$ 0,00. Preencha o valor da causa na planilha ou na ficha.</div>';
+  if(semCausa)av+='<div class="aviso">⚠ '+semCausa+' processo(s) com percentual, mas sem valor da causa: entram com R$ 0,00. Preencha o valor da causa na planilha ou na ficha.</div>';
   if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+' processo(s) a soma das partes (VMM, Sarmento, Ancref, Parceiros, Equipe) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'.</div>';
   if(!state.escritorios.length)av+='<div class="aviso">Nenhum processo com honorários em percentual ainda. Preencha as colunas "Honorários - Totais", "Honorários - VMM" etc. na planilha do Jurídico ou da Captação.</div>';
   document.getElementById('avisoEscritorios').innerHTML=av;
@@ -1071,7 +1071,7 @@ async function mostrarMinhaParte(veFinanceiro){
     '<div class="dist-card"><h3>A receber agora</h3><div class="dist-linha"><span>O escritório já recebeu</span><b>'+moeda(aPagar)+'</b></div></div>'+
     '<div class="dist-card"><h3>Já pago a você</h3><div class="dist-linha"><span>Total</span><b class="pos">'+moeda(pago)+'</b></div></div></div>'+
     '<div class="panel"><div class="tabela-wrap"><table><thead><tr><th>Cliente</th><th>Tipo de ação</th><th>Sua parte</th><th>Etapa</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>'+
-    L.map(function(x){return '<tr><td>'+esc(x.cliente||'—')+(x.codigo?'<div class="sub">'+esc(x.codigo)+'</div>':'')+'</td><td>'+esc(x.tese||'—')+'</td><td>'+esc(ROTULO_ORIGEM[x.origem]||'Distribuição')+'</td><td>'+esc(ETAPA[x.etapa]||'—')+'</td><td class="num">'+moeda(x.valor)+'</td><td>'+(x.pago?'Pago'+(x.data_pagamento?' em '+dataBR(x.data_pagamento):''):'Previsto')+'</td></tr>';}).join('')+
+    L.map(function(x){return '<tr><td>'+esc(x.cliente||'Não informado')+(x.codigo?'<div class="sub">'+esc(x.codigo)+'</div>':'')+'</td><td>'+esc(x.tese||'Sem tipo de ação')+'</td><td>'+esc(ROTULO_ORIGEM[x.origem]||'Distribuição')+'</td><td>'+esc(ETAPA[x.etapa]||'Sem etapa')+'</td><td class="num">'+moeda(x.valor)+'</td><td>'+(x.pago?'Pago'+(x.data_pagamento?' em '+dataBR(x.data_pagamento):''):'Previsto')+'</td></tr>';}).join('')+
     '</tbody></table></div><div class="sub" style="margin-top:8px">O valor acompanha o processo: usa o que o escritório recebeu; antes disso, a sentença ou a expectativa. Equipe = parte igual entre todos da equipe; Jurídico = parte de quem trabalhou no processo.</div></div>';
 }
 init().catch(function(e){showToast('Erro ao abrir o financeiro: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
