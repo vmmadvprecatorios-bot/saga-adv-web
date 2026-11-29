@@ -523,10 +523,10 @@ span.ps-origem-btn{cursor:default}
           </section>
 
           <section class="secao" data-bloco="checklists">
-            <div class="secao-titulo secao-titulo-actions"><span>Checklists</span></div>
+            <div class="secao-titulo secao-titulo-actions"><span>Listas de verificação</span></div>
             <div class="checklist-list" id="checklistList"></div>
             <div class="menu-modelos-checklist">
-              <button class="btn-add-checklist" id="btnAddChecklist">+ Adicionar Checklist</button>
+              <button class="btn-add-checklist" id="btnAddChecklist">+ Adicionar lista de verificação</button>
               <div class="dropdown-modelos" id="dropdownModelos"></div>
             </div>
           </section>
@@ -580,16 +580,16 @@ span.ps-origem-btn{cursor:default}
 <div class="modal-overlay" id="pastasCriarModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Criar pastas</h3><p>Marque só as pastas que quer e clique em Criar. As que já existem não são criadas de novo.</p></div><button class="modal-close" data-close-modal="pastasCriarModal">✕</button></div><div class="modal-body"><div class="pc-topo"><b>Pastas pré-prontas</b><button type="button" class="pc-organizar" id="pcOrganizar" hidden>Organizar a lista</button></div><div class="pc-lista" id="pcLista"></div><div class="pc-admin" id="pcAdmin" hidden><div class="pc-nova"><input type="text" id="pcNovaNome" maxlength="120" placeholder="Nova pasta pré-pronta (ex.: Contratos)" autocomplete="off"><button type="button" class="btn-secondary" id="pcNovaAdd">+ Pôr na lista</button></div><button type="button" class="pc-tiradas-btn" id="pcVerTiradas">Ver as tiradas da lista</button><div class="pc-tiradas" id="pcTiradas" hidden></div><div class="pc-erro" id="pcErro" role="alert"></div></div><p class="pc-auto">Automáticas (o SAGA cria sozinho): <b>Pesquisa &gt; Busca</b> e <b>Pesquisa &gt; Espelhos do TRF</b>.</p><div class="pc-livre"><b>Pasta livre</b><div class="form-field"><label for="pcLivreNome">Nome (opcional)</label><input id="pcLivreNome" type="text" maxlength="120" placeholder="Ex.: Correspondências com o INSS" autocomplete="off"></div><div class="form-field"><label for="pcLivreDestino">Colocar dentro de</label><select id="pcLivreDestino" class="pasta-select"></select></div><p class="pc-dica">Depois de criada, qualquer pasta pode ser renomeada, movida ou removida no ⋯ ao lado do nome.</p></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="pastasCriarModal">Cancelar</button><button class="btn-primary" id="pcCriar">Criar</button></div></div></div>
 <div class="modal-overlay" id="docPessoalModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Documento pessoal</h3><p>Documento pessoal (RG, CPF, CNH, comprovante de residência, certidões, procuração...) fica ligado à PESSOA e aparece em todas as abas em que ela é parte. Documento do processo fica só na aba do processo.</p></div><button class="modal-close" data-close-modal="docPessoalModal">✕</button></div><div class="modal-body"><p class="dp-dica" id="dpNomeDoc"></p><div class="form-field"><label for="dpDono">De quem é este documento</label><select id="dpDono"></select></div></div><div class="modal-foot"><button class="btn-secondary" id="dpVoltarProcesso" hidden>Voltar a ser do processo</button><button class="btn-secondary" data-close-modal="docPessoalModal">Cancelar</button><button class="btn-primary" id="dpSalvar">Salvar</button></div></div></div><div class="modal-overlay" id="docPuxarModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Puxar documentos pessoais</h3><p>Marque de quem e quais documentos pessoais devem aparecer nesta aba. O arquivo não é copiado: é o mesmo documento, só ligado a mais um processo.</p></div><button class="modal-close" data-close-modal="docPuxarModal">✕</button></div><div class="modal-body" id="dpPuxarLista"></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="docPuxarModal">Cancelar</button><button class="btn-primary" id="dpPuxarSalvar">Puxar para esta aba</button></div></div></div><div class="modal-overlay" id="pastaModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="pastaModalTitulo">Nova pasta</h3><p id="pastaModalSub">Organize os documentos do cliente.</p></div><button class="modal-close" data-close-modal="pastaModal">✕</button></div><div class="modal-body"><div class="form-field" id="pastaCampoNome"><label for="pastaNome">Nome da pasta</label><input id="pastaNome" type="text" maxlength="120" placeholder="Ex.: Documentos pessoais" autocomplete="off"></div><div class="form-field" id="pastaCampoDestino"><label for="pastaDestino" id="pastaDestinoRotulo">Colocar dentro de</label><select id="pastaDestino" class="pasta-select"></select></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="pastaModal">Cancelar</button><button class="btn-primary" id="pastaSalvar">Salvar</button></div></div></div>
 <div class="modal-overlay" id="deleteProcessModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir processo</h3><p>O processo será removido do sistema e deixará de aparecer nesta ficha.</p></div><button class="modal-close" data-close-modal="deleteProcessModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Deseja realmente excluir o processo <strong id="deleteProcessLabel" style="color:var(--text)"></strong>? Os comentários, documentos e tarefas vinculados deixarão de ser exibidos.</p></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="deleteProcessModal">Cancelar</button><button class="btn-danger" id="deleteProcessButton">Excluir processo</button></div></div></div>
-<div class="modal-overlay" id="checklistItemModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Adicionar item ao checklist</h3><p>Inclua uma nova atividade de acompanhamento.</p></div><button class="modal-close" data-close-modal="checklistItemModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="checklistItemInput">Descrição do item</label><input id="checklistItemInput" type="text" placeholder="Ex.: Conferir documento complementar"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="checklistItemModal">Cancelar</button><button class="btn-primary" id="saveChecklistItemButton">Adicionar item</button></div></div></div>
-<div class="modal-overlay" id="customChecklistModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Criar checklist personalizado</h3><p>Defina o título e o primeiro item deste checklist.</p></div><button class="modal-close" data-close-modal="customChecklistModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="customChecklistName">Nome do checklist</label><input id="customChecklistName" type="text" placeholder="Ex.: Conferência de documentos"></div><div class="form-field"><label for="customChecklistFirstItem">Primeiro item</label><input id="customChecklistFirstItem" type="text" placeholder="Ex.: Revisar todos os anexos"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="customChecklistModal">Cancelar</button><button class="btn-primary" id="saveCustomChecklistButton">Criar checklist</button></div></div></div>
-<div class="modal-overlay" id="returnModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Editar retorno agendado</h3><p>Esta agenda reflete automaticamente no Kanban e nos filtros.</p></div><button class="modal-close" data-close-modal="returnModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="returnDate">Data</label><input id="returnDate" type="date" value="2026-06-23"></div><div class="form-field"><label for="returnTime">Horário</label><input id="returnTime" type="time" value="14:30"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="returnModal">Cancelar</button><button class="btn-primary" id="saveReturnButton">Salvar retorno</button></div></div></div>
+<div class="modal-overlay" id="checklistItemModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Adicionar item à lista de verificação</h3><p>Inclua uma nova atividade de acompanhamento.</p></div><button class="modal-close" data-close-modal="checklistItemModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="checklistItemInput">Descrição do item</label><input id="checklistItemInput" type="text" placeholder="Ex.: Conferir documento complementar"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="checklistItemModal">Cancelar</button><button class="btn-primary" id="saveChecklistItemButton">Adicionar item</button></div></div></div>
+<div class="modal-overlay" id="customChecklistModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Criar lista de verificação personalizada</h3><p>Defina o título e o primeiro item desta lista de verificação.</p></div><button class="modal-close" data-close-modal="customChecklistModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="customChecklistName">Nome da lista de verificação</label><input id="customChecklistName" type="text" placeholder="Ex.: Conferência de documentos"></div><div class="form-field"><label for="customChecklistFirstItem">Primeiro item</label><input id="customChecklistFirstItem" type="text" placeholder="Ex.: Revisar todos os anexos"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="customChecklistModal">Cancelar</button><button class="btn-primary" id="saveCustomChecklistButton">Criar lista de verificação</button></div></div></div>
+<div class="modal-overlay" id="returnModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Editar retorno agendado</h3><p>O retorno aparece automaticamente no Kanban e nos filtros.</p></div><button class="modal-close" data-close-modal="returnModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="returnDate">Data</label><input id="returnDate" type="date" value="2026-06-23"></div><div class="form-field"><label for="returnTime">Horário</label><input id="returnTime" type="time" value="14:30"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="returnModal">Cancelar</button><button class="btn-primary" id="saveReturnButton">Salvar retorno</button></div></div></div>
 <div class="modal-overlay" id="taskModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="taskModalTitle">Adicionar tarefa</h3><p id="taskModalSub">Registre uma tarefa rápida vinculada a esta ficha.</p></div><button class="modal-close" data-close-modal="taskModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="taskTitleInput">Tarefa</label><input id="taskTitleInput" type="text" placeholder="Descreva a tarefa"></div><div class="form-field"><label for="taskResponsavelSelect">Responsável</label><div id="taskResponsavelSelect"></div></div><div class="form-field"><label for="taskDeadlineInput">Prazo</label><input id="taskDeadlineInput" type="date"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="taskModal">Cancelar</button><button class="btn-primary" id="saveTaskButton">Salvar tarefa</button></div></div></div>
 <div class="modal-overlay" id="pedirAgenteModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Pedir ao agente de petições</h3><p>O pedido entra na fila. Na próxima vez que o Dr. Victor abrir o agente no computador, ele trabalha o processo e o resultado volta para esta ficha.</p></div><button class="modal-close" data-close-modal="pedirAgenteModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="pedirAgenteTipo">O que o agente deve fazer</label><select id="pedirAgenteTipo"><option value="analisar_processo">Analisar o processo</option><option value="atualizar_ficha">Atualizar a ficha do processo</option><option value="preparar_peticao">Preparar petição</option><option value="relatorio_cliente">Fazer relatório ao cliente</option></select></div><div class="form-field"><label for="pedirAgenteObs">Observação (opcional)</label><textarea id="pedirAgenteObs" placeholder="Ex.: ver se já dá para pedir a penhora; conferir o cálculo..."></textarea></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="pedirAgenteModal">Cancelar</button><button class="btn-primary" id="enviarPedidoAgente">Pedir ao agente</button></div></div></div>
 <div class="modal-overlay" id="editCommentModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Editar comentário</h3><p>Atualize o conteúdo do comentário selecionado.</p></div><button class="modal-close" data-close-modal="editCommentModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="editCommentInput">Comentário</label><textarea id="editCommentInput"></textarea></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="editCommentModal">Cancelar</button><button class="btn-primary" id="saveCommentEditButton">Salvar comentário</button></div></div></div>
 <div class="modal-overlay" id="deleteCommentModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir comentário</h3><p>Esta ação remove o comentário do histórico desta ficha.</p></div><button class="modal-close" data-close-modal="deleteCommentModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Deseja remover este comentário do histórico?</p></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="deleteCommentModal">Cancelar</button><button class="btn-danger" id="deleteCommentButton">Excluir comentário</button></div></div></div>
 
 <!-- Modal: adicionar telefone -->
-<div class="modal-overlay" id="addTelefoneModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="addTelModalTitle">Adicionar telefone</h3><p>Informe o número e escolha as opções de cadastro.</p></div><button class="modal-close" data-close-modal="addTelefoneModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="addTelInput">Número</label><input id="addTelInput" type="tel" placeholder="(XX) 9 XXXX-XXXX"></div><div class="form-field"><label>Tipo</label><div id="addTelTipoSelect"></div></div><div class="form-field" id="addTelTipoDetalheField" style="display:none"><label for="addTelTipoDetalhe">Especifique o tipo</label><input id="addTelTipoDetalhe" type="text" placeholder="Ex: Recado, Trabalho anterior" maxlength="60"></div><div class="form-field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addTelWhatsapp" style="accent-color:var(--gold)"> Aceita WhatsApp</label><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addTelPrincipal" style="accent-color:var(--gold)"> Telefone principal</label></div><div id="editTelAviso" style="display:none;font-size:9.5px;color:var(--warning);padding:2px 0">Alterar o número remove a validação deste telefone.</div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="addTelefoneModal">Cancelar</button><button class="btn-primary" id="saveAddTelefoneButton">Adicionar</button></div></div></div>
+<div class="modal-overlay" id="addTelefoneModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="addTelModalTitle">Adicionar telefone</h3><p>Informe o número e escolha as opções de cadastro.</p></div><button class="modal-close" data-close-modal="addTelefoneModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="addTelInput">Número</label><input id="addTelInput" type="tel" placeholder="(XX) 9 XXXX-XXXX"></div><div class="form-field"><label>Tipo</label><div id="addTelTipoSelect"></div></div><div class="form-field" id="addTelTipoDetalheField" style="display:none"><label for="addTelTipoDetalhe">Especifique o tipo</label><input id="addTelTipoDetalhe" type="text" placeholder="Ex.: Recado, trabalho anterior" maxlength="60"></div><div class="form-field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addTelWhatsapp" style="accent-color:var(--gold)"> Aceita WhatsApp</label><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addTelPrincipal" style="accent-color:var(--gold)"> Telefone principal</label></div><div id="editTelAviso" style="display:none;font-size:9.5px;color:var(--warning);padding:2px 0">Alterar o número remove a validação deste telefone.</div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="addTelefoneModal">Cancelar</button><button class="btn-primary" id="saveAddTelefoneButton">Adicionar</button></div></div></div>
 
 <!-- Modal: adicionar e-mail -->
 <div class="modal-overlay" id="addEmailModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="addEmailModalTitle">Adicionar e-mail</h3><p>Informe o e-mail e escolha as opções de cadastro.</p></div><button class="modal-close" data-close-modal="addEmailModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="addEmailInput">E-mail</label><input id="addEmailInput" type="text" placeholder="nome@exemplo.com"></div><div class="form-field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addEmailPrincipal" style="accent-color:var(--gold)"> E-mail principal</label></div><div id="editEmailAviso" style="display:none;font-size:9.5px;color:var(--warning);padding:2px 0">Alterar o e-mail remove a validação deste e-mail.</div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="addEmailModal">Cancelar</button><button class="btn-primary" id="saveAddEmailButton">Adicionar e-mail</button></div></div></div>
@@ -601,7 +601,7 @@ span.ps-origem-btn{cursor:default}
 <div class="modal-overlay" id="excluirEmailModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir e-mail</h3><p>O e-mail será marcado como excluído e não aparecerá mais na ficha.</p></div><button class="modal-close" data-close-modal="excluirEmailModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Deseja excluir o e-mail <strong id="excluirEmailLabel" style="color:var(--text)"></strong>?</p></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="excluirEmailModal">Cancelar</button><button class="btn-danger" id="confirmarExcluirEmailButton">Excluir e-mail</button></div></div></div>
 
 <!-- Modal: adicionar endereco -->
-<div class="modal-overlay" id="addEnderecoModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="addEnderecoModalTitle">Adicionar endereço</h3><p>Informe o endereço e escolha as opções de cadastro.</p></div><button class="modal-close" data-close-modal="addEnderecoModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="addEnderecoInput">Endereço</label><input id="addEnderecoInput" type="text" placeholder="Rua, número, complemento"></div><div class="grid-dados"><div class="form-field"><label for="addEnderecoCidade">Cidade</label><input id="addEnderecoCidade" type="text" placeholder="Cidade"></div><div class="form-field"><label for="addEnderecoUf">UF</label><select id="addEnderecoUf"><option value="">UF</option><option>AC</option><option>AL</option><option>AM</option><option>AP</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MG</option><option>MS</option><option>MT</option><option>PA</option><option>PB</option><option>PE</option><option>PI</option><option>PR</option><option>RJ</option><option>RN</option><option>RO</option><option>RR</option><option>RS</option><option>SC</option><option>SE</option><option>SP</option><option>TO</option></select></div></div><div class="form-field"><label for="addEnderecoCep">CEP</label><input id="addEnderecoCep" type="text" inputmode="numeric" placeholder="00000-000"></div><div class="form-field"><label>Tipo</label><div id="addEnderecoTipoSelect"></div></div><div class="form-field" id="addEnderecoTipoDetalheField" style="display:none"><label for="addEnderecoTipoDetalhe">Especifique o tipo</label><input id="addEnderecoTipoDetalhe" type="text" placeholder="Ex: Endereço de correspondência, Escritório antigo" maxlength="60"></div><div class="form-field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addEnderecoPrincipal" style="accent-color:var(--gold)"> Endereço principal</label></div><div id="editEnderecoAviso" style="display:none;font-size:9.5px;color:var(--warning);padding:2px 0">Alterar o endereço remove a validação deste endereço.</div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="addEnderecoModal">Cancelar</button><button class="btn-primary" id="saveAddEnderecoButton">Adicionar endereço</button></div></div></div>
+<div class="modal-overlay" id="addEnderecoModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="addEnderecoModalTitle">Adicionar endereço</h3><p>Informe o endereço e escolha as opções de cadastro.</p></div><button class="modal-close" data-close-modal="addEnderecoModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="addEnderecoInput">Endereço</label><input id="addEnderecoInput" type="text" placeholder="Rua, número, complemento"></div><div class="grid-dados"><div class="form-field"><label for="addEnderecoCidade">Cidade</label><input id="addEnderecoCidade" type="text" placeholder="Cidade"></div><div class="form-field"><label for="addEnderecoUf">UF</label><select id="addEnderecoUf"><option value="">UF</option><option>AC</option><option>AL</option><option>AM</option><option>AP</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MG</option><option>MS</option><option>MT</option><option>PA</option><option>PB</option><option>PE</option><option>PI</option><option>PR</option><option>RJ</option><option>RN</option><option>RO</option><option>RR</option><option>RS</option><option>SC</option><option>SE</option><option>SP</option><option>TO</option></select></div></div><div class="form-field"><label for="addEnderecoCep">CEP</label><input id="addEnderecoCep" type="text" inputmode="numeric" placeholder="00000-000"></div><div class="form-field"><label>Tipo</label><div id="addEnderecoTipoSelect"></div></div><div class="form-field" id="addEnderecoTipoDetalheField" style="display:none"><label for="addEnderecoTipoDetalhe">Especifique o tipo</label><input id="addEnderecoTipoDetalhe" type="text" placeholder="Ex.: Endereço de correspondência, escritório antigo" maxlength="60"></div><div class="form-field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addEnderecoPrincipal" style="accent-color:var(--gold)"> Endereço principal</label></div><div id="editEnderecoAviso" style="display:none;font-size:9.5px;color:var(--warning);padding:2px 0">Alterar o endereço remove a validação deste endereço.</div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="addEnderecoModal">Cancelar</button><button class="btn-primary" id="saveAddEnderecoButton">Adicionar endereço</button></div></div></div>
 
 <!-- Modal: excluir endereco -->
 <div class="modal-overlay" id="excluirEnderecoModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir endereço</h3><p>O endereço será marcado como excluído e não aparecerá mais na ficha.</p></div><button class="modal-close" data-close-modal="excluirEnderecoModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Deseja excluir o endereço <strong id="excluirEnderecoLabel" style="color:var(--text)"></strong>?</p></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="excluirEnderecoModal">Cancelar</button><button class="btn-danger" id="confirmarExcluirEnderecoButton">Excluir endereço</button></div></div></div>
@@ -618,7 +618,7 @@ span.ps-origem-btn{cursor:default}
   <div class="modal large">
     <div class="modal-head"><div class="modal-title-stack"><h3>Nova Consulta de Localização</h3><p>Cole o resultado da consulta ou envie o PDF emitido pelo sistema externo.</p></div><button class="modal-close" data-close-modal="locationImportModal">✕</button></div>
     <div class="modal-body">
-      <div class="import-mode-tabs" id="locationImportTabs"><button class="import-mode-tab active" type="button" data-location-mode="text">Colar texto</button><button class="import-mode-tab" type="button" data-location-mode="pdf">Upload de PDF</button></div>
+      <div class="import-mode-tabs" id="locationImportTabs"><button class="import-mode-tab active" type="button" data-location-mode="text">Colar texto</button><button class="import-mode-tab" type="button" data-location-mode="pdf">Enviar PDF</button></div>
       <div class="location-import-pane active" id="locationTextPane"><label class="form-field" for="locationRawText"><span>Texto da consulta</span><textarea class="location-import-text" id="locationRawText" placeholder="Cole aqui o texto copiado da página de resultado da consulta, Lemit ou Data Solution."></textarea></label></div>
       <div class="location-import-pane" id="locationPdfPane"><input class="hidden" id="locationPdfInput" type="file" accept=".pdf"><div class="location-pdf-zone" id="locationPdfZone" tabindex="0" role="button" aria-label="Selecionar PDF de consulta"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Arraste o PDF da consulta aqui</b><span>Ou clique para selecionar um arquivo PDF emitido pelo Lemit ou Data Solution.</span></div><div class="location-file-selected" id="locationFileSelected"></div></div>
       <div class="location-processing" id="locationProcessing"><div class="processing-spinner"></div><b>Organizando dados da consulta</b><span>Identificando origem, campos e informações que já existem no histórico.</span></div>
@@ -756,6 +756,7 @@ function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 function nowLabel(){return new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',' às');}
 function getActiveProcess(){return state.processos.find(item=>item.id===state.activeProcessId);}
+function rotuloListaVerificacao(nome){return nome==='Checklist de Localização'?'Lista de verificação de localização':nome;}
 function getChecklist(id){return getActiveProcess()?.checklists.find(item=>item.id===id);}
 function getTimelineItem(id){return getActiveProcess()?.timeline.find(item=>item.id===id);}
 function emptyState(title,text){return '<div class="empty-process-state"><div class="empty-process-icon">+</div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></div>';}
@@ -944,7 +945,7 @@ async function abrirOrigemProcesso(){
   state.origemForm=SagaOrigem.formulario(document.getElementById('origemFormRoot'),{id:'Ficha',origemId:p.origemId,campanhaId:p.campanhaOrigemId,admin:state.adminSistema===true});
   const outros=state.processos.filter(x=>x.id!==p.id&&!x.origemId&&!x.campanhaOrigemId);
   document.getElementById('origemTodosWrap').hidden=!outros.length;document.getElementById('origemTodos').checked=false;
-  document.getElementById('origemTodosTxt').textContent='Usar o mesmo nos outros '+outros.length+' processo(s) deste cliente que ainda estão sem origem';
+  document.getElementById('origemTodosTxt').textContent='Usar a mesma origem '+(outros.length===1?'no outro processo deste cliente que ainda está sem origem':'nos outros '+outros.length+' processos deste cliente que ainda estão sem origem');
   openModal('origemClienteModal');
 }
 async function salvarOrigemProcesso(){
@@ -991,7 +992,7 @@ function renderBarraContatos(grid){
   const podeLer=Boolean(state.pessoaRow&&state.pessoaRow.id)&&perms.pessoasEditar===true;
   barra.innerHTML='<span class="cc-barra-tit">Contatos</span>'
     +'<button type="button" class="cc-barra-btn" id="ccTodos"></button>'
-    +(podeLer?'<button type="button" class="cc-barra-btn cc-ler" id="ccLerConsulta" title="Lemit, Data Solution: o SAGA lê aqui no navegador, você confere e ele preenche os contatos do alto e a Localização. O arquivo não fica guardado.">Ler consulta (PDF ou print)</button>':'');
+    +(podeLer?'<button type="button" class="cc-barra-btn cc-ler" id="ccLerConsulta" title="Lemit, Data Solution: o SAGA lê aqui no navegador, você confere e ele preenche os contatos do alto e a Localização. O arquivo não fica guardado.">Ler consulta (PDF ou captura de tela)</button>':'');
   barra.querySelector('#ccTodos').addEventListener('click',()=>{
     const arts=[...grid.querySelectorAll('.cc-grupo')];const fechar=arts.some(a=>!a.classList.contains('cc-fechado'));
     arts.forEach(a=>alternarGrupoContato(a,fechar));
@@ -1263,7 +1264,7 @@ async function alterarChecklists(ctx,alterar){
     return salvo;
   }catch(erro){
     processo.checklists=antes;
-    showToast('Não foi possível salvar os checklists desta pessoa.','error');
+    showToast('Não foi possível salvar as listas de verificação desta pessoa.','error');
     return false;
   }finally{
     checklistsSalvando=false;
@@ -1273,7 +1274,7 @@ async function alterarChecklists(ctx,alterar){
 function avisoDesfazerChecklist(ctx,listId,itemId,removido,posicao){
   const aviso=document.createElement('div');
   aviso.className='checklist-desfazer';aviso.setAttribute('role','status');
-  const texto=document.createElement('span');texto.textContent=itemId?'Item excluído.':'Checklist excluído.';
+  const texto=document.createElement('span');texto.textContent=itemId?'Item excluído.':'Lista de verificação excluída.';
   const botao=document.createElement('button');botao.type='button';botao.textContent='Desfazer';
   let area=document.getElementById('checklistDesfazerArea');
   if(!area){area=document.createElement('div');area.id='checklistDesfazerArea';document.body.appendChild(area);}
@@ -1284,7 +1285,7 @@ function avisoDesfazerChecklist(ctx,listId,itemId,removido,posicao){
     if(!processo){showToast('Volte à ficha de origem para desfazer.','warning');return;}
     if(!podeEditarChecklists())return;
     const lista=itemId?processo.checklists.find(l=>l.id===listId):null;
-    if(itemId&&!lista){showToast('Restaure o checklist antes de desfazer a exclusão do item.','warning');return;}
+    if(itemId&&!lista){showToast('Restaure a lista de verificação antes de desfazer a exclusão do item.','warning');return;}
     botao.disabled=true;clearTimeout(timer);
     const salvo=await alterarChecklists(ctx,p=>{
       const itens=itemId?p.checklists.find(l=>l.id===listId).itens:p.checklists;
@@ -1302,8 +1303,8 @@ async function excluirChecklist(listId,itemId){
   const posicao=itens?.findIndex(i=>i.id===(itemId||listId));
   if(posicao==null||posicao<0)return;
   const removido=JSON.parse(JSON.stringify(itens[posicao]));
-  const mensagem=itemId?'Excluir este item do checklist?':'Excluir o checklist "'+lista.nome+'"? Serão removidos '+lista.itens.length+' '+(lista.itens.length===1?'item.':'itens.');
-  if(!(await sagaConfirmar(itemId?'Excluir item':'Excluir checklist',mensagem,'Excluir')))return;
+  const mensagem=itemId?'Excluir este item da lista de verificação?':'Excluir a lista de verificação "'+rotuloListaVerificacao(lista.nome)+'"? '+(lista.itens.length===1?'Será removido 1 item.':'Serão removidos '+lista.itens.length+' itens.');
+  if(!(await sagaConfirmar(itemId?'Excluir item':'Excluir lista de verificação',mensagem,'Excluir')))return;
   if(!podeEditarChecklists()||!processoDoChecklist(ctx)||state.activeProcessId!==ctx.processoId)return;
   const el=elementoChecklist(listId,itemId);
   // Bloqueia novos comandos durante a saída, antes de iniciar a gravação.
@@ -1328,7 +1329,7 @@ function editarTextoChecklist(listId,itemId){
   if(!item||!el||el.querySelector('input'))return;
   const campo=itemId?'texto':'nome';
   const editor=document.createElement('span');editor.className='checklist-editor';
-  const input=document.createElement('input');input.type='text';input.value=item[campo];input.setAttribute('aria-label',itemId?'Texto do item':'Nome do checklist');
+  const input=document.createElement('input');input.type='text';input.value=item[campo];input.setAttribute('aria-label',itemId?'Texto do item':'Nome da lista de verificação');
   const salvar=document.createElement('button');salvar.type='button';salvar.textContent='✓';salvar.setAttribute('aria-label','Salvar texto');
   const cancelar=document.createElement('button');cancelar.type='button';cancelar.textContent='✕';cancelar.setAttribute('aria-label','Cancelar edição');
   const cancelarEdicao=()=>{el.textContent=item[campo];};
@@ -1363,12 +1364,12 @@ function renderChecklists(){
   const editar=perms.pessoasEditar===true;
   const botao=(acao,texto,titulo,desativado=false)=>'<button type="button" data-cl-acao="'+acao+'" aria-label="'+titulo+'" title="'+titulo+'"'+(desativado||checklistsSalvando?' disabled':'')+'>'+texto+'</button>';
   if(!process.checklists.length){
-    root.innerHTML=emptyState('Nenhum checklist criado',editar?'Adicione um modelo ou crie um checklist específico para este processo.':'Este processo ainda não tem checklists.');
+    root.innerHTML=emptyState('Nenhuma lista de verificação criada',editar?'Adicione um modelo ou crie uma lista de verificação específica para este processo.':'Este processo ainda não tem listas de verificação.');
   }else root.innerHTML=process.checklists.map((list,li)=>{
     const total=list.itens.length,done=list.itens.filter(item=>item.feito).length,pct=total?Math.round(done/total*100):0;
-    return '<div class="checklist-bloco" data-checklist-id="'+esc(list.id)+'"><div class="checklist-cabecalho"><div class="checklist-titulo-grupo"><span class="checklist-nome">'+esc(list.nome)+'</span></div><span class="checklist-progresso-texto">'+done+'/'+total+'</span>'+
-      (editar?'<button type="button" class="checklist-mais" data-cl-acao="menu" aria-label="Opções do checklist" aria-expanded="false">⋯</button>':'')+'</div>'+
-      (editar?'<div class="checklist-menu" role="group" aria-label="Opções do checklist" hidden>'+botao('editar','Renomear','Renomear checklist')+botao('subir','↑ Subir','Subir checklist',li===0)+botao('descer','↓ Descer','Descer checklist',li===process.checklists.length-1)+botao('excluir','Excluir checklist','Excluir checklist')+'</div>':'')+
+    return '<div class="checklist-bloco" data-checklist-id="'+esc(list.id)+'"><div class="checklist-cabecalho"><div class="checklist-titulo-grupo"><span class="checklist-nome">'+esc(rotuloListaVerificacao(list.nome))+'</span></div><span class="checklist-progresso-texto">'+done+'/'+total+'</span>'+
+      (editar?'<button type="button" class="checklist-mais" data-cl-acao="menu" aria-label="Opções da lista de verificação" aria-expanded="false">⋯</button>':'')+'</div>'+
+      (editar?'<div class="checklist-menu" role="group" aria-label="Opções da lista de verificação" hidden>'+botao('editar','Renomear','Renomear lista de verificação')+botao('subir','↑ Subir','Subir lista de verificação',li===0)+botao('descer','↓ Descer','Descer lista de verificação',li===process.checklists.length-1)+botao('excluir','Excluir lista de verificação','Excluir lista de verificação')+'</div>':'')+
       '<div class="barra-progresso-wrap"><div class="barra-progresso-fill" style="width:'+pct+'%"></div></div>'+list.itens.map((item,i)=>
         '<div class="checklist-item '+(item.feito?'concluido':'')+'" data-checklist-item-id="'+esc(item.id)+'"><button type="button" class="checklist-checkbox '+(item.feito?'marcado':'')+'" data-cl-acao="marcar" aria-label="'+(item.feito?'Desmarcar item':'Concluir item')+'"'+(!editar||checklistsSalvando?' disabled':'')+'>'+(item.feito?checkboxIcon():'')+'</button><span class="checklist-texto">'+esc(item.texto)+'</span>'+
         (editar?'<div class="checklist-item-acoes">'+botao('editar','✎','Editar texto')+botao('subir','↑','Subir item',i===0)+botao('descer','↓','Descer item',i===total-1)+botao('excluir','✕','Excluir item')+'</div>':'')+'</div>').join('')+
@@ -2434,7 +2435,7 @@ async function addChecklistFromTemplate(templateId){
   };
   document.getElementById('dropdownModelos').classList.remove('aberto');
   const salvo=await alterarChecklists(contextoChecklist(),p=>p.checklists.push(novaLista));
-  if(salvo){animarEntradaChecklist(novaLista.id);showToast('Checklist '+esc(template.nome)+' adicionado a este processo.','success');}
+  if(salvo){animarEntradaChecklist(novaLista.id);showToast('Lista de verificação '+esc(rotuloListaVerificacao(template.nome))+' adicionada a este processo.','success');}
 }
 async function submitComment(){
   const process=getActiveProcess();
@@ -2523,12 +2524,12 @@ async function saveChecklistItem(){
   const value=input.value.trim();
   const list=getChecklist(state.activeChecklistId);
   if(!value||!list){
-    showToast('Informe o item do checklist.','warning');
+    showToast('Informe o item da lista de verificação.','warning');
     return false;
   }
   const novoItem={id:'item-'+Date.now(),texto:value,feito:false};
   const salvo=await alterarChecklists(contextoChecklist(),p=>p.checklists.find(l=>l.id===list.id).itens.push(novoItem));
-  if(salvo){closeModal('checklistItemModal');animarEntradaChecklist(list.id,novoItem.id);showToast('Item adicionado ao checklist.','success');}
+  if(salvo){closeModal('checklistItemModal');animarEntradaChecklist(list.id,novoItem.id);showToast('Item adicionado à lista de verificação.','success');}
   return salvo;
 }
 async function saveCustomChecklist(){
@@ -2537,14 +2538,14 @@ async function saveCustomChecklist(){
   const first=document.getElementById('customChecklistFirstItem').value.trim();
   const process=getActiveProcess();
   if(!name||!first||!process){
-    showToast('Informe o nome e o primeiro item do checklist.','warning');
+    showToast('Informe o nome e o primeiro item da lista de verificação.','warning');
     return false;
   }
   const novaLista={id:'custom-'+Date.now(),nome:name,itens:[{id:'first-'+Date.now(),texto:first,feito:false}]};
   const salvo=await alterarChecklists(contextoChecklist(),p=>p.checklists.push(novaLista));
   if(salvo){
     closeModal('customChecklistModal');document.getElementById('dropdownModelos').classList.remove('aberto');
-    animarEntradaChecklist(novaLista.id);showToast('Checklist '+esc(name)+' adicionado a este processo.','success');
+    animarEntradaChecklist(novaLista.id);showToast('Lista de verificação '+esc(name)+' adicionada a este processo.','success');
   }
   return salvo;
 }
@@ -2723,7 +2724,7 @@ async function createNewProcess(){
   await carregarDetalhesProcesso(r.data.id);
   state.activeView='process';
   renderActiveProcess();
-  showToast(falhasExtras?'Processo criado, mas '+falhasExtras+' pessoa(s) não puderam ser incluídas. Inclua pelo bloco Partes do processo.':'Novo processo criado e vinculado à pessoa.',falhasExtras?'warning':'success');
+  showToast(falhasExtras?'Processo criado, mas '+(falhasExtras===1?'1 pessoa não pôde ser incluída.':falhasExtras+' pessoas não puderam ser incluídas.')+' Inclua pelo bloco Partes do processo.':'Novo processo criado e vinculado à pessoa.',falhasExtras?'warning':'success');
 }
 
 // Volta para a tela de onde a pessoa veio (Processos, Financeiro, Agenda, Tarefas...).
@@ -2773,13 +2774,13 @@ function prepareLocationReview(source){const extracted=buildMockLocationExtracti
 function reviewEntries(){const review=state.locationImport.review;if(!review)return [];const labels={telefones:'Telefone',emails:'E-mail',enderecos:'Endereço',familiares:'Vínculo familiar',empresas:'Participação societária',situacao:'Situação'};return Object.keys(labels).flatMap(type=>(review[type]||[]).map(item=>({type,label:labels[type],item})));}
 function locationKnownCount(){return ['telefones','emails','enderecos','familiares','empresas'].reduce((sum,type)=>sum+(state.localizacao[type]||[]).length,0);}
 function renderLocalizationView(){const root=document.getElementById('localizationViewRoot');const db=state.localizacao;const sections=[];if(db.telefones.length)sections.push(locationAccordion('telefones','Telefones',db.telefones.length,renderSimpleLocationList(db.telefones,'telefones')));if(db.emails.length)sections.push(locationAccordion('emails','E-mails',db.emails.length,renderSimpleLocationList(db.emails,'emails')));if(db.enderecos.length)sections.push(locationAccordion('enderecos','Endereços',db.enderecos.length,renderSimpleLocationList(db.enderecos,'enderecos')));if(db.familiares.length)sections.push(locationAccordion('familiares','Vínculos Familiares',db.familiares.length,renderFamilyTable(db.familiares)));if(db.empresas.length)sections.push(locationAccordion('empresas','Participação Societária',db.empresas.length,renderCompanyTable(db.empresas)));if(db.situacao&&db.situacao.status)sections.push(locationAccordion('situacao','Situação',1,renderSituation(db.situacao)));root.innerHTML='<div class="location-view-head"><div class="location-view-title"><h2>Dados de Localização</h2><p>Histórico consolidado de consultas externas para esta cliente.</p></div><button class="btn-primary" id="btnNewLocationQuery">'+localIcon()+'Nova Consulta</button></div><div class="location-kpis"><div class="location-kpi"><b>'+locationKnownCount()+'</b><span>Informações consolidadas</span></div><div class="location-kpi"><b>'+db.consultas.length+'</b><span>Consultas realizadas</span></div><div class="location-kpi"><b>'+db.familiares.length+'</b><span>Vínculos familiares</span></div></div>'+(sections.length?'<div class="location-accordion-list">'+sections.join('')+'</div>':'<div class="location-empty"><b>Nenhuma consulta registrada</b><p>Realize uma nova consulta para começar a consolidar informações externas de localização.</p></div>')+'<div class="location-query-log"><h3>Consultas realizadas</h3>'+renderLocationLog()+'</div>';document.getElementById('btnNewLocationQuery').addEventListener('click',openLocationImportModal);root.querySelectorAll('[data-location-accordion]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.locationAccordion;state.locationAccordion[key]=!state.locationAccordion[key];renderLocalizationView();}));}
-function locationAccordion(key,title,count,content){const open=!!state.locationAccordion[key];return '<section class="location-accordion '+(open?'open':'')+'"><button class="location-accordion-toggle" type="button" data-location-accordion="'+key+'"><span class="location-accordion-title">'+localIcon()+'<span><b>'+esc(title)+'</b><span>'+count+' item(ns)</span></span></span><i class="location-accordion-caret"></i></button><div class="location-accordion-content">'+content+'</div></section>';}
+function locationAccordion(key,title,count,content){const open=!!state.locationAccordion[key];return '<section class="location-accordion '+(open?'open':'')+'"><button class="location-accordion-toggle" type="button" data-location-accordion="'+key+'"><span class="location-accordion-title">'+localIcon()+'<span><b>'+esc(title)+'</b><span>'+count+(count===1?' item':' itens')+'</span></span></span><i class="location-accordion-caret"></i></button><div class="location-accordion-content">'+content+'</div></section>';}
 function renderSimpleLocationList(items,type){return '<div class="location-data-list">'+items.map(item=>'<div class="location-data-row"><div><b>'+esc(compactLocationValue(item,type))+'</b><small>Fonte: '+esc(item.fonte)+' , identificado em '+esc(item.data)+(type==='enderecos'?' , '+esc(item.tipo):'')+'</small></div><span class="source-badge">'+esc(item.fonte)+'</span></div>').join('')+'</div>';}
 function renderFamilyTable(items){return '<table class="location-table"><thead><tr><th>Nome</th><th>CPF</th><th>Grau de parentesco</th></tr></thead><tbody>'+items.map(item=>'<tr><td data-label="Nome">'+esc(item.nome)+'</td><td data-label="CPF">'+esc((window.sagaFmt?sagaFmt.cpf(item.cpf):item.cpf))+'</td><td data-label="Grau">'+esc(item.grau)+'</td></tr>').join('')+'</tbody></table>';}
 function renderCompanyTable(items){return '<table class="location-table"><thead><tr><th>Empresa</th><th>CNPJ</th><th>Participação</th></tr></thead><tbody>'+items.map(item=>'<tr><td data-label="Empresa">'+esc(item.nome)+'</td><td data-label="CNPJ">'+esc(item.cnpj)+'</td><td data-label="Participação">'+esc(item.percentual)+'</td></tr>').join('')+'</tbody></table>';}
 function renderSituation(item){const tone=normalizeTextValue(item.status)==='vivo'?'vivo':'falecido';return '<div class="location-situation"><span class="location-status-badge '+tone+'">'+esc(item.status)+'</span><span class="location-income">Faixa de renda: '+esc(item.renda||'Não informada')+' , fonte: '+esc(item.fonte)+' , '+esc(item.data)+'</span></div>';}
-function renderLocationLog(){if(!state.localizacao.consultas.length)return '';return state.localizacao.consultas.map(log=>'<div class="location-log-item"><div><b>'+esc(log.fonte)+'</b><small>'+esc(log.data)+' , '+esc(log.resumo)+'</small></div><span class="source-badge">'+log.novos+' novo(s)</span></div>').join('');}
-function renderLocationReview(){const container=document.getElementById('locationReview');const review=state.locationImport.review;if(!review){container.innerHTML='';container.classList.remove('visible');return;}const entries=reviewEntries();const newCount=entries.filter(entry=>entry.item.isNew).length;container.classList.add('visible');container.innerHTML='<div class="location-review-head"><div><b>Revisão da consulta</b><span>Fonte detectada: <strong>'+esc(review.source)+'</strong>. Itens já existentes serão ignorados automaticamente.</span></div><span class="source-badge">Fonte: '+esc(review.source)+'</span></div><div class="location-review-list">'+entries.map(entry=>'<div class="location-review-row"><div class="location-review-copy"><b>'+esc(entry.label)+'</b><small>'+esc(compactLocationValue(entry.item,entry.type))+'</small></div><span class="review-badge '+(entry.item.isNew?'new':'existing')+'">'+(entry.item.isNew?'Novo':'Já existente, ignorado')+'</span></div>').join('')+'</div>';document.getElementById('locationModalNote').textContent=newCount+' item(ns) novo(s) serão adicionados ao histórico da cliente.';document.getElementById('processLocationImportButton').textContent='Adicionar ao histórico do cliente';}
+function renderLocationLog(){if(!state.localizacao.consultas.length)return '';return state.localizacao.consultas.map(log=>'<div class="location-log-item"><div><b>'+esc(log.fonte)+'</b><small>'+esc(log.data)+', '+esc(String(log.resumo||'').replace(/^(\d+) informação\(ões\) nova\(s\) incorporada\(s\) ao histórico\.$/,(texto,qtd)=>(qtd==='1'?'1 informação nova incorporada':qtd+' informações novas incorporadas')+' ao histórico.'))+'</small></div><span class="source-badge">'+log.novos+(log.novos===1?' novo':' novos')+'</span></div>').join('');}
+function renderLocationReview(){const container=document.getElementById('locationReview');const review=state.locationImport.review;if(!review){container.innerHTML='';container.classList.remove('visible');return;}const entries=reviewEntries();const newCount=entries.filter(entry=>entry.item.isNew).length;container.classList.add('visible');container.innerHTML='<div class="location-review-head"><div><b>Revisão da consulta</b><span>Fonte detectada: <strong>'+esc(review.source)+'</strong>. Itens já existentes serão ignorados automaticamente.</span></div><span class="source-badge">Fonte: '+esc(review.source)+'</span></div><div class="location-review-list">'+entries.map(entry=>'<div class="location-review-row"><div class="location-review-copy"><b>'+esc(entry.label)+'</b><small>'+esc(compactLocationValue(entry.item,entry.type))+'</small></div><span class="review-badge '+(entry.item.isNew?'new':'existing')+'">'+(entry.item.isNew?'Novo':'Já existente, ignorado')+'</span></div>').join('')+'</div>';document.getElementById('locationModalNote').textContent=(newCount===1?'1 item novo será adicionado':newCount+' itens novos serão adicionados')+' ao histórico do cliente.';document.getElementById('processLocationImportButton').textContent='Adicionar ao histórico do cliente';}
 function openLocationImportModal(){state.locationImport={mode:'text',file:null,review:null,pendingTarget:null};document.getElementById('locationRawText').value='Consulta individual Lemit\nTelefones e vínculos localizados.';document.getElementById('locationFileSelected').classList.remove('visible');document.getElementById('locationFileSelected').innerHTML='';document.getElementById('locationProcessing').classList.remove('visible');document.getElementById('locationReview').classList.remove('visible');document.getElementById('locationTextPane').classList.add('active');document.getElementById('locationPdfPane').classList.remove('active');document.querySelectorAll('[data-location-mode]').forEach(button=>button.classList.toggle('active',button.dataset.locationMode==='text'));document.getElementById('locationModalNote').textContent='Os dados serão revisados antes de integrar o histórico da cliente.';const action=document.getElementById('processLocationImportButton');action.textContent='Processar e Organizar';openModal('locationImportModal');}
 function setLocationImportMode(mode){state.locationImport.mode=mode;document.getElementById('locationTextPane').classList.toggle('active',mode==='text');document.getElementById('locationPdfPane').classList.toggle('active',mode==='pdf');document.querySelectorAll('[data-location-mode]').forEach(button=>button.classList.toggle('active',button.dataset.locationMode===mode));}
 function selectLocationPdf(file){if(!file)return;state.locationImport.file=file;document.getElementById('locationFileSelected').classList.add('visible');document.getElementById('locationFileSelected').innerHTML='<span class="source-badge">PDF</span><span>'+esc(file.name)+' , '+Math.max(1,Math.round((file.size||0)/1024))+' KB</span>';}
@@ -2928,12 +2929,13 @@ if(false){setup();}
     const family=(state.localizacao.familiares||[]).find(item=>'familia:'+item.id===ownerKey);
     return family?.contatos?.[type]?.find(item=>item.id===itemId)||null;
   }
+  function rotuloStatusContato(status){return status==='E-mail inválido (bounce)'?'E-mail inválido':status;}
   function contactTypeLabel(type){return type==='telefones'?'telefone':type==='emails'?'e-mail':'endereço';}
   function contactValue(item,type){return type==='enderecos'?compactLocationValue(item,'enderecos'):item.valor;}
   function userInitials(name){return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'VM';}
   function formatContactHistoryText(entry){
     const person=entry.ownerKey==='cliente-principal'?'':' de '+entry.ownerName+' ('+entry.ownerDescription+')';
-    return 'Alterou o status do '+contactTypeLabel(entry.type)+' '+entry.value+person+' de '+entry.previousStatus+' para '+entry.nextStatus+'.';
+    return 'Alterou o status do '+contactTypeLabel(entry.type)+' '+entry.value+person+' de '+rotuloStatusContato(entry.previousStatus)+' para '+rotuloStatusContato(entry.nextStatus)+'.';
   }
   function recordContactHistory(item,type,owner,previousStatus,nextStatus,observation){
     state.localizacao.contatoHistorico.unshift({
@@ -2963,7 +2965,7 @@ if(false){setup();}
     item.observacao=note;
     recordContactHistory(item,type,owner,prior,item.status,typedNote);
     renderLocationContactView();
-    showToast(fromNote?'Observação registrada no histórico.':'Status atualizado para '+item.status+'.','success');
+    showToast(fromNote?'Observação registrada no histórico.':'Status atualizado para '+rotuloStatusContato(item.status)+'.','success');
   }
   function copyLocationText(value,label){
     const text=String(value||'');
@@ -2988,8 +2990,8 @@ if(false){setup();}
     const located=item.status==='Cliente localizado';
     return '<div class="contact-status-select" data-contact-status-select="'+esc(item.id)+'">'+
       '<button class="contact-status-trigger" type="button" data-contact-status-toggle="'+esc(item.id)+'" aria-label="Alterar status do contato">'+
-        '<span class="contact-status-value '+tone+(located?' located':'')+'"><i class="contact-status-dot"></i>'+(located?'<i class="double-check">✓✓</i>':'')+'<span>'+esc(item.status)+'</span></span><i class="contact-status-caret"></i></button>'+
-      '<div class="contact-status-menu">'+options.map(status=>'<button class="contact-status-option '+(status===item.status?'active':'')+'" type="button" data-contact-status-option="'+esc(status)+'" data-contact-owner="'+esc(owner.id)+'" data-contact-type="'+type+'" data-contact-id="'+esc(item.id)+'"><i class="contact-status-dot '+getStatusTone(type,status)+'"></i>'+esc(status)+'</button>').join('')+'</div></div>';
+        '<span class="contact-status-value '+tone+(located?' located':'')+'"><i class="contact-status-dot"></i>'+(located?'<i class="double-check">✓✓</i>':'')+'<span>'+esc(rotuloStatusContato(item.status))+'</span></span><i class="contact-status-caret"></i></button>'+
+      '<div class="contact-status-menu">'+options.map(status=>'<button class="contact-status-option '+(status===item.status?'active':'')+'" type="button" data-contact-status-option="'+esc(status)+'" data-contact-owner="'+esc(owner.id)+'" data-contact-type="'+type+'" data-contact-id="'+esc(item.id)+'"><i class="contact-status-dot '+getStatusTone(type,status)+'"></i>'+esc(rotuloStatusContato(status))+'</button>').join('')+'</div></div>';
   }
   function renderContactActions(item,type,owner){
     const value=contactValue(item,type);
@@ -3234,8 +3236,8 @@ async function carregarModelosChecklist(){
 function renderDropdownModelos(){
   const d=document.getElementById('dropdownModelos');if(!d)return;
   const ativos=(state.modelosChecklist||MODELOS_CHECKLIST_RESERVA).filter(m=>m.ativo!==false);
-  d.innerHTML=ativos.map(m=>'<button class="opcao-modelo" type="button" data-checklist-template="'+esc(m.id)+'">'+esc(m.nome)+'</button>').join('')+
-    '<button class="opcao-modelo personalizado" type="button" data-checklist-template="personalizado">+ Criar checklist personalizado</button>'+
+  d.innerHTML=ativos.map(m=>'<button class="opcao-modelo" type="button" data-checklist-template="'+esc(m.id)+'">'+esc(rotuloListaVerificacao(m.nome))+'</button>').join('')+
+    '<button class="opcao-modelo personalizado" type="button" data-checklist-template="personalizado">+ Criar lista de verificação personalizada</button>'+
     (state.adminSistema&&state.modelosChecklistBanco?'<button class="opcao-modelo personalizado" type="button" data-gerenciar-modelos>Gerenciar modelos…</button>':'');
 }
 function itensDoModelo(m){return (Array.isArray(m.itens)?m.itens:[]).map(String);}
@@ -3248,7 +3250,7 @@ function abrirGerenciarModelos(){
   let m=document.getElementById('modelosChecklistModal');
   if(!m){
     m=document.createElement('div');m.className='modal-overlay';m.id='modelosChecklistModal';
-    m.innerHTML='<div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Modelos de checklist</h3><p>O que aparece em "+ Adicionar Checklist". Mudanças valem para os próximos checklists; os que já estão nos processos ficam como estão.</p></div><button class="modal-close" type="button" data-fechar-modelos>✕</button></div><div class="modal-body" id="modelosChecklistCorpo"></div><div class="modal-foot"><button class="btn-secondary" type="button" data-fechar-modelos>Fechar</button></div></div>';
+    m.innerHTML='<div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Modelos de listas de verificação</h3><p>O que aparece em "+ Adicionar lista de verificação". As mudanças valem para as próximas listas de verificação. As listas que já estão nos processos ficam como estão.</p></div><button class="modal-close" type="button" data-fechar-modelos>✕</button></div><div class="modal-body" id="modelosChecklistCorpo"></div><div class="modal-foot"><button class="btn-secondary" type="button" data-fechar-modelos>Fechar</button></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-fechar-modelos]'))closeModal('modelosChecklistModal');});
   }
@@ -3270,7 +3272,7 @@ function renderGerenciarModelos(){
     const itens=itensDoModelo(md);
     box.querySelector('[data-mc-nome]').addEventListener('change',ev=>{const v=ev.target.value.trim();if(!v){ev.target.value=md.nome;return;}salvarModeloChecklist(md.id,{nome:v},'Modelo renomeado.');});
     box.querySelector('[data-mc-remover]').addEventListener('click',async()=>{
-      const ok=window.sagaConfirmar?await sagaConfirmar('Remover modelo','Tirar "'+md.nome+'" do menu? Os checklists que já estão nos processos continuam.','Remover'):true;
+      const ok=window.sagaConfirmar?await sagaConfirmar('Remover modelo','Tirar "'+md.nome+'" do menu? As listas de verificação que já estão nos processos continuam.','Remover'):true;
       if(!ok)return;const fim=()=>salvarModeloChecklist(md.id,{ativo:false},'Modelo removido do menu.');
       if(window.sagaRecolher)window.sagaRecolher(box,true,fim);else fim();
     });
@@ -3372,7 +3374,7 @@ async function abrirSeletorCliente(termo){
   listaEl.innerHTML=pessoas.map(p=>{
     const qtd=contagens[p.id]||0;
     const cidade=[p.municipio,p.uf].filter(Boolean).join('/');
-    return '<button class="client-picker-row" type="button" data-pessoa-id="'+p.id+'"><span class="client-picker-avatar">'+esc(iniciaisNome(p.nome_completo))+'</span><span class="client-picker-copy"><b>'+esc(p.nome_completo)+'</b><small>CPF '+esc(mascaraCpf(p.cpf))+(cidade?' , '+esc(cidade):'')+'</small></span><span class="client-picker-badge">'+qtd+' processo(s)</span></button>';
+    return '<button class="client-picker-row" type="button" data-pessoa-id="'+p.id+'"><span class="client-picker-avatar">'+esc(iniciaisNome(p.nome_completo))+'</span><span class="client-picker-copy"><b>'+esc(p.nome_completo)+'</b><small>CPF '+esc(mascaraCpf(p.cpf))+(cidade?' , '+esc(cidade):'')+'</small></span><span class="client-picker-badge">'+qtd+(qtd===1?' processo':' processos')+'</span></button>';
   }).join('');
   listaEl.querySelectorAll('[data-pessoa-id]').forEach(botao=>botao.addEventListener('click',()=>{
     const id=botao.dataset.pessoaId;
@@ -3773,7 +3775,7 @@ async function carregarCompromissos(processoId){
         tone:dias<=2?'atencao':'tranquilo',
         label:'Retorno Agendado',
         data:tsLabel(escolhido.data_hora_inicio),
-        contagem:dias<=0?'É hoje, acompanha o processo selecionado':('Faltam '+dias+' dia(s) para o retorno'),
+        contagem:dias<=0?'É hoje, acompanha o processo selecionado':(dias===1?'Falta 1 dia para o retorno':'Faltam '+dias+' dias para o retorno'),
         dateInput:escolhido.data_hora_inicio.slice(0,10),
         timeInput:inicio.toTimeString().slice(0,5),
         compromissoId:escolhido.id,
@@ -4149,7 +4151,7 @@ async function salvarChecklistsDaPessoa(processo=getActiveProcess()){
   if(!processo||!pessoaId)return false;
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){
-    showToast('Você não possui permissão para salvar os checklists desta pessoa.','warning');
+    showToast('Você não possui permissão para salvar as listas de verificação desta pessoa.','warning');
     return false;
   }
   try{
@@ -4171,7 +4173,7 @@ async function salvarChecklistsDaPessoa(processo=getActiveProcess()){
     state.pessoaRow.dados_extra=dadosAtuais;
     return true;
   }catch(erro){
-    showToast('Não foi possível salvar os checklists desta pessoa.','error');
+    showToast('Não foi possível salvar as listas de verificação desta pessoa.','error');
     return false;
   }
 }
@@ -4307,7 +4309,7 @@ async function baixarDocumento(docId){
   const permitido=await checkPerm('documentos','visualizar');
   if(!permitido){showToast('Você não possui permissão para baixar documentos.','warning');return false;}
   const doc=proc.documentos.find(item=>item.id===docId);
-  if(!doc||!doc.caminhoStorage){showToast('Documento não encontrado para download.','error');return false;}
+  if(!doc||!doc.caminhoStorage){showToast('Documento não encontrado para baixar.','error');return false;}
   try{
     const urlAssinada=await _sb.storage.from(BUCKET_DOCUMENTOS_CLIENTES).createSignedUrl(doc.caminhoStorage,300);
     if(urlAssinada.error)throw urlAssinada.error;
@@ -4322,7 +4324,7 @@ async function baixarDocumento(docId){
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(urlTemporaria);
-    showToast('Download iniciado.','success');
+    showToast('O arquivo começou a baixar.','success');
     return true;
   }catch(erro){
     showToast('Não foi possível baixar o documento: '+(erro.message||'erro desconhecido'),'error');
@@ -4536,7 +4538,7 @@ function renderVazioSemProcesso(){
   document.getElementById('processStatusTags').innerHTML='<div class="process-summary-copy"><strong>Processos ainda não carregados</strong><span>Esta etapa apresenta apenas os dados cadastrais reais da pessoa.</span></div>';
   document.getElementById('processDataHeading').innerHTML='';
   document.getElementById('processDataGrid').innerHTML='';
-  document.getElementById('checklistList').innerHTML=emptyState('Checklists indisponíveis','Os checklists serão carregados em etapa posterior.');
+  document.getElementById('checklistList').innerHTML=emptyState('Listas de verificação indisponíveis','As listas de verificação serão carregadas em etapa posterior.');
   document.getElementById('documentList').innerHTML=emptyState('Documentos indisponíveis','Os documentos serão carregados em etapa posterior.');
   document.getElementById('timeline').innerHTML=emptyState('Histórico indisponível','Comentários e eventos serão carregados em etapa posterior.');
   document.getElementById('blocoRetorno').innerHTML='';
@@ -4712,7 +4714,7 @@ function montarTipoSelectTel(valor,detalhe){
 }
 async function tornarTelefonePrincipal(telId){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar telefones.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar telefones.','warning');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para gerenciar telefones.','warning');return;}
   try{
@@ -4755,7 +4757,7 @@ function abrirModalEditarTel(telId){
 }
 async function salvarAdicionarTelefone(){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar telefones.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar telefones.','warning');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para adicionar telefones.','warning');return;}
   const rawNum=document.getElementById('addTelInput').value.replace(/\D/g,'');
@@ -4998,7 +5000,7 @@ async function executarExclusaoTelefone(){
 let _editEmailId=null;
 async function tornarEmailPrincipal(emailId){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar e-mails.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar e-mails.','warning');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para gerenciar e-mails.','warning');return;}
   try{
@@ -5034,7 +5036,7 @@ function abrirModalEditarEmail(emailId){
 }
 async function salvarAdicionarEmail(){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar e-mails.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar e-mails.','warning');return;}
   if(!state.usuario.internoId){showToast('Não foi possível identificar seu perfil interno.','error');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para gerenciar e-mails.','warning');return;}
@@ -5086,7 +5088,7 @@ function abrirModalExcluirEmail(emailId){
 async function executarExclusaoEmail(){
   if(!_excluirEmailId){showToast('Selecione um e-mail antes de excluir.','warning');return;}
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar e-mails.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar e-mails.','warning');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para excluir e-mails.','warning');return;}
   const emailExcluido=state.emails.find(item=>item.id===_excluirEmailId);
@@ -5142,7 +5144,7 @@ function prepararCamposEndereco(){
 }
 async function tornarEnderecoPrincipal(enderecoId){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar endereços.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar endereços.','warning');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para gerenciar endereços.','warning');return;}
   try{
@@ -5188,7 +5190,7 @@ function abrirModalEditarEndereco(enderecoId){
 }
 async function salvarAdicionarEndereco(){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar endereços.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar endereços.','warning');return;}
   if(!state.usuario.internoId){showToast('Não foi possível identificar seu perfil interno.','error');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para gerenciar endereços.','warning');return;}
@@ -5260,7 +5262,7 @@ function abrirModalExcluirEndereco(enderecoId){
 async function executarExclusaoEndereco(){
   if(!_excluirEnderecoId){showToast('Selecione um endereço antes de excluir.','warning');return;}
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
-  if(!pessoaId){showToast('Carregue uma cliente antes de gerenciar endereços.','warning');return;}
+  if(!pessoaId){showToast('Abra uma ficha antes de gerenciar endereços.','warning');return;}
   const permitido=await checkPerm('pessoas','editar');
   if(!permitido){showToast('Você não possui permissão para excluir endereços.','warning');return;}
   const enderecoExcluido=state.enderecos.find(item=>item.id===_excluirEnderecoId);

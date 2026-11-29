@@ -519,7 +519,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
         </div>
         <button type="button" onclick="toggleNovaPessoaCriarWrap()" style="background:none;border:none;color:var(--gold,var(--gold));font-size:11px;cursor:pointer;padding:6px 0;text-align:left">+ Cadastrar nova pessoa</button>
         <div id="novoPessoaCriarWrap" style="display:none;margin-top:4px;padding:12px;border:1px dashed var(--gold,var(--gold));border-radius:8px">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Cadastro rapido. Depois complete telefone, e-mail e endereco na Ficha do Cliente.</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Cadastro rápido. Depois complete o telefone, o e-mail e o endereço na Ficha do Cliente.</div>
           <div class="form-field"><label>Nome completo</label><input type="text" id="novaPessoaNome" placeholder="Nome completo"></div>
           <div class="form-field" style="margin-top:8px"><label>CPF (opcional, pode ficar incompleto)</label><input type="text" id="novaPessoaCpf" placeholder="000.000.000-00" maxlength="14"></div>
           <div class="form-field" style="margin-top:8px"><label>Telefone (opcional)</label><input type="tel" id="novaPessoaTelefone" placeholder="(82) 9 9999-9999" maxlength="16"></div>
@@ -577,7 +577,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
             <label>Fase</label>
             <div class="dropdown-custom" id="dropdownNovaFaseCat"><div class="dropdown-custom-valor" onclick="toggleDropdown('dropdownNovaFaseCat')"><span id="labelNovaFaseCat">Selecione a fase...</span><div class="chevron-dd"></div></div><div class="dropdown-custom-lista" id="listaNovaFaseCat"></div></div>
           </div>
-          <div class="form-field" id="campoNovaFaseOutraWrap" style="display:none"><label>Nome da nova fase</label><input type="text" id="inputNovaFaseOutra" placeholder="Ex: Financeiro" maxlength="40"></div>
+          <div class="form-field" id="campoNovaFaseOutraWrap" style="display:none"><label>Nome da nova fase</label><input type="text" id="inputNovaFaseOutra" placeholder="Ex.: Financeiro" maxlength="40"></div>
           <button type="button" class="btn-secondary" style="margin-top:10px" onclick="criarStatusCatalogo()">+ Adicionar status</button>
         </div>
       </div>
@@ -595,7 +595,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
         <div class="dropdown-custom" id="dropdownRealocarDestino"><div class="dropdown-custom-valor" onclick="toggleDropdown('dropdownRealocarDestino')"><span id="labelRealocarDestinoValor">Selecione...</span><div class="chevron-dd"></div></div><div class="dropdown-custom-lista" id="listaRealocarDestino"></div></div>
       </div>
     </div>
-    <div class="modal-foot"><button class="btn-secondary" onclick="closeModal('modalRealocarCatalogo')">Cancelar</button><button class="btn-danger-solid" onclick="confirmarRealocarEDesativar()">Confirmar desativacao</button></div>
+    <div class="modal-foot"><button class="btn-secondary" onclick="closeModal('modalRealocarCatalogo')">Cancelar</button><button class="btn-danger-solid" onclick="confirmarRealocarEDesativar()">Confirmar desativação</button></div>
   </div>
 </div>
 
@@ -661,9 +661,9 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
         <div class="dropdown-custom" id="dropdownPeriodo">
           <div class="dropdown-custom-valor" onclick="toggleDropdown('dropdownPeriodo')"><span id="labelFiltroPeriodo">Período</span><div class="chevron-dd"></div></div>
           <div class="dropdown-custom-lista filtro-periodo-lista">
-            <label>Data de inicio - de</label>
+            <label>Data de início: de</label>
             <input type="date" id="inputPeriodoDe">
-            <label>Data de inicio - ate</label>
+            <label>Data de início: até</label>
             <input type="date" id="inputPeriodoAte">
             <button class="btn-aplicar-periodo" onclick="aplicarFiltroPeriodo()">Aplicar período</button>
           </div>
@@ -693,7 +693,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
               <tr>
                 <th class="checkbox-col"><input type="checkbox" id="chkTodos"></th>
                 <th>Cliente</th><th>Tipo de ação</th><th>Status</th><th>Responsável</th>
-                <th>Inicio</th><th>Prazo</th><th>Valor da causa</th><th></th>
+                <th>Início</th><th>Prazo</th><th>Valor da causa</th><th></th>
               </tr>
             </thead>
             <tbody id="tbodyPrincipal"></tbody>
@@ -887,7 +887,7 @@ async function atualizarCatalogo(tabela,id,campos){
   return {ok:true};
 }
 function avisarFalhaCatalogo(res,acao){
-  if(res.motivo==='recusado')showToast('O banco recusou '+acao+'. Sua conta nao tem permissao de gravar nesta tabela.','error');
+  if(res.motivo==='recusado')showToast('O banco recusou '+acao+'. Sua conta não tem permissão para gravar nesta tabela.','error');
   else showToast('Não foi possível '+acao.replace(/^a /,'')+'. Tente novamente.','error');
 }
 // Itens sem cor (ou com o cinza padrao) recebem uma cor da paleta, gravada no banco.
@@ -1088,7 +1088,7 @@ function renderNovaFaseCatOptions(){
   var l=document.getElementById('listaNovaFaseCat');
   state.novaFaseCatSelecionada=null;
   var fases=Array.from(new Set((state.todosStatus||[]).map(function(s){return s.fase;}).filter(Boolean)));
-  var opcoes=fases.map(function(f){return {val:f,label:f};}).concat([{val:'__outra__',label:'+ Outra fase'}]);
+  var opcoes=fases.map(function(f){return {val:f,label:rotuloFaseProcessos(f)};}).concat([{val:'__outra__',label:'+ Outra fase'}]);
   l.innerHTML=opcoes.map(function(o){return '<div class="dropdown-custom-opcao" data-fase-opcao="'+esc(o.val)+'">'+esc(o.label)+'</div>';}).join('');
   document.getElementById('labelNovaFaseCat').textContent='Selecione a fase...';
   document.getElementById('campoNovaFaseOutraWrap').style.display='none';
@@ -1096,7 +1096,7 @@ function renderNovaFaseCatOptions(){
   l.querySelectorAll('[data-fase-opcao]').forEach(function(op){
     op.addEventListener('click',function(){
       var val=op.getAttribute('data-fase-opcao');
-      document.getElementById('labelNovaFaseCat').textContent=val==='__outra__'?'Outra fase...':val;
+      document.getElementById('labelNovaFaseCat').textContent=val==='__outra__'?'Outra fase...':rotuloFaseProcessos(val);
       document.getElementById('dropdownNovaFaseCat').classList.remove('aberto');
       document.getElementById('campoNovaFaseOutraWrap').style.display=val==='__outra__'?'':'none';
       state.novaFaseCatSelecionada=val;
@@ -1127,9 +1127,9 @@ async function pedirDesativarCatalogo(tipo,id,nome){
   state.realocar={tipo:tipo,id:id,nome:nome,afetados:afetados,destinoId:null};
   document.getElementById('tituloRealocarCatalogo').textContent='Desativar '+(tipo==='tese'?'tese':'status')+' "'+nome+'"';
   if(afetados>0){
-    document.getElementById('subRealocarCatalogo').textContent=afetados+' processo(s) usam esta '+(tipo==='tese'?'tese':'status')+' agora. Escolha para onde eles vao antes de desativar.';
+    document.getElementById('subRealocarCatalogo').textContent=afetados+(afetados===1?' processo usa ':' processos usam ')+(tipo==='tese'?'esta tese':'este status')+' no momento. Escolha o destino antes de desativar.';
     document.getElementById('campoRealocarDestinoWrap').style.display='';
-    document.getElementById('labelRealocarDestino').textContent='Mover os '+afetados+' processo(s) para';
+    document.getElementById('labelRealocarDestino').textContent='Mover '+(afetados===1?'o processo':'os '+afetados+' processos')+' para';
     renderOpcoesRealocar();
   }else{
     document.getElementById('subRealocarCatalogo').textContent='Nenhum processo usa esta opção no momento.';
@@ -1158,13 +1158,13 @@ function renderOpcoesRealocar(){
 async function confirmarRealocarEDesativar(){
   var origem=state.realocar;
   if(origem.tipo==='tese')return;
-  if(origem.afetados>0&&!origem.destinoId){showToast('Escolha para onde os processos afetados vao antes de desativar.','warning');return;}
+  if(origem.afetados>0&&!origem.destinoId){showToast('Escolha o destino antes de desativar.','warning');return;}
   var rpc='realocar_e_desativar_status';
   var params=origem.tipo==='tese'?{p_tese_id:origem.id,p_tese_destino_id:origem.destinoId}:{p_status_id:origem.id,p_status_destino_id:origem.destinoId};
   var r=await _sb.rpc(rpc,params);
   if(r.error){showToast('Não foi possível desativar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'tente novamente.'),'error');return;}
   closeModal('modalRealocarCatalogo');
-  showToast((origem.tipo==='tese'?'Tipo de ação':'Status')+' desativado(a).','success');
+  showToast(origem.tipo==='tese'?'Tipo de ação desativado.':'Status desativado.','success');
   if(origem.tipo==='tese'){await carregarTodasTeses();}else{await carregarTodosStatus();}
   await carregarOpcoesFiltros();carregarProcessos();
 }
@@ -1269,7 +1269,7 @@ function atualizarLabelPeriodo(){
   var de=state.filtroPeriodoDe,ate=state.filtroPeriodoAte;
   if(de&&ate)document.getElementById('labelFiltroPeriodo').textContent=fmtData(de)+' a '+fmtData(ate);
   else if(de)document.getElementById('labelFiltroPeriodo').textContent='De '+fmtData(de);
-  else if(ate)document.getElementById('labelFiltroPeriodo').textContent='Ate '+fmtData(ate);
+  else if(ate)document.getElementById('labelFiltroPeriodo').textContent='Até '+fmtData(ate);
   else document.getElementById('labelFiltroPeriodo').textContent='Período';
 }
 function renderTagsAtivas(){
@@ -1390,7 +1390,9 @@ function renderGraficosProcessos(){
       card._fatias=new Map();card._legendas=new Map();root.appendChild(card);
     }
     var total=g.itens.reduce(function(s,x){return s+x.n;},0),acc=0,positivas=g.itens.filter(function(x){return x.n>0;}).length;
-    card.dataset.total=total;card.querySelector('svg').setAttribute('aria-label',g.titulo+': '+total+' processos');
+    var rotuloTotal=total===1?'processo':'processos';
+    card.dataset.total=total;card.querySelector('svg').setAttribute('aria-label',g.titulo+': '+total+' '+rotuloTotal);
+    card.querySelector('.centro small').textContent=rotuloTotal;
     card.querySelector('.pr-rosca').classList.toggle('filtrada',g.itens.some(function(x){return x.ativa;}));
     contarRoscaProcesso(card.querySelector('.n'),total);
     var chaves=new Set();
@@ -1607,7 +1609,7 @@ function renderEstadoVazio(){
   var ev=document.getElementById('estadoVazio');ev.style.display='flex';
   var tem=state.filtroArea!=='*'||state.filtroTese||state.filtroStatus||state.filtroResponsavel||state.filtroCaptador||state.busca||state.filtroPeriodoDe||state.filtroPeriodoAte;
   if(tem)ev.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.3"/><line x1="20" y1="20" x2="16" y2="16" stroke="currentColor" stroke-width="1.3"/></svg><b>Nenhum resultado</b><p>Nenhum processo encontrado. <button onclick="limparFiltros()" style="color:var(--gold-light);text-decoration:underline;background:none;border:none;cursor:pointer;font:inherit;padding:0">Limpar filtros</button></p>';
-  else ev.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="currentColor" stroke-width="1.3"/><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.3"/></svg><b>Nenhum processo cadastrado</b><p>Clique em "Novo Processo" para comecar.</p>';
+  else ev.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="currentColor" stroke-width="1.3"/><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.3"/></svg><b>Nenhum processo cadastrado</b><p>Clique em "Novo Processo" para começar.</p>';
 }
 
 // Helpers de render
@@ -1649,7 +1651,7 @@ function renderLista(){
   document.body.classList.toggle('sp-planilha',!!(window.SagaPlanilha&&SagaPlanilha.pronta()));
   var html=window.SagaPlanilha&&SagaPlanilha.pronta()?null:state.processos.map(function(p){
     var sig=!!p.sigilo;var pe=p.pessoa||{};var te=p.tese||{};var st=p.status||{};var re=p.responsavel||{};
-    var respHtml=re.nome_completo?'<div class="responsavel-cell"><div class="mini-avatar" data-saga-nome="'+esc(re.nome_completo)+'">'+iniciais(re.nome_completo)+'</div>'+esc((re.nome_completo||'').split(' ')[0])+'</div>':'<span style="color:var(--muted);font-size:11px">N/A</span>';
+    var respHtml=re.nome_completo?'<div class="responsavel-cell"><div class="mini-avatar" data-saga-nome="'+esc(re.nome_completo)+'">'+iniciais(re.nome_completo)+'</div>'+esc((re.nome_completo||'').split(' ')[0])+'</div>':'<span style="color:var(--muted);font-size:11px">Sem responsável</span>';
     return '<tr onclick="verFicha(\''+p.id+'\')">'
       +'<td onclick="event.stopPropagation()"><input type="checkbox" class="chk-linha" value="'+p.id+'"></td>'
       +'<td><div style="display:flex;align-items:center;gap:5px">'+sigiloIcone(sig)+'<div><span class="nome-cliente">'+borrar(pe.nome_completo||'N/D',sig)+'</span><span class="cpf-pequeno">'+borrar(mascaraCpf(pe.cpf||''),sig)+'</span></div></div></td>'
@@ -1669,7 +1671,7 @@ function renderLista(){
     return '<div class="cartao-cliente" onclick="verFicha(\''+p.id+'\')">'
       +'<div class="cartao-topo"><div><div class="cartao-nome">'+borrar(pe.nome_completo||'N/D',sig)+'</div><div class="cartao-cpf">'+borrar(mascaraCpf(pe.cpf||''),sig)+'</div></div>'+statusBadge(st)+'</div>'
       +'<div class="cartao-linha"><span class="cartao-label">Tipo de ação</span>'+teseTag(te)+'</div>'
-      +'<div class="cartao-linha"><span class="cartao-label">Responsável</span>'+(re.nome_completo?'<div class="responsavel-cell"><div class="mini-avatar" data-saga-nome="'+esc(re.nome_completo)+'">'+iniciais(re.nome_completo)+'</div>'+esc((re.nome_completo||'').split(' ')[0])+'</div>':'<span style="color:var(--muted)">N/A</span>')+'</div>'
+      +'<div class="cartao-linha"><span class="cartao-label">Responsável</span>'+(re.nome_completo?'<div class="responsavel-cell"><div class="mini-avatar" data-saga-nome="'+esc(re.nome_completo)+'">'+iniciais(re.nome_completo)+'</div>'+esc((re.nome_completo||'').split(' ')[0])+'</div>':'<span style="color:var(--muted)">Sem responsável</span>')+'</div>'
       +providenciaHtml(p)+'<div class="cartao-rodape">'+prazoHtml(p.data_prazo)+acoesBtns(p)+'</div>'
       +'</div>';
   }).join('');
@@ -1822,7 +1824,7 @@ function renderKanbanInterno(){
           +'<div class="menu-ordenar-opcao" style="color:var(--danger)" onclick="event.stopPropagation();excluirColunaKanban(\''+s.id+'\')"><span>Excluir coluna</span></div><div style="margin:8px 0;border-top:1px solid var(--border-soft)"></div>':'')
         +'<div class="menu-ordenar-titulo">Organizar esta coluna</div>'
         +['padrao','alfabetica','data','prazo','valor_causa','valor_precatorio'].map(function(c){
-          var rot={padrao:'Padrao (mais recente)',alfabetica:'Ordem alfabética',data:'Data de entrada',prazo:'Prazo mais próximo',valor_causa:'Valor da causa',valor_precatorio:'Valor do precatorio'}[c];
+          var rot={padrao:'Padrão (mais recente)',alfabetica:'Ordem alfabética',data:'Data de entrada',prazo:'Prazo mais próximo',valor_causa:'Valor da causa',valor_precatorio:'Valor do precatório'}[c];
           return '<div class="menu-ordenar-opcao '+(pref.criterio===c?'selecionada':'')+'" data-criterio="'+c+'" onclick="event.stopPropagation();selecionarCriterioOrdenar(\''+s.id+'\',\''+c+'\')"><span>'+rot+'</span><div class="check-mini"></div></div>';
         }).join('')
         +'<div class="menu-ordenar-direcao">'
@@ -2368,7 +2370,7 @@ async function salvarNovoProcesso(){
     var extras=state.novoExtras?state.novoExtras.itens().filter(function(i){return i.pessoa_id!==state.novoPessoa.id;}):[];
     var falhas=extras.length&&r.data?await SagaPartes.salvarLote(_sb,r.data.id,extras):0;
     if(window.SagaPlanilha&&SagaPlanilha.esquecerNovoNaColuna)SagaPlanilha.esquecerNovoNaColuna();
-    showToast(falhas?'Processo criado, mas '+falhas+' pessoa(s) não puderam ser incluídas.':'Processo criado com sucesso.',falhas?'warning':'success');closeModal('modalNovoProcesso');invalidarBaseProcessos();carregarProcessos();
+    showToast(falhas?'Processo criado, mas '+falhas+(falhas===1?' pessoa não pôde ser incluída.':' pessoas não puderam ser incluídas.'):'Processo criado com sucesso.',falhas?'warning':'success');closeModal('modalNovoProcesso');invalidarBaseProcessos();carregarProcessos();
   }
 }
 
