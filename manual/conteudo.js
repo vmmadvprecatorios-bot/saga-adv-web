@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.44",
+  versao: "3.45",
   data: "28/11/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.45", data: "28/11/2026", mudou: "Teses e oportunidades: como usar **IR e aposentadoria** e **Abono e Tema 1.233** no Mapa dos servidores e como revisar e gravar uma listagem na **Base única**." },
     { versao: "3.44", data: "28/11/2026", mudou: "Primeiros passos: como usar o calendário nos campos de data e a barra de páginas das listas." },
     { versao: "3.43", data: "23/11/2026", mudou: "Modelos: a coluna **Pastas** abre com tudo fechado; abrir uma pasta fecha as outras do mesmo nível; a coluna rola sozinha (a tela de trás não sobe) e as letras ficam tão fortes quanto as do menu lateral. **Planilhas** fica só como pasta dentro de Modelos (o item do menu lateral saiu)." },
     { versao: "3.42", data: "23/11/2026", mudou: "**Planilhas** como pasta de Modelos: lista de todas as planilhas (de clientes, do escritório, modelos de planilha e Planilhas Contábeis), busca e + Nova planilha. O editor abre em **tela inteira** com o botão **Voltar** e funções de planilha: caixa de nome, arrastar para preencher, ordenar, filtrar, congelar, cores da letra e do fundo, bordas, autossoma, clique direito, zoom e atalhos do Excel. Print novo no sistema simulado." },
@@ -1135,7 +1136,38 @@ window.SAGA_MANUAL = {
             "[[Exportar para a Captação (CSV)]] e [[PDF]] levam a lista do filtro. Cada exportação e cada conferência vai para o Registro de atividades.",
             "**Carga e LGPD**: de onde vêm os dados, os avisos da carga (meses que o Portal ocultou, renomeações de órgão e cargo) e as regras de uso."
           ],
-          atencao: ["Dado público do Portal, mas com finalidade presa às teses do escritório (LGPD). Nada de CPF completo, matrícula ou endereço.", "IR ou PSS que parou pode indicar doença grave: é só informação, nunca filtro de captação.", "Provável falecido pode ser homônimo: confira antes de qualquer contato com a família.", "O aviso amarelo do alto mostra quando o público de uma tese parece largo demais (ex.: 3,17% e 28,86%): o botão [[Editar público]] abre a tese na Prateleira. Nada é mudado sozinho."]
+          atencao: ["Dado público do Portal, mas com finalidade presa às teses do escritório (LGPD). Nada de CPF completo, matrícula ou endereço.", "PSS que parou é só informação para consulta. IR que parou entra como possível isenção de IR a conferir com o cliente.", "Provável falecido pode ser homônimo: confira antes de qualquer contato com a família.", "O aviso amarelo do alto mostra quando o público de uma tese parece largo demais (ex.: 3,17% e 28,86%): o botão [[Editar público]] abre a tese na Prateleira. Nada é mudado sozinho."]
+        },
+        { id: "mapa_ir_aposentadoria", titulo: "IR e aposentadoria",
+          quando: "Para identificar uma possível isenção de IR a conferir com o cliente. Só o administrador geral vê esta parte.",
+          passos: [
+            "Abra **Teses e oportunidades > Mapa dos servidores > IR e aposentadoria**. A lista mostra servidores federais aposentados por invalidez ou incapacidade, segundo o Portal da Transparência. Ela reúne quem ainda tem desconto de IR e quem deixou de ter esse desconto nos últimos meses. Se o desconto parou para toda a folha de uma vez, esse mês fica de fora.",
+            "Na coluna **IR**, veja se o desconto continua, o valor mensal quando disponível ou o mês em que parou.",
+            "Use a **busca** e filtre por situação do IR (**Ainda paga IR** ou **IR parou**), período em que parou (**12, 24, 36 ou 60 meses**), tipo de aposentadoria, UF, órgão, vínculo com o SAGA e ano de aposentadoria (de e até). Ordene pelo IR que parou mais recentemente ou pelo nome. [[Limpar filtros]] volta às escolhas iniciais.",
+            "Para exportar os resultados do filtro, clique em [[Exportar para a Captação (CSV)]] para baixar o arquivo ou em [[PDF]] para abrir a impressão e escolher **Salvar como PDF**. As exportações ficam no Registro de atividades."
+          ],
+          atencao: ["A lista ajuda a escolher o que conferir com o cliente. O desconto no Portal, por si só, não confirma direito à isenção."]
+        },
+        { id: "mapa_abono_tema_1233", titulo: "Abono e Tema 1.233",
+          quando: "Para ver, entre os servidores ativos, quem provavelmente recebe abono de permanência e em quais pagamentos do 13º ou do 1/3 de férias pode haver diferença. Só o administrador geral vê esta parte.",
+          passos: [
+            "Abra **Teses e oportunidades > Mapa dos servidores > Abono e Tema 1.233**. O SAGA usa os dados do Portal da Transparência para estimar diferenças de 13º e de 1/3 de férias nos últimos cinco anos.",
+            "Clique nos números do alto para filtrar quem recebe abono provável, quem tem 35 anos ou mais de serviço público e não recebe, quem tem **1/3 de férias sem o abono** ou **13º sem o abono**. Os números por salário também filtram a lista. O número de **servidores ativos no filtro** limpa as escolhas de abono, férias, 13º e faixa salarial.",
+            "Use a busca e os filtros de UF, órgão, cargo, cliente do SAGA e situação do abono. As caixas de 1/3 de férias e 13º mostram os casos sem o abono nesses pagamentos. Abra **Datas e tempo de serviço** para filtrar pelas datas ou pelos anos de serviço público.",
+            "Em **Salário**, escolha **Qualquer salário** ou uma faixa do salário bruto do último mês: até R$ 10 mil, de R$ 10 a R$ 20 mil, de R$ 20 a R$ 30 mil ou acima de R$ 30 mil. A lista começa em **Maiores salários primeiro**. Também dá para ordenar pela maior diferença estimada ou pelo nome. [[Limpar filtros]] volta às escolhas iniciais.",
+            "Quando aparecer na linha do servidor, clique em [[Meses]]. A janela mostra o período lido e, para cada pagamento listado, o mês, o que foi pago, o valor pago, o valor esperado com o abono, a diferença e a situação."
+          ],
+          atencao: ["Os valores são **ESTIMATIVA** a conferir no contracheque antes de qualquer pedido. A indicação de tempo para aposentadoria também é estimada. Confira na certidão de tempo de serviço."]
+        },
+        { id: "base_unica_listagens", titulo: "Base única > Listagens",
+          quando: "Para importar para a Base única os dados de uma listagem encontrada em um processo. Só o administrador geral vê esta parte.",
+          passos: [
+            "**De onde veio a listagem.** Abra **Teses e oportunidades > Base única > Listagens** e clique em [[+ Nova listagem]]. Dê um título à listagem e preencha o que souber, como processo, órgão, esfera, UF e data da juntada. Só o título é obrigatório. Clique em [[Seguir: ler o arquivo]].",
+            "**Ler o arquivo.** Solte ou escolha um PDF (com texto ou escaneado), foto ou print, Excel (.xlsx) ou CSV. Para usar texto, cole uma pessoa por linha e clique em [[Ler o texto colado]]. No PDF, você pode escolher as páginas. No Excel ou CSV, confira as colunas e clique em [[Usar estas colunas]]. A leitura é feita no navegador e o arquivo não sobe para o sistema.",
+            "**Revisar e conferir.** Corrija a leitura e retire do lote as linhas que não devem entrar. Clique em [[Conferir com a base]] para ver quem é novo, quem já existe e quem fica a conferir. Essa etapa ainda não grava os dados.",
+            "**Gravar em lotes.** Clique em **Gravar** (o botão mostra a quantidade de linhas) e confirme. O SAGA grava os dados selecionados em lotes de 300 linhas e mostra o resumo ao terminar."
+          ],
+          atencao: ["Listagem com mais de 2.000 linhas marcadas para gravação só pode ser gravada das **22h às 6h**, no horário de Maceió. Você pode fazer a conferência a qualquer hora."]
         },
         { id: "perfil", titulo: "Clientes por perfil",
           quando: "Para achar clientes de um perfil (ex.: servidores aposentados de um órgão) e oferecer uma tese que eles ainda não têm.",
