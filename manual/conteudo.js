@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.45",
-  data: "28/11/2026",
+  versao: "3.46",
+  data: "30/11/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.46", data: "30/11/2026", mudou: "Rótulos acertados com as telas (revisão de textos)" },
     { versao: "3.45", data: "28/11/2026", mudou: "Teses e oportunidades: como usar **IR e aposentadoria** e **Abono e Tema 1.233** no Mapa dos servidores e como revisar e gravar uma listagem na **Base única**." },
     { versao: "3.44", data: "28/11/2026", mudou: "Primeiros passos: como usar o calendário nos campos de data e a barra de páginas das listas." },
     { versao: "3.43", data: "23/11/2026", mudou: "Modelos: a coluna **Pastas** abre com tudo fechado; abrir uma pasta fecha as outras do mesmo nível; a coluna rola sozinha (a tela de trás não sobe) e as letras ficam tão fortes quanto as do menu lateral. **Planilhas** fica só como pasta dentro de Modelos (o item do menu lateral saiu)." },
@@ -29,7 +30,7 @@ window.SAGA_MANUAL = {
     { versao: "3.37", data: "22/11/2026", mudou: "Manual em dia com as novidades de 19 a 21/11: capítulo **Para aprovar** refeito (Luísa e Renata; Pedidos para a Renata com Pode fazer, Depois e Não fazer e o Plano da peça; Ler e corrigir, Ver como vai sair, revisão da Luísa com o selo Revisada, Aprovar e Protocolei; Recados e Relatório em PDF; **Autos para baixar**); ficha em **3 cartões** (Cliente, Processo, Painel lateral) com o código para copiar; **Fazer petição** lendo os documentos do cliente; **Cálculo do PSS** lendo requisitório, espelho e demonstrativo (de onde veio cada dado; SELIC); **Planilhas e textos do SAGA**, **Editor de planilhas** e **Planilhas do PSS**; **Modelos** (petições, timbrados e arquivos; pastas; + Novo modelo, Importar pasta de petições, editor e A revisar); **Distribuição dos honorários** (Equipe e Jurídico) e **Meus honorários**; Minhas Tarefas (etiqueta Dar impulso processual, tarefa Manutenção: completar dados, botão Filtros no celular); Intimações (linha da Luísa com o prazo em dias úteis, Prazo vencendo, repetida CNJ × e-mail); Captação (Alterar…, Sem captador, Captador anterior, gráfico Por captador; passagem sozinha para o Jurídico; pré-validados do prêmio); Chat (grupo Recebimento de documentação); login (**Manter conectado**; login diário); botão **?** de ajuda; PDF com texto para selecionar e copiar; Painel geral (Mais números recolhido); SAGA no Claude (ferramentas novas); Saúde do sistema e Armazenamento; permissões novas. Prints novos no sistema simulado." },
     { versao: "3.36", data: "21/11/2026", mudou: "Agenda: **Ver no celular** (link pessoal para o Google Agenda e o iPhone, só leitura, com lembrete; Gerar link novo / Desligar) e aviso no **sino 30 minutos antes** de cada compromisso." },
     { versao: "3.35", data: "21/11/2026", mudou: "Preferências em **abas**: Aparência (tema, cor e letra), Vidro (só com cor de vidro), Tela (efeitos, cadeado, tela inicial e as escolhas que acompanham a conta), Avisos e sons e, para o administrador, Equipe (cores da equipe). A aba escolhida fica lembrada." },
-    { versao: "3.34", data: "21/11/2026", mudou: "Ficha do cliente: **Telefones, E-mails e Endereços** do topo abrem e recolhem cada um pelo título (com a contagem; fechado mostra só o principal), [[Recolher todos]]/[[Abrir todos]], lembrado na sua conta. Botão [[Ler consulta (PDF ou print)]] no topo: a leitura preenche os contatos do alto da ficha (\"Não validado\") e a Localização sem repetir o que já existe, e anota um resumo no processo; o arquivo não é guardado." },
+    { versao: "3.34", data: "21/11/2026", mudou: "Ficha do cliente: **Telefones, E-mails e Endereços** do topo abrem e recolhem cada um pelo título (com a contagem; fechado mostra só o principal), [[Recolher todos]]/[[Abrir todos]], lembrado na sua conta. Botão [[Ler consulta (PDF ou captura de tela)]] no topo: a leitura preenche os contatos do alto da ficha (\"Não validado\") e a Localização sem repetir o que já existe, e anota um resumo no processo; o arquivo não é guardado." },
     { versao: "3.33", data: "19/11/2026", mudou: "Gráficos: padrão único para todos, **Metal escovado** (rosca como sempre e as cores do tema). O quadro Gráficos saiu das Preferências." },
     { versao: "3.32", data: "19/11/2026", mudou: "Gráficos: a escolha de Preferências > Gráficos passa a valer em TODAS as telas, inclusive Intimações e as planilhas do Jurídico e da Captação, e em qualquer gráfico novo. As três escolhas ficam em caixas numeradas. O SAGA confere sozinho se há versão nova e recarrega a tela (ou avisa Atualizar agora)." },
     { versao: "3.31", data: "19/11/2026", mudou: "Preferências > **Gráficos** reorganizado: cartões coloridos com a prévia de cada acabamento, formato da rosca e cores das fatias lado a lado, e o botão **Aplicar no sistema** (antes a escolha valia sem botão e parecia não ter efeito)." },
@@ -40,7 +41,7 @@ window.SAGA_MANUAL = {
     { versao: "3.26", data: "19/11/2026", mudou: "Vidro: 8 fundos animados novos em Preferências > Fundo animado: Chuva de código, Viagem pelas estrelas, Galáxia, Planeta e aurora, Radar holográfico, Horizonte neon, Constelações e Túnel de luz, na cor do tema; o Circuito de luz passou a mostrar todos os pulsos." },
     { versao: "3.25", data: "19/11/2026", mudou: "Tela nova Meu dia > PARA APROVAR (Escritório de agentes): o Agente: Triagem classifica o que chega (intimações, andamentos do CNJ, pedidos) com o prazo em dias úteis e o Agente: Manutenção entrega o relatório do dia; o Dr. Victor e a Hevelyn aprovam, mandam ajustar ou reprovam; aprovar cria a tarefa. Regras do Escritório de agentes (nada sai para fora sem aprovação; o agente para na assinatura; senhas só no Chrome/Google)." },
     { versao: "3.24", data: "19/11/2026", mudou: "CORES NOVAS: grupo **Paletas** em Preferências > Cor do tema, com 8 cores tiradas das paletas que o Dr. Victor escolheu: Rubi, Bordô, Ouro, Lima, Aço, Marsala, Café e Mel, cada uma em Normal e Vidro, no claro e no escuro. Começam liberadas só para o administrador (ele libera para a equipe em Cores da equipe)." },
-    { versao: "3.23", data: "19/11/2026", mudou: "Ficha do cliente ORGANIZADA E RETRÁTIL: cada bloco (Processo, Dados do processo, Recursos, Andamentos do CNJ, Checklists, Atendimentos, Comentários, Retorno, Partes, Responsável, Pastas, Tarefas, Pagamentos, Notas, Ações...) abre e recolhe pelo título, com um resumo quando fechado; [[Abrir tudo]] e [[Recolher tudo]]; Colunas: As duas, Só a do meio ou Só a lateral (a que fica ocupa a largura toda); [[Organizar blocos]]: o que aparece, a ordem e a coluna de cada bloco. Tudo lembrado neste navegador; o cartão de cima com o nome fica sempre fixo. MODO CLARO COM A COR: no claro, fundo, painéis e menu ficam tingidos da cor do tema (cada cor bem diferente da outra) e o claro inverte o escuro: a barra de cima fica escura na cor do tema e o menu lateral fica claro, com a letra escura." },
+    { versao: "3.23", data: "19/11/2026", mudou: "Ficha do cliente ORGANIZADA E RETRÁTIL: cada bloco (Processo, Dados do processo, Recursos, Andamentos do CNJ, Listas de verificação, Atendimentos, Comentários, Retorno, Partes, Responsável, Pastas, Tarefas, Pagamentos, Notas, Ações...) abre e recolhe pelo título, com um resumo quando fechado; [[Abrir tudo]] e [[Recolher tudo]]; Colunas: As duas, Só a do meio ou Só a lateral (a que fica ocupa a largura toda); [[Organizar blocos]]: o que aparece, a ordem e a coluna de cada bloco. Tudo lembrado neste navegador; o cartão de cima com o nome fica sempre fixo. MODO CLARO COM A COR: no claro, fundo, painéis e menu ficam tingidos da cor do tema (cada cor bem diferente da outra) e o claro inverte o escuro: a barra de cima fica escura na cor do tema e o menu lateral fica claro, com a letra escura." },
     { versao: "3.22", data: "19/11/2026", mudou: "TELA DE ENTRADA NOVA (Vidro tecnológico, escolhida pelo Dr. Victor): cartão de vidro com a rede de pontos de luz no fundo, botão Entrar, Mostrar a senha, Entrar com o Google, Esqueci a senha e o erro à vista acima do botão. Nenhuma tela do sistema aparece antes de o login ser conferido (aviso \"Conferindo o seu login…\"). Com uma janela aberta, a tela de trás não rola." },
     { versao: "3.21", data: "19/11/2026", mudou: "Ficha do cliente: parte nova PAGAMENTOS E PARCELAS (honorários parcelados, acordo, pensão; cliente com ou sem processo). Pagou A MENOS: somar a diferença na próxima parcela, criar uma parcela só com a diferença ou dar desconto (com motivo). Pagou A MAIS: abater das próximas ou das últimas parcelas. Desmarcar desfaz. Extrato em PDF de cada pagamento." },
     { versao: "3.20", data: "18/11/2026", mudou: "NÚMEROS NO MENU: cada item mostra quantas coisas esperam por você (Minhas Tarefas, Intimações de hoje, Agenda, Pedidos do Saga IA, Notas compartilhadas, Teses e oportunidades, Relatórios a preparar, Pedidos de busca, Chat e, para o administrador, Sugestões novas); vermelho = pede ação; grupo fechado mostra a soma; com o menu recolhido o número fica em cima do ícone. CHAT: @ vermelho na conversa em que você foi marcado, abas Não lidas e Marcações, e a conversa abre na mensagem que marcou você. SONS em Configurações > Preferências > Sons (mensagem nova e marcação ligados; intimação nova e aviso urgente desligados; volume; botão para ouvir)." },
@@ -48,7 +49,7 @@ window.SAGA_MANUAL = {
     { versao: "3.18", data: "17/11/2026", mudou: "Minhas Tarefas: passar o mouse no cartão não aumenta mais o cartão nem empurra os outros; tipo, quem passou a tarefa, compartilhamento e os atalhos Ficha e Intimações ficam na janela da tarefa (clique no cartão)." },
     { versao: "3.17", data: "17/11/2026", mudou: "Teses e oportunidades: botão [[Editar público]] no cartão de cada tese abre uma janela só com o público (quem tem direito, esfera, pessoa, situação, órgão, cargo, UF, anos, o que precisa ter, quem não pode, prazo); nos cartões, \"PF\" e \"PJ\" agora aparecem como \"Pessoa física\" e \"Empresa\" (para não confundir com Polícia Federal)." },
     { versao: "3.16", data: "17/11/2026", mudou: "Teses e oportunidades: a Prateleira recebeu a planilha de produtos do escritório (84 produtos; ideias sem material como \"Ideia\"); cada cartão mostra a Classificação (viabilidade, ticket, escalável), as páginas do site e a pasta no Google Drive, com os links do áudio, vídeo, mapa mental, slides e resumo do NotebookLM; \"Organizar opções\" edita também viabilidade, ticket e escalável." },
-    { versao: "3.15", data: "17/11/2026", mudou: "PAINEL GERAL (o Dashboard renomeado, 1º item do menu): prazo fatal nos próximos 5 dias, atrasados e para hoje; faixa dos robôs (administrador); cartões de Meu dia, Intimações, Jurídico, Captação, Dinheiro, Prêmio e Equipe que levam à lista certa; produtividade por pessoa. MENU reorganizado (Meu dia primeiro; nomes curtos; Precatórios em Processos; Editor de PDF em Gestão; itens novos Relatórios, Parceiros e Modelos). Tela nova PARCEIROS (ANCREF, Sarmento e quem indica)." },
+    { versao: "3.15", data: "17/11/2026", mudou: "PAINEL GERAL (novo nome do 1º item do menu): prazo fatal nos próximos 5 dias, atrasados e para hoje; faixa dos robôs (administrador); cartões de Meu dia, Intimações, Jurídico, Captação, Dinheiro, Prêmio e Equipe que levam à lista certa; produtividade por pessoa. MENU reorganizado (Meu dia primeiro; nomes curtos; Precatórios em Processos; Editor de PDF em Gestão; itens novos Relatórios, Parceiros e Modelos). Tela nova PARCEIROS (ANCREF, Sarmento e quem indica)." },
     { versao: "3.14", data: "17/11/2026", mudou: "Ficha do cliente: cada aba de processo mostra só os documentos DAQUELE processo; documento PESSOAL (RG, CPF, comprovante, certidão...) é marcado pelo botão do cartão de identidade ao lado do documento, com o dono (cliente ou herdeiro/parte), e aparece no quadro \"Documentos pessoais\" de toda aba em que essa pessoa é parte; [[Puxar de outra pessoa]] traz para a aba os documentos pessoais de outra pessoa da ficha sem copiar o arquivo; [[Tirar desta aba]] só desfaz a ligação." },
     { versao: "3.13", data: "17/11/2026", mudou: "Cores em dobro: cada cor tem a versão Normal e a versão Vidro, escolhida dentro do cartão (Clássicos, Tecnológicos e Campanhas); cor nova Ônix (preto e cinza); no Vidro, fundo animado (Brasas de neon, Rede de dados, Circuito de luz) com intensidade e velocidade." },
     { versao: "3.12", data: "17/11/2026", mudou: "Ficha do cliente: [+ Pasta] abre a janela Criar pastas, com uma caixa de marcar em cada pasta pré-pronta (Documentos pessoais, Documentos processuais, Petições, Requisitório, Planilhas, Relatórios, Relatórios processuais, Outras): cria só as marcadas e a que já existe aparece \"já existe\"; pasta livre na mesma janela; o administrador organiza a lista ali mesmo. Leitura da consulta (Lemit, Data Solution) também por PRINT da tela: cole com Ctrl+V (ou solte a imagem), vários prints de uma vez, na ficha > Localização e em Pedidos de busca; os prints não são guardados." },
@@ -75,7 +76,7 @@ window.SAGA_MANUAL = {
     { versao: "2.1", data: "12/11/2026", mudou: "Tela nova Precatórios e RPV (menu Gestão): situação do requisitório de cada processo do Jurídico, aviso de pagamento liberado e dinheiro a entrar por mês e por ano; colunas novas do requisitório na planilha do Jurídico." },
     { versao: "2.0", data: "12/11/2026", mudou: "Cores novas do tema: Novembro Azul, Rosa (Outubro Rosa) e Natal, cada uma com claro e escuro; Tema do mês: o administrador liga e o SAGA troca a cor da equipe sozinho no mês de cada campanha." },
     { versao: "1.9", data: "12/11/2026", mudou: "Jurídico: selo \"sem resumo\" no nome do cliente e o filtro \"Sem resumo do agente\"; Intimações: a janela mostra o resumo do agente (situação, próximo passo, prazo e última movimentação) e avisa quando a intimação é mais nova que o resumo." },
-    { versao: "1.8", data: "12/11/2026", mudou: "Menu da esquerda em cinco grupos (Processos, Meu dia, Comunicação, Gestão e Administração), com os nomes sempre numa linha; menu da foto só com Meu perfil, Preferências, Segurança e Sair (o Manual e as Sugestões ficam no menu da esquerda); Minhas Tarefas com o atalho \"Dar impulso processual\"; Dashboard com os processos parados e os processos sem o resumo do agente que abrem a lista e a ficha." },
+    { versao: "1.8", data: "12/11/2026", mudou: "Menu da esquerda em cinco grupos (Processos, Meu dia, Comunicação, Gestão e Administração), com os nomes sempre numa linha; menu da foto só com Meu perfil, Preferências, Segurança e Sair (o Manual e as Sugestões ficam no menu da esquerda); Minhas Tarefas com o atalho \"Dar impulso processual\"; Painel geral com os processos parados e os processos sem o resumo do agente que abrem a lista e a ficha." },
     { versao: "1.7", data: "11/11/2026", mudou: "Cliente repetido: ao cadastrar, o SAGA procura ficha com o mesmo CPF, o mesmo nome ou nome parecido e abre a janela \"Essa pessoa já tem ficha?\" (\"Usar esta ficha\"); mesmo CPF não cria outra; ficha separada só com o motivo escrito." },
     { versao: "1.6", data: "11/11/2026", mudou: "Minhas Tarefas: o atalho do tribunal (copia o número e abre o processo no site do tribunal) fica à vista no cartão, na Lista e na janela da tarefa (\"Site do tribunal\"), como nas Intimações." },
     { versao: "1.5", data: "11/11/2026", mudou: "Ponto: aba Acessos e coluna \"Entrou no sistema\" (só o administrador), com o aviso no sino na primeira entrada do dia de cada colaborador." },
@@ -495,7 +496,7 @@ window.SAGA_MANUAL = {
             "Use os grupos: **Todos**, **Protocolados**, **Não protocolados**, **Encerrados** e **Sacados**.",
             "Cada processo está em um grupo só: **sacado** (o recebido no Financeiro cobre o esperado) > **encerrado** (situação Encerrada ou Inviável) > **ativo**.",
             "O painel **Processos parados** mostra há quanto tempo cada processo está sem movimento no escritório. O responsável recebe tarefa e aviso automáticos.",
-            "O selo **sem resumo** ao lado do nome marca o processo ativo que o agente ainda não leu (sem o resumo estratégico). [[Sem resumo do agente]] mostra só esses processos; os números para baixar os autos estão no **Dashboard** (Copiar números).",
+            "O selo **sem resumo** ao lado do nome marca o processo ativo que o agente ainda não leu (sem o resumo estratégico). [[Sem resumo do agente]] mostra só esses processos; os números para baixar os autos estão no **Painel geral** (Copiar números).",
             "[[Sem número CNJ]] mostra só os processos ativos sem número CNJ válido (vazio, sem os 20 dígitos ou com o dígito verificador errado). Sem o número, o robô do CNJ e o radar não acompanham o processo. Complete o número na própria célula (clique duplo) e o processo sai da lista. Número errado aparece com o selo vermelho **número inválido**.",
             "**Protocolar novamente**: quando o processo é extinto e precisa de novo protocolo, mude a **Situação da ação** para **Protocolar novamente** (na ficha ou na planilha). O SAGA cria sozinho a tarefa \"Protocolar novamente\" para o responsável do processo (sem responsável: o Dr. Victor), com prazo de 15 dias, sem repetir. Quando o processo voltar para **Protocolada**, a tarefa se conclui sozinha. [[Protocolar novamente]] na barra mostra só esses processos (o processo continua ativo). O administrador muda o prazo ali mesmo, em \"mudar\"."
           ],
@@ -528,12 +529,12 @@ window.SAGA_MANUAL = {
             "O **código do cliente** (VMM-01234) fica acima do nome, com o botão de **copiar** logo ao lado (também no celular); o código de cada processo (VMM-01234-PSS) fica no topo do processo.",
             "No topo: nome, CPF, endereço e a **situação vital** (vivo ou falecido). Embaixo, **Contatos**: telefones, e-mails e endereços, com copiar, **WhatsApp** e **validar**.",
             "Cada grupo de contatos (Telefones, E-mails, Endereços) **abre e recolhe** clicando no título; o número entre parênteses é quantos há. Recolhido, mostra só o principal e \"+N\". [[Recolher todos]] deixa o topo curtinho. A escolha fica guardada na sua conta (vale no celular também).",
-            "[[Ler consulta (PDF ou print)]], ao lado de Contatos: veja a parte **Localização** abaixo (é a mesma leitura).",
+            "[[Ler consulta (PDF ou captura de tela)]], ao lado de Contatos: veja a parte **Localização** abaixo (é a mesma leitura).",
             "Mais abaixo, uma **aba para cada processo** do cliente e o botão **Localização**.",
             "[[Editar dados do cliente]]: dados pessoais e o **perfil** (situação funcional, órgão, cargo, matrícula, datas, nome da mãe)."
           ],
           img: "ficha_topo",
-          marcas: ["Cartão Cliente: clique no título para recolher (fica uma linha com nome e código; as abas dos processos continuam à vista).", "Código do cliente, com o botão de copiar.", "Contatos: Recolher todos / Abrir todos e Ler consulta (PDF ou print).", "Cada grupo (Telefones, E-mails, Endereços) abre e recolhe pelo título; o número é quantos há.", "Abas dos processos e a Localização.", "+ Novo Processo e + Recurso."],
+          marcas: ["Cartão Cliente: clique no título para recolher (fica uma linha com nome e código; as abas dos processos continuam à vista).", "Código do cliente, com o botão de copiar.", "Contatos: Recolher todos / Abrir todos e Ler consulta (PDF ou captura de tela).", "Cada grupo (Telefones, E-mails, Endereços) abre e recolhe pelo título; o número é quantos há.", "Abas dos processos e a Localização.", "+ Novo Processo e + Recurso."],
           dicas: ["Telefone confirmado com o cliente? Clique em validar (✓): ele vira o contato principal de confiança.", "A escolha dos cartões recolhidos fica guardada na sua conta e vale em qualquer aparelho."]
         },
         { id: "blocos", titulo: "Organizar a ficha: recolher blocos, colunas e a ordem",
@@ -593,7 +594,7 @@ window.SAGA_MANUAL = {
             "Em **Comentários e histórico**, escreva o comentário. Para chamar um colega, digite **@** e o nome (ou clique em **Mencionar colega**): ele recebe o aviso no sino.",
             "Clique em [[Comentar]]. O histórico mostra também as mudanças de situação (quem e quando).",
             "Em **Atendimentos**, [[+ Marcar atendimento]] marca uma reunião com este cliente (veja o capítulo Agenda). A conversa do atendimento aparece aqui e na agenda.",
-            "Em **Checklists**, marque o que já foi feito (documentos, etapas)."
+            "Em **Listas de verificação**, marque o que já foi feito (documentos, etapas)."
           ],
           img: "ficha_comentarios",
           marcas: ["Mencionar colega (@).", "Comentar.", "Marcar atendimento com o cliente."]
@@ -663,7 +664,7 @@ window.SAGA_MANUAL = {
             "Clique em **Localização** na ficha.",
             "Há um bloco para o cliente e um para cada parente ([[+ Parente]]): telefones, e-mails e endereços. Grave tudo o que encontrar.",
             "[[Pedir busca]]: pede ao Administrativo uma consulta (Lemit, Data Solution) do cliente e/ou dos parentes escolhidos. Você recebe o aviso no sino quando ficar pronta e confere as informações antes de gravar.",
-            "[[Ler consulta (PDF, print ou texto)]] (também no topo da ficha, ao lado de Contatos): se você mesmo tem a consulta, o SAGA lê e preenche só o que está vazio na ficha. Pode ser o **PDF** (solte ou escolha), o **print da tela** ou o texto copiado.",
+            "[[Ler consulta (PDF, print ou texto)]] (no topo da ficha, o botão é [[Ler consulta (PDF ou captura de tela)]]): se você mesmo tem a consulta, o SAGA lê e preenche só o que está vazio na ficha. Pode ser o **PDF** (solte ou escolha), o **print da tela** ou o texto copiado.",
             "Ao gravar a consulta do **próprio cliente**, os telefones, e-mails e endereços novos vão para a Localização **e para os contatos do alto da ficha** (marcados \"Não validado\" até alguém confirmar; o que já existe não é repetido). O SAGA anota no processo um comentário curto, por exemplo \"Consulta Lemit lida em 21/11: +2 telefones, +1 e-mail no alto da ficha\". O arquivo **não é guardado**.",
             "**Pelo print**: na tela da Lemit ou da Data Solution, tire o print com **Win+Shift+S** (no Windows) e, na janela do SAGA, aperte **Ctrl+V**. A consulta tem mais de uma tela? Tire um print de cada parte e cole um depois do outro (aparecem as miniaturas; o ✕ tira um). Clique em [[Ler]] e confira: o SAGA lê no seu computador e não guarda as imagens.",
             "**Enviar carta**: manda o endereço para a fila da tela Cartas."
@@ -920,7 +921,7 @@ window.SAGA_MANUAL = {
             "Clique em [[Nova Tarefa]] (ou crie pela intimação, pela ficha ou pelo cartão).",
             "Escreva o **título** do que precisa ser feito (ex.: Protocolar petição de cumprimento de sentença).",
             "**Pessoal** ou **Vinculada a processo** (escolha o processo). Descrição, se precisar.",
-            "A janela tem duas partes: à esquerda, **o que fazer** (tipo, processo, descrição, subtarefas, anexos e comentários); à direita, **os detalhes** (coluna, responsável, prazo, status, prioridade, etiqueta, outros responsáveis e compartilhar). No celular, os detalhes vêm logo depois do título.",
+            "A janela tem duas partes: à esquerda, **o que fazer** (tipo, processo, descrição, **Subtarefas / Lista de verificação**, anexos e comentários); à direita, **os detalhes** (coluna, responsável, prazo, status, prioridade, etiqueta, outros responsáveis e compartilhar). No celular, os detalhes vêm logo depois do título.",
             "**Coluna**: deixe **Automática (tribunal do processo)** ou escolha uma (as colunas ocultas também aparecem na lista). Tarefa pessoal precisa de uma coluna escolhida.",
             "**Responsável**, outros responsáveis e com quem compartilhar.",
             "**Prazo**: Hoje, Amanhã, Esta semana ou a data (o SAGA mostra o prazo em dias úteis).",
@@ -945,14 +946,14 @@ window.SAGA_MANUAL = {
             "As cores mostram o tipo (audiência, reunião, prazo, perícia, atendimento, retorno...)."
           ],
           img: "agenda",
-          marcas: ["Novo Compromisso.", "Marcar atendimento com cliente.", "Meus horários de atendimento.", "Agenda do escritório."]
+          marcas: ["Novo compromisso.", "Marcar atendimento.", "Meus horários.", "Agenda do escritório."]
         },
         { id: "compromisso", titulo: "Marcar um compromisso",
           quando: "Audiência, reunião, perícia, prazo ou qualquer compromisso.",
           passos: [
-            "Clique em [[Novo Compromisso]] (ou clique no dia).",
-            "Preencha título, tipo, data e hora, e de quem é a agenda.",
-            "**Particular** (só você e a pessoa da agenda veem) ou **Agenda do escritório** (todos veem). Compromisso ligado a processo vai sempre para o escritório.",
+            "Clique em [[Novo compromisso]] (ou clique no dia).",
+            "Preencha título, tipo, data e hora. No campo **Na agenda de quem?**, escolha a pessoa.",
+            "**Só eu (particular)** (só você e a pessoa da agenda veem) ou **Agenda do escritório** (todos veem). Compromisso ligado a processo vai sempre para o escritório.",
             "**Repetir**: todo dia, semana, mês ou ano, até uma data.",
             "Se o horário já estiver ocupado, o SAGA avisa antes de salvar."
           ]
@@ -1005,16 +1006,16 @@ window.SAGA_MANUAL = {
           img: "chat",
           marcas: ["Buscar conversa.", "Nova conversa ou grupo."]
         },
-        { id: "notas", titulo: "Notas, checklists e senhas",
-          quando: "Para guardar uma anotação, uma lista de conferência ou um login/senha de sistema.",
+        { id: "notas", titulo: "Notas, listas de verificação e senhas",
+          quando: "Para guardar uma anotação, uma lista de verificação ou um login/senha de sistema.",
           passos: [
-            "Abra **Notas** e clique em [[+ Nova nota]]: escolha **Nota**, **Checklist** ou **Senha / link**.",
+            "Abra **Notas** e clique em [[+ Nova nota]]: escolha **Nota**, **Lista de verificação** ou **Senha / link**.",
             "Ligue a nota a um cliente ou processo quando for sobre ele (aparece na ficha).",
             "Ícones do cartão: fixar no alto, compartilhar com colegas, arquivar.",
             "Veja **Todas**, **Minhas**, **Compartilhadas comigo** ou **Arquivadas**, em Cartões ou Lista."
           ],
           img: "notas",
-          marcas: ["Nova nota (nota, checklist ou senha).", "Cartões ou lista.", "Notas compartilhadas com você."],
+          marcas: ["Nova nota (nota, lista de verificação ou senha).", "Cartões ou lista.", "Notas compartilhadas com você."],
           atencao: ["Senha de sistema do escritório só em nota do tipo **Senha / link** (fica protegida). Nunca em comentário ou chat."]
         },
         { id: "sugestoes", titulo: "Sugerir uma melhoria ou uma aba nova",
@@ -1084,16 +1085,16 @@ window.SAGA_MANUAL = {
         { id: "relatorios", titulo: "Relatórios dos clientes: pedir, enviar e ver o último",
           quando: "Quando o cliente pede notícias do processo (ou o escritório decide mandar um relatório) e para saber, na hora, QUANDO foi o último relatório enviado a ele.",
           passos: [
-            "Abra **Processos > Relatórios**. Cada linha é um processo, com o **Último relatório enviado** em cor: verde (recente), amarelo (está ficando antigo) e vermelho (passou do prazo). Ligado **Todos os ativos do Jurídico**, aparecem também os que nunca receberam relatório.",
-            "Para pedir: [[+ Pedir relatório]], procure o cliente (nome, CPF, código VMM ou número do processo), escolha o processo, diga **quem pediu** (o cliente ou pedido interno), quem prepara e o prazo, e clique em [[Pedir relatório]]. Quem prepara recebe o aviso no sino. Na ficha, o quadro **Relatórios** de cada processo tem o mesmo botão.",
-            "Clique na linha para abrir **Relatórios do processo**. Quem prepara usa [[Começar a preparar]] e guarda o arquivo em **Guardar o relatório** (clique ou solte o arquivo): ele vai para a pasta **Relatórios processuais** da ficha e o pedido fica **Pronto**. Relatório guardado direto na pasta da ficha também fica pronto sozinho.",
+            "Abra **Processos > Relatórios**. Cada linha é um processo, com o **Último relatório enviado** em cor: verde (recente), amarelo (está ficando antigo) e vermelho (passou do prazo). Com **Todos os processos ativos do Jurídico** marcado, aparecem também os que nunca receberam relatório.",
+            "Para pedir: [[+ Pedir relatório]], procure o cliente (nome, CPF, código VMM ou número do processo), escolha o processo, diga **quem pediu** (**Pedido do cliente** ou **Pedido da equipe**), quem prepara e o prazo, e clique em [[Pedir relatório]]. Quem prepara recebe o aviso no sino. Na ficha, o quadro **Relatórios** de cada processo tem o mesmo botão.",
+            "Clique na linha para abrir **Relatórios do processo**. Quem prepara usa [[Começar a preparar]] e guarda o arquivo em **Guardar o relatório** (clique ou solte o arquivo): ele vai para a pasta **Relatórios processuais** da ficha e o pedido fica **Pronto para enviar**. Relatório guardado direto na pasta da ficha também fica pronto sozinho.",
             "Depois de mandar ao cliente, clique em [[Enviado ao cliente]], escolha por onde foi (WhatsApp, E-mail, Em mãos...) e a data. Pronto: o **último relatório** passa a ser este, aqui e na ficha. Quem pediu recebe o aviso no sino.",
             "Relatório que já estava na pasta e foi enviado sem pedido: na janela do processo, [[Registrar envio]] ao lado dele.",
-            "Os números do alto filtram a lista (pedidos em aberto, prontos para enviar, vermelhos, nunca enviado). A lista também vira **Kanban** (Pedido, Em preparação, Pronto, Enviados) e **Cartões**."
+            "Os números do alto filtram a lista (pedidos em aberto, prontos para enviar, vermelhos, nunca enviado). A lista também pode ser vista **Por situação** (Pedido, Em preparação, Pronto para enviar, Enviados nos últimos 30 dias) ou em **Cartões**."
           ],
           img: "relatorios",
-          marcas: ["Pedir relatório.", "Números que filtram a lista.", "Lista, Kanban ou Cartões.", "Último relatório enviado, com a cor.", "Pedido em aberto e a situação."],
-          dicas: ["Pedido parado (mais de 5 dias, ou prazo vencido) avisa quem prepara no sino, uma vez por dia.", "Administrador: [[Prazos das cores]] muda quantos dias valem o verde e o amarelo e o aviso de pedido parado; só ele cancela um pedido.", "No Claude ligado ao SAGA: \"quando foi o último relatório do cliente X?\" e ele também pede, guarda e marca o envio (sempre com o seu OK).", "Futuro (Área do cliente): o cliente vai ver o último relatório enviado e a data."]
+          marcas: ["Pedir relatório.", "Números que filtram a lista.", "Lista, Por situação ou Cartões.", "Último relatório enviado, com a cor.", "Pedido em aberto e a situação."],
+          dicas: ["Pedido parado (mais de 5 dias, ou prazo vencido) avisa quem prepara no sino, uma vez por dia.", "Administrador: [[Prazos por cor]] muda quantos dias valem o verde e o amarelo e o aviso de pedido parado; só ele cancela um pedido.", "No Claude ligado ao SAGA: \"quando foi o último relatório do cliente X?\" e ele também pede, guarda e marca o envio (sempre com o seu OK).", "Futuro (Área do cliente): o cliente vai ver o último relatório enviado e a data."]
         },
         { id: "buscas", titulo: "Pedidos de busca (Lemit, Data Solution)",
           quando: "Quem pede: precisa de telefone ou endereço do cliente/parente. Quem atende (Administrativo): faz a consulta.",
@@ -1265,9 +1266,9 @@ window.SAGA_MANUAL = {
           quando: "Quando o Marketing cria um post, uma arte ou um vídeo.",
           passos: [
             "Abra **Marketing** > **Artes e vídeos**. As artes ficam em **pastas por tema** (ex.: Imposto de renda), com as campanhas dentro.",
-            "Clique em [[+ Novo]] > arte ou vídeo: envie o arquivo (vídeo grande: link do Google Drive ou do YouTube), o texto do post, onde vai sair e a data prevista.",
+            "Clique em [[+ Novo]] > arte ou vídeo: envie o arquivo (vídeo grande: link do Google Drive ou do YouTube) e preencha **Legenda da publicação**, onde vai sair e a data prevista.",
             "Quem aprova (Dr. Victor e Hevelyn) abre o cartão, comenta (pode marcar um ponto na arte) e decide: **aprovar**, **pedir ajuste** ou **recusar**.",
-            "Ajuste pedido: o Marketing envia a versão nova. Publicado: cole o link do post e marque **publicado**."
+            "Ajuste pedido: o Marketing envia a versão nova. Depois de publicar, clique em [[Marcar publicado]] e cole o **Link da publicação** em **Dados da arte**."
           ],
           img: "marketing",
           marcas: ["Novo (arte, vídeo, campanha...).", "Artes e vídeos.", "Campanhas.", "Painel (números)."]
@@ -1283,7 +1284,7 @@ window.SAGA_MANUAL = {
         { id: "painel", titulo: "Painel e robô do Meta",
           quando: "Para ver investimento, alcance, conversas e resultados por campanha.",
           passos: [
-            "Abra **Painel**: números do período, investimento mês a mês, por campanha, por tese, ranking dos anúncios e origem dos contatos.",
+            "Abra **Painel**: números do período, investimento mês a mês, por campanha, por tese, **Classificação dos anúncios** e origem dos contatos.",
             "O robô do Meta traz os números do Instagram e do Facebook todo dia de manhã. [[Atualizar agora]] busca na hora (quem edita campanhas).",
             "[[PDF]] salva o painel."
           ]
@@ -1331,7 +1332,7 @@ window.SAGA_MANUAL = {
             "Para preencher: na planilha do **Jurídico**, colunas **Tipo do requisitório**, **Situação do requisitório**, **Ano do orçamento (LOA)**, **Previsão de pagamento** e **Valor atualizado do requisitório** (na célula ou pelo [[Importar planilha]], com esses nomes no Excel).",
             "[[Salvar em PDF]] tira o relatório com os números, as faixas e a lista."
           ],
-          dicas: ["Os honorários aparecem só para quem vê o Financeiro; os outros veem os processos e o valor dos requisitórios.", "Nada é contado duas vezes: o \"a receber\" é o mesmo do Financeiro e do Dashboard (esperado − recebido)."]
+          dicas: ["Os honorários aparecem só para quem vê o Financeiro; os outros veem os processos e o valor dos requisitórios.", "Nada é contado duas vezes: o \"a receber\" é o mesmo do Financeiro e do Painel geral (esperado − recebido)."]
         }
       ]
     },
@@ -1453,7 +1454,7 @@ window.SAGA_MANUAL = {
             "Abra **Configurações > Saúde do sistema** (ou clique na faixa dos robôs do Painel geral).",
             "Cada robô tem um cartão: **verde** funcionando, **amarelo** erro passageiro (o SAGA tenta de novo sozinho; mostra a última tentativa e a próxima), **vermelho** parado ou com erro que se repete (avisa o administrador no sino uma vez por dia), **cinza** ainda não rodou.",
             "O cartão diz o que falhou, o motivo (com o código), a última rodada e a próxima.",
-            "Embaixo: **Erros recentes** (7 dias, com filtro por robô) e a lista de todos os **agendadores** (última rodada, próxima e falhas)."
+            "Embaixo: **Erros recentes** (7 dias, com filtro por robô) e o quadro **Agendadores do banco** (última rodada, próxima e falhas)."
           ],
           dicas: ["Erro nunca é escondido: se algo não funciona, aparece com o motivo, para poder consertar."]
         },
