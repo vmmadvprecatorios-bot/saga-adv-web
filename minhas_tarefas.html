@@ -1910,20 +1910,20 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="header-pagina-tarefas">
       <div>
         <h1>Minhas Tarefas</h1>
-        <div class="subtitulo-pagina">Quadro pessoal e coletivo - <strong id="textoResumoVisao">visualizando como Dr. Victor (Administrador)</strong></div>
+        <div class="subtitulo-pagina">Quadro pessoal e coletivo. <strong id="textoResumoVisao">Carregando perfil…</strong></div>
       </div>
       <div class="acoes-header-tarefas">
         <div class="toggle-visoes-tarefas">
           <div class="opcao-visao-tarefas ativa" data-visao="kanban">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="5" height="14" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9.5" y="5" width="5" height="9" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="16" y="5" width="5" height="11" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
-            Kanban
+            Quadro
           </div>
           <div class="opcao-visao-tarefas" data-visao="lista">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="4" y1="6" x2="20" y2="6" stroke="currentColor" stroke-width="1.6"/><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="4" y1="18" x2="20" y2="18" stroke="currentColor" stroke-width="1.6"/></svg>
             Lista
           </div>
         </div>
-        <button type="button" class="btn-secundario btn-resumo-tarefas" id="btnResumoTarefas" aria-controls="blocoResumoTarefas" aria-expanded="false" title="Mostrar ou esconder os números, os gráficos e o calendário">
+        <button type="button" class="btn-secundario btn-resumo-tarefas" id="btnResumoTarefas" aria-controls="blocoResumoTarefas" aria-expanded="false" title="Mostrar ou ocultar os números, os gráficos e o calendário">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="12" width="3.5" height="8" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="10.25" y="7" width="3.5" height="13" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="16.5" y="4" width="3.5" height="16" rx="1" stroke="currentColor" stroke-width="1.6"/></svg>
           <span id="textoBtnResumo">Mostrar resumo</span><span class="badge-resumo-atrasadas" id="badgeResumoAtrasadas" style="display:none;"></span>
         </button>
@@ -1933,7 +1933,7 @@ html.saga-embed #modalTarefa{background:transparent}
         </button>
         <button class="btn-primario dourado-metalico" id="btnNovaTarefa">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="#0a0e1a" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="#0a0e1a" stroke-width="2.4" stroke-linecap="round"/></svg>
-          Nova Tarefa
+          Nova tarefa
         </button>
       </div>
     </div>
@@ -1944,7 +1944,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="grid-kpis-tarefas">
       <button type="button" class="card-kpi-tarefa kpi-filtro" data-faixa="total" aria-pressed="false" title="Clique para filtrar">
         <div class="kpi-tarefa-valor" id="kpiTotalTarefas">0</div>
-        <div class="kpi-tarefa-label">Total de Tarefas</div>
+        <div class="kpi-tarefa-label">Total de tarefas</div>
       </button>
       <button type="button" class="card-kpi-tarefa kpi-filtro" data-faixa="novas" aria-pressed="false" title="Clique para filtrar">
         <div class="kpi-tarefa-valor" id="kpiNovas">0</div>
@@ -1952,7 +1952,7 @@ html.saga-embed #modalTarefa{background:transparent}
       </button>
       <button type="button" class="card-kpi-tarefa kpi-filtro" data-faixa="andamento" aria-pressed="false" title="Clique para filtrar">
         <div class="kpi-tarefa-valor" id="kpiEmAndamento">0</div>
-        <div class="kpi-tarefa-label">Em Andamento</div>
+        <div class="kpi-tarefa-label">Em andamento</div>
       </button>
       <button type="button" class="card-kpi-tarefa kpi-filtro kpi-atrasadas" data-faixa="atrasadas" aria-pressed="false" title="Clique para filtrar">
         <div class="kpi-tarefa-valor" id="kpiAtrasadas">0</div>
@@ -2053,9 +2053,9 @@ html.saga-embed #modalTarefa{background:transparent}
         </div>
         </div>
         <div class="grupo-filtro-expandido">
-          <span class="grupo-filtro-expandido-label">Status</span>
+          <span class="grupo-filtro-expandido-label">Situação</span>
           <div class="dropdown-custom" id="dropFiltroStatus" data-valor="Todos">
-          <div class="dropdown-custom-valor"><span>Status: Todos</span><div class="seta-dropdown"></div></div>
+          <div class="dropdown-custom-valor"><span>Situação: Todos</span><div class="seta-dropdown"></div></div>
           <div class="dropdown-custom-lista">
             <div class="dropdown-custom-opcao selecionada">Todos</div>
             <div class="dropdown-custom-opcao">Nova</div>
@@ -2097,7 +2097,7 @@ html.saga-embed #modalTarefa{background:transparent}
           </div>
         </div>
         <div class="grupo-filtro-expandido">
-          <span class="grupo-filtro-expandido-label">Fase Processual</span>
+          <span class="grupo-filtro-expandido-label">Fase processual</span>
           <div class="dropdown-custom" id="dropFiltroFase" data-valor="">
             <div class="dropdown-custom-valor"><span id="textoFiltroFase">Todas as fases</span><div class="seta-dropdown"></div></div>
             <div class="dropdown-custom-lista dropdown-multi-lista" id="listaMultiFase">
@@ -2137,7 +2137,7 @@ html.saga-embed #modalTarefa{background:transparent}
       <div class="painel-lista-tarefas">
         <div class="sub-toggle-lista">
           <div class="sub-toggle-item ativo" data-modolista="tabela">Tabela</div>
-          <div class="sub-toggle-item" data-modolista="agrupada">Agrupada por Data</div>
+          <div class="sub-toggle-item" data-modolista="agrupada">Agrupada por data</div>
         </div>
 
         <div id="blocoListaTabela">
@@ -2182,8 +2182,8 @@ html.saga-embed #modalTarefa{background:transparent}
   <div class="modal-tf">
     <div class="modal-tf-header-flex">
       <div>
-        <h3 id="tituloModalTarefa">Nova Tarefa</h3>
-        <div class="modal-tf-sub">Preencha os dados da tarefa. Campos vinculados a processo aparecem ao selecionar o tipo correspondente.</div>
+        <h3 id="tituloModalTarefa">Nova tarefa</h3>
+        <div class="modal-tf-sub">Preencha os dados da tarefa. Ao escolher uma tarefa vinculada a um processo, os campos do processo aparecem.</div>
       </div>
       <div class="btn-fechar-modal-tf" id="btnFecharModalTarefa">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -2205,7 +2205,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <label>Tipo de tarefa</label>
           <div class="toggle-tipo-tarefa">
             <div class="opcao-tipo-tarefa ativa" data-tipo="pessoal">Pessoal</div>
-            <div class="opcao-tipo-tarefa" data-tipo="processo">Vinculada a Processo</div>
+            <div class="opcao-tipo-tarefa" data-tipo="processo">Vinculada a um processo</div>
           </div>
 
           <div class="subsecao-processo-vinculado" id="subsecaoProcessoVinculado">
@@ -2217,7 +2217,7 @@ html.saga-embed #modalTarefa{background:transparent}
             <div class="processo-selecionado-readonly" id="processoSelecionadoReadonly" style="display:none;">
               <div class="campo-readonly-processo"><span>Cliente</span><strong id="readonlyCliente">-</strong></div>
               <div class="campo-readonly-processo"><span>Tribunal</span><strong id="readonlyTribunal">-</strong></div>
-              <div class="campo-readonly-processo"><span>Fase Processual</span><strong id="readonlyFase">-</strong></div>
+              <div class="campo-readonly-processo"><span>Fase processual</span><strong id="readonlyFase">-</strong></div>
               <div class="campo-readonly-processo" id="readonlyTribAtalhoBox" style="display:none;"><span>Site do tribunal</span><div id="readonlyTribAtalho"></div></div>
             </div>
             <div id="atalhosLigacaoModal"></div>
@@ -2249,9 +2249,9 @@ html.saga-embed #modalTarefa{background:transparent}
           <div class="secao-comentarios-titulo">Comentários</div>
           <div class="lista-comentarios-tarefa" id="listaComentariosTarefa"></div>
           <div class="novo-comentario-wrap">
-            <textarea id="textareaNovoComentario" placeholder="Escreva um comentário... use @ para marcar um colega"></textarea>
+            <textarea id="textareaNovoComentario" placeholder="Escreva um comentário. Use @ para marcar um colega."></textarea>
             <select id="selectMoverAoComentar" title="Ao comentar, mover a tarefa para esta coluna" style="height:38px;max-width:150px;padding:0 8px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:11px;align-self:flex-end"></select>
-            <button class="btn-enviar-comentario" id="btnEnviarComentario" title="Enviar o comentário (o &quot;Salvar Tarefa&quot; também grava o que estiver escrito)" aria-label="Enviar o comentário">
+            <button class="btn-enviar-comentario" id="btnEnviarComentario" title="Enviar o comentário (o &quot;Salvar tarefa&quot; também grava o que estiver escrito)" aria-label="Enviar o comentário">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12l16-8-6 16-3-7-7-1z" fill="#0a0e1a"/></svg>
             </button>
           </div>
@@ -2289,8 +2289,8 @@ html.saga-embed #modalTarefa{background:transparent}
             <div class="atalhos-data-rapida">
               <div class="atalho-data-pill" data-atalho="hoje">Hoje</div>
               <div class="atalho-data-pill" data-atalho="amanha">Amanhã</div>
-              <div class="atalho-data-pill" data-atalho="semana">Esta Semana</div>
-              <div class="atalho-data-pill" data-atalho="semdata">Sem Data</div>
+              <div class="atalho-data-pill" data-atalho="semana">Esta semana</div>
+              <div class="atalho-data-pill" data-atalho="semdata">Sem data</div>
             </div>
           </div>
           <div class="campo-tf">
@@ -2300,7 +2300,7 @@ html.saga-embed #modalTarefa{background:transparent}
         </div>
 
         <div class="campo-tf">
-          <label>Status</label>
+          <label>Situação</label>
           <div class="pills-prioridade" id="pillsStatusTarefa">
             <div class="pill-prioridade-opcao pill-status-tarefa selecionada" data-status="pendente">Nova</div>
             <div class="pill-prioridade-opcao pill-status-tarefa" data-status="em_andamento">Em andamento</div>
@@ -2351,7 +2351,7 @@ html.saga-embed #modalTarefa{background:transparent}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="#e85d5d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <button class="btn-cancelar-tf" id="btnCancelarModalTarefa">Cancelar</button>
-      <button class="btn-confirmar-tf" id="btnSalvarTarefa">Salvar Tarefa</button>
+      <button class="btn-confirmar-tf" id="btnSalvarTarefa">Salvar tarefa</button>
     </div>
   </div>
 </div>
@@ -2363,7 +2363,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="aviso-confirmacao-tf">Tem certeza de que deseja excluir a tarefa <strong id="nomeTarefaExclusao">esta tarefa</strong>? Esta ação não pode ser desfeita.</div>
     <div class="rodape-modal-tf" style="margin-top:0;">
       <button class="btn-cancelar-tf" id="btnCancelarExclusaoTarefa">Cancelar</button>
-      <button class="btn-confirmar-tf" id="btnConfirmarExclusaoTarefa" style="background:linear-gradient(120deg,#e85d5d,#f08989,#e85d5d); color:#fff;">Excluir Tarefa</button>
+      <button class="btn-confirmar-tf" id="btnConfirmarExclusaoTarefa" style="background:linear-gradient(120deg,#e85d5d,#f08989,#e85d5d); color:#fff;">Excluir tarefa</button>
     </div>
   </div>
 </div>
@@ -2371,15 +2371,15 @@ html.saga-embed #modalTarefa{background:transparent}
 <!-- ===== MODAL: Nova coluna do Kanban (admin) ===== -->
 <div class="modal-overlay-tf" id="modalNovaColuna">
   <div class="modal-tf modal-tf-pequeno">
-    <h3>Nova Coluna</h3>
-    <div class="modal-tf-sub">Crie uma nova coluna para organizar as tarefas do Kanban pessoal.</div>
+    <h3>Nova coluna</h3>
+    <div class="modal-tf-sub">Crie uma nova coluna para organizar as tarefas no quadro.</div>
     <div class="campo-tf">
       <label for="inputNomeNovaColuna">Nome da coluna</label>
       <input type="text" id="inputNomeNovaColuna" placeholder="Ex.: TRF3">
     </div>
     <div class="rodape-modal-tf" style="margin-top:6px;">
       <button class="btn-cancelar-tf" id="btnCancelarNovaColuna">Cancelar</button>
-      <button class="btn-confirmar-tf" id="btnConfirmarNovaColuna">Criar Coluna</button>
+      <button class="btn-confirmar-tf" id="btnConfirmarNovaColuna">Criar coluna</button>
     </div>
   </div>
 </div>
@@ -2387,10 +2387,10 @@ html.saga-embed #modalTarefa{background:transparent}
 <!-- ===== MODAL: Gerenciar status das tarefas (administrador ou quem ele autorizar) ===== -->
 <div class="modal-overlay-tf" id="modalStatusTarefa">
   <div class="modal-tf modal-tf-pequeno" style="max-width:480px">
-    <h3>Status das tarefas</h3>
-    <div class="modal-tf-sub">Crie, renomeie, mude a cor e a ordem. "Nova", "Em andamento" e "Concluída" são a base do sistema: dá para renomear, não para remover. Remover só desativa: as tarefas que já estão no status continuam com ele.</div>
+    <h3>Situações das tarefas</h3>
+    <div class="modal-tf-sub">Crie, renomeie, mude a cor e a ordem. "Nova", "Em andamento" e "Concluída" são a base do sistema: dá para renomear, não para remover. Remover só desativa: as tarefas que já estão na situação continuam nela.</div>
     <div class="lista-status-ger" id="listaStatusGer"></div>
-    <button type="button" class="btn-novo-status-ger" id="btnNovoStatusTarefa">+ Novo status</button>
+    <button type="button" class="btn-novo-status-ger" id="btnNovoStatusTarefa">+ Nova situação</button>
     <div class="rodape-modal-tf">
       <button class="btn-cancelar-tf" id="btnCancelarStatusTarefa">Cancelar</button>
       <button class="btn-confirmar-tf" id="btnSalvarStatusTarefa">Salvar</button>
@@ -2405,7 +2405,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="aviso-confirmacao-tf">Excluir a coluna <strong id="nomeColunaExclusao">esta coluna</strong>? As tarefas dela não serão apagadas: elas passam para a primeira coluna do quadro.</div>
     <div class="rodape-modal-tf" style="margin-top:0;">
       <button class="btn-cancelar-tf" id="btnCancelarExclusaoColuna">Cancelar</button>
-      <button class="btn-confirmar-tf" id="btnConfirmarExclusaoColuna" style="background:linear-gradient(120deg,#e85d5d,#f08989,#e85d5d); color:#fff;">Excluir Coluna</button>
+      <button class="btn-confirmar-tf" id="btnConfirmarExclusaoColuna" style="background:linear-gradient(120deg,#e85d5d,#f08989,#e85d5d); color:#fff;">Excluir coluna</button>
     </div>
   </div>
 </div>
@@ -2645,7 +2645,7 @@ async function carregarDadosTarefas(){
   if(!sessao.data || !sessao.data.session){ window.location.href = 'login_padrao_metalico.html'; return false; }
 
   var eu = ((window.sagaPerfilRpc&&await window.sagaPerfilRpc(sessao.data.session.user.id))||await _sb.from('usuarios').select('id,nome_completo,eh_administrador').eq('auth_user_id', sessao.data.session.user.id).maybeSingle());
-  if(eu.error || !eu.data){ mostrarToast('Não foi possível identificar seu usuário.', 'erro'); return false; }
+  if(eu.error || !eu.data){ mostrarToast('Não foi possível identificar sua conta. Entre no SAGA novamente. ' + escaparHtml(eu.error ? (window.sagaErroBanco ? window.sagaErroBanco(eu.error) : eu.error.message) : 'A conta não apareceu na consulta.'), 'erro'); return false; }
   usuarioLogadoId = eu.data.id;
   isAdmin = !!eu.data.eh_administrador;
   if(!isAdmin){ try{ var gt = await _sb.rpc('gerencio_todas_tarefas'); gerenciaTodasTarefas = gt.data === true; }catch(e){ gerenciaTodasTarefas = false; } }
@@ -2664,7 +2664,7 @@ async function carregarDadosTarefas(){
   await catalogoEtiquetas.carregar();
   // 20/11 (Dr. Victor; bloco 281): "Dar impulso processual" é ETIQUETA (marca acao 'impulso'; vale mesmo renomeada)
   if(etiquetaImpulsoId === undefined){ try{ var ri = await _sb.rpc('tarefa_etiqueta_impulso_id'); if(ri.error) throw ri.error; etiquetaImpulsoId = ri.data || null; }
-    catch(e){ etiquetaImpulsoId = null; mostrarToast('Não consegui achar a etiqueta "Dar impulso processual": ' + String((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message)) || 'erro desconhecido') + '. As tarefas de impulso são reconhecidas pelo título até recarregar a tela.', 'erro'); } }
+    catch(e){ etiquetaImpulsoId = null; mostrarToast('Não foi possível carregar a etiqueta "Dar impulso processual". Atualize a tela para tentar novamente. ' + escaparHtml(String((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message)) || 'O sistema não informou o motivo')) + '. Até lá, as tarefas de impulso são reconhecidas pelo título.', 'erro'); } }
   if(!menuEtiquetaTarefa) menuEtiquetaTarefa = catalogoEtiquetas.montar(document.getElementById('campoEtiquetaTarefa'), {
     valor:function(){ return catalogoEtiquetas.porId(estadoModalTarefa.etiquetaId); },
     podeEditar:function(){ return !estadoModalTarefa.somenteLeitura; },
@@ -2684,14 +2684,14 @@ async function carregarDadosTarefas(){
   if(meuCadastro) meuCadastro.permissaoGerenciarColunas = isAdmin;
 
   var cols = await _sb.from('tarefas_colunas').select('id,nome,ordem').order('ordem').order('criado_em');
-  if(cols.error){ mostrarToast('Erro ao carregar colunas: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(cols.error):cols.error.message)), 'erro'); return false; }
+  if(cols.error){ mostrarToast('Não foi possível carregar as colunas. Use Atualizar no alto da tela. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(cols.error):cols.error.message)), 'erro'); return false; }
   dadosColunas = (cols.data || []).map(function(c){ return { id:c.id, nome:c.nome }; });
 
   var q = _sb.from('tarefas').select(SELECT_TAREFA).order('ordem_kanban').order('criado_em');
   // O banco ja entrega so o que a pessoa pode ver: as dela (criou ou e responsavel) e as compartilhadas com ela.
   // O administrador recebe todas.
   var ts = await q;
-  if(ts.error){ mostrarToast('Erro ao carregar tarefas: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ts.error):ts.error.message)), 'erro'); return false; }
+  if(ts.error){ mostrarToast('Não foi possível carregar as tarefas. Use Atualizar no alto da tela. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ts.error):ts.error.message)), 'erro'); return false; }
   window.SAGA_TASKS = (ts.data || []).map(tarefaDoBanco);
   return true;
 }
@@ -2722,11 +2722,11 @@ async function sincronizarResponsaveisExtras(idTarefa, antes, depois){
   var remover = antes.filter(function(id){ return depois.indexOf(id) === -1; });
   if(incluir.length){
     var ri = await _sb.from('tarefas_responsaveis').insert(incluir.map(function(id){ return { tarefa_id:idTarefa, usuario_id:id }; }));
-    if(ri.error){ mostrarToast('Não foi possível incluir os responsáveis: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ri.error):ri.error.message)), 'erro'); return antes; }
+    if(ri.error){ mostrarToast('Não foi possível incluir os responsáveis. Abra a tarefa e tente salvar novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ri.error):ri.error.message)), 'erro'); return antes; }
   }
   if(remover.length){
     var rr = await _sb.from('tarefas_responsaveis').delete().eq('tarefa_id', idTarefa).in('usuario_id', remover);
-    if(rr.error){ mostrarToast('Não foi possível remover os responsáveis: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(rr.error):rr.error.message)), 'erro'); return antes; }
+    if(rr.error){ mostrarToast('Não foi possível remover os responsáveis. Abra a tarefa e tente salvar novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(rr.error):rr.error.message)), 'erro'); return antes; }
   }
   return depois.slice();
 }
@@ -2736,11 +2736,11 @@ async function sincronizarCompartilhamentoTarefa(idTarefa, antes, depois){
   var remover = antes.filter(function(id){ return depois.indexOf(id) === -1; });
   if(incluir.length){
     var ri = await _sb.from('tarefas_compartilhadas').insert(incluir.map(function(id){ return { tarefa_id:idTarefa, usuario_id:id }; }));
-    if(ri.error){ mostrarToast('Não foi possível compartilhar: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ri.error):ri.error.message)), 'erro'); return antes; }
+    if(ri.error){ mostrarToast('Não foi possível compartilhar a tarefa. Abra a tarefa, confira as pessoas escolhidas e tente salvar novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ri.error):ri.error.message)), 'erro'); return antes; }
   }
   if(remover.length){
     var rr = await _sb.from('tarefas_compartilhadas').delete().eq('tarefa_id', idTarefa).in('usuario_id', remover);
-    if(rr.error){ mostrarToast('Não foi possível remover o compartilhamento: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(rr.error):rr.error.message)), 'erro'); return antes; }
+    if(rr.error){ mostrarToast('Não foi possível remover o compartilhamento da tarefa. Abra a tarefa e tente salvar novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(rr.error):rr.error.message)), 'erro'); return antes; }
   }
   return depois.slice();
 }
@@ -2748,7 +2748,7 @@ async function sincronizarCompartilhamentoTarefa(idTarefa, antes, depois){
 async function salvarCamposTarefa(idTarefa, campos){
   var r = await _sb.from('tarefas').update(campos).eq('id', idTarefa).select('id');
   if(r.error || !r.data || !r.data.length){
-    mostrarToast('Não foi possível salvar a alteração' + (r.error ? ': ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)) : ' (sem permissão para editar esta tarefa).'), 'erro');
+    mostrarToast('Não foi possível salvar a alteração da tarefa. Confira se tem permissão para editar e tente novamente. ' + (r.error ? escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)) : 'O sistema não confirmou a gravação.'), 'erro');
     return false;
   }
   return true;
@@ -2923,7 +2923,7 @@ function ativarVisaoKanban(){
 function navegarParaTarefaDaNotificacao(notificacao){
   var tarefa = encontrarTarefaDaNotificacao(notificacao);
   if(!tarefa){
-    mostrarToast('A tarefa relacionada a esta notificação não está mais disponível.', 'aviso');
+    mostrarToast('Não foi possível abrir a tarefa deste aviso. Ela pode ter sido excluída ou seu acesso pode ter mudado. Busque na lista de tarefas.', 'aviso');
     return;
   }
 
@@ -2968,7 +2968,7 @@ document.addEventListener('click', function(){
 var mapaChaveFiltroSimples = { dropFiltroTipo:'tipo', dropFiltroStatus:'status', dropFiltroPrioridade:'prioridade', dropFiltroPrazo:'prazo' };
 ['dropFiltroTipo','dropFiltroStatus','dropFiltroPrioridade','dropFiltroPrazo'].forEach(function(idDrop){
   var dropdown = document.getElementById(idDrop);
-  var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Status', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
+  var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Situação', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
   dropdown.querySelectorAll('.dropdown-custom-opcao').forEach(function(opcao){
     opcao.addEventListener('click', function(e){
       e.stopPropagation();
@@ -2987,6 +2987,9 @@ var mapaChaveFiltroSimples = { dropFiltroTipo:'tipo', dropFiltroStatus:'status',
 });
 
 /* ===== Filtros multi-select: Tribunal, Fase, Responsavel ===== */
+function rotuloContagemFiltro(n, singular, plural, vazio){
+  return n ? n + (n === 1 ? ' ' + singular : ' ' + plural) : vazio;
+}
 var filtrosAtivos = { faixa:'', visao:'Todas', tipo:'Todas', status:'Todos', prioridade:'Todas', prazo:'Todos', tribunais:[], fases:[], responsaveis:[], etiquetas:[], busca:'' };
 
 function montarListaMultiResponsavel(){
@@ -3028,16 +3031,16 @@ document.querySelectorAll('.btn-aplicar-multi-filtro').forEach(function(btn){
 
     if(tipoFiltro === 'etiqueta'){
       filtrosAtivos.etiquetas = marcados;
-      document.getElementById('textoFiltroEtiqueta').textContent = marcados.length ? marcados.length + ' etiqueta(s) selecionada(s)' : 'Todas as etiquetas';
+      document.getElementById('textoFiltroEtiqueta').textContent = rotuloContagemFiltro(marcados.length, 'etiqueta selecionada', 'etiquetas selecionadas', 'Todas as etiquetas');
     } else if(tipoFiltro === 'tribunal'){
       filtrosAtivos.tribunais = marcados;
-      document.getElementById('textoFiltroTribunal').textContent = marcados.length === 0 ? 'Todos os tribunais' : marcados.length + ' tribunal(is) selecionado(s)';
+      document.getElementById('textoFiltroTribunal').textContent = marcados.length === 0 ? 'Todos os tribunais' : marcados.length + (marcados.length === 1 ? ' tribunal selecionado' : ' tribunais selecionados');
     } else if(tipoFiltro === 'fase'){
       filtrosAtivos.fases = marcados;
-      document.getElementById('textoFiltroFase').textContent = marcados.length === 0 ? 'Todas as fases' : marcados.length + ' fase(s) selecionada(s)';
+      document.getElementById('textoFiltroFase').textContent = marcados.length === 0 ? 'Todas as fases' : marcados.length + (marcados.length === 1 ? ' fase selecionada' : ' fases selecionadas');
     } else if(tipoFiltro === 'responsavel'){
       filtrosAtivos.responsaveis = marcados;
-      document.getElementById('textoFiltroResponsavel').textContent = marcados.length === 0 ? 'Todos os responsáveis' : marcados.length + ' selecionado(s)';
+      document.getElementById('textoFiltroResponsavel').textContent = marcados.length === 0 ? 'Todos os responsáveis' : marcados.length + (marcados.length === 1 ? ' responsável selecionado' : ' responsáveis selecionados');
     }
     document.querySelectorAll('.dropdown-custom').forEach(function(d){ d.classList.remove('aberto'); });
     paginaAtualLista = 1;
@@ -3078,7 +3081,7 @@ document.getElementById('btnLimparFiltrosTarefas').addEventListener('click', fun
   document.getElementById('campoBuscaTextual').value = '';
   ['dropFiltroTipo','dropFiltroStatus','dropFiltroPrioridade','dropFiltroPrazo'].forEach(function(idDrop){
     var dropdown = document.getElementById(idDrop);
-    var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Status', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
+    var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Situação', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
     dropdown.querySelectorAll('.dropdown-custom-opcao').forEach(function(o,i){ o.classList.toggle('selecionada', i===0); });
     var primeiraOpcao = dropdown.querySelector('.dropdown-custom-opcao');
     dropdown.querySelector('.dropdown-custom-valor span').textContent = prefixo + ': ' + primeiraOpcao.textContent.trim();
@@ -3144,7 +3147,7 @@ function renderMenuEtiquetasFiltro(){
   if(!catalogoEtiquetas) h += '<div class="mef-vazio">Carregando as etiquetas...</div>';
   var desativadas = todas.filter(function(e){ return e.ativo !== true; });
   if(isAdmin && desativadas.length){
-    h += '<button type="button" class="mef-ver-desativadas" aria-expanded="' + mostrarEtiquetasDesativadas + '">' + (mostrarEtiquetasDesativadas ? 'Esconder' : 'Ver') + ' as tiradas da lista (' + desativadas.length + ')</button>';
+    h += '<button type="button" class="mef-ver-desativadas" aria-expanded="' + mostrarEtiquetasDesativadas + '">' + (mostrarEtiquetasDesativadas ? 'Ocultar' : 'Ver') + ' as tiradas da lista (' + desativadas.length + ')</button>';
     if(mostrarEtiquetasDesativadas) h += desativadas.map(function(e){
       return '<div class="mef-linha mef-desativada"><span class="mef-bola" style="--c:' + SagaEtiquetas.cor(e.cor) + '"></span><span class="mef-nome">' + escaparHtml(e.nome) + '</span><button type="button" class="mef-editar" data-editar="' + escaparHtml(e.id) + '" title="Editar ou voltar para a lista">✎</button></div>';
     }).join('');
@@ -3201,7 +3204,7 @@ async function moverEtiquetaFiltro(id, dir){
       var seta = l.querySelector('.mef-mover[data-dir="' + dir + '"]:not(:disabled)') || l.querySelector('.mef-mover:not(:disabled)'); if(seta) seta.focus({preventScroll:true}); }
     aplicarFiltrosERenderizar();
   }catch(err){
-    mostrarToast('Não foi possível mudar a ordem da etiqueta: ' + String((window.sagaErroBanco?window.sagaErroBanco(err):(err&&err.message)) || 'erro desconhecido').replace(/\.$/, '') + '.', 'erro');
+    mostrarToast('Não foi possível mudar a ordem da etiqueta. Use as setas da etiqueta para tentar novamente. ' + escaparHtml(String((window.sagaErroBanco?window.sagaErroBanco(err):(err&&err.message)) || 'O sistema não informou o motivo').replace(/\.$/, '')) + '.', 'erro');
   }finally{ movendoEtiqueta = false; }
 }
 async function salvarEditorEtiquetaFiltro(){
@@ -3221,7 +3224,7 @@ async function salvarEditorEtiquetaFiltro(){
     fecharEditorEtiquetaFiltro();
     aplicarFiltrosERenderizar();
   }catch(err){
-    msg.textContent = 'Não foi possível salvar: ' + String((window.sagaErroBanco?window.sagaErroBanco(err):(err&&err.message)) || 'erro desconhecido').replace(/\.$/, '') + '.';
+    msg.textContent = 'Não foi possível salvar: ' + escaparHtml(String((window.sagaErroBanco?window.sagaErroBanco(err):(err&&err.message)) || 'O sistema não informou o motivo').replace(/\.$/, '')) + '.';
   }finally{ ed.querySelectorAll('button,input').forEach(function(b){ b.disabled = false; }); }
 }
 document.getElementById('listaMultiEtiqueta').addEventListener('click', function(ev){
@@ -3268,7 +3271,7 @@ function aplicarResumoTarefas(animar){
   if(animar) window.sagaRecolher(bloco, !resumoTarefasAberto); else bloco.hidden = !resumoTarefasAberto;
   btn.setAttribute('aria-expanded', resumoTarefasAberto ? 'true' : 'false');
   btn.classList.toggle('ativo', resumoTarefasAberto);
-  document.getElementById('textoBtnResumo').textContent = resumoTarefasAberto ? 'Esconder resumo' : 'Mostrar resumo';
+  document.getElementById('textoBtnResumo').textContent = resumoTarefasAberto ? 'Ocultar resumo' : 'Mostrar resumo';
   var cal = document.getElementById('btnToggleCalendario'); if(cal) cal.style.display = resumoTarefasAberto ? '' : 'none';
   atualizarBadgeResumo();
 }
@@ -3296,18 +3299,18 @@ function renderizarChipsFiltros(){
   }
   if(filtrosAtivos.faixa) chips.push({ label:'Painel: ' + rotFaixa[filtrosAtivos.faixa], limpar:function(){ filtrosAtivos.faixa=''; } });
   if(filtrosAtivos.tipo !== 'Todas') chips.push({ label:'Tipo: ' + filtrosAtivos.tipo, limpar:function(){ resetarDropdownSimples('dropFiltroTipo','Tipo'); filtrosAtivos.tipo='Todas'; } });
-  if(filtrosAtivos.status !== 'Todos') chips.push({ label:'Status: ' + filtrosAtivos.status, limpar:function(){ resetarDropdownSimples('dropFiltroStatus','Status'); filtrosAtivos.status='Todos'; } });
+  if(filtrosAtivos.status !== 'Todos') chips.push({ label:'Situação: ' + filtrosAtivos.status, limpar:function(){ resetarDropdownSimples('dropFiltroStatus','Situação'); filtrosAtivos.status='Todos'; } });
   if(filtrosAtivos.prioridade !== 'Todas') chips.push({ label:'Prioridade: ' + rotuloPrioridadeTarefa(filtrosAtivos.prioridade, 'filtro'), limpar:function(){ resetarDropdownSimples('dropFiltroPrioridade','Prioridade'); filtrosAtivos.prioridade='Todas'; } });
   if(filtrosAtivos.prazo !== 'Todos') chips.push({ label:'Prazo: ' + filtrosAtivos.prazo, limpar:function(){ resetarDropdownSimples('dropFiltroPrazo','Prazo'); filtrosAtivos.prazo='Todos'; } });
-  filtrosAtivos.tribunais.forEach(function(t){ chips.push({ label:'Tribunal: ' + t, limpar:function(){ filtrosAtivos.tribunais = filtrosAtivos.tribunais.filter(function(x){ return x!==t; }); desmarcarOpcaoMulti('listaMultiTribunal', t); document.getElementById('textoFiltroTribunal').textContent = filtrosAtivos.tribunais.length === 0 ? 'Todos os tribunais' : filtrosAtivos.tribunais.length + ' tribunal(is) selecionado(s)'; } }); });
-  filtrosAtivos.fases.forEach(function(f){ chips.push({ label:'Fase: ' + rotuloFaseTarefa(f), limpar:function(){ filtrosAtivos.fases = filtrosAtivos.fases.filter(function(x){ return x!==f; }); desmarcarOpcaoMulti('listaMultiFase', f); document.getElementById('textoFiltroFase').textContent = filtrosAtivos.fases.length === 0 ? 'Todas as fases' : filtrosAtivos.fases.length + ' fase(s) selecionada(s)'; } }); });
-  filtrosAtivos.responsaveis.forEach(function(r){ chips.push({ label:'Responsável: ' + (r || 'Sem responsável'), limpar:function(){ filtrosAtivos.responsaveis = filtrosAtivos.responsaveis.filter(function(x){ return x!==r; }); desmarcarOpcaoMulti('listaMultiResponsavel', r); document.getElementById('textoFiltroResponsavel').textContent = filtrosAtivos.responsaveis.length === 0 ? 'Todos os responsáveis' : filtrosAtivos.responsaveis.length + ' selecionado(s)'; } }); });
+  filtrosAtivos.tribunais.forEach(function(t){ chips.push({ label:'Tribunal: ' + t, limpar:function(){ filtrosAtivos.tribunais = filtrosAtivos.tribunais.filter(function(x){ return x!==t; }); desmarcarOpcaoMulti('listaMultiTribunal', t); document.getElementById('textoFiltroTribunal').textContent = filtrosAtivos.tribunais.length === 0 ? 'Todos os tribunais' : filtrosAtivos.tribunais.length + (filtrosAtivos.tribunais.length === 1 ? ' tribunal selecionado' : ' tribunais selecionados'); } }); });
+  filtrosAtivos.fases.forEach(function(f){ chips.push({ label:'Fase: ' + rotuloFaseTarefa(f), limpar:function(){ filtrosAtivos.fases = filtrosAtivos.fases.filter(function(x){ return x!==f; }); desmarcarOpcaoMulti('listaMultiFase', f); document.getElementById('textoFiltroFase').textContent = filtrosAtivos.fases.length === 0 ? 'Todas as fases' : filtrosAtivos.fases.length + (filtrosAtivos.fases.length === 1 ? ' fase selecionada' : ' fases selecionadas'); } }); });
+  filtrosAtivos.responsaveis.forEach(function(r){ chips.push({ label:'Responsável: ' + (r || 'Sem responsável'), limpar:function(){ filtrosAtivos.responsaveis = filtrosAtivos.responsaveis.filter(function(x){ return x!==r; }); desmarcarOpcaoMulti('listaMultiResponsavel', r); document.getElementById('textoFiltroResponsavel').textContent = filtrosAtivos.responsaveis.length === 0 ? 'Todos os responsáveis' : filtrosAtivos.responsaveis.length + (filtrosAtivos.responsaveis.length === 1 ? ' responsável selecionado' : ' responsáveis selecionados'); } }); });
   filtrosAtivos.etiquetas.forEach(function(id){
     var e = catalogoEtiquetas && catalogoEtiquetas.porId(id);
     chips.push({label:'Etiqueta: ' + (e?e.nome:'Sem etiqueta'), limpar:function(){
       filtrosAtivos.etiquetas = filtrosAtivos.etiquetas.filter(function(x){return x!==id;});
       desmarcarOpcaoMulti('listaMultiEtiqueta', id);
-      document.getElementById('textoFiltroEtiqueta').textContent = filtrosAtivos.etiquetas.length ? filtrosAtivos.etiquetas.length + ' etiqueta(s) selecionada(s)' : 'Todas as etiquetas';
+      document.getElementById('textoFiltroEtiqueta').textContent = rotuloContagemFiltro(filtrosAtivos.etiquetas.length, 'etiqueta selecionada', 'etiquetas selecionadas', 'Todas as etiquetas');
     }});
   });
   if(filtrosAtivos.busca) chips.push({ label:'Busca: ' + filtrosAtivos.busca, limpar:function(){ filtrosAtivos.busca=''; document.getElementById('campoBuscaTextual').value=''; } });
@@ -3532,7 +3535,9 @@ function aplicarFatiaTarefa(chave,valor){
     filtrosAtivos[chave]=todos?lista.filter(function(v){return x.valores.indexOf(v)===-1;}):Array.from(new Set(lista.concat(x.valores)));
     var resp=chave==='responsaveis',id=resp?'listaMultiResponsavel':'listaMultiEtiqueta';
     document.querySelectorAll('#'+id+' .opcao-multi-check').forEach(function(o){o.classList.toggle('marcada',filtrosAtivos[chave].indexOf(o.dataset.valor)!==-1);});
-    document.getElementById(resp?'textoFiltroResponsavel':'textoFiltroEtiqueta').textContent=filtrosAtivos[chave].length?filtrosAtivos[chave].length+' selecionado(s)':resp?'Todos os responsáveis':'Todas as etiquetas';
+    document.getElementById(resp?'textoFiltroResponsavel':'textoFiltroEtiqueta').textContent=resp
+      ? rotuloContagemFiltro(filtrosAtivos[chave].length, 'responsável selecionado', 'responsáveis selecionados', 'Todos os responsáveis')
+      : rotuloContagemFiltro(filtrosAtivos[chave].length, 'etiqueta selecionada', 'etiquetas selecionadas', 'Todas as etiquetas');
   }
   paginaAtualLista=1;aplicarFiltrosERenderizar();
 }
@@ -3609,7 +3614,7 @@ function aplicarFiltrosERenderizar(){
   atualizarBotaoImpulso();
   atualizarBotaoPedidosClaude();
   var filtradas = obterTarefasFiltradas();
-  document.getElementById('contadorResultadosFiltro').innerHTML = '<strong>' + filtradas.length + '</strong> de ' + window.SAGA_TASKS.length + ' tarefas exibidas';
+  document.getElementById('contadorResultadosFiltro').innerHTML = '<strong>' + filtradas.length + '</strong>' + (filtradas.length === 1 ? ' tarefa exibida de ' : ' tarefas exibidas de ') + window.SAGA_TASKS.length;
   renderizarKanban(filtradas);
   renderizarListaTabela(filtradas);
   renderizarListaAgrupada(filtradas);
@@ -3927,7 +3932,7 @@ function montarStatusDaTela(){
     // no filtro entram os ativos e os desativados que ainda têm tarefa
     var emUso = {}; (window.SAGA_TASKS || []).forEach(function(t){ emUso[t.status] = 1; });
     var nomes = STATUS_TAREFA.filter(function(st){ return st.ativo || emUso[st.chave]; }).sort(function(a,b){ return a.ordem - b.ordem; }).map(function(st){ return st.nome; });
-    if(valor !== 'Todos' && nomes.indexOf(valor) < 0){ valor = 'Todos'; filtrosAtivos.status = 'Todos'; drop.setAttribute('data-valor','Todos'); drop.querySelector('.dropdown-custom-valor span').textContent = 'Status: Todos'; }
+    if(valor !== 'Todos' && nomes.indexOf(valor) < 0){ valor = 'Todos'; filtrosAtivos.status = 'Todos'; drop.setAttribute('data-valor','Todos'); drop.querySelector('.dropdown-custom-valor span').textContent = 'Situação: Todos'; }
     lista.innerHTML = ['Todos'].concat(nomes).map(function(n){ return '<div class="dropdown-custom-opcao' + (n === valor ? ' selecionada' : '') + '">' + escaparHtml(n) + '</div>'; }).join('');
     lista.querySelectorAll('.dropdown-custom-opcao').forEach(function(opcao){
       opcao.addEventListener('click', function(e){
@@ -3935,7 +3940,7 @@ function montarStatusDaTela(){
         lista.querySelectorAll('.dropdown-custom-opcao').forEach(function(o){ o.classList.remove('selecionada'); });
         opcao.classList.add('selecionada');
         var texto = opcao.textContent.trim();
-        drop.querySelector('.dropdown-custom-valor span').textContent = 'Status: ' + texto;
+        drop.querySelector('.dropdown-custom-valor span').textContent = 'Situação: ' + texto;
         drop.setAttribute('data-valor', texto);
         filtrosAtivos.status = texto;
         drop.classList.remove('aberto');
@@ -3947,12 +3952,12 @@ function montarStatusDaTela(){
   var lNovas = document.querySelector('[data-faixa="novas"] .kpi-tarefa-label'), lAnd = document.querySelector('[data-faixa="andamento"] .kpi-tarefa-label');
   var sNova = statusTarefaDe('pendente'), sAnd = statusTarefaDe('em_andamento');
   if(lNovas && sNova) lNovas.textContent = sNova.nome === 'Nova' ? 'Novas' : sNova.nome;
-  if(lAnd && sAnd) lAnd.textContent = sAnd.nome === 'Em andamento' ? 'Em Andamento' : sAnd.nome;
+  if(lAnd && sAnd) lAnd.textContent = sAnd.nome === 'Em andamento' ? 'Em andamento' : sAnd.nome;
 }
 /* ----- Gerenciar status (janela) ----- */
 var rascunhoStatusTarefa = [];
 function abrirGerenciarStatusTarefa(){
-  if(!podeGerenciarStatusTarefa){ mostrarToast('Só o administrador ou quem ele autorizar altera os status.', 'erro'); return; }
+  if(!podeGerenciarStatusTarefa){ mostrarToast('Só o administrador e quem ele autorizar podem alterar as situações. Peça acesso ao administrador.', 'erro'); return; }
   rascunhoStatusTarefa = STATUS_TAREFA.slice().sort(function(a,b){ return a.ordem - b.ordem; }).map(function(x){ return { chave:x.chave, nome:x.nome, cor:x.cor, ativo:x.ativo, base:x.base }; });
   desenharGerenciarStatusTarefa();
   document.getElementById('modalStatusTarefa').classList.add('aberto');
@@ -3968,7 +3973,7 @@ function desenharGerenciarStatusTarefa(){
       '<input type="text" maxlength="40" value="' + escaparHtml(x.nome) + '" data-nome aria-label="Nome do status"' + (x.ativo ? '' : ' disabled') + '>' +
       '<div class="acoes">' + (x.chave === 'concluida' ? '<span class="selo-base">sempre por último</span>' :
         '<button type="button" data-sobe title="Subir"' + (im > 0 ? '' : ' disabled') + '>▲</button><button type="button" data-desce title="Descer"' + (im >= 0 && im < movel.length - 1 ? '' : ' disabled') + '>▼</button>' +
-        (x.base ? '<button type="button" disabled title="Status de base: não pode ser removido">✕</button>' : (x.ativo ? '<button type="button" data-remover title="Remover (desativa)">✕</button>' : '<button type="button" data-reativar title="Reativar">↺</button>'))) +
+        (x.base ? '<button type="button" disabled title="Situação de base: não pode ser removida">✕</button>' : (x.ativo ? '<button type="button" data-remover title="Remover (desativa)">✕</button>' : '<button type="button" data-reativar title="Reativar">↺</button>'))) +
       '</div></div>';
   }).join('');
 }
@@ -3997,19 +4002,19 @@ document.getElementById('btnCancelarStatusTarefa').addEventListener('click', fun
 document.getElementById('btnSalvarStatusTarefa').addEventListener('click', async function(){
   var btn = this;
   var vazio = rascunhoStatusTarefa.filter(function(x){ return !String(x.nome || '').trim(); })[0];
-  if(vazio){ mostrarToast('Dê um nome a todos os status (ou remova o novo que ficou em branco).', 'erro'); return; }
+  if(vazio){ mostrarToast('Dê um nome a cada situação ou remova a que ficou em branco.', 'erro'); return; }
   var vistos = {}, repetido = null;
   rascunhoStatusTarefa.forEach(function(x){ if(!x.ativo) return; var k = x.nome.trim().toLowerCase(); if(vistos[k]) repetido = x.nome; vistos[k] = 1; });
-  if(repetido){ mostrarToast('Há dois status chamados "' + escaparHtml(repetido) + '".', 'erro'); return; }
+  if(repetido){ mostrarToast('Há duas situações com o nome "' + escaparHtml(repetido) + '". Escolha nomes diferentes.', 'erro'); return; }
   btn.disabled = true;
   var r = await _sb.rpc('tarefas_status_salvar', { p_itens: rascunhoStatusTarefa.map(function(x){ return { chave:x.chave, nome:x.nome.trim(), cor:x.cor, ativo:x.ativo }; }) });
   btn.disabled = false;
-  if(r.error){ mostrarToast('Não foi possível salvar os status: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message) || ''), 'erro'); return; }
+  if(r.error){ mostrarToast('Não foi possível salvar as situações. Confira os nomes e clique em Salvar novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message) || ''), 'erro'); return; }
   if(r.data && r.data.length) STATUS_TAREFA = r.data;
   document.getElementById('modalStatusTarefa').classList.remove('aberto');
   montarStatusDaTela();
   aplicarFiltrosERenderizar();
-  mostrarToast('Status das tarefas salvos.', 'sucesso');
+  mostrarToast('Situações das tarefas salvas.', 'sucesso');
 });
 async function definirStatusTarefa(id, novo){
   var t = window.SAGA_TASKS.filter(function(x){ return x.id === id; })[0];
@@ -4045,7 +4050,7 @@ function abrirMenuStatusTarefa(botao, tarefa){
   });
   if(podeGerenciarStatusTarefa){
     var g = document.createElement('button'); g.type = 'button'; g.className = 'gerenciar'; g.setAttribute('role', 'menuitem');
-    g.innerHTML = '⚙ Gerenciar status…';
+    g.innerHTML = '⚙ Gerenciar situações…';
     g.addEventListener('click', function(e){ e.stopPropagation(); fecharMenuStatusTarefa(); abrirGerenciarStatusTarefa(); });
     m.appendChild(g);
   }
@@ -4060,7 +4065,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') fecharM
 function htmlStatusTarefa(t, podeMexer){
   var atrasada = t.status !== 'concluida' && tarefaEstaAtrasada(t);
   return '<div class="linha-status-card">' +
-    '<button type="button" class="btn-status-tarefa st-' + t.status + '" style="--c-st:' + escaparHtml(corStatusTarefa(t.status)) + '"' + (podeMexer ? '' : ' disabled') + ' title="' + (podeMexer ? 'Mudar o status' : 'Status') + '"><i></i>' + rotuloStatusTarefa(t) + (podeMexer ? ' <span class="seta-status">▾</span>' : '') + '</button>' +
+    '<button type="button" class="btn-status-tarefa st-' + t.status + '" style="--c-st:' + escaparHtml(corStatusTarefa(t.status)) + '"' + (podeMexer ? '' : ' disabled') + ' title="' + (podeMexer ? 'Mudar a situação' : 'Situação') + '"><i></i>' + rotuloStatusTarefa(t) + (podeMexer ? ' <span class="seta-status">▾</span>' : '') + '</button>' +
     (atrasada ? '<span class="selo-atrasada-card">Atrasada</span>' : '') + '</div>';
 }
 
@@ -4196,7 +4201,7 @@ function criarArquivoConcluidasColuna(colunaId, tarefasConcluidas){
   var botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'btn-ver-concluidas-coluna';
-  botao.innerHTML = '<span>' + (abrirConcl ? 'Ocultar' : 'Ver') + ' tarefas concluídas (' + tarefasConcluidas.length + ')</span><span class="seta-arquivo"></span>';
+  botao.innerHTML = '<span>' + (abrirConcl ? 'Ocultar' : 'Ver') + (tarefasConcluidas.length === 1 ? ' tarefa concluída' : ' tarefas concluídas') + ' (' + tarefasConcluidas.length + ')</span><span class="seta-arquivo"></span>';
   botao.addEventListener('click', function(e){
     e.stopPropagation();
     colunasConcluidasExpandidas[colunaId] = !colunasConcluidasExpandidas[colunaId];
@@ -4222,7 +4227,7 @@ function reordenarColunas(origemId, destinoId){
   dadosColunas.splice(idxDestino, 0, colunaMovida);
   aplicarFiltrosERenderizar();
   dadosColunas.forEach(function(c, i){ _sb.from('tarefas_colunas').update({ ordem: i + 1 }).eq('id', c.id).then(function(r){
-    if(r.error) mostrarToast('Erro ao salvar a ordem das colunas: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro');
+    if(r.error) mostrarToast('Não foi possível salvar a ordem das colunas. Tente arrastar a coluna novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro');
   }); });
   mostrarToast('Coluna <strong>' + escaparHtml(colunaMovida.nome) + '</strong> reposicionada.', 'sucesso');
 }
@@ -4470,7 +4475,7 @@ function ativarRenomearColuna(colunaEl, coluna){
     var novoNome = input.value.trim() || coluna.nome;
     if(novoNome !== coluna.nome){
       var r = await _sb.from('tarefas_colunas').update({ nome: novoNome }).eq('id', coluna.id);
-      if(r.error) mostrarToast('Erro ao renomear coluna: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro');
+      if(r.error) mostrarToast('Não foi possível renomear a coluna. Confira o nome e tente novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro');
       else coluna.nome = novoNome;
     }
     aplicarFiltrosERenderizar();
@@ -4493,7 +4498,7 @@ document.getElementById('btnConfirmarExclusaoColuna').addEventListener('click', 
   var r = await _sb.from('tarefas_colunas').delete().eq('id', idExcluir);
   document.getElementById('modalConfirmarExclusaoColuna').classList.remove('aberto');
   idColunaParaExcluir = null;
-  if(r.error){ mostrarToast('Erro ao excluir coluna: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
+  if(r.error){ mostrarToast('Não foi possível excluir a coluna. Confira se tem permissão e tente novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
   dadosColunas = dadosColunas.filter(function(c){ return c.id !== idExcluir; });
   // 11/11: as tarefas da coluna excluída voltam para a coluna automática (o banco põe a do tribunal do processo)
   if(window.SAGA_TASKS.some(function(t){ return t.colunaId === idExcluir; })){
@@ -4508,7 +4513,7 @@ document.getElementById('btnConfirmarNovaColuna').addEventListener('click', asyn
   var nome = document.getElementById('inputNomeNovaColuna').value.trim();
   if(!nome) return;
   var r = await _sb.from('tarefas_colunas').insert({ nome: nome, ordem: dadosColunas.length + 1, criado_por_id: usuarioLogadoId }).select('id,nome').single();
-  if(r.error){ mostrarToast('Erro ao criar coluna: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
+  if(r.error){ mostrarToast('Não foi possível criar a coluna. Confira o nome e clique em Criar coluna novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
   dadosColunas.push({ id:r.data.id, nome:r.data.nome });
   document.getElementById('modalNovaColuna').classList.remove('aberto');
   aplicarFiltrosERenderizar();
@@ -4706,7 +4711,7 @@ document.getElementById('btnConfirmarExclusaoTarefa').addEventListener('click', 
   var alvo = window.SAGA_TASKS.filter(function(t){ return t.id === idTarefaParaExcluir; })[0];
   var r = await _sb.from('tarefas').delete().eq('id', idTarefaParaExcluir).select('id');
   if(r.error || !r.data || !r.data.length){
-    mostrarToast('Não foi possível excluir a tarefa' + (r.error ? ': ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)) : ' (sem permissão).'), 'erro');
+    mostrarToast('Não foi possível excluir a tarefa. Confira se tem permissão para excluir e tente novamente. ' + (r.error ? escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)) : 'O sistema não confirmou a exclusão.'), 'erro');
     return;
   }
   var caminhos = ((alvo && alvo.anexos) || []).map(function(a){ return a.caminho; }).filter(Boolean);
@@ -5101,7 +5106,7 @@ function abrirModalTarefa(idTarefa, colunaPreSelecionada){
     renderizarComentariosModal();
   } else {
     tarefaEmEdicaoId = null;
-    document.getElementById('tituloModalTarefa').textContent = 'Nova Tarefa';
+    document.getElementById('tituloModalTarefa').textContent = 'Nova tarefa';
     selecionarValorSelectCustomTarefa('selectColunaTarefa', colunaPreSelecionada || '');
   }
 
@@ -5210,7 +5215,7 @@ document.addEventListener('click', function(e){
 (function(){
   var bt = document.getElementById('btnFiltrosCel'), barra = document.querySelector('.barra-filtros-tarefas'), limpar = document.getElementById('btnLimparFiltrosTarefas');
   if(!bt || !barra) return;
-  bt.addEventListener('click', function(){ var ab = barra.classList.toggle('cel-aberto'); bt.setAttribute('aria-expanded', ab ? 'true' : 'false'); bt.title = ab ? 'Esconder os filtros' : 'Mostrar os filtros'; });
+  bt.addEventListener('click', function(){ var ab = barra.classList.toggle('cel-aberto'); bt.setAttribute('aria-expanded', ab ? 'true' : 'false'); bt.title = ab ? 'Ocultar os filtros' : 'Mostrar os filtros'; });
   // ponto no botão quando há filtro escolhido (o "Limpar filtros" só aparece nesse caso)
   function marcar(){ bt.classList.toggle('com-filtro', !!limpar && limpar.style.visibility === 'visible'); }
   if(limpar && window.MutationObserver) new MutationObserver(marcar).observe(limpar, { attributes:true, attributeFilter:['style','hidden','class'] });
@@ -5318,7 +5323,7 @@ function renderizarAnexosModal(){
 
 async function abrirAnexoTarefa(anexo){
   var r = await _sb.storage.from('tarefas-anexos').createSignedUrl(anexo.caminho, 300, { download: anexo.nome });
-  if(r.error){ mostrarToast('Não foi possível abrir o arquivo: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
+  if(r.error){ mostrarToast('Não foi possível abrir o anexo. Clique nele novamente ou peça a quem o enviou para reenviar. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
   window.open(r.data.signedUrl, '_blank', 'noopener');
 }
 
@@ -5328,7 +5333,7 @@ function adicionarArquivosTarefa(lista){
     if(f.size > LIMITE_ANEXO_BYTES){ recusados.push(f.name); return; }
     estadoModalTarefa.anexos.push({ nome:f.name, tamanho:f.size, arquivo:f, pendente:true });
   });
-  if(recusados.length) mostrarToast('Maiores que 25 MB, não anexados: ' + escaparHtml(recusados.join(', ')), 'aviso');
+  if(recusados.length) mostrarToast(escaparHtml(recusados.join(', ')) + (recusados.length === 1 ? ' não foi anexado porque o arquivo passa' : ' não foram anexados porque os arquivos passam') + ' de 25 MB. Escolha arquivos de até 25 MB.', 'aviso');
   renderizarAnexosModal();
 }
 
@@ -5351,7 +5356,7 @@ async function sincronizarAnexosTarefa(idTarefa){
     var rem = estadoModalTarefa.anexosRemovidos[i];
     var rd = await _sb.from('tarefas_anexos').delete().eq('id', rem.id).select('id');
     if(!rd.error && rd.data && rd.data.length) await _sb.storage.from('tarefas-anexos').remove([rem.caminho]);
-    else falhas.push(rem.nome);
+    else falhas.push(rem.nome + ' (não foi possível remover: ' + ((rd.error && (window.sagaErroBanco ? window.sagaErroBanco(rd.error) : rd.error.message)) || 'a exclusão não foi confirmada') + ')');
   }
   var salvos = [];
   for(var j = 0; j < estadoModalTarefa.anexos.length; j++){
@@ -5359,15 +5364,15 @@ async function sincronizarAnexosTarefa(idTarefa){
     if(!a.pendente){ salvos.push(a); continue; }
     var caminho = idTarefa + '/' + Date.now() + '_' + nomeArquivoSeguro(a.nome);
     var up = await _sb.storage.from('tarefas-anexos').upload(caminho, a.arquivo, { contentType: a.arquivo.type || 'application/octet-stream' });
-    if(up.error){ falhas.push(a.nome); continue; }
+    if(up.error){ falhas.push(a.nome + ' (não foi possível enviar: ' + (window.sagaErroBanco ? window.sagaErroBanco(up.error) : up.error.message) + ')'); continue; }
     var reg = await _sb.from('tarefas_anexos').insert({
       tarefa_id: idTarefa, nome_arquivo: a.nome, caminho_storage: caminho,
       tamanho_bytes: a.arquivo.size, tipo_mime: a.arquivo.type || null, enviado_por_id: usuarioLogadoId
     }).select('id').single();
-    if(reg.error){ falhas.push(a.nome); await _sb.storage.from('tarefas-anexos').remove([caminho]); continue; }
+    if(reg.error){ falhas.push(a.nome + ' (não foi possível registrar: ' + (window.sagaErroBanco ? window.sagaErroBanco(reg.error) : reg.error.message) + ')'); await _sb.storage.from('tarefas-anexos').remove([caminho]); continue; }
     salvos.push({ id:reg.data.id, nome:a.nome, caminho:caminho, tamanho:a.arquivo.size, tipo:a.arquivo.type, enviadoPorId:usuarioLogadoId });
   }
-  if(falhas.length) mostrarToast('Não foi possível processar: ' + escaparHtml(falhas.join(', ')), 'erro');
+  if(falhas.length) mostrarToast((falhas.length === 1 ? 'Falha em um anexo. ' : 'Falha em ' + falhas.length + ' anexos. ') + escaparHtml(falhas.join('. ')) + '. Abra a tarefa para conferir os anexos e tente novamente.', 'erro');
   return salvos;
 }
 
@@ -5409,7 +5414,7 @@ async function enviarComentarioTarefa(){
   try{
     var r=await _sb.from('tarefas_comentarios').insert({tarefa_id:id,autor_id:usuarioLogadoId,texto:texto}).select('id,criado_em').single();
     if(r.error)throw r.error;
-    if(ids.length){try{var avisos=await _sb.rpc('marcar_colegas',{p_tabela:'tarefas',p_registro_id:id,p_usuarios:ids,p_trecho:texto});if(avisos.error)throw avisos.error;}catch(e){mostrarToast('Comentário salvo, mas não foi possível avisar os colegas.','aviso');}}
+    if(ids.length){try{var avisos=await _sb.rpc('marcar_colegas',{p_tabela:'tarefas',p_registro_id:id,p_usuarios:ids,p_trecho:texto});if(avisos.error)throw avisos.error;}catch(e){mostrarToast('Comentário salvo. Não foi possível avisar os colegas. Se precisar, avise pelo chat. ' + escaparHtml((window.sagaErroBanco ? window.sagaErroBanco(e) : e.message) || 'O sistema não informou o motivo.'), 'aviso');}}
     var comentario={id:r.data.id,autorId:usuarioLogadoId,texto:texto,timestamp:r.data.criado_em};
     var tarefa=window.SAGA_TASKS.find(function(t){return t.id===id;});
     if(tarefa)tarefa.comentarios=(tarefa.comentarios||[]).concat([comentario]);
@@ -5423,7 +5428,7 @@ async function enviarComentarioTarefa(){
       var col=dadosColunas.find(function(c){return c.id===destino;});mostrarToast('Comentado e movido para <strong>'+escaparHtml(col?col.nome:'')+'</strong>.','sucesso');preencherMoverAoComentar(tarefa);
     } else mostrarToast(tarefa&&tarefa.processoVinculado?'Comentário salvo na tarefa e na ficha do cliente.':'Comentário salvo.','sucesso');
     return true;
-  }catch(e){mostrarToast('Erro ao comentar: '+escaparHtml((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'Tente novamente.'),'erro');return false;}
+  }catch(e){mostrarToast('Não foi possível salvar o comentário. Clique em Enviar o comentário novamente. '+escaparHtml((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'O sistema não informou o motivo.'),'erro');return false;}
   finally{salvandoComentarioTarefa=false;button.disabled=false;textarea.readOnly=false;}
 }
 document.getElementById('selectColunaTarefa').addEventListener('change', function(){
@@ -5506,7 +5511,7 @@ document.getElementById('btnSalvarTarefa').addEventListener('click', async funct
       linha.delegado_por_id = responsavelId !== usuarioLogadoId ? usuarioLogadoId : null;
       r = await _sb.from('tarefas').insert(linha).select(SELECT_TAREFA).single();
     }
-    if(r.error){ mostrarToast('Não foi possível salvar a tarefa: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
+    if(r.error){ mostrarToast('Não foi possível salvar a tarefa. Confira os campos e clique em Salvar tarefa novamente. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)), 'erro'); return; }
 
     var salva = tarefaDoBanco(r.data);
     // o banco pode ter criado a coluna do tribunal agora (bloco 156): traz a lista de colunas de novo
@@ -5531,7 +5536,7 @@ document.getElementById('btnSalvarTarefa').addEventListener('click', async funct
     aplicarFiltrosERenderizar();
     var resp = getColaborador(responsavelId);
     mostrarToast(responsavelId !== usuarioLogadoId && resp
-      ? 'Tarefa salva e atribuída a <strong>' + escaparHtml(resp.nome) + '</strong>, que será notificado(a).'
+      ? 'Tarefa salva e atribuída a <strong>' + escaparHtml(resp.nome) + '</strong>, que receberá um aviso.'
       : 'Tarefa salva com sucesso.', 'sucesso');
   } finally {
     _salvandoTarefa = false;
@@ -5577,7 +5582,7 @@ function abrirEventosDoDia(isoDate){
   lista.innerHTML = '';
 
   if(tarefas.length === 0){
-    lista.innerHTML = '<div class="estado-vazio-eventos-dia">Não existem tarefas com prazo nesta data.<br>Use o botão Nova Tarefa para criar uma.</div>';
+    lista.innerHTML = '<div class="estado-vazio-eventos-dia">Nenhuma tarefa com prazo nesta data.<br>Clique em Nova tarefa para criar uma.</div>';
   } else {
     tarefas.forEach(function(tarefa){
       var item = document.createElement('button');
@@ -5649,8 +5654,10 @@ function renderizarMiniCalendario(){
       (quantidadePorDia[dia] ? ' com-tarefa' : '') +
       (dataMiniCalendarioSelecionada === dataISO ? ' dia-selecionado' : '');
     diaEl.textContent = dia;
-    diaEl.setAttribute('aria-label', formatarDataExtenso(dataISO) + (quantidadePorDia[dia] ? ', ' + quantidadePorDia[dia] + ' tarefa(s)' : ', sem tarefas'));
-    diaEl.title = quantidadePorDia[dia] ? quantidadePorDia[dia] + ' tarefa(s) neste dia' : 'Ver tarefas deste dia';
+    var qtd = quantidadePorDia[dia];
+    var tarefasNoDia = qtd + (qtd === 1 ? ' tarefa' : ' tarefas');
+    diaEl.setAttribute('aria-label', formatarDataExtenso(dataISO) + ', ' + (qtd ? tarefasNoDia : 'sem tarefas'));
+    diaEl.title = qtd ? tarefasNoDia + ' neste dia' : 'Ver tarefas deste dia';
     diaEl.addEventListener('click', (function(data){ return function(){ abrirEventosDoDia(data); }; })(dataISO));
     grid.appendChild(diaEl);
   }
@@ -5724,15 +5731,15 @@ function sincronizarUiFiltrosTarefas(){
     lista.querySelectorAll('.opcao-multi-check').forEach(function(o){ o.classList.toggle('marcada', sel.indexOf(o.getAttribute('data-valor')) >= 0); });
   });
   var n;
-  n = (filtrosAtivos.tribunais || []).length; document.getElementById('textoFiltroTribunal').textContent = n ? n + ' tribunal(is) selecionado(s)' : 'Todos os tribunais';
-  n = (filtrosAtivos.fases || []).length; document.getElementById('textoFiltroFase').textContent = n ? n + ' fase(s) selecionada(s)' : 'Todas as fases';
-  n = (filtrosAtivos.responsaveis || []).length; document.getElementById('textoFiltroResponsavel').textContent = n ? n + ' selecionado(s)' : 'Todos os responsáveis';
+  n = (filtrosAtivos.tribunais || []).length; document.getElementById('textoFiltroTribunal').textContent = rotuloContagemFiltro(n, 'tribunal selecionado', 'tribunais selecionados', 'Todos os tribunais');
+  n = (filtrosAtivos.fases || []).length; document.getElementById('textoFiltroFase').textContent = rotuloContagemFiltro(n, 'fase selecionada', 'fases selecionadas', 'Todas as fases');
+  n = (filtrosAtivos.responsaveis || []).length; document.getElementById('textoFiltroResponsavel').textContent = rotuloContagemFiltro(n, 'responsável selecionado', 'responsáveis selecionados', 'Todos os responsáveis');
   var te = document.getElementById('textoFiltroEtiqueta'); n = (filtrosAtivos.etiquetas || []).length;
-  if(te) te.textContent = n ? n + ' etiqueta(s) selecionada(s)' : 'Todas as etiquetas';
+  if(te) te.textContent = rotuloContagemFiltro(n, 'etiqueta selecionada', 'etiquetas selecionadas', 'Todas as etiquetas');
   document.getElementById('campoBuscaTextual').value = filtrosAtivos.busca || '';
   Object.keys(mapaChaveFiltroSimples).forEach(function(idDrop){
     var dropdown = document.getElementById(idDrop); if(!dropdown) return;
-    var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Status', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
+    var prefixo = { dropFiltroTipo:'Tipo', dropFiltroStatus:'Situação', dropFiltroPrioridade:'Prioridade', dropFiltroPrazo:'Prazo' }[idDrop];
     var valor = filtrosAtivos[mapaChaveFiltroSimples[idDrop]];
     var opcoes = dropdown.querySelectorAll('.dropdown-custom-opcao');
     var achou = Array.prototype.find.call(opcoes, function(o){ return (o.dataset.valor || o.textContent.trim()) === valor; }) || opcoes[0];
@@ -5765,9 +5772,9 @@ async function iniciarMinhasTarefas(){
   await carregarStatusTarefa();
   var eu = getColaborador(usuarioLogadoId);
   document.getElementById('textoResumoVisao').textContent = isAdmin
-    ? 'visualizando como ' + (eu ? eu.nome : '') + ' (Administrador): todas as tarefas do escritório'
-    : gerenciaTodasTarefas ? 'visualizando como ' + (eu ? eu.nome : '') + ' (acesso total): todas as tarefas do escritório'
-    : 'visualizando como ' + (eu ? eu.nome : '') + ': suas tarefas e as compartilhadas com você';
+    ? 'Visualizando como ' + (eu ? eu.nome : '') + ' (Administrador): todas as tarefas do escritório'
+    : gerenciaTodasTarefas ? 'Visualizando como ' + (eu ? eu.nome : '') + ' (acesso total): todas as tarefas do escritório'
+    : 'Visualizando como ' + (eu ? eu.nome : '') + ': suas tarefas e as compartilhadas com você';
   atualizarListasDeFiltro();
   popularSelectColunas();
   popularSelectResponsavel();
@@ -5799,7 +5806,7 @@ async function iniciarMinhasTarefas(){
   if(idTarefaUrl){
     history.replaceState(null,'',location.pathname);
     if(window.SAGA_TASKS.some(function(t){ return t.id === idTarefaUrl; })) abrirModalTarefa(idTarefaUrl);
-    else mostrarToast('Essa tarefa não existe mais ou não está com você.', 'erro');
+    else mostrarToast('Não foi possível abrir a tarefa. Ela pode ter sido excluída ou seu acesso pode ter mudado. Busque na lista de tarefas.', 'erro');
   }
   // Veio da ficha do cliente (janela embutida): abre "Nova Tarefa" já ligada ao processo
   if(document.documentElement.classList.contains('saga-embed')){
