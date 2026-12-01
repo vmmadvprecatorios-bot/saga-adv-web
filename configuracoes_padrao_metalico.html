@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612010118"></script>
+<script src="saga_guard.js?v=202612010134"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -194,6 +194,20 @@ html.saga-sem-movimento .arm-lido i{animation:none}
 .sd-tempos dt{color:var(--muted)}.sd-tempos dd{margin:0;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
 .sd-fez{font-size:11.5px;color:var(--muted);line-height:1.45}
 .sd-link{font-size:11.5px;color:var(--gold-light);text-decoration:none;align-self:flex-start}.sd-link:hover{text-decoration:underline}
+/* 01/12 (Dr. Victor): cartões do mesmo tamanho; o que sobra fica retrátil (Ver mais); erro e situação sempre à vista */
+.sd-grade{align-items:stretch}
+.sd-card{padding-bottom:10px}
+.sd-vis{display:flex;flex-direction:column;gap:6px;min-height:176px}
+.sd-vis .sd-res,.sd-vis .sd-acao{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.sd-vis .sd-erro{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+.sd-card.sd-aberto .sd-vis .sd-res,.sd-card.sd-aberto .sd-vis .sd-acao,.sd-card.sd-aberto .sd-vis .sd-erro{-webkit-line-clamp:unset;line-clamp:unset;display:block}
+.sd-mais{display:flex;flex-direction:column;gap:6px;padding-top:2px}
+.sd-mais[hidden]{display:none}
+.sd-ver{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 2px;min-height:32px;font-size:11.5px;color:var(--gold-light);cursor:pointer}
+.sd-ver:hover{text-decoration:underline}
+.sd-ver i{display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .32s cubic-bezier(.22,.78,.25,1)}
+.sd-card.sd-aberto .sd-ver i{transform:rotate(225deg) translateY(-2px)}
+@media(max-width:760px){.sd-ver{min-height:40px}}
 .sd-tab{width:100%;border-collapse:collapse;font-size:12px}
 .sd-tab th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1px solid var(--border)}
 .sd-tab td{padding:9px 8px;border-bottom:1px solid var(--border-soft);vertical-align:top;color:var(--text)}
@@ -237,7 +251,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612010118">
+<link rel="stylesheet" href="saga_tema.css?v=202612010134">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -526,8 +540,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612010118"></script>
-<script src="saga_teses.js?v=202612010118"></script>
+<script src="saga_ui.js?v=202612010134"></script>
+<script src="saga_teses.js?v=202612010134"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -1286,18 +1300,30 @@ function sdSit(s){s=SD_SIT[s]?s:'cinza';return '<span class="sd-sit sd-'+s+'"><s
 function sdRobos(d){
   var lista=(d.robos||[]).slice().sort(function(a,b){return (SD_ORDEM[a.situacao]-SD_ORDEM[b.situacao]);});
   var el=document.getElementById('sdRobos');
+  var abertos={};el.querySelectorAll('.sd-card.sd-aberto').forEach(function(c){abertos[c.dataset.robo]=1;});
   el.innerHTML=lista.map(function(r){var s=SD_SIT[r.situacao]?r.situacao:'cinza';
-    return '<article class="sd-card sd-'+s+'" data-robo="'+esc(r.chave)+'">'+
-      '<div class="sd-card-topo"><b>'+esc(r.nome)+'</b>'+sdSit(s)+'</div>'+
-      (r.descricao?'<div class="sd-desc">'+esc(r.descricao)+'</div>':'')+
-      '<div class="sd-res">'+esc(r.resumo||'')+'</div>'+
-      (r.erro?'<div class="sd-erro"><b>Erro:</b> '+esc(r.erro)+'</div>':'')+
-      (r.acao?'<div class="sd-acao"><span>O que acontece agora:</span> '+esc(r.acao)+'</div>':'')+
+    var extra=(r.descricao?'<div class="sd-desc">'+esc(r.descricao)+'</div>':'')+
       '<dl class="sd-tempos"><dt>Última rodada</dt><dd>'+sdQuando(r.ultima)+'</dd><dt>Próxima</dt><dd>'+sdQuando(r.proxima)+'</dd></dl>'+
       (r.fez?'<div class="sd-fez">'+esc(r.fez)+'</div>':'')+
       (r.aviso_proprio&&s==='vermelho'?'<div class="sd-fez">Este robô já tem aviso próprio no sino.</div>':'')+
-      (r.tela?'<a class="sd-link" href="'+esc(r.tela)+'">Abrir a tela ↗</a>':'')+
+      (r.tela?'<a class="sd-link" href="'+esc(r.tela)+'">Abrir a tela ↗</a>':'');
+    return '<article class="sd-card sd-'+s+'" data-robo="'+esc(r.chave)+'">'+
+      '<div class="sd-vis"><div class="sd-card-topo"><b>'+esc(r.nome)+'</b>'+sdSit(s)+'</div>'+
+      '<div class="sd-res">'+esc(r.resumo||'')+'</div>'+
+      (r.erro?'<div class="sd-erro"><b>Erro:</b> '+esc(r.erro)+'</div>':'')+
+      (r.acao?'<div class="sd-acao"><span>O que acontece agora:</span> '+esc(r.acao)+'</div>':'')+'</div>'+
+      '<div class="sd-mais" hidden>'+extra+'</div>'+
+      '<button type="button" class="sd-ver" aria-expanded="false"><span>Ver mais</span><i></i></button>'+
     '</article>';}).join('')||'<div class="sd-vazio">Nenhum robô encontrado.</div>';
+  el.querySelectorAll('.sd-card').forEach(function(c){if(abertos[c.dataset.robo])sdAlternar(c,true,true);});
+}
+function sdAlternar(c,abrir,sem){
+  var m=c.querySelector('.sd-mais'),b=c.querySelector('.sd-ver');if(!m||!b)return;
+  c.classList.toggle('sd-aberto',abrir);b.setAttribute('aria-expanded',abrir?'true':'false');
+  b.firstChild.textContent=abrir?'Ver menos':'Ver mais';
+  if(sem||!window.sagaRecolher){m.hidden=!abrir;return;}
+  if(abrir)m.hidden=false;
+  sagaRecolher(m,!abrir);
 }
 function sdResumo(d){
   var c={verde:0,amarelo:0,vermelho:0,cinza:0};(d.robos||[]).forEach(function(r){c[SD_SIT[r.situacao]?r.situacao:'cinza']++;});
@@ -1358,6 +1384,7 @@ function sdLigarTimer(ligar){
 function sdLigarEventos(){
   document.getElementById('sdAtualizar').addEventListener('click',sdCarregar);
   document.getElementById('sdFiltro').addEventListener('change',sdErros);
+  document.getElementById('sdRobos').addEventListener('click',function(e){var b=e.target.closest('.sd-ver');if(!b)return;var c=b.closest('.sd-card');sdAlternar(c,!c.classList.contains('sd-aberto'));});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&sd.timer)sdCarregar();});
 }
 
