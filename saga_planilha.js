@@ -1047,7 +1047,7 @@ window.SagaPlanilha=(function(){
     var atual=corFoco(),m=document.createElement('div');m.className='sp-foco-menu';m.setAttribute('role','menu');m.setAttribute('aria-label','Cor do foco');
     m.innerHTML='<div class="tit">Cor do foco</div><button type="button" class="padrao'+(atual?'':' on')+'" data-padrao><span class="sp-foco-bola" style="background:var(--gold)"></span>Padrão do tema</button>'+
       '<div class="sp-foco-cores">'+CORES_FOCO.map(function(c){return '<button type="button" title="'+c[1]+'" aria-label="'+c[1]+'" data-cor="'+c[0]+'" style="--c:'+c[0]+'"'+(atual.toLowerCase()===c[0]?' class="on"':'')+'></button>';}).join('')+'</div>'+
-      '<label class="sp-foco-outra"><input type="color" value="'+(atual||'#2f6cd6')+'" data-outra> Outra cor…</label>';
+      '<label class="sp-foco-outra"><input type="color" value="'+h(atual||getComputedStyle(btn).getPropertyValue('--gold').trim())+'" data-outra> Outra cor…</label>';
     document.body.appendChild(m);menuFoco=m;
     var r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';
     m.addEventListener('click',function(e){
@@ -1305,17 +1305,17 @@ window.SagaPlanilha=(function(){
       '.sp-tabela .sp-fixa{position:sticky;z-index:1}.sp-tabela thead th.sp-fixa{z-index:4}.sp-tabela tfoot td.sp-fixa{z-index:4}'+
       '.sp-tabela td.sp-fixa{background-clip:padding-box}.sp-tabela thead th.sp-fixa{background:var(--panel-solid,var(--panel))}'+
       '.tabela-scroll.sp-rolado .sp-fixa-ult{box-shadow:8px 0 12px -10px rgba(0,0,0,.55)}'+
-      // Cor do foco (cruz): padrão = cor do tema (no claro a própria cor de destaque; no escuro a versão clara, mais forte); o botão "Foco" troca
+      // Cor do foco (cruz): usa a cor de destaque do tema ou a cor escolhida no botão "Foco".
       '.sp-tabela{--sp-foco:var(--sp-foco-escolhido,var(--gold));--sp-foco-a:12%;--sp-foco-b:20%}'+
-      'body:not([data-theme="light"]) .sp-tabela{--sp-foco:var(--sp-foco-escolhido,var(--gold-light,var(--gold)));--sp-foco-a:17%;--sp-foco-b:28%}'+
+      'body:not([data-theme="light"]) .sp-tabela{--sp-foco-a:17%;--sp-foco-b:28%}'+
       '.sp-tabela td.sp-sel{box-shadow:inset 0 0 0 2px var(--sp-foco)!important;border-radius:3px}'+
       '.sp-tabela td.sp-faixa{background:color-mix(in srgb,var(--sp-foco) 13%,transparent)!important;box-shadow:inset 2px 0 0 var(--sp-foco),inset -2px 0 0 var(--sp-foco)}.sp-tabela td.sp-faixa-topo{box-shadow:inset 2px 0 0 var(--sp-foco),inset -2px 0 0 var(--sp-foco),inset 0 2px 0 var(--sp-foco)}.sp-tabela td.sp-faixa-fim{box-shadow:inset 2px 0 0 var(--sp-foco),inset -2px 0 0 var(--sp-foco),inset 0 -2px 0 var(--sp-foco)}'+
-      '.sp-faixa-acao{position:fixed;z-index:140;padding:3px;border-radius:11px;background:var(--panel-solid,#212e44);border:1px solid var(--border-soft);box-shadow:0 8px 22px rgba(0,0,0,.3);animation:spChipEntra .26s cubic-bezier(.22,.78,.25,1)}.sp-faixa-acao .sp-btn{font-size:11.5px;padding:5px 10px;border-radius:8px;white-space:nowrap}.sp-tecla{font-size:10px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px;color:var(--muted)}'+
+      '.sp-faixa-acao{position:fixed;z-index:140;padding:3px;border-radius:11px;background:var(--panel-solid,var(--panel));border:1px solid var(--border-soft);box-shadow:0 8px 22px rgba(0,0,0,.3);animation:spChipEntra .26s cubic-bezier(.22,.78,.25,1)}.sp-faixa-acao .sp-btn{font-size:11.5px;padding:5px 10px;border-radius:8px;white-space:nowrap}.sp-tecla{font-size:10px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px;color:var(--muted)}'+
       '@keyframes spChipEntra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}'+
       // a cor da linha fica por cima do fundo zebrado do tema (camada de imagem), sem apagar o zebrado
       '.sp-tabela .sp-cruz-l,.sp-tabela .sp-cruz-c{background-image:linear-gradient(color-mix(in srgb,var(--sp-foco) var(--sp-foco-a),transparent),color-mix(in srgb,var(--sp-foco) var(--sp-foco-a),transparent))!important;transition:background-image .2s cubic-bezier(.22,.78,.25,1)}'+
       '.sp-tabela .sp-cruz-l.sp-cruz-c{background-image:linear-gradient(color-mix(in srgb,var(--sp-foco) var(--sp-foco-b),transparent),color-mix(in srgb,var(--sp-foco) var(--sp-foco-b),transparent))!important}'+
-      '.sp-tabela th.sp-cruz-c .sp-th{color:var(--sp-foco)}.sp-tabela th.sp-cruz-c{box-shadow:inset 0 -2px 0 var(--sp-fold)}'+
+      '.sp-tabela th.sp-cruz-c .sp-th{color:var(--sp-foco)}.sp-tabela th.sp-cruz-c{box-shadow:inset 0 -2px 0 var(--sp-foco)}'+
       '.sp-tabela tfoot td{position:sticky;bottom:0;z-index:2;background:var(--panel-solid,var(--panel));border-top:1px solid var(--border);padding:10px 14px;font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.sp-tabela tfoot .sp-tot-num{color:var(--gold-light);font-variant-numeric:tabular-nums}.sp-tot-sub{display:block;font-size:9.5px;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-top:2px}'+
       '.sp-modo-cel{display:none}.sp-cc-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.sp-cc-topo .cartao-nome{font-weight:600;min-width:0;overflow-wrap:anywhere}'+
