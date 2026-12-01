@@ -94,8 +94,10 @@ function respostaRpc(nome, corpo) {
     default: return null;
   }
 }
+const BANCO_MS = +(process.env.BANCO_MS || 0); // 01/12: atraso de cada resposta do banco (o banco de verdade leva 0,3 a 2 s)
 async function rotearBanco(route) {
   const req = route.request();
+  if (BANCO_MS && req.method() !== 'OPTIONS') await new Promise(ok => setTimeout(ok, BANCO_MS));
   const u = new URL(req.url());
   const cab = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*', 'Access-Control-Expose-Headers': 'Content-Range' };
   if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cab, body: '' });
@@ -186,17 +188,20 @@ const VIGIA = () => {
 
 function sessaoNoNavegador(opc) {
   const agora = Date.now();
-  return ({ chave, sessao, uid, letra, cor, mov, agora: ag }) => {
+  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, agora: ag }) => {
     try {
       if (sessionStorage.getItem('__sagaSemente')) return; // só na primeira tela de cada rodada
       sessionStorage.setItem('__sagaSemente', '1');
-      localStorage.setItem(chave, JSON.stringify(sessao));
+      // SITUACAO=vencida: a chave de acesso venceu (acontece a cada hora com a aba fechada); a marca da sessão foi conferida há 2 min
+      localStorage.setItem(chave, JSON.stringify(situacao === 'vencida' ? Object.assign({}, sessao, { expires_at: Math.floor(ag / 1000) - 120 }) : sessao));
       localStorage.setItem('saga-sessao-conferida', JSON.stringify({ u: uid, ate: ag + 12 * 3600000, em: ag, semCorte: true }));
       localStorage.setItem('saga-ultima-atividade', String(ag));
       localStorage.setItem('saga-tema', 'dark');
       if (cor) { localStorage.setItem('saga-cor-salva', cor); localStorage.setItem('saga-cor', cor); }
       if (letra) localStorage.setItem('saga-letra', letra);
       if (mov) localStorage.setItem('saga-movimento', mov);
+      // 01/12 (Dr. Victor): com o MENU LATERAL RECOLHIDO a troca de tela escurecia tudo e o menu voltava ABERTO
+      localStorage.setItem('saga-sidebar-colapsada', recolhido ? 'true' : 'false');
     } catch (e) {}
   };
 }
@@ -206,7 +211,7 @@ async function rodada(navegador, base, cfg) {
   await ctx.route(SUPA + '/**', rotearBanco);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!fmoskdxgjulagedzjxxk)/, r => r.fulfill({ status: 204, body: '' }));
-  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, agora: Date.now() });
+  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, agora: Date.now() });
   await ctx.addInitScript(VIGIA);
   const page = await ctx.newPage();
   const erros = [];
@@ -272,7 +277,11 @@ async function rodada(navegador, base, cfg) {
   vigia.forEach(v => {
     // durante a passagem do navegador (view transition) o que aparece é a imagem segura do menu e da barra;
     // o estado por dentro da tela nova só conta fora dela
-    if (!v.sb || !v.tb || v.vt) return;
+    if (!v.sb || !v.tb) return;
+    // 01/12 (Dr. Victor: "com o menu recolhido, a tela nova aparece com o menu ABERTO"): a largura do menu é a da tela de antes;
+    // vale também durante a passagem também durante a passagem (o navegador estica a imagem do menu velho até a largura do novo)
+    if (v.sb.w && Math.abs(v.sb.w - (reg.menu.w + 12)) > 2) falhas.push(`tela nova ${v.t} ms: menu lateral mudou de largura (${reg.menu.w + 12} -> ${v.sb.w} px${cfg.recolhido ? ', estava RECOLHIDO' : ''})`);
+    if (v.vt) return;
     if (v.portao) falhas.push(`tela nova ${v.t} ms: aviso "Conferindo o seu login…" cobrindo a tela`);
     if (v.cobre && v.cobre.length) falhas.push(`tela nova ${v.t} ms: camada cobrindo a tela inteira (menu junto): ${v.cobre.join(' | ')}`);
     if (v.sb.op < 1 || v.tb.op < 1) falhas.push(`tela nova ${v.t} ms: opacidade menu ${v.sb.op} / barra ${v.tb.op} (${v.classes})`);
@@ -291,6 +300,8 @@ async function rodada(navegador, base, cfg) {
   const FICHA2 = 'ficha_cliente_padrao_metalico_FINAL.html?pessoa_id=c2';
   const TAREFAS = 'minhas_tarefas.html';
   const INTIM = 'monitoramento_multi_oab.html', AGENDA = 'calendario_padrao_metalico.html', MODELOS = 'biblioteca_padrao_metalico_FINAL.html';
+  // 01/12: telas novas de 30/11-01/12 (Atualizações, Para aprovar, Autos para baixar, Saúde do sistema)
+  const ATUALIZ = 'atualizacoes.html', APROVAR = 'agentes_aprovar.html', AUTOS = 'autos_baixar.html', SAUDE = 'configuracoes_padrao_metalico.html?aba=saude';
   // [nome, de, para, como, versão nova também?]  como: link | busca (sagaIrPara: busca do topo e menu) | voltar (seta do navegador)
   // 25/11: os caminhos REAIS de ir de um cliente para outro e de outras telas para a ficha (o Dr. Victor via a ficha -> ficha piscar)
   const trocas = ARGS.includes('--so-ficha') ? [['ficha -> ficha de outro cliente', FICHA1, FICHA2, 'link', true]] : [
@@ -305,6 +316,12 @@ async function rodada(navegador, base, cfg) {
     ['Intimações -> ficha', INTIM, FICHA1, 'link', false],
     ['Minhas Tarefas -> ficha', TAREFAS, FICHA1, 'link', false],
     ['Agenda -> ficha', AGENDA, FICHA1, 'link', false],
+    ['Minhas Tarefas -> Atualizações', TAREFAS, ATUALIZ, 'busca', true],
+    ['Atualizações -> Para aprovar', ATUALIZ, APROVAR, 'busca', false],
+    ['Para aprovar -> Autos para baixar', APROVAR, AUTOS, 'busca', true],
+    ['Autos para baixar -> Saúde do sistema', AUTOS, SAUDE, 'busca', false],
+    ['Saúde do sistema -> ficha', SAUDE, FICHA1, 'link', false],
+    ['lista -> Minhas Tarefas', LISTA, TAREFAS, 'busca', false],
   ];
   const visuais = RAPIDO ? [{ v: 'Azul escuro, letra Normal', cor: null, letra: null }]
     : [{ v: 'Azul escuro, letra Normal', cor: null, letra: null }, { v: 'Azul escuro, letra Maior', cor: null, letra: '1.2' }, { v: 'Vidro, letra Normal', cor: 'vidro-azul', letra: null }];
@@ -312,6 +329,11 @@ async function rodada(navegador, base, cfg) {
   visuais.forEach(vs => trocas.forEach(([n, de, para, como, comVersao]) => {
     casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra });
     if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, versaoNova: true });
+  }));
+  // 01/12: as mesmas trocas com o MENU LATERAL RECOLHIDO (no rápido: Azul escuro; no completo: também Vidro)
+  (RAPIDO ? visuais : [visuais[0], visuais[2]]).forEach(vs => trocas.forEach(([n, de, para, como, comVersao]) => {
+    casos.push({ nome: `${n} · ${vs.v} · MENU RECOLHIDO`, de, para, como, cor: vs.cor, letra: vs.letra, recolhido: true });
+    if (comVersao) casos.push({ nome: `${n} · ${vs.v} · MENU RECOLHIDO · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, recolhido: true, versaoNova: true });
   }));
   const filtro = (ARGS.find(a => a.startsWith('--caso=')) || '').slice(7).toLowerCase();
   let ruim = 0;

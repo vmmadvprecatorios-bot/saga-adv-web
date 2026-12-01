@@ -2831,6 +2831,10 @@
     if(!sb&&!tb)return;
     if(!_molduraMontada){
       _molduraMontada=true;
+      // 01/12 (Dr. Victor: "com o menu recolhido, ao trocar de tela, aparece o menu ABERTO"): na ficha e em Modelos (saga_ui.js
+      // no cabeçalho) o menu era desenhado antes de a escolha "recolhido" valer (ela só vinha quando a página terminava de ler):
+      // a tela nova nascia com o menu aberto e encolhia ~0,5 s depois. Agora o menu já nasce como a pessoa deixou.
+      if(sb)_aplicarColapsoSalvo();
       if(sb){injetarHtml(sb,SIDEBAR_HTML);linksDoMenu(sb);prepararMenuPermissoes();ligarGruposMenu(sb);ligarFaixaRecolhida(sb);}
       if(tb)injetarHtml(tb,TOPBAR_HTML);
       restaurarNumerosMoldura();
