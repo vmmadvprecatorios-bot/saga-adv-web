@@ -30,15 +30,43 @@ ok(r.situacao === "ok" && r.itens[0].tribunal === "TRF1" && r.itens[0].data === 
 
 // 4. e-Proc com 2 processos (um deles juntada)
 const ep = `<html><body>Os seguintes processos tiveram uma nova movimentação relacionada a um prazo processual<br><hr><table>
-<tr><td>Num. Processo:</td><td>5000001-11.2025.4.04.7100</td></tr><tr><td>Movimentação:</td><td>Decorrido prazo - </td></tr><tr><td>Evento Número:</td><td>12</td></tr>
-<tr><td>Partes:</td></tr><tr><td>AUTOR</td></tr><tr><td>BELTRANO FICTICIO</td></tr><tr><td><small>Advogado(s)<br>ADVOGADO FICTICIO (AL000001)<br></small></td></tr><tr><td>X</td></tr><tr><td>UNIÃO</td></tr></table>
-<table><tr><td>Num. Processo:</td><td>5000002-22.2025.4.04.7100</td></tr><tr><td>Movimentação:</td><td>Juntada de Petição - </td></tr><tr><td>Evento Número:</td><td>3</td></tr></table>
+<tr><td>Num. Processo:</td><td>9999998-77.2099.4.04.7100</td></tr><tr><td>Movimentação:</td><td>Decorrido prazo - </td></tr><tr><td>Evento Número:</td><td>12</td></tr>
+<tr><td>Partes:</td></tr><tr><td>AUTOR</td></tr><tr><td>PARTE SIMULADA</td></tr><tr><td><small>Advogado(s)<br>DEFESA SIMULADA<br></small></td></tr><tr><td>X</td></tr><tr><td>UNIÃO</td></tr></table>
+<table><tr><td>Num. Processo:</td><td>9999997-92.2099.4.04.7100</td></tr><tr><td>Movimentação:</td><td>Juntada de Petição - </td></tr><tr><td>Evento Número:</td><td>3</td></tr></table>
 <br>ATENÇÃO:<br><ol><li>Esta comunicação é meramente informativa</li></ol></body></html>`;
 r = ler({ id: "bbb1", remetente: "eproc@jfrs.jus.br", assunto: "Movimentações Processuais - EPROC Seção Judiciária do Rio Grande do Sul", data: D, html: ep });
 ok(r.situacao === "ok" && r.itens.length === 1, "e-Proc: só o decorrido prazo");
 ok(r.itens?.[0].tribunal === "TRF4" && r.itens[0].tipo === "Prazo" && /evento 12/.test(r.itens[0].resumo), "e-Proc: tribunal, tipo e evento");
 ok(r.itens?.[0].orgao === "Seção Judiciária do Rio Grande do Sul (e-Proc)", "e-Proc: órgão pela seção");
 ok(r.itens?.[0].data === "22/11/2026", "e-Proc: data do e-mail (Maceió)");
+
+// 4a. e-Proc JFRJ com números inventados e dígito verificador conferido
+const cnjJfrj = "9999999-02.2099.4.02.5101";
+const digitosJfrj = "99999990220994025101";
+const lerEprocJfrj = (numero) => ler({
+  id: "eproc-teste", remetente: "eproc@exemplo.invalid",
+  assunto: "Movimentações Processuais - EPROC Seção Judiciária do Rio de Janeiro", data: D,
+  texto: `Num. Processo: ${numero}\nMovimentação: Decorrido prazo\nEvento Número: 1`,
+});
+for (const [formato, numero] of [
+  ["só com dígitos", digitosJfrj],
+  ["com espaços", "9999999 02 2099 4 02 5101"],
+  ["com pontos e traço", cnjJfrj],
+  ["com separadores mistos", "9999999\u00a002/2099.4\t02:5101"],
+]) {
+  const resultado = lerEprocJfrj(numero);
+  const item = resultado.itens?.[0];
+  ok(resultado.situacao === "ok" && resultado.leitor === "eproc" && resultado.itens.length === 1
+    && item.numero === digitosJfrj && item.numero_formatado === cnjJfrj && item.tribunal === "TRF2"
+    && item.texto.includes(`processo ${cnjJfrj}\n`), `e-Proc JFRJ ${formato}: lido e formatado`);
+}
+r = lerEprocJfrj("9999999-99.2099.4.02.5101");
+ok(r.situacao === "nao_entendido" && r.leitor === "eproc" && /dígito verificador/i.test(r.motivo), "e-Proc JFRJ: dígito verificador errado");
+for (const numero of [digitosJfrj.slice(1), cnjJfrj + "/1"]) {
+  const resultado = lerEprocJfrj(numero);
+  ok(resultado.situacao === "nao_entendido" && resultado.leitor === "eproc" && /exige 20/.test(resultado.motivo),
+    `e-Proc JFRJ: rejeita número com ${numero.replace(/\D/g, "").length} dígitos`);
+}
 
 // 5. Recorte Digital com 2 publicações
 const rec = `Recorte Digital - 2 publicações - ADVOGADO FICTICIO\nRecorte Digital\nSumário · 2 publicações\n\nPUBLICAÇÃO 1 / 2\nProcesso: 0700001-11.2023.8.02.0001\nData da Disponibilização: 19/11/2026\nData da Publicação: 23/11/2026\nFonte: Tribunal de Justiça de Alagoas - DJEN - 1ª Câmara Cível\nPróximos Julgados - Intimação\n\nPROCESSO: 0700001-11.2023.8.02.0001 - APELACAO CIVEL\n\nRelator Des. Fictício - PAUTADO EM SESSAO ORDINARIA A REALIZAR-SE EM 2 DE DEZEMBRO.\nPOLO ATIVO: PESSOA FICTICIA\nAcesso ao documento:\nIdentificador do documento: 1\n\nPUBLICAÇÃO 2 / 2\nProcesso: 0700002-22.2024.8.02.0001\nData da Disponibilização: 19/11/2026\nFonte: Tribunal de Justiça de Alagoas - DJEN - 32ª Vara Cível da Capital\nIntimação\n\nPROCESSO: 0700002-22.2024.8.02.0001 - CUMPRIMENTO DE SENTENCA\nADV: FICTICIO - Intime-se a parte exequente para que, no prazo de 10 dias, tome ciência.\nAcesso ao documento: https://exemplo.invalido/cdje\n\nTotal de Publicações: 2\n`;
