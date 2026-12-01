@@ -87,4 +87,6 @@
     else t('O ajuste ficou registrado, mas a Luísa não foi chamada na hora (' + ((r && r.erro) || 'erro desconhecido') + '): ela refaz na varredura das 21h30 ou use "Analisar agora" em Autos para baixar.', 'error');
   }
   window.SagaAutosAnalise = { html: html, chamarAjuste: chamarAjuste };
+  /* a lista pode ter sido desenhada antes deste arquivo chegar: redesenha se houver análise dos autos na tela */
+  try{ if(typeof window.desenhar === 'function' && window.P && (window.P.lista || []).some(function(e){ return e.tipo === 'analise_autos'; })) window.desenhar(); }catch(e){}
 })();
