@@ -8,7 +8,7 @@
 //   { situacao: 'ignorado', leitor, motivo }            não é intimação (juntada, protocolo, aviso de login...)
 //   { situacao: 'nao_entendido', leitor, motivo }       e-mail de tribunal que o leitor não soube separar (vai para a lista de erros)
 
-export const VERSAO_LEITOR = 2;
+export const VERSAO_LEITOR = 3;
 
 /* ---------- texto ---------- */
 const ENT = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ordm: "º", ordf: "ª", sect: "§", deg: "°", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
@@ -149,8 +149,10 @@ function lerEproc(e, txt) {
   const blocos = [];
   let at = null;
   for (const l of L) {
-    const mN = /^Num\.?\s*Processo\s*:\s*(.*)$/i.exec(l);
+    const mN = /^Num\.?\s*Processo\s*:?\s*(.*)$/i.exec(l);
     if (mN) { at = { numero: mN[1].replace(/\D/g, ""), linhas: [] }; blocos.push(at); continue; }
+    // Em alguns e-mails o número vem na LINHA DE BAIXO de "Num. Processo:".
+    if (at && !at.numero && !at.linhas.length && l) { at.numero = l.replace(/\D/g, ""); continue; }
     if (/^ATEN[CÇ][AÃ]O\s*:?$/i.test(l)) { at = null; continue; }
     if (at && l) at.linhas.push(l);
   }
@@ -159,7 +161,8 @@ function lerEproc(e, txt) {
   for (const b of blocos) {
     if (b.numero.length !== 20) return { situacao: "nao_entendido", leitor: "eproc", motivo: `Número do processo no e-Proc com ${b.numero.length} dígitos. O CNJ exige 20.` };
     if (!digitoCnjValido(b.numero)) return { situacao: "nao_entendido", leitor: "eproc", motivo: "Dígito verificador do número CNJ inválido no e-Proc" };
-    const get = (rot) => { for (const l of b.linhas) { const m = new RegExp("^" + rot + "\\s*:\\s*(.*)$", "i").exec(l); if (m) return m[1].trim(); } return ""; };
+    // Rótulo e valor na mesma linha ("Movimentação: X") ou o valor na linha de baixo.
+    const get = (rot) => { const ls = b.linhas; for (let i = 0; i < ls.length; i++) { const m = new RegExp("^" + rot + "\\s*:\\s*(.*)$", "i").exec(ls[i]); if (m) return (m[1].trim() || (ls[i + 1] && !/^[^:]{2,30}:\s*$/.test(ls[i + 1]) ? ls[i + 1].trim() : "")); } return ""; };
     const mov = get("Movimenta[cç][aã]o").replace(/[\s\-–]+$/, "").replace(/\s+-\s*$/, "");
     const ev = get("Evento N[uú]mero");
     if (!mov) return { situacao: "nao_entendido", leitor: "eproc", motivo: "e-Proc sem a 'Movimentação'" };

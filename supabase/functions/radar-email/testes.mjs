@@ -60,6 +60,15 @@ for (const [formato, numero] of [
     && item.numero === digitosJfrj && item.numero_formatado === cnjJfrj && item.tribunal === "TRF2"
     && item.texto.includes(`processo ${cnjJfrj}\n`), `e-Proc JFRJ ${formato}: lido e formatado`);
 }
+// 4b. e-Proc com o número na linha de BAIXO de "Num. Processo:" (formato visto em 01/12; número inventado)
+r = ler({ id: "eproc-linha", remetente: "eproc-bounce@jfrj.jus.br",
+  assunto: "Movimentações Processuais - EPROC Seção Judiciária do Rio de Janeiro", data: D,
+  texto: `Num. Processo:\n${cnjJfrj}\nMovimentação:\nDecorrido prazo\nEvento Número:\n7` });
+ok(r.situacao === "ok" && r.itens?.[0].numero === digitosJfrj && r.itens[0].tribunal === "TRF2", "e-Proc: número na linha de baixo");
+r = ler({ id: "eproc-linha-html", remetente: "eproc-bounce@jfrj.jus.br",
+  assunto: "Movimentações Processuais - EPROC Seção Judiciária do Rio de Janeiro", data: D,
+  html: `<p>Num. Processo:</p><p>${cnjJfrj}</p><p>Movimentação: Decorrido prazo - </p><p>Evento Número: 7</p>` });
+ok(r.situacao === "ok" && r.itens?.[0].numero === digitosJfrj, "e-Proc HTML: número no parágrafo de baixo");
 r = lerEprocJfrj("9999999-99.2099.4.02.5101");
 ok(r.situacao === "nao_entendido" && r.leitor === "eproc" && /dígito verificador/i.test(r.motivo), "e-Proc JFRJ: dígito verificador errado");
 for (const numero of [digitosJfrj.slice(1), cnjJfrj + "/1"]) {
