@@ -8,7 +8,7 @@
 //   { situacao: 'ignorado', leitor, motivo }            não é intimação (juntada, protocolo, aviso de login...)
 //   { situacao: 'nao_entendido', leitor, motivo }       e-mail de tribunal que o leitor não soube separar (vai para a lista de erros)
 
-export const VERSAO_LEITOR = 1;
+export const VERSAO_LEITOR = 2;
 
 /* ---------- texto ---------- */
 const ENT = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ordm: "º", ordf: "ª", sect: "§", deg: "°", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
@@ -46,6 +46,10 @@ const RE_CNJ = /\b(\d{7})-?(\d{2})\.?(\d{4})\.?(\d)\.?(\d{2})\.?(\d{4})\b/;
 const RE_CNJ_G = new RegExp(RE_CNJ.source, "g");
 export function numeroCnj(t) { const m = RE_CNJ.exec(String(t || "")); return m ? m.slice(1).join("") : null; }
 export function mascaraCnj(n) { return n && n.length === 20 ? `${n.slice(0, 7)}-${n.slice(7, 9)}.${n.slice(9, 13)}.${n.slice(13, 14)}.${n.slice(14, 16)}.${n.slice(16)}` : n; }
+function digitoCnjValido(numero) {
+  const base = numero.slice(0, 7) + numero.slice(9) + "00";
+  return BigInt(numero.slice(7, 9)) === 98n - (BigInt(base) % 97n);
+}
 const TJ = { "01": "TJAC", "02": "TJAL", "03": "TJAP", "04": "TJAM", "05": "TJBA", "06": "TJCE", "07": "TJDFT", "08": "TJES", "09": "TJGO", "10": "TJMA", "11": "TJMT", "12": "TJMS", "13": "TJMG", "14": "TJPA", "15": "TJPB", "16": "TJPR", "17": "TJPE", "18": "TJPI", "19": "TJRJ", "20": "TJRN", "21": "TJRS", "22": "TJRO", "23": "TJRR", "24": "TJSC", "25": "TJSE", "26": "TJSP", "27": "TJTO" };
 export function tribunalDoNumero(n) {
   if (!n || n.length !== 20) return null;
@@ -146,14 +150,15 @@ function lerEproc(e, txt) {
   let at = null;
   for (const l of L) {
     const mN = /^Num\.?\s*Processo\s*:\s*(.*)$/i.exec(l);
-    if (mN) { at = { numero: numeroCnj(mN[1]), linhas: [] }; blocos.push(at); continue; }
+    if (mN) { at = { numero: mN[1].replace(/\D/g, ""), linhas: [] }; blocos.push(at); continue; }
     if (/^ATEN[CÇ][AÃ]O\s*:?$/i.test(l)) { at = null; continue; }
     if (at && l) at.linhas.push(l);
   }
   if (!blocos.length) return { situacao: "nao_entendido", leitor: "eproc", motivo: "e-Proc sem 'Num. Processo'" };
   const itens = [], fora = [];
   for (const b of blocos) {
-    if (!b.numero) return { situacao: "nao_entendido", leitor: "eproc", motivo: "e-Proc com número de processo que não é CNJ" };
+    if (b.numero.length !== 20) return { situacao: "nao_entendido", leitor: "eproc", motivo: `Número do processo no e-Proc com ${b.numero.length} dígitos. O CNJ exige 20.` };
+    if (!digitoCnjValido(b.numero)) return { situacao: "nao_entendido", leitor: "eproc", motivo: "Dígito verificador do número CNJ inválido no e-Proc" };
     const get = (rot) => { for (const l of b.linhas) { const m = new RegExp("^" + rot + "\\s*:\\s*(.*)$", "i").exec(l); if (m) return m[1].trim(); } return ""; };
     const mov = get("Movimenta[cç][aã]o").replace(/[\s\-–]+$/, "").replace(/\s+-\s*$/, "");
     const ev = get("Evento N[uú]mero");
@@ -163,10 +168,13 @@ function lerEproc(e, txt) {
     const partes = iP >= 0 ? b.linhas.slice(iP + 1).filter((l) => !/^advogado\(s\)|\(\w{2}\d{4,}\)$/i.test(l)) : [];
     const resumo = mov.replace(/\s+-\s+/g, " · ") + (ev ? ` (evento ${ev})` : "");
     const tribunal = tribunalDoNumero(b.numero);
+    const numeroFormatado = mascaraCnj(b.numero);
     itens.push({
-      numero: b.numero, data: dataLocal(e.data), tribunal, orgao: secao ? `${secao} (e-Proc)` : null, classe: null,
+      // O radar compara o número sem máscara para pular publicações já gravadas.
+      numero: b.numero, numero_formatado: numeroFormatado, data: dataLocal(e.data), tribunal,
+      orgao: secao ? `${secao} (e-Proc)` : null, classe: null,
       tipo: tipoDoMovimento(mov), resumo: limpo(resumo, 300),
-      texto: [`e-Proc ${secao || tribunal || ""} · processo ${mascaraCnj(b.numero)}`.trim(), `Movimentação: ${mov}`, ev && `Evento: ${ev}`,
+      texto: [`e-Proc ${secao || tribunal || ""} · processo ${numeroFormatado}`.trim(), `Movimentação: ${mov}`, ev && `Evento: ${ev}`,
         partes.length && `Partes: ${limpo(partes.join(" "), 500)}`].filter(Boolean).join("\n"),
     });
   }
