@@ -136,7 +136,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   <div class="page-head">
     <div>
       <h1>Financeiro</h1>
-      <p>Honorários de cada processo (do cartão do cliente), lançamentos avulsos e distribuição entre colaboradores.</p>
+      <p>Honorários de cada processo (da ficha do cliente), lançamentos avulsos e distribuição entre colaboradores.</p>
     </div>
     <div class="head-actions">
       <button class="btn-secondary" id="btnAtualizar" type="button">Atualizar</button>
@@ -214,7 +214,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   <section class="tab-pane" id="aba-escritorios">
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-title">Honorários por escritório e participante</div>
-      <div class="panel-sub">Vêm das colunas de honorários da planilha do Jurídico e da Captação (Totais, VMM, Sarmento, Ancref, Parceiros, Equipe), todas em <b>% do valor da causa</b>. Ex.: honorários de 25% → VMM 12%, Sarmento 12%, Ancref 1%. O valor em R$ é o percentual aplicado ao valor da causa.</div>
+      <div class="panel-sub">Vêm das colunas de honorários da planilha do Jurídico e da Captação (Totais, VMM, Sarmento, ANCREF, Parceiros, Equipe), todas em <b>% do valor da causa</b>. Ex.: honorários de 25% → VMM 12%, Sarmento 12%, ANCREF 1%. O valor em R$ é o percentual aplicado ao valor da causa.</div>
     </div>
     <div class="esc-filtros">
       <label for="escTese">Tipo de ação</label><select id="escTese"><option value="">Todos</option></select>
@@ -226,7 +226,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
       <div class="panel-title">Por tipo de ação</div>
       <div class="panel-sub" id="subTabelaEsc">Clique num quadro acima para destacar um escritório ou participante.</div>
       <div class="tabela-wrap"><table>
-        <thead><tr><th>Tipo de ação</th><th class="num">Processos</th><th class="num">Totais</th><th class="num">VMM</th><th class="num">Sarmento</th><th class="num">Ancref</th><th class="num">Parceiros</th><th class="num">Equipe</th></tr></thead>
+        <thead><tr><th>Tipo de ação</th><th class="num">Processos</th><th class="num">Totais</th><th class="num">VMM</th><th class="num">Sarmento</th><th class="num">ANCREF</th><th class="num">Parceiros</th><th class="num">Equipe</th></tr></thead>
         <tbody id="tbodyEscritorios"></tbody>
       </table></div>
     </div>
@@ -261,15 +261,15 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
     </div>
     <div class="secao">3. Recebido</div>
     <div class="grid2">
-      <div class="campo"><label>Valor recebido / sacado (R$)</label><input id="mpRecebido" inputmode="numeric" placeholder="0,00"></div>
+      <div class="campo"><label>Valor recebido ou sacado (R$)</label><input id="mpRecebido" inputmode="numeric" placeholder="0,00"></div>
       <div class="campo"><label>Data do recebimento</label><input id="mpDataRecebido" type="date"></div>
     </div>
     <div class="secao">4. Distribuição entre colaboradores</div>
-    <div class="sub" style="margin:-4px 0 8px">Informe o percentual de cada um <b>sobre o valor da causa</b>. Ex.: honorários de 25% → Victor 12%, SCS 12%, Ancref 1%. Quando entrar a sentença ou o recebido, cada parte acompanha na mesma proporção.</div>
+    <div class="sub" style="margin:-4px 0 8px">Informe o percentual de cada um <b>sobre o valor da causa</b>. Ex.: honorários de 25% → Victor 12%, SCS 12%, ANCREF 1%. Quando entrar a sentença ou o recebido, cada parte acompanha na mesma proporção.</div>
     <div id="mpRateio"></div>
     <div class="rateio-novo" id="mpRateioNovo">
       <div class="campo"><label>Beneficiário</label><select id="rnBeneficiario"></select></div>
-      <div class="campo"><label>Forma</label><select id="rnForma"><option value="percentual">% da causa</option><option value="fixo">R$ fixo</option></select></div>
+      <div class="campo"><label>Forma</label><select id="rnForma"><option value="percentual">% da causa</option><option value="fixo">Valor fixo em reais</option></select></div>
       <div class="campo"><label>Valor</label><input id="rnValor" inputmode="decimal" placeholder="Ex.: 30"></div>
       <button class="btn-secondary btn-sm" id="rnAdicionar" type="button" style="height:38px">Adicionar</button>
     </div>
@@ -297,7 +297,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
     </div>
     <div class="campo"><label>Observação</label><textarea id="mlObservacao"></textarea></div>
   </div>
-  <div class="modal-foot"><button class="btn-danger" id="mlExcluir" style="display:none;margin-right:auto">Excluir</button><button class="btn-secondary" data-fechar="modalLancamento">Cancelar</button><button class="btn-primary" id="mlSalvar">Salvar lançamento</button></div>
+  <div class="modal-foot"><button class="btn-danger" id="mlExcluir" style="display:none;margin-right:auto">Excluir lançamento</button><button class="btn-secondary" data-fechar="modalLancamento">Cancelar</button><button class="btn-primary" id="mlSalvar">Salvar lançamento</button></div>
 </div></div>
 
 <div class="toast-wrap" id="toastWrap"></div>
@@ -484,9 +484,9 @@ async function carregarTudo(){
   ]);
   // (273) regra da equipe e do Jurídico; sem ela, as partes automáticas não aparecem (e o erro fica à vista)
   state.regra=r[6].error?null:r[6].data;state.equipeIds=r[7].error?[]:(r[7].data||[]);state.juridicoPadrao=r[8].error?[]:(r[8].data||[]);
-  if(r[6].error)showToast('Não consegui ler a regra da equipe e do Jurídico: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[6].error):r[6].error.message)),'error');
+  if(r[6].error)showToast('Não foi possível carregar a regra de distribuição para a equipe e o Jurídico. Clique em Atualizar para tentar novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r[6].error):r[6].error.message)),'error');
   state.escritorios=r[4].error?[]:(r[4].data||[]);
-  if(r[0].error){showToast('Não foi possível carregar o financeiro: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[0].error):r[0].error.message)),'error');}
+  if(r[0].error){showToast('Não foi possível carregar os processos do Financeiro. Clique em Atualizar para tentar novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r[0].error):r[0].error.message)),'error');}
   state.processos=r[0].data||[];
   state.lancamentos=r[1].data||[];
   state.rateios=r[2].data||[];
@@ -587,7 +587,7 @@ function abrirProcesso(id){
   state.jurIds=null;state.jurMudou=false;state._removidos=[];
   // (273) quem do Jurídico trabalhou neste processo (vazio no banco = perfil Jurídico)
   _sb.from('financeiro_processo').select('juridico_ids').eq('processo_id',id).maybeSingle().then(function(rj){
-    if(rj.error){showToast('Não consegui ler quem do Jurídico está neste processo: '+esc((window.sagaErroBanco?window.sagaErroBanco(rj.error):rj.error.message)),'error');return;}
+    if(rj.error){showToast('Não foi possível carregar os participantes do Jurídico neste processo. Feche a janela e abra o processo novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(rj.error):rj.error.message)),'error');return;}
     if(state.procAberto&&state.procAberto.processo_id===id&&rj.data&&!state.jurMudou){state.jurIds=rj.data.juridico_ids;atualizarResumoModal();}
   });
   document.getElementById('mpTitulo').textContent=p.cliente;
@@ -694,13 +694,13 @@ function adicionarRateio(){
   var valor=forma==='percentual'?percentualParaNumero(bruto):moedaParaNumero(bruto)||percentualParaNumero(bruto);
   if(valor==null||isNaN(valor)||valor<=0){showToast('Informe um valor válido para a distribuição.','error');return;}
   var pctHon=percentualParaNumero(document.getElementById('mpPercentual').value);
-  if(forma==='percentual'&&(pctHon==null||isNaN(pctHon)||pctHon<=0)){showToast('Informe primeiro os honorários (%) do processo: a distribuição é feita sobre o valor da causa.','error');return;}
-  if(forma==='percentual'&&valor>pctHon){showToast('O percentual de cada um é sobre o valor da causa e não pode passar dos honorários ('+pctHon.toLocaleString('pt-BR')+'%).','error');return;}
+  if(forma==='percentual'&&(pctHon==null||isNaN(pctHon)||pctHon<=0)){showToast('Preencha primeiro o campo Honorários (%). O percentual de cada participante incide sobre o valor da causa.','error');return;}
+  if(forma==='percentual'&&valor>pctHon){showToast('Reduza o percentual informado. O percentual de cada participante não pode passar dos honorários ('+pctHon.toLocaleString('pt-BR')+'%).','error');return;}
   var linha={processo_id:state.procAberto.processo_id,usuario_id:null,beneficiario_externo:null,percentual:forma==='percentual'?valor:null,valor_fixo:forma==='fixo'?valor:null,pago:false,data_pagamento:null};
   if(benef==='__externo__'){var nome=document.getElementById('rnExterno').value.trim();if(!nome){showToast('Informe o nome do beneficiário externo.','error');return;}linha.beneficiario_externo=nome;}
   else linha.usuario_id=benef;
   var somaPct=state.rateioModal.reduce(function(s,r){return s+((r.origem||'manual')==='manual'&&r.percentual?Number(r.percentual):0);},0)+(linha.percentual||0);
-  if(forma==='percentual'&&somaPct>pctHon+0.0001){showToast('A soma passaria dos honorários: '+somaPct.toLocaleString('pt-BR')+'% da causa, mas os honorários são '+pctHon.toLocaleString('pt-BR')+'%.','error');return;}
+  if(forma==='percentual'&&somaPct>pctHon+0.0001){showToast('Reduza o percentual informado. A soma dos percentuais passaria dos honorários. A distribuição ficaria em '+somaPct.toLocaleString('pt-BR')+'% da causa, mas os honorários são '+pctHon.toLocaleString('pt-BR')+'%.','error');return;}
   state.rateioModal.push(linha);
   document.getElementById('rnValor').value='';document.getElementById('rnExterno').value='';
   atualizarResumoModal();
@@ -708,8 +708,8 @@ function adicionarRateio(){
 async function salvarProcesso(){
   var p=state.procAberto;if(!p||!state.podeEditar)return;
   var pct=percentualParaNumero(document.getElementById('mpPercentual').value);
-  if(pct!=null&&(isNaN(pct)||pct<0||pct>100)){showToast('O percentual de honorários deve ficar entre 0 e 100.','error');return;}
-  var btn=document.getElementById('mpSalvar');btn.disabled=true;btn.textContent='Salvando...';
+  if(pct!=null&&(isNaN(pct)||pct<0||pct>100)){showToast('Informe um percentual de honorários de 0% a 100%.','error');return;}
+  var btn=document.getElementById('mpSalvar');btn.disabled=true;btn.textContent='Salvando…';
   try{
     var payload={processo_id:p.processo_id,percentual_honorarios:pct,
       valor_honorarios_sentenca:moedaParaNumero(document.getElementById('mpSentenca').value),
@@ -744,7 +744,7 @@ async function salvarProcesso(){
     state._removidos=[];
     fecharModal('modalProcesso');showToast('Valores do processo salvos.','success');
     await carregarTudo();
-  }catch(e){showToast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
+  }catch(e){showToast('Não foi possível concluir o salvamento dos valores do processo. Confira o que já foi salvo antes de tentar novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'O sistema não informou o motivo.'),'error');}
   btn.disabled=false;btn.textContent='Salvar valores';
 }
 
@@ -879,15 +879,15 @@ async function salvarLancamento(){
   if(!payload.valor||payload.valor<=0){showToast('Informe um valor maior que zero.','error');return;}
   var l=state.lancEditando;
   var r=l?await _sb.from('financeiro_lancamentos').update(payload).eq('id',l.id).select('id'):await _sb.from('financeiro_lancamentos').insert(payload).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar: '+esc(r.error?(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message):'sem permissão.'),'error');return;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível salvar o lançamento. Confira os campos e clique em Salvar lançamento novamente. '+esc(r.error?(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message):'O sistema não confirmou a gravação. Confira sua permissão para editar.'),'error');return;}
   fecharModal('modalLancamento');showToast(l?'Lançamento atualizado.':'Lançamento registrado.','success');
   await carregarTudo();
 }
 async function excluirLancamento(){
   var l=state.lancEditando;if(!l||!state.podeEditar)return;
-  if(!(await sagaConfirmar('Excluir lançamento','Excluir o lançamento "'+l.descricao+'"? Isso não pode ser desfeito.','Excluir')))return;
+  if(!(await sagaConfirmar('Excluir lançamento','Excluir o lançamento "'+l.descricao+'"? Essa exclusão é definitiva.','Excluir lançamento')))return;
   var r=await _sb.from('financeiro_lancamentos').delete().eq('id',l.id).select('id');
-  if(r.error||!r.data||!r.data.length){showToast('Não foi possível excluir.','error');return;}
+  if(r.error||!r.data||!r.data.length){showToast('Não foi possível excluir o lançamento. Confira sua permissão e clique em Excluir lançamento novamente. '+esc(r.error?(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message):'O sistema não confirmou a exclusão.'),'error');return;}
   fecharModal('modalLancamento');showToast('Lançamento excluído.','success');await carregarTudo();
 }
 
@@ -914,10 +914,10 @@ function renderRegraDistribuicao(){
     b.addEventListener('click',async function(){
       var e=percentualParaNumero(document.getElementById('rgEquipe').value),j=percentualParaNumero(document.getElementById('rgJuridico').value);
       if(e==null||isNaN(e)||j==null||isNaN(j)){showToast('Informe os dois percentuais.','error');return;}
-      b.disabled=true;b.textContent='Salvando...';
+      b.disabled=true;b.textContent='Salvando…';
       var r=await _sb.rpc('distribuicao_config_salvar',{p_equipe_pp:e,p_juridico_pct:j});
       b.disabled=false;b.textContent='Salvar percentuais';
-      if(r.error){showToast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+      if(r.error){showToast('Não foi possível salvar os percentuais da equipe e do Jurídico. Confira os valores e clique em Salvar percentuais novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
       showToast('Percentuais salvos. As partes ainda não pagas foram refeitas.','success');await carregarTudo();
     });
   }
@@ -944,7 +944,7 @@ function renderDistribuicao(){
 }
 
 /* ------------------------- POR ESCRITORIO E PARTICIPANTE ------------------------- */
-var PARTICIPANTES=[['pct_total','Honorários totais','#c9a45c'],['pct_vmm','VMM','#4b8af5'],['pct_sarmento','Sarmento','#2E8B8B'],['pct_ancref','Ancref','#a77bd6'],['pct_parceiros','Parceiros','#e0a93b'],['pct_equipe','Equipe','#3fb98a']];
+var PARTICIPANTES=[['pct_total','Honorários totais','#c9a45c'],['pct_vmm','VMM','#4b8af5'],['pct_sarmento','Sarmento','#2E8B8B'],['pct_ancref','ANCREF','#a77bd6'],['pct_parceiros','Parceiros','#e0a93b'],['pct_equipe','Equipe','#3fb98a']];
 function reaisDe(p,campo){var pc=Number(p[campo]),vc=Number(p.valor_causa);return (p[campo]==null||!isFinite(pc)||!(vc>0))?0:Math.round(vc*pc)/100;}
 function renderEscritorios(){
   var sel=document.getElementById('escTese');if(!sel)return;
@@ -967,7 +967,7 @@ function renderEscritorios(){
   var passa=L.filter(function(p){if(p.pct_total==null)return false;var soma=['pct_vmm','pct_sarmento','pct_ancref','pct_parceiros','pct_equipe'].reduce(function(s,k){return s+(Number(p[k])||0);},0);return soma>Number(p.pct_total)+0.001;});
   var av='';
   if(semCausa)av+='<div class="aviso">⚠ '+semCausa+(semCausa===1?' processo':' processos')+' com percentual, mas sem valor da causa: '+(semCausa===1?'entra':'entram')+' com R$ 0,00. Preencha o valor da causa na planilha ou na ficha.</div>';
-  if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+(passa.length===1?' processo':' processos')+', a soma das partes (VMM, Sarmento, Ancref, Parceiros, Equipe) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'.</div>';
+  if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+(passa.length===1?' processo':' processos')+', a soma das partes (VMM, Sarmento, ANCREF, Parceiros, Equipe) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'. Confira os percentuais nos processos indicados.</div>';
   if(!state.escritorios.length)av+='<div class="aviso">Nenhum processo com honorários em percentual ainda. Preencha as colunas "Honorários - Totais", "Honorários - VMM" etc. na planilha do Jurídico ou da Captação.</div>';
   document.getElementById('avisoEscritorios').innerHTML=av;
   // tabela por tipo de ação
@@ -1057,10 +1057,10 @@ async function init(){
 async function mostrarMinhaParte(veFinanceiro){
   var c=document.querySelector('.content');
   c.innerHTML='<div class="page-head"><div><h1>Meus honorários</h1><p>A sua parte nos honorários dos processos. Só você e quem cuida do Financeiro veem.</p></div>'+
-    (veFinanceiro?'<a class="btn-secondary" href="financeiro.html">Abrir o Financeiro completo</a>':'')+'</div><div id="minhaParteCorpo"><div class="panel vazio">Carregando...</div></div>';
+    (veFinanceiro?'<a class="btn-secondary" href="financeiro.html">Abrir o Financeiro completo</a>':'')+'</div><div id="minhaParteCorpo"><div class="panel vazio">Carregando…</div></div>';
   var r=await _sb.rpc('minha_distribuicao');
   var corpo=document.getElementById('minhaParteCorpo');
-  if(r.error){corpo.innerHTML='<div class="panel" style="color:var(--danger,#e5484d)">Não consegui ler a sua parte: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'. Atualize a página; se continuar, avise o administrador.</div>';return;}
+  if(r.error){corpo.innerHTML='<div class="panel" style="color:var(--danger,#e5484d)">Não foi possível carregar sua parte nos honorários. Atualize a página e, se a falha continuar, avise o administrador. '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</div>';return;}
   var L=Array.isArray(r.data)?r.data:[];
   if(!L.length){corpo.innerHTML='<div class="panel vazio">Você ainda não tem parte nos honorários de nenhum processo.</div>';return;}
   var prev=0,pago=0,aPagar=0;
@@ -1074,7 +1074,7 @@ async function mostrarMinhaParte(veFinanceiro){
     L.map(function(x){return '<tr><td>'+esc(x.cliente||'Não informado')+(x.codigo?'<div class="sub">'+esc(x.codigo)+'</div>':'')+'</td><td>'+esc(x.tese||'Sem tipo de ação')+'</td><td>'+esc(ROTULO_ORIGEM[x.origem]||'Distribuição')+'</td><td>'+esc(ETAPA[x.etapa]||'Sem etapa')+'</td><td class="num">'+moeda(x.valor)+'</td><td>'+(x.pago?'Pago'+(x.data_pagamento?' em '+dataBR(x.data_pagamento):''):'Previsto')+'</td></tr>';}).join('')+
     '</tbody></table></div><div class="sub" style="margin-top:8px">O valor acompanha o processo: usa o que o escritório recebeu; antes disso, a sentença ou a expectativa. Equipe = parte igual entre todos da equipe; Jurídico = parte de quem trabalhou no processo.</div></div>';
 }
-init().catch(function(e){showToast('Erro ao abrir o financeiro: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){showToast('Não foi possível abrir o Financeiro. Use Atualizar no alto da tela. '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'O sistema não informou o motivo.'),'error');});
 </script>
 <!-- 22/11 (bloco 390): Ler extrato dos honorários -->
 <script src="saga_extrato_honorarios.js?v=202612010149"></script>

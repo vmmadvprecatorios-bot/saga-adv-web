@@ -115,6 +115,9 @@
 
   function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   function toast(m,t){if(S.toast)S.toast(m,t==='error'?'erro':t);}
+  function motivoIntimacao(e){
+    return (e&&(window.sagaErroBanco?window.sagaErroBanco(e):e.message))||'O sistema não informou o motivo.';
+  }
   function dataBR(d,semData){if(!d)return semData||'—';var p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
   function hojeISO(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
   // 12/11 (Dr. Victor): intimação que chega pelo e-mail costuma ter a data do tribunal de ontem; "hoje" e o período
@@ -186,7 +189,7 @@
     if(p<h){cls='atrasado';txt=(sug?'Sugerido · venceu ':'Atrasado · ')+dataBR(p);}
     else if(p===h){cls='hoje';txt=sug?'Sugerido · vence hoje':'Vence hoje';}
     else{var d=(new Date(p+'T12:00:00')-new Date(h+'T12:00:00'))/86400000;cls=d<=3?'perto':'longe';txt=(sug?'Sugerido · ':'Prazo ')+dataBR(p);}
-    return {cls:cls+(sug?' sug':''),txt:txt,titulo:sug?'Prazo sugerido pelo SAGA ('+i._sug.dias+' dias úteis: '+i._sug.motivo+'). Abra a intimação para confirmar.':''};
+    return {cls:cls+(sug?' sug':''),txt:txt,titulo:sug?'Prazo sugerido pelo SAGA ('+i._sug.dias+(i._sug.dias===1?' dia útil: ':' dias úteis: ')+i._sug.motivo+'). Abra a intimação para confirmar.':''};
   }
   var ICO_COPIAR='<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5a2 2 0 012-2h10" stroke="currentColor" stroke-width="1.8"/></svg>';
 
@@ -370,7 +373,7 @@
       sb.from('tribunais_links').select('*').order('tribunal_chave').order('ordem').order('nome'),
       catalogoEtiquetas.carregar()]);
     S.links=r[4].data||[];
-    if(r[0].error){toast('Erro ao carregar as intimações: '+esc(r[0].error.message),'error');return false;}
+    if(r[0].error){toast('Não foi possível carregar as intimações. Use Atualizar no alto da tela. '+esc(motivoIntimacao(r[0].error)),'error');return false;}
     // 20/11 (bloco 280): a do CNJ que repete uma do e-mail não aparece como item: fica ligada à do e-mail (S.repetidas)
     S.repetidas={};
     S.itens=(r[0].data||[]).filter(function(i){if(i.repetida_de){(S.repetidas[i.repetida_de]=S.repetidas[i.repetida_de]||[]).push(i);return false;}return true;});S.colunas=r[1].data||[];S.oabs=r[2].data||[];S.usuarios=r[3].data||[];
@@ -416,7 +419,7 @@
       }catch(e){erro=erroTriagem({message:String(e&&e.message||e)});}
       if(meu!==S.triPedido)return;
       S.tri=novo;S.triErro=erro;S.triHora=new Date();
-      if(erro&&S.triAvisado!==erro){S.triAvisado=erro;toast(esc('Intimações: '+erro+'. O resto da tela funciona normalmente.'),'error');}
+      if(erro&&S.triAvisado!==erro){S.triAvisado=erro;toast(esc('Intimações: '+erro+'. Use Atualizar no alto da tela para tentar novamente. O resto da tela funciona normalmente.'),'error');}
       if(S.aoMudar)S.aoMudar();
       var aberta=document.getElementById('siLuisaBox');if(aberta&&aberta.dataset.int){var ia=S.itens.find(function(x){return x.id===aberta.dataset.int;});if(ia)renderLuisa(ia);}
     })();
@@ -449,10 +452,10 @@
       box.innerHTML='<div class="si-agente sem"><h5>Classificação da '+LUISA+'</h5>Procurando…</div>';
       var r=await S.sb.rpc('intimacoes_triagem_info',{p_ids:[i.id]});
       box=document.getElementById('siLuisaBox');if(!box||box.dataset.int!==i.id)return;
-      if(r.error){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da '+LUISA+'</h5>'+esc(erroTriagem(r.error))+'. Tente de novo abrindo a intimação mais tarde; se continuar, avise o administrador.</div>';return;}
+      if(r.error){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da '+LUISA+'</h5>'+esc(erroTriagem(r.error))+'. Abra a intimação novamente mais tarde. Se a falha continuar, avise o administrador.</div>';return;}
       t=(r.data||{})[i.id]||null;if(t){S.tri=S.tri||{};S.tri[i.id]=t;}
     }
-    if(S.triErro&&!t){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da '+LUISA+'</h5>'+esc(S.triErro)+'.</div>';return;}
+    if(S.triErro&&!t){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da '+LUISA+'</h5>'+esc(S.triErro)+'. Abra a intimação novamente para tentar ler a classificação.</div>';return;}
     if(!t||t.situacao==='sem_triagem'){box.innerHTML='';return;}
     var h='<h5>Classificação da '+LUISA+' <small>'+({aguardando:'aguardando',em_aprovacao:'sugestão esperando a aprovação',triado:'aprovada',ignorado:'sem providência',reprovado:'recusada'}[t.situacao]||esc(t.situacao))+'</small></h5>';
     if(t.situacao==='aguardando'){box.innerHTML='<div class="si-agente sem">'+h+'A '+LUISA+' ainda não leu esta intimação. Ela classifica as novas de hora em hora.</div>';return;}
@@ -487,7 +490,7 @@
     if(S.ehAdmin){var c=await S.sb.from('configuracoes_sistema').select('extra').limit(1).maybeSingle();if(c.data&&c.data.extra&&Array.isArray(c.data.extra.monitoramento_horas))S.horas=c.data.extra.monitoramento_horas.map(Number);}
     catalogoEtiquetas=SagaEtiquetas.criar({sb:S.sb,admin:S.ehAdmin,
       reserva:ETIQUETAS.map(function(e,k){return {id:'reserva-'+k,nome:e[0],cor:e[1],ativo:true,reserva:true};}),
-      erro:function(){toast('Não foi possível carregar o catálogo. A lista de reserva está em uso.','error');}
+      erro:function(){toast('Não foi possível carregar as etiquetas de intimações. A lista de reserva está em uso. Atualize a tela para tentar carregar as etiquetas cadastradas.','error');}
     });
     catalogoTeses=SagaTeses.criar({sb:S.sb,admin:S.ehAdmin,erro:function(msg){toast(esc(msg),'error');}});
     montarJanelas();
@@ -662,7 +665,7 @@
         (i.etiqueta?'<span class="si-tag" style="--c:'+esc(i.etiqueta_cor||corEtiqueta(i.etiqueta))+'">'+esc(i.etiqueta)+'</span>':'')+
         seloPrazo(u)+
         (i.processo_id?(S.pode.verFicha?'<a class="si-tag si-lig" data-lig style="--c:#2fae7a" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(i.processo_id)+'" title="Abrir a ficha do cliente (Ctrl+clique abre em outra aba)">Ficha ↗</a>':'<span class="si-tag" style="--c:#2fae7a">Na ficha do cliente</span>')+
-          (S.pode.verTarefas?'<a class="si-tag si-lig" data-lig style="--c:#4b8af5" href="minhas_tarefas.html?processo='+encodeURIComponent(i.processo_id)+'" title="Ver as tarefas deste processo (Ctrl+clique abre em outra aba)">Tarefas ↗</a>':'')
+          (S.pode.verTarefas?'<a class="si-tag si-lig" data-lig style="--c:#4b8af5" href="minhas_tarefas.html?processo='+encodeURIComponent(i.processo_id)+'" title="Ver as tarefas deste processo (Ctrl+clique abre em outra aba)">Tarefas do processo ↗</a>':'')
           :'<span class="si-tag" style="--c:#8b5cf6" title="Sem processo ligado: abra a intimação para incorporar ou ligar a um processo">Fora do SAGA</span>')+
       '</div>';
     return el;
@@ -916,7 +919,7 @@
     if(campos.concluida===false){i.triagem=null;i.triagem_nota=null;i.triagem_em=null;i.triagem_por_id=null;}
     mudou();
     var r=await S.sb.rpc('intimacao_atualizar',{p_id:id,p_campos:campos});
-    if(r.error){Object.assign(i,antes);mudou();toast('Não foi possível salvar: '+esc(r.error.message),'error');return false;}
+    if(r.error){Object.assign(i,antes);mudou();toast('Não foi possível salvar as alterações da intimação. Confira os campos e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return false;}
     if(!silencio&&S.aberta===id)carregarHistorico(id);
     return true;
   }
@@ -953,7 +956,7 @@
           return sagaRiscar(el,{texto:linha?'td:nth-child(3),td:nth-child(4),td:nth-child(6)':'.si-proc span,.si-cli',esperar:rpc.then(function(r){return !r.error;}),recolher:!(linha&&ficaNaLista)});
         }));
         var r=await rpc;
-        if(r.error){mudou();toast('Não foi possível salvar: '+esc(r.error.message||''),'error');return;}
+        if(r.error){mudou();toast('Não foi possível arquivar a intimação. Clique em Concluir novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
         i.concluida=true;i.concluida_em=new Date().toISOString();
         mudou();pulsarConcluidas(id);avisoDesfazer(id);
         if(S.aberta===id){carregarHistorico(id);preencherJanela(i);}
@@ -1070,7 +1073,7 @@
     document.getElementById('siLinks').addEventListener('click',async function(e){
       var sv=e.target.closest('[data-salvar]'),ex=e.target.closest('[data-excluir]');
       if(sv)salvarLink(sv.closest('.si-link'));
-      if(ex){var row=ex.closest('.si-link');if(!(await confirmar('Excluir link','Excluir este link do tribunal?','Excluir')))return;var r=await S.sb.from('tribunais_links').delete().eq('id',row.dataset.id);if(r.error){toast('Não foi possível excluir: '+esc(r.error.message),'error');return;}await recarregarLinks();}
+      if(ex){var row=ex.closest('.si-link');if(!(await confirmar('Excluir link','Excluir este link do tribunal?','Excluir link')))return;var r=await S.sb.from('tribunais_links').delete().eq('id',row.dataset.id);if(r.error){toast('Não foi possível excluir o link do tribunal. Clique em Excluir link novamente. '+esc(motivoIntimacao(r.error)),'error');return;}await recarregarLinks();}
     });
     document.getElementById('siConcluir').addEventListener('click',function(){var i=aberta();if(i)alternarConcluida(i.id);});
     document.getElementById('siColuna').addEventListener('change',function(){var i=aberta();if(i)marcarSituacao(i.id,this.value);});
@@ -1087,12 +1090,12 @@
       button.disabled=true;t.readOnly=true;
       try{
         var r=await S.sb.rpc('intimacao_comentar',{p_id:i.id,p_texto:texto});if(r.error)throw r.error;
-        if(ids.length){try{var aviso=await S.sb.rpc('marcar_colegas',{p_tabela:'intimacoes',p_registro_id:i.id,p_usuarios:ids,p_trecho:texto});if(aviso.error)throw aviso.error;}catch(e){toast('Comentário salvo, mas não foi possível avisar os colegas.','error');}}
+        if(ids.length){try{var aviso=await S.sb.rpc('marcar_colegas',{p_tabela:'intimacoes',p_registro_id:i.id,p_usuarios:ids,p_trecho:texto});if(aviso.error)throw aviso.error;}catch(e){toast('Comentário salvo. Não foi possível avisar os colegas. Se precisar, avise pelo chat. '+esc(motivoIntimacao(e)),'error');}}
         if(S.aberta!==i.id)return;
         t.value='';SagaMencoes.limpar(t);
         if(mv&&mv!==situacaoDe(i).chave){if(await marcarSituacao(i.id,mv,true))toast('Comentário e situação salvos.','sucesso');}
         carregarHistorico(i.id);
-      }catch(e){toast('Não foi possível comentar: '+esc(e.message||'Tente novamente.'),'error');}
+      }catch(e){toast('Não foi possível salvar o comentário. Clique em Comentar novamente. '+esc(motivoIntimacao(e)),'error');}
       finally{button.disabled=false;t.readOnly=false;}
     });
     document.getElementById('siOnAdd').addEventListener('click',incluirOab);
@@ -1127,7 +1130,7 @@
     w.innerHTML='<div class="si-sug-prazo" role="status"><div class="si-sug-tit">Prazo sugerido pelo SAGA</div>'+
       '<div class="si-sug-data">Vence '+esc(SagaPrazos.dataBR(g.vencimento))+' · '+g.dias+(g.dias===1?' dia útil':' dias úteis')+'</div>'+
       '<div class="si-sub" style="margin:0">Motivo: '+esc(g.motivo)+'. '+(i.data_disponibilizacao?'Disponibilizada em '+dataBR(i.data_disponibilizacao)+', publicada em ':'Data de disponibilização não informada. Publicada em ')+esc(SagaPrazos.dataBR(g.publicacao))+'; contagem sem sábados, domingos, feriados do escritório e recesso (20/12 a 20/01). Confira feriados e suspensões do tribunal.</div>'+
-      (S.pode.editar?'<div class="si-acoes"><button class="si-btn pri sm" type="button" data-sug="ok">Confirmar prazo</button><button class="si-btn sm" type="button" data-sug="mudar">Mudar</button></div>':'')+'</div>';
+      (S.pode.editar?'<div class="si-acoes"><button class="si-btn pri sm" type="button" data-sug="ok">Confirmar prazo</button><button class="si-btn sm" type="button" data-sug="mudar">Ajustar prazo</button></div>':'')+'</div>';
     if(window.sagaRecolher){w.firstElementChild.hidden=true;window.sagaRecolher(w.firstElementChild,false);}
     w.onclick=async function(e){
       var b=e.target.closest('[data-sug]');if(!b||b.disabled)return;
@@ -1147,7 +1150,7 @@
   }
   async function abrir(id){
     var i=S.itens.filter(function(x){return x.id===id;})[0];
-    if(!i){var r=await S.sb.from('intimacoes').select('*').eq('id',id).maybeSingle();if(!r.data){toast('Intimação não encontrada (ou sem permissão).','error');return;}i=r.data;S.itens.push(i);}
+    if(!i){var r=await S.sb.from('intimacoes').select('*').eq('id',id).maybeSingle();if(!r.data){toast('Não foi possível abrir a intimação. Atualize a lista ou confira seu acesso com o administrador. '+esc(r.error?motivoIntimacao(r.error):'A intimação não apareceu na consulta.'),'error');return;}i=r.data;S.itens.push(i);}
     if(S.aberta!==i.id){var campo=document.getElementById('siComent');campo.value='';SagaMencoes.limpar(campo);}
     S.aberta=i.id;
     preencherJanela(i);
@@ -1217,7 +1220,7 @@
   function atualizarSelecaoLote(){
     var disponiveis=lote.grupos.filter(function(g){return !loteTentados.has(g.numero);}),n=selecionadosLote().length;
     var todos=document.getElementById('siLoteTodos');todos.checked=!!disponiveis.length&&n===disponiveis.length; todos.indeterminate=n>0&&n<disponiveis.length;
-    document.getElementById('siLoteSelecionados').textContent=n+' de '+disponiveis.length+' processos disponíveis marcados';
+    document.getElementById('siLoteSelecionados').textContent=n+(n===1?' processo marcado. ':' processos marcados. ')+disponiveis.length+(disponiveis.length===1?' processo disponível.':' processos disponíveis.');
     document.getElementById('siLoteCriar').disabled=lote.ocupado||!n;
   }
   function mostrarFichaLote(g,p){
@@ -1235,24 +1238,24 @@
       var r=await S.sb.from('pessoas').select('id,nome_completo,cpf').ilike('nome_completo','%'+nome+'%').limit(6);
       if(lote!==estado||pedido!==g.busca||estado.ocupado||g.pessoaId||!g.sugestoes.isConnected)return;
       g.sugestoes.replaceChildren();
-      if(r.error){g.sugestoes.textContent='Não foi possível buscar clientes. Tente novamente no campo.';return;}
+      if(r.error){g.sugestoes.textContent='Não foi possível buscar clientes. Confira o termo e tente novamente no campo. '+motivoIntimacao(r.error);return;}
       (r.data||[]).forEach(function(p){
         var b=document.createElement('button');b.type='button';b.className='si-btn sm';b.textContent='Usar cliente existente: '+p.nome_completo+(p.cpf?' · CPF '+(window.sagaFmt?sagaFmt.cpf(p.cpf):p.cpf):'');
         b.onclick=function(){g.busca++;clearTimeout(g.timer);g.pessoaId=p.id;g.nome=p.nome_completo;g.input.value=g.nome;g.sugestoes.textContent='✓ Usando cliente já cadastrado. Edite o nome para desfazer.';};g.sugestoes.appendChild(b);
       });
       if(!(r.data||[]).length)g.sugestoes.textContent='Nenhum cliente parecido encontrado. Será usado um novo cadastro se o processo não existir.';
-    }catch(e){if(lote===estado&&pedido===g.busca)g.sugestoes.textContent='Não foi possível buscar clientes. Tente novamente no campo.';}
+    }catch(e){if(lote===estado&&pedido===g.busca)g.sugestoes.textContent='Não foi possível buscar clientes. Confira a conexão e tente novamente no campo. '+motivoIntimacao(e);}
   }
   function renderRelatorioLote(){
     var root=document.getElementById('siLoteRelatorio'),resultados=Array.from(loteTentados.values());root.replaceChildren();
     if(!resultados.length)return;
     var titulo=document.createElement('h3');titulo.textContent='Relatório desta sessão';root.appendChild(titulo);
     var ligados=resultados.filter(function(r){return r.tipo==='ligado';}).length,novos=resultados.filter(function(r){return r.tipo==='novo';}).length,falhas=resultados.filter(function(r){return r.tipo==='erro';}).length;
-    var resumo=document.createElement('p');resumo.textContent=novos+' criados ou localizados pelo banco · '+ligados+' ligados a existentes confirmados · '+falhas+' falharam';root.appendChild(resumo);
+    var resumo=document.createElement('p');resumo.textContent=novos+(novos===1?' processo criado ou localizado':' processos criados ou localizados')+' · '+ligados+(ligados===1?' ligação confirmada com processo existente':' ligações confirmadas com processos existentes')+' · '+falhas+(falhas===1?' processo com falha':' processos com falha');root.appendChild(resumo);
     resultados.forEach(function(r){
       var linha=document.createElement('div');linha.className='si-lote-resultado';
       var texto=document.createElement('span');texto.textContent=mascaraLote(r.numero)+': '+r.mensagem;linha.appendChild(texto);
-      if(r.processoId){var a=document.createElement('a');a.className='si-btn sm';a.href='ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(r.processoId);a.target='_blank';a.rel='noopener';a.textContent='Abrir ficha';linha.appendChild(a);}
+      if(r.processoId){var a=document.createElement('a');a.className='si-btn sm';a.href='ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(r.processoId);a.target='_blank';a.rel='noopener';a.textContent='Abrir ficha do cliente';linha.appendChild(a);}
       root.appendChild(linha);
     });
   }
@@ -1301,7 +1304,7 @@
       loteMensagem(resumo);
       if(!(await confirmar('Conferir e criar',resumo+' Continuar?','Confirmar lote')))return;
       await executarLote(marcados);
-    }catch(e){loteMensagem('O lote não pôde continuar. Confira o relatório antes de prosseguir. '+(e.message||''));}
+    }catch(e){loteMensagem('O lote não pôde continuar. Confira o relatório antes de prosseguir. '+motivoIntimacao(e));}
     finally{travarLote(false);}
   }
   async function executarLote(marcados){
@@ -1320,11 +1323,11 @@
           if(!g.pessoaId&&window.SagaFichas){try{var rp=await S.sb.from('processos').select('pessoa_id').eq('id',r.data).maybeSingle();var pid=rp.data&&rp.data.pessoa_id;if(pid){g.pessoaId=pid;marcados.forEach(function(h){if(h!==g&&!h.pessoaId&&!h.fichaNova&&!h.existente&&SagaFichas.mesmoNome(h.nome,g.nome))h.pessoaId=pid;});}}catch(x){}}
           registro.processoId=r.data;registro.tipo=g.existente===r.data?'ligado':'novo';registro.mensagem=registro.tipo==='ligado'?'Ligado a processo existente':'Processo criado ou localizado pelo banco';
           S.itens.forEach(function(i){if(numeroLote(i)===g.numero)i.processo_id=r.data;});g.marcado=false;g.checkbox.checked=false;
-        }catch(e){registro.tipo='erro';registro.mensagem='Falhou: '+(e.message||'Não foi possível confirmar a operação. Confira o processo antes de tentar em outra sessão.');g.marcado=true;g.checkbox.checked=true;}
+        }catch(e){registro.tipo='erro';registro.mensagem='Não foi possível concluir o processamento. Confira o processo antes de tentar em outra sessão. '+motivoIntimacao(e);g.marcado=true;g.checkbox.checked=true;}
         g.row.querySelectorAll('input,button,select').forEach(function(el){el.disabled=true;});g.status.textContent=registro.mensagem;g.status.classList.toggle('si-lote-erro',registro.tipo==='erro');
         feitos++;progress.value=feitos;renderRelatorioLote();
       }
-      loteMensagem((lote.parar?'Lote parado. ':'Lote concluído. ')+feitos+' de '+total+' processados. Os não iniciados continuam disponíveis. Cada número é chamado uma única vez nesta sessão.');
+      loteMensagem((lote.parar?'Lote parado. ':'Lote concluído. ')+feitos+(feitos===1?' processo tratado':' processos tratados')+' de um total de '+total+'. Os processos ainda não iniciados continuam disponíveis. Cada número é consultado uma vez nesta sessão.');
     }finally{stop.hidden=true;await recarregarDepoisDoLote();document.getElementById('siLoteRelatorio').scrollIntoView({block:'nearest',behavior:'smooth'});}
   }
   async function abrirLote(){
@@ -1430,7 +1433,7 @@
     var col=colunaDaSituacao('providenciada');if(col)i.coluna_id=col.id;
     if(etiqueta){
       try{var e=await S.sb.from('tarefas').update({etiqueta_id:etiqueta.id,cor_etiqueta:SagaEtiquetas.cor(etiqueta.cor)}).eq('id',r.data);if(e.error)throw e.error;}
-      catch(err){toast('A tarefa foi criada, mas não foi possível salvar a etiqueta. Abra a tarefa para ajustar.','error');}
+      catch(err){toast('Tarefa criada. Não foi possível salvar a etiqueta. Abra a tarefa e escolha a etiqueta novamente. '+esc(motivoIntimacao(err)),'error');}
     }
     return r.data;
   }
@@ -1447,7 +1450,7 @@
       var dados=dadosTarefa('siTrResp');if(!dados.titulo){toast('Escreva o que precisa ser feito.','error');return;}
       var button=this;button.disabled=true;
       try{await criarTarefaDaIntimacao(i,dados,etiqueta());toast('Tarefa criada. A intimação saiu das abertas'+(i.processo_id?' e ficou registrada na ficha do cliente.':'.'),'sucesso');preencherJanela(i);carregarHistorico(i.id);mudou();}
-      catch(e){toast('Não foi possível criar a tarefa: '+esc(e.message||'Tente novamente.'),'error');}
+      catch(e){toast('Não foi possível criar a tarefa. Confira os campos e clique em Criar tarefa novamente. '+esc(motivoIntimacao(e)),'error');}
       finally{button.disabled=false;}
     };
   }
@@ -1462,7 +1465,7 @@
       this.disabled=true;
       var r=await S.sb.rpc('intimacao_dar_vista',{p_id:i.id,p_nota:n});
       this.disabled=false;
-      if(r.error){toast('Não foi possível dar por vista: '+esc(r.error.message),'error');return;}
+      if(r.error){toast('Não foi possível marcar a intimação como vista. Confira a nota e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
       Object.assign(i,{triagem:'vista',triagem_nota:n,triagem_por_id:S.meuId,triagem_em:new Date().toISOString(),concluida:true,concluida_em:new Date().toISOString(),situacao:'arquivada'});
       var col=colunaDaSituacao('arquivada');if(col)i.coluna_id=col.id;
       toast('Intimação dada por vista e arquivada'+(i.processo_id?'; registrada na ficha do cliente.':'.'),'sucesso');
@@ -1493,7 +1496,7 @@
         bAg.disabled=true;
         var r=await S.sb.rpc('pedir_ao_agente',{p_processo:i.processo_id,p_tipo:'analisar_intimacao',p_observacao:null,p_intimacao:i.id});
         bAg.disabled=false;
-        if(r.error){toast('Não foi possível pedir: '+r.error.message,'error');return;}
+        if(r.error){toast('Não foi possível enviar o pedido ao agente. Clique em Pedir ao agente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
         toast(r.data&&r.data.ja_existia?'Esta intimação já estava na fila do agente.':'Pedido enviado ao agente.','ok');
       });
       return;
@@ -1512,7 +1515,7 @@
     var meu=++pedidoResumo,box=document.getElementById('siAgente');if(!box)return;
     var r=await S.sb.from('processos_obsidian').select('situacao,proximo_passo,prazo,ultima_movimentacao,resumo,estrategia,pendencias,ficha_atualizada_em,recebido_em').eq('processo_id',i.processo_id).maybeSingle();
     box=document.getElementById('siAgente');if(meu!==pedidoResumo||!box)return;
-    if(r.error){box.classList.add('sem');box.textContent='Não foi possível ler o resumo do agente agora.';return;}
+    if(r.error){box.classList.add('sem');box.textContent='Não foi possível carregar o resumo do agente. Feche a janela e abra a intimação novamente. '+motivoIntimacao(r.error);return;}
     var o=r.data;
     if(!o){box.classList.add('sem');box.innerHTML='<h5>Resumo do agente</h5>O agente ainda não leu este processo: não há o resumo estratégico nem o próximo passo. '+(podePedirAgente()?'Use <b>Pedir ao agente</b> acima ou baixe os autos e solte na pasta 01 Entrada.':'Avise o Dr. Victor para mandar os autos ao agente.');return;}
     var quando=o.ficha_atualizada_em||(o.recebido_em?dataBR(o.recebido_em):'');
@@ -1540,7 +1543,7 @@
     box.onclick=async function(e){
       var b=e.target.closest('[data-esc]');if(!b)return;b.disabled=true;
       var rr=await S.sb.rpc('intimacao_escolher_processo',{p_id:i.id,p_processo:b.dataset.esc});
-      if(rr.error){b.disabled=false;toast(esc(rr.error.message||'Não foi possível ligar.'),'error');return;}
+      if(rr.error){b.disabled=false;toast('Não foi possível ligar a intimação ao processo. Confira o processo escolhido e tente novamente. '+esc(motivoIntimacao(rr.error)),'error');return;}
       var sel=lista.find(function(x){return x.id===b.dataset.esc;});
       i.processo_id=b.dataset.esc;i.processo_candidatos=[];if(sel){S.processos[sel.id]=sel;if(!i.responsavel_id)i.responsavel_id=sel.responsavel_id;}
       await carregarPartes([i.processo_id]);
@@ -1598,9 +1601,9 @@
         else{toast('Processo incorporado ao SAGA, já no Jurídico. A intimação está na ficha do cliente.','sucesso');preencherJanela(i);carregarHistorico(i.id);mudou();}
       }catch(e){
         if(incorporado){
-          toast('O processo foi criado, mas a tarefa não foi criada. Use Criar tarefa para tentar novamente. '+esc(e.message||''),'error');
+          toast('Processo criado. Não foi possível criar a tarefa. Use Criar tarefa para tentar novamente. '+esc(motivoIntimacao(e)),'error');
           renderProcesso(i);renderTriagem(i);formTarefa(i,Object.assign({},dados,{etiqueta:et}));carregarHistorico(i.id);mudou();
-        }else toast('Não foi possível incorporar: '+esc(e.message||'Tente novamente.'),'error');
+        }else toast('Não foi possível cadastrar o processo a partir da intimação. Confira os dados e tente novamente. '+esc(motivoIntimacao(e)),'error');
       }finally{button.disabled=false;}
     });
   }
@@ -1622,7 +1625,7 @@
     document.getElementById('siLigRes').addEventListener('click',async function(e){
       var b=e.target.closest('[data-proc]');if(!b)return;
       var r=await S.sb.rpc('intimacao_vincular_processo',{p_id:i.id,p_processo:b.dataset.proc,p_responsavel:null});
-      if(r.error){toast('Não foi possível ligar: '+esc(r.error.message),'error');return;}
+      if(r.error){toast('Não foi possível ligar a intimação ao processo. Confira o processo escolhido e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
       toast('Intimação ligada ao processo.','sucesso');await carregar();mudou();var n=S.itens.filter(function(x){return x.id===i.id;})[0];if(n)preencherJanela(n);
     });
   }
@@ -1681,10 +1684,10 @@
   async function salvarLink(row){
     var d={};row.querySelectorAll('[data-k]').forEach(function(el){d[el.dataset.k]=el.value.trim();});
     d.tribunal_chave=chaveTrib(d.tribunal_chave);
-    if(!d.tribunal_chave||!/^https?:\/\//i.test(d.link)){toast('Informe o tribunal e um link que comece com https://','error');return;}
+    if(!d.tribunal_chave||!/^https?:\/\//i.test(d.link)){toast('Informe o tribunal e um endereço completo que comece com https:// ou http://.','error');return;}
     d.nome=d.nome||'Consulta processual';d.sistema=d.sistema||null;d.atualizado_em=new Date().toISOString();
     var id=row.dataset.id,r=id?await S.sb.from('tribunais_links').update(d).eq('id',id):await S.sb.from('tribunais_links').insert(d);
-    if(r.error){toast('Não foi possível salvar: '+esc(r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível salvar o link do tribunal. Confira o endereço e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
     toast('Link salvo.','sucesso');await recarregarLinks();
   }
   async function recarregarLinks(){var r=await S.sb.from('tribunais_links').select('*').order('tribunal_chave').order('ordem').order('nome');S.links=r.data||[];renderLinks();if(S.aberta){var i=aberta();if(i)preencherJanela(i);}}
@@ -1695,9 +1698,9 @@
       var sist=resto.filter(function(x){return SISTEMAS.some(function(s){return s.toLowerCase()===x.toLowerCase();});})[0]||null;
       var outros=resto.filter(function(x){return x!==sist;});
       return {tribunal_chave:chaveTrib(outros[0]||''),nome:outros[1]||'Consulta processual',sistema:sist,link:link};}).filter(function(x){return x.tribunal_chave;});
-    if(!novos.length){toast('Não achei linhas com tribunal e link. Formato: TRIBUNAL ; NOME ; SISTEMA ; LINK (uma por linha).','error');return;}
+    if(!novos.length){toast('Nenhuma linha trouxe o tribunal e o endereço do site. Cole uma linha por link no formato TRIBUNAL ; NOME ; SISTEMA ; LINK.','error');return;}
     var r=await S.sb.from('tribunais_links').insert(novos);
-    if(r.error){toast('Não foi possível importar: '+esc(r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível importar os links dos tribunais. Confira as linhas coladas e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
     document.getElementById('siLinksColar').value='';toast(novos.length+(novos.length===1?' link importado.':' links importados.'),'sucesso');await recarregarLinks();
   }
 
@@ -1714,9 +1717,9 @@
     var lista=S.oabs.slice().sort(function(a,b){return (nomeDe(a)||'~').localeCompare(nomeDe(b)||'~','pt-BR')||String(a.criado_em).localeCompare(String(b.criado_em));});
     w.innerHTML=lista.length?lista.map(function(o){
       var adv=nomeDe(o),ext=!o.usuario_vinculado_id&&!!o.nome_advogado;
-      return '<div class="si-oab"><div><b>OAB '+esc(o.numero_oab)+'/'+esc(o.uf_oab)+'</b> · '+(adv?esc(adv)+(ext?' <span class="si-sub" style="display:inline">(parceiro, sem acesso)</span>':''):'<span style="color:var(--danger)">sem advogado ligado</span>')+
-        '<div class="si-sub">'+(o.ultima_verificacao_em?'Última busca: '+new Date(o.ultima_verificacao_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não buscada')+'</div>'+
-        (o.ultimo_erro?'<div class="si-sub" style="color:var(--danger)">Erro: '+esc(o.ultimo_erro)+'</div>':'')+'</div>'+
+      return '<div class="si-oab"><div><b>OAB '+esc(o.numero_oab)+'/'+esc(o.uf_oab)+'</b> · '+(adv?esc(adv)+(ext?' <span class="si-sub" style="display:inline">(parceiro, sem acesso)</span>':''):'<span style="color:var(--danger)">Advogado não vinculado</span>')+
+        '<div class="si-sub">'+(o.ultima_verificacao_em?'Última busca: '+new Date(o.ultima_verificacao_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Nenhuma busca realizada')+'</div>'+
+        (o.ultimo_erro?'<div class="si-sub" style="color:var(--danger)">A última busca falhou. Clique em Buscar para tentar novamente. '+esc(o.ultimo_erro)+'</div>':'')+'</div>'+
         '<button class="si-chave'+(o.ativo?' on':'')+'" type="button" data-oab-ativo="'+esc(o.id)+'" title="'+(o.ativo?'Monitorando: clique para pausar':'Pausada: clique para monitorar')+'"></button>'+
         '<button class="si-btn sm" type="button" data-oab-buscar="'+esc(o.id)+'">Buscar</button>'+
         '<button class="si-btn sm" type="button" data-oab-remover="'+esc(o.id)+'" title="Parar de monitorar">✕</button></div>';
@@ -1734,42 +1737,42 @@
     if(outro&&nomeExt.length<3){toast('Escreva o nome do advogado parceiro.','error');document.getElementById('siOnNome').focus();return;}
     if(S.oabs.some(function(o){return o.numero_oab===num&&o.uf_oab===uf;})){toast('Essa OAB já está na lista.','error');return;}
     var r=await S.sb.from('monitoramento_config').insert({tipo_alvo:'oab',numero_oab:num,uf_oab:uf,usuario_vinculado_id:outro?null:adv,nome_advogado:outro?nomeExt.slice(0,120):nomeUsuario(adv),criado_por_id:S.meuId,ativo:true,frequencia_horas:12}).select('id').single();
-    if(r.error){toast('Não foi possível incluir: '+esc(r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível incluir a OAB. Confira o advogado, o número e a UF e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
     document.getElementById('siOnNum').value='';if(outro)document.getElementById('siOnNome').value='';
-    toast('OAB incluída. Buscando as intimações dos últimos 30 dias...','sucesso');
+    toast('OAB incluída. Buscando as intimações dos últimos 30 dias…','sucesso');
     await carregar();renderOabs();mudou();buscarAgora(r.data.id);
   }
   async function alternarOab(id){
     var o=S.oabs.filter(function(x){return x.id===id;})[0];if(!o)return;
     var r=await S.sb.from('monitoramento_config').update({ativo:!o.ativo,atualizado_em:new Date().toISOString()}).eq('id',id);
-    if(r.error){toast('Não foi possível mudar: '+esc(r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível mudar o monitoramento da OAB. Clique novamente no botão de ativar ou pausar. '+esc(motivoIntimacao(r.error)),'error');return;}
     o.ativo=!o.ativo;renderOabs();
   }
   async function removerOab(id){
     var o=S.oabs.filter(function(x){return x.id===id;})[0];if(!o)return;
     if(!(await confirmar('Remover OAB','Parar de monitorar a OAB '+o.numero_oab+'/'+o.uf_oab+'? As intimações já buscadas continuam no sistema.','Remover')))return;
     var r=await S.sb.from('monitoramento_config').delete().eq('id',id);
-    if(r.error){toast('Não foi possível remover: '+esc(r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível remover a OAB monitorada. Confira a OAB e tente novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
     S.oabs=S.oabs.filter(function(x){return x.id!==id;});renderOabs();mudou();
   }
   async function salvarHoras(h){
     var k=S.horas.indexOf(h);if(k===-1)S.horas.push(h);else S.horas.splice(k,1);
     S.horas.sort(function(a,b){return a-b;});renderOabs();
     var c=await S.sb.from('configuracoes_sistema').select('id,extra').limit(1).maybeSingle();
-    if(c.error||!c.data){toast('Não foi possível salvar os horários.','error');return;}
+    if(c.error||!c.data){toast('Não foi possível carregar os horários de busca. Abra OABs monitoradas novamente antes de tentar salvar. '+esc(c.error?motivoIntimacao(c.error):'A configuração dos horários não apareceu na consulta.'),'error');return;}
     var r=await S.sb.from('configuracoes_sistema').update({extra:Object.assign({},c.data.extra||{},{monitoramento_horas:S.horas})}).eq('id',c.data.id);
-    if(r.error)toast('Não foi possível salvar os horários: '+esc(r.error.message),'error');
-    else toast(S.horas.length?'Busca automática às '+S.horas.map(function(x){return x+'h';}).join(', ')+' todos os dias.':'Busca automática desligada (só pelo botão).','sucesso');
+    if(r.error)toast('Não foi possível salvar os horários de busca. Confira os horários e tente novamente. '+esc(motivoIntimacao(r.error)),'error');
+    else toast(S.horas.length?'Busca automática '+S.horas.map(function(x){return (x===1?'à ':'às ')+x+'h';}).join(', ')+' todos os dias.':'Busca automática desligada. Use o botão de busca para consultar o CNJ.','sucesso');
   }
   async function buscarAgora(configId,btn){
     var txt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Buscando no CNJ...';}
     try{
       var r=await S.sb.functions.invoke('monitoramento-djen',{body:{acao:'buscar',config_id:configId||null}});
       var d=r.data||{};
-      if(r.error||!d.ok){toast('A busca falhou: '+esc(d.mensagem||(r.error&&r.error.message)||''),'error');return;}
+      if(r.error||!d.ok){toast('Não foi possível buscar as intimações no CNJ. Tente a busca novamente em OABs monitoradas. '+esc(d.mensagem||motivoIntimacao(r.error)),'error');return;}
       var novos=0,erros=[];(d.resultado||[]).forEach(function(x){if(x.erro)erros.push(x.oab+': '+x.erro);else novos+=x.novos||0;});
       toast(novos?novos+(novos===1?' intimação nova encontrada.':' intimações novas encontradas.'):'Nenhuma intimação nova.','sucesso');
-      if(erros.length)toast('Erro: '+esc(erros.join(' · ')),'error');
+      if(erros.length)toast((erros.length===1?'A busca falhou para uma OAB.':'A busca falhou para '+erros.length+' OABs.')+' Use Buscar na OAB correspondente para tentar novamente. '+esc(erros.join(' · ')),'error');
       await carregar();mudou();if(document.getElementById('siOabs').classList.contains('open'))renderOabs();
     }finally{if(btn){btn.disabled=false;btn.textContent=txt;}}
   }
