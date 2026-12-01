@@ -926,3 +926,11 @@ html[data-cor^="vidro"].vidro-fosco body :is(.grade-mes > .celula-dia,.fundo-hor
 html[data-cor^="vidro"] body .grade-mes > .celula-dia:hover{background:color-mix(in srgb,var(--gold) 14%,var(--panel-solid))}
 html[data-cor^="vidro"] body .grade-mes > .celula-dia.hoje{background:color-mix(in srgb,var(--gold) 22%,color-mix(in srgb,var(--panel-solid) 60%,transparent))}
 html[data-cor^="vidro"] body .calendario-wrap{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* TEXTO CORRIDO JUSTIFICADO (01/12/2026, Dr. Victor): parágrafos e blocos de texto ficam justificados, com hifenização em português (lang pt-BR).
+   NÃO justifica botão, menu, rótulo, título, célula de tabela/planilha, campo, selo, número. Em tela muito estreita (< 380 px) volta ao normal, para não abrir espaços gigantes.
+   Texto novo corrido: usar <p>, <li> ou uma das classes abaixo; o que precisa ficar de fora leva data-sem-justificar ou text-align próprio inline. */
+@media(min-width:380px){
+  :where(main,.content,.mn-sobre-corpo,.janela,.mo,.md,[role=dialog]) :is(p,li,dd,.det,.texto,.corpo,.recebido,.aviso-amarelo,.texto-comentario-tarefa,.texto-notificacao,.ajuste-ant,.plano-peca dd):not(:is(button,a,label,th,td,thead,nav,summary,select,option,.vazio,.selo,.pill,.btn,.lnk,.toast,.chip,.tag,[hidden],[data-sem-justificar],#topbarSaga,#sidebarSaga,.topbar,.sidebar,.mn-indice) *):not([data-sem-justificar]):not([style*="text-align"]){
+    text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+}
