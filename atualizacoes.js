@@ -11,14 +11,15 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-01',versao:'202612011215',itens:[
+{d:'2026-12-01',versao:'202612012206',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
  'Intimações: o botão "Mudar" do prazo agora se chama "Ajustar prazo".',
  'Clientes por perfil: o filtro de cargo aceita vários cargos de uma vez (separe com ponto e vírgula).',
  'Clientes por perfil: as várias formas de escrever o órgão da Receita viram um item só, "Receita Federal"; o que sobra do Ministério da Fazenda fica em "Ministério da Fazenda (outros)".',
  'Troca de tela com o menu lateral recolhido: o menu continua recolhido e parado do começo ao fim (antes, na ficha do cliente e em Modelos, aparecia aberto por um instante e a tela podia escurecer inteira).',
- 'Conferência automática da troca de tela ampliada: agora testa também o menu recolhido e as telas novas (Atualizações, Para aprovar, Autos para baixar e Saúde do sistema).']},
+ 'Conferência automática da troca de tela ampliada: agora testa também o menu recolhido e as telas novas (Atualizações, Para aprovar, Autos para baixar e Saúde do sistema).',
+ 'Radar do e-mail: passa a entender os e-mails do e-Proc em que o número do processo vem escrito de outro jeito (sem pontos ou com espaços).']},
 {d:'2026-11-30',versao:'202612010149',itens:[
  'Nova tela Comunicação > Atualizações do SAGA: lista, dia a dia, o que mudou no sistema, com número e código de cada atualização e a versão que está no ar (também na Saúde do sistema).',
  'Autos no SAGA: em Autos para baixar, "Subir autos" lê o processo no seu próprio navegador e a Luísa analisa; o resultado chega em Para aprovar.',
