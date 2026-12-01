@@ -153,7 +153,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
     <div class="campo"><label for="fTexto">Nome ou CPF</label><input class="ent" id="fTexto" type="search" autocomplete="off" placeholder="Digite o nome ou o CPF"></div>
     <div class="campo"><div class="rot"><span>Situação funcional</span><button type="button" id="btnOpcoesSit" hidden>Opções</button></div><div class="mm" id="mmSit" data-vazio="Todas"></div></div>
     <div class="campo"><div class="rot"><span>Órgão</span></div><div class="mm" id="mmOrgao" data-vazio="Todos"></div></div>
-    <div class="campo"><label for="fCargo">Cargo ou profissão</label><input class="ent" id="fCargo" type="search" autocomplete="off" list="listaCargos" placeholder="Ex.: professor"><datalist id="listaCargos"></datalist></div>
+    <div class="campo"><label for="fCargo">Cargo ou profissão <small>(vários: separe com ;)</small></label><input class="ent" id="fCargo" type="search" autocomplete="off" list="listaCargos" placeholder="Ex.: auditor; analista; técnico"><datalist id="listaCargos"></datalist></div>
     <div class="campo"><div class="rot"><span>UF</span></div><div class="mm" id="mmUf" data-vazio="Todas"></div></div>
     <div class="campo"><label for="fVital">Vivo ou falecido</label><select class="ent" id="fVital"><option value="">Todos</option><option value="vivo">Vivo</option><option value="falecido">Falecido</option><option value="nao_informado">Não informado</option></select></div>
     <div class="campo"><div class="rot"><span>Idade (anos)</span></div><div class="faixa"><input class="ent" id="fIdade1" inputmode="numeric" maxlength="3" placeholder="de" aria-label="Idade de"><span>até</span><input class="ent" id="fIdade2" inputmode="numeric" maxlength="3" placeholder="até" aria-label="Idade até"></div></div>
@@ -224,7 +224,7 @@ function montarMenu(id,itens,chaveSel){
     var f=norm(filtro);var sel=C.sel[chaveSel];
     var vis=itens.filter(function(it){return !f||norm(it.nome).indexOf(f)>=0;});
     raiz.querySelector('.mm-lista').innerHTML=vis.length?vis.map(function(it){
-      return '<label class="mm-op"><input type="checkbox" value="'+esc(it.v)+'"'+(sel.indexOf(it.v)>=0?' checked':'')+'><span>'+esc(it.nome)+'</span>'+(it.n!=null?'<small>'+n(it.n)+'</small>':'')+'</label>';
+      return '<label class="mm-op"'+(it.variantes?' title="'+esc('Junta: '+it.variantes.map(function(x){return x.nome+' ('+n(x.n)+')';}).join(' · '))+'"':'')+'><input type="checkbox" value="'+esc(it.v)+'"'+(sel.indexOf(it.v)>=0?' checked':'')+'><span>'+esc(it.nome)+'</span>'+(it.n!=null?'<small>'+n(it.n)+'</small>':'')+'</label>';
     }).join(''):'<div class="mm-vazio">'+(itens.length?'Nada com esse nome.':'Ainda não há valores preenchidos.')+'</div>';
   }
   function rotulo(){
@@ -313,7 +313,7 @@ async function aplicarPublicoTese(tese){
   if((c.situacoes||[]).length){C.sel.sit=itensQueBatem(MM.mmSit&&MM.mmSit.itens,c.situacoes);partes.push(c.situacoes.join(', '));}
   if((c.orgaos||[]).length){C.sel.orgao=itensQueBatem(MM.mmOrgao&&MM.mmOrgao.itens,c.orgaos);partes.push('órgão '+c.orgaos.join(', '));}
   if((c.ufs||[]).length){C.sel.uf=c.ufs.slice();partes.push('UF '+c.ufs.join(', '));}
-  if((c.cargos||[]).length===1){$('fCargo').value=c.cargos[0];partes.push('cargo '+c.cargos[0]);}else if((c.cargos||[]).length>1)fora.push('cargos ('+c.cargos.join(', ')+': o filtro aceita um cargo por vez)');
+  if((c.cargos||[]).length){$('fCargo').value=c.cargos.join('; ');partes.push('cargo '+c.cargos.join(', '));}
   if(c.ingresso_de)$('fIng1').value=c.ingresso_de;if(c.ingresso_ate)$('fIng2').value=c.ingresso_ate;
   if(c.ingresso_de||c.ingresso_ate)partes.push('ingresso '+(c.ingresso_de?'de '+c.ingresso_de+' ':'')+(c.ingresso_ate?'até '+c.ingresso_ate:''));
   var apDe=c.aposentadoria_de||null;if(c.aposentado_ha_menos_de){var lim=ano-c.aposentado_ha_menos_de;if(!apDe||lim>apDe)apDe=lim;}
