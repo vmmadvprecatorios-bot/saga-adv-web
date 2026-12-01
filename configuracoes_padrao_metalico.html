@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612010139"></script>
+<script src="saga_guard.js?v=202612010149"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -245,7 +245,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612010139">
+<link rel="stylesheet" href="saga_tema.css?v=202612010149">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -483,6 +483,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
           <div class="panel-title">Saúde do sistema</div>
           <div class="panel-sub" style="margin-bottom:0">Todos os robôs, automações e agendadores do SAGA num lugar só, com os erros. O erro continua aparecendo também no lugar dele (ex.: na ficha). Só você vê esta aba.</div>
           <div class="arm-lido" id="sdLido">Lendo…</div>
+          <div class="arm-lido" id="sdVersao" style="margin-top:6px">Versão do SAGA: lendo… · <a href="atualizacoes.html" style="color:var(--gold)">Ver as atualizações</a></div>
         </div>
         <div class="acoes"><button class="btn-secondary btn-sm" id="sdAtualizar" type="button">Atualizar agora</button></div>
       </div>
@@ -534,8 +535,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612010139"></script>
-<script src="saga_teses.js?v=202612010139"></script>
+<script src="saga_ui.js?v=202612010149"></script>
+<script src="saga_teses.js?v=202612010149"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -1518,6 +1519,16 @@ init().catch(function(e){showToast('Não foi possível abrir as configurações.
   if(pr){sec._escolheu=true;ir(pr,false);setTimeout(function(){ir(pr,false);},1500);}else ir(ler()||'aparencia',false);
   conferirBotoes();
   document.addEventListener('saga-preferencias-chegaram',function(){if(!sec._escolheu){var q=ler();if(q)ir(q,false);}});
+})();
+
+/* Versão do SAGA no ar (01/12/2026): atalho da Saúde do sistema para a tela Atualizações do SAGA */
+(function(){
+  var el=document.getElementById('sdVersao');if(!el)return;
+  var link=' · <a href="atualizacoes.html" style="color:var(--gold)">Ver as atualizações</a>';
+  fetch('versao.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('erro '+r.status);return r.text();}).then(function(t){
+    t=String(t).trim();if(!/^\d{12}$/.test(t))throw new Error('formato inesperado');
+    el.innerHTML='Versão do SAGA no ar: <b>v'+t+'</b>'+link;
+  }).catch(function(e){el.innerHTML='Não consegui ler a versão do SAGA ('+(e&&e.message?String(e.message).replace(/[<>&]/g,''):'erro')+')'+link;});
 })();
 </script>
 </body>

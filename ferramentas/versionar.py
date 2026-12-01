@@ -41,7 +41,7 @@ elif _mudou:
         print('=' * 78 + '\nATENÇÃO: o teste da troca de tela NÃO rodou (Node/Playwright ausente?).\n'
               'NÃO publique mudança em saga_guard.js, saga_ui.js ou saga_tema.css sem rodar:\n'
               '    node ferramentas/teste_troca_de_tela.js\n' + '=' * 78)
-padrao = re.compile(r'((?:src|href)=")((?:saga_[a-z_]+|ponto_calculo|manual/conteudo)\.(?:js|css))(?:\?v=\d+)?(")')
+padrao = re.compile(r'((?:src|href)=")((?:saga_[a-z_]+|ponto_calculo|atualizacoes|manual/conteudo)\.(?:js|css))(?:\?v=\d+)?(")')
 for f in glob.glob('*.html'):
     with open(f, encoding='utf-8') as a:
         s = a.read()
@@ -58,3 +58,23 @@ for f in glob.glob('*.html'):
 with open('versao.txt', 'w', encoding='utf-8') as a:
     a.write(v + '\n')
 print('versão', v)
+# 01/12/2026 (Dr. Victor): toda publicação na main acrescenta (ou completa) a entrada do dia em atualizacoes.js.
+# Aviso (não trava): se não existe entrada com a data de hoje (Maceió = UTC-3), lembra de escrever os itens.
+import datetime
+_hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).strftime('%Y-%m-%d')
+try:
+    with open('atualizacoes.js', encoding='utf-8') as a:
+        _at = a.read()
+except OSError:
+    _at = ''
+if "{d:'" + _hoje + "'" not in _at:
+    print('=' * 78 + '\nATENÇÃO: atualizacoes.js ainda NÃO tem a entrada de hoje (' + _hoje + ').\n'
+          'Acrescente no começo da lista {d:\'' + _hoje + '\',versao:\'' + v + '\',itens:[...]} com o que mudou,\n'
+          'em português simples (nada técnico, nada de cliente, nada de trava), e publique junto.\n' + '=' * 78)
+else:
+    # a versão do dia passa a ser a mais nova gravada
+    _novo = re.sub(r"(\{d:'" + _hoje + r"',versao:')\d*(')", lambda m: m.group(1) + v + m.group(2), _at, count=1)
+    if _novo != _at and len(_novo) >= len(_at) - 20:
+        with open('atualizacoes.js', 'w', encoding='utf-8') as a:
+            a.write(_novo)
+        print('atualizacoes.js: versão do dia', _hoje, 'atualizada para', v)

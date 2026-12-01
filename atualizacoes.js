@@ -1,0 +1,208 @@
+/* =====================================================================
+   SAGA ADV · Atualizações do SAGA (pedido do Dr. Victor, 01/12/2026)
+   Uma entrada por DIA de publicação (data de Maceió), da mais nova para a mais antiga.
+   REGRA: toda publicação na main acrescenta (ou completa a do dia) a entrada daqui,
+   com os itens do que mudou, em português simples para a equipe entender.
+   NUNCA escrever aqui: dado de cliente, situação de trava ou de segurança, contas,
+   e-mails internos, detalhe técnico (o repositório é público).
+   Campos: d = 'AAAA-MM-DD' (dia em Maceió); versao = conteúdo do versao.txt no fim do dia
+   (vazio nos dias antes de 19/11, quando ainda não se guardava); itens = lista de frases.
+   O número da atualização (nº 1, 2, 3...) sai da ordem da lista: entrada nova entra SEMPRE
+   no começo; nunca reordenar nem apagar uma antiga.
+   ===================================================================== */
+window.SAGA_ATUALIZACOES=[
+{d:'2026-11-30',versao:'202612010149',itens:[
+ 'Nova tela Comunicação > Atualizações do SAGA: lista, dia a dia, o que mudou no sistema, com número e código de cada atualização e a versão que está no ar (também na Saúde do sistema).',
+ 'Autos no SAGA: em Autos para baixar, "Subir autos" lê o processo no seu próprio navegador e a Luísa analisa; o resultado chega em Para aprovar.',
+ 'Botão "Analisar agora" para pedir a análise de um processo na hora.',
+ 'Textos corridos do sistema ficam justificados (linhas alinhadas nos dois lados), e os cartões de Para aprovar usam a largura toda.',
+ 'Saúde do sistema: cartões do mesmo tamanho, com rolagem própria quando o texto é grande.',
+ 'Linha do tempo da ficha: botão "Todos" e destaque direto no filtro escolhido.',
+ 'Planilhas: a cor do foco (célula selecionada) agora segue a cor do tema.',
+ 'Manual do SAGA atualizado com os nomes exatos das telas.']},
+{d:'2026-11-29',versao:'202611291903',itens:[
+ 'Revisão geral dos textos: singular e plural certos em Disparos, Financeiro, Planilhas e Intimações.',
+ 'Nomes do Painel geral e das listas de verificação acertados em todas as telas.',
+ 'Textos revisados na Agenda, Configurações, Marketing e Relatórios.',
+ 'Ficha: rótulos dos blocos e dica do botão de situação ajustados.']},
+{d:'2026-11-28',versao:'202611290058',itens:[
+ 'Revisão de textos em Minhas Tarefas, Agenda, Financeiro, Intimações, ficha e planilhas: acentos, plurais e frases mais claras.',
+ 'Manual do SAGA: capítulos novos sobre o calendário dos campos de data, a barra de páginas das listas, IR e aposentadoria, Abono e Tema 1.233 e Listagens.']},
+{d:'2026-11-26',versao:'202611270021',itens:[
+ 'Ponto: o fechamento e o transporte do banco de horas voltaram a funcionar (o banco recusava minutos quebrados).',
+ 'As telas abertas se atualizam sozinhas e já pegam o conserto.']},
+{d:'2026-11-25',versao:'202611251807',itens:[
+ 'Trocar de tela ficou mais firme: ao ir da ficha de um cliente para a de outro, o menu e a barra de cima não piscam mais.',
+ 'Base única: junta sozinha a pessoa quando o nome é igual e os números visíveis do CPF também.']},
+{d:'2026-11-24',versao:'202611250209',itens:[
+ 'Calendário embutido em todo campo de data: dá para andar por anos, meses e dias bem mais rápido.',
+ 'Listas com páginas no mesmo padrão da planilha: mostrar 5, 10, 50, 100 ou todos, com páginas numeradas e "Ir para".',
+ 'Troca de telas sem a tela inteira escurecer: só o conteúdo muda; o menu e a barra de cima ficam parados.',
+ 'Mapa dos servidores: partes novas "IR e aposentadoria" e filtro por salário em "Abono e Tema 1.233".',
+ 'Busca de processos: aba "Número → parte" e filtro de nomes comuns.',
+ 'Busca do topo: caixa menor, com os resultados alinhados a ela.']},
+{d:'2026-11-23',versao:'202611240213',itens:[
+ 'Planilhas: tela própria dentro de Modelos, com editor em tela inteira e botão Voltar sempre à vista.',
+ 'Modelos: as pastas abrem fechadas, uma de cada vez, com rolagem própria.',
+ 'Teses e oportunidades: novas abas Base única (cada pessoa uma vez só), Servidores AL e Maceió, Médicos e Devedores/PGFN.',
+ 'Base única > Listagens: porta de entrada das listagens de processos, conferindo quem já existe antes de gravar.',
+ 'Busca de processos sem o Escavador: janela de conferência na Captação e quadro na ficha.',
+ 'Agenda segue o tema do Vidro nas células do mês e nas faixas de hora.']},
+{d:'2026-11-22',versao:'202611230054',itens:[
+ 'Agenda no celular: link pessoal para assinar a agenda no Google Agenda ou no iPhone, e aviso 30 minutos antes de cada compromisso.',
+ 'Financeiro: "Ler extrato dos honorários" lê a foto, o print ou o PDF no navegador e confere o esperado contra o recebido antes de lançar.',
+ 'Modelos: contestações da parte contrária guardadas por tese e tipo, com a réplica do mesmo tipo.',
+ 'Modelos: uma árvore só, como o explorador de arquivos, com pastas no padrão do sistema.',
+ 'Renata passa a fazer também o cumprimento de sentença.',
+ 'Teses e oportunidades: abas Base de dados das teses, Listagem de Alagoas e Mapa dos servidores.',
+ 'Intimações: Radar do e-mail, que lê a caixa das intimações de hora em hora.']},
+{d:'2026-11-21',versao:'202611212312',itens:[
+ 'Editor de planilhas com fórmulas, versões, PDF no papel timbrado e Excel; planilhas do PSS montadas a partir do cálculo.',
+ 'Leitor de documentos para a petição (RG, comprovantes, requisitório, contracheque), mostrando de onde veio cada dado.',
+ 'Ficha em 3 módulos (Cliente, Processo e Painel lateral), carregando mais rápido, e novo bloco Linha do tempo do processo.',
+ 'Botão "?" na barra de cima abre o Manual no capítulo da tela.',
+ 'Intimações: classificação da Luísa no cartão, com o prazo em dias úteis.',
+ 'Planilhas: "Alterar…" começa sem valor escolhido e mostra quem falhou.',
+ 'Login: "Manter conectado" de volta.',
+ 'Preferências organizadas em abas.',
+ 'Painel geral mais leve: "Mais números" começa recolhido.',
+ 'Revisão das petições da Renata pela Luísa antes de ir para Para aprovar.',
+ 'Visualizador de PDF com texto selecionável e busca em todas as páginas.']},
+{d:'2026-11-20',versao:'202611210248',itens:[
+ 'A Renata passa a fazer as petições: tudo espera o "Pode fazer" do Dr. Victor em Para aprovar.',
+ 'Petição vira texto no SAGA: dá para ler e corrigir em Para aprovar, e o Word final sai depois da aprovação.',
+ 'Agentes: relatório em PDF e recados para a Luísa e a Renata.',
+ 'Modelos: editor de modelos de petição e importação de pasta.',
+ 'Autos para baixar e contexto do processo para as agentes.',
+ 'Financeiro: parte da equipe e do Jurídico saem sozinhas da parte do Dr. Victor na distribuição.',
+ 'Captação: atalho "Sem captador" na planilha.',
+ 'Ver petições sem baixar (PDF e Word direto na tela).']},
+{d:'2026-11-19',versao:'202611192209',itens:[
+ 'Fazer petição pela ficha: modelos da tese, dados do cliente já preenchidos e o que falta destacado.',
+ 'Cálculo do PSS dentro do processo, lendo requisitório e espelho.',
+ 'Escritório de agentes: tela Para aprovar com a Luísa (triagem) e a Manutenção.',
+ 'Captação → Jurídico: o cartão passa sozinho quando chegam os documentos; prêmio pré-validado.',
+ 'Ficha organizada e retrátil (blocos que abrem e recolhem) e modo claro com a cor do tema.',
+ 'Oito paletas novas (Rubi, Bordô, Ouro, Lima, Aço, Marsala, Café e Mel), normal e vidro, e novos fundos animados do Vidro.',
+ 'As escolhas pessoais (tema, cores, menu) agora acompanham a conta em qualquer aparelho.',
+ 'Tela de login nova no estilo Vidro tecnológico.',
+ 'Janela aberta deixa a tela de trás parada; o menu lateral não some nem treme.',
+ 'Biblioteca juntada em Modelos; gráficos com acabamento metal escovado em todo o sistema.']},
+{d:'2026-11-18',versao:'',itens:[
+ 'Avisos nas bolinhas do menu lateral, marcações no Chat e sons de aviso.',
+ 'Pagamentos: pagou a menos ou a mais na parcela, com o destino da diferença, e extrato em PDF.']},
+{d:'2026-11-17',versao:'',itens:[
+ 'Painel geral: prazos, cartões do dia e números do escritório num só lugar; menu lateral reorganizado.',
+ 'Nova tela Parceiros (ANCREF, Sarmento e quem indica clientes).',
+ 'Relatórios dos clientes: pedir, preparar e ver quando foi o último relatório enviado.',
+ 'Cadeado na barra de cima contra voltar sem querer, e voltar sem perder os filtros.',
+ 'Cores em dobro (normal e vidro), tema Ônix e fundos animados no Vidro.',
+ 'Ficha: documentos do processo em cada aba e documentos pessoais que valem para todas.',
+ 'Ficha: pastas prontas com caixa de marcar e leitura da consulta por print.',
+ 'Teses: público de cada tese na Prateleira, planilha importada e botão "Editar público".',
+ 'Minhas Tarefas: o cartão não cresce mais ao passar o mouse.']},
+{d:'2026-11-16',versao:'',itens:[
+ 'Editor de PDF com tela de cartões, Word e imagens para PDF e PDF para imagem, tudo no navegador.',
+ 'Normas e prêmio da Captação: normas, progresso de cada pessoa e validação.',
+ 'Teses: gráficos nas três abas, cartão da tese organizado e cor de cada tese.']},
+{d:'2026-11-14',versao:'',itens:[
+ 'Disparos de e-mail: fila, modelos por tese, identidades (VMM, ANCREF, Sarmento), anexo do espelho do tribunal e descadastro de 1 clique.',
+ 'Minhas Tarefas mais enxuta: resumo recolhido, uma barra de filtros e menu de etiquetas com contagem; o número do processo sempre à vista.',
+ 'Nova situação "Protocolar novamente", que cria sozinha a tarefa para o responsável.',
+ 'Planilha do Jurídico: botão "Sem número CNJ".',
+ 'Captação: lotes semanais com meta.',
+ 'Biblioteca: papéis timbrados guardados no SAGA e modelos de petição.',
+ 'Ficha: "Organizar campos" em Dados do Processo.',
+ 'Menu lateral: grupos abrem e fecham também com o menu recolhido.']},
+{d:'2026-11-13',versao:'',itens:[
+ 'Código do cliente (VMM-01234) e do processo com a sigla da tese (VMM-01234-PSS).',
+ 'Editor de PDF dentro do SAGA: juntar, separar, girar, numerar, comprimir e mais.',
+ 'Configurações > Saúde do sistema: todos os robôs e erros num lugar só.',
+ 'SAGA no Claude para toda a equipe, com dezenas de ferramentas novas.',
+ 'Caixas de marcar, bolinhas, menus e campos no padrão do SAGA em todas as telas.']},
+{d:'2026-11-12',versao:'',itens:[
+ 'Menu lateral em 5 grupos, com nomes numa linha.',
+ 'Pagamentos e parcelas na ficha do cliente e aba Parcelas no Financeiro.',
+ 'Tela Precatórios e RPV: situação, pagamento liberado e dinheiro a entrar por mês e por ano.',
+ 'Concluir tarefa ou intimação com o efeito de riscar e queimar; "Concluídas" na ficha.',
+ 'Ligação entre tarefas, intimações e ficha com atalhos em todas as telas.',
+ 'Temas de campanha (Novembro Azul, Rosa, Natal) e o Vidro tecnológico com cor livre.',
+ 'Configurações > Armazenamento, no estilo do iPhone.',
+ 'Andamentos do CNJ mais calmos: uma consulta por vez e erros sempre à vista, com o motivo.',
+ 'Pedidos do Claude: um lugar só com tudo o que o Claude pediu para a pessoa trazer.',
+ 'Ponto: aba "Relatórios do ponto" com diário, semanal e fechamento do mês.']},
+{d:'2026-11-11',versao:'',itens:[
+ 'Minhas Tarefas e Intimações organizadas por tribunal, com a seção como etiqueta.',
+ 'Ponto: aba Acessos e aviso de quem entrou no sistema.',
+ 'Cliente repetido: janela "Essa pessoa já tem ficha?" antes de criar outra.',
+ 'Chat: lista dos colegas já aberta ao começar uma conversa.',
+ 'Notas: senhas guardadas aparecem com pontinhos.']},
+{d:'2026-11-10',versao:'',itens:[
+ 'Marketing: artes e vídeos em pastas por tema, com aprovação; robô do Meta e painel de resultados.',
+ 'Sugestões de melhoria: a equipe sugere melhorias e abas novas.',
+ 'Manual do SAGA (POP) dentro do sistema, com passo a passo e PDF.',
+ 'SAGA no Claude (consultas) e andamentos do CNJ pelo DataJud.',
+ 'Agenda de atendimentos: horários fixos, cliente obrigatório, WhatsApp ou Meet.',
+ 'Busca do topo também por telefone, e-mail e endereço.',
+ 'Lembrete do ponto ao fechar o SAGA.',
+ 'Origem do cliente por campanha.']},
+{d:'2026-11-09',versao:'',itens:[
+ 'Contagem dos processos em ativos, encerrados e sacados.',
+ 'Agenda do escritório com repetição e aviso de horário ocupado.',
+ 'Clientes por perfil: acha clientes pelo perfil e pelas teses que ainda não têm.',
+ 'Pedidos de busca (Lemit e Data Solution) com leitura do PDF no navegador.',
+ 'Recursos dentro do processo (agravo, apelação, embargos).',
+ 'Botão do tribunal: copia o número e abre a consulta do processo.',
+ 'Funil da Captação em 7 etapas.',
+ 'Planilha: filtro conforme o tipo da coluna e excluir marcados.']},
+{d:'2026-11-08',versao:'',itens:[
+ 'Registro de atividades para o administrador.',
+ 'Treinamentos da equipe.',
+ 'Agenda: visão em lista.',
+ 'Planilha mais parecida com o Excel (Ctrl+D, ajustar colunas) e importar planilha também no Jurídico.',
+ 'Fichas do agente: resumo do processo na ficha.',
+ 'CPF, CNPJ, processo e telefone sempre formatados na tela.',
+ 'Colaborador não apaga nada; as edições ficam no registro com antes e depois.',
+ 'Captação com 17 mil linhas carregando por partes.',
+ 'Site oficial passa a ser o GitHub Pages.']},
+{d:'2026-11-07',versao:'',itens:[
+ 'Tela Teses e oportunidades: atualizações, prateleira de produtos e radar.',
+ 'Cartas e localizadoras: leitura própria dos PDFs das consultas.',
+ 'Ponto: PDF da folha de ponto e aba Baixar PDF.',
+ 'Kanban com "Organizar por" qualquer coluna e arrastar o fundo para o lado.',
+ 'Todos os botões do sistema ficaram finos e discretos.',
+ 'Prazos em dias úteis e prazo sugerido nas intimações.',
+ 'Planilha: pacote com alterar vários de uma vez, exportar para Excel e visões salvas.',
+ 'Segurança: lista dos aparelhos conectados com "Sair deste aparelho".']},
+{d:'2026-11-06',versao:'',itens:[
+ 'Notas completas: texto, lista e senha, com cores, fixar, arquivar, etiquetas e arrastar para reorganizar.',
+ 'Texto formatado (negrito, listas, marca-texto) e menção de colegas com @ nos comentários.',
+ 'Partes do processo (herdeiros) na ficha.',
+ 'Tema Grafite como segunda cor do sistema.',
+ 'Painéis de Processos parados e Retornos, com cobrança automática de impulso processual.',
+ 'Menu lateral recolhido vira uma faixa de ícones.',
+ 'Planilha do Jurídico com largura das colunas ajustável.',
+ 'Situação da ação em menu suspenso com bolinha de cor.']},
+{d:'2026-11-05',versao:'',itens:[
+ 'Minhas Tarefas: vários responsáveis, status e cartões mais organizados.',
+ 'Agenda: concluir evento com comentário e agenda pessoal.',
+ 'Ficha: dados do processo só editam pelo lápis e Adicionar tarefa já ligado ao processo.',
+ 'Efeitos de movimento ligados para todos os perfis e aparelhos.',
+ 'Busca sem acento e pelo começo da palavra; fotos da equipe.',
+ 'Honorários sucumbenciais em porcentagem do valor da causa.']},
+{d:'2026-11-04',versao:'',itens:[
+ 'Ficha: ver o documento dentro do sistema, sem baixar.',
+ 'Ficha: Localização de verdade, com funil de contato e leitura da consulta.',
+ 'Celular: lista, calendário das tarefas, Agenda e barra de cima ajustados.']},
+{d:'2026-11-03',versao:'',itens:[
+ 'Jurídico e Captação em Lista no formato da planilha do escritório (edição na célula, filtros como no Excel) e Kanban.',
+ 'Captação: importar planilha, filtros de retorno e Kanban como funil de vendas.',
+ 'Ficha: etiquetas em menu organizado, pastas do cliente em árvore.',
+ 'Intimações: várias OABs por advogado e botão Concluir.']},
+{d:'2026-11-02',versao:'',itens:[
+ 'Intimações por tribunal, com gráficos de rosca, colunas reordenáveis e triagem (criar tarefa ou dar por vista).',
+ 'Gráficos de rosca com filtros em Minhas Tarefas, Processos, Financeiro, Marketing, Dashboard, Colaboradores, Ponto e Agenda.',
+ 'Comentários da ficha não podem mais ser apagados; marcar colegas com @.',
+ 'Checklists da ficha com exclusão e desfazer.',
+ 'Áreas e teses ligadas, com cadastro só para o administrador.']}
+];
