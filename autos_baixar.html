@@ -99,7 +99,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md,html.sem-movimento .seta{trans
   <div class="page-head">
     <div>
       <h1>Autos para baixar</h1>
-      <p>Processos ATIVOS do Jurídico que ainda não têm o resumo do agente (ou cujo resumo ficou para trás) e precisam dos autos para a Luísa e a Renata conhecerem o processo. Baixe os autos no site do tribunal, salve na pasta <b>01 Entrada</b> (Agentes VMMADV) e marque <b>Baixei</b>. Quando a ficha do agente chega ao SAGA, o processo sai da fila sozinho. Senhas e token do tribunal nunca passam pelo SAGA.</p>
+      <p>Processos ATIVOS do Jurídico que ainda não têm o resumo do agente (ou cujo resumo ficou para trás) e precisam dos autos para a Luísa e a Renata conhecerem o processo. Baixe os autos no site do tribunal e toque em <b>Subir autos</b>: o PDF é lido neste computador, vai para a pasta do cliente (Autos) e a Luísa faz o resumo e a estratégia (<b>Analisar agora</b> chama ela na hora); a proposta vai para <b>Para aprovar</b> e, aprovada, o processo ganha a etiqueta "Autos analisados" e sai da fila. Senhas e token do tribunal nunca passam pelo SAGA.</p>
     </div>
     <div class="cab-acoes">
       <button class="btn" type="button" id="btnLimite" hidden>Limite por dia</button>
@@ -132,6 +132,8 @@ window._sb=_sb;
 </script>
 <script src="saga_ui.js?v=202612010037"></script>
 <script src="saga_tribunais.js?v=202612010037"></script>
+<script src="saga_leitor_docs.js?v=202612010037"></script>
+<script src="saga_autos_subir.js?v=202612010037"></script>
 <script>
 /* =====================================================================
    SAGA · Autos para baixar (blocos 290-292; 20/11/2026, pedido do Dr. Victor)
@@ -154,7 +156,9 @@ function linkFicha(x){return x.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(
 function plural(n,um,varios){return n+' '+(n===1?um:varios);}
 
 async function carregar(){
+  var ra=window.SagaAutos?SagaAutos.carregar().catch(function(){}):null;
   var r=await _sb.rpc('autos_fila_painel',{p_tribunal:null});
+  if(ra)await ra;
   if(r.error){A.erro=r.error.message||String(r.error);desenhar();return;}
   A.erro=null;A.dados=r.data||{};
   if(A.trib&&!(A.dados.por_tribunal||[]).some(function(t){return t.tribunal===A.trib;}))A.trib='';
@@ -196,7 +200,8 @@ function htmlItem(x){
   if(ms==='pegou')selos+='<span class="selo amarelo">'+esc(m.por||'Alguém')+' vai baixar · '+esc(dataHoraBR(m.em))+'</span>';
   if(ms==='baixado')selos+='<span class="selo ok">Baixado por '+esc(m.por||'?')+' em '+esc(dataHoraBR(m.em))+': aguardando a análise</span>';
   if(ms==='dispensado')selos+='<span class="selo">Dispensado por '+esc(m.por||'?')+': '+esc(m.observacao||'')+'</span>';
-  var ac='';
+  if(window.SagaAutos)selos+=SagaAutos.seloLinha(x.processo_id);
+  var ac=window.SagaAutos?SagaAutos.botoesLinha(x):'';
   if(!ms)ac+='<button class="btn btn-p" type="button" data-acao="pegar">Vou baixar</button>';
   if(ms!=='baixado'&&ms!=='dispensado')ac+='<button class="btn btn-p btn-ouro" type="button" data-acao="baixei">Baixei</button>';
   if(ms!=='dispensado'&&ms!=='baixado')ac+='<button class="btn btn-p" type="button" data-acao="dispensar">Dispensar</button>';
@@ -229,13 +234,14 @@ function desenhar(){
   var resto=l.filter(function(x){return !x.lote_de_hoje&&!(x.marca&&(x.marca.situacao==='baixado'||x.marca.situacao==='dispensado'));});
   var h='';
   if(!itens().length){
-    $('area').innerHTML='<div class="grupo"><div class="vazio"><b>Nenhum processo na fila.</b>Todos os processos ativos com número já têm o resumo do agente em dia.</div></div>';return;
+    $('area').innerHTML=(window.SagaAutos?SagaAutos.htmlTopo():'')+'<div class="grupo"><div class="vazio"><b>Nenhum processo na fila.</b>Todos os processos ativos com número já têm o resumo do agente em dia.</div></div>';return;
   }
   if(!l.length){$('area').innerHTML='<div class="grupo"><div class="vazio"><b>Nada encontrado com este filtro.</b></div></div>';return;}
   var d=A.dados;
+  if(window.SagaAutos)h+=SagaAutos.htmlTopo();
   if(!A.trib&&!A.busca&&(d.restante_hoje||0)===0)h+='<div class="aviso"><b>O lote de hoje está feito</b> ('+plural(d.baixados_hoje||0,'processo baixado','processos baixados')+', limite '+d.limite_dia+' por dia). A fila continua amanhã; para baixar mais hoje, o administrador pode subir o limite.</div>';
-  h+=grupo('lote','Lote de hoje','Os primeiros da fila, até o limite do dia. Copie os números, baixe os autos e marque "Baixei".',lote,true,false);
-  h+=grupo('baixados','Baixados: aguardando a análise','Os autos estão na pasta 01 Entrada; saem daqui quando a ficha do agente chegar ao SAGA.',baix,false,false);
+  h+=grupo('lote','Lote de hoje','Os primeiros da fila, até o limite do dia. Copie os números, baixe os autos no tribunal e toque em "Subir autos" (a Luísa analisa e a proposta vai para Para aprovar).',lote,true,false);
+  h+=grupo('baixados','Baixados: aguardando a análise','Autos subidos aqui (a Luísa analisa) ou salvos na pasta 01 Entrada do computador; saem daqui quando a análise é aprovada ou a ficha do agente chega ao SAGA.',baix,false,false);
   [1,2,3,4,5].forEach(function(f){
     var lf=resto.filter(function(x){return x.faixa===f;});
     h+=grupo('f'+f,f+'. '+FAIXAS[f],plural(lf.length,'processo','processos'),lf,true,f>=4);
@@ -306,6 +312,7 @@ function ligar(){
   $('btnAtualizar').addEventListener('click',carregar);
   $('btnLimite').addEventListener('click',function(){abrirJanela('limite');});
   $('area').addEventListener('click',function(e){
+    if(window.SagaAutos&&SagaAutos.clique(e,itens()))return;
     var c=e.target.closest('[data-copiar-grupo]');if(c){copiar(c.dataset.copiarGrupo);return;}
     var t=e.target.closest('[data-recolher]');if(t){recolher(t.dataset.recolher);return;}
     var b=e.target.closest('[data-acao]');if(!b)return;
@@ -328,6 +335,7 @@ async function init(){
   await SagaUI.carregar('autos_baixar');
   var s=await _sb.auth.getSession();if(!s.data||!s.data.session){location.href='login_padrao_metalico.html';return;}
   try{if(window.SagaTribunais&&SagaTribunais.carregar)await SagaTribunais.carregar();}catch(e){}
+  if(window.SagaAutos)SagaAutos.aoMudar=carregar;
   await carregar();
 }
 init().catch(function(e){A.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});

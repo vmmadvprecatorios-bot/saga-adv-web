@@ -195,6 +195,7 @@ function seloSit(e){
   return '<span class="selo '+m[1]+'">'+esc(m[0])+(e.decidido_por?' · '+esc(e.decidido_por)+' em '+esc(dataHoraBR(e.decidido_em)):'')+'</span>';
 }
 function camposConteudo(e){
+  if(e.tipo==='analise_autos'&&window.SagaAutosAnalise)return SagaAutosAnalise.html(e);
   var c=e.conteudo||{},h='';
   if(e.tipo==='relatorio_manutencao'){
     var pr=c.por_regra||{},ks=Object.keys(pr);
@@ -347,7 +348,7 @@ function htmlEntrega(e){
     '<div class="det">'+esc(e.agente_nome)+(e.cliente?' · <b>'+esc(e.cliente)+'</b>':'')+(e.codigo?' · '+esc(e.codigo):'')+(e.numero?' · <span class="num-cnj">'+esc(cnj(e.numero))+'</span>':'')+'</div>'+
     camposConteudo(e)+
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
-    (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>O agente refaz na próxima rodada.</div>':'')+
+    (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+(e.tipo==='analise_autos'?'A Luísa refaz (chamada na hora pelo "Analisar agora", ou na varredura das 21h30).':'O agente refaz na próxima rodada.')+'</div>':'')+
     (e.situacao==='reprovado'?'<div class="ajuste-ant"><b>Motivo:</b> '+esc(e.motivo_reprovacao)+'</div>':'')+
     (e.erro?'<div class="erro-caixa" style="margin-top:6px"><b>Erro ao executar</b>'+esc(e.erro)+'</div>':'')+
     '<div class="selos">'+seloSit(e)+seloPrazo(e)+(e.prioridade==='urgente'?'<span class="selo vermelho">Urgente</span>':(e.prioridade==='alta'?'<span class="selo amarelo">Prioridade alta</span>':''))+
@@ -408,6 +409,7 @@ async function decidir(id,decisao,comentario){
     toast(decisao==='aprovar'?'Aprovado.':(decisao==='ajustar'?'Mandado ajustar: o agente refaz na próxima rodada.':'Reprovado.'),'success');ok=true;
   }catch(e){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido'),'error');}
   if(ok&&decisao==='aprovar')await gerarFinalDepois([ent]);
+  if(ok&&decisao==='ajustar'&&ent&&ent.tipo==='analise_autos'&&window.SagaAutosAnalise)await SagaAutosAnalise.chamarAjuste(ent);
   await carregar();
   if(window.SagaUI&&SagaUI.contarDia)try{SagaUI.contarDia();}catch(e){}
 }
@@ -514,6 +516,7 @@ async function init(){
 init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
 </script>
 <script src="saga_agentes_extra.js?v=202612010037"></script>
+<script src="saga_autos_analise.js?v=202612010037"></script>
 <script src="saga_timbrado.js?v=202612010037"></script>
 <script src="saga_modelos_editor.js?v=202612010037"></script>
 <script src="saga_visor.js?v=202612010037"></script>
