@@ -60,6 +60,10 @@
       '.sa-res{font-size:12.5px;line-height:1.6;margin-top:10px}.sa-res ul{margin:4px 0 0 18px}' +
       '.sa-rod{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}' +
       '.sa-aviso{border:1px solid color-mix(in srgb,var(--warning,#c58b12) 50%,transparent);background:color-mix(in srgb,var(--warning,#c58b12) 9%,transparent);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-top:8px}' +
+      '.sa-fora{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}' +
+      '.sa-busca-res{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;margin-top:6px}.sa-busca-res button{text-align:left;font-size:12.5px}' +
+      '.sa-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}.sa-opcoes .btn{display:block;height:auto;min-height:0;max-height:none;text-align:left;white-space:normal;line-height:1.4;padding:10px 12px}.sa-opcoes .btn .sa-det{display:block;margin-top:4px}' +
+      '.sa-campo textarea{width:100%;min-height:90px;resize:vertical}' +
       '@media (max-width:700px){.sa-acoes .btn{min-height:40px}}';
     document.head.appendChild(st);
   }
@@ -119,6 +123,8 @@
     var h = '', a = agora();
     if(S.erro) h += '<div class="sa-erro" style="margin-bottom:12px"><b>Não foi possível carregar os autos enviados ao SAGA.</b> Motivo: ' + esc(S.erro) + '. Tente "Atualizar".</div>';
     if(!S.dados) return h;
+    if(S.dados.pode_subir) h += '<div class="sa-fora"><button class="btn btn-p btn-ouro" type="button" data-sa-fora>+ Processo fora da lista</button>' +
+      '<span class="sa-det">Qualquer processo do sistema: enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa.</span></div>';
     var ped = S.dados.pedidos || [];
     if(ped.length) h += '<section class="sa-bloco"><h2>A Luísa pediu (' + ped.length + ')</h2><small>Peças que a Luísa precisa ler para completar a análise. Baixe-as no tribunal e envie por esta tela.</small>' +
       ped.map(function(p){ var f = ficha(p);
@@ -390,6 +396,109 @@
           fecharJanela(); if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar(); }); });
   }
 
+  /* ---------- Processo fora da lista (02/12, Dr. Victor: "atualizar um processo que NÃO está na lista e mandar para a Renata ou a Luísa") ---------- */
+  var PECAS = { impulso: 'Impulso processual', manifestacao: 'Manifestação', cumprimento: 'Cumprimento de sentença', outra: 'Outra peça' };
+  async function buscarProcessos(q){
+    var r = await sb().rpc('busca_global', { p_termo: q });
+    if(r.error) throw r.error;
+    var d = r.data || {}, itens = [];
+    (d.processos || []).slice(0, 12).forEach(function(p){
+      itens.push({ processo_id: p.id, pessoa_id: p.pessoa_id || (p.pessoa && p.pessoa.id) || null, cliente: p.pessoa && p.pessoa.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj });
+    });
+    var pes = (d.pessoas || []).slice(0, 8);
+    if(pes.length){
+      var pr = await sb().from('processos').select('id,codigo,numero_processo_cnj,pessoa_id').in('pessoa_id', pes.map(function(p){ return p.id; })).eq('excluido_logico', false).limit(40);
+      if(pr.error) throw pr.error;
+      (pr.data || []).forEach(function(p){
+        if(itens.some(function(x){ return x.processo_id === p.id; })) return;
+        var dono = pes.filter(function(x){ return x.id === p.pessoa_id; })[0] || {};
+        itens.push({ processo_id: p.id, pessoa_id: p.pessoa_id, cliente: dono.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj });
+      });
+    }
+    return itens.slice(0, 20);
+  }
+  function rotulo(x){ return [x.codigo, x.cliente, x.numero ? cnj(x.numero) : 'sem número'].filter(Boolean).join(' · '); }
+  function abrirFora(){
+    var ultima = 0;
+    abrirJanela('<h3>Processo fora da lista</h3><div class="sa-sub">Ache o processo pelo nome do cliente, CPF, código VMM ou número.</div>' +
+      '<div class="sa-campo"><label for="saForaQ">Buscar</label><input type="text" id="saForaQ" maxlength="120" placeholder="Ex.: VMM-01234, nome ou número do processo" autocomplete="off"></div>' +
+      '<div class="sa-busca-res" id="saForaRes"></div><div id="saForaEsc"></div>' +
+      '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Fechar</button></div>',
+      function(f){
+        var q = f.querySelector('#saForaQ'), box = f.querySelector('#saForaRes'), t = null, lista = [];
+        q.focus();
+        q.addEventListener('input', function(){
+          clearTimeout(t); var v = q.value.trim();
+          if(v.length < 3){ box.innerHTML = ''; return; }
+          t = setTimeout(async function(){
+            var n = ++ultima; box.innerHTML = '<div class="sa-det">Buscando…</div>';
+            try{ lista = await buscarProcessos(v); }catch(er){ if(n === ultima) box.innerHTML = '<div class="sa-erro">Não consegui buscar: ' + esc(erroTxt(er)) + '</div>'; return; }
+            if(n !== ultima) return;
+            box.innerHTML = lista.length ? lista.map(function(x, i){ return '<button class="btn btn-p" type="button" data-i="' + i + '">' + esc(rotulo(x)) + '</button>'; }).join('') : '<div class="sa-det">Nenhum processo achado.</div>';
+          }, 350);
+        });
+        box.addEventListener('click', function(e){ var b = e.target.closest('[data-i]'); if(!b) return; escolhido(f, lista[+b.dataset.i]); });
+      });
+  }
+  function escolhido(f, alvo){
+    f.querySelector('#saForaRes').innerHTML = '';
+    var env = envioDe(alvo.processo_id), aberto = env && ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(env.situacao) >= 0;
+    f.querySelector('#saForaEsc').innerHTML = '<div class="sa-sub" style="margin-top:10px"><b>' + esc(rotulo(alvo)) + '</b>' +
+      (aberto ? '<br>Este processo já tem autos com a Luísa: ' + seloEnvio(env) : '') + '</div>' +
+      '<div class="sa-opcoes">' +
+        '<button class="btn btn-ouro" type="button" data-op="autos"><b>Enviar autos para a Luísa analisar</b><br><span class="sa-det">Autos inteiros ou uma peça; a análise (resumo e estratégia) vai para Para aprovar.</span></button>' +
+        '<button class="btn" type="button" data-op="peca"><b>Pedir uma peça à Renata</b><br><span class="sa-det">Já entra liberada (pedido seu); a petição vai para Para aprovar.</span></button>' +
+        '<button class="btn" type="button" data-op="livre"><b>Pedido livre à Luísa</b><br><span class="sa-det">Ex.: atualizar o resumo, conferir algo, levantar o que falta. Pode chamar na hora.</span></button>' +
+      '</div><div id="saForaForm"></div>';
+    f.querySelector('.sa-opcoes').addEventListener('click', function(e){
+      var b = e.target.closest('[data-op]'); if(!b) return;
+      f.querySelectorAll('.sa-opcoes [data-op]').forEach(function(x){ x.classList.toggle('active', x === b); });
+      if(b.dataset.op === 'autos'){ fecharJanela(); abrirSubir(alvo); return; }
+      formFora(f, alvo, b.dataset.op);
+    });
+  }
+  function formFora(f, alvo, op){
+    var box = f.querySelector('#saForaForm');
+    box.innerHTML = (op === 'peca'
+      ? '<div class="sa-campo"><label for="saFPeca">Peça</label><select id="saFPeca">' + Object.keys(PECAS).map(function(k){ return '<option value="' + k + '">' + PECAS[k] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="sa-campo"><label for="saFTit">Título</label><input type="text" id="saFTit" maxlength="200" placeholder="Ex.: Manifestação sobre o cálculo da União"></div>'
+      : '') +
+      '<div class="sa-campo"><label for="saFTxt">' + (op === 'peca' ? 'O que a petição deve pedir (instrução para a Renata)' : 'O que a Luísa deve fazer') + '</label><textarea id="saFTxt" maxlength="4000"></textarea></div>' +
+      '<div class="sa-campo"><label for="saFPrazo">Prazo (opcional)</label><input type="date" id="saFPrazo"></div>' +
+      (op === 'livre' && agora().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Chamar a Luísa agora (gasta da cota do Claude)</label>' : '') +
+      '<div class="sa-res" id="saFRes"></div>' +
+      '<div class="sa-rod"><button class="btn btn-ouro" type="button" id="saFOk">' + (op === 'peca' ? 'Mandar para a Renata' : 'Mandar para a Luísa') + '</button></div>';
+    box.querySelector('#saFOk').addEventListener('click', async function(){
+      var ok = this, txt = box.querySelector('#saFTxt').value.trim(), prazo = box.querySelector('#saFPrazo').value || null, res = box.querySelector('#saFRes');
+      if(!txt){ res.innerHTML = '<div class="sa-erro">Escreva o que precisa ser feito.</div>'; return; }
+      ok.disabled = true; S.ocupado = true; res.innerHTML = '<div class="sa-det">Gravando…</div>';
+      try{
+        if(op === 'peca'){
+          var peca = box.querySelector('#saFPeca').value, tit = box.querySelector('#saFTit').value.trim() || (PECAS[peca] + ': ' + (alvo.cliente || alvo.codigo || 'processo'));
+          var r = await sb().rpc('agente_peca_pedir', { p_processo: alvo.processo_id, p_peca: peca, p_titulo: tit, p_instrucoes: txt, p_prazo: prazo, p_prioridade: 'normal', p_origem: 'tela' });
+          if(r.error) throw r.error;
+          S.ocupado = false; fecharJanela();
+          toast((r.data && r.data.ja_existia) ? 'Já havia um pedido aberto desta peça: a sua instrução foi juntada a ele.' : 'Pedido na fila da Renata (já liberado). A petição chega em Para aprovar.', 'success');
+        } else {
+          var r2 = await sb().rpc('agente_pedido_criar', { p_agente: 'luisa', p_tipo: 'levantamento', p_modelo: 'livre', p_titulo: null, p_texto: txt,
+            p_filtro: { processos: [alvo.processo_id] }, p_prazo: prazo, p_processo: alvo.processo_id });
+          if(r2.error) throw r2.error;
+          var chamar = box.querySelector('#saFAgora') && box.querySelector('#saFAgora').checked;
+          S.ocupado = false; fecharJanela();
+          toast('Pedido feito à Luísa: ' + ((r2.data && r2.data.titulo) || 'pedido livre') + '. A resposta chega em Para aprovar > Levantamentos.', 'success');
+          if(chamar){
+            var x = await sb().functions.invoke('agente-agora', { body: { pedido_id: r2.data.id } }), d = x.data;
+            if(x.error && x.error.context && typeof x.error.context.json === 'function'){ try{ d = await x.error.context.json(); }catch(er){} }
+            if(d && d.ok) toast('A Luísa foi chamada agora.', 'success');
+            else toast('O pedido ficou na fila, mas a Luísa não foi chamada na hora: ' + ((d && d.erro) || (x.error && erroTxt(x.error)) || 'erro desconhecido') + '.', 'error');
+          }
+        }
+        if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
+      }catch(er){ S.ocupado = false; ok.disabled = false; res.innerHTML = '<div class="sa-erro">Não consegui gravar: ' + esc(erroTxt(er)) + '</div>'; }
+    });
+    var t = box.querySelector('#saFTxt'); if(t) t.focus();
+  }
+
   /* ---------- cliques ---------- */
   function clique(e, itens){
     var b;
@@ -426,6 +535,7 @@
       return true;
     }
     if(e.target.closest('[data-sa-config]')){ abrirConfig(); return true; }
+    if(e.target.closest('[data-sa-fora]')){ abrirFora(); return true; }
     return false;
   }
 
