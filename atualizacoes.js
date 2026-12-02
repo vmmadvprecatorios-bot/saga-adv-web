@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-01',versao:'202612020202',itens:[
+{d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
  'Intimações: o botão "Mudar" do prazo agora se chama "Ajustar prazo".',
