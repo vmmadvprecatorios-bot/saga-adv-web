@@ -76,7 +76,7 @@ const EXP = Math.floor(Date.now() / 1000) + 6 * 3600;
 const JWT = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: UID, role: 'authenticated', exp: EXP, aud: 'authenticated', email: 'teste@exemplo.invalid', session_id: 'sess-teste' }) + '.assinatura';
 const USUARIO = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'teste@exemplo.invalid', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const SESSAO = { access_token: JWT, refresh_token: 'refresh-teste', token_type: 'bearer', expires_in: 6 * 3600, expires_at: EXP, user: USUARIO };
-const PERFIL = { id: 'p1', auth_user_id: UID, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', eh_administrador: true, ativo: true, preferencias: process.env.COR ? { cor: process.env.COR } : {}, tema: 'dark' };
+const PERFIL = { id: 'p1', auth_user_id: UID, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', eh_administrador: true, ativo: true, preferencias: process.env.COR ? { cor: process.env.COR } : {}, tema: process.env.CLARO ? 'light' : 'dark' };
 const PESSOAS = [
   { id: 'c1', nome_completo: 'Cliente Inventado Um', codigo: 'VMM-00001', cpf: null, dados_extra: {} },
   { id: 'c2', nome_completo: 'Cliente Inventado Dois', codigo: 'VMM-00002', cpf: null, dados_extra: {} }
@@ -188,7 +188,7 @@ const VIGIA = () => {
 
 function sessaoNoNavegador(opc) {
   const agora = Date.now();
-  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, agora: ag }) => {
+  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, agora: ag }) => {
     try {
       if (sessionStorage.getItem('__sagaSemente')) return; // só na primeira tela de cada rodada
       sessionStorage.setItem('__sagaSemente', '1');
@@ -200,6 +200,8 @@ function sessaoNoNavegador(opc) {
       if (cor) { localStorage.setItem('saga-cor-salva', cor); localStorage.setItem('saga-cor', cor); }
       if (letra) localStorage.setItem('saga-letra', letra);
       if (mov) localStorage.setItem('saga-movimento', mov);
+      if (metal) localStorage.setItem('saga-metal', '1');
+      if (claro) localStorage.setItem('saga-tema', 'light');
       // 01/12 (Dr. Victor): com o MENU LATERAL RECOLHIDO a troca de tela escurecia tudo e o menu voltava ABERTO
       localStorage.setItem('saga-sidebar-colapsada', recolhido ? 'true' : 'false');
     } catch (e) {}
@@ -211,7 +213,7 @@ async function rodada(navegador, base, cfg) {
   await ctx.route(SUPA + '/**', rotearBanco);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!fmoskdxgjulagedzjxxk)/, r => r.fulfill({ status: 204, body: '' }));
-  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, agora: Date.now() });
+  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!process.env.METAL, claro: !!process.env.CLARO, agora: Date.now() });
   await ctx.addInitScript(VIGIA);
   const page = await ctx.newPage();
   const erros = [];
