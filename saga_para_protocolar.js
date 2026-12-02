@@ -2,8 +2,9 @@
    Para aprovar > Petições > "Prontas para protocolar":
    - aprovada a petição, a tela monta na pasta do cliente "Para protocolar > <peça> · <código>" a petição final (PDF e Word)
      e os anexos que a Renata disse que a peça cita (cópias no armazenamento: agente_protocolo_preparar → copy → agente_protocolo_registrar);
-   - "Já protocolei" (janela da página, agente_peca_protocolei) tira as cópias e chama o robô (agente-agora, limpar_autos) que as apaga;
-     fica só a petição final na pasta Petições;
+   - "Já protocolei" (janela da página, agente_peca_protocolei) tira a petição final e a pasta "Para protocolar" e chama o robô
+     (agente-agora, limpar_autos) que apaga os arquivos (decisão de 02/12: nenhuma petição fica guardada depois do protocolo;
+     fica só a anotação na ficha); a Luísa recebe o pedido do relatório para o cliente;
    - "Ajustar" em cada etapa: pedido/fila/preparo/revisão (agente_peca_orientar) e depois de aprovada (agente_peca_ajustar_aprovada).
    Erros sempre à vista (vermelho com o motivo e "Montar de novo"/"Tentar de novo"). */
 window.SagaParaProtocolar = (function(){
@@ -107,7 +108,7 @@ window.SagaParaProtocolar = (function(){
   function html(dados, FICHA, cnj, dataBR){
     var l = (dados && dados.falta_protocolar) || [], pode = !!(dados && dados.pode_aprovar);
     setTimeout(carregarErros, 0);
-    return '<section class="grupo"><div class="grupo-cab"><div><h2>Prontas para protocolar</h2><small>Petições aprovadas. A pasta "Para protocolar" do cliente tem a petição final e os anexos que ela cita. Depois de protocolar no tribunal, toque em "Já protocolei": a ficha é anotada, a tarefa e a intimação são concluídas e a pasta "Para protocolar" é apagada do SAGA (fica só a petição final na pasta Petições).</small></div></div>' +
+    return '<section class="grupo"><div class="grupo-cab"><div><h2>Prontas para protocolar</h2><small>Petições aprovadas. A pasta "Para protocolar" do cliente tem a petição final e os anexos que ela cita. Depois de protocolar no tribunal, toque em "Já protocolei": a ficha é anotada, a tarefa e a intimação são concluídas, a petição e a pasta "Para protocolar" são apagadas do SAGA (fica só a anotação) e a Luísa prepara o relatório para o cliente.</small></div></div>' +
       '<div id="ppErros"></div>' +
       (!l.length ? '<div class="vazio" style="padding:16px"><b>Nenhuma petição esperando o protocolo.</b></div>' : l.map(function(k){ return htmlItem(k, pode, FICHA, cnj, dataBR); }).join('')) + '</section>';
   }
@@ -116,9 +117,9 @@ window.SagaParaProtocolar = (function(){
     var el = document.getElementById('ppErros'); if(!el) return;
     try{
       var l = await rpc('agente_protocolo_erros', {}) || [];
-      el.innerHTML = l.length ? '<div class="erro-caixa"><b>O robô não conseguiu apagar a documentação de protocolo destas petições já protocoladas (3 tentativas):</b><ul>' +
-        l.map(function(x){ return '<li>' + esc(x.titulo) + (x.cliente ? ' · ' + esc(x.cliente) : '') + ': ' + esc(x.erro || '?') + ' <button class="lnk" type="button" data-pp-denovo="' + esc(x.peca_id) + '">Tentar de novo</button></li>'; }).join('') + '</ul></div>' : '';
-    } catch(e){ el.innerHTML = '<div class="aviso-amarelo">Não consegui conferir se ficou alguma documentação de protocolo para apagar: ' + esc(erroTxt(e)) + '</div>'; }
+      el.innerHTML = l.length ? '<div class="erro-caixa"><b>O robô não conseguiu apagar estes arquivos do armazenamento (3 tentativas):</b><ul>' +
+        l.map(function(x){ return '<li>' + esc(x.titulo) + (x.arquivo && x.arquivo !== x.titulo ? ' (' + esc(x.arquivo) + ')' : '') + (x.cliente ? ' · ' + esc(x.cliente) : '') + ': ' + esc(x.erro || '?') + ' <button class="lnk" type="button" data-pp-denovo="' + esc(x.id) + '">Tentar de novo</button></li>'; }).join('') + '</ul></div>' : '';
+    } catch(e){ el.innerHTML = '<div class="aviso-amarelo">Não consegui conferir se ficou algum arquivo para apagar: ' + esc(erroTxt(e)) + '</div>'; }
   }
 
   /* janela própria (Ajustar) */
@@ -180,12 +181,12 @@ window.SagaParaProtocolar = (function(){
       return;
     }
     if((b = e.target.closest('[data-pp-denovo]'))){
-      rpc('agente_protocolo_tentar_de_novo', { p_peca: b.dataset.ppDenovo }).then(limpar).then(carregarErros).catch(function(err){ aviso('Não consegui: ' + erroTxt(err), 'error'); });
+      rpc('armazenamento_apagar_tentar_de_novo', { p_id: b.dataset.ppDenovo }).then(limpar).then(carregarErros).catch(function(err){ aviso('Não consegui: ' + erroTxt(err), 'error'); });
       return;
     }
     if((b = e.target.closest('[data-pp-ajustar]'))){
       var ent = b.dataset.ppAjustar;
-      janela('Ajustar a petição aprovada', b.dataset.titulo, 'O que a Renata precisa mudar (ela refaz já liberada; a versão aprovada sai daqui e a pasta "Para protocolar" é apagada)', 'Pedir o ajuste', async function(t){
+      janela('Ajustar a petição aprovada', b.dataset.titulo, 'O que a Renata precisa mudar (ela refaz já liberada; a versão aprovada e a pasta "Para protocolar" são apagadas do SAGA)', 'Pedir o ajuste', async function(t){
         var r = await rpc('agente_peca_ajustar_aprovada', { p_entrega: ent, p_texto: t });
         aviso(r.mensagem || 'Ajuste pedido.', 'success');
         await limpar(); await recarregar();

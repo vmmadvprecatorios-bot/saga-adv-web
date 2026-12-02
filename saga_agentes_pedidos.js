@@ -121,20 +121,28 @@
     if(c.ultima_movimentacao) blocos.push({ tipo: 'paragrafo', texto: 'Última movimentação: ' + c.ultima_movimentacao });
     if(c.proximo_passo) blocos.push({ tipo: 'paragrafo', texto: 'Próximo passo: ' + c.proximo_passo });
     blocos.push({ tipo: 'paragrafo', texto: 'Maceió, ' + new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' });
-    var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: blocos, formato: 'docx', titulo: 'Relatório do processo' });
-    var nome = SagaTimbrado.nomeArquivo('Relatorio do processo - ' + (ent.cliente || 'cliente') + ' - ' + new Date().toISOString().slice(0, 10)) + '.docx';
-    var caminho = ent.processo_id + '/' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) + '_' + nome.replace(/[^a-zA-Z0-9._-]/g, '_');
-    var tipo = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    var up = await sb().storage.from('documentos-clientes').upload(caminho, new Blob([g.bytes], { type: tipo }), { contentType: tipo, upsert: false });
-    if(up.error) throw new Error('não consegui guardar o Word na pasta do cliente: ' + erro(up.error));
-    var reg = await sb().rpc('agente_relatorio_arquivo', { p_entrega: ent.id, p_caminho: caminho, p_nome: nome, p_tamanho: g.bytes.length, p_formato: 'docx' });
-    if(reg.error){ try{ await sb().storage.from('documentos-clientes').remove([caminho]); }catch(x){} throw new Error(erro(reg.error)); }
+    // 02/12 (Dr. Victor): Word + PDF na pasta "Relatórios processuais" (o relatório anterior do processo sai sozinho: bloco 510)
+    var base = SagaTimbrado.nomeArquivo('Relatorio do processo - ' + (ent.cliente || 'cliente') + ' - ' + new Date().toISOString().slice(0, 10));
+    var uid = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    var reg = null;
+    for(var fi = 0; fi < 2; fi++){
+      var formato = fi === 0 ? 'docx' : 'pdf';
+      var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: blocos, formato: formato, titulo: 'Relatório do processo' });
+      var nome = base + '.' + formato;
+      var caminho = ent.processo_id + '/' + uid + '_' + nome.replace(/[^a-zA-Z0-9._-]/g, '_');
+      var tipo = formato === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      var up = await sb().storage.from('documentos-clientes').upload(caminho, new Blob([g.bytes], { type: tipo }), { contentType: tipo, upsert: false });
+      if(up.error) throw new Error('não consegui guardar o ' + (formato === 'pdf' ? 'PDF' : 'Word') + ' na pasta do cliente: ' + erro(up.error));
+      var r = await sb().rpc('agente_relatorio_arquivo', { p_entrega: ent.id, p_caminho: caminho, p_nome: nome, p_tamanho: g.bytes.length, p_formato: formato });
+      if(r.error){ try{ await sb().storage.from('documentos-clientes').remove([caminho]); }catch(x){} throw new Error(erro(r.error)); }
+      if(!reg) reg = r;
+    }
     return reg.data;
   }
   async function aposAprovar(ents){
     for(var i = 0; i < ents.length; i++){
       var en = ents[i]; if(!en || en.tipo !== 'relatorio_cliente' || en.documento) continue;
-      aviso('Gerando o Word do relatório de ' + (en.cliente || 'cliente') + '...', 'info');
+      aviso('Gerando o Word e o PDF do relatório de ' + (en.cliente || 'cliente') + '...', 'info');
       try{ await gerarRelatorio(en); aviso('Relatório guardado na pasta "Relatórios processuais" do cliente.', 'success'); }
       catch(e){ aviso('O relatório foi aprovado, mas o Word não foi gerado: ' + erro(e) + '. Em Decididas, toque em "Guardar o Word na pasta" para tentar de novo.', 'error'); }
     }

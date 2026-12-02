@@ -5,7 +5,7 @@
 // Publicar com verify_jwt true. Erros voltam sempre com o motivo em português (regra "erros sempre à vista").
 // Bloco 505/506 (02/12/2026): acao "limpar_autos" (agendador autos-limpar): apaga do Storage SÓ os arquivos que o banco
 // marcou no fim do ciclo (autos_limpeza_pendentes, só a chave de serviço) e conta o resultado (autos_limpeza_resultado).
-// Bloco 508 (02/12/2026): a mesma acao apaga as cópias da pasta "Para protocolar" depois do "Já protocolei".
+// Bloco 508 (02/12/2026): a mesma acao apaga a fila armazenamento_apagar (petição protocolada, pasta "Para protocolar", relatório antigo).
 // pedido_id: chama a Luísa na hora para um pedido de levantamento ou relatório (agente_pedido_chamada_registrar).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -108,20 +108,21 @@ async function limparAutos(req: Request) {
     const fim = await sb.rpc("autos_limpeza_resultado", { p_envio: it.envio_id, p_ok: erro === null, p_erro: erro });
     feitos.push({ envio_id: it.envio_id, ok: erro === null, erro: erro || (fim.error ? "Apagou, mas não consegui anotar no banco: " + fim.error.message : null) });
   }
-  // Bloco 508: cópias da pasta "Para protocolar" depois do "Já protocolei" (só os caminhos <processo>/para-protocolar/<peça>/...)
-  const q = await sb.rpc("protocolo_limpeza_pendentes", { p_limite: 20 });
-  if (q.error && !/protocolo_limpeza_pendentes/.test(q.error.message)) feitos.push({ ok: false, erro: "Não consegui ler a documentação de protocolo a apagar: " + q.error.message });
-  for (const it of ((q.data || []) as { peca_id: string; bucket: string; caminhos: string[] }[])) {
+  // Bloco 508: fila única armazenamento_apagar (petição protocolada, cópias da pasta "Para protocolar", relatório antigo).
+  // Só apaga o que o banco devolve; anota o resultado de cada lote.
+  const q = await sb.rpc("armazenamento_apagar_pendentes", { p_limite: 100 });
+  if (q.error && !/armazenamento_apagar_pendentes/.test(q.error.message)) feitos.push({ ok: false, erro: "Não consegui ler a fila de arquivos a apagar: " + q.error.message });
+  const fila = ((q.data || []) as { id: string; bucket: string; caminho: string }[]).filter((x) => typeof x.caminho === "string" && x.caminho.length > 10 && !x.caminho.includes(".."));
+  const porBucket: Record<string, { id: string; caminho: string }[]> = {};
+  for (const x of fila) (porBucket[x.bucket || "documentos-clientes"] ||= []).push(x);
+  for (const [bucket, itens] of Object.entries(porBucket)) {
     let erro: string | null = null;
     try {
-      const caminhos = (it.caminhos || []).filter((c) => typeof c === "string" && c.includes("/para-protocolar/") && !c.includes(".."));
-      if (caminhos.length) {
-        const r = await sb.storage.from(it.bucket || "documentos-clientes").remove(caminhos);
-        if (r.error) erro = "Storage recusou: " + r.error.message;
-      }
+      const r = await sb.storage.from(bucket).remove(itens.map((x) => x.caminho));
+      if (r.error) erro = "Storage recusou: " + r.error.message;
     } catch (e) { erro = "Falha ao falar com o Storage: " + (e instanceof Error ? e.message : String(e)).slice(0, 200); }
-    const fim = await sb.rpc("protocolo_limpeza_resultado", { p_peca: it.peca_id, p_ok: erro === null, p_erro: erro });
-    feitos.push({ peca_id: it.peca_id, ok: erro === null, erro: erro || (fim.error ? "Apagou, mas não consegui anotar no banco: " + fim.error.message : null) });
+    const fim = await sb.rpc("armazenamento_apagar_resultado", { p_ids: itens.map((x) => x.id), p_ok: erro === null, p_erro: erro });
+    feitos.push({ fila: bucket, arquivos: itens.length, ok: erro === null, erro: erro || (fim.error ? "Apagou, mas não consegui anotar no banco: " + fim.error.message : null) });
   }
   return resp(req, { ok: true, apagados: feitos.filter((x) => (x as { ok: boolean }).ok).length, itens: feitos });
 }

@@ -91,6 +91,7 @@ window.SagaPecaTexto = (function(){
     var t = await timbrado(d.timbrado_chave);
     var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: d.texto, formato: formato, titulo: d.titulo });
     var nome = nomeBase(d) + ' - ' + (t.nome || '') + '.' + formato;
+    if(o.soBaixar){ SagaTimbrado.baixar(g.bytes, nome, formato === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); return { ok: true, so_baixou: true }; }
     var caminho = d.processo_id + '/' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) + '_' + nome.replace(/[^a-zA-Z0-9._-]/g, '_');
     var tipo = formato === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     var up = await sb().storage.from('documentos-clientes').upload(caminho, new Blob([g.bytes], { type: tipo }), { contentType: tipo, upsert: false });
