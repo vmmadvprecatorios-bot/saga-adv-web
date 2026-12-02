@@ -34,7 +34,10 @@ window.SAGA_ATUALIZACOES=[
  'Pedidos de busca: o botão "Soltar" agora se chama "Devolver à fila".',
  'Parceiros: "Pôr na lista" virou "Voltar à lista" e "Esconder clientes" virou "Ocultar clientes".',
  'Revisão de textos em Treinamentos, Sugestões de melhoria, Registro de atividades e Pedidos do Saga IA: palavras mais claras e erros que dizem o que não deu certo.',
- 'Sugestões: o botão "Tirar do arquivo" agora se chama "Desarquivar".']},
+ 'Sugestões: o botão "Tirar do arquivo" agora se chama "Desarquivar".',
+ 'Ficha do cliente: um botão só, "Organizar a ficha", no cartão do cliente, com abrir ou recolher todos os blocos e a escolha das colunas; a ordem dos blocos volta a ser sempre a padrão.',
+ 'Processos do Jurídico: só o Dr. Victor e a Hevelyn alteram os dados do processo e do cliente; os outros veem a ficha e a planilha só para ler, com o aviso no alto, e continuam comentando, pedindo relatório, pondo documentos e cuidando das próprias tarefas.'
+]},
 {d:'2026-11-30',versao:'202612010149',itens:[
  'Nova tela Comunicação > Atualizações do SAGA: lista, dia a dia, o que mudou no sistema, com número e código de cada atualização e a versão que está no ar (também na Saúde do sistema).',
  'Autos no SAGA: em Autos para baixar, "Subir autos" lê o processo no seu próprio navegador e a Luísa analisa; o resultado chega em Para aprovar.',
