@@ -135,7 +135,7 @@
     if(e.key!=='Escape')return;
     var abertas=document.querySelectorAll('.sr-mo.aberto');if(abertas.length)fechar(abertas[abertas.length-1]);
   });
-  function mostrarErro(el,msg){el.innerHTML='<b>Não foi possível concluir.</b> '+esc(msg);el.classList.add('ver');}
+  function mostrarErro(el,msg){el.innerHTML='<b>Erro</b> '+esc(msg);el.classList.add('ver');}
 
   // ---------- PEDIR RELATÓRIO ----------
   async function pedir(op){
@@ -144,8 +144,8 @@
     var us=await usuarios();
     md.innerHTML='<div class="sr-cab"><div><h2>Pedir relatório</h2><p>'+esc(op.rotulo||'')+'</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
       '<div class="sr-corpo">'+
-        '<div class="sr-campo"><label>Quem pediu</label><div class="sr-esc" id="srSol"><button type="button" class="active" data-v="cliente">Pedido do cliente</button><button type="button" data-v="interno">Pedido da equipe</button></div></div>'+
-        '<div class="sr-linha2"><div class="sr-campo"><label for="srResp">Quem prepara</label><select id="srResp"><option value="">Responsável pelo processo</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.nome_completo)+'</option>';}).join('')+'</select></div>'+
+        '<div class="sr-campo"><label>Solicitante</label><div class="sr-esc" id="srSol"><button type="button" class="active" data-v="cliente">Pedido do cliente</button><button type="button" data-v="interno">Pedido da equipe</button></div></div>'+
+        '<div class="sr-linha2"><div class="sr-campo"><label for="srResp">Responsável pelo relatório</label><select id="srResp"><option value="">Responsável pelo processo</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.nome_completo)+'</option>';}).join('')+'</select></div>'+
         '<div class="sr-campo"><label for="srPrazo">Prazo (opcional)</label><input id="srPrazo" type="date" min="'+hojeISO()+'"></div></div>'+
         '<div class="sr-campo"><label for="srObs">Observação (opcional)</label><textarea id="srObs" maxlength="2000" placeholder="Ex.: o cliente quer saber quando o pagamento será feito"></textarea></div>'+
         '<div class="sr-erro" id="srPedirErro"></div>'+
@@ -169,7 +169,7 @@
     return new Promise(function(res){
       var mo=janela('srEnvio');var md=mo.firstChild;
       var agora=new Date();var loc=new Date(agora.getTime()-agora.getTimezoneOffset()*60000).toISOString().slice(0,16);
-      md.innerHTML='<div class="sr-cab"><div><h2>'+esc(titulo||'Enviado ao cliente')+'</h2><p>'+esc(sub||'')+'</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
+      md.innerHTML='<div class="sr-cab"><div><h2>'+esc(titulo||'Registrar envio ao cliente')+'</h2><p>'+esc(sub||'')+'</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
         '<div class="sr-corpo">'+
         '<div class="sr-campo"><label>Por onde foi enviado</label><div class="sr-esc" id="srCanal">'+CANAIS.map(function(c,i){return '<button type="button" data-v="'+esc(c)+'"'+(i===0?' class="active"':'')+'>'+esc(c)+'</button>';}).join('')+'</div></div>'+
         '<div class="sr-campo"><label for="srQuando">Quando foi enviado</label><input id="srQuando" type="datetime-local" max="'+loc+'" value="'+loc+'"></div>'+
@@ -242,29 +242,29 @@
           if(aberto.situacao==='pedido')acoes+='<button class="sr-btn peq" type="button" data-sit="em_preparacao">Começar a preparar</button>';
           if(aberto.situacao!=='pedido')acoes+='<button class="sr-btn peq" type="button" data-sit="pedido">Voltar à situação Pedido</button>';
           if(aberto.situacao==='em_preparacao'&&aberto.documento_id)acoes+='<button class="sr-btn peq" type="button" data-sit="pronto">Pronto</button>';
-          if(aberto.documento_id)acoes+='<button class="sr-btn peq ouro" type="button" data-sit="enviado">Enviado ao cliente</button>';
+          if(aberto.documento_id)acoes+='<button class="sr-btn peq ouro" type="button" data-sit="enviado">Registrar envio</button>';
         }
         if(admin())acoes+='<button class="sr-btn peq perigo" type="button" data-sit="cancelado">Cancelar pedido</button>';
         corpo+='<div class="sr-sec"><h3>Pedido em aberto</h3><div class="sr-item"><div style="flex:1;min-width:220px">'+
           '<div class="t">'+seloSituacao(aberto.situacao)+' '+(aberto.solicitante==='cliente'?'Pedido do cliente':'Pedido da equipe')+'</div>'+
           '<div class="d">Pedido por <b>'+esc(aberto.pedido_por||'Não informado')+'</b> em '+esc(dataHoraBR(aberto.criado_em))+' · prepara: <b>'+esc(aberto.responsavel||'Não informado')+'</b>'+(aberto.prazo?' · prazo '+esc(dataBR(aberto.prazo)):'')+'</div>'+
           (aberto.observacao?'<div class="d">'+esc(aberto.observacao)+'</div>':'')+
-          '<div class="d">Relatório: '+(aberto.documento?'<b>'+esc(aberto.documento)+'</b>':'ainda não guardado na pasta "Relatórios processuais"')+'</div>'+
+          '<div class="d">Relatório: '+(aberto.documento?'<b>'+esc(aberto.documento)+'</b>':'ainda não foi salvo na pasta "Relatórios processuais"')+'</div>'+
           '</div><div class="ac">'+acoes+'</div></div>'+
-          (docsOk&&!aberto.documento_id?'<div class="sr-item" style="display:block"><label class="sr-arq" id="srArq"><input type="file" id="srArqIn" hidden accept=".pdf,.doc,.docx,.odt,image/*"><span>📄</span><span><b>Guardar o relatório</b> (clique ou solte o arquivo aqui). Ele vai para a pasta "Relatórios processuais" do cliente e o pedido fica pronto.</span></label><div class="sr-prog" id="srProg"><i></i></div><div class="sr-erro" id="srArqErro"></div></div>':'')+
+          (docsOk&&!aberto.documento_id?'<div class="sr-item" style="display:block"><label class="sr-arq" id="srArq"><input type="file" id="srArqIn" hidden accept=".pdf,.doc,.docx,.odt,image/*"><span>📄</span><span><b>Salvar relatório na pasta</b> (clique ou solte o arquivo aqui). Ele vai para a pasta "Relatórios processuais" do cliente e o pedido fica pronto.</span></label><div class="sr-prog" id="srProg"><i></i></div><div class="sr-erro" id="srArqErro"></div></div>':'')+
           '</div>';
       }
       // relatórios da pasta
-      corpo+='<div class="sr-sec"><h3>Relatórios guardados na pasta ('+docs.length+')</h3>'+(docs.length?docs.map(function(x){
+      corpo+='<div class="sr-sec"><h3>Relatórios salvos na pasta ('+docs.length+')</h3>'+(docs.length?docs.map(function(x){
         var usado=peds.some(function(p){return p.documento_id===x.id&&p.situacao!=='cancelado';});
         var ac='<button class="sr-btn peq" type="button" data-abrir="'+esc(x.caminho)+'" data-nome="'+esc(x.nome)+'">Abrir</button>';
         if(docsOk&&!x.enviado_em){
           if(aberto&&!aberto.documento_id&&!usado)ac+='<button class="sr-btn peq" type="button" data-ligar="'+esc(x.id)+'">Usar neste pedido</button>';
           if(!aberto||aberto.documento_id===x.id||!usado)ac+='<button class="sr-btn peq ouro" type="button" data-envio="'+esc(x.id)+'">Registrar envio</button>';
         }
-        return '<div class="sr-item"><div style="flex:1;min-width:200px"><div class="t">'+esc(x.nome)+'</div><div class="d">'+esc(x.pasta)+' · guardado em '+esc(dataHoraBR(x.criado_em))+
-          ' · '+(x.enviado_em?'<span class="sr-selo verde">Enviado em '+esc(dataLoc(x.enviado_em))+'</span>':'<span class="sr-selo">Não marcado como enviado</span>')+'</div></div><div class="ac">'+ac+'</div></div>';
-      }).join(''):'<div class="sr-vazio">Nenhum relatório na pasta "Relatórios processuais" deste processo.'+(docsOk&&!aberto?' Para guardar um relatório, peça-o aqui ou envie o arquivo pela pasta na ficha do cliente.':'')+'</div>')+'</div>';
+        return '<div class="sr-item"><div style="flex:1;min-width:200px"><div class="t">'+esc(x.nome)+'</div><div class="d">'+esc(x.pasta)+' · salvo em '+esc(dataHoraBR(x.criado_em))+
+          ' · '+(x.enviado_em?'<span class="sr-selo verde">Enviado em '+esc(dataLoc(x.enviado_em))+'</span>':'<span class="sr-selo">Envio sem registro</span>')+'</div></div><div class="ac">'+ac+'</div></div>';
+      }).join(''):'<div class="sr-vazio">Nenhum relatório na pasta "Relatórios processuais" deste processo.'+(docsOk&&!aberto?' Peça um relatório por aqui ou envie o arquivo pela pasta na ficha do cliente.':'')+'</div>')+'</div>';
       // histórico
       var fechados=peds.filter(function(p){return p!==aberto;});
       corpo+='<div class="sr-sec"><h3>Histórico de pedidos e envios ('+fechados.length+')</h3>'+(fechados.length?fechados.map(function(p){
@@ -290,7 +290,7 @@
     md.querySelectorAll('[data-acao="pedir"]').forEach(function(b){b.addEventListener('click',function(){pedir({processo_id:op.processo_id,rotulo:op.rotulo,depois:depoisMudar});});});
     md.querySelectorAll('[data-sit]').forEach(function(b){b.addEventListener('click',async function(){
       var sit=b.dataset.sit,ab=op._aberto;if(!ab)return;var extra={};
-      if(sit==='enviado'){var e=await perguntarEnvio('Relatório enviado ao cliente',op.rotulo);if(!e)return;extra={p_canal:e.canal,p_enviado_em:e.quando,p_texto:e.texto};}
+      if(sit==='enviado'){var e=await perguntarEnvio('Registrar envio ao cliente',op.rotulo);if(!e)return;extra={p_canal:e.canal,p_enviado_em:e.quando,p_texto:e.texto};}
       if(sit==='cancelado'){
         var ok=global.sagaConfirmar?await global.sagaConfirmar('Cancelar pedido de relatório','O pedido sai da lista de abertos (o histórico fica guardado).','Cancelar pedido',true):confirm('Cancelar este pedido?');
         if(!ok)return;
@@ -310,8 +310,8 @@
     });});
     md.querySelectorAll('[data-ligar]').forEach(function(b){b.addEventListener('click',async function(){
       b.disabled=true;var r=await sb().rpc('relatorio_ligar_documento',{p_id:op._aberto.id,p_documento:b.dataset.ligar});b.disabled=false;
-      if(r.error){mostrarErro(erro,'Não foi possível ligar o relatório ao pedido. Clique em Usar neste pedido novamente. Detalhes: '+msgErro(r.error));return;}
-      toast('Relatório ligado ao pedido e pronto para enviar.','success');depoisMudar();
+      if(r.error){mostrarErro(erro,'Não foi possível vincular o relatório ao pedido. Clique em Usar neste pedido novamente. Detalhes: '+msgErro(r.error));return;}
+      toast('Relatório vinculado ao pedido e pronto para enviar.','success');depoisMudar();
     });});
     md.querySelectorAll('[data-envio]').forEach(function(b){b.addEventListener('click',async function(){
       var e=await perguntarEnvio('Registrar envio do relatório',op.rotulo);if(!e)return;
@@ -323,8 +323,8 @@
     if(arq&&inp){
       async function subir(f){
         if(!f)return;var prog=$('srProg'),bar=prog.firstChild;prog.classList.add('ver');$('srArqErro').classList.remove('ver');
-        try{await guardarArquivo(op,f,function(p){bar.style.width=p+'%';});toast('Relatório guardado na pasta "Relatórios processuais".','success');depoisMudar();}
-        catch(e){prog.classList.remove('ver');mostrarErro($('srArqErro'),'Não foi possível guardar o relatório. Confira o arquivo e tente de novo. Detalhes: '+msgErro(e));}
+        try{await guardarArquivo(op,f,function(p){bar.style.width=p+'%';});toast('Relatório salvo na pasta "Relatórios processuais".','success');depoisMudar();}
+        catch(e){prog.classList.remove('ver');mostrarErro($('srArqErro'),'Não foi possível salvar o relatório na pasta. Confira o arquivo e tente de novo. Detalhes: '+msgErro(e));}
       }
       inp.addEventListener('change',function(){subir(inp.files&&inp.files[0]);inp.value='';});
       arq.addEventListener('dragover',function(e){e.preventDefault();arq.classList.add('sobre');});
