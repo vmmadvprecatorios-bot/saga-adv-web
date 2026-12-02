@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-01',versao:'202612020109',itens:[
+{d:'2026-12-01',versao:'202612020121',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
  'Intimações: o botão "Mudar" do prazo agora se chama "Ajustar prazo".',
@@ -25,7 +25,10 @@ window.SAGA_ATUALIZACOES=[
  '14 paletas de cores novas (em Preferências > Cor do tema), cada uma em versão normal e vidro; o grupo Paletas agora fica organizado por família de cor.',
  'Nova chavinha "Metalizado" no cartão de cada cor: dá um acabamento de metal escovado à barra de cima, ao menu e aos botões, em qualquer cor (normal ou vidro, claro ou escuro).',
  'Cores da equipe mais organizadas para o administrador: grupos que abrem e fecham, procura pelo nome, marcar o grupo inteiro e as versões normal e vidro lado a lado.',
- 'O administrador agora escolhe quais cores cada colaborador pode usar (quadro "Cores de um colaborador").']},
+ 'O administrador agora escolhe quais cores cada colaborador pode usar (quadro "Cores de um colaborador").',
+ 'Notas: o que você escreve fica guardado como rascunho neste computador enquanto escreve; se a internet cair ou a aba fechar, a nota volta de onde parou, com o aviso "Rascunho recuperado".',
+ 'Notas: ao sair de uma nota com alteração não salva, o sistema pergunta se quer salvar e sair, descartar ou continuar editando.',
+ 'Notas de senha e de e-mails funcionais continuam só gravando quando você clica em Salvar.']},
 {d:'2026-11-30',versao:'202612010149',itens:[
  'Nova tela Comunicação > Atualizações do SAGA: lista, dia a dia, o que mudou no sistema, com número e código de cada atualização e a versão que está no ar (também na Saúde do sistema).',
  'Autos no SAGA: em Autos para baixar, "Subir autos" lê o processo no seu próprio navegador e a Luísa analisa; o resultado chega em Para aprovar.',
