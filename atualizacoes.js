@@ -18,7 +18,9 @@ window.SAGA_ATUALIZACOES=[
  'Relatório para o cliente feito pela Luísa: depois de aprovado, o Word vai para a pasta "Relatórios processuais" da ficha.',
  'Os autos que sobem para a análise não ficam guardados: quando o trabalho com eles termina, o arquivo é apagado sozinho e fica na ficha a anotação de quando foram analisados e apagados.',
  'Petição aprovada vai para "Prontas para protocolar": a pasta "Para protocolar" do cliente já traz a petição final e os documentos que ela cita, para baixar um a um ou tudo de uma vez.',
- 'Botão "Já protocolei": anota na ficha, conclui a tarefa e a intimação e apaga a pasta "Para protocolar" (a petição final continua na pasta Petições).',
+ 'Botão "Já protocolei": anota na ficha o resumo do que foi protocolado e o próximo passo, conclui a tarefa e a intimação e apaga do SAGA a petição e a pasta "Para protocolar" (nenhuma petição fica guardada depois do protocolo). Em seguida a Luísa prepara o relatório para o cliente.',
+ 'Relatório ao cliente aprovado vai em Word e PDF para a pasta "Relatórios processuais"; o relatório novo substitui o anterior e, ao marcar como enviado, a ficha anota "Relatório encaminhado em" com a data.',
+ 'A Luísa e a Renata trabalham só para o Dr. Victor e a Hevelyn: só eles mandam autos, pedidos e recados para elas.',
  'Botão "Ajustar" em cada etapa da petição, do pedido até depois de aprovada, com o comentário para a Renata.',
  'A Renata passa a usar os tópicos já escritos nos modelos do SAGA; tópico novo vem marcado para conferir.'
 ]},
