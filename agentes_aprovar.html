@@ -100,6 +100,10 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 #extraAba:empty{display:none}#extraAba{margin-bottom:12px}
 @media(max-width:760px){.abas-setor{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.abas-setor .pill{flex:0 0 auto;min-height:40px}#subPet{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;max-width:100%}#subPet .pill{flex:0 0 auto;min-height:40px}}
 .plano-peca{margin-top:8px;border:1px solid var(--border-soft);border-radius:10px;padding:6px 10px;background:color-mix(in srgb,var(--panel) 70%,transparent)}.plano-peca summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--gold)}.plano-peca dl{margin:6px 0}
+/* Prontas para protocolar (bloco 508) */
+.pp-arqs{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pp-arqs li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border:1px solid var(--border-soft);border-radius:10px;font-size:12.5px;min-width:0}
+.pp-arqs li span{min-width:0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612020959">
 </head>
@@ -126,6 +130,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
   </div>
   <div class="pills" id="subPet" role="group" aria-label="Petições" hidden>
     <button class="pill active" type="button" data-sub="prontas">Prontas para revisar<b id="nSub_prontas"></b></button>
+    <button class="pill" type="button" data-sub="protocolar">Prontas para protocolar<b id="nSub_protocolar"></b></button>
     <button class="pill" type="button" data-sub="pedidos">Pedidos: esperando o "Pode fazer"<b id="nSub_pedidos"></b></button>
     <button class="pill" type="button" data-sub="preparo">Em preparo<b id="nSub_preparo"></b></button>
     <button class="pill" type="button" data-sub="pendencias">Aguardando pendência<b id="nSub_pendencias"></b></button>
@@ -333,6 +338,7 @@ function desenharComRenata(){
         '<div class="acoes">'+(f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
           (decide?'<button class="btn btn-ouro" type="button" data-pr-dec="fazer" data-pr-id="'+esc(k.id)+'">Pode fazer</button>'+(k.situacao!=='depois'?'<button class="btn" type="button" data-pr-dec="depois" data-pr-id="'+esc(k.id)+'">Depois</button>':'')+'<button class="btn btn-perigo" type="button" data-pr-dec="nao_fazer" data-pr-id="'+esc(k.id)+'">Não fazer</button>':'')+
           (pode&&k.situacao==='na_fila'?'<button class="btn" type="button" data-pr-dec="depois" data-pr-id="'+esc(k.id)+'" title="Tira da fila da Renata">Depois</button>':'')+
+          (window.SagaParaProtocolar?SagaParaProtocolar.botaoOrientar(k,pode):'')+
         '</div></div>';}).join('');
   atualizarLotePr();
 }
@@ -391,7 +397,7 @@ function htmlEntrega(e){
     '</div></div><div class="acoes">'+
     (f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
     (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'">Intimação ↗</a>':'')+
-    (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação e anota na ficha">Protocolei</button>':'')+
+    (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a pasta Para protocolar">Já protocolei</button>':'')+
     (pend&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-aprovar="'+esc(e.id)+'">'+rotAprovar+'</button><button class="btn" type="button" data-ajustar="'+esc(e.id)+'">Mandar ajustar</button><button class="btn btn-perigo" type="button" data-reprovar="'+esc(e.id)+'">Reprovar</button>':'')+
     '</div></div>';
 }
@@ -402,10 +408,11 @@ function contarAbas(){
   var aguard=cnt(['aguardando_aprovacao']),fila=cnt(['na_fila','em_preparo','em_revisao','revisao_ajustar','ajustar','erro']),dep=cnt(['depois']);
   var pend=P.sit==='pendentes'?P.lista:[];
   var prontas=pend.filter(function(e){return e.tipo==='peticao';}).length,pendencias=pend.filter(function(e){return e.tipo==='peca_nao_feita';}).length;
-  var n={intimacoes:np('intimacoes'),peticoes:np('peticoes')+aguard,diligencias:np('diligencias')+(d.falta_protocolar||[]).length,
+  var nprot=(d.falta_protocolar||[]).length;
+  var n={intimacoes:np('intimacoes'),peticoes:np('peticoes')+aguard+nprot,diligencias:np('diligencias'),
     relatorios:np('relatorios'),levantamentos:np('levantamentos')};
   Object.keys(n).forEach(function(k){var el=$('nAba_'+k);if(el)el.textContent=n[k]?String(n[k]):'';});
-  var sub={prontas:prontas,pedidos:aguard,preparo:fila,pendencias:pendencias,depois:dep};
+  var sub={prontas:prontas,protocolar:nprot,pedidos:aguard,preparo:fila,pendencias:pendencias,depois:dep};
   Object.keys(sub).forEach(function(k){var el=$('nSub_'+k);if(el)el.textContent=sub[k]?String(sub[k]):'';});
 }
 function marcarAbas(){
@@ -428,13 +435,14 @@ function desenharExtra(){
   if(!P.erro&&P.dados){
     if(P.aba==='levantamentos'&&window.SagaAgentesPedidos)h=SagaAgentesPedidos.htmlPedidos(['levantamento']);
     else if(P.aba==='relatorios'&&window.SagaAgentesPedidos)h=SagaAgentesPedidos.htmlPedidos(['relatorio_cliente']);
-    else if(P.aba==='diligencias'&&P.sit==='pendentes')h=htmlFaltaProtocolar();
+    else if(P.aba==='peticoes'&&P.sit==='pendentes'&&P.sub==='protocolar')h=window.SagaParaProtocolar?SagaParaProtocolar.html(P.dados,FICHA,cnj,dataBR):htmlFaltaProtocolar();
   }
   el.innerHTML=h;
 }
 function desenhar(){
   var area=$('area');
   marcarAbas();contarAbas();desenharExtra();
+  if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&P.sub==='protocolar'){area.innerHTML='';$('resumo').innerHTML='';desenharComRenata();atualizarLote();return;}
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&SUB_PR[P.sub]){area.innerHTML='';$('resumo').innerHTML='';atualizarLote();desenharComRenata();return;}
   if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+esc(P.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
   var l=filtrados();
@@ -484,6 +492,7 @@ async function decidir(id,decisao,comentario){
   }catch(e){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido'),'error');}
   if(ok&&decisao==='aprovar')await gerarFinalDepois([ent]);
   if(ok&&decisao==='aprovar'&&window.SagaAgentesPedidos)await SagaAgentesPedidos.aposAprovar([ent]);
+  if(ok&&decisao==='aprovar'&&window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar([ent]);
   if(ok&&decisao==='ajustar'&&ent&&(ent.tipo==='levantamento'||ent.tipo==='relatorio_cliente')&&ent.agente==='luisa'&&ent.conteudo&&ent.conteudo.pedido_id&&window.SagaAgentesPedidos)await SagaAgentesPedidos.chamar(ent.conteudo.pedido_id);
   if(ok&&decisao==='ajustar'&&ent&&ent.tipo==='analise_autos'&&window.SagaAutosAnalise)await SagaAutosAnalise.chamarAjuste(ent);
   await carregar();
@@ -503,13 +512,14 @@ async function aprovarLote(){
   var aprovadas=P.lista.filter(function(x){return ids.indexOf(x.id)>=0&&!comErro[x.id];});
   await gerarFinalDepois(aprovadas);
   if(window.SagaAgentesPedidos)await SagaAgentesPedidos.aposAprovar(aprovadas);
+  if(window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar(aprovadas);
   await carregar();
 }
 function abrirJanela(e,modo){
   P.janela={id:e.id,modo:modo};
-  $('jTitulo').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Protocolei':'Reprovar');
+  $('jTitulo').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Já protocolei':'Reprovar');
   $('jRot').textContent=modo==='ajustar'?'O que o agente precisa ajustar':(modo==='protocolei'?'Observação (opcional): número do protocolo, data, o que foi junto':'Motivo da reprovação (o agente aprende com ele)');
-  $('jOk').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Marcar como protocolada':'Reprovar');
+  $('jOk').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Marcar como protocolada e apagar a pasta Para protocolar':'Reprovar');
   $('jSub').textContent=e.titulo;$('jTexto').value='';
   $('janela').classList.add('aberto');setTimeout(function(){$('jTexto').focus();},60);
 }
@@ -530,7 +540,8 @@ async function confirmarJanela(){
 async function protocolei(id,obs){
   var r=await _sb.rpc('agente_peca_protocolei',{p_entrega:id,p_observacao:obs||null});
   if(r.error){toast('Não consegui marcar o protocolo: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
-  toast('Marcada como protocolada: a tarefa e a intimação foram concluídas e a ficha foi anotada.','success');
+  toast('Marcada como protocolada: a tarefa e a intimação foram concluídas e a ficha foi anotada'+(r.data&&r.data.copias_tiradas?'; a pasta "Para protocolar" ('+r.data.copias_tiradas+' arquivo(s)) está sendo apagada do SAGA':'')+'.','success');
+  if(r.data&&r.data.copias_tiradas&&window.SagaParaProtocolar)await SagaParaProtocolar.limpar();
   await carregar();
   if(window.SagaUI&&SagaUI.contarDia)try{SagaUI.contarDia();}catch(e){}
 }
@@ -600,7 +611,7 @@ async function init(){
   ligar();
   try{var qa=new URLSearchParams(location.search).get('aba');if(qa&&ABA_NOME[qa])P.aba=qa;}catch(e){}
   if(window.SagaVolta)SagaVolta.registrar('agentes_aprovar',{ler:function(){return {aba:P.aba,sub:P.sub,sit:P.sit,ag:P.ag};},
-    aplicar:function(s){if(s.aba&&ABA_NOME[s.aba])P.aba=s.aba;if(s.sub&&(s.sub==='prontas'||s.sub==='pendencias'||SUB_PR[s.sub]))P.sub=s.sub;
+    aplicar:function(s){if(s.aba&&ABA_NOME[s.aba])P.aba=s.aba;if(s.sub&&(s.sub==='prontas'||s.sub==='protocolar'||s.sub==='pendencias'||SUB_PR[s.sub]))P.sub=s.sub;
       if(s.sit)P.sit=s.sit;if(s.ag!=null)P.ag=s.ag;
       document.querySelectorAll('.pill[data-sit]').forEach(function(x){x.classList.toggle('active',x.dataset.sit===P.sit);});
       document.querySelectorAll('.pill[data-ag]').forEach(function(x){x.classList.toggle('active',x.dataset.ag===P.ag);});},rolagem:[]});
@@ -621,5 +632,6 @@ init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e
 <script src="saga_modelos_editor.js?v=202612020959"></script>
 <script src="saga_visor.js?v=202612020959"></script>
 <script src="saga_peca_texto.js?v=202612020959"></script>
+<script src="saga_para_protocolar.js?v=202612020959"></script>
 </body>
 </html>

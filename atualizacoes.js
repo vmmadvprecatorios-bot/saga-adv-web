@@ -17,7 +17,10 @@ window.SAGA_ATUALIZACOES=[
  'Novo botão "+ Pedir à Luísa / Renata": pede um levantamento (por exemplo, por que alguns clientes ainda não foram protocolados) ou um relatório para o cliente. A resposta vem com um cartão por cliente, com botões para criar a tarefa, pedir a peça ou marcar como visto.',
  'Relatório para o cliente feito pela Luísa: depois de aprovado, o Word vai para a pasta "Relatórios processuais" da ficha.',
  'Os autos que sobem para a análise não ficam guardados: quando o trabalho com eles termina, o arquivo é apagado sozinho e fica na ficha a anotação de quando foram analisados e apagados.',
- 'Diligenciamentos mostra as petições aprovadas que ainda falta protocolar.'
+ 'Petição aprovada vai para "Prontas para protocolar": a pasta "Para protocolar" do cliente já traz a petição final e os documentos que ela cita, para baixar um a um ou tudo de uma vez.',
+ 'Botão "Já protocolei": anota na ficha, conclui a tarefa e a intimação e apaga a pasta "Para protocolar" (a petição final continua na pasta Petições).',
+ 'Botão "Ajustar" em cada etapa da petição, do pedido até depois de aprovada, com o comentário para a Renata.',
+ 'A Renata passa a usar os tópicos já escritos nos modelos do SAGA; tópico novo vem marcado para conferir.'
 ]},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',

@@ -43,6 +43,8 @@
 // Versão 3.11 (blocos 487-488, 01/12/2026, Dr. Victor pelo Diário 5): autos no SAGA e "Analisar agora": autos_para_analisar,
 // ler_autos (texto lido no navegador, guardado ao lado do PDF), entregar_analise_autos, pedir_peca_dos_autos, erro_na_analise_dos_autos.
 // Versão 3.12 (blocos 505-506, 02/12/2026, Dr. Victor): pedidos_para_mim, entregar_levantamento, entregar_relatorio_cliente.
+// Versão 3.13 (blocos 508-509, 02/12/2026, Dr. Victor): topicos_dos_modelos (tópicos prontos dos modelos revisados) e
+// entregar_peticao com os anexos do protocolo (pasta "Para protocolar" montada depois da aprovação).
 // Versão 3.10 (bloco 395, 22/11/2026, Dr. Victor pelo Diário 5): contestacoes (biblioteca das contestações da União por tese
 // e "tipo N", com as teses de defesa e a RÉPLICA do mesmo tipo); triagem_pendentes e pecas_pendentes trazem, quando o assunto
 // é réplica, as contestações da tese (contestacoes_para_replica): só consulta, ninguém decide sozinho.
@@ -863,8 +865,20 @@ const FERRAMENTAS: Ferramenta[] = [
   {
     name: "entregar_peticao", title: "Renata: entregar a petição para aprovação", muda: true,
     description: "SÓ PARA LOGIN DE AGENTE (Renata). Depois de gerar_peticao: entrega a petição para a REVISÃO da Luísa; revisada, ela vai para Meu dia > Para aprovar (com o prazo) e a ficha recebe 'Renata: petição pronta: ..., protocolar até dd/mm'. Se a revisão pedir correção, a peça volta na sua fila com revisao_da_luisa (corrija cada ponto e entregue de novo). Prazo em até 2 dias úteis vai direto para Para aprovar, marcada 'Não revisada'. resumo: 1 a 3 frases do que a petição pede; conferir: o que o Dr. Victor deve conferir (campos destacados, dado incerto). Ao aprovar, vira a tarefa 'Protocolar' de quem aprovou; nada é protocolado nem enviado por você.",
-    inputSchema: { type: "object", properties: { peca_id: { type: "string" }, resumo: { type: "string" }, conferir: { type: "string" } }, required: ["peca_id", "resumo"], additionalProperties: false },
-    rpc: "conector_peca_entregar", args: (a) => ({ p_peca: exigeUuid(a.peca_id, "o id da peça"), p_resumo: texto(a.resumo, 2000), p_conferir: texto(a.conferir, 1500) }),
+    inputSchema: { type: "object", properties: { peca_id: { type: "string" }, resumo: { type: "string" }, conferir: { type: "string" },
+      anexos: { type: "array", items: { type: "string" }, description: "ids dos documentos das pastas do cliente que a petição cita e vão junto no protocolo (até 20; só os que existem nas pastas). Depois da aprovação o SAGA monta a pasta 'Para protocolar' com a petição e esses anexos." } },
+      required: ["peca_id", "resumo"], additionalProperties: false },
+    rpc: "conector_peticao_entregar", args: (a) => ({ p_peca: exigeUuid(a.peca_id, "o id da peça"), p_resumo: texto(a.resumo, 2000), p_conferir: texto(a.conferir, 1500),
+      p_anexos: Array.isArray(a.anexos) ? a.anexos.slice(0, 20).map((x: unknown) => exigeUuid(x, "o id de um anexo")) : null }),
+  },
+  {
+    name: "topicos_dos_modelos", title: "Renata e Luísa: tópicos prontos dos modelos do SAGA",
+    description: "SÓ PARA LOGIN DE AGENTE. Os TÓPICOS já escritos nos modelos revisados do SAGA (da tese do processo e os gerais). acao 'listar' (com busca opcional: uma palavra do assunto, ex.: prescrição, honorários, gratuidade) devolve modelo_id, idx, título e o começo de cada tópico; acao 'ler' (modelo_id e idx) devolve os blocos do tópico para copiar como estão, trocando só os dados do caso. Use SEMPRE um tópico pronto; só escreva tópico novo quando nenhum tratar do assunto, com o título começando por 'TÓPICO NOVO (conferir):'.",
+    inputSchema: { type: "object", properties: { acao: { type: "string", enum: ["listar", "ler"] }, peca_id: { type: "string" }, busca: { type: "string" }, modelo_id: { type: "string" }, idx: { type: "number" } },
+      required: ["acao", "peca_id"], additionalProperties: false },
+    rpc: "conector_topicos_modelos", args: (a) => ({ p_acao: a.acao === "ler" ? "ler" : "listar", p_peca: exigeUuid(a.peca_id, "o id da peça"),
+      p_busca: a.busca ? texto(a.busca, 100) : null, p_modelo: a.modelo_id ? exigeUuid(a.modelo_id, "o id do modelo") : null,
+      p_idx: a.idx == null ? null : Math.round(Number(a.idx)) }),
   },
   {
     name: "devolver_peca", title: "Renata: devolver uma peça que não dá para fazer", muda: true,
@@ -1218,7 +1232,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.12" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.13" },
         instructions: INSTRUCOES,
       });
     }
