@@ -18,7 +18,10 @@ window.SAGA_ATUALIZACOES=[
  'Conferência da consulta (Pedido de busca) em cliente do Jurídico: o sistema preenche sozinho só o que estava vazio (nascimento, nome da mãe, profissão, órgão, cargo, situação vital).',
  'Ficha do cliente: telefones, e-mails e endereços mostram até 4 de cada vez e o resto rola dentro do quadro; Linha do tempo, Andamentos do tribunal e Comentários ficam juntos no fim.',
  'Botão do tribunal: o menu com os links abre ao lado do botão e dentro da tela, também com a letra maior.'
-]},
+,
+ 'Revisão de textos em Precatórios e RPV, Autos para baixar, Clientes por perfil e Fichas do agente: palavras mais claras e erros que dizem o que não deu certo.',
+ 'Autos para baixar: o botão "Subir autos" agora se chama "Enviar autos" e "Guardar e mandar para a Luísa" virou "Salvar e enviar para análise".',
+ 'Clientes por perfil: "Esconder filtros" virou "Ocultar filtros" e o ano de ingresso em branco mostra "Não informado".']},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
