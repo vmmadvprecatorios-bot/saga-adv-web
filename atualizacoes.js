@@ -11,6 +11,14 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-02',versao:'202612021056',itens:[
+ 'O tema não pisca mais ao trocar de tela: quem usa o modo claro (inclusive Vidro com foto de fundo) não vê mais a tela passar pelo escuro, nem logo depois de uma versão nova.',
+ 'Janelas com partes que rolam (como a do colaborador no Ponto): a roda do mouse rola a parte que está embaixo do mouse; fora da janela nada rola.',
+ 'Agenda do escritório: os prazos das tarefas que vieram de intimação aparecem para toda a equipe no dia do prazo, com o código do cliente; clique para abrir a tarefa.',
+ 'Conferência da consulta (Pedido de busca) em cliente do Jurídico: o sistema preenche sozinho só o que estava vazio (nascimento, nome da mãe, profissão, órgão, cargo, situação vital).',
+ 'Ficha do cliente: telefones, e-mails e endereços mostram até 4 de cada vez e o resto rola dentro do quadro; Linha do tempo, Andamentos do tribunal e Comentários ficam juntos no fim.',
+ 'Botão do tribunal: o menu com os links abre ao lado do botão e dentro da tela, também com a letra maior.'
+]},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',

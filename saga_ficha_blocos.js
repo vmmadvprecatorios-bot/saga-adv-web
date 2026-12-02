@@ -20,12 +20,14 @@
     {k:'processo',col:'meio',nome:'Processo (situação, fase, etiquetas, petição)'},
     {k:'dados',col:'meio',nome:'Dados do processo'},
     {k:'recursos',col:'meio',nome:'Recursos deste processo',resumo:function(c){var b=c.querySelector('.rec-tit b');return b?n(b.textContent,'recurso','recursos'):'nenhum';}},
-    {k:'andamentos',col:'meio',nome:'Andamentos no tribunal (CNJ)',resumo:function(c){var b=c.querySelector('.and-tit b');return b?n(b.textContent,'andamento','andamentos'):'';}},
     {k:'resumo_agente',col:'meio',nome:'Resumo do agente de petições'},
     {k:'checklists',col:'meio',nome:'Listas de verificação',resumo:function(c){var q=c.querySelectorAll('.checklist-bloco').length;return q?n(q,'lista de verificação','listas de verificação'):'nenhum';}},
     {k:'atendimentos',col:'meio',nome:'Atendimentos'},
-    // 21/11 (ideia 3 do check-up): começa FECHADO e só carrega quando a pessoa abre (saga_linha_tempo.js)
+    // 02/12 (Dr. Victor): os blocos do histórico do processo ficam JUNTOS no fim da coluna do meio, nesta ordem:
+    // Linha do tempo → Andamentos no tribunal (CNJ) → Comentários e histórico.
+    // 21/11 (ideia 3 do check-up): a Linha do tempo começa FECHADA e só carrega quando a pessoa abre (saga_linha_tempo.js)
     {k:'linha_tempo',col:'meio',nome:'Linha do tempo',fechadoPadrao:true},
+    {k:'andamentos',col:'meio',nome:'Andamentos no tribunal (CNJ)',resumo:function(c){var b=c.querySelector('.and-tit b');return b?n(b.textContent,'andamento','andamentos'):'';}},
     {k:'comentarios',col:'meio',nome:'Comentários e histórico',resumo:function(c){var q=c.querySelectorAll('#timeline .item-timeline:not(.evento-sistema)').length;return q?n(q,'comentário','comentários'):'nenhum comentário';}},
     {k:'retorno',col:'lado',nome:'Retorno agendado',resumo:function(c){var t=c.querySelector('#blocoRetorno .titulo-retorno,#blocoRetorno h4,#blocoRetorno strong,#blocoRetorno b');return t?curto(t.textContent):'';}},
     {k:'partes',col:'lado',nome:'Partes do processo',resumo:function(c){var t=c.querySelector('#secaoPartes > .secao-titulo');var m=t&&t.textContent.match(/\((\d+)\)/);return m?n(m[1],'parte','partes'):'';}},
