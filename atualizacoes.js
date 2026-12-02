@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-01',versao:'202612020128',itens:[
+{d:'2026-12-01',versao:'202612020151',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
  'Intimações: o botão "Mudar" do prazo agora se chama "Ajustar prazo".',
@@ -29,7 +29,10 @@ window.SAGA_ATUALIZACOES=[
  'Notas: o que você escreve fica guardado como rascunho neste computador enquanto escreve; se a internet cair ou a aba fechar, a nota volta de onde parou, com o aviso "Rascunho recuperado".',
  'Notas: ao sair de uma nota com alteração não salva, o sistema pergunta se quer salvar e sair, descartar ou continuar editando.',
  'Notas de senha e de e-mails funcionais continuam só gravando quando você clica em Salvar.',
- 'Janela de criar tarefa mais simples: à vista só o essencial (título, tipo, descrição, responsável, prazo e etiqueta); o resto fica em "Mais opções", que já abre sozinho quando a tarefa usa esses campos.']},
+ 'Janela de criar tarefa mais simples: à vista só o essencial (título, tipo, descrição, responsável, prazo e etiqueta); o resto fica em "Mais opções", que já abre sozinho quando a tarefa usa esses campos.',
+ 'Revisão de textos em Cartas, Pedidos de busca, Parceiros e Normas e prêmio: palavras mais claras e mensagens de erro que dizem o que não deu certo.',
+ 'Pedidos de busca: o botão "Soltar" agora se chama "Devolver à fila".',
+ 'Parceiros: "Pôr na lista" virou "Voltar à lista" e "Esconder clientes" virou "Ocultar clientes".']},
 {d:'2026-11-30',versao:'202612010149',itens:[
  'Nova tela Comunicação > Atualizações do SAGA: lista, dia a dia, o que mudou no sistema, com número e código de cada atualização e a versão que está no ar (também na Saúde do sistema).',
  'Autos no SAGA: em Autos para baixar, "Subir autos" lê o processo no seu próprio navegador e a Luísa analisa; o resultado chega em Para aprovar.',
