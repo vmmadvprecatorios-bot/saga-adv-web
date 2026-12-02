@@ -219,10 +219,10 @@
   // 01/12 (protótipo): acabamento METALIZADO por cima de qualquer cor (saga-metal = '1'; acompanha a conta pelo sagaSinc)
   try{if(localStorage.getItem('saga-metal')==='1')html.classList.add('saga-metal');}catch(e){}
   // fundo de cada cor antes da 1ª imagem ([escuro, claro]; a mesma lista do SAGA_FUNDOS no saga_ui.js)
-  var FUNDOS={azul:['#172234','#DAE3F1'],grafite:['#191714','#E7E6E4'],novembro:['#0B1B2C','#D6E8F5'],rosa:['#1E1219','#F4D7E5'],natal:['#0E1D16','#DDEEE4'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
+  var FUNDOS={azul:['#172234','#BCCFEB'],grafite:['#191714','#D9D5CF'],novembro:['#0B1B2C','#BAD7EE'],rosa:['#1E1219','#EEBAD2'],natal:['#0E1D16','#C3E5D1'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
     // 17/11 (Dr. Victor): cores em dobro (versão normal das cores de vidro) e o Ônix (preto e cinza)
-    profundo:['#0A1B2E','#D7E5F4'],ciano:['#06181E','#D7EFF4'],ambar:['#140F0A','#F2E6D9'],aurora:['#100C22','#DFDAF1'],onix:['#070707','#E0E0E0'],
-    rubi:['#2B0505','#FACACC'],bordo:['#1F080F','#EAB7C4'],ouro:['#261A00','#FFF0A6'],lima:['#0E1F08','#D2F3A7'],aco:['#06141B','#BFC6C6'],marsala:['#331015','#DFCFBB'],cafe:['#241A13','#FAF3E9'],mel:['#221C05','#FCECC3'],cereja:['#2B010B','#FFC7CD'],glacial:['#091B3C','#DDF0FF'],pistache:['#0F200E','#E8F6D5'],lavanda:['#21143A','#EFE9FF'],agua:['#002121','#D7FCF7'],carmim:['#3C070D','#FFD6DB'],areia:['#261A13','#FCEEDB'],eletrico:['#001F2E','#CAF9FF'],oliva:['#161E05','#EEF6D2'],pessego:['#32130C','#FFECE3'],esmeralda:['#071D16','#B7E8D3'],rosaantigo:['#2C141F','#F3D5DD'],champanhe:['#2A1805','#FCEDD1'],cobre:['#2C170B','#F7D6BB']};
+    profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],
+    rubi:['#2B0505','#F9BDC0'],bordo:['#1F080F','#E5A6B6'],ouro:['#261A00','#FFED8F'],lima:['#0E1F08','#CCF19D'],aco:['#06141B','#BAC2C2'],marsala:['#331015','#DCCCB8'],cafe:['#241A13','#F9F1E6'],mel:['#221C05','#FBE9BC'],cereja:['#2B010B','#FFBAC2'],glacial:['#091B3C','#D8EDFF'],pistache:['#0F200E','#E3F5CF'],lavanda:['#21143A','#ECE6FF'],agua:['#002121','#D0FBF5'],carmim:['#3C070D','#FFCFD5'],areia:['#261A13','#FBECD6'],eletrico:['#001F2E','#BFF7FF'],oliva:['#161E05','#EBF5CB'],pessego:['#32130C','#FFE9DF'],esmeralda:['#071D16','#ABE2CB'],rosaantigo:['#2C141F','#F1CFD8'],champanhe:['#2A1805','#FAEACB'],cobre:['#2C170B','#F5CFAF']};
   html.style.background=(FUNDOS[cor]||FUNDOS.azul)[tema==='light'?1:0];
   html.style.colorScheme=tema==='light'?'light':'dark';
   // 02/12 (Dr. Victor: "o tema pisca: claro vai para escuro e volta", sobretudo logo depois de versão nova): toda tela
@@ -1129,7 +1129,16 @@
     (document.head||html).appendChild(st);
     var NAO_TAG=/^(TD|TH|TR|TBODY|THEAD|TABLE|SPAN|A|B|I|EM|STRONG|SMALL|P|LI|UL|OL|INPUT|SELECT|OPTION|TEXTAREA|BUTTON|LABEL|IMG|BR|SCRIPT|STYLE|LINK|svg|path|g|circle|rect|line|text|use)$/i;
     function olhar(el){try{if(el&&el.nodeType===1&&!NAO_TAG.test(el.tagName)&&!el.closest(FORA)&&getComputedStyle(el).position==='fixed')cand.add(el);}catch(e){}}
-    function varrer(raiz){if(!raiz||raiz.nodeType!==1)return;olhar(raiz);var l=raiz.querySelectorAll('*');for(var i=0;i<l.length;i++)olhar(l[i]);}
+    // 02/12 (Dr. Victor: "Minhas Tarefas muito lenta"): o miolo de um bloco com content-visibility (ex.: cartão das
+    // tarefas fora da tela) não é lido: ler o estilo de cada pedaço dele obrigava o navegador a calcular o que ele ia pular.
+    function varrer(raiz){
+      if(!raiz||raiz.nodeType!==1)return;olhar(raiz);
+      var w=document.createTreeWalker(raiz,1,{acceptNode:function(el){
+        if(NAO_TAG.test(el.tagName))return 3;
+        try{var cs=getComputedStyle(el);if(cs.position==='fixed'&&!el.closest(FORA))cand.add(el);var cv=cs.contentVisibility;if(cv==='auto'||cv==='hidden')return 2;}catch(e){}
+        return 3;}});
+      while(w.nextNode()){}
+    }
     function ehAberta(el){
       if(!el.isConnected)return false;
       var cs=getComputedStyle(el);
@@ -1629,10 +1638,20 @@
   if(document.body)vigiarBody();else document.addEventListener('DOMContentLoaded',vigiarBody);
 
   // ---- cores ----
-  var tela=null;
+  var tela=null,memo={},memoChave='';
+  // 02/12 (Dr. Victor: "Minhas Tarefas muito lenta"): cada cor que não é #rrggbb (ex.: var(--gold)) era medida pondo um
+  // <span> na página e lendo o estilo dele; a cada mudança na tela o pintor automático fazia isso para cada rosca e o
+  // navegador recalculava o estilo da página INTEIRA a cada medida (0,9 s por redesenho no computador lento). Agora a
+  // medida fica guardada até o tema, a cor, o claro/escuro ou o metalizado mudarem.
+  function chaveTema(){var h=document.documentElement,b=document.body;return (h.getAttribute('data-cor')||'')+'|'+(b?b.getAttribute('data-theme'):'')+'|'+h.className.indexOf('saga-metal');}
   function rgb(cor,ref){
     var m=/^#([0-9a-f]{6})$/i.exec(String(cor||'').trim());
     if(m){var n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255];}
+    var ck=chaveTema();if(ck!==memoChave){memo={};memoChave=ck;}
+    var k=String(cor);if(memo[k])return memo[k].slice();
+    var v=rgbMedir(cor,ref);if(ref&&ref.isConnected)memo[k]=v.slice();return v;
+  }
+  function rgbMedir(cor,ref){
     var pai=ref&&ref.isConnected?(ref instanceof SVGElement?(ref.ownerSVGElement||ref).parentNode:ref):document.body;
     if(!pai)return [128,128,128];
     var s=document.createElement('span');s.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';s.style.color=cor;

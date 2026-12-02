@@ -64,18 +64,21 @@ PALETAS.forEach(P=>{
     '--t-top':hx(topE),'--t-topb':rgba(esc,.16),'--t-brand':hx(topTxE),'--t-brandb':hx(topDestE),'--t-ham':hx(topTxE),'--t-av':hx(topDestE),
     '--t-lat':'linear-gradient(180deg,'+hx(lat0)+' 0%,'+hx(lat1)+' 45%,'+hx(lat2)+' 100%)','--t-sec':hx(latSec),'--t-item':hx(latTx),'--t-icon':hx(latIc),'--t-ativo':hx(latAt),'--t-letra-botao':hx(letraBotaoE)};
   // ===== CLARO =====
-  const c1=mix(claro,vivo,.42),c2=mix(claro,vivo,.26),c3=mix(claro,vivo,.55);
-  const cp=mix(claro,BRANCO,.35),cp2=mix(claro,vivo,.12);
+  // 02/12 (Dr. Victor escolheu a proposta A, "Papel tingido", nas cores normais): sem branco misturado no painel;
+  // painel e fundo mais puxados para o tom vivo da paleta; texto >= 10, apagado >= 5,2, destaque >= 4,8; bordas mais firmes
+  const c1=mix(claro,vivo,.50),c2=mix(claro,vivo,.36),c3=mix(claro,vivo,.62);
+  const cp=mix(claro,vivo,.08),cp2=mix(claro,vivo,.18);
   const fundosC=[cp,cp2,c1];
-  const ctx=aj(esc,fundosC,9,PRETO),cmu=aj(mix(esc,meio,.5),fundosC,4.6,PRETO);
-  const cg=aj(t[Math.max(0,n-3)],fundosC.concat([BRANCO]),4.6,PRETO),cgl=aj(t[Math.max(0,n-3)],[cp],3.6,PRETO),cgd=aj(esc2,[cp],7,PRETO);
+  const ctx=aj(esc,fundosC,10,PRETO),cmu=aj(mix(esc,meio,.5),fundosC,5.2,PRETO);
+  const cg=aj(t[Math.max(0,n-3)],fundosC.concat([BRANCO]),4.8,PRETO),cgl=aj(t[Math.max(0,n-3)],[cp],3.6,PRETO),cgd=aj(esc2,[cp],7,PRETO);
   const ctop=ateLum(esc2,.025,PRETO),ctopTx=aj(claro,[ctop],9,BRANCO),ctopMu=aj(mix(claro,ctop,.35),[ctop],4.6,BRANCO),ctopDest=aj(vivo,[ctop],4.6,BRANCO);
   const cl0=mix(claro,vivo,.5),cl1=mix(claro,vivo,.6),cl2=mix(claro,vivo,.7);
   const clTx=aj(esc,[cl0,cl1,cl2],9,PRETO),clSec=aj(mix(esc,meio,.4),[cl0,cl1,cl2],4.6,PRETO),clIc=aj(esc2,[cl0,cl1,cl2],4.6,PRETO),clAt=aj(esc2,[cl0,cl1,cl2],4.6,PRETO);
   const C={'--navy-1':hx(c1),'--navy-2':hx(c2),'--navy-3':hx(c3),'--panel':hx(cp),'--panel-2':hx(cp2),'--panel-solid':hx(cp),
-    '--border':rgba(esc,.22),'--border-soft':rgba(esc,.13),'--text':hx(ctx),'--muted':hx(cmu),'--gold':hx(cg),'--gold-light':hx(cgl),'--gold-deep':hx(cgd),'--info':hx(cg),
+    '--border':rgba(esc,.30),'--border-soft':rgba(esc,.19),'--text':hx(ctx),'--muted':hx(cmu),'--gold':hx(cg),'--gold-light':hx(cgl),'--gold-deep':hx(cgd),'--info':hx(cg),
     '--shadow':'0 10px 28px '+rgba(esc,.16),
-    '--t-zeb1':hx(cp),'--t-zeb2':hx(cp2),'--t-zebh':hx(mix(claro,vivo,.22)),'--t-hoje':hx(mix(claro,vivo,.35)),
+    '--sb-sec':'color-mix(in srgb,var(--text) 9%,transparent)','--sb-sec-borda':'color-mix(in srgb,var(--text) 34%,transparent)','--sb-sec-hover':'color-mix(in srgb,var(--text) 14%,transparent)',
+    '--t-zeb1':hx(cp),'--t-zeb2':hx(cp2),'--t-zebh':hx(mix(claro,vivo,.28)),'--t-hoje':hx(mix(claro,vivo,.42)),
     '--t-top':hx(ctop),'--t-topb':'rgba(0,0,0,.18)','--t-brand':hx(ctopTx),'--t-brandb':hx(ctopDest),'--t-ham':hx(ctopTx),'--t-av':hx(cg),'--t-topmu':hx(ctopMu),
     '--t-lat':'linear-gradient(180deg,'+hx(cl0)+' 0%,'+hx(cl1)+' 45%,'+hx(cl2)+' 100%)','--t-latb':rgba(esc,.16),'--t-sec':hx(clSec),'--t-item':hx(clTx),'--t-icon':hx(clIc),'--t-ativo':hx(clAt),
     '--t-hover':rgba(esc,.08),'--t-ativobg':rgba(esc2,.16),'--t-letra-botao':'#FFFFFF'};

@@ -35,13 +35,18 @@ const B='body[data-theme="light"]';
 CORES.forEach(c=>{
   const sf=c.sf,k=c.neutro?0:1;
   // fundo e superfícies: a página é a parte mais "puxada" para a cor; o painel é mais claro, mas tingido (nada de branco puro)
-  const n1=hsl(c.hf,Math.min(.6,sf*1.0),c.neutro?.84:.86),n2=hsl(c.hf,Math.min(.6,sf*1.0),c.neutro?.88:.90),n3=hsl(c.hf,Math.min(.6,sf*1.0),c.neutro?.80:.82);
-  const pn=hsl(c.hf,Math.min(.55,sf*.9),c.neutro?.955:.955),pn2=hsl(c.hf,Math.min(.55,sf*.9),c.neutro?.915:.925);
+  // 02/12 (Dr. Victor escolheu a proposta A, "Papel tingido", em TODAS as cores normais; os vidros ficam como
+  // estavam): painel 90% de luz (antes 95,5%) e mais saturado, fundo 79% (antes 86%), bordas mais firmes,
+  // texto >= 10, apagado >= 5,2 e destaque >= 4,8. Uma cor que precise do claro antigo: papel:false nela.
+  const PT=c.papel!==false;
+  const sF=c.neutro?0:PT?Math.min(.6,sf*1.1+.04):Math.min(.6,sf*1.0),sP=c.neutro?0:PT?Math.min(.6,sf*1.15+.05):Math.min(.55,sf*.9);
+  const n1=hsl(c.hf,sF,PT?.79:c.neutro?.84:.86),n2=hsl(c.hf,sF,PT?.83:c.neutro?.88:.90),n3=hsl(c.hf,sF,PT?.75:c.neutro?.80:.82);
+  const pn=hsl(c.hf,sP,PT?.90:.955),pn2=hsl(c.hf,sP,PT?.865:c.neutro?.915:.925);
   const fundos=[pn,pn2,n1];
-  const tx=aj(c.hf,Math.min(.5,sf),.15,fundos,9,false);
-  const mu=aj(c.hf,Math.min(.25,sf),.38,fundos,4.6,false);
+  const tx=aj(c.hf,Math.min(.5,sf),PT?.14:.15,fundos,PT?10:9,false);
+  const mu=aj(c.hf,Math.min(.25,sf),PT?.34:.38,fundos,PT?5.2:4.6,false);
   // destaque: legível sobre o painel e com letra branca por cima (botão cheio)
-  const gold=c.neutro?hsl(0,0,.18):aj(c.h,c.s,.44,fundos.concat([BRANCO]),4.6,false);
+  const gold=c.neutro?hsl(0,0,.18):aj(c.h,c.s,PT?.40:.44,fundos.concat([BRANCO]),PT?4.8:4.6,false);
   const gl=c.neutro?hsl(0,0,.30):aj(c.h,c.s,.52,[pn],3.6,false);
   const gd=c.neutro?hsl(0,0,.08):hsl(c.h,c.s,Math.max(.14,lum(gold)>.08?.26:.22));
   const borda=hsl(c.hf,Math.min(.5,sf+.1),.2);
@@ -54,14 +59,17 @@ CORES.forEach(c=>{
   const laTx=aj(c.hf,Math.min(.5,sf),.14,[la0,la1,la2],9,false),laSec=aj(c.hf,Math.min(.3,sf),.36,[la0,la1,la2],4.6,false),laIc=aj(c.hf,Math.min(.4,sf),.30,[la0,la1,la2],4.6,false);
   const laAt=c.neutro?hsl(0,0,.10):aj(c.h,c.s,.36,[la0,la1,la2],4.6,false);
   const v={'--navy-1':hx(n1),'--navy-2':hx(n2),'--navy-3':hx(n3),'--panel':hx(pn),'--panel-2':hx(pn2),'--panel-solid':hx(pn),
-    '--border':rgba(borda,.24),'--border-soft':rgba(borda,.14),'--text':hx(tx),'--muted':hx(mu),'--gold':hx(gold),'--gold-light':hx(gl),'--gold-deep':hx(gd),'--info':hx(gold),
+    '--border':rgba(borda,PT?.32:.24),'--border-soft':rgba(borda,PT?.20:.14),'--text':hx(tx),'--muted':hx(mu),'--gold':hx(gold),'--gold-light':hx(gl),'--gold-deep':hx(gd),'--info':hx(gold),
     '--shadow':'0 10px 28px '+rgba(borda,.16),
-    '--t-zeb1':hx(pn),'--t-zeb2':hx(pn2),'--t-zebh':hx(hsl(c.hf,Math.min(.55,sf*.95),.88)),'--t-hoje':hx(c.neutro?hsl(0,0,.84):hsl(c.h,c.s*.6,.86)),
+    '--sb-sec':'color-mix(in srgb,var(--text) 9%,transparent)','--sb-sec-borda':'color-mix(in srgb,var(--text) 34%,transparent)','--sb-sec-hover':'color-mix(in srgb,var(--text) 14%,transparent)',
+
+    '--t-zeb1':hx(pn),'--t-zeb2':hx(pn2),'--t-zebh':hx(PT?hsl(c.hf,sP,.825):hsl(c.hf,Math.min(.55,sf*.95),.88)),'--t-hoje':hx(c.neutro?hsl(0,0,.84):hsl(c.h,c.s*.6,PT?.80:.86)),
     '--t-top':hx(tp),'--t-topb':'rgba(0,0,0,.18)','--t-brand':hx(tpTx),'--t-brandb':hx(tpDest),'--t-ham':hx(tpTx),'--t-av':hx(c.neutro?hsl(0,0,.40):hsl(c.h,c.s,.50)),
     '--t-topmu':hx(tpMu),'--t-lat':'linear-gradient(180deg,'+hx(la0)+' 0%,'+hx(la1)+' 45%,'+hx(la2)+' 100%)','--t-latb':rgba(borda,.16),'--t-sec':hx(laSec),'--t-item':hx(laTx),'--t-icon':hx(laIc),'--t-ativo':hx(laAt),
     '--t-latfundo':hx(la1),'--t-hover':rgba(borda,.08),'--t-ativobg':rgba(c.neutro?[0,0,0]:hsl(c.h,c.s,.45),.16)};
   out.push(c.sel+' '+B+'{'+Object.keys(v).map(x=>x+':'+v[x]+'!important').join(';')+'}');
   out.push(c.sel+':has(> '+B+'),'+c.sel+' '+B+'{background:linear-gradient(180deg,'+hx(n2)+','+hx(n1)+') fixed!important}');
+  c.res={fundoClaro:hx(n2),amostraClaro:[hx(n1),hx(pn),hx(gold)]};
   rel.push(c.id.padEnd(9)+' texto '+ct(tx,pn2).toFixed(1)+' | apagado '+Math.min(...fundos.map(f=>ct(mu,f))).toFixed(1)+' | destaque '+Math.min(...fundos.map(f=>ct(gold,f))).toFixed(1)+' | branco/destaque '+ct(BRANCO,gold).toFixed(1)+
     ' | barra '+ct(tpTx,tp).toFixed(1)+'/'+ct(tpDest,tp).toFixed(1)+' | menu '+ct(laTx,la2).toFixed(1)+'/'+ct(laSec,la2).toFixed(1)+'/'+ct(laAt,la2).toFixed(1)+'  fundo '+hx(n1)+' painel '+hx(pn));
 });
@@ -119,6 +127,9 @@ const INI='/* ===== MODO CLARO COM A COR (19/11/2026, Dr. Victor) — gerado por
 const FIM='/* ===== fim do MODO CLARO COM A COR ===== */';
 const bloco=INI+'\n'+out.join('\n')+'\n'+regras.trim()+'\n'+VIDRO.trim()+'\n'+FIM;
 console.log(rel.join('\n'));
+// valores para copiar (fundo antes da 1ª imagem e as amostras de Preferências): SAGA_FUNDOS/FUNDOS = 2º valor; AMOSTRAS = posições 4 a 6
+console.log('\nFUNDOS_CLARO: '+JSON.stringify(Object.fromEntries(CORES.map(c=>[c.id,c.res.fundoClaro]))));
+console.log('AMOSTRAS_CLARO: '+JSON.stringify(Object.fromEntries(CORES.map(c=>[c.id,c.res.amostraClaro]))));
 if(process.argv.includes('--gravar')){
   const f=path.join(__dirname,'..','saga_tema.css');const antes=fs.readFileSync(f,'utf8');
   let novo;const i=antes.indexOf(INI),j=antes.indexOf(FIM);

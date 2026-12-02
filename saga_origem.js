@@ -105,7 +105,8 @@ window.SagaOrigem = (function () {
   // mostra/esconde com o movimento do sistema (sagaRecolher respeita "Efeitos de movimento")
   function mostrar(el, sim) {
     if (!el) return;
-    if (sim === !el.hidden) return;
+    if ((el._recolhendo ? !el.inert : !el.hidden) === sim) return;
+    el.inert = !sim;
     if (window.sagaRecolher) window.sagaRecolher(el, !sim); else el.hidden = !sim;
   }
 
@@ -164,7 +165,7 @@ window.SagaOrigem = (function () {
       var vQual = !!st.redes, vCamp = st.camp === 'sim';
       if (animar) { mostrar(wrapQual, vQual); mostrar(wrapCamp, vCamp); }
       else { wrapQual.hidden = !vQual; wrapCamp.hidden = !vCamp; }
-      if (selO.value !== '__nova') nova.hidden = true;
+      if (selO.value !== '__nova') mostrar(nova, false);
     }
     // a campanha escolhida traz a rede principal dela, se a origem ainda estiver em branco
     function usarRedeDaCampanha(c) {
@@ -197,8 +198,7 @@ window.SagaOrigem = (function () {
     var achou = q('achou');
     q('msg').addEventListener('input', function () {
       var v = this.value, c = acharCodigo(v);
-      if (!v.trim()) { achou.hidden = true; return; }
-      achou.hidden = false;
+      if (!v.trim()) { mostrar(achou, false); return; }
       if (c) {
         st.camp = 'sim'; st.campanha = c.id;
         if (c.origem_id && origem(c.origem_id)) { var oc = origem(c.origem_id); st.redes = oc.rede ? 'sim' : 'nao'; st.origem = oc.id; }
@@ -209,6 +209,7 @@ window.SagaOrigem = (function () {
         achou.classList.add('nao');
         achou.textContent = 'Nenhum código de campanha nesta mensagem. Marque abaixo, se souber.';
       }
+      mostrar(achou, true);
     });
     atualizar(false);
     return {

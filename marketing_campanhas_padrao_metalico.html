@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612021654"></script>
+<script src="saga_guard.js?v=202612021640"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -48,7 +48,11 @@ a.btn-secondary{text-decoration:none}
 .tabs{display:flex;gap:6px;padding:5px;border-radius:13px;margin-bottom:18px;background:var(--panel);border:1px solid var(--border-soft);max-width:max-content;overflow-x:auto}
 .tab-btn{padding:9px 14px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:7px}
 .tab-btn .qtd{font-size:10px;padding:1px 7px;border-radius:9px;background:color-mix(in srgb,var(--text) 10%,transparent)}
-.tab-pane{display:none}.tab-pane.ativo{display:block}
+.mk-abas-conteudo{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+.tab-pane{display:none;grid-area:1/1;opacity:0}.tab-pane.ativo{display:block;opacity:1}
+.mk-abas-conteudo.movendo > .tab-pane{transition:opacity 300ms cubic-bezier(.22,.78,.25,1),display 300ms allow-discrete}
+@starting-style{.mk-abas-conteudo.movendo > .tab-pane.ativo{opacity:0}}
+html.saga-sem-movimento .mk-abas-conteudo.movendo > .tab-pane{transition:none}
 
 .panel{background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);padding:18px}
 .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -388,7 +392,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
 .gasto-linha .nao-soma{font-size:9.5px;font-weight:500;color:var(--muted);border:1px dashed var(--border-soft);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
 @media(max-width:700px){.mp-graf{height:180px}.mp-rank{grid-template-columns:1fr}.mp-robo .acoes{width:100%}.mp .mp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612021654">
+<link rel="stylesheet" href="saga_tema.css?v=202612021640">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -428,6 +432,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
     <button class="tab-btn" data-aba="painel" type="button">Painel</button>
   </div>
 
+  <div class="mk-abas-conteudo" data-saga-movimento-proprio>
   <section class="tab-pane ativo" id="aba-artes">
     <nav class="mk-faixa" id="mkPastas" aria-label="Pastas do marketing"></nav>
     <nav class="mk-faixa sub" id="mkSub" aria-label="Campanhas da pasta" hidden></nav>
@@ -452,6 +457,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
   <section class="tab-pane" id="aba-painel">
     <div class="mp" id="painelMkt"></div>
   </section>
+  </div>
 </main>
 </div>
 
@@ -628,12 +634,12 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612021654"></script>
-<script src="saga_texto.js?v=202612021654"></script>
-<script src="saga_roscas.js?v=202612021654"></script>
-<script src="saga_origem.js?v=202612021654"></script>
-<script src="saga_mencoes.js?v=202612021654"></script>
-<script src="saga_pdf.js?v=202612021654"></script>
+<script src="saga_ui.js?v=202612021640"></script>
+<script src="saga_texto.js?v=202612021640"></script>
+<script src="saga_roscas.js?v=202612021640"></script>
+<script src="saga_origem.js?v=202612021640"></script>
+<script src="saga_mencoes.js?v=202612021640"></script>
+<script src="saga_pdf.js?v=202612021640"></script>
 <script>
 /* =====================================================================
    MARKETING (dados reais do banco; bloco 144, 10/11/2026)
@@ -865,6 +871,12 @@ function chipPasta(p,nome,n,o){
     +(o.ico?'<span class="ico">'+o.ico+'</span>':'')+(o.cor?'<span class="bolinha'+(o.sub?' camp':'')+'" style="--c:'+esc(o.cor)+'"></span>':'')
     +'<span class="t">'+esc(nome)+'</span><span class="n">'+n+'</span></button>';
 }
+function mkRecolher(el,ocultar,fim){
+  if((el._recolhendo ? el.inert : el.hidden)===ocultar)return;
+  el.inert=ocultar;
+  if(window.sagaRecolher)window.sagaRecolher(el,ocultar,fim);
+  else{el.hidden=ocultar;if(fim)fim();}
+}
 function renderPastas(){
   if(!state.pode.verMateriais)return;
   var el=document.getElementById('mkPastas'),sub=document.getElementById('mkSub'),p=state.pasta,campAtual=p.tipo==='camp'?campDe(p.id):null;
@@ -883,12 +895,12 @@ function renderPastas(){
   // faixa de baixo: as campanhas da pasta escolhida
   var temaSel=p.tipo==='tema'?p.id:p.tipo==='sem'?'__sem':campAtual?(temaAtivoId(campAtual.tema_id)?campAtual.tema_id:'__sem'):null;
   var cs=temaSel==='__sem'?campsSem:temaSel?state.campanhas.filter(function(c){return c.tema_id===temaSel;}):[];
-  if(!cs.length){sub.hidden=true;sub.innerHTML='';return;}
+  if(!cs.length){mkRecolher(sub,true,function(){sub.innerHTML='';});return;}
   var t=temaSel==='__sem'?null:temaDe(temaSel),cor=t&&t.cor||'#8a94a8';
   var total=temaSel==='__sem'?sem:state.materiais.filter(function(m){return m.tema_id===temaSel;}).length;
   sub.innerHTML='<span class="mk-rot">Campanhas</span>'+chipPasta(temaSel==='__sem'?{tipo:'sem'}:{tipo:'tema',id:temaSel},'Todas',total,{sub:true})
     +cs.map(function(c){return chipPasta({tipo:'camp',id:c.id},c.nome,state.materiais.filter(function(m){return m.campanha_id===c.id;}).length,{sub:true,cor:cor});}).join('');
-  sub.hidden=false;
+  mkRecolher(sub,false);
 }
 function escolherPasta(k){
   state.pasta=lerChave(k);guardar('saga-mkt-pasta',chavePasta(state.pasta));
@@ -977,15 +989,15 @@ function grupoFixo(el,html,attr,valor){if(!el.dataset.montado){el.innerHTML=html
 function renderBarraArtes(base){
   grupoFixo(document.getElementById('segVisao'),[['quadros','Quadros',ICO.quadros],['kanban','Por situação',ICO.kanban],['lista','Lista',ICO.lista]].map(function(o){return '<button type="button" data-visao="'+o[0]+'">'+o[2]+o[1]+'</button>';}).join(''),'data-visao',state.visaoArt);
   var ps=document.getElementById('pillsSit');
-  ps.hidden=state.visaoArt==='kanban';
   var ops=[['todos','Todas']].concat(ORDEM_FLUXO.filter(function(k){return k!=='rascunho'||base.some(function(m){return m.status_fluxo==='rascunho';});}).map(function(k){return [k,FLUXO[k].nome];}));
   var chaves=ops.map(function(o){return o[0];}).join(',');
   if(ps.dataset.chaves!==chaves){ps.dataset.chaves=chaves;ps.innerHTML=ops.map(function(o){return '<button class="pill" data-sit="'+o[0]+'" type="button">'+esc(o[1])+'<span class="n"></span></button>';}).join('');}
   if(ops.every(function(o){return o[0]!==state.filtroSit;}))state.filtroSit='todos';
   ps.querySelectorAll('[data-sit]').forEach(function(b){var k=b.dataset.sit,n=k==='todos'?base.length:base.filter(function(m){return m.status_fluxo===k;}).length;b.querySelector('.n').textContent=n;b.classList.toggle('active',k===state.filtroSit);});
   var st=document.getElementById('segTam');
-  st.hidden=state.visaoArt!=='quadros';
   grupoFixo(st,[['p','P','Quadros pequenos'],['m','M','Quadros médios'],['g','G','Quadros grandes']].map(function(o){return '<button type="button" data-tam="'+o[0]+'" title="'+o[2]+'" aria-label="'+o[2]+'">'+o[1]+'</button>';}).join(''),'data-tam',state.tamArt);
+  mkRecolher(ps,state.visaoArt==='kanban');
+  mkRecolher(st,state.visaoArt!=='quadros');
 }
 function vazioArtes(){
   var p=state.pasta,txt;
@@ -1047,9 +1059,9 @@ function atualizarMarcar(){
   b.textContent=state.marcando?'Clique no lugar da arte (Esc cancela)':'Marcar ponto na arte';
   var a=document.getElementById('mvArte');if(a)a.classList.toggle('marcando',state.marcando);
   var av=document.getElementById('mvPinoAviso');
-  if(state.pino){av.hidden=false;av.innerHTML='<span class="pino-mini" style="--c:var(--gold);color:#1a1a1a">+</span><span>Ponto marcado: o comentário (ou o pedido de ajuste) fica nesse lugar da arte.</span><button class="lnk" type="button" id="mvTirarPino">Tirar ponto</button>';
+  if(state.pino){av.innerHTML='<span class="pino-mini" style="--c:var(--gold);color:#1a1a1a">+</span><span>Ponto marcado: o comentário (ou o pedido de ajuste) fica nesse lugar da arte.</span><button class="lnk" type="button" id="mvTirarPino">Tirar ponto</button>';
     document.getElementById('mvTirarPino').addEventListener('click',function(){state.pino=null;atualizarMarcar();var m=state.materiais.find(function(x){return x.id===state.matAberto;});if(m)desenharPinos(m);});}
-  else{av.hidden=true;av.innerHTML='';}
+  mkRecolher(av,!state.pino,function(){if(!state.pino)av.innerHTML='';});
   document.getElementById('mvTextoLabel').textContent=state.pino?'Comentário no ponto marcado':'Comentário';
 }
 function opcoesTemas(sel,inclSem,pode){
@@ -2075,7 +2087,7 @@ function abrirRobo(){
   document.getElementById('rbContas').value=(r.contas||[]).join(', ');
   document.getElementById('rbAtivo').checked=r.ativo!==false;
   var res=document.getElementById('rbRes');res.textContent='';res.className='rb-res';
-  var como=document.getElementById('rbComo');como.hidden=!!r.configurado;document.getElementById('rbComoBtn').setAttribute('aria-expanded',String(!como.hidden));
+  var como=document.getElementById('rbComo');como.inert=como.hidden=!!r.configurado;document.getElementById('rbComoBtn').setAttribute('aria-expanded',String(!como.hidden));
   abrirModal('modalRoboMeta');
 }
 async function salvarRobo(testar){
@@ -2110,8 +2122,8 @@ function ligarPainel(){
   document.getElementById('rbSalvar').addEventListener('click',function(){salvarRobo(false);});
   document.getElementById('rbTestar').addEventListener('click',function(){salvarRobo(true);});
   document.getElementById('rbComoBtn').addEventListener('click',function(){
-    var c=document.getElementById('rbComo'),abrir=c.hidden;this.setAttribute('aria-expanded',String(abrir));
-    if(window.sagaRecolher)sagaRecolher(c,!abrir);else c.hidden=!abrir;
+    var c=document.getElementById('rbComo'),abrir=this.getAttribute('aria-expanded')!=='true';
+    this.setAttribute('aria-expanded',String(abrir));mkRecolher(c,!abrir);
   });
   var tr=null;window.addEventListener('resize',function(){clearTimeout(tr);tr=setTimeout(function(){if(painelVisivel())desenharGraficoMes();},200);});
 }
@@ -2120,7 +2132,11 @@ function ligarPainel(){
 function trocarAba(aba,naoGuardar){
   state.aba=aba;
   document.querySelectorAll('#abas .tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.aba===aba);});
-  document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.toggle('ativo',p.id==='aba-'+aba);});
+  document.querySelector('.mk-abas-conteudo').classList.toggle('movendo',!naoGuardar);
+  document.querySelectorAll('.tab-pane').forEach(function(p){
+    var mostrar=p.id==='aba-'+aba;
+    p.classList.toggle('ativo',mostrar);p.inert=!mostrar;
+  });
   if(!naoGuardar)guardar('saga-mkt-aba',aba);
   if(aba==='painel')desenharGraficoMes();
 }

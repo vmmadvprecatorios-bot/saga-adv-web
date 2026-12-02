@@ -11,7 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021654',itens:[
+{d:'2026-12-02',versao:'202612021640',itens:[
+ 'Minhas Tarefas mais rápida: a tela desenha só o que está à vista (quadro, lista ou resumo), os cartões fora da tela esperam a vez e trocar entre Quadro e Lista ficou leve de novo.',
+ 'Modo claro das cores normais com mais cor e menos branco (papel tingido): cartões, bordas e botões mais visíveis e texto mais fácil de ler. Os temas de vidro continuam como estavam.',
+ 'Planilha do Jurídico e da Captação: coluna Esfera (Federal, Estadual ou Municipal), calculada pelo órgão e pelo cargo do perfil, com filtro e Organizar por no Kanban.',
+ 'Planilha do Jurídico e da Captação: colunas novas Cargo e Situação funcional (e Órgão, em Colunas), vindas do perfil do cliente, com filtro, ordem e Organizar por no Kanban; para alterar, use a ficha.',
  'Tarefas de prazo que vêm de intimação: o responsável conclui, comenta e muda a coluna; título, prazo e responsável só são alterados pelo Dr. Victor e pela Hevelyn.',
  'Ficha do cliente: no título do Processo e do Painel lateral, botões Abrir tudo e Recolher tudo só daquele lado, e a chavinha Um de cada vez (abrir um bloco fecha o que estava aberto ali).',
  'O tema não pisca mais ao trocar de tela: quem usa o modo claro (inclusive Vidro com foto de fundo) não vê mais a tela passar pelo escuro, nem logo depois de uma versão nova.',
@@ -36,6 +40,12 @@ window.SAGA_ATUALIZACOES=[
  'A Luísa e a Renata trabalham só para o Dr. Victor e a Hevelyn: só eles mandam autos, pedidos e recados para elas.',
  'Botão "Ajustar" em cada etapa da petição, do pedido até depois de aprovada, com o comentário para a Renata.',
  'A Renata passa a usar os tópicos já escritos nos modelos do SAGA; tópico novo vem marcado para conferir.',
+ 'Ponto > Cadastro: novo quadro "Férias e licenças". Escolha a pessoa e o período (de/até) e o sistema marca todos os dias de uma vez, sem marcar dia a dia; dá para editar o período ou desfazer.',
+ 'Manual do SAGA atualizado: novo passo a passo de Férias e licenças por período, no capítulo do Ponto.',
+ 'Movimento mais suave: avisos dentro das telas, linhas das Cartas, troca entre Quadro e Lista nas Tarefas, seções do Painel geral e do Marketing, e campos como "Outro motivo" agora aparecem e somem aos poucos, sem salto.',
+ 'Com a chavinha "Efeitos de movimento" desligada, tudo continua trocando na hora.',
+ 'Revisão de textos em Relatórios dos clientes, Disparos de e-mail, Para aprovar e Enviar documento: palavras mais claras e erros que dizem o que não deu certo.',
+ 'Disparos de e-mail: "Rodar agora" agora se chama "Iniciar rodada de envio" e "Pôr na fila" virou "Adicionar à fila".',
  'Autos para baixar: novo botão "+ Processo fora da lista" para escolher qualquer processo do sistema e enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa (só o Dr. Victor e a Hevelyn).'
 ]},
 {d:'2026-12-01',versao:'202612020224',itens:[

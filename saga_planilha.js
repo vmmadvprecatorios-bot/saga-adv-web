@@ -24,7 +24,24 @@ window.SagaPlanilha=(function(){
   // dentro das caixinhas de marcar: escolher só "(Vazias)" escondia tudo (vistoria 09/11). VAZIO_ANTIGO converte filtros guardados.
   var VAZIO='__saga_vazio__',VAZIO_ANTIGO='\u0000vazio';
   function trocaVazioAntigo(lista){return (lista||[]).map(function(v){return v===VAZIO_ANTIGO||v==='\ufffdvazio'?VAZIO:v;});}
-  var SISTEMA_SO_LEITURA=['processo.codigo','processo.fase','processo.criado_em','processo.atualizado_em','processo.providencia'];
+  // 02/12 (Dr. Victor; bloco 518): colunas do PERFIL do cliente titular (pessoas.dados_extra.perfil): só leitura aqui
+  // (editar pela ficha, com a trava do Jurídico); filtro e Kanban agrupam sem acento, sem maiúscula e sem espaço sobrando.
+  var COLS_PERFIL={'pessoa.cargo':'perfil_cargo','pessoa.situacao_funcional':'perfil_situacao','pessoa.orgao':'perfil_orgao','pessoa.esfera':'esfera'};
+  // 02/12 (Dr. Victor: "faça a esfera por regra também"; bloco 519): Esfera calculada, não gravada. MESMA regra da
+  // perfil_esfera() do banco (mudou uma, mudar a outra): Portal = Federal; prefeitura/município = Municipal; marcas
+  // federais = Federal; estado/PM/TJ/Detran/SEFAZ... = Estadual; sem pista = vazio.
+  var RE_MUNICIPAL=/(prefeitura|municip|camara (de vereadores|municipal)|\bdmtt\b|\biprev\b)/,
+    RE_FEDERAL=/(federal|seguro social|instituto nacional|\buniao\b|ministerio|\bmin\.|\binss\b|\buf[a-z]{1,3}\b|\bif[a-z]{2}\b|\bpf\b|\bprf\b|\bdpf\b|\bdprf\b|receita|\btrf|\btre[- ]|\btrt|\bdnit\b|\bdnocs\b|ibama|icmbio|funasa|funai|fundacao nacional|\bagu\b|\bpgfn\b|\bibge\b|\bincra\b|exercito|marinha|aeronautica|\bcomaer\b|\bmapa\b|\bmcti\b|\bmre\b|\bmpdg\b|siape|banco do brasil|banco bras|caixa economica|\bcef\b|correios|ebserh)/,
+    RE_ESTADUAL=/(\bestad(o|ual)\b|secretaria de estado|policia (militar|civil)|bombeiro|tribunal de justica|\btj[a-z]{2}\b|assembleia|detran|\bseduc\b|\bsefaz\b|uneal|uncisal|alagoas previdencia|\bpm[a-z]{2}\b)/;
+  function esferaPerfil(pe){
+    if(!pe)return null;if(pe.perfil_portal)return 'Federal';
+    var t=' '+norm((pe.perfil_orgao||'')+' '+(pe.perfil_cargo||''))+' ';if(!t.trim())return null;
+    if(RE_MUNICIPAL.test(t))return 'Municipal';if(RE_FEDERAL.test(t))return 'Federal';if(RE_ESTADUAL.test(t))return 'Estadual';return null;}
+  // começam escondidas (aparecem em "Colunas"); Cargo e Situação funcional começam à vista
+  var PERFIL_OCULTA_PADRAO=['pessoa.orgao'];
+  function ehPerfil(c){return !!(c&&COLS_PERFIL[c.campo_sistema]);}
+  function chavePerfil(v){return norm(String(v).replace(/\s+/g,' ').replace(/[\s.;,:-]+$/,'').trim());}
+  var SISTEMA_SO_LEITURA=['processo.codigo','processo.fase','processo.criado_em','processo.atualizado_em','processo.providencia','pessoa.cargo','pessoa.situacao_funcional','pessoa.orgao','pessoa.esfera'];
   // colunas preenchidas sozinhas pelo sistema (não se edita na planilha nem se arrasta no Kanban)
   var COLUNAS_AUTOMATICAS=['captacao.carta'];
   // Colunas que só fazem sentido numa fase
@@ -94,6 +111,8 @@ window.SagaPlanilha=(function(){
       case 'processo.providencia':return p.providencia_atual;
       case 'processo.origem':return p.origem_id;
       case 'processo.campanha':return p.campanha_origem_id;
+      case 'pessoa.esfera':return esferaPerfil(pe);
+      case 'pessoa.cargo':case 'pessoa.situacao_funcional':case 'pessoa.orgao':{var vp=pe[COLS_PERFIL[c.campo_sistema]];vp=vp==null?'':String(vp).replace(/\s+/g,' ').trim();return vp||null;}
     }
     return (p.campos||{})[c.id];
   }
@@ -136,7 +155,7 @@ window.SagaPlanilha=(function(){
     var ops=(typeof opsCache!=='undefined'&&opsCache[c.id])||null;if(ops)for(var i=0;i<ops.length;i++)if(String(ops[i].id)===String(k))return i;
     return null;
   }
-  function chave(p,c){var v=bruto(p,c);if(v==null||v===''||(Array.isArray(v)&&!v.length))return VAZIO;if(c.tipo==='link')return texto(p,c,v);return String(v);}
+  function chave(p,c){var v=bruto(p,c);if(v==null||v===''||(Array.isArray(v)&&!v.length))return VAZIO;if(c.tipo==='link')return texto(p,c,v);if(ehPerfil(c))return chavePerfil(v);return String(v);}
   function corDe(p,c){
     var v=bruto(p,c);
     if(c.campo_sistema==='processo.status')return (p.status||{}).cor;
@@ -155,9 +174,16 @@ window.SagaPlanilha=(function(){
     // do que estava guardado só voltam as colunas escondidas e a ordem das colunas (o jeito da planilha)
     try{var s=JSON.parse(localStorage.getItem(CHAVE())||'null');if(s){ocultas=s.ocultas||{};filtros={};faixas={};ordem=null;protocolo='';retorno='';minhas=false;semResumo=false;semNumero=false;semCap=false;protNovo=false;ordemCols=Array.isArray(s.ordemCols)?s.ordemCols:null;}}catch(e){}
     if(!ocultas)ocultas=padraoOcultas();
+    ocultarNovasDoPadrao();
   }
   // Na Captação, o padrão mostra só as colunas da planilha de captação; as outras ficam em "Colunas"
-  function padraoOcultas(){var o={};if(FASE_FIXA==='captacao')colunasDaTela().forEach(function(c){if(c.ordem_captacao==null)o[c.id]=true;});return o;}
+  function padraoOcultas(){var o={};colunasDaTela().forEach(function(c){if((FASE_FIXA==='captacao'&&c.ordem_captacao==null)||PERFIL_OCULTA_PADRAO.indexOf(c.campo_sistema)!==-1)o[c.id]=true;});return o;}
+  // colunas que nascem escondidas também ficam escondidas para quem já tinha a escolha guardada (uma vez; depois vale a escolha)
+  function ocultarNovasDoPadrao(){
+    var chaveV='saga-planilha-novas-vistas-'+(FASE_FIXA||'todas'),vistas={};try{vistas=JSON.parse(localStorage.getItem(chaveV)||'{}')||{};}catch(e){}
+    var mudou=false;colunasDaTela().forEach(function(c){if(PERFIL_OCULTA_PADRAO.indexOf(c.campo_sistema)!==-1&&!vistas[c.campo_sistema]){ocultas[c.id]=true;vistas[c.campo_sistema]=1;mudou=true;}});
+    if(mudou)try{localStorage.setItem(chaveV,JSON.stringify(vistas));}catch(e){}
+  }
   function guardar(){
     try{var f={};Object.keys(filtros).forEach(function(k){f[k]=Array.from(filtros[k]);});localStorage.setItem(CHAVE(),JSON.stringify({ocultas:ocultas,filtros:f,faixas:copiaFaixas(),ordem:ordem,protocolo:protocolo,retorno:retorno,minhas:minhas,semResumo:semResumo,semNumero:semNumero,protNovo:protNovo,ordemCols:ordemCols}));}catch(e){}
   }
@@ -311,6 +337,7 @@ window.SagaPlanilha=(function(){
       if(ea||eb)return ea===eb?0:ea?1:-1;
       if(num)return (Number(va)-Number(vb))*dir;
       if(c.tipo==='data')return String(va).localeCompare(String(vb))*dir;
+      if(ehPerfil(c))return chavePerfil(va).localeCompare(chavePerfil(vb),'pt-BR')*dir;
       // opções da planilha (ex.: coluna Mês) seguem a ordem do menu, não a alfabética
       if(c.tipo==='opcao'&&!c.campo_sistema){var oa=(c.opcoes||[]).find(function(o){return String(o.id)===String(va);}),ob=(c.opcoes||[]).find(function(o){return String(o.id)===String(vb);});if(oa&&ob)return ((oa.ordem||0)-(ob.ordem||0))*dir;}
       return texto(a,c,va).localeCompare(texto(b,c,vb),'pt-BR',{numeric:true,sensitivity:'base'})*dir;
@@ -897,6 +924,12 @@ window.SagaPlanilha=(function(){
 
   // ---------- editor da célula (planilha e ficha) ----------
   // cfg: {c, v, texto, opcoes: async()=>[{id,nome}]|null, podeNova, gravar: async(valor), depois()}
+  function recolherOpcaoPlanilha(campo,ocultar,fim){
+    if((campo._recolhendo ? campo.inert : campo.hidden)===ocultar)return;
+    campo.inert=ocultar;
+    if(window.sagaRecolher)window.sagaRecolher(campo,ocultar,fim);
+    else{campo.hidden=ocultar;if(fim)fim();}
+  }
   async function editarCelula(td,cfg){
     if(editando)return;
     editando=true;var antes=td.innerHTML,c=cfg.c,v=cfg.v;
@@ -929,9 +962,11 @@ window.SagaPlanilha=(function(){
       var salvar=async function(){
         if(feito)return;
         if(campo.value==='__nova'){
-          feito=true;var inp=document.createElement('input');inp.type='text';inp.className='sp-editor';inp.placeholder='Nome da nova opção';td.innerHTML='';td.appendChild(inp);inp.focus();
+          feito=true;var inp=document.createElement('input');inp.type='text';inp.className='sp-editor';inp.placeholder='Nome da nova opção';inp.hidden=true;
+          td.innerHTML='';td.appendChild(inp);recolherOpcaoPlanilha(inp,false);inp.focus({preventScroll:true});
+          var restaurar=function(){recolherOpcaoPlanilha(inp,true,function(){terminar();td.innerHTML=antes;});};
           var pronto=false;
-          var criar=async function(){if(pronto)return;pronto=true;var nome=inp.value.trim();if(!nome){terminar();td.innerHTML=antes;return;}
+          var criar=async function(){if(pronto)return;pronto=true;var nome=inp.value.trim();if(!nome){restaurar();return;}
             td.classList.add('sp-salvando');
             try{
               if(cfg.criarOpcao){var idNovo=await cfg.criarOpcao(nome);await cfg.gravar(idNovo,c);aviso('Opção "'+h(nome)+'" criada.');}
@@ -940,8 +975,8 @@ window.SagaPlanilha=(function(){
               var c2=cols.find(function(x){return x.id===c.id;});var nova=(c2.opcoes||[]).find(function(o){return norm(o.nome)===norm(nome);});
               await cfg.gravar(nova?nova.id:null,c2);aviso('Opção "'+h(nome)+'" criada.');}}
             catch(e){aviso(h(e.message||'Não foi possível salvar.'),true);}
-            terminar();cfg.depois();};
-          inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();criar();}else if(e.key==='Escape'){pronto=true;terminar();td.innerHTML=antes;}});
+            recolherOpcaoPlanilha(inp,true,function(){terminar();cfg.depois();});};
+          inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();criar();}else if(e.key==='Escape'&&!pronto){pronto=true;restaurar();}});
           inp.addEventListener('blur',function(){setTimeout(criar,0);});
           return;
         }
@@ -971,6 +1006,10 @@ window.SagaPlanilha=(function(){
     if(c.campo_sistema==='processo.area'){try{return (catalogoTeses.todasAreas()||[]).filter(function(a){return a.ativo!==false;}).map(function(a){return {id:a.id,nome:a.nome};});}catch(e){return [];}}
     if(c.campo_sistema==='processo.situacao_acao')return situacoes.filter(function(s){return s.ativo!==false;}).map(function(s){return {id:s.id,nome:s.nome};});
     if(c.campo_sistema==='pessoa.situacao_vital')return [{id:'vivo',nome:'Vivo'},{id:'falecido',nome:'Falecido'}];
+    if(ehPerfil(c)){// valores que existem na planilha, os mais comuns primeiro (situação funcional na ordem Ativo, Aposentado, Pensionista)
+      var cont={},nomes={};(state.baseProcessos||[]).forEach(function(p){var v=bruto(p,c);if(v==null)return;var k=chavePerfil(v);cont[k]=(cont[k]||0)+1;if(!nomes[k])nomes[k]=v;});
+      var FIXA=c.campo_sistema==='pessoa.esfera'?{federal:1,estadual:2,municipal:3}:{ativo:1,aposentado:2,pensionista:3};
+      return Object.keys(cont).sort(function(a,b){if((c.campo_sistema==='pessoa.situacao_funcional'||c.campo_sistema==='pessoa.esfera')&&(FIXA[a]||FIXA[b]))return (FIXA[a]||9)-(FIXA[b]||9);return cont[b]-cont[a]||a.localeCompare(b);}).map(function(k){return {id:k,nome:nomes[k]};});}
     if(c.campo_sistema==='processo.origem')return opcoesOrigemCli();
     if(c.campo_sistema==='processo.campanha')return opcoesCampanhaCli();
     if(c.tipo==='usuario')return (state.responsaveis||[]).map(function(u){return {id:u.id,nome:u.nome_completo};});
@@ -1750,6 +1789,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     if(!c||!c.ativo)return false;
     if(['pessoa.nome','pessoa.cpf','processo.numero','pessoa.telefone','pessoa.email','processo.criado_em','processo.atualizado_em'].indexOf(c.campo_sistema)>=0)return false;
     if(c.campo_sistema==='processo.fase')return false;
+    if(ehPerfil(c))return true;
     return ['opcao','sim_nao','usuario','moeda','numero','data'].indexOf(c.tipo)>=0||['processo.status','processo.tese','processo.area','processo.situacao_acao','processo.responsavel','processo.captador','pessoa.uf','pessoa.situacao_vital','processo.valor_causa','processo.valor_precatorio','processo.ultima_movimentacao','processo.origem','processo.campanha'].indexOf(c.campo_sistema)>=0;
   }
   function tipoGrupo(c){
@@ -1764,6 +1804,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     if(t==='faixa'){var n=Number(v);if(!isFinite(n))return VAZIO;for(var i=0;i<FAIXAS.length;i++)if(n>=FAIXAS[i][0]&&n<FAIXAS[i][1])return 'f'+i;return VAZIO;}
     if(t==='mes')return String(v).slice(0,7);
     if(t==='simnao')return v===true||v==='true'?'true':'false';
+    if(ehPerfil(c))return chavePerfil(v);
     return String(v);
   }
   // colunas do Kanban na ordem lógica (ordem do menu; meses do mais novo para o mais antigo)
@@ -1781,7 +1822,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     g.push({k:VAZIO,nome:t==='simnao'?'Não informado':'Sem '+nomeCol(c).toLowerCase(),vazio:true});
     return g;
   }
-  function podeSoltar(c){return COLUNAS_AUTOMATICAS.indexOf(c.chave)===-1&&(tipoGrupo(c)==='opcao'||tipoGrupo(c)==='simnao');}
+  function podeSoltar(c){return !ehPerfil(c)&&COLUNAS_AUTOMATICAS.indexOf(c.chave)===-1&&(tipoGrupo(c)==='opcao'||tipoGrupo(c)==='simnao');}
   // "+" no título da coluna do Kanban: abre o Novo Processo e o processo nasce já com o valor daquela coluna
   var CAMPO_NOVO={'processo.status':'status_id','processo.tese':'tese_id','processo.area':'area_direito_id','processo.situacao_acao':'situacao_acao_id','processo.responsavel':'responsavel_id','processo.captador':'captador_id','processo.origem':'origem_id','processo.campanha':'campanha_origem_id'};
   var pendenteNovo=null;
@@ -1968,7 +2009,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
       campo.value=v==null?'':String(v);campo.className='sp-editor';
       wrap=document.createElement('span');wrap.className='sp-edit-wrap';wrap.appendChild(campo);
       inpNova=document.createElement('input');inpNova.type='text';inpNova.className='sp-editor';inpNova.placeholder='Nome da nova opção';inpNova.hidden=true;wrap.appendChild(inpNova);
-      campo.addEventListener('change',function(){var nv=campo.value==='__nova';(window.sagaRecolher?window.sagaRecolher(inpNova,!nv):(inpNova.hidden=!nv));if(nv)inpNova.focus();});
+      campo.addEventListener('change',function(){var nv=campo.value==='__nova';recolherOpcaoPlanilha(inpNova,!nv);if(nv)inpNova.focus({preventScroll:true});});
       ler=function(){if(campo.value==='__nova'){var n=inpNova.value.trim();if(!n)throw new Error('Escreva o nome da nova opção.');return {__nova:n};}return campo.value||null;};
       bruto=function(){return campo.value+'\u0001'+inpNova.value;};
       definir=function(b){var p=String(b).split('\u0001');if(Array.from(campo.options).some(function(o){return o.value===p[0];}))campo.value=p[0];inpNova.value=p[1]||'';inpNova.hidden=campo.value!=='__nova';};
@@ -2033,7 +2074,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     var sig=row.sigilo&&!opts.podeEditarDados;
     var capt=row.fase==='captacao';
     var editando=opts.editando===true;
-    var cs=cols.filter(function(c){if(!c.ativo||!(c.escopo==='ambos'||c.escopo===row.fase)||c.campo_sistema==='processo.fase')return false;
+    var cs=cols.filter(function(c){if(!c.ativo||!(c.escopo==='ambos'||c.escopo===row.fase)||c.campo_sistema==='processo.fase'||ehPerfil(c))return false;
         // Na Captação: as colunas da planilha de captação e, das outras, só as que estiverem preenchidas
         if(capt&&c.ordem_captacao==null&&c.ordem<100){var v0=valorLinha(row,c);return !(v0==null||v0===''||(Array.isArray(v0)&&!v0.length));}
         return true;}).sort(function(a,b){return ordemCol(a,row.fase)-ordemCol(b,row.fase);});

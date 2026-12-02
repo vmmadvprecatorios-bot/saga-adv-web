@@ -69,7 +69,7 @@
       var fr = alvo.querySelector('iframe.sd-email');
       if (!fr) { alvo.innerHTML = '<iframe class="sd-email" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Prévia do e-mail" loading="lazy"></iframe>'; fr = alvo.querySelector('iframe'); }
       fr.srcdoc = m.html.replace('<head>', '<head><base target="_blank">');
-    } catch(e) { alvo.innerHTML = '<div class="sd-erro">Não consegui montar a prévia do e-mail: ' + esc(erroTxt(e)) + '</div>'; }
+    } catch(e) { alvo.innerHTML = '<div class="sd-erro">Não foi possível gerar a prévia do e-mail: ' + esc(erroTxt(e)) + '</div>'; }
   }
 
   /* ---------- estilo (só variáveis do tema) ---------- */
@@ -157,7 +157,7 @@
     var um = itens.length === 1;
     var op;
     try { var r = await sb().rpc('disparo_opcoes'); if (r.error) throw r.error; op = r.data || {}; }
-    catch(e) { aviso('Não consegui abrir os disparos: ' + erroTxt(e), 'erro'); return; }
+    catch(e) { aviso('Não foi possível carregar os dados para criar o disparo: ' + erroTxt(e), 'erro'); return; }
     var modelos = op.modelos || [], contas = op.contas || [];
     var turno = op.turno, c = op.config || {};
     var hh = function(t){ return String(t || '').slice(0, 5); };
@@ -177,15 +177,15 @@
       (um && procs.length > 1 ? '<div class="sd-campo"><label for="sdProc">Processo</label><select class="sd-in" id="sdProc">' + procs.map(function(p){
         return '<option value="' + esc(p.id) + '"' + (p.id === itens[0].processo_id ? ' selected' : '') + '>' + esc(p.rotulo) + '</option>'; }).join('') + '</select></div>' : '') +
       '<div class="sd-g2"><div class="sd-campo"><label for="sdModelo">Modelo</label><select class="sd-in" id="sdModelo">' + optsMod + '</select></div>' +
-      '<div class="sd-campo"><label for="sdConta">Sai por (remetente)</label><select class="sd-in" id="sdConta">' + optsConta + '</select></div></div>' +
-      (um ? '<div class="sd-campo"><label for="sdEmail">E-mail do cliente</label><input class="sd-in" id="sdEmail" type="email" autocomplete="off" placeholder="o e-mail cadastrado na ficha"><div class="sd-dica">Vem da ficha/Localização. Trocar aqui vale só para este envio.</div></div>' : '') +
+      '<div class="sd-campo"><label for="sdConta">Remetente</label><select class="sd-in" id="sdConta">' + optsConta + '</select></div></div>' +
+      (um ? '<div class="sd-campo"><label for="sdEmail">E-mail do cliente</label><input class="sd-in" id="sdEmail" type="email" autocomplete="off" placeholder="o e-mail cadastrado na ficha"><div class="sd-dica">O endereço vem da seção Localização da ficha. Uma alteração aqui vale só para este envio.</div></div>' : '') +
       (um ? '<div class="sd-campo"><label>Anexos (documentos da pasta do cliente)</label><div id="sdDocs"><div class="sd-dica">Lendo os documentos…</div></div><div class="sd-anx-res" id="sdAnxRes"></div></div>' : '') +
       '<div class="sd-campo"><label for="sdQuando">Quando</label><select class="sd-in" id="sdQuando"><option value="">Na próxima rodada</option><option value="data">A partir de uma data e hora…</option></select>' +
       '<input class="sd-in" id="sdData" type="datetime-local" hidden><div class="sd-dica">' + quando + '</div></div>' +
       '<div id="sdPrevia"><div class="sd-dica">Montando a prévia…</div></div><div id="sdRes" hidden></div>';
     var j = abrirJanela(um ? 'Enviar e-mail' : 'Enviar e-mail para ' + itens.length + ' clientes',
-      um ? esc(itens[0].nome || '') : 'O e-mail entra na fila e o sistema manda sozinho, de tempos em tempos.',
-      corpo, '<span class="esp"></span><button class="btn" type="button" data-sd-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="sdOk"' + (modelos.length ? '' : ' disabled') + '>Pôr na fila</button>');
+      um ? esc(itens[0].nome || '') : 'O SAGA coloca os e-mails na fila e os envia nos horários configurados.',
+      corpo, '<span class="esp"></span><button class="btn" type="button" data-sd-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="sdOk"' + (modelos.length ? '' : ' disabled') + '>Adicionar à fila</button>');
     var q = j.q;
     var procAtual = function(){ var s = q('#sdProc'); return s ? s.value : (itens[0].processo_id || null); };
     var tPrev = null, primeira = true, docs = [], mexeuDocs = false, marcados = new Set();
@@ -203,7 +203,7 @@
     async function carregarDocs(){
       if (!um) return;
       try { var r = await sb().rpc('disparo_documentos_cliente', { p_pessoa: itens[0].pessoa_id, p_processo: procAtual() }); if (r.error) throw r.error; docs = r.data || []; }
-      catch(e) { var el = q('#sdDocs'); if (el) el.innerHTML = '<div class="sd-erro">Não consegui ler os documentos do cliente: ' + esc(erroTxt(e)) + '</div>'; return; }
+      catch(e) { var el = q('#sdDocs'); if (el) el.innerHTML = '<div class="sd-erro">Não foi possível carregar os documentos do cliente: ' + esc(erroTxt(e)) + '</div>'; return; }
       desenharDocs(null);
     }
     async function previa(){
@@ -222,17 +222,17 @@
         if (res) {
           res.className = 'sd-anx-res' + (p.acima_limite ? ' vermelho' : p.falta_espelho ? ' amarelo' : '');
           res.innerHTML = p.falta_espelho ? 'O modelo pede o <b>espelho do tribunal</b> e a pasta não tem: o e-mail fica na fila (amarelo) até o espelho ser guardado.'
-            : anx.length ? '<b>' + anx.length + '</b> anexo(s), ' + tamanhoTxt(p.anexos_total) + ' de ' + p.anexos_limite_mb + ' MB' + (p.acima_limite ? ': <b>acima do limite</b>, desmarque algum.' : '.') + (mexeuDocs ? '' : (p.anexo_regra === 'espelho' ? ' (o espelho, pela regra do modelo)' : ''))
+            : anx.length ? 'Anexos: <b>' + anx.length + '</b>, ' + tamanhoTxt(p.anexos_total) + ' de ' + p.anexos_limite_mb + ' MB' + (p.acima_limite ? ': <b>acima do limite</b>, desmarque algum.' : '.') + (mexeuDocs ? '' : (p.anexo_regra === 'espelho' ? ' (o espelho, pela regra do modelo)' : ''))
             : 'Sem anexo.';
         }
         alvo.innerHTML = (um ? '' : '<div class="sd-dica">Prévia do 1º cliente (' + esc(it.nome || '') + '):</div>') +
-          '<div class="sd-previa"><div class="sd-previa-cab"><b>Para:</b> ' + esc(p.para_email || '— sem e-mail —') + '<br><b>Assunto:</b> ' + esc(p.assunto) +
+          '<div class="sd-previa"><div class="sd-previa-cab"><b>Para:</b> ' + esc(p.para_email || 'Sem e-mail informado') + '<br><b>Assunto:</b> ' + esc(p.assunto) +
           '<br><b>Modelo:</b> ' + esc(p.modelo) + (p.identidade ? ' · <b>Identidade:</b> ' + esc(p.identidade.chave) : '') + (anx.length ? ' · <b>Anexos:</b> ' + anx.map(function(a){ return esc(a.nome); }).join(', ') : '') + '</div><div class="sd-previa-quadro"></div></div>' +
           ((p.avisos || []).length ? '<div class="sd-avisos" style="margin-top:8px">' + p.avisos.map(function(a){ return '<div>' + esc(a) + '</div>'; }).join('') + '</div>' : '');
         previaHtml(alvo.querySelector('.sd-previa-quadro'), { assunto: p.assunto, corpo: p.corpo, identidade: p.identidade, remetente: p.remetente,
           remetente_email: p.identidade && p.identidade.assinatura_tipo === 'instituicao' && !/ancref/i.test(p.remetente_email || '') ? '' : p.remetente_email,
           whatsapp: p.whatsapp, anexos: anx, extras: Object.assign({ sair_url: '#' }, p.extras || {}) });
-      } catch(e) { alvo.innerHTML = '<div class="sd-erro">Não consegui montar a prévia: ' + esc(erroTxt(e)) + '</div>'; }
+      } catch(e) { alvo.innerHTML = '<div class="sd-erro">Não foi possível carregar a prévia do disparo: ' + esc(erroTxt(e)) + '</div>'; }
     }
     function adiar(){ clearTimeout(tPrev); tPrev = setTimeout(previa, 350); }
     ['#sdModelo', '#sdConta'].forEach(function(s){ var el = q(s); if (el) el.addEventListener('change', function(){ if (s === '#sdModelo') mexeuDocs = false; previa(); }); });
@@ -249,7 +249,7 @@
       }
       var lista = itens.map(function(it){ var o2 = { pessoa_id: it.pessoa_id, processo_id: um ? procAtual() : (it.processo_id || null), email: um ? (q('#sdEmail').value.trim() || null) : null };
         var ax = anexosEscolhidos(); if (ax) o2.anexos = ax; return o2; });
-      bt.disabled = true; bt.textContent = 'Pondo na fila…';
+      bt.disabled = true; bt.textContent = 'Adicionando à fila…';
       try {
         var r = await sb().rpc('disparo_por_na_fila', { p_itens: lista, p_modelo: q('#sdModelo').value || null, p_conta: q('#sdConta').value || null, p_a_partir: aPartir, p_origem: 'tela' });
         if (r.error) throw r.error;
@@ -263,8 +263,8 @@
         bt.textContent = 'Feito'; q('[data-sd-fechar].btn').textContent = 'Fechar';
         aviso((d.adicionados || 0) + ' na fila; ' + pul.length + ' ficaram de fora (veja o motivo).', d.adicionados ? 'alerta' : 'erro');
       } catch(e) {
-        bt.disabled = false; bt.textContent = 'Pôr na fila';
-        aviso('Não consegui pôr na fila: ' + erroTxt(e), 'erro');
+        bt.disabled = false; bt.textContent = 'Adicionar à fila';
+        aviso('Não foi possível adicionar o disparo à fila: ' + erroTxt(e), 'erro');
       }
     });
   }
@@ -283,9 +283,9 @@
     var erro = it.erro && (it.situacao === 'erro' || it.situacao === 'na_fila')
       ? '<div class="sd-it-erro' + (it.situacao === 'na_fila' ? ' amarelo' : '') + '">' + esc(it.erro) + '</div>' : '';
     return '<div class="sd-it" data-sd-it="' + esc(it.id) + '" tabindex="0" role="button" aria-expanded="false"><div class="sd-it-cab"><div class="sd-it-tit">' + esc(it.assunto || it.modelo || 'E-mail') + '</div>' + seloHtml(it) + '</div>' +
-      '<div class="sd-it-sub">' + esc(quando) + ' · para ' + esc(it.para) + (it.criado_por ? ' · pôs na fila: ' + esc(it.criado_por) : '') + (it.respondido_em ? ' · respondeu em ' + esc(dataHora(it.respondido_em)) : '') + '</div>' + erro +
+      '<div class="sd-it-sub">' + esc(quando) + ' · para ' + esc(it.para) + (it.criado_por ? ' · adicionado à fila por: ' + esc(it.criado_por) : '') + (it.respondido_em ? ' · respondeu em ' + esc(dataHora(it.respondido_em)) : '') + '</div>' + erro +
       ((it.anexos || []).length ? '<div class="sd-it-sub">Anexos: ' + it.anexos.map(function(a){ return esc(a.nome); }).join(', ') + '</div>'
-        : it.anexos_escolhidos ? '<div class="sd-it-sub">' + it.anexos_escolhidos + ' anexo(s) escolhido(s)</div>' : it.anexo_regra === 'espelho' && it.situacao === 'na_fila' ? '<div class="sd-it-sub">Vai com o espelho do tribunal da pasta</div>' : '') +
+        : it.anexos_escolhidos ? '<div class="sd-it-sub">Anexos selecionados: ' + it.anexos_escolhidos + '</div>' : it.anexo_regra === 'espelho' && it.situacao === 'na_fila' ? '<div class="sd-it-sub">Vai com o espelho do tribunal da pasta</div>' : '') +
       '<div class="sd-it-corpo" hidden>' + esc(it.corpo || 'O texto é montado na hora do envio, com o modelo "' + (it.modelo || '') + '".') + '</div></div>';
   }
   async function blocoFicha(el, ctx){
@@ -296,7 +296,7 @@
     try { r = await sb().rpc('disparos_da_pessoa', { p_pessoa: ctx.pessoaId }); if (r.error) throw r.error; }
     catch(e) {
       if (ctx.secao) ctx.secao.hidden = false;
-      el.innerHTML = '<div class="sd-it-erro">Não consegui ler os e-mails deste cliente: ' + esc(erroTxt(e)) + '</div>'; return false;
+      el.innerHTML = '<div class="sd-it-erro">Não foi possível carregar o histórico de e-mails deste cliente: ' + esc(erroTxt(e)) + '</div>'; return false;
     }
     var d = r.data || {};
     if (!d.pode_ver) { if (ctx.secao) ctx.secao.hidden = true; return false; }

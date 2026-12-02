@@ -280,7 +280,7 @@
       lista.innerHTML=pro.length?pro.map(function(p){var nome=(p.pessoa&&p.pessoa.nome_completo)||'Processo',rot=nome+(p.codigo?' · '+p.codigo:'');
         return '<button type="button" data-proc="'+esc(p.id)+'" data-rot="'+esc(rot)+'"><span>'+esc(nome)+'</span><small>'+esc(p.codigo||cnj(p.numero_processo_cnj)||'')+'</small></button>';}).join('')
         :'<div class="ax-nota">Nenhum processo encontrado para "'+esc(t)+'".</div>';
-    }catch(e){if(k===R.buscaN)lista.innerHTML='<div class="ax-nota" style="color:var(--danger,#e5484d)">A busca falhou: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'</div>';}
+    }catch(e){if(k===R.buscaN)lista.innerHTML='<div class="ax-nota" style="color:var(--danger,#e5484d)">Não foi possível buscar o processo para vincular ao recado: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'</div>';}
   }
   async function enviarNovo(){
     var t=$('axTexto').value.trim(),b=$('axEnviar');
@@ -288,7 +288,7 @@
     b.disabled=true;
     var r=await sb().rpc('agente_recado_enviar',{p_agente:R.para,p_texto:t,p_processo:R.proc,p_entrega:R.ent,p_conversa:null});
     b.disabled=false;
-    if(r.error){mostrarErroRec('Não consegui enviar o recado.',r.error);return;}
+    if(r.error){mostrarErroRec('Não foi possível enviar o recado.',r.error);return;}
     $('axTexto').value='';ligar(null);
     aviso('Recado enviado. '+((r.data&&r.data.quando_responde)||''),'success');
     await carregarRecados();
@@ -297,7 +297,7 @@
   async function carregarRecados(){
     var box=$('axConversas');$('axRecErro').hidden=true;
     var r=await sb().rpc('agente_recados_painel',{p_agente:R.ag||null,p_arquivadas:R.arquivadas});
-    if(r.error){box.innerHTML='';mostrarErroRec('Não consegui carregar os recados.',r.error);return;}
+    if(r.error){box.innerHTML='';mostrarErroRec('Não foi possível carregar os recados.',r.error);return;}
     R.dados=r.data||{};desenharConversas();contar(R.dados.contagem);
     // o que a agente respondeu e está à vista fica como visto (e some do sino)
     var novas=(R.dados.conversas||[]).filter(function(c){return n(c.novas)>0;});
@@ -334,22 +334,22 @@
       bm.disabled=true;
       var r=await sb().rpc('agente_recado_enviar',{p_agente:null,p_texto:t,p_processo:null,p_entrega:null,p_conversa:id});
       bm.disabled=false;
-      if(r.error){mostrarErroRec('Não consegui enviar.',r.error);return;}
+      if(r.error){mostrarErroRec('Não foi possível enviar a resposta.',r.error);return;}
       aviso('Recado enviado.','success');await carregarRecados();return;
     }
     var ba=e.target.closest('[data-arquivar]');
     if(ba){
       var arq=ba.dataset.arquivar==='1';
-      var go=async function(){var r=await sb().rpc('agente_recados_arquivar',{p_conversa:id,p_arquivar:arq});if(r.error){mostrarErroRec('Não consegui '+(arq?'arquivar':'tirar do arquivo')+'.',r.error);return false;}return true;};
+      var go=async function(){var r=await sb().rpc('agente_recados_arquivar',{p_conversa:id,p_arquivar:arq});if(r.error){mostrarErroRec('Não foi possível '+(arq?'arquivar a conversa':'desarquivar a conversa')+'.',r.error);return false;}return true;};
       var ok=await go();
       if(ok&&window.sagaRecolher)await new Promise(function(fim){try{sagaRecolher(cv,true,fim);}catch(x){fim();}setTimeout(fim,700);});
-      if(ok){aviso(arq?'Conversa arquivada (nada foi apagado).':'Conversa de volta.','success');await carregarRecados();}
+      if(ok){aviso(arq?'Conversa arquivada (nada foi apagado).':'Conversa desarquivada.','success');await carregarRecados();}
     }
   }
   function contar(c){
     var b=$('axBadge');if(!b||!c)return;
     var nn=n(c.novas);b.hidden=!nn;b.textContent=nn?String(nn):'';
-    var bt=$('axBtnRecados');if(bt)bt.title=nn?nn+' resposta(s) nova(s) das agentes':(n(c.aguardando)?n(c.aguardando)+' recado(s) aguardando resposta':'Recados para as agentes');
+    var bt=$('axBtnRecados');if(bt)bt.title=nn?'Respostas novas das agentes: '+nn:(n(c.aguardando)?'Recados aguardando resposta: '+n(c.aguardando):'Recados para as agentes');
   }
   async function atualizarContagem(){
     try{var r=await sb().rpc('agente_recados_painel',{p_agente:null,p_arquivadas:false});if(!r.error)contar((r.data||{}).contagem);}catch(e){}
@@ -383,13 +383,13 @@
     var au=rv.automatica||{},conf=(rv.conferido||[]).concat(au.conferido||[]),prob=rv.problemas||[],avs=au.avisos||[],autoProb=au.problemas||[];
     var cls='amarelo',tit;
     if(rv.situacao==='revisada'){cls='ok';tit='Revisada'+(rv.revisor?' pela '+rv.revisor:'')+(rv.em?' em '+dataHora(rv.em):'');}
-    else if(rv.situacao==='nao_resolvido'){tit='Revisão: '+(prob.length||1)+' ponto(s) não resolvido(s) depois de '+(rv.volta?Math.max(1,Number(rv.volta)-1):2)+' volta(s) para a Renata';}
+    else if(rv.situacao==='nao_resolvido'){tit='Pontos pendentes: '+(prob.length||1)+'. Total de devoluções à Renata: '+(rv.volta?Math.max(1,Number(rv.volta)-1):2)+'.';}
     else if(rv.situacao==='nao_revisada'){tit='Não revisada'+(rv.motivo?': '+rv.motivo:'')+'. Confira com atenção.';}
     else return '';
     var h='<div class="ax-rev '+cls+'" data-ax-rev><div class="ax-rev-tit">'+esc(tit)+'</div>';
-    if(rv.situacao!=='revisada'&&prob.length)h+='<div style="margin-top:4px"><b>O que ficou:</b>'+lista(prob)+'</div>';
+    if(rv.situacao!=='revisada'&&prob.length)h+='<div style="margin-top:4px"><b>Pontos pendentes:</b>'+lista(prob)+'</div>';
     if(rv.situacao==='revisada'&&prob.length)h+='<div style="margin-top:4px"><b>Observações da revisão:</b>'+lista(prob)+'</div>';
-    if(autoProb.length&&rv.situacao!=='revisada')h+='<div style="margin-top:4px"><b>Conferência automática achou:</b>'+lista(autoProb)+'</div>';
+    if(autoProb.length&&rv.situacao!=='revisada')h+='<div style="margin-top:4px"><b>Pontos encontrados na conferência automática:</b>'+lista(autoProb)+'</div>';
     if(rv.comentario)h+='<div style="margin-top:4px"><b>Comentário:</b> '+esc(rv.comentario)+'</div>';
     if(conf.length)h+='<div style="margin-top:4px"><b>Conferido:</b> '+esc(conf.join('; '))+'.</div>';
     if(avs.length)h+='<div style="margin-top:4px"><b>Para conferir:</b>'+lista(avs)+'</div>';
