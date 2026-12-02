@@ -412,6 +412,7 @@
   .ev-marca svg{width:10px;height:10px;}
   .aviso-serie{font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--gold) 8%,transparent);border:1px solid color-mix(in srgb,var(--gold) 25%,transparent);border-radius:9px;padding:9px 11px;margin:0 0 12px;line-height:1.45;}
   .aviso-serie[hidden]{display:none;}
+.aviso-tarefa-escr{margin:4px 0 10px;padding:8px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--text);font-size:12.5px;line-height:1.45}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612020224">
 </head>
@@ -635,7 +636,13 @@
       <label>Tipo</label>
       <input type="text" id="tarefaTipo" disabled>
     </div>
+    <div class="campo-modal" id="tarefaClienteCampo" hidden>
+      <label>Cliente</label>
+      <input type="text" id="tarefaCliente" disabled>
+    </div>
+    <p class="aviso-tarefa-escr" id="tarefaAvisoEscr" hidden>Prazo de intimação na agenda do escritório: você pode ver; só quem cuida da tarefa (ou o Dr. Victor e a Hevelyn) altera ou conclui.</p>
     <div class="modal-botoes">
+      <button type="button" class="btn-cancelar-modal" id="tarefaAbrirLink" hidden>Abrir a tarefa ↗</button>
       <button class="btn-cancelar-modal" id="btnCancelarTarefa">Fechar</button>
       <button class="btn-salvar-modal btn-concluir-tarefa-modal" id="btnConcluirTarefa">Marcar como concluída</button>
     </div>
@@ -986,7 +993,9 @@ async function carregarEventos(transicao) {
     if (escopoAgenda === 'escritorio' && filtroPerfilAg)
       novosCompromissos = novosCompromissos.filter(function(c) { return perfisDoEventoAg(c).indexOf(filtroPerfilAg) >= 0; });
 
-    var rTar = escopoAgenda === 'escritorio' ? { data: [] } : await _sb.from('tarefas')
+    /* 02/12 (Dr. Victor pelo Diário): na agenda do escritório entram os PRAZOS das tarefas de intimação (para todos verem;
+       bloco 516b, agenda_prazos_intimacoes). É a própria tarefa: clicar abre a tarefa; quem não pode mexer vê só leitura. */
+    var rTar = escopoAgenda === 'escritorio' ? await prazosIntimacoesEscritorio(inicio, fim) : await _sb.from('tarefas')
       .select('id, titulo, tipo, data_prazo, responsavel_id, concluida')
       .eq('responsavel_id', meuPerfilId)
       .eq('concluida', false)
@@ -1339,6 +1348,24 @@ function renderRoscasAgenda() {
     {id:'responsavel',titulo:'Responsável pelo cadastro',rotulo:'eventos',dica:'Responsável pelo cadastro do compromisso. Clique para destacar.',
       itens:agrupar(function(c) { return c.criado_por_id; },function(id) { return id ? nomesRoscasAgenda.get(id) || 'Pessoa não identificada' : 'Sem responsável'; },function(id) { return id ? null : 'var(--g-sem)'; })}
   ]);
+}
+
+async function prazosIntimacoesEscritorio(inicio, fim) {
+  var r = await _sb.rpc('agenda_prazos_intimacoes', { p_de: iso(inicio), p_ate: iso(fim) });
+  if (r.error) {
+    // função ainda não aplicada no banco: a agenda segue sem os prazos, com o aviso à vista (regra: erro sempre à vista)
+    if (String(r.error.code) === 'PGRST202' || /agenda_prazos_intimacoes/.test(String(r.error.message || ''))) {
+      showToast('Prazos das intimações ainda não aparecem na agenda do escritório: falta a atualização do banco (' + (window.sagaErroBanco ? sagaErroBanco(r.error) : r.error.message) + ').', 'aviso');
+      return { data: [] };
+    }
+    return { error: r.error };
+  }
+  var lista = Array.isArray(r.data) ? r.data : [];
+  if (filtroPessoaAg) lista = lista.filter(function(t) { return t.responsavel_id === filtroPessoaAg; });
+  return { data: lista.map(function(t) {
+    return Object.assign({}, t, { _tituloOriginal: t.titulo,
+      titulo: [t.codigo, t.titulo].filter(Boolean).join(' · ') || 'Prazo de intimação' });
+  }) };
 }
 
 // --- eventos de um dia especifico ---
@@ -2201,12 +2228,23 @@ function abrirModalTarefa(tarefa) {
 
   document.getElementById('tarefaTitulo').value = tarefa.titulo || '';
   document.getElementById('tarefaPrazo').value  = tarefa.data_prazo ? formatarDataBR(tarefa.data_prazo) : 'Sem prazo';
-  document.getElementById('tarefaTipo').value   = tarefa.tipo === 'processual' ? 'Vinculada a um processo' : tarefa.tipo === 'interna' ? 'Tarefa interna' : tarefa.tipo || 'Tarefa';
+  document.getElementById('tarefaTipo').value   = tarefa.escritorio ? 'Prazo de intimação' + (tarefa.tipo === 'processual' ? ' (processo)' : '') : tarefa.tipo === 'processual' ? 'Vinculada a um processo' : tarefa.tipo === 'interna' ? 'Tarefa interna' : tarefa.tipo || 'Tarefa';
+  var escr = tarefa.escritorio === true, podeMexer = !escr || tarefa.pode_mexer === true;
+  document.getElementById('tarefaClienteCampo').hidden = !(escr && tarefa.cliente);
+  document.getElementById('tarefaCliente').value = tarefa.cliente || '';
+  document.getElementById('tarefaAvisoEscr').hidden = podeMexer;
+  document.getElementById('btnConcluirTarefa').hidden = !podeMexer;
+  var link = document.getElementById('tarefaAbrirLink');
+  link.hidden = !escr; link.dataset.href = 'minhas_tarefas.html?tarefa=' + encodeURIComponent(tarefa.id);
   document.getElementById('modalTarefa').classList.add('aberto');
 }
 
 document.getElementById('btnFecharModalTarefa').addEventListener('click', function() {
   document.getElementById('modalTarefa').classList.remove('aberto');
+});
+document.getElementById('tarefaAbrirLink').addEventListener('click', function(e) {
+  var url = this.dataset.href; if (!url) return;
+  if (e.ctrlKey || e.metaKey) window.open(url, '_blank'); else location.href = url;
 });
 document.getElementById('btnCancelarTarefa').addEventListener('click', function() {
   document.getElementById('modalTarefa').classList.remove('aberto');
@@ -2224,8 +2262,9 @@ document.getElementById('btnConcluirTarefa').addEventListener('click', async fun
       concluida:       true,
       concluida_em:    new Date().toISOString(),
       concluida_por_id: meuPerfilId
-    }).eq('id', tarefaAberta.id).eq('responsavel_id', meuPerfilId);
+    }).eq('id', tarefaAberta.id).select('id');
     if (r.error) throw r.error;
+    if (!r.data || !r.data.length) throw new Error('o banco não deixou concluir esta tarefa (sem permissão)');
     showToast('Tarefa marcada como concluída.', 'sucesso');
     document.getElementById('modalTarefa').classList.remove('aberto');
     await carregarEventos();
