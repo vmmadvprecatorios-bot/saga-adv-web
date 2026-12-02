@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021458',itens:[
+{d:'2026-12-02',versao:'202612021619',itens:[
  'Modo claro das cores normais com mais cor e menos branco (papel tingido): cartões, bordas e botões mais visíveis e texto mais fácil de ler. Os temas de vidro continuam como estavam.',
  'Planilha do Jurídico e da Captação: coluna Esfera (Federal, Estadual ou Municipal), calculada pelo órgão e pelo cargo do perfil, com filtro e Organizar por no Kanban.',
  'Planilha do Jurídico e da Captação: colunas novas Cargo e Situação funcional (e Órgão, em Colunas), vindas do perfil do cliente, com filtro, ordem e Organizar por no Kanban; para alterar, use a ficha.',
@@ -42,7 +42,9 @@ window.SAGA_ATUALIZACOES=[
  'Ponto > Cadastro: novo quadro "Férias e licenças". Escolha a pessoa e o período (de/até) e o sistema marca todos os dias de uma vez, sem marcar dia a dia; dá para editar o período ou desfazer.',
  'Manual do SAGA atualizado: novo passo a passo de Férias e licenças por período, no capítulo do Ponto.',
  'Movimento mais suave: avisos dentro das telas, linhas das Cartas, troca entre Quadro e Lista nas Tarefas, seções do Painel geral e do Marketing, e campos como "Outro motivo" agora aparecem e somem aos poucos, sem salto.',
- 'Com a chavinha "Efeitos de movimento" desligada, tudo continua trocando na hora.']},
+ 'Com a chavinha "Efeitos de movimento" desligada, tudo continua trocando na hora.',
+ 'Revisão de textos em Relatórios dos clientes, Disparos de e-mail, Para aprovar e Enviar documento: palavras mais claras e erros que dizem o que não deu certo.',
+ 'Disparos de e-mail: "Rodar agora" agora se chama "Iniciar rodada de envio" e "Pôr na fila" virou "Adicionar à fila".']},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
