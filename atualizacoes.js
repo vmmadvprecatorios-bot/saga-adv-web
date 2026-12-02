@@ -39,7 +39,9 @@ window.SAGA_ATUALIZACOES=[
  'Botão "Ajustar" em cada etapa da petição, do pedido até depois de aprovada, com o comentário para a Renata.',
  'A Renata passa a usar os tópicos já escritos nos modelos do SAGA; tópico novo vem marcado para conferir.',
  'Ponto > Cadastro: novo quadro "Férias e licenças". Escolha a pessoa e o período (de/até) e o sistema marca todos os dias de uma vez, sem marcar dia a dia; dá para editar o período ou desfazer.',
- 'Manual do SAGA atualizado: novo passo a passo de Férias e licenças por período, no capítulo do Ponto.']},
+ 'Manual do SAGA atualizado: novo passo a passo de Férias e licenças por período, no capítulo do Ponto.',
+ 'Movimento mais suave: avisos dentro das telas, linhas das Cartas, troca entre Quadro e Lista nas Tarefas, seções do Painel geral e do Marketing, e campos como "Outro motivo" agora aparecem e somem aos poucos, sem salto.',
+ 'Com a chavinha "Efeitos de movimento" desligada, tudo continua trocando na hora.']},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
