@@ -1203,14 +1203,28 @@
       if(k.has('aposentado')&&vazio('situacao_funcional')){pf.situacao_funcional=nomeAposentado();feitos.push('situação funcional');}
       if(hist&&hist.value!==''){const h=(f.historico||[])[Number(hist.value)];if(h){if(vazio('orgao')&&(h.orgao||h.fantasia)){pf.orgao=h.orgao||h.fantasia;feitos.push('órgão');}if(vazio('cargo')&&h.cargo){pf.cargo=h.cargo;feitos.push('cargo');}}}
       const payload={};
-      if(JSON.stringify(pf)!==antes){extra.perfil=pf;payload.dados_extra=extra;}
-      if(k.has('vital')&&typeof f.falecido==='boolean'){const sv=f.falecido?'falecido':'vivo';if(lr.data.situacao_vital!==sv&&!(sv==='vivo'&&lr.data.situacao_vital==='falecido')){payload.situacao_vital=sv;feitos.push('situação vital');}}
+      /* 02/12 (bloco 516): perfil e situação vital vão pela consulta_preencher_ficha, que só PREENCHE O VAZIO e passa pela
+         trava do Jurídico (cliente com processo no Jurídico: quem conferiu a consulta não precisa do Dr. Victor/Hevelyn).
+         O que ela de fato gravou volta em 'feitos' (pode ser menos que o marcado, se alguém preencheu antes). */
+      let sv=null;
+      if(k.has('vital')&&typeof f.falecido==='boolean'){sv=f.falecido?'falecido':'vivo';if(lr.data.situacao_vital===sv||(sv==='vivo'&&lr.data.situacao_vital==='falecido'))sv=null;}
+      if(JSON.stringify(pf)!==antes||sv){
+        const pfNovo={};Object.keys(pf).forEach(x=>{if(String(pf[x]||'')!==String(JSON.parse(antes)[x]||''))pfNovo[x]=pf[x];});
+        const rr=await _sb.rpc('consulta_preencher_ficha',{p_pessoa:L.pessoa,p_perfil:pfNovo,p_situacao_vital:sv});
+        if(rr.error)throw rr.error;
+        feitos.length=0;((rr.data&&rr.data.feitos)||[]).forEach(x=>feitos.push(x));
+        if(state.pessoaRow){const ex=state.pessoaRow.dados_extra&&typeof state.pessoaRow.dados_extra==='object'?state.pessoaRow.dados_extra:{};const pfe=Object.assign({},ex.perfil||{});Object.keys(pfNovo).forEach(x=>{if(!String(pfe[x]||'').trim())pfe[x]=pfNovo[x];});state.pessoaRow.dados_extra=Object.assign({},ex,{perfil:pfe});}
+        const vit=rr.data&&rr.data.situacao_vital;
+        if(vit&&vit!==lr.data.situacao_vital){if(state.pessoaRow)state.pessoaRow.situacao_vital=vit;if(state.cliente)state.cliente.situacaoVital=vit;}
+        try{if(typeof renderHeaderCliente==='function')renderHeaderCliente();}catch(erro){}
+      }
       if(k.has('cpf_cliente')&&f.cpf&&!digitos(lr.data.cpf)){payload.cpf=f.cpf;}
       if(Object.keys(payload).length){
         payload.atualizado_em=new Date().toISOString();
         let r=await _sb.from('pessoas').update(payload).eq('id',L.pessoa);
         if(r.error&&String(r.error.code)==='23505'&&payload.cpf){delete payload.cpf;showToast('O CPF da consulta já está em outra ficha: não foi gravado aqui. Confira se é a mesma pessoa.','warning');r=await _sb.from('pessoas').update(payload).eq('id',L.pessoa);}
         else if(payload.cpf&&!r.error)feitos.push('CPF');
+        if(r.error&&/Processo no Jur/i.test(String(r.error.message||''))){showToast('O CPF da consulta não foi gravado: cliente com processo no Jurídico (só o Dr. Victor e a Hevelyn alteram o CPF). O resto foi conferido.','warning');r={error:null};delete payload.cpf;}
         if(r.error)throw r.error;
         if(state.pessoaRow){Object.keys(payload).forEach(x=>{if(x!=='atualizado_em')state.pessoaRow[x]=payload[x];});}
         if(payload.situacao_vital&&state.cliente)state.cliente.situacaoVital=payload.situacao_vital;
