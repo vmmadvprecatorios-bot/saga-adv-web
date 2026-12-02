@@ -123,8 +123,13 @@
     // (escala medida no próprio menu) e divididas pela escala; o menu fica alinhado ao botão e sempre dentro da tela.
     m.style.left='0px';m.style.top='0px';
     var r=ancora.getBoundingClientRect(),mr=m.getBoundingClientRect(),esc=m.offsetWidth?mr.width/m.offsetWidth:1;if(!(esc>0))esc=1;
-    var w=mr.width,h=mr.height,mg=8;
-    var x=Math.min(Math.max(mg,r.left),innerWidth-w-mg),y=r.bottom+6;
+    var w=mr.width,h=mr.height,mg=8,L=mg,R=innerWidth-mg;
+    // 02/12 (Dr. Victor: menu saindo da janela da intimação): dentro de uma janela aberta, o menu fica dentro da caixa
+    // dela quando cabe (senão, só dentro da tela)
+    var SELJ='[role="dialog"],dialog,[class*="modal"],.mo .caixa,.janela',caixa=ancora.closest&&ancora.closest(SELJ);
+    while(caixa&&caixa.getBoundingClientRect().width>=innerWidth-2)caixa=caixa.parentElement&&caixa.parentElement.closest(SELJ);
+    if(caixa){var cr=caixa.getBoundingClientRect();if(cr.width>=w+2*mg){L=Math.max(L,cr.left+mg);R=Math.min(R,cr.right-mg);}}
+    var x=Math.max(L,Math.min(r.left,R-w)),y=r.bottom+6;
     if(y+h>innerHeight-mg)y=r.top-h-6>=mg?r.top-h-6:Math.max(mg,innerHeight-h-mg);
     m.style.left=Math.max(mg,x)/esc+'px';m.style.top=y/esc+'px';
     m.addEventListener('click',function(){setTimeout(fecharMenu,0);});
