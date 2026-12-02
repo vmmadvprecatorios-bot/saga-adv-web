@@ -135,14 +135,14 @@ textarea.in{height:auto;min-height:90px;padding:9px 10px;resize:vertical;line-he
     </div>
     <div class="acoes-topo">
       <button class="btn btn-ouro" type="button" id="btnNovo" hidden>+ Novo disparo</button>
-      <button class="btn" type="button" id="btnAgora" hidden title="Roda o robô agora (respeita o horário e os limites)">Rodar agora</button>
+      <button class="btn" type="button" id="btnAgora" hidden title="Inicia uma rodada de envio dentro dos horários e limites configurados">Iniciar rodada de envio</button>
       <button class="btn" type="button" id="btnAtualizar">Atualizar</button>
     </div>
   </div>
   <div class="faixa" id="faixa"><span class="ponto"></span><div>Carregando…</div></div>
   <div class="res-rodada" id="resRodada" hidden></div>
   <div class="barra">
-    <div class="pills" role="group" aria-label="O que ver">
+    <div class="pills" role="group" aria-label="Seções de disparos de e-mail">
       <button class="pill active" type="button" data-aba="fila">Na fila<b id="nFila"></b></button>
       <button class="pill" type="button" data-aba="enviados">Enviados<b id="nEnviados"></b></button>
       <button class="pill" type="button" data-aba="erros">Com erro<b id="nErros" class="verm"></b></button>
@@ -213,7 +213,7 @@ async function carregar(){
 
 /* ---------- faixa do robô (situação sempre à vista) ---------- */
 function faixa(){
-  var d=D.dados,el=$('faixa');if(!d){el.className='faixa vermelho';el.innerHTML='<span class="ponto"></span><div><b>Não consegui ler os disparos.</b> '+esc(D.erro||'')+'</div>';return;}
+  var d=D.dados,el=$('faixa');if(!d){el.className='faixa vermelho';el.innerHTML='<span class="ponto"></span><div><b>Não foi possível carregar os disparos de e-mail.</b> '+esc(D.erro||'')+'</div>';return;}
   var c=d.config||{},u=d.ultima_rodada,cont=d.contagem||{},contas=(d.contas||[]).filter(function(k){return k.ativo;});
   var ruins=contas.filter(function(k){return k.situacao==='erro_login'||k.situacao==='erro';});
   var pausadas=contas.filter(function(k){return k.pausada_ate&&new Date(k.pausada_ate)>new Date();});
@@ -226,7 +226,7 @@ function faixa(){
     var ul='Última rodada: '+dh(u.inicio)+' · '+esc(u.mensagem||'');
     if(!u.ok){cor='vermelho';linhas.push('<div class="erro-linha"><b>A última rodada falhou</b> ('+dh(u.inicio)+'): '+esc(u.mensagem||'sem mensagem')+'. O robô tenta de novo na próxima; se continuar, avise o administrador.</div>');}
     else linhas.push('<div class="linha2">'+ul+'</div>');
-  }else if(c.ativo&&contas.length)linhas.push('<div class="linha2">O robô ainda não rodou.</div>');
+  }else if(c.ativo&&contas.length)linhas.push('<div class="linha2">O robô ainda não fez nenhuma rodada de envio.</div>');
   if(c.ativo&&d.proxima_rodada)linhas.push('<div class="linha2">Próxima conferência: '+dh(d.proxima_rodada)+' (só manda se houver e-mail na fila e estiver no horário).</div>');
   ruins.forEach(function(k){cor='vermelho';linhas.push('<div class="erro-linha"><b>'+esc(k.email)+'</b>: '+(k.situacao==='erro_login'?'o provedor recusou a senha':'falhou '+k.erros_seguidos+(k.erros_seguidos===1?' vez':' vezes seguidas'))+' ('+dh(k.ultimo_erro_em)+'). '+esc(k.ultimo_erro||'')+' Os e-mails dele saem pelos outros remetentes; corrija a senha em "Remetentes" e clique em "Testar".</div>');});
   pausadas.forEach(function(k){if(cor==='verde')cor='amarelo';linhas.push('<div class="amarelo-linha"><b>'+esc(k.email)+'</b> pausado até '+dh(k.pausada_ate)+': '+esc(k.pausa_motivo||'')+'</div>');});
@@ -249,7 +249,7 @@ function desenhar(){
   var d=D.dados||{};
   $('btnNovo').hidden=!d.pode_enviar;$('btnAgora').hidden=!d.pode_enviar;$('pillConfig').hidden=!d.admin;
   $('barraBusca').hidden=['fila','enviados','erros','cancelados'].indexOf(D.aba)<0;
-  if(D.erro){$('area').innerHTML='<div class="erro-caixa"><b>Não consegui carregar os disparos.</b>Motivo: '+esc(D.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').innerHTML='';return;}
+  if(D.erro){$('area').innerHTML='<div class="erro-caixa"><b>Não foi possível carregar os disparos de e-mail.</b>Motivo: '+esc(D.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').innerHTML='';return;}
   if(D.aba==='contas')return desenharContas();
   if(D.aba==='modelos')return desenharModelos();
   if(D.aba==='descadastros')return desenharDescadastros();
@@ -281,14 +281,14 @@ function linhaHtml(i){
   if(i.pode_mexer&&(i.situacao==='na_fila'||i.situacao==='erro'))acs.push('<button class="btn btn-p" type="button" data-cancelar="'+esc(i.id)+'">Cancelar</button>');
   if(D.dados.pode_enviar&&(i.situacao==='erro'||i.situacao==='cancelado'))acs.push('<button class="btn btn-p" type="button" data-voltar="'+esc(i.id)+'">Voltar para a fila</button>');
   if(D.dados.pode_enviar&&i.situacao==='enviado')acs.push('<button class="btn btn-p" type="button" data-respondeu="'+esc(i.id)+'" title="O cliente respondeu este e-mail">Respondeu</button>');
-  if(D.dados.pode_enviar&&i.situacao==='respondido')acs.push('<button class="btn btn-p" type="button" data-desresp="'+esc(i.id)+'">Desfazer respondido</button>');
+  if(D.dados.pode_enviar&&i.situacao==='respondido')acs.push('<button class="btn btn-p" type="button" data-desresp="'+esc(i.id)+'">Desfazer marcação de resposta</button>');
   var erro=i.erro&&(i.situacao==='erro'||i.situacao==='na_fila')?'<div class="err'+(i.situacao==='na_fila'?' amarelo':'')+'">'+(i.situacao==='erro'?'<b>Por que não saiu:</b> ':'')+esc(i.erro)+(i.erro_em?' ('+dh(i.erro_em)+')':'')+'</div>':'';
   var anx=(i.anexos||[]).length?(i.anexos.length===1?'Anexo: ':'Anexos: ')+i.anexos.map(function(a){return esc(a.nome)+' ('+SagaDisparos.tamanhoTxt(a.tamanho)+')';}).join(', '):i.anexos_escolhidos?i.anexos_escolhidos+(i.anexos_escolhidos===1?' anexo escolhido na ficha':' anexos escolhidos na ficha'):i.anexo_regra==='espelho'?'Vai com o espelho do tribunal da pasta do cliente':'';
   var corpo=D.abertos.has(i.id)?'<div class="corpo"><b>Assunto: '+esc(i.assunto||'(montado na hora do envio)')+'</b>'+(anx?'<span style="display:block;color:var(--muted);margin-bottom:6px">'+anx+'</span>':'')+esc(i.corpo||'O texto é montado na hora do envio, com o modelo "'+(i.modelo||'')+'" e os dados do cliente naquele momento.')+'</div>':'';
   return '<div class="lin" data-id="'+esc(i.id)+'"><div>'+(podeMarcar?'<input type="checkbox" data-marcar="'+esc(i.id)+'"'+(D.marcados.has(i.id)?' checked':'')+' aria-label="Marcar">':'')+'</div>'+
     '<div><div class="nome"><a href="'+esc(linkFicha(i))+'">'+esc(i.cliente)+'</a></div><div class="sub">'+esc(i.codigo||'')+(i.tese?' · '+esc(i.tese):'')+'<br>para <b>'+esc(i.para)+'</b></div></div>'+
     '<div><div class="sub">Modelo: <b>'+esc(i.modelo||'')+'</b><br>'+quando+'</div></div>'+
-    '<div>'+seloSit(i)+'<div class="sub">Pôs na fila: '+esc(i.criado_por||'?')+'<br>'+dh(i.criado_em)+(i.observacao?'<br>'+esc(i.observacao):'')+'</div></div>'+
+    '<div>'+seloSit(i)+'<div class="sub">Adicionado à fila por: '+esc(i.criado_por||'?')+'<br>'+dh(i.criado_em)+(i.observacao?'<br>'+esc(i.observacao):'')+'</div></div>'+
     '<div class="acs">'+acs.join('')+'</div>'+erro+corpo+'</div>';
 }
 function desenharFila(){
@@ -378,7 +378,7 @@ function janelaConta(k){
     bt.disabled=true;
     var r=await _sb.rpc('disparo_conta_salvar',{p_id:novo?null:k.id,p_dados:dados,p_senha:q('#cSenha').value||null});
     bt.disabled=false;
-    if(r.error){toast('Não consegui salvar: '+erroTxt(r.error),'error');return;}
+    if(r.error){toast('Não foi possível salvar o remetente: '+erroTxt(r.error),'error');return;}
     var r2=await _sb.rpc('disparo_conta_identidade',{p_id:r.data,p_identidade:q('#cIdent').value||null,p_whatsapp:q('#cWa').value||null});
     if(r2.error){toast('O e-mail foi salvo, mas a identidade/WhatsApp não: '+erroTxt(r2.error),'error');await carregar();return;}
     var r3=await _sb.rpc('disparo_conta_assinante',{p_id:r.data,p_assinante:q('#cAssin').value});
@@ -394,7 +394,7 @@ async function testarConta(id,bt){
     if(r.error&&!r.data){var m=erroTxt(r.error);try{var ctx=r.error.context;if(ctx&&ctx.json){var j=await ctx.json();m=j.erro||m;}}catch(e){}throw new Error(m);}
     if(d.ok)toast('Deu certo: o e-mail de teste foi para '+d.para+'.','success');
     else toast('O teste falhou: '+(d.erro||'sem mensagem'),'error');
-  }catch(e){toast('Não consegui testar: '+erroTxt(e),'error');}
+  }catch(e){toast('Não foi possível testar o remetente: '+erroTxt(e),'error');}
   await carregar();
 }
 
@@ -485,7 +485,7 @@ async function janelaModelo(m){
     var bt=this;bt.disabled=true;
     var r=await _sb.rpc('disparo_modelo_salvar',{p_id:novo?null:m.id,p_nome:q('#mNome').value,p_tese:q('#mTese').value||null,p_assunto:q('#mAssunto').value,p_corpo:q('#mCorpo').value,p_ordem:null,p_identidade:q('#mIdent').value||null,p_anexo_regra:q('#mAnexo').value});
     bt.disabled=false;
-    if(r.error){toast('Não consegui salvar o modelo: '+erroTxt(r.error),'error');return;}
+    if(r.error){toast('Não foi possível salvar o modelo de e-mail: '+erroTxt(r.error),'error');return;}
     var r2=await _sb.rpc('disparo_modelo_extras_salvar',{p_id:r.data,p_preheader:q('#mPre').value,p_proximo_passo:q('#mProx').value,p_mostrar_processo:q('#mProc').checked});
     if(r2.error){toast('O modelo foi salvo, mas a prévia/próximo passo/quadro do processo não: '+erroTxt(r2.error),'error');await carregar();return;}
     toast('Modelo salvo.','success');j.fechar();await carregar();
@@ -543,7 +543,7 @@ function janelaIdentidade(x){
       var r2=await _sb.rpc('disparo_identidade_extras_salvar',{p_id:r.data,p_dados:extrasId});
       if(r2.error)throw new Error('a identidade foi salva, mas CNPJ/antigolpe/passos/perguntas não: '+erroTxt(r2.error));
       toast('Identidade salva.','success');j.fechar();await carregar();
-    }catch(e){toast('Não consegui salvar a identidade: '+erroTxt(e),'error');bt.disabled=false;}
+    }catch(e){toast('Não foi possível salvar a identidade do e-mail: '+erroTxt(e),'error');bt.disabled=false;}
   });
 }
 async function moverModelo(id,dir){
@@ -551,7 +551,7 @@ async function moverModelo(id,dir){
   var i=ativos.indexOf(id),k=i+dir;if(i<0||k<0||k>=ativos.length)return;
   var t=ativos[i];ativos[i]=ativos[k];ativos[k]=t;
   var r=await _sb.rpc('disparo_modelo_ordenar',{p_ids:ativos});
-  if(r.error){toast('Não consegui mudar a ordem: '+erroTxt(r.error),'error');return;}
+  if(r.error){toast('Não foi possível mudar a ordem dos modelos: '+erroTxt(r.error),'error');return;}
   await carregar();
 }
 
@@ -572,7 +572,7 @@ function janelaDescadastro(){
     '<span class="esp"></span><button class="btn" type="button" data-sd-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="xOk">Não enviar mais</button>');
   j.q('#xOk').addEventListener('click',async function(){
     var r=await _sb.rpc('disparo_descadastrar',{p_email:j.q('#xEmail').value,p_motivo:j.q('#xMot').value||null,p_pessoa:null});
-    if(r.error){toast('Não consegui gravar: '+erroTxt(r.error),'error');return;}
+    if(r.error){toast('Não foi possível registrar o descadastro: '+erroTxt(r.error),'error');return;}
     toast('Pronto: esse e-mail não recebe mais disparos.','success');j.fechar();await carregar();
   });
 }
@@ -591,12 +591,12 @@ function desenharConfig(){
     '<div class="dica">O limite de cada remetente vale por turno (manhã ou tarde) e fica no cadastro dele, em "Remetentes". O robô confere a fila a cada 10 minutos e espalha os envios até o fim do turno.</div>'+
     '<div><button class="btn btn-ouro" type="button" id="kSalvar">Salvar</button></div></div>'+
     '<div class="painel" style="margin-top:12px"><h2>Últimas rodadas</h2>'+(rod.length?'<table class="tab"><thead><tr><th>Quando</th><th>Origem</th><th>Enviados</th><th>Erros</th><th>Resultado</th></tr></thead><tbody>'+
-      rod.map(function(x){return '<tr><td>'+dh(x.inicio)+'</td><td>'+(x.origem==='manual'?'À mão':'Robô')+'</td><td>'+x.enviados+'</td><td>'+x.erros+'</td><td'+(x.ok?'':' style="color:var(--danger,#e5484d)"')+'>'+esc(x.mensagem||'')+'</td></tr>';}).join('')+'</tbody></table>':'<div class="dica">O robô ainda não rodou.</div>')+'</div>';
+      rod.map(function(x){return '<tr><td>'+dh(x.inicio)+'</td><td>'+(x.origem==='manual'?'À mão':'Robô')+'</td><td>'+x.enviados+'</td><td>'+x.erros+'</td><td'+(x.ok?'':' style="color:var(--danger,#e5484d)"')+'>'+esc(x.mensagem||'')+'</td></tr>';}).join('')+'</tbody></table>':'<div class="dica">O robô ainda não fez nenhuma rodada de envio.</div>')+'</div>';
   $('kMax').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,2);});
   $('kAnx').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,2);});
   $('kSalvar').addEventListener('click',async function(){
     var r=await _sb.rpc('disparo_config_salvar',{p:{ativo:$('kAtivo').checked,manha_ini:$('kMI').value,manha_fim:$('kMF').value,tarde_ini:$('kTI').value,tarde_fim:$('kTF').value,so_dias_uteis:$('kUteis').checked,max_tentativas:$('kMax').value,anexo_limite_mb:$('kAnx').value}});
-    if(r.error){toast('Não consegui salvar: '+erroTxt(r.error),'error');return;}
+    if(r.error){toast('Não foi possível salvar as configurações de envio: '+erroTxt(r.error),'error');return;}
     toast('Configurações salvas.','success');await carregar();
   });
 }
@@ -605,10 +605,10 @@ function desenharConfig(){
 function janelaNovo(){
   var sel=new Map();
   var corpo='<div class="pills" role="group" aria-label="Como escolher"><button class="pill active" type="button" data-modo="buscar">Procurar cliente</button><button class="pill" type="button" data-modo="lista">Colar uma lista</button></div>'+
-    '<div id="nBuscar"><input class="sd-in" id="nTermo" type="search" autocomplete="off" placeholder="Nome, CPF ou código (VMM-01234)"><div class="dica" style="margin:6px 0">Marque os clientes; dá para procurar várias vezes e ir juntando.</div><div class="res-busca" id="nRes"></div></div>'+
+    '<div id="nBuscar"><input class="sd-in" id="nTermo" type="search" autocomplete="off" placeholder="Nome, CPF ou código (VMM-01234)"><div class="dica" style="margin:6px 0">Marque os clientes. Você pode fazer várias buscas para completar a seleção.</div><div class="res-busca" id="nRes"></div></div>'+
     '<div id="nLista" hidden><textarea class="sd-in" id="nLinhas" rows="7" placeholder="Um cliente por linha: código VMM, CPF ou nome completo"></textarea><div style="margin:8px 0"><button class="btn" type="button" id="nConferir">Conferir a lista</button></div><div class="res-busca" id="nResL"></div></div>'+
     '<div class="dica" id="nConta"><b>0</b> clientes escolhidos.</div>';
-  var j=SagaDisparos.abrirJanela('Novo disparo','Escolha os clientes; na próxima janela, o modelo, o remetente e a prévia.',corpo,
+  var j=SagaDisparos.abrirJanela('Novo disparo','Escolha os clientes. Na próxima janela, selecione o modelo e o remetente e confira a prévia.',corpo,
     '<span class="esp"></span><button class="btn" type="button" data-sd-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="nOk" disabled>Continuar</button>');
   var q=j.q;
   function conta(){q('#nConta').innerHTML='<b>'+sel.size+'</b> '+(sel.size===1?'cliente escolhido.':'clientes escolhidos.');q('#nOk').disabled=!sel.size;}
@@ -626,7 +626,7 @@ function janelaNovo(){
   q('#nTermo').addEventListener('input',function(){clearTimeout(tB);var t=this.value.trim();tB=setTimeout(async function(){
     if(t.length<3){q('#nRes').innerHTML='';return;}
     var r=await _sb.rpc('disparo_buscar',{p_termo:t});
-    if(r.error){q('#nRes').innerHTML='<div class="sd-erro">Não consegui procurar: '+esc(erroTxt(r.error))+'</div>';return;}
+    if(r.error){q('#nRes').innerHTML='<div class="sd-erro">Não foi possível buscar os clientes para o disparo: '+esc(erroTxt(r.error))+'</div>';return;}
     var l=r.data||[];guardar(l);
     q('#nRes').innerHTML=l.length?l.map(function(c){return itHtml(c);}).join(''):'<div class="dica">Nenhum cliente encontrado.</div>';
   },350);});
@@ -634,10 +634,10 @@ function janelaNovo(){
     var linhas=q('#nLinhas').value.split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
     if(!linhas.length)return;
     this.disabled=true;var r=await _sb.rpc('disparo_buscar_lista',{p_linhas:linhas});this.disabled=false;
-    if(r.error){q('#nResL').innerHTML='<div class="sd-erro">Não consegui conferir: '+esc(erroTxt(r.error))+'</div>';return;}
+    if(r.error){q('#nResL').innerHTML='<div class="sd-erro">Não foi possível conferir a lista de clientes: '+esc(erroTxt(r.error))+'</div>';return;}
     var html=(r.data||[]).map(function(x){
       if(x.cliente){guardar([x.cliente]);var c=x.cliente;if(c.email&&!c.descadastrado&&c.processos.length)sel.set(c.pessoa_id,{pessoa_id:c.pessoa_id,nome:c.nome,processo_id:c.processos[0].id});return itHtml(c,x.linha);}
-      return '<div class="res-it sem"><span></span><div><small>'+esc(x.linha)+'</small>'+(x.achados>1?'Vários clientes com esse nome: use o código ou o CPF ('+(x.opcoes||[]).map(function(o){return esc(o.nome+' '+(o.codigo||''));}).join('; ')+')':'Não achei esse cliente.')+'</div></div>';
+      return '<div class="res-it sem"><span></span><div><small>'+esc(x.linha)+'</small>'+(x.achados>1?'Vários clientes com esse nome: use o código ou o CPF ('+(x.opcoes||[]).map(function(o){return esc(o.nome+' '+(o.codigo||''));}).join('; ')+')':'Cliente não encontrado.')+'</div></div>';
     }).join('');
     q('#nResL').innerHTML=html;conta();
   });
@@ -661,7 +661,7 @@ function janelaNovo(){
 /* ---------- ações ---------- */
 async function acaoFila(rpc,args,ok){
   var r=await _sb.rpc(rpc,args);
-  if(r.error){toast('Não consegui: '+erroTxt(r.error),'error');return false;}
+  if(r.error){toast('Não foi possível atualizar a fila de e-mails: '+erroTxt(r.error),'error');return false;}
   if(ok)toast(typeof ok==='function'?ok(r.data):ok,'success');
   await carregar();return true;
 }
@@ -673,7 +673,7 @@ async function chamarRobo(corpo){
 }
 function mostrarResultado(titulo,d,erro){
   var el=$('resRodada'),cor,txt;
-  if(erro){cor='vermelho';txt='<b>'+esc(titulo)+': não deu certo.</b> '+esc(erro)+'<br>Nada foi enviado. Se continuar, avise o administrador com esta mensagem.';}
+  if(erro){cor='vermelho';txt='<b>'+esc(titulo)+': não foi possível concluir esta operação.</b> '+esc(erro)+'<br>Nada foi enviado. Se continuar, avise o administrador com esta mensagem.';}
   else if(d.ok===false){cor='vermelho';txt='<b>'+esc(titulo)+': falhou.</b> '+esc(d.erro||'sem mensagem');}
   else if(!d.reservados){cor=d.fora_horario||d.sem_anexo?'amarelo':'';txt='<b>'+esc(titulo)+': nenhum e-mail saiu.</b> '+esc(d.mensagem||'')+(d.fora_horario&&D.dados&&D.dados.admin?' Para mandar um e-mail escolhido agora, use "Enviar agora mesmo" na linha dele.':'');}
   else{cor=d.erros?'amarelo':'verde';txt='<b>'+esc(titulo)+': '+d.enviados+(d.enviados===1?' enviado':' enviados')+(d.erros?', '+d.erros+' com erro':'')+'.</b> '+esc(d.mensagem||'')+
@@ -683,10 +683,10 @@ function mostrarResultado(titulo,d,erro){
   if(el.hidden){if(window.sagaRecolher&&!semMov())sagaRecolher(el,false);else el.hidden=false;}
 }
 async function rodarAgora(){
-  var bt=$('btnAgora');bt.disabled=true;bt.textContent='Rodando…';
-  try{mostrarResultado('Rodar agora',await chamarRobo({acao:'agora'}));}
-  catch(e){mostrarResultado('Rodar agora',{},erroTxt(e));}
-  bt.disabled=false;bt.textContent='Rodar agora';await carregar();
+  var bt=$('btnAgora');bt.disabled=true;bt.textContent='Iniciando rodada…';
+  try{mostrarResultado('Rodada de envio',await chamarRobo({acao:'agora'}));}
+  catch(e){mostrarResultado('Rodada de envio',{},erroTxt(e));}
+  bt.disabled=false;bt.textContent='Iniciar rodada de envio';await carregar();
 }
 async function enviarAgoraMesmo(id,bt){
   var i=((D.dados&&D.dados.itens)||[]).filter(function(x){return x.id===id;})[0]||{};
@@ -749,7 +749,7 @@ async function init(){
   await carregar();
   setInterval(function(){if(!document.hidden&&['fila','enviados','erros'].indexOf(D.aba)>=0&&!document.querySelector('.sd-ov'))carregar();},60000);
 }
-init().catch(function(e){D.erro=erroTxt(e)||'Erro ao abrir a tela.';desenhar();});
+init().catch(function(e){D.erro=erroTxt(e)||'Não foi possível abrir a tela de disparos de e-mail.';desenhar();});
 </script>
 </body>
 </html>

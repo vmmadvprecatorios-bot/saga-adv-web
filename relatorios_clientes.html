@@ -86,7 +86,7 @@ table.tab tbody tr:hover{background:color-mix(in srgb,var(--gold) 6%,transparent
   <div class="page-head">
     <div>
       <h1>Relatórios</h1>
-      <p>Relatórios processuais dos clientes: quem pediu, quem prepara, quando foi enviado e, principalmente, <b>quando o último foi enviado</b>. O relatório fica na pasta "Relatórios processuais" da ficha do cliente: o que é guardado lá aparece aqui, e o que é feito aqui aparece na ficha.</p>
+      <p>Relatórios processuais dos clientes: quem pediu, quem prepara, quando foi enviado e, principalmente, <b>quando o último relatório foi enviado</b>. O relatório fica na pasta "Relatórios processuais" da ficha do cliente: o que é guardado lá aparece aqui, e o que é feito aqui aparece na ficha.</p>
     </div>
     <div class="topo-acoes">
       <button class="btn btn-ouro" type="button" id="btnPedir">+ Pedir relatório</button>
@@ -96,7 +96,7 @@ table.tab tbody tr:hover{background:color-mix(in srgb,var(--gold) 6%,transparent
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="barra">
-    <div class="pills" role="group" aria-label="Como ver">
+    <div class="pills" role="group" aria-label="Forma de exibir os relatórios">
       <button class="pill active" type="button" data-visao="lista">Lista</button>
       <button class="pill" type="button" data-visao="kanban">Por situação</button>
       <button class="pill" type="button" data-visao="cartoes">Cartões</button>
@@ -188,13 +188,13 @@ function kpis(){
   var t={todos:R.lista.length,abertos:0,pronto:0,vermelho:0,nunca:0,sem_envio:0};
   R.lista.forEach(function(x){if(x.aberto)t.abertos++;if(x.aberto&&x.aberto.situacao==='pronto')t.pronto++;if(cor(x)==='vermelho')t.vermelho++;if(!x.ultimo_envio)t.nunca++;if(x.docs_sem_envio>0)t.sem_envio++;});
   var it=[['todos','Processos na lista',''],['abertos','Pedidos em aberto',''],['pronto','Prontos para enviar','amarelo'],
-          ['vermelho','Último há mais de '+(R.cfg?R.cfg.amarelo:120)+(R.cfg&&Number(R.cfg.amarelo)===1?' dia':' dias'),'vermelho'],['nunca','Nunca enviado',''],['sem_envio','Guardados sem envio marcado','amarelo']];
+          ['vermelho','Último há mais de '+(R.cfg?R.cfg.amarelo:120)+(R.cfg&&Number(R.cfg.amarelo)===1?' dia':' dias'),'vermelho'],['nunca','Nunca enviado',''],['sem_envio','Salvos sem registro de envio','amarelo']];
   $('kpis').innerHTML=it.map(function(k){return '<button type="button" class="kpi '+k[2]+(R.filtro===k[0]?' active':'')+'" data-filtro="'+k[0]+'"><b>'+t[k[0]]+'</b><span>'+esc(k[1])+'</span></button>';}).join('');
 }
 function celulaUltimo(x){return SagaRelatorios.seloUltimo(x.ultimo_envio,x.ultimo_canal)+(x.envios>1?'<div class="mini">'+x.envios+' relatórios enviados</div>':'');}
 function celulaAberto(x){
   var a=x.aberto;
-  if(!a)return x.docs_sem_envio>0?'<span class="mini">'+x.docs_sem_envio+(x.docs_sem_envio===1?' relatório guardado':' relatórios guardados')+' sem registro de envio</span>':'<span class="mini">Sem pedido em aberto</span>';
+  if(!a)return x.docs_sem_envio>0?'<span class="mini">'+x.docs_sem_envio+(x.docs_sem_envio===1?' relatório salvo':' relatórios salvos')+' sem registro de envio</span>':'<span class="mini">Sem pedido em aberto</span>';
   var h=new Date();var hoje=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');
   return SagaRelatorios.seloSituacao(a.situacao)+'<div class="mini">'+(a.solicitante==='cliente'?'Pedido do cliente':'Pedido da equipe')+' · '+esc(a.pedido_por||'Solicitante não informado')+(a.criado_em?' em '+esc(dataLoc(a.criado_em)):' · Data não informada')+
     (a.prazo?' · <span style="'+(a.prazo<hoje?'color:var(--danger,#e5484d)':'')+'">prazo '+esc(a.prazo.split('-').reverse().join('/'))+'</span>':'')+'</div>';
@@ -203,7 +203,7 @@ function htmlNome(x){
   return '<div class="nome"><a href="'+esc(linkFicha(x))+'" data-ficha>'+esc(x.nome||'Cliente')+'</a></div><div class="cod">'+esc(x.codigo||'')+'</div>';
 }
 function htmlNumero(x){
-  if(!x.numero)return '<span class="mini">Sem número</span>';
+  if(!x.numero)return '<span class="mini">Sem número do processo</span>';
   var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=' '+SagaTribunais.icone(x.numero);}catch(e){}
   return '<span class="num-cnj">'+esc(SagaRelatorios.cnj(x.numero))+'</span>'+ic;
 }
@@ -235,7 +235,7 @@ function desenhar(){
   kpis();
   var l=filtrados();
   if(!l.length){
-    area.innerHTML='<div class="vazio"><b>'+(R.lista.length?'Nenhum processo corresponde aos filtros.':'Nenhum relatório ainda.')+'</b>'+(R.lista.length?'':'Use "+ Pedir relatório" ou guarde um relatório na pasta "Relatórios processuais" da ficha do cliente: ele aparece aqui.')+'</div>';
+    area.innerHTML='<div class="vazio"><b>'+(R.lista.length?'Nenhum processo corresponde aos filtros.':'Ainda não há relatórios.')+'</b>'+(R.lista.length?'':'Use "+ Pedir relatório" ou salve um relatório na pasta "Relatórios processuais" da ficha do cliente: ele aparece aqui.')+'</div>';
     $('resumo').innerHTML='';return;
   }
   area.innerHTML=R.visao==='kanban'?desenharKanban(l):(R.visao==='cartoes'?'<div class="cartoes">'+paginar(l).map(htmlCartao).join('')+'</div>'+pag().html():desenharLista(l));
@@ -277,7 +277,7 @@ function janelaBusca(){
     var b=e.target.closest('[data-p]');if(!b)return;
     mo.classList.remove('aberto');
     var x=achar(b.dataset.p);
-    if(x&&x.aberto){abrirDetalhe(x);SagaRelatorios.toast('Este processo já tem um pedido de relatório em aberto: veja abaixo.','');return;}
+    if(x&&x.aberto){abrirDetalhe(x);SagaRelatorios.toast('Este processo já tem um pedido de relatório em aberto. Confira os detalhes.','');return;}
     SagaRelatorios.pedir({processo_id:b.dataset.p,rotulo:b.dataset.nome,depois:carregar});
   });
   requestAnimationFrame(function(){mo.classList.add('aberto');setTimeout(function(){$('bTermo').focus();},80);});
@@ -293,8 +293,8 @@ function janelaPrazos(){
   md.innerHTML='<div class="sr-cab"><div><h2>Prazos por cor</h2><p>Defina quantos dias após o último envio cada cor aparece. Os prazos valem para todos.</p></div><button class="sr-x" type="button" data-f>✕</button></div>'+
     '<div class="sr-corpo"><div class="sr-linha2"><div class="sr-campo"><label for="pVerde">Verde até (dias)</label><input id="pVerde" type="number" min="1" max="3650" value="'+c.verde+'"></div>'+
     '<div class="sr-campo"><label for="pAmarelo">Amarelo até (dias)</label><input id="pAmarelo" type="number" min="2" max="3650" value="'+c.amarelo+'"></div></div>'+
-    '<div class="sr-campo"><label for="pAviso">Avisar no sino quando o pedido estiver parado há mais de (dias)</label><input id="pAviso" type="number" min="1" max="365" value="'+(c.aviso_dias||5)+'"></div>'+
-    '<div class="sr-aviso">Passado o prazo do amarelo, o relatório aparece em vermelho. Quem prepara o relatório recebe o aviso de pedido parado uma vez por dia, às 8h35.</div><div class="sr-erro" id="pErro"></div></div>'+
+    '<div class="sr-campo"><label for="pAviso">Dias sem atualização até o aviso no sino</label><input id="pAviso" type="number" min="1" max="365" value="'+(c.aviso_dias||5)+'"></div>'+
+    '<div class="sr-aviso">Depois do prazo em amarelo, o relatório aparece em vermelho. Quem prepara o relatório recebe o aviso de pedido parado uma vez por dia, às 8h35.</div><div class="sr-erro" id="pErro"></div></div>'+
     '<div class="sr-rod"><button class="sr-btn" type="button" data-f>Cancelar</button><button class="sr-btn ouro" type="button" id="pOk">Salvar prazos</button></div>';
   md.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){mo.classList.remove('aberto');});});
   $('pOk').addEventListener('click',async function(){
@@ -348,7 +348,7 @@ async function init(){
   var q=new URLSearchParams(location.search).get('processo');
   if(q){var x=achar(q);if(x)abrirDetalhe(x);}
 }
-init().catch(function(e){R.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
+init().catch(function(e){R.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Não foi possível abrir a tela de relatórios.';desenhar();});
 </script>
 </body>
 </html>

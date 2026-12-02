@@ -55,7 +55,7 @@ html.sem-movimento .barra i,html.sem-movimento .solta,html.sem-movimento .btn-gr
   <div class="caixa">
     <div>
       <h1>Enviar documento</h1>
-      <p class="sub">O Claude preparou este envio para você: escolha o arquivo e ele vai direto para a ficha do cliente no SAGA, no processo e na pasta abaixo. O arquivo vai do seu aparelho para o SAGA (não passa pelo Claude).</p>
+      <p class="sub">O Claude preparou este envio. Escolha o arquivo para salvar na pasta indicada, na ficha do cliente no SAGA. O arquivo vai direto do seu aparelho para o SAGA.</p>
     </div>
     <div id="area"><div class="cartao"><p class="ajuda">Carregando…</p></div></div>
   </div>
@@ -87,7 +87,7 @@ function h(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return 
 function tam(b){b=Number(b)||0;return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';}
 function quando(iso){try{return new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Maceio',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
 function reduzido(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
-function erroTela(t){$('area').innerHTML='<div class="aviso-erro"><b>Não foi possível abrir o envio.</b><br>'+h(t)+'</div>';}
+function erroTela(t){$('area').innerHTML='<div class="aviso-erro"><b>Não foi possível abrir o envio de documento.</b><br>'+h(t)+'</div>';}
 function caminhoPastas(p){var mapa={};(E.dados.pastas||[]).forEach(function(x){mapa[x.id]=x;});var nomes=[],x=p,i=0;while(x&&i<10){nomes.unshift(x.nome);x=mapa[x.pai_id];i++;}return nomes.join(' / ');}
 function desenhar(){
   var d=E.dados;
@@ -95,17 +95,17 @@ function desenhar(){
   var ficha='ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(d.processo_id)+'';
   $('area').innerHTML=
     '<div class="cartao"><dl class="destino">'+
-      '<dt>Cliente</dt><dd>'+h(d.cliente||'—')+(d.cliente_codigo?' <span class="cod">'+h(d.cliente_codigo)+'</span>':'')+'</dd>'+
+      '<dt>Cliente</dt><dd>'+h(d.cliente||'Não informado')+(d.cliente_codigo?' <span class="cod">'+h(d.cliente_codigo)+'</span>':'')+'</dd>'+
       '<dt>Processo</dt><dd>'+(d.processo_codigo?'<span class="cod">'+h(d.processo_codigo)+'</span> ':'')+h(d.processo_numero||'')+'</dd>'+
       (d.nome_sugerido?'<dt>Arquivo</dt><dd>'+h(d.nome_sugerido)+'</dd>':'')+
     '</dl>'+
     '<label class="rot" for="selPasta">Pasta da ficha</label><select id="selPasta"><option value="">Documentos (sem pasta)</option>'+pastas.map(function(p){return '<option value="'+h(p.id)+'"'+(String(p.id)===String(d.pasta_id||'')?' selected':'')+'>'+h(p.nome)+'</option>';}).join('')+'</select>'+
-    '<p class="ajuda">Vale até '+h(quando(d.expira_em))+' (24 h desde o pedido ao Claude).</p></div>'+
-    (d.expirado?'<div class="aviso-erro"><b>Este link de envio venceu.</b> Peça um link novo ao Claude ("preciso mandar o arquivo de novo").</div>':
+    '<p class="ajuda">Link válido até '+h(quando(d.expira_em))+' (24 h desde o pedido ao Claude).</p></div>'+
+    (d.expirado?'<div class="aviso-erro"><b>Este link de envio expirou.</b> Peça um novo link ao Claude para enviar o arquivo.</div>':
     '<div class="cartao solta" id="solta"><button class="btn-grande" type="button" id="btnEscolher">⬆ Escolher arquivo</button>'+
       '<input type="file" id="arq" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.doc,.docx,.xls,.xlsx,.odt,.txt,.csv,.md,image/*,application/pdf">'+
-      '<p class="ajuda">No celular: escolha da galeria, da câmera ou dos arquivos. No computador: escolha ou arraste o arquivo para cá. Até 50 MB por arquivo; pode mandar vários.</p></div>')+
-    '<div class="lista" id="lista">'+(d.enviados||[]).map(function(x){return '<div class="item"><span class="nome">'+h(x.nome)+'</span><span class="st ok">✓ Guardado · '+h(tam(x.tamanho))+'</span></div>';}).join('')+'</div>'+
+      '<p class="ajuda">No celular, escolha um arquivo da galeria, da câmera ou dos arquivos do aparelho. No computador, escolha ou arraste os arquivos para cá. Você pode enviar vários, com até 50 MB cada.</p></div>')+
+    '<div class="lista" id="lista">'+(d.enviados||[]).map(function(x){return '<div class="item"><span class="nome">'+h(x.nome)+'</span><span class="st ok">✓ Salvo · '+h(tam(x.tamanho))+'</span></div>';}).join('')+'</div>'+
     '<a class="lnk" href="'+h(ficha)+'">Abrir a ficha do cliente ↗</a>';
   var b=$('btnEscolher'),inp=$('arq'),zona=$('solta');
   if(b){b.onclick=function(){inp.click();};inp.onchange=function(){enviarVarios(inp.files);inp.value='';};
@@ -122,10 +122,10 @@ function linhaNova(nome){
 async function enviarVarios(lista){var arr=Array.prototype.slice.call(lista||[]);for(var i=0;i<arr.length;i++)await enviar(arr[i]);}
 async function enviar(file){
   var el=linhaNova(file.name||'arquivo'),st=el.querySelector('.st'),bar=el.querySelector('.barra i');
-  var falhou=function(t){st.className='st erro';st.textContent='Não foi guardado: '+t;bar.parentNode.remove();};
+  var falhou=function(t){st.className='st erro';st.textContent='Não foi possível salvar o arquivo: '+t;bar.parentNode.remove();};
   var ext=(String(file.name||'').match(/\.([A-Za-z0-9]{1,5})$/)||[])[1];ext=ext?ext.toLowerCase():'';
-  if(!TIPOS[ext])return falhou('tipo de arquivo não aceito (.'+(ext||'?')+'). Aceitos: '+Object.keys(TIPOS).join(', ')+'.');
-  if(file.size>MAX)return falhou('o arquivo tem '+tam(file.size)+'; o máximo é 50 MB.');
+  if(!TIPOS[ext])return falhou('formato de arquivo não aceito (.'+(ext||'?')+'). Aceitos: '+Object.keys(TIPOS).join(', ')+'.');
+  if(file.size>MAX)return falhou('o arquivo tem '+tam(file.size)+'. O limite é de 50 MB por arquivo.');
   if(!file.size)return falhou('o arquivo está vazio.');
   var caminho=E.dados.processo_id+'/'+crypto.randomUUID()+'_'+String(file.name).replace(/[^a-zA-Z0-9._-]/g,'_');
   bar.style.width='35%';
@@ -134,13 +134,13 @@ async function enviar(file){
   bar.style.width='80%';
   var pasta=$('selPasta')?$('selPasta').value||null:null;
   var r=await _sb.rpc('documento_envio_concluir',{p_token:E.token,p_nome:file.name,p_caminho:caminho,p_tamanho:file.size,p_pasta_id:pasta});
-  if(r.error){try{await _sb.storage.from(BUCKET).remove([caminho]);}catch(e){}return falhou(r.error.message||'erro ao registrar');}
+  if(r.error){try{await _sb.storage.from(BUCKET).remove([caminho]);}catch(e){}return falhou(r.error.message||'erro ao registrar o documento na ficha');}
   bar.style.width='100%';
-  setTimeout(function(){if(bar.parentNode)bar.parentNode.remove();st.className='st ok';st.textContent='✓ Guardado · '+tam(file.size);},320);
+  setTimeout(function(){if(bar.parentNode)bar.parentNode.remove();st.className='st ok';st.textContent='✓ Salvo · '+tam(file.size);},320);
 }
 async function init(){
   try{E.token=new URLSearchParams(location.search).get('t');}catch(e){}
-  if(!E.token||!/^[0-9a-f]{36}$/.test(E.token)){erroTela('O link está incompleto. Abra de novo o link que o Claude mandou.');return;}
+  if(!E.token||!/^[0-9a-f]{36}$/.test(E.token)){erroTela('O link está incompleto. Abra novamente o link que o Claude enviou.');return;}
   var s=await _sb.auth.getSession();
   if(!s.data||!s.data.session){location.href='login_padrao_metalico.html?voltar='+encodeURIComponent('enviar_documento.html?t='+E.token);return;}
   try{if(reduzido())document.documentElement.classList.add('sem-movimento');}catch(e){}
@@ -149,7 +149,7 @@ async function init(){
   if(r.error){erroTela(r.error.message||'erro desconhecido');return;}
   E.dados=r.data;desenhar();
 }
-init().catch(function(e){erroTela((e&&e.message)||'Erro ao abrir a tela.');});
+init().catch(function(e){erroTela((e&&e.message)||'Tente abrir novamente o link de envio.');});
 </script>
 </body>
 </html>
