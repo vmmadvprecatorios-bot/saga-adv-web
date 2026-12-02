@@ -138,38 +138,38 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
   <div class="page-head">
     <div>
       <h1>Precatórios e RPV</h1>
-      <p>A situação do requisitório de cada processo do Jurídico e o dinheiro que deve entrar. Lê o que está no SAGA: as colunas do requisitório na planilha do Jurídico (que entram também pelo "Importar planilha") e os andamentos do CNJ. Clique no processo para abrir a ficha.</p>
+      <p>Consulte a situação dos requisitórios do Jurídico e as previsões de pagamento. Os dados vêm da planilha do Jurídico e dos andamentos do CNJ. Clique no processo para abrir a ficha.</p>
     </div>
     <div class="botoes"><button class="btn" type="button" id="btnAtualizar">Atualizar</button><button class="btn" type="button" id="btnPdf">Salvar em PDF</button></div>
   </div>
   <div class="barra">
-    <div class="pills" id="pillsGrupo" role="group" aria-label="Quais processos">
+    <div class="pills" id="pillsGrupo" role="group" aria-label="Filtrar processos por grupo">
       <button class="pill active" type="button" data-grupo="receber">A receber<b id="nReceber"></b></button>
       <button class="pill" type="button" data-grupo="ativo">Ativos<b id="nAtivo"></b></button>
       <button class="pill" type="button" data-grupo="encerrado">Encerrados<b id="nEncerrado"></b></button>
       <button class="pill" type="button" data-grupo="sacado">Sacados<b id="nSacado"></b></button>
     </div>
   </div>
-  <section class="kpis" id="kpis" aria-label="Números"></section>
+  <section class="kpis" id="kpis" aria-label="Resumo dos requisitórios"></section>
   <section class="bloco aviso-pag" id="avisoPag" hidden aria-labelledby="tAviso">
     <h2 id="tAviso">Pagamento liberado <small id="nAviso"></small></h2>
-    <p class="ajuda">Processos com a situação "Pago (liberado para saque)" na planilha ou com andamento de pagamento ou alvará no CNJ nos últimos 120 dias, e que ainda não estão como sacados. Confira e faça o levantamento.</p>
+    <p class="ajuda">Processos com a situação "Pago (liberado para saque)" na planilha ou com andamento de pagamento ou alvará no CNJ nos últimos 120 dias, sem registro de saque. Confira a liberação e providencie o saque.</p>
     <div id="listaAviso"></div>
   </section>
   <section class="bloco" id="blocoDinheiro" aria-labelledby="tDinheiro">
     <h2 id="tDinheiro">Dinheiro a entrar <span class="pills" id="pillsPeriodo" role="group" aria-label="Agrupar por"><button class="pill active" type="button" data-per="mes">Por mês</button><button class="pill" type="button" data-per="ano">Por ano</button></span></h2>
-    <p class="ajuda" id="ajudaDinheiro">Honorários a receber (esperado − já recebido) pela previsão de pagamento. Sem data na planilha, o SAGA estima: RPV, 60 dias depois da expedição; precatório, o ano do orçamento (LOA) ou, pela data da expedição, o ano seguinte (expedido até 2 de abril) ou o outro. Clique numa barra para ver os processos dela.</p>
+    <p class="ajuda" id="ajudaDinheiro">Consulte os valores por previsão de pagamento. Os honorários a receber são o valor esperado menos o que já foi recebido. Quando a planilha não indica uma data, o SAGA estima 60 dias após a expedição da RPV. Para precatórios, usa o ano do orçamento (LOA). Se esse ano não foi informado, estima o ano seguinte para expedições até 2 de abril e dois anos após a expedição para as demais. Clique em uma barra para ver os processos daquele período.</p>
     <div class="barras" id="barras"></div>
   </section>
   <div class="filtros-p">
-    <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, número, tipo de ação ou responsável">
+    <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, número do processo, tipo de ação ou responsável">
     <select class="ent" id="fSit" aria-label="Situação do requisitório"><option value="">Todas as situações</option></select>
     <select class="ent" id="fTipo" aria-label="Tipo do requisitório"><option value="">Precatório e RPV</option><option value="Precatório">Precatório</option><option value="RPV">RPV</option><option value="?">Tipo não informado</option></select>
     <button class="btn" type="button" id="btnLimparFaixa" hidden>Ver todas as previsões</button>
   </div>
   <div class="resumo-topo"><span id="resumo">Carregando…</span></div>
   <div id="area"></div>
-  <p class="dica-col">Para preencher: na planilha do Jurídico, colunas <b>Tipo do requisitório</b>, <b>Situação do requisitório</b>, <b>Ano do orçamento (LOA)</b>, <b>Previsão de pagamento</b> e <b>Valor atualizado do requisitório</b> (na célula ou pelo "Importar planilha", com esses nomes nas colunas do Excel).</p>
+  <p class="dica-col">Para preencher: na planilha do Jurídico, colunas <b>Tipo do requisitório</b>, <b>Situação do requisitório</b>, <b>Ano do orçamento (LOA)</b>, <b>Previsão de pagamento</b> e <b>Valor atualizado do requisitório</b>. Preencha as células ou use "Importar planilha" com esses mesmos nomes nas colunas do Excel.</p>
 </main>
 </div>
 <div class="toast-wrap" id="toastWrap"></div>
@@ -263,8 +263,8 @@ function desenharKpis(){
   var k=[
     {r:'Processos',v:n(l.length),s:P.grupo==='receber'?'ativos e encerrados':''},
     {r:'Requisitório expedido',v:n(exp),s:'pela planilha ou pelo CNJ'},
-    {r:'Pagamento liberado',v:n(lib),s:lib?'conferir e levantar':'nenhum agora',cls:lib?'alerta':''},
-    {r:'Com previsão',v:n(prev),s:'data, ano do orçamento ou estimada'},
+    {r:'Pagamento liberado',v:n(lib),s:lib?'confira a liberação para saque':'nenhum no momento',cls:lib?'alerta':''},
+    {r:'Com previsão',v:n(prev),s:'por data, ano do orçamento ou estimativa'},
     P.ve?{r:'Honorários a receber',v:rsCurto(arec),s:'esperado − recebido'}:{r:'Valor dos requisitórios',v:rsCurto(prc),s:'atualizado ou do precatório'}
   ];
   $('kpis').innerHTML=k.map(function(x){return '<div class="kpi '+(x.cls||'')+'"><small>'+esc(x.r)+'</small><b>'+esc(x.v)+'</b><span>'+esc(x.s)+'</span></div>';}).join('');
@@ -272,7 +272,7 @@ function desenharKpis(){
 function desenharAviso(){
   var l=P.linhas.filter(liberado).sort(function(a,b){return String(b.cnj_pagamento_em||'').localeCompare(String(a.cnj_pagamento_em||''));});
   var box=$('avisoPag'),abrir=l.length>0;
-  $('nAviso').textContent=l.length?n(l.length)+' processo(s)':'';
+  $('nAviso').textContent=l.length?n(l.length)+' no total':'';
   $('listaAviso').innerHTML=l.slice(0,30).map(function(p){
     return '<button type="button" class="lin-aviso" data-pid="'+esc(p.processo_id)+'"><b>'+esc(p.cliente||'Sem nome')+'</b><span>'+esc(p.numero||'Sem número')+(p.tese?' · '+esc(p.tese):'')+'</span><em>'+(p.situacao==='Pago (liberado para saque)'?'Pago (planilha)':'CNJ '+esc(dataBR(p.cnj_pagamento_em)))+(P.ve&&p.honorarios_a_receber?' · '+esc(rs(p.honorarios_a_receber)):'')+'</em></button>';
   }).join('');
@@ -288,7 +288,7 @@ function desenharBarras(){
   var max=lista.reduce(function(m,g){return Math.max(m,g.valor);},0)||1;
   $('barras').innerHTML=lista.length?lista.map(function(g){
     var cls=g.k==='sem'?' sem':g.k==='atr'?' atrasado':'';
-    return '<button type="button" class="barra-l'+cls+(P.faixa===g.k?' active':'')+'" data-faixa="'+esc(g.k)+'" title="Ver os processos desta faixa"><span class="rot">'+esc(g.rot)+'<small>'+n(g.qtd)+'</small></span><span class="trilho"><i style="--w:'+Math.max(2,Math.round(g.valor/max*100))+'%"></i></span><span class="val">'+esc(P.ve?rs(g.valor):rsCurto(g.valor))+(g.est?'<small>'+n(g.est)+' estimado(s)</small>':'')+'</span></button>';
+    return '<button type="button" class="barra-l'+cls+(P.faixa===g.k?' active':'')+'" data-faixa="'+esc(g.k)+'" title="Ver processos deste período"><span class="rot">'+esc(g.rot)+'<small>'+n(g.qtd)+'</small></span><span class="trilho"><i style="--w:'+Math.max(2,Math.round(g.valor/max*100))+'%"></i></span><span class="val">'+esc(P.ve?rs(g.valor):rsCurto(g.valor))+(g.est?'<small>Estimativas: '+n(g.est)+'</small>':'')+'</span></button>';
   }).join(''):'<div class="vazio">Nenhum processo nesta seleção.</div>';
   // as barras crescem da esquerda (respeita "Efeitos de movimento")
   requestAnimationFrame(function(){$('barras').querySelectorAll('.trilho i').forEach(function(i){i.style.width=i.style.getPropertyValue('--w');});});
@@ -298,17 +298,17 @@ function desenharTabela(){
     var la=liberado(a)?0:1,lb=liberado(b)?0:1;if(la!==lb)return la-lb;
     var pa=previsaoDe(a),pb=previsaoDe(b),ka=pa?(pa.data||pa.ano+'-12-31'):'9999',kb=pb?(pb.data||pb.ano+'-12-31'):'9999';
     if(ka!==kb)return ka.localeCompare(kb);return String(a.cliente||'').localeCompare(String(b.cliente||''));});
-  $('resumo').innerHTML='<b>'+n(l.length)+'</b> processo(s)'+(P.faixa?' na faixa escolhida':'')+(P.ve?'':' · os valores de honorários aparecem só para quem vê o Financeiro');
+  $('resumo').innerHTML='Total de processos: <b>'+n(l.length)+'</b>'+(P.faixa?' na faixa escolhida':'')+(P.ve?'':' · os valores de honorários aparecem só para quem vê o Financeiro');
   $('btnLimparFaixa').hidden=!P.faixa;
-  if(!l.length){$('area').innerHTML='<div class="tabela"><div class="vazio"><b>Nenhum processo</b>Mude os filtros ou a faixa de previsão.</div></div>';return;}
+  if(!l.length){$('area').innerHTML='<div class="tabela"><div class="vazio"><b>Nenhum processo encontrado</b>Altere os filtros ou escolha outro período no gráfico.</div></div>';return;}
   $('area').innerHTML='<div class="tabela"><table class="tb"><thead><tr><th>Cliente</th><th>Tipo</th><th>Situação</th><th>Previsão</th><th>Valor do requisitório</th>'+(P.ve?'<th>Honorários a receber</th>':'')+'</tr></thead><tbody>'+
     l.map(function(p){var s=situacaoDe(p),pv=previsaoDe(p);
-      var prevTxt=pv?(pv.data?dataBR(pv.data):'Em '+pv.ano):'—';
+      var prevTxt=pv?(pv.data?dataBR(pv.data):'Em '+pv.ano):'Sem previsão';
       var val=p.valor_atualizado!=null?p.valor_atualizado:p.valor_precatorio;
       return '<tr data-pid="'+esc(p.processo_id)+'"><td class="c-nome"><a class="nome-cliente" href="'+FICHA+'?processo_id='+esc(p.processo_id)+'">'+esc(p.cliente||'Sem nome')+'</a><span class="sub">'+esc(p.numero||'Sem número')+(p.tese?' · '+esc(p.tese):'')+'</span></td>'+
-        '<td data-r="Tipo">'+esc(p.tipo||'—')+'</td>'+
+        '<td data-r="Tipo">'+esc(p.tipo||'Tipo não informado')+'</td>'+
         '<td data-r="Situação"><span class="sit" style="--c:'+(CORES_SIT[s]||'#8a94a8')+'"><i></i>'+esc(s)+'</span>'+(p.ano_orcamento?'<span class="sub">LOA '+esc(p.ano_orcamento)+'</span>':'')+
-          (p.cnj_pagamento_em?'<span class="cnj pag">CNJ pagamento '+esc(dataBR(p.cnj_pagamento_em))+'</span>':p.cnj_requisicao_em?'<span class="cnj">CNJ requisitório '+esc(dataBR(p.cnj_requisicao_em))+'</span>':'')+'</td>'+
+          (p.cnj_pagamento_em?'<span class="cnj pag">Pagamento no CNJ em '+esc(dataBR(p.cnj_pagamento_em))+'</span>':p.cnj_requisicao_em?'<span class="cnj">Requisição no CNJ em '+esc(dataBR(p.cnj_requisicao_em))+'</span>':'')+'</td>'+
         '<td data-r="Previsão" class="num">'+esc(prevTxt)+(pv&&pv.est?'<span class="est" title="'+esc(pv.como||'estimada')+'"> (estimada)</span>':'')+'</td>'+
         '<td data-r="Valor do requisitório" class="num">'+esc(val!=null?rs(val):'—')+(p.valor_atualizado!=null?'<span class="sub">atualizado</span>':'')+'</td>'+
         (P.ve?'<td data-r="Honorários a receber" class="num">'+esc(p.honorarios_a_receber!=null?rs(p.honorarios_a_receber):'—')+'</td>':'')+'</tr>';
@@ -324,7 +324,7 @@ async function carregar(){
   $('area').classList.add('carregando');
   var r=await _sb.rpc('precatorios_painel');
   $('area').classList.remove('carregando');
-  if(r.error){toast('Não foi possível carregar: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');$('resumo').textContent='Não foi possível carregar.';return;}
+  if(r.error){toast('Não foi possível carregar os precatórios e as RPVs: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');$('resumo').textContent='Não foi possível carregar os dados. Clique em Atualizar para tentar de novo.';return;}
   P.linhas=r.data||[];P.ve=P.linhas.some(function(p){return p.ve_valores;});
   preencherSituacoes();desenhar();
 }
@@ -360,7 +360,7 @@ async function init(){
   var s=await _sb.auth.getSession();if(!s.data||!s.data.session){location.href='login_padrao_metalico.html';return;}
   await carregar();
 }
-init().catch(function(e){toast('Erro ao abrir: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){toast('Não foi possível abrir a tela de precatórios e RPVs: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
 </body>
 </html>
