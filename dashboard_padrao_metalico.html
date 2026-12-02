@@ -1089,18 +1089,24 @@ function pgLi(rotulo, n, href, alerta, botao){
 function pgCartao(titulo, link, linkTxt, corpo){
   return '<article class="pg-cartao pg-entra"><h3>'+pgEsc(titulo)+(link?'<a href="'+link+'">'+pgEsc(linkTxt||'Abrir')+' ↗</a>':'')+'</h3>'+corpo+'</article>';
 }
+function pgRecolher(el,ocultar,fim){
+  if((el._recolhendo ? el.inert : el.hidden)===ocultar)return;
+  el.inert=ocultar;
+  if(window.sagaRecolher)window.sagaRecolher(el,ocultar,fim);
+  else{el.hidden=ocultar;if(fim)fim();}
+}
 async function pgCarregar(){
   var erro = document.getElementById('pgErro');
   try{
     var r = await _sb.rpc('painel_geral');
     if(r.error) throw r.error;
     pgDados = r.data || {};
-    erro.hidden = true; erro.textContent = '';
+    pgRecolher(erro,true,function(){erro.textContent='';});
     pgPintar();
   }catch(e){
     var q = new Date();
     erro.innerHTML = '<b>Não foi possível ler os números do Painel geral</b> ('+pgEsc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+pgEsc(e.message||String(e))+(e.code?' (código '+pgEsc(e.code)+')':'')+'. Clique em Atualizar, no alto; se continuar, avise o administrador com esta mensagem.';
-    erro.hidden = false;
+    pgRecolher(erro,false);
     ['pgFatal','pgAtraso','pgHoje'].forEach(function(id){ var el=document.getElementById(id); el.classList.remove('skeleton-anim'); el.textContent='—'; });
   }
   if(pgDados && pgDados.admin) pgRobos();
@@ -1168,7 +1174,7 @@ function pgPintar(){
 }
 function pgProdutividade(){
   var lista = (pgDados && pgDados.produtividade) || [], sec = document.getElementById('pgProd');
-  sec.hidden = !lista.length; if(!lista.length) return;
+  if(!lista.length){pgRecolher(sec,true);return;}
   document.getElementById('pgProdTit').textContent = lista.length > 1 ? 'Produtividade da equipe' : 'Minha produtividade';
   var k = pgDias === 30 ? '_30' : '_7';
   var linhas = lista.map(function(p){ return { nome:p.nome, t:p['tarefas'+k]||0, i:p['intimacoes'+k]||0, pr:p['processos'+k]||0 }; })
@@ -1176,6 +1182,7 @@ function pgProdutividade(){
   var mx = Math.max.apply(null, linhas.map(function(l){ return Math.max(l.t,l.i,l.pr); }).concat([1]));
   function cel(v){ return '<td><span class="barra" style="width:'+Math.round(v*60/mx)+'px"></span>'+pgN(v)+'</td>'; }
   document.getElementById('pgProdCorpo').innerHTML = linhas.map(function(l){ return '<tr><td>'+pgEsc(l.nome)+'</td>'+cel(l.t)+cel(l.i)+cel(l.pr)+'</tr>'; }).join('');
+  pgRecolher(sec,false);
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-pg-dias]'); if(!b) return;
@@ -1191,14 +1198,15 @@ async function pgRobos(){
     if(r.error) throw r.error;
     var ordem = { vermelho:0, amarelo:1, cinza:2, verde:3 };
     var lista = ((r.data||{}).robos||[]).slice().sort(function(a,b){ var oa=ordem[a.situacao],ob=ordem[b.situacao]; return (oa==null?9:oa)-(ob==null?9:ob); });
+    if(!lista.length){pgRecolher(el,true);return;}
     var ruins = lista.filter(function(x){ return x.situacao==='vermelho' || x.situacao==='amarelo'; }).length;
     el.innerHTML = '<span class="pg-robos-tit">'+(ruins ? ruins+(ruins===1?' robô precisa de atenção:':' robôs precisam de atenção:') : 'Robôs funcionando:')+'</span>'+
       lista.map(function(x){ var s = ordem[x.situacao]!=null ? x.situacao : 'cinza';
         return '<a class="pg-robo '+s+'" href="configuracoes_padrao_metalico.html?aba=saude" title="'+pgEsc((x.resumo||'')+(x.erro?' · Erro: '+x.erro:''))+'"><i></i>'+pgEsc(x.nome)+'</a>'; }).join('');
-    el.hidden = !lista.length;
+    pgRecolher(el,false);
   }catch(e){
     el.innerHTML = '<span class="pg-robos-tit" style="color:var(--danger)">Não foi possível ler a saúde dos robôs: '+pgEsc(e.message||String(e))+'.</span><a class="pg-robo" href="configuracoes_padrao_metalico.html?aba=saude">Abrir Saúde do sistema</a>';
-    el.hidden = false;
+    pgRecolher(el,false);
   }
 }
 
@@ -1257,7 +1265,7 @@ function pgMaisAbrir(abrir, animar) {
   if (!bt || !corpo) return;
   bt.setAttribute('aria-expanded', abrir ? 'true' : 'false');
   try { localStorage.setItem('saga-painel-mais', abrir ? '1' : '0'); } catch (e) {}
-  if (animar && window.sagaRecolher) window.sagaRecolher(corpo, !abrir); else corpo.hidden = !abrir;
+  if(animar)pgRecolher(corpo,!abrir);else corpo.inert=corpo.hidden=!abrir;
   if (abrir && !pgMaisCarregado) {
     pgMaisCarregado = true;
     (async function() {
@@ -1569,8 +1577,9 @@ async function carregarRoscasDashboard() {
   if (!roscasDashboard) roscasDashboard = SagaRoscas.criar(document.getElementById('roscasDashboard'), {chave:'saga-dashboard-roscas-ocultas',rotulo:'Gráficos do Dashboard'});
   roscasDashboard.atualizar(grupos);
   var erro = document.getElementById('erroRoscasDashboard');
-  erro.hidden = !resultados.some(function(r) { return r.status === 'rejected'; });
-  erro.textContent = erro.hidden ? '' : 'Alguns gráficos não puderam ser carregados. Use Atualizar para tentar novamente.';
+  var falhou=resultados.some(function(r){return r.status==='rejected';});
+  if(falhou)erro.textContent='Alguns gráficos não puderam ser carregados. Use Atualizar para tentar novamente.';
+  pgRecolher(erro,!falhou,function(){if(!falhou)erro.textContent='';});
 }
 
 function carregarTudo() {

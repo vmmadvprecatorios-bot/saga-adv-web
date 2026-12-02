@@ -13,7 +13,7 @@
       .se-botao{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:7px 10px;border:1px solid var(--border-soft);border-radius:9px;background:var(--panel-2,var(--panel));text-align:left;box-sizing:border-box}
       .se-botao[aria-expanded=true]{border-color:var(--gold)}.se-botao>span:nth-child(2){min-width:0;overflow-wrap:anywhere}.se-seta{margin-left:auto;color:var(--muted)}
       .se-bola{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,var(--muted));flex:0 0 auto}
-      .se-menu{margin-top:5px;padding:4px;border:1px solid var(--border-soft);border-radius:10px;background:var(--panel-solid,var(--panel));animation:seAbrir .28s cubic-bezier(.2,1.4,.4,1)}
+      .se-menu{margin-top:5px;padding:4px;border:1px solid var(--border-soft);border-radius:10px;background:var(--panel-solid,var(--panel))}
       .se-menu[hidden],.se-editor[hidden]{display:none}.se-lista{max-height:220px;overflow-y:auto;overscroll-behavior:contain}.se-linha{display:flex;align-items:center;gap:3px;min-width:0}
       .se-opcao,.se-nova,.se-editar{display:flex;align-items:center;gap:9px;padding:9px;border:0;border-radius:7px;background:transparent;text-align:left}
       .se-opcao{flex:1;min-width:0;overflow-wrap:anywhere}.se-opcao[aria-pressed=true]{font-weight:700}.se-nova{width:100%;color:var(--gold)!important}.se-editar{flex:0 0 auto}
@@ -23,7 +23,6 @@
       .se-editor input[type=color]{width:52px;height:32px;max-width:100%;padding:2px;border:1px solid var(--border-soft);border-radius:6px;background:var(--panel)}
       .se-editor label.se-ativo{display:flex;align-items:center;gap:6px}.se-editor .se-ativo input{width:auto}.se-acoes{display:flex;gap:6px;flex-wrap:wrap}.se-acoes button{border:1px solid var(--border-soft);border-radius:7px;padding:7px 10px;background:var(--panel)}
       .se-erro{color:var(--danger);font-size:11px;overflow-wrap:anywhere}.se-previa{margin-top:6px}.se-campo button:disabled{cursor:default;opacity:.65}
-      @keyframes seAbrir{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
       @media (min-resolution:100000dppx){.se-menu{animation:none}}
     `;
     document.head.appendChild(s);
@@ -53,7 +52,17 @@
       var btn=root.querySelector('.se-botao'),menu=root.querySelector('.se-menu'),lista=root.querySelector('.se-lista'),editor=root.querySelector('.se-editor');
       var ocupado=false;
       function permitido(){return !op.podeEditar||op.podeEditar();}
-      function fechar(){if(ocupado)return;menu.hidden=true;editor.hidden=true;btn.setAttribute('aria-expanded','false');}
+      function recolher(el,ocultar,fim){
+        if((el._recolhendo ? el.inert : el.hidden)===ocultar)return;
+        el.inert=ocultar;
+        if(window.sagaRecolher)window.sagaRecolher(el,ocultar,fim);
+        else{el.hidden=ocultar;if(fim)fim();}
+      }
+      function fechar(){
+        if(ocupado)return;
+        btn.setAttribute('aria-expanded','false');
+        recolher(menu,true,function(){editor.inert=editor.hidden=true;});
+      }
       function atualizar(){
         var e=op.valor();btn.querySelector('.se-bola').style.setProperty('--c',cor(e&&e.cor));
         btn.children[1].textContent=e?e.nome:TX.vazio;btn.disabled=!permitido();
@@ -67,17 +76,16 @@
         root.querySelector('.se-admin').innerHTML=o.admin?'<button type="button" class="se-nova">'+TX.nova+'</button>':'';
         // A etiqueta inativa permanece no selo, sem voltar às opções de escolha.
       }
-      function abrir(){if(!permitido()||ocupado)return;renderMenu();editor.hidden=true;menu.hidden=false;btn.setAttribute('aria-expanded','true');
+      function abrir(){if(!permitido()||ocupado)return;renderMenu();editor.inert=editor.hidden=true;recolher(menu,false);btn.setAttribute('aria-expanded','true');
         // 09/11: dentro de janelas, o menu aparece inteiro (rola a janela até o fim do menu)
         try{requestAnimationFrame(function(){var r=menu.getBoundingClientRect();if(r.bottom>innerHeight-8)menu.scrollIntoView({block:'nearest',behavior:(localStorage.getItem('saga-movimento')==='reduzido'?'auto':'smooth')});});}catch(e){}}
       function editar(e){
         if(!o.admin||!permitido())return;
-        editor.hidden=false;
         editor.innerHTML='<strong>'+(e?TX.editar:TX.novaT)+'</strong><label>Nome (até 40 caracteres)<input class="se-nome" type="text" maxlength="40" autocomplete="off"></label><label>Cor <input class="se-cor" type="color"></label>'+
           (e?'<label class="se-ativo"><input type="checkbox" checked>Mostrar na lista</label>':'')+'<div class="se-erro" role="alert"></div><div class="se-acoes"><button type="button" class="se-salvar">'+TX.salvar+'</button><button type="button" class="se-cancelar">Cancelar</button></div>';
         editor.querySelector('.se-nome').value=e?e.nome:'';
         editor.querySelector('.se-cor').value=cor(e?e.cor:'#4b8af5');
-        editor.querySelector('.se-cancelar').onclick=function(){editor.hidden=true;};
+        editor.querySelector('.se-cancelar').onclick=function(){recolher(editor,true);};
         editor.querySelector('.se-salvar').onclick=async function(){
           if(ocupado)return;
           var nome=editor.querySelector('.se-nome').value.trim(),msg=editor.querySelector('.se-erro');
@@ -90,14 +98,14 @@
             if(!ok){msg.textContent='Etiqueta salva. Feche e abra a tela para atualizar a lista.';return;}
             if(o.alterou)o.alterou(e,p);
             if(op.alterou)op.alterou(e,p);
-            atualizar();renderMenu();editor.hidden=true;
+            atualizar();renderMenu();recolher(editor,true);
           }catch(err){msg.textContent=(window.sagaErroBanco?window.sagaErroBanco(err):err.message)||TX.erro;}
           finally{ocupado=false;editor.querySelectorAll('button,input').forEach(function(b){b.disabled=false;});}
         };
-        editor.querySelector('.se-nome').focus();
-        editor.scrollIntoView({block:'nearest',behavior:'smooth'});
+        recolher(editor,false,function(){editor.scrollIntoView({block:'nearest',behavior:window.sagaMq().matches?'auto':'smooth'});});
+        editor.querySelector('.se-nome').focus({preventScroll:true});
       }
-      btn.onclick=function(){if(menu.hidden)abrir();else fechar();};
+      btn.onclick=function(){if(btn.getAttribute('aria-expanded')!=='true')abrir();else fechar();};
       btn.onkeydown=function(e){if(e.key==='ArrowDown'){e.preventDefault();abrir();lista.querySelector('button').focus();}};
       menu.onclick=function(ev){
         if(ocupado||!permitido())return;

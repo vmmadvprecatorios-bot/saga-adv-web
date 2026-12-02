@@ -122,7 +122,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
     <button class="btn" type="button" data-marcar="cancelada">Tirar da lista</button>
   </div>
   <div class="tabela-wrap"><div class="tabela-scroll">
-    <table>
+    <table data-saga-movimento-proprio>
       <thead><tr>
         <th style="width:34px"><input type="checkbox" class="ck" id="ckTodos" aria-label="Marcar todas as cartas"></th>
         <th>Destinatário</th><th>Tipo de ação</th><th>Processo</th><th>Tribunal</th><th>Valor do precatório</th><th>Endereço</th><th>Cidade / UF</th><th>CEP</th><th>Situação</th><th>Na lista desde</th>
@@ -206,8 +206,8 @@ function dadosDe(l){
     data_hoje:hojeExtenso(),escritorio:(window.SagaPdf&&SagaPdf.nomeEscritorio())||'Victor Morais Advocacia'
   };
 }
-async function carregar(){
-  $('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Carregando…</td></tr>';
+async function carregar(animar){
+  if(!animar)$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Carregando…</td></tr>';
   var r=await _sb.from('cartas_fila').select('id,status,destinatario,logradouro,numero,complemento,bairro,cidade,uf,cep,criado_em,impressa_em,enviada_em,pessoa_id,processo_id,contato_id,pessoa:pessoas(id,nome_completo,cpf),processo:processos(id,numero_processo_cnj,valor_precatorio_origem,campos,tese_id,tese:teses(id,nome))').order('criado_em',{ascending:false}).limit(5000);
   if(r.error){$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Não foi possível carregar a lista de cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';return;}
   C.linhas=r.data||[];
@@ -215,7 +215,7 @@ async function carregar(){
   var sel=$('selTese'),atual=sel.value;
   sel.innerHTML='<option value="">Todos os tipos de ação</option>'+Object.keys(tes).sort(function(a,b){return tes[a].localeCompare(tes[b]);}).map(function(id){return '<option value="'+id+'">'+esc(tes[id])+'</option>';}).join('');
   sel.value=atual;
-  desenhar();
+  await desenhar(animar);
 }
 function filtradas(){
   var b=norm(C.busca),bd=dig(C.busca);
@@ -231,9 +231,26 @@ function desenharPills(){
   var cont={};C.linhas.forEach(function(l){cont[l.status]=(cont[l.status]||0)+1;});
   $('pillsStatus').innerHTML=STATUS.map(function(s){var n=s[0]==='todas'?C.linhas.length:(cont[s[0]]||0);return '<button class="pill'+(C.status===s[0]?' active':'')+'" type="button" data-st="'+s[0]+'">'+s[1]+'<b>'+n+'</b></button>';}).join('');
 }
-function desenhar(){
+var desenhoCartas=0;
+async function desenhar(animar){
+  var pedido=++desenhoCartas;
   desenharPills();
   var lista=filtradas(),tb=$('tbCartas');
+  var ids=new Set(lista.map(function(l){return String(l.id);}));
+  var anteriores=new Set(),movimentos=[];
+  var mover=animar&&!window.sagaMq().matches;
+  tb.querySelectorAll('tr[data-id]').forEach(function(linha){
+    anteriores.add(linha.dataset.id);
+    if(!mover||ids.has(linha.dataset.id)){
+      if(linha._saidaCarta)linha._saidaCarta.cancel();
+      linha._saidaCarta=null;linha.inert=false;
+      return;
+    }
+    linha.inert=true;
+    if(!linha._saidaCarta)linha._saidaCarta=linha.animate([{opacity:1},{opacity:0}],{duration:300,easing:'cubic-bezier(.22,.78,.25,1)',fill:'forwards'});
+    movimentos.push(linha._saidaCarta.finished.catch(function(){}));
+  });
+  if(movimentos.length){await Promise.all(movimentos);if(pedido!==desenhoCartas)return;}
   Object.keys(C.sel).forEach(function(id){if(!lista.some(function(l){return l.id===id;}))delete C.sel[id];});
   if(!lista.length){tb.innerHTML='<tr><td colspan="11" class="vazio"><b>'+(C.linhas.length?'Nenhuma carta corresponde ao filtro.':'Nenhuma carta na lista ainda.')+'</b>'+(C.linhas.length?'':'Na ficha do cliente, em Localização, clique em "Enviar carta" no endereço desejado.')+'</td></tr>';contarSel();return;}
   tb.innerHTML=lista.map(function(l){
@@ -247,6 +264,9 @@ function desenhar(){
       '<td><span class="st" style="--c:'+cor+'"><i></i><select data-st-linha="'+l.id+'" aria-label="Situação">'+Object.keys(NOME_ST).map(function(k){return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+NOME_ST[k]+'</option>';}).join('')+'</select></span></td>'+
       '<td>'+dataBR(l.criado_em)+(l.enviada_em?'<small>enviada '+dataBR(l.enviada_em)+'</small>':l.impressa_em?'<small>impressa '+dataBR(l.impressa_em)+'</small>':'')+'</td></tr>';
   }).join('');
+  if(mover&&!window.sagaMq().matches)tb.querySelectorAll('tr[data-id]').forEach(function(linha){
+    if(!anteriores.has(linha.dataset.id))linha.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,.78,.25,1)'});
+  });
   contarSel();
 }
 function selecionadas(){return C.linhas.filter(function(l){return C.sel[l.id];});}
@@ -263,7 +283,7 @@ async function mudarStatus(ids,st){
   var r=await _sb.from('cartas_fila').update({status:st}).in('id',ids);
   if(r.error){toast('Não foi possível alterar a situação das cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   toast(ids.length+' na seleção. Nova situação: '+NOME_ST[st].toLowerCase()+'.','success');
-  C.sel={};await carregar();
+  C.sel={};await carregar(true);
 }
 
 /* ----- etiquetas ----- */
@@ -390,15 +410,15 @@ function inserirMarcador(k){
 
 /* ----- eventos ----- */
 function ligar(){
-  $('pillsStatus').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(!b)return;C.status=b.dataset.st;C.sel={};desenhar();});
-  $('selTese').addEventListener('change',function(){C.tese=this.value;desenhar();});
-  var tm;$('busca').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){C.busca=v;desenhar();},180);});
+  $('pillsStatus').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(!b)return;C.status=b.dataset.st;C.sel={};desenhar(true);});
+  $('selTese').addEventListener('change',function(){C.tese=this.value;desenhar(true);});
+  var tm;$('busca').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){C.busca=v;desenhar(true);},180);});
   $('tbCartas').addEventListener('change',function(e){
     var ck=e.target.closest('[data-ck]');if(ck){if(ck.checked)C.sel[ck.dataset.ck]=1;else delete C.sel[ck.dataset.ck];contarSel();return;}
     var st=e.target.closest('[data-st-linha]');if(st)mudarStatus([st.dataset.stLinha],st.value);
   });
   $('tbCartas').addEventListener('click',function(e){var f=e.target.closest('[data-ficha]');if(f)location.href='ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(f.dataset.ficha)+'&aba=localizacao';});
-  $('ckTodos').addEventListener('change',function(){var on=this.checked;filtradas().forEach(function(l){if(on)C.sel[l.id]=1;else delete C.sel[l.id];});desenhar();});
+  $('ckTodos').addEventListener('change',function(){var on=this.checked;filtradas().forEach(function(l){if(on)C.sel[l.id]=1;else delete C.sel[l.id];});desenhar(true);});
   document.querySelectorAll('[data-marcar]').forEach(function(b){b.addEventListener('click',function(){mudarStatus(selecionadas().map(function(l){return l.id;}),b.dataset.marcar);});});
   $('btnEtiquetas').addEventListener('click',abrirEtiquetas);
   $('btnCartas').addEventListener('click',async function(){await carregarModelos();imprimirCartas();});

@@ -1387,7 +1387,11 @@ function renderGraficosProcessos(){
   var root=document.getElementById('graficosProcessos');
   var btn=document.getElementById('btnGraficosProcessos');
   btn.textContent=graficosProcessosOcultos?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!graficosProcessosOcultos));root.hidden=graficosProcessosOcultos||!!state.erroGraficos;
-  document.getElementById('erroGraficosProcessos').hidden=graficosProcessosOcultos||!state.erroGraficos;
+  var aviso=document.getElementById('erroGraficosProcessos'),ocultarAviso=graficosProcessosOcultos||!state.erroGraficos;
+  if((aviso._recolhendo ? aviso.inert : aviso.hidden)!==ocultarAviso){
+    aviso.inert=ocultarAviso;
+    if(window.sagaRecolher)window.sagaRecolher(aviso,ocultarAviso);else aviso.hidden=ocultarAviso;
+  }
   if(root.hidden)return;
   var circ=2*Math.PI*40;
   dadosGraficosProcessos().forEach(function(g){

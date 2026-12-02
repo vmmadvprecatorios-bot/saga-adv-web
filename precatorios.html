@@ -272,12 +272,19 @@ function desenharKpis(){
 function desenharAviso(){
   var l=P.linhas.filter(liberado).sort(function(a,b){return String(b.cnj_pagamento_em||'').localeCompare(String(a.cnj_pagamento_em||''));});
   var box=$('avisoPag'),abrir=l.length>0;
-  $('nAviso').textContent=l.length?n(l.length)+' no total':'';
+  if(!abrir){
+    if(box.hidden||box.inert)return;
+    box.inert=true;
+    if(window.sagaRecolher)window.sagaRecolher(box,true);else box.hidden=true;
+    return;
+  }
+  $('nAviso').textContent=n(l.length)+' no total';
   $('listaAviso').innerHTML=l.slice(0,30).map(function(p){
     return '<button type="button" class="lin-aviso" data-pid="'+esc(p.processo_id)+'"><b>'+esc(p.cliente||'Sem nome')+'</b><span>'+esc(p.numero||'Sem número')+(p.tese?' · '+esc(p.tese):'')+'</span><em>'+(p.situacao==='Pago (liberado para saque)'?'Pago (planilha)':'CNJ '+esc(dataBR(p.cnj_pagamento_em)))+(P.ve&&p.honorarios_a_receber?' · '+esc(rs(p.honorarios_a_receber)):'')+'</em></button>';
   }).join('');
-  if(box.hidden===!abrir)return;
-  if(window.sagaRecolher)sagaRecolher(box,!abrir);else box.hidden=!abrir;
+  if(!box.hidden&&!box.inert)return;
+  box.inert=false;
+  if(window.sagaRecolher)window.sagaRecolher(box,false);else box.hidden=false;
 }
 function desenharBarras(){
   var bloco=$('blocoDinheiro');

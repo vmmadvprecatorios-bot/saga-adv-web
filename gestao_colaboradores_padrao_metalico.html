@@ -34,7 +34,7 @@ a,a:visited,a:hover,a:focus{color:inherit;text-decoration:none}
 input,textarea,select{font:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--gold) 32%,transparent);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
-.hidden{display:none!important}.grow{flex:1}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hidden,#otherReasonWrap[hidden]{display:none!important}.grow{flex:1}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Navegação de protótipo */
 
@@ -593,11 +593,14 @@ function openResetModal(employeeId){
     '<option value="Medida de segurança preventiva">Medida de segurança preventiva</option>' +
     '<option value="Outro">Outro</option>' +
     '</select></div>' +
-    '<div class="field-group full hidden" id="otherReasonWrap"><label for="otherReason">Descreva o motivo</label><textarea id="otherReason" class="textarea" placeholder="Informe o motivo do reset"></textarea></div>' +
+    '<div class="field-group full" id="otherReasonWrap" hidden><label for="otherReason">Descreva o motivo</label><textarea id="otherReason" class="textarea" placeholder="Informe o motivo do reset"></textarea></div>' +
     '</div>';
   document.getElementById('resetReasonField').addEventListener('change', function(e){
     state.resetReason = e.target.value;
-    document.getElementById('otherReasonWrap').classList.toggle('hidden', e.target.value!=='Outro');
+    var wrap=document.getElementById('otherReasonWrap'),ocultar=e.target.value!=='Outro';
+    if((wrap._recolhendo ? wrap.inert : wrap.hidden)===ocultar)return;
+    wrap.inert=ocultar;
+    if(window.sagaRecolher)window.sagaRecolher(wrap,ocultar);else wrap.hidden=ocultar;
   });
   document.getElementById('confirmResetButton').onclick = confirmReset;
   openModal('resetModal');
