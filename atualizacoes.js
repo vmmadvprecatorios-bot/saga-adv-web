@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021931',itens:[
+{d:'2026-12-02',versao:'202612021937',itens:[
  'Cartão de PSS que chega da Captação ao Jurídico não cria mais a tarefa "Fazer o cálculo do PSS" nem o aviso no sino; as tarefas desse tipo que estavam abertas foram concluídas.',
  'Janela da intimação: o menu "Abrir processo no tribunal" abre logo abaixo do botão e dentro da janela, também com a letra maior e no celular.',
  'Intimações: a roda lateral do mouse (e Shift + roda) volta a correr o quadro de colunas para o lado, também com o mouse em cima dos cartões.',
