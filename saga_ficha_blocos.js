@@ -4,9 +4,10 @@
    expandem."
    - Cada bloco da ficha (seções com data-bloco no HTML) ganha o título clicável com a setinha: abre e recolhe com o
      movimento do sistema (window.sagaRecolher); fechado, mostra um resumo curto ("2 tarefas", "3 comentários").
-   - Barra "Blocos da ficha": Abrir tudo, Recolher tudo, Colunas (As duas / Só a do meio / Só a lateral; a coluna que
-     sobra ocupa a largura toda e fica uma faixa fina para trazer a outra de volta) e "Organizar blocos" (mostrar ou não,
-     a ordem ▲▼ e em que coluna cada bloco fica; "Voltar ao padrão").
+   - Botão "Organizar a ficha ▾" no canto do cartão do cliente (02/12; antes era a faixa "Blocos da ficha"): Abrir tudo,
+     Recolher tudo e Colunas (As duas / Só a do meio / Só a lateral; a coluna que sobra ocupa a largura toda e fica uma
+     faixa fina para trazer a outra de volta). O "Organizar blocos" (ordem, coluna e esconder bloco) SAIU em 02/12, a
+     pedido do Dr. Victor: a ordem é sempre a padrão.
    - Tudo lembrado NESTE navegador (localStorage 'saga-ficha-blocos'). O cartão de cima (nome, contatos, abas) é fixo.
    - Links que pedem um bloco (&foco=pagamentos, &foco=andamentos, &foco=comentarios) abrem o bloco sozinhos.
    - Respeita a chavinha "Efeitos de movimento" (saga-movimento = 'reduzido' troca na hora).
@@ -43,6 +44,9 @@
     return {fechados:Array.isArray(p.fechados)?p.fechados:[],ocultos:Array.isArray(p.ocultos)?p.ocultos:[],colunas:['ambas','meio','lado'].indexOf(p.colunas)>=0?p.colunas:'ambas',
       ordem:p.ordem&&Array.isArray(p.ordem.meio)&&Array.isArray(p.ordem.lado)?p.ordem:null,vistos:Array.isArray(p.vistos)?p.vistos:[]};}
   var P=ler();
+  // 02/12 (Dr. Victor: "a organização de blocos vira bagunça"): saiu o "Organizar blocos"; a ordem e a coluna de cada
+  // bloco são SEMPRE as do padrão e ninguém esconde bloco. Fica só abrir/recolher (cada bloco e todos) e as colunas.
+  if(P.ordem||P.ocultos.length){P.ordem=null;P.ocultos=[];try{localStorage.setItem(CHAVE,JSON.stringify(P));}catch(e){}}
   // bloco novo que nasce fechado (fechadoPadrao): na 1ª vez entra na lista dos fechados; depois vale a escolha da pessoa
   BLOCOS.forEach(function(d){if(d.fechadoPadrao&&P.vistos.indexOf(d.k)<0){P.vistos.push(d.k);if(P.fechados.indexOf(d.k)<0)P.fechados.push(d.k);try{localStorage.setItem(CHAVE,JSON.stringify(P));}catch(e){}}});
   function gravar(){try{localStorage.setItem(CHAVE,JSON.stringify(P));}catch(e){}}
@@ -91,66 +95,64 @@
     Object.keys(B).forEach(function(k){B[k].el.classList.toggle('fb-oculto',P.ocultos.indexOf(k)>=0);});}
   function aplicarColunas(animar){
     var faz=function(){corpoFicha.setAttribute('data-fb-colunas',P.colunas);
-      if(barra)barra.querySelectorAll('[data-fb-col]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-fb-col')===P.colunas);});
+      if(menuOrg)menuOrg.querySelectorAll('[data-fb-col]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-fb-col')===P.colunas);});
       if(trilho){trilho.hidden=P.colunas==='ambas';trilho.querySelector('span').textContent=P.colunas==='meio'?'Painel lateral recolhido':'Processo recolhido';
         trilho.title=P.colunas==='meio'?'Abrir o painel lateral':'Abrir o processo';}};
     if(animar&&!semMovimento()&&document.startViewTransition){try{document.startViewTransition(faz);return;}catch(e){}}
     faz();}
   function mudarColunas(c){if(P.colunas===c)return;P.colunas=c;gravar();aplicarColunas(true);}
 
-  /* ---------- barra e janela "Organizar blocos" ---------- */
+  /* ---------- botão "Organizar a ficha" (02/12, proposta 1 escolhida pelo Dr. Victor) ----------
+     A faixa "Blocos da ficha" saiu: no canto do cartão do cliente fica UM botão com menu (abrir/recolher todos os
+     blocos e as colunas). Cada bloco continua abrindo e recolhendo pelo próprio título. */
+  var CSS_ORG='.fb-org-wrap{position:absolute;right:18px;top:16px;z-index:40}'+
+    '.fb-org-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--border);border-radius:10px;background:var(--sb-sec,color-mix(in srgb,var(--text) 5%,transparent));color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}'+
+    '.fb-org-btn:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.fb-org-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'+
+    '.fb-org-btn .fb-org-seta{display:inline-block;transition:transform .24s cubic-bezier(.22,.78,.25,1)}.fb-org-btn[aria-expanded="true"] .fb-org-seta{transform:rotate(180deg)}'+
+    '.fb-org-menu{position:absolute;right:0;top:calc(100% + 6px);width:290px;max-width:calc(100vw - 32px);padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--panel-solid,var(--panel));box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:4px;z-index:50}'+
+    '.fb-org-menu[hidden]{display:none}.fb-org-rot{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px 2px}'+
+    '.fb-org-it{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}'+
+    '.fb-org-it:hover,.fb-org-it:focus-visible{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:none}'+
+    '.fb-org-seg{display:flex;gap:2px;padding:2px;margin:2px 6px 4px;border:1px solid var(--border-soft);border-radius:999px}'+
+    '.fb-org-seg button{flex:1;padding:7px 4px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}'+
+    '.fb-org-seg button.active{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--text)}'+
+    '.fb-org-sep{height:1px;background:var(--border-soft);margin:4px 6px}'+
+    '@media(max-width:760px){.fb-org-wrap{right:12px;top:12px}.fb-org-btn .fb-org-txt{display:none}.fb-org-btn{padding:9px 11px;min-height:40px}.fb-org-it,.fb-org-seg button{min-height:40px}}'+
+    'html.saga-sem-movimento .fb-org-btn .fb-org-seta{transition:none}';
+  var ICO_ORG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="6" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.6"/></svg>';
+  var menuOrg=null,btnOrg=null;
   function montarBarra(){
-    barra=document.getElementById('fichaBlocosBarra');if(!barra)return;
-    barra.innerHTML='<b class="fb-barra-tit" title="Clique no título de cada bloco para abrir ou recolher. A escolha fica guardada neste navegador.">Blocos da ficha</b><span class="fb-esp"></span>'
-      +'<button type="button" class="btn-secundario fb-b" data-fb-acao="abrir">Abrir tudo</button><button type="button" class="btn-secundario fb-b" data-fb-acao="recolher">Recolher tudo</button>'
-      +'<span class="fb-grupo" role="group" aria-label="Colunas"><span class="fb-rot">Colunas:</span><button type="button" class="fb-b" data-fb-col="ambas">As duas</button><button type="button" class="fb-b" data-fb-col="meio">Só a do meio</button><button type="button" class="fb-b" data-fb-col="lado">Só a lateral</button></span>'
-      +'<button type="button" class="btn-secundario fb-b" data-fb-acao="organizar" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="6" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.6"/></svg>Organizar blocos</button>'
-      +'<div class="fb-org" id="fichaBlocosOrg" hidden></div>';
-    barra.hidden=false;
-    barra.addEventListener('click',function(ev){var x=ev.target.closest('[data-fb-acao],[data-fb-col]');if(!x||!barra.contains(x))return;
-      if(x.hasAttribute('data-fb-col'))return mudarColunas(x.getAttribute('data-fb-col'));
-      var a=x.getAttribute('data-fb-acao');if(a==='abrir')todos(true);else if(a==='recolher')todos(false);else if(a==='organizar')organizar(true);});
-    document.addEventListener('mousedown',function(ev){var o=document.getElementById('fichaBlocosOrg');if(o&&!o.hidden&&!o.contains(ev.target)&&!ev.target.closest('[data-fb-acao="organizar"]'))organizar(false);});
-    document.addEventListener('keydown',function(ev){var o=document.getElementById('fichaBlocosOrg');if(ev.key==='Escape'&&o&&!o.hidden)organizar(false);});
+    barra=document.getElementById('fichaBlocosBarra');if(barra){barra.hidden=true;barra.style.setProperty('display','none','important');}// a faixa antiga não aparece mais
+    var cab=document.querySelector('.ficha-header');
+    if(cab){
+      var st=document.createElement('style');st.textContent=CSS_ORG;document.head.appendChild(st);
+      if(getComputedStyle(cab).position==='static')cab.style.position='relative';
+      var w=document.createElement('div');w.className='fb-org-wrap';
+      w.innerHTML='<button type="button" class="fb-org-btn" aria-haspopup="true" aria-expanded="false" aria-controls="fichaOrgMenu" title="Abrir ou recolher os blocos e escolher as colunas">'+ICO_ORG+'<span class="fb-org-txt">Organizar a ficha</span><span class="fb-org-seta" aria-hidden="true">▾</span></button>'+
+        '<div class="fb-org-menu" id="fichaOrgMenu" role="menu" hidden>'+
+        '<div class="fb-org-rot">Blocos</div>'+
+        '<button type="button" class="fb-org-it" role="menuitem" data-fb-acao="abrir">▾ Abrir todos os blocos</button>'+
+        '<button type="button" class="fb-org-it" role="menuitem" data-fb-acao="recolher">▸ Recolher todos os blocos</button>'+
+        '<div class="fb-org-sep"></div><div class="fb-org-rot">Colunas</div>'+
+        '<div class="fb-org-seg" role="group" aria-label="Colunas"><button type="button" data-fb-col="ambas">As duas</button><button type="button" data-fb-col="meio">Só a do meio</button><button type="button" data-fb-col="lado">Só a lateral</button></div>'+
+        '</div>';
+      cab.appendChild(w);btnOrg=w.querySelector('.fb-org-btn');menuOrg=w.querySelector('.fb-org-menu');
+      btnOrg.addEventListener('click',function(){menuAbrir(menuOrg.hidden);});
+      menuOrg.addEventListener('click',function(ev){var x=ev.target.closest('[data-fb-acao],[data-fb-col]');if(!x)return;
+        if(x.hasAttribute('data-fb-col')){mudarColunas(x.getAttribute('data-fb-col'));return;}
+        var a=x.getAttribute('data-fb-acao');menuAbrir(false);if(a==='abrir')todos(true);else if(a==='recolher')todos(false);});
+      document.addEventListener('mousedown',function(ev){if(menuOrg&&!menuOrg.hidden&&!w.contains(ev.target))menuAbrir(false);});
+      document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&menuOrg&&!menuOrg.hidden){menuAbrir(false);btnOrg.focus();}});
+    }
     // faixa fina para trazer de volta a coluna escondida
     trilho=document.createElement('button');trilho.type='button';trilho.className='fb-trilho';trilho.hidden=true;
     trilho.innerHTML='<i aria-hidden="true">‹</i><span></span>';trilho.addEventListener('click',function(){mudarColunas('ambas');});
     corpoFicha.appendChild(trilho);
   }
-  function organizar(abrir){var o=document.getElementById('fichaBlocosOrg'),bt=barra.querySelector('[data-fb-acao="organizar"]');if(!o)return;
-    if(abrir===undefined)abrir=o.hidden;if(abrir===!o.hidden)return;bt.setAttribute('aria-expanded',abrir?'true':'false');
-    if(abrir){desenharOrg();o.hidden=true;if(global.sagaRecolher)global.sagaRecolher(o,false);else o.hidden=false;}
-    else{if(global.sagaRecolher)global.sagaRecolher(o,true);else o.hidden=true;}}
-  function desenharOrg(){var o=document.getElementById('fichaBlocosOrg');if(!o)return;var ord=ordemAtual();
-    var linha=function(k,col,i,tot){var b=B[k],vis=P.ocultos.indexOf(k)<0,semDado=b.el.hidden;
-      return '<div class="fb-org-l'+(vis?'':' fb-org-off')+'" data-k="'+k+'"><label class="fb-org-nome"><input type="checkbox" data-fb-vis'+(vis?' checked':'')+'> <span>'+b.def.nome+(semDado?' <small>(aparece quando houver)</small>':'')+'</span></label>'
-        +'<span class="fb-org-col" role="group" aria-label="Coluna"><button type="button" data-fb-mover="meio" class="'+(col==='meio'?'active':'')+'">Meio</button><button type="button" data-fb-mover="lado" class="'+(col==='lado'?'active':'')+'">Lado</button></span>'
-        +'<span class="fb-org-mv"><button type="button" data-fb-sobe title="Subir"'+(i===0?' disabled':'')+'>▲</button><button type="button" data-fb-desce title="Descer"'+(i===tot-1?' disabled':'')+'>▼</button></span></div>';};
-    var h='<div class="fb-org-topo"><b>Organizar blocos da ficha</b><span>Marque o que aparece, escolha a coluna e a ordem. Vale só neste navegador.</span></div>';
-    [['meio','Coluna do meio'],['lado','Coluna lateral']].forEach(function(c){h+='<div class="fb-org-sec">'+c[1]+'</div>';ord[c[0]].forEach(function(k,i){h+=linha(k,c[0],i,ord[c[0]].length);});});
-    h+='<div class="fb-org-pe"><button type="button" class="btn-secundario" data-fb-padrao>Voltar ao padrão</button><span class="fb-esp"></span><button type="button" class="btn-secundario" data-fb-fechar>Fechar</button></div>';
-    o.innerHTML=h;
-    if(!o._ligado){o._ligado=true;
-      o.addEventListener('click',function(ev){var t=ev.target;
-        if(t.closest('[data-fb-fechar]'))return organizar(false);
-        if(t.closest('[data-fb-padrao]')){P.ordem=null;P.ocultos=[];P.colunas='ambas';gravar();aplicarOrdem();aplicarColunas(true);desenharOrg();return;}
-        var l=t.closest('.fb-org-l');if(!l)return;var k=l.getAttribute('data-k'),ord=ordemAtual(),col=ord.meio.indexOf(k)>=0?'meio':'lado',lista=ord[col],i=lista.indexOf(k);
-        var mv=t.closest('[data-fb-mover]');
-        if(mv){var nova=mv.getAttribute('data-fb-mover');if(nova===col)return;lista.splice(i,1);ord[nova].push(k);}
-        else if(t.closest('[data-fb-sobe]')&&i>0){lista.splice(i,1);lista.splice(i-1,0,k);}
-        else if(t.closest('[data-fb-desce]')&&i<lista.length-1){lista.splice(i,1);lista.splice(i+1,0,k);}
-        else return;
-        P.ordem=ord;gravar();
-        var faz=function(){aplicarOrdem();};
-        if(!semMovimento()&&document.startViewTransition){try{document.startViewTransition(faz);}catch(e){faz();}}else faz();
-        desenharOrg();});
-      o.addEventListener('change',function(ev){var c=ev.target.closest('[data-fb-vis]');if(!c)return;var k=c.closest('.fb-org-l').getAttribute('data-k'),i=P.ocultos.indexOf(k);
-        if(c.checked&&i>=0)P.ocultos.splice(i,1);if(!c.checked&&i<0)P.ocultos.push(k);gravar();
-        var b=B[k];c.closest('.fb-org-l').classList.toggle('fb-org-off',!c.checked);
-        if(c.checked){b.el.classList.remove('fb-oculto');if(global.sagaRecolher&&!b.el.hidden){b.el.style.display='none';b.el.style.display='';global.sagaRecolher(b.el,false);}}
-        else if(global.sagaRecolher&&!b.el.hidden&&b.el.offsetParent!==null)global.sagaRecolher(b.el,true,function(){b.el.hidden=false;b.el.classList.add('fb-oculto');});
-        else b.el.classList.add('fb-oculto');});}
-  }
+  function menuAbrir(abrir){if(!menuOrg)return;if(abrir===!menuOrg.hidden)return;btnOrg.setAttribute('aria-expanded',abrir?'true':'false');
+    menuOrg.hidden=!abrir;// menu suspenso: o saga_guard faz a entrada e a saída suaves
+    if(abrir){var p=menuOrg.querySelector('.fb-org-it');if(p)try{p.focus({preventScroll:true});}catch(e){}}}
+  function organizar(){menuAbrir(true);}// compatibilidade: quem chamava "organizar" agora abre o menu
 
   /* ---------- pedidos de fora: abrir um bloco (links com &foco=..., outras telas) ---------- */
   function abrir(k,rolar){var b=B[k];if(!b)return;b.el.classList.remove('fb-oculto');

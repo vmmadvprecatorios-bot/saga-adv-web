@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612020151"></script>
+<script src="saga_guard.js?v=202612020224"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -127,7 +127,7 @@ body.canvas-aberto{overflow:hidden}
 @media(max-width:760px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.dois{grid-template-columns:1fr}.cv-corpo{flex-direction:column}.cv-painel{width:auto;border-left:0;border-top:1px solid var(--border-soft);max-height:32vh;padding:10px 14px;gap:8px}.cv-painel textarea{min-height:56px!important}.cv-barra h2{flex-basis:100%}.busca{min-width:0}}
 
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612020151">
+<link rel="stylesheet" href="saga_tema.css?v=202612020224">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -138,7 +138,7 @@ body.canvas-aberto{overflow:hidden}
   <div class="page-head">
     <div>
       <h1>Treinamentos</h1>
-      <p>Materiais, perguntas e respostas, roteiros de atendimento e fluxos de trabalho da equipe. Abra, estude e marque como concluído.</p>
+      <p>Materiais, perguntas e respostas, roteiros de atendimento e fluxos de trabalho da equipe. Depois de estudar cada treinamento, marque-o como concluído.</p>
     </div>
     <div class="botoes novo-wrap">
       <button class="btn btn-ouro" type="button" id="btnNovo" hidden>+ Novo ▾</button>
@@ -146,7 +146,7 @@ body.canvas-aberto{overflow:hidden}
         <button type="button" data-novo="material" style="--c:#2563eb"><i></i>Material (texto ou link)</button>
         <button type="button" data-novo="pergunta" style="--c:#7c3aed"><i></i>Pergunta e resposta</button>
         <button type="button" data-novo="roteiro" style="--c:#16a34a"><i></i>Roteiro de atendimento</button>
-        <button type="button" data-novo="fluxo" style="--c:#d97706"><i></i>Fluxo de trabalho (Canvas)</button>
+        <button type="button" data-novo="fluxo" style="--c:#d97706"><i></i>Fluxo de trabalho</button>
       </div>
     </div>
   </div>
@@ -179,7 +179,7 @@ body.canvas-aberto{overflow:hidden}
 </div></div>
 
 <div class="mo" id="moEditar"><div class="md larga">
-  <div class="md-cab"><div><h2 id="edTit">Novo</h2><p>Escreva de forma simples; links viram botões clicáveis.</p></div><button class="md-x" type="button" data-fechar="moEditar" aria-label="Fechar">✕</button></div>
+  <div class="md-cab"><div><h2 id="edTit">Novo</h2><p>Escreva de forma simples. Os links no texto podem ser abertos com um clique.</p></div><button class="md-x" type="button" data-fechar="moEditar" aria-label="Fechar">✕</button></div>
   <div class="md-corpo">
     <div class="dois">
       <div class="campo"><label for="edTipo">Tipo</label><select id="edTipo"><option value="material">Material</option><option value="pergunta">Pergunta e resposta</option><option value="roteiro">Roteiro de atendimento</option><option value="fluxo">Fluxo de trabalho</option></select></div>
@@ -188,31 +188,31 @@ body.canvas-aberto{overflow:hidden}
     <div class="campo"><label for="edTitulo" id="edTituloRot">Título</label><input id="edTitulo" maxlength="200"></div>
     <div class="linha-fluxo" id="edFluxoLinha" hidden><button class="btn btn-ouro" type="button" id="edDesenhar">Desenhar o fluxo</button><span class="dica" id="edFluxoResumo"></span></div>
     <div class="campo"><label for="edConteudo" id="edConteudoRot">Conteúdo</label><textarea id="edConteudo"></textarea></div>
-    <div class="campo"><label for="edLink">Link (opcional: vídeo, PDF, documento)</label><input id="edLink" placeholder="https://..."></div>
+    <div class="campo"><label for="edLink">Link para vídeo, PDF ou documento (opcional)</label><input id="edLink" placeholder="https://..."></div>
     <label class="chk"><input type="checkbox" id="edObrigatorio"> Obrigatório para toda a equipe</label>
   </div>
   <div class="md-rod"><button class="btn btn-perigo esq" type="button" id="edExcluir" hidden>Excluir</button><button class="btn" type="button" data-fechar="moEditar">Cancelar</button><button class="btn btn-ouro" type="button" id="edSalvar">Salvar</button></div>
 </div></div>
 
 <div class="mo" id="moAreas"><div class="md">
-  <div class="md-cab"><div><h2>Áreas dos treinamentos</h2><p>Renomeie, mude a ordem ou remova (remover só tira do menu).</p></div><button class="md-x" type="button" data-fechar="moAreas" aria-label="Fechar">✕</button></div>
+  <div class="md-cab"><div><h2>Áreas dos treinamentos</h2><p>Renomeie as áreas, mude a ordem ou tire-as do menu. Os treinamentos da área continuam disponíveis.</p></div><button class="md-x" type="button" data-fechar="moAreas" aria-label="Fechar">✕</button></div>
   <div class="md-corpo"><div id="areasLista"></div><button class="btn" type="button" id="areasNova">+ Nova área</button></div>
   <div class="md-rod"><button class="btn" type="button" data-fechar="moAreas">Fechar</button></div>
 </div></div>
 
-<div class="canvas-tela" id="canvasTela" hidden role="dialog" aria-label="Canvas do fluxo">
+<div class="canvas-tela" id="canvasTela" hidden role="dialog" aria-label="Fluxo de trabalho">
   <div class="cv-barra" id="cvBarra">
     <h2 id="cvTitulo">Fluxo</h2>
     <button class="btn so-editar" type="button" data-cv="etapa">+ Etapa</button>
     <button class="btn so-editar" type="button" data-cv="pergunta">+ Pergunta</button>
-    <button class="btn so-editar" type="button" data-cv="inicio">+ Início/Fim</button>
+    <button class="btn so-editar" type="button" data-cv="inicio">+ Início ou fim</button>
     <button class="btn so-editar" type="button" data-cv="ligar">Ligar</button>
     <button class="btn so-editar" type="button" data-cv="excluir">Excluir</button>
     <span class="sep"></span>
     <button class="btn" type="button" data-cv="menos" aria-label="Afastar">−</button>
     <button class="btn" type="button" data-cv="mais" aria-label="Aproximar">+</button>
-    <button class="btn" type="button" data-cv="ajustar">Ajustar</button>
-    <button class="btn" type="button" data-cv="pdf">PDF</button>
+    <button class="btn" type="button" data-cv="ajustar">Ajustar à tela</button>
+    <button class="btn" type="button" data-cv="pdf">Imprimir ou salvar em PDF</button>
     <button class="btn btn-ouro so-editar" type="button" data-cv="pronto">Pronto</button>
     <button class="btn" type="button" data-cv="fechar">Fechar</button>
   </div>
@@ -237,8 +237,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612020151"></script>
-<script src="saga_pdf.js?v=202612020151"></script>
+<script src="saga_ui.js?v=202612020224"></script>
+<script src="saga_pdf.js?v=202612020224"></script>
 <script>
 /* =====================================================================
    SAGA · Treinamentos da equipe (T121) + Canvas de fluxos (T37) · bloco 121
@@ -297,7 +297,7 @@ function montarFiltroArea(){
 /* ---------------- lista ---------------- */
 function desenhar(){
   var area=$('lista');
-  if(T.semBanco){area.innerHTML='<div class="vazio"><b>Os treinamentos ainda não estão ligados</b>Esta tela começa a funcionar quando o bloco 121 for aplicado no banco.</div>';$('progresso').hidden=true;$('btnNovo').hidden=true;return;}
+  if(T.semBanco){area.innerHTML='<div class="vazio"><b>Não foi possível carregar os treinamentos.</b>Recarregue a página. Se o problema continuar, avise o administrador.</div>';$('progresso').hidden=true;$('btnNovo').hidden=true;return;}
   $('btnNovo').hidden=!T.editar;
   var total=T.itens.length,feitos=T.itens.filter(function(i){return T.minhas[i.id];}).length;
   var obr=T.itens.filter(function(i){return i.obrigatorio;}),obrFeitos=obr.filter(function(i){return T.minhas[i.id];}).length;
@@ -305,15 +305,15 @@ function desenhar(){
   $('progresso').innerHTML='<div class="prog-txt"><b>Você concluiu '+feitos+' de '+total+'</b>'+(obr.length?' · obrigatórios: '+obrFeitos+' de '+obr.length:'')+'</div><div class="prog-barra"><i style="width:'+(total?Math.round(feitos*100/total):0)+'%"></i></div>';
   document.querySelectorAll('#abas [data-aba]').forEach(function(b){var n=b.dataset.aba==='todos'?T.itens.length:T.itens.filter(function(i){return i.tipo===b.dataset.aba;}).length;b.querySelector('b').textContent=n;b.classList.toggle('active',b.dataset.aba===T.aba);});
   var l=filtrados();
-  if(!l.length){area.innerHTML='<div class="vazio"><b>'+(T.itens.length?'Nada encontrado':'Nenhum treinamento ainda')+'</b>'+(T.itens.length?'Mude a busca, a aba ou a área.':(T.editar?'Use "+ Novo" para criar o primeiro material, pergunta, roteiro ou fluxo.':'Quando o administrador publicar, os treinamentos aparecem aqui.'))+'</div>';return;}
+  if(!l.length){area.innerHTML='<div class="vazio"><b>'+(T.itens.length?'Nenhum treinamento encontrado.':'Ainda não há treinamentos publicados.')+'</b>'+(T.itens.length?'Altere o termo da busca, a aba ou a área.':(T.editar?'Use "+ Novo" para criar um treinamento.':'Quando o administrador publicar, os treinamentos aparecem aqui.'))+'</div>';return;}
   area.innerHTML='<div class="grade">'+l.map(function(i){
     var tp=TIPOS[i.tipo]||TIPOS.material,feito=T.minhas[i.id];
-    var resumo=i.tipo==='fluxo'?((i.fluxo&&i.fluxo.nos||[]).length+' etapas no fluxo'):String(i.conteudo||'').slice(0,150);
+    var resumo=i.tipo==='fluxo'?((i.fluxo&&i.fluxo.nos||[]).length+' (total de caixas do fluxo)'):String(i.conteudo||'').slice(0,150);
     var quem=T.acompanhar&&T.todas?(T.todas[i.id]||[]).length:null;
     return '<div class="card-wrap'+(T.excluir?' com-excluir':'')+'" data-wrap="'+esc(i.id)+'"><button type="button" class="card'+(feito?' feito':'')+'" data-abrir="'+esc(i.id)+'" style="--c:'+tp.cor+'">'+
       '<span class="card-topo"><span class="tipo">'+esc(tp.nome)+'</span>'+(i.area_id?'<span class="area">'+esc(nomeArea(i.area_id))+'</span>':'')+(i.obrigatorio?'<span class="obr">Obrigatório</span>':'')+'</span>'+
       '<span class="card-tit">'+esc(i.titulo)+'</span><span class="card-res">'+esc(resumo)+'</span>'+
-      '<span class="card-rod">'+(feito?'<span class="ok">✓ Concluído</span>':'<span class="pend">A fazer</span>')+(quem!==null?'<span class="quem">'+quem+' concluíram</span>':'')+'</span></button>'+
+      '<span class="card-rod">'+(feito?'<span class="ok">✓ Concluído</span>':'<span class="pend">A fazer</span>')+(quem!==null?'<span class="quem">Total de conclusões: '+quem+'</span>':'')+'</span></button>'+
       (T.excluir?'<button type="button" class="card-excluir" data-excluir-tr="'+esc(i.id)+'" title="Excluir este treinamento" aria-label="Excluir '+esc(i.titulo)+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'</div>';
   }).join('')+'</div>';
 }
@@ -326,17 +326,17 @@ function abrirItem(id){
   $('verSub').textContent=[tp.nome,nomeArea(i.area_id),i.obrigatorio?'Obrigatório':''].filter(Boolean).join(' · ');
   var corpo='';
   if(i.tipo==='pergunta')corpo+='<div class="tit">Resposta</div>';
-  if(i.tipo==='fluxo')corpo+='<div class="fluxo-ver" id="fluxoVer">'+svgFluxo(i.fluxo||{},{modo:'tela'})+'</div><div class="dica">Clique numa caixa ligada a um treinamento para abri-lo.</div>';
+  if(i.tipo==='fluxo')corpo+='<div class="fluxo-ver" id="fluxoVer">'+svgFluxo(i.fluxo||{},{modo:'tela'})+'</div><div class="dica">Clique em uma caixa ligada a um treinamento para abri-lo.</div>';
   if(i.conteudo)corpo+='<div class="texto">'+textoRico(i.conteudo)+'</div>';
   if((window.sagaUrlSegura?sagaUrlSegura(i.link,{http:true}):(/^https?:\/\//i.test(String(i.link||''))?i.link:'')))corpo+='<a class="btn" href="'+esc((window.sagaUrlSegura?sagaUrlSegura(i.link,{http:true}):(/^https?:\/\//i.test(String(i.link||''))?i.link:'')))+'" target="_blank" rel="noopener">Abrir material ↗</a>';
   if(T.acompanhar&&T.todas){
     var ls=(T.todas[i.id]||[]),ids=ls.map(function(l){return l.usuario_id;});
     var faltam=Object.keys(T.usuarios).filter(function(u){return T.usuarios[u].ativo!==false&&ids.indexOf(u)<0;});
-    corpo+='<div class="tit">Quem já concluiu ('+ls.length+')</div><div class="pessoas">'+(ls.map(function(l){return '<span class="ok">✓ '+esc((T.usuarios[l.usuario_id]||{}).nome_completo||'—')+' <small>'+new Date(l.concluido_em).toLocaleDateString('pt-BR')+'</small></span>';}).join('')||'<span class="dica">Ninguém ainda.</span>')+'</div>'+
+    corpo+='<div class="tit">Quem já concluiu ('+ls.length+')</div><div class="pessoas">'+(ls.map(function(l){return '<span class="ok">✓ '+esc((T.usuarios[l.usuario_id]||{}).nome_completo||'Nome não informado')+' <small>'+new Date(l.concluido_em).toLocaleDateString('pt-BR')+'</small></span>';}).join('')||'<span class="dica">Ninguém concluiu este treinamento ainda.</span>')+'</div>'+
       (faltam.length?'<div class="tit">Ainda não concluíram ('+faltam.length+')</div><div class="pessoas">'+faltam.map(function(u){return '<span>'+esc(T.usuarios[u].nome_completo)+'</span>';}).join('')+'</div>':'');
   }
   $('verCorpo').innerHTML=corpo;
-  $('btnConcluir').textContent=feito?'✓ Concluído (desfazer)':'Marcar como concluído';
+  $('btnConcluir').textContent=feito?'Desfazer conclusão':'Marcar como concluído';
   $('btnConcluir').classList.toggle('btn-ouro',!feito);
   $('btnEditar').hidden=!T.editar;$('btnRemover').hidden=!T.excluir;
   $('btnFluxoCheio').hidden=i.tipo!=='fluxo';$('btnFluxoPdf').hidden=i.tipo!=='fluxo';
@@ -348,8 +348,8 @@ async function alternarConcluido(){
   try{
     if(T.minhas[i.id]){var r=await _sb.from('treinamentos_leituras').delete().eq('treinamento_id',i.id).eq('usuario_id',T.meuId);if(r.error)throw r.error;}
     else{var r2=await _sb.from('treinamentos_leituras').insert({treinamento_id:i.id,usuario_id:T.meuId,concluido_em:new Date().toISOString()});if(r2.error)throw r2.error;}
-    await carregar();abrirItem(i.id);toast(T.minhas[i.id]?'Marcado como concluído.':'Marcação desfeita.','success');
-  }catch(e){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
+    await carregar();abrirItem(i.id);toast(T.minhas[i.id]?'Marcado como concluído.':'Marcação de conclusão desfeita.','success');
+  }catch(e){toast('Não foi possível alterar a marcação de conclusão: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
   finally{b.disabled=false;}
 }
 
@@ -373,7 +373,7 @@ function abrirEditor(tipo,item){
   atualizarResumoFluxo();
   abrirMo('moEditar');setTimeout(function(){$('edTitulo').focus();},60);
 }
-function atualizarResumoFluxo(){if(!edicao)return;var f=edicao.fluxo||{};$('edFluxoResumo').textContent=(f.nos||[]).length+' caixas e '+(f.ligacoes||[]).length+' ligações';}
+function atualizarResumoFluxo(){if(!edicao)return;var f=edicao.fluxo||{};$('edFluxoResumo').textContent=(f.nos||[]).length+' (caixas) · '+(f.ligacoes||[]).length+' (ligações)';}
 async function salvarEditor(){
   var titulo=$('edTitulo').value.trim();if(!titulo){toast('Escreva o '+(edicao.tipo==='pergunta'?'texto da pergunta':'título')+'.','error');$('edTitulo').focus();return;}
   var link=$('edLink').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
@@ -385,7 +385,7 @@ async function salvarEditor(){
     else{dados.ordem=T.itens.length+1;dados.ativo=true;dados.criado_por_id=T.meuId;r=await _sb.from('treinamentos').insert(dados).select('id').single();}
     if(r.error)throw r.error;
     fecharMo('moEditar');await carregar();toast(edicao.id?'Treinamento atualizado.':'Treinamento criado.','success');
-  }catch(e){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
+  }catch(e){toast('Não foi possível salvar o treinamento: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
   finally{b.disabled=false;}
 }
 async function excluirItem(id){
@@ -393,7 +393,7 @@ async function excluirItem(id){
   var ok=window.sagaConfirmar?await sagaConfirmar('Excluir treinamento','Excluir "'+i.titulo+'" de vez? Ele sai da lista de todos, e as marcações de quem já concluiu também são apagadas. Não dá para desfazer.','Excluir',true):confirm('Excluir de vez?');
   if(!ok)return;
   var r=await _sb.from('treinamentos').delete().eq('id',id).select('id');
-  if(r.error||!r.data||!r.data.length){toast('Não foi possível excluir'+(r.error?': '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)):'. Só o administrador geral exclui.'),'error');return;}
+  if(r.error||!r.data||!r.data.length){toast('Não foi possível excluir o treinamento'+(r.error?': '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)):'. Só o administrador geral exclui.'),'error');return;}
   fecharMo('moVer');fecharMo('moEditar');
   var w=document.querySelector('.card-wrap[data-wrap="'+id+'"]');
   var fim=function(){carregar();toast('Treinamento excluído.','success');};
@@ -412,7 +412,7 @@ function desenharAreas(){
   var l=areasAtivas();
   $('areasLista').innerHTML=l.map(function(a,k){return '<div class="linha-area" data-area="'+esc(a.id)+'"><input type="text" value="'+esc(a.nome)+'" maxlength="60" aria-label="Nome da área"><button type="button" class="btn mini" data-mv="-1"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="btn mini" data-mv="1"'+(k===l.length-1?' disabled':'')+'>↓</button><button type="button" class="btn mini" data-rm>Remover</button></div>';}).join('')||'<div class="dica">Nenhuma área.</div>';
 }
-async function salvarArea(id,dados){var r=await _sb.from('treinamentos_areas').update(dados).eq('id',id);if(r.error){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}await carregar();desenharAreas();}
+async function salvarArea(id,dados){var r=await _sb.from('treinamentos_areas').update(dados).eq('id',id);if(r.error){toast('Não foi possível salvar as mudanças na área: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}await carregar();desenharAreas();}
 
 /* ---------------- Canvas: desenho do fluxo (SVG) ---------------- */
 function linhasTexto(t,largura,tam){var max=Math.max(6,Math.floor(largura/(tam*0.56))),pal=String(t||'').split(/\s+/),ls=[],cur='';pal.forEach(function(p){if((cur+' '+p).trim().length>max&&cur){ls.push(cur);cur=p;}else cur=(cur+' '+p).trim();});if(cur)ls.push(cur);return ls.slice(0,5);}
@@ -483,7 +483,7 @@ function desenharCanvas(){
   $('cvNo').hidden=!n;$('cvLig').hidden=!l;
   if(n){$('cvTexto').value=n.texto||'';$('cvCores').querySelectorAll('[data-cor]').forEach(function(b){b.classList.toggle('on',b.dataset.cor===n.cor);});$('cvLiga').innerHTML='<option value="">Nenhum</option>'+T.itens.filter(function(i){return i.tipo!=='fluxo';}).map(function(i){return '<option value="'+esc(i.id)+'"'+(n.liga===i.id?' selected':'')+'>'+esc(i.titulo)+'</option>';}).join('');}
   if(l)$('cvRotulo').value=l.rotulo||'';
-  $('cvDica').textContent=CV.ligando?'Agora clique na caixa de destino da ligação (Esc cancela).':CV.soVer?'Arraste o fundo para mover; use + e − para aproximar.':'Arraste as caixas. Duplo clique edita o texto. "Ligar" conecta duas caixas.';
+  $('cvDica').textContent=CV.ligando?'Clique na caixa de destino. Pressione Esc para cancelar.':CV.soVer?'Arraste o fundo para mover o fluxo. Use + para aproximar e − para afastar.':'Arraste as caixas. Clique duas vezes para editar o texto. Use "Ligar" para conectar duas caixas.';
 }
 function ajustar(){
   var area=$('cvArea'),r=area.getBoundingClientRect();if(!r.width)return;
@@ -583,7 +583,7 @@ function ligar(){
   $('areasLista').addEventListener('click',async function(e){
     var l=e.target.closest('[data-area]');if(!l)return;var id=l.dataset.area;
     if(e.target.closest('[data-rm]')){var a=T.areas.find(function(x){return x.id===id;});var ok=window.sagaConfirmar?await sagaConfirmar('Remover área','Tirar "'+(a?a.nome:'')+'" do menu? Os treinamentos dela continuam.','Remover'):true;if(ok){var fim=function(){salvarArea(id,{ativo:false});};if(window.sagaRecolher)window.sagaRecolher(l,true,fim);else fim();}return;}
-    var mv=e.target.closest('[data-mv]');if(mv){var lista=areasAtivas(),k=lista.findIndex(function(x){return x.id===id;}),d=Number(mv.dataset.mv);if(!lista[k+d])return;var it=lista.splice(k,1)[0];lista.splice(k+d,0,it);for(var n=0;n<lista.length;n++){if(lista[n].ordem!==n+1){var r=await _sb.from('treinamentos_areas').update({ordem:n+1}).eq('id',lista[n].id);if(r.error){toast('Não foi possível reordenar.','error');return;}}}await carregar();desenharAreas();}
+    var mv=e.target.closest('[data-mv]');if(mv){var lista=areasAtivas(),k=lista.findIndex(function(x){return x.id===id;}),d=Number(mv.dataset.mv);if(!lista[k+d])return;var it=lista.splice(k,1)[0];lista.splice(k+d,0,it);for(var n=0;n<lista.length;n++){if(lista[n].ordem!==n+1){var r=await _sb.from('treinamentos_areas').update({ordem:n+1}).eq('id',lista[n].id);if(r.error){toast('Não foi possível mudar a ordem das áreas.','error');return;}}}await carregar();desenharAreas();}
   });
   $('areasNova').addEventListener('click',async function(){await novaArea();desenharAreas();});
   document.querySelectorAll('[data-fechar]').forEach(function(b){b.addEventListener('click',function(){fecharMo(b.dataset.fechar);});});
