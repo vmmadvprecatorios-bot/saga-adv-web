@@ -897,6 +897,12 @@ window.SagaPlanilha=(function(){
 
   // ---------- editor da célula (planilha e ficha) ----------
   // cfg: {c, v, texto, opcoes: async()=>[{id,nome}]|null, podeNova, gravar: async(valor), depois()}
+  function recolherOpcaoPlanilha(campo,ocultar,fim){
+    if((campo._recolhendo ? campo.inert : campo.hidden)===ocultar)return;
+    campo.inert=ocultar;
+    if(window.sagaRecolher)window.sagaRecolher(campo,ocultar,fim);
+    else{campo.hidden=ocultar;if(fim)fim();}
+  }
   async function editarCelula(td,cfg){
     if(editando)return;
     editando=true;var antes=td.innerHTML,c=cfg.c,v=cfg.v;
@@ -929,9 +935,11 @@ window.SagaPlanilha=(function(){
       var salvar=async function(){
         if(feito)return;
         if(campo.value==='__nova'){
-          feito=true;var inp=document.createElement('input');inp.type='text';inp.className='sp-editor';inp.placeholder='Nome da nova opção';td.innerHTML='';td.appendChild(inp);inp.focus();
+          feito=true;var inp=document.createElement('input');inp.type='text';inp.className='sp-editor';inp.placeholder='Nome da nova opção';inp.hidden=true;
+          td.innerHTML='';td.appendChild(inp);recolherOpcaoPlanilha(inp,false);inp.focus({preventScroll:true});
+          var restaurar=function(){recolherOpcaoPlanilha(inp,true,function(){terminar();td.innerHTML=antes;});};
           var pronto=false;
-          var criar=async function(){if(pronto)return;pronto=true;var nome=inp.value.trim();if(!nome){terminar();td.innerHTML=antes;return;}
+          var criar=async function(){if(pronto)return;pronto=true;var nome=inp.value.trim();if(!nome){restaurar();return;}
             td.classList.add('sp-salvando');
             try{
               if(cfg.criarOpcao){var idNovo=await cfg.criarOpcao(nome);await cfg.gravar(idNovo,c);aviso('Opção "'+h(nome)+'" criada.');}
@@ -940,8 +948,8 @@ window.SagaPlanilha=(function(){
               var c2=cols.find(function(x){return x.id===c.id;});var nova=(c2.opcoes||[]).find(function(o){return norm(o.nome)===norm(nome);});
               await cfg.gravar(nova?nova.id:null,c2);aviso('Opção "'+h(nome)+'" criada.');}}
             catch(e){aviso(h(e.message||'Não foi possível salvar.'),true);}
-            terminar();cfg.depois();};
-          inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();criar();}else if(e.key==='Escape'){pronto=true;terminar();td.innerHTML=antes;}});
+            recolherOpcaoPlanilha(inp,true,function(){terminar();cfg.depois();});};
+          inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();criar();}else if(e.key==='Escape'&&!pronto){pronto=true;restaurar();}});
           inp.addEventListener('blur',function(){setTimeout(criar,0);});
           return;
         }
@@ -1968,7 +1976,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
       campo.value=v==null?'':String(v);campo.className='sp-editor';
       wrap=document.createElement('span');wrap.className='sp-edit-wrap';wrap.appendChild(campo);
       inpNova=document.createElement('input');inpNova.type='text';inpNova.className='sp-editor';inpNova.placeholder='Nome da nova opção';inpNova.hidden=true;wrap.appendChild(inpNova);
-      campo.addEventListener('change',function(){var nv=campo.value==='__nova';(window.sagaRecolher?window.sagaRecolher(inpNova,!nv):(inpNova.hidden=!nv));if(nv)inpNova.focus();});
+      campo.addEventListener('change',function(){var nv=campo.value==='__nova';recolherOpcaoPlanilha(inpNova,!nv);if(nv)inpNova.focus({preventScroll:true});});
       ler=function(){if(campo.value==='__nova'){var n=inpNova.value.trim();if(!n)throw new Error('Escreva o nome da nova opção.');return {__nova:n};}return campo.value||null;};
       bruto=function(){return campo.value+'\u0001'+inpNova.value;};
       definir=function(b){var p=String(b).split('\u0001');if(Array.from(campo.options).some(function(o){return o.value===p[0];}))campo.value=p[0];inpNova.value=p[1]||'';inpNova.hidden=campo.value!=='__nova';};

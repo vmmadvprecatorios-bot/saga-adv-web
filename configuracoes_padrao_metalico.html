@@ -166,9 +166,9 @@ html.saga-sem-movimento .arm-lido i{animation:none}
 .arm-leg .bol{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
 .arm-leg .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arm-leg .vl{color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-.arm-aviso{display:none;margin-top:12px;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.45}
-.arm-aviso.amarelo{display:block;background:color-mix(in srgb,var(--warning) 14%,transparent);border:1px solid color-mix(in srgb,var(--warning) 40%,transparent)}
-.arm-aviso.vermelho{display:block;background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+.arm-aviso{margin-top:12px;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.45}
+.arm-aviso.amarelo{background:color-mix(in srgb,var(--warning) 14%,transparent);border:1px solid color-mix(in srgb,var(--warning) 40%,transparent)}
+.arm-aviso.vermelho{background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
 .arm-pct{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border-soft);color:var(--muted)}
 .arm-pct.amarelo{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 45%,transparent)}
 .arm-pct.vermelho{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
@@ -232,8 +232,8 @@ html.saga-sem-movimento .arm-lido i{animation:none}
 .sd-erro-it b{font-size:12px;color:var(--text)}.sd-erro-it time{font-size:11px;color:var(--muted);margin-left:8px;font-variant-numeric:lining-nums tabular-nums}
 .sd-erro-it p{margin:3px 0 0;font-size:12px;color:var(--text);line-height:1.45;word-break:break-word}
 .sd-vazio{font-size:12px;color:var(--muted);padding:6px 0}
-.sd-falhou{display:none;margin-top:10px;padding:9px 12px;border-radius:10px;font-size:12px;background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
-.sd-falhou.mostrar{display:block}
+.sd-falhou{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:12px;background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+.arm-aviso[hidden],.sd-falhou[hidden]{display:none}
 @media(max-width:760px){.sd-grade{grid-template-columns:1fr}
   .sd-tab thead{display:none}.sd-tab,.sd-tab tbody,.sd-tab tr,.sd-tab td{display:block;width:100%}
   .sd-tab tr{padding:8px 0;border-bottom:1px solid var(--border-soft)}.sd-tab td{border:0;padding:3px 0}
@@ -481,7 +481,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="arm-num"><b id="armBancoUsado">Sem leitura</b><span id="armBancoDe"></span><em class="arm-pct" id="armBancoPct" style="font-style:normal"></em></div>
       <div class="arm-barra" id="armBancoBarra" role="img" aria-label="Uso do banco de dados"></div>
       <div class="arm-leg" id="armBancoLeg"></div>
-      <div class="arm-aviso" id="armBancoAviso"></div>
+      <div class="arm-aviso" id="armBancoAviso" hidden></div>
     </div>
     <div class="panel">
       <div class="panel-title">Arquivos</div>
@@ -489,7 +489,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="arm-num"><b id="armArqUsado">Sem leitura</b><span id="armArqDe"></span><em class="arm-pct" id="armArqPct" style="font-style:normal"></em></div>
       <div class="arm-barra" id="armArqBarra" role="img" aria-label="Uso dos arquivos"></div>
       <div class="arm-leg" id="armArqLeg"></div>
-      <div class="arm-aviso" id="armArqAviso"></div>
+      <div class="arm-aviso" id="armArqAviso" hidden></div>
       <div class="arm-sub">Por lugar</div>
       <div class="arm-leg" id="armArqLugares"></div>
     </div>
@@ -507,7 +507,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
         <div class="acoes"><button class="btn-secondary btn-sm" id="sdAtualizar" type="button">Atualizar agora</button></div>
       </div>
       <div class="sd-resumo" id="sdResumo"></div>
-      <div class="sd-falhou" id="sdFalhou" role="alert"></div>
+      <div class="sd-falhou" id="sdFalhou" role="alert" hidden></div>
     </div>
     <div class="panel">
       <div class="panel-title">Robôs e automações</div>
@@ -1318,13 +1318,21 @@ function armDesenhar(barraId,legId,itens,usado,limite){
   leg.innerHTML=itens.map(function(x){return '<div class="it"><span class="bol" style="background:'+x.cor+'"></span><span class="nm" title="'+esc(x.nome)+'">'+esc(x.nome)+'</span><span class="vl">'+armTam(x.bytes)+(x.extra?' · '+esc(x.extra):'')+'</span></div>';}).join('')+
     '<div class="it"><span class="bol" style="background:color-mix(in srgb,var(--text) 14%,transparent);border:1px solid var(--border)"></span><span class="nm">Espaço livre</span><span class="vl">'+armTam(livre)+'</span></div>';
 }
+function configRecolherAviso(el,ocultar,fim){
+  if((el._recolhendo ? el.inert : el.hidden)===ocultar)return;
+  el.inert=ocultar;
+  if(window.sagaRecolher)window.sagaRecolher(el,ocultar,fim);
+  else{el.hidden=ocultar;if(fim)fim();}
+}
 function armFaixa(pctId,avisoId,p,nome){
   var el=document.getElementById(pctId),av=document.getElementById(avisoId),cls=p>=90?'vermelho':p>=70?'amarelo':'';
   el.textContent=armPctTxt(p)+' usado';el.className='arm-pct'+(cls?' '+cls:'');
-  av.className='arm-aviso'+(cls?' '+cls:'');
+  if(!cls){configRecolherAviso(av,true,function(){av.className='arm-aviso';av.textContent='';});return;}
+  av.className='arm-aviso '+cls;
   av.textContent=p>=100?'O '+nome+' passou do limite do plano. No gratuito o Supabase pode deixar o sistema só para leitura: hora de assinar o Pro ou liberar espaço.':
     p>=90?'O '+nome+' está quase cheio ('+armPctTxt(p)+'). Hora de assinar o Pro ou liberar espaço.':
     p>=70?'O '+nome+' já passou de 70% do limite do plano. Vale acompanhar.':'';
+  configRecolherAviso(av,false);
 }
 function armMostrar(d){
   arm.dados=d;var lim=d.limites||{},lb=(Number(lim.limite_banco_mb)||500)*1048576,la=(Number(lim.limite_arquivos_mb)||1024)*1048576;
@@ -1456,10 +1464,10 @@ async function sdCarregar(){
   try{var r=await _sb.rpc('saude_painel');
     if(r.error){var q=new Date();
       fa.innerHTML='<b>Não foi possível ler a saúde do sistema</b> ('+esc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+esc(erroTexto(r.error))+'. O sistema tenta de novo em 1 minuto.';
-      fa.classList.add('mostrar');if(!sd.dados)document.getElementById('sdLido').textContent='Sem leitura: veja o erro abaixo.';return;}
-    fa.classList.remove('mostrar');fa.textContent='';
+      fa.classList.add('mostrar');configRecolherAviso(fa,false);if(!sd.dados)document.getElementById('sdLido').textContent='Sem leitura: veja o erro abaixo.';return;}
+    configRecolherAviso(fa,true,function(){fa.classList.remove('mostrar');fa.textContent='';});
     sdMostrar(r.data||{});
-  }catch(e){fa.innerHTML='<b>Não foi possível ler a saúde do sistema:</b> '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||String(e))+'. O sistema tenta de novo em 1 minuto.';fa.classList.add('mostrar');}
+  }catch(e){fa.innerHTML='<b>Não foi possível ler a saúde do sistema:</b> '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||String(e))+'. O sistema tenta de novo em 1 minuto.';fa.classList.add('mostrar');configRecolherAviso(fa,false);}
   finally{sd.lendo=false;bt.disabled=false;}
 }
 function sdLigarTimer(ligar){

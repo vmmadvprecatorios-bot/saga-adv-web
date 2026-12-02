@@ -719,10 +719,19 @@ function paraBase64(bytes){
 }
 function deBase64(texto){return Uint8Array.from(atob(texto),function(c){return c.charCodeAt(0);});}
 function horaRascunho(em){return new Date(em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});}
+function mostrarAvisoNota(aviso,texto){
+  var ocultar=!texto;
+  if(texto)aviso.textContent=texto;
+  if((aviso._recolhendo ? aviso.inert : aviso.hidden)===ocultar)return;
+  aviso.inert=ocultar;
+  if(window.sagaRecolher)window.sagaRecolher(aviso,ocultar,function(){if(ocultar)aviso.textContent='';});
+  else{aviso.hidden=ocultar;if(ocultar)aviso.textContent='';}
+}
 function avisoRascunho(texto,erro){
   var aviso=$('edRascunhoAviso');
   if(!aviso)return;
-  aviso.textContent=texto;aviso.hidden=!texto;aviso.classList.toggle('erro',!!erro);
+  if(texto)aviso.classList.toggle('erro',!!erro);
+  mostrarAvisoNota(aviso,texto);
 }
 function motivoRascunho(erro){
   if(erro&&erro.name==='QuotaExceededError')return 'O navegador está sem espaço (QuotaExceededError).';
@@ -1107,7 +1116,7 @@ function ligarJanela(){
 }
 function mostrarErroNota(texto){
   var aviso=$('edErroNota');
-  aviso.textContent=texto;aviso.hidden=!texto;
+  mostrarAvisoNota(aviso,texto);
   return false;
 }
 async function salvarNota(){

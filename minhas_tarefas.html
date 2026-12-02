@@ -493,6 +493,12 @@
   }
   .chip-filtro-remover{ cursor:pointer; font-weight:700; }
   .contador-resultados-filtro{ font-size:11px; color:var(--muted); margin-bottom:14px; }
+  .conteudo-visoes-tarefas{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .conteudo-visoes-tarefas > div{grid-area:1/1}
+  .conteudo-visoes-tarefas.movendo > div{transition:opacity 300ms cubic-bezier(.22,.78,.25,1),display 300ms allow-discrete}
+  .conteudo-visoes-tarefas > [hidden]{display:none;opacity:0}
+  @starting-style{.conteudo-visoes-tarefas.movendo > div:not([hidden]){opacity:0}}
+  html.saga-sem-movimento .conteudo-visoes-tarefas.movendo > div{transition:none}
   .visao-tarefas{ display:inline-flex; gap:4px; padding:4px; border-radius:11px; border:1px solid var(--border-soft); margin:0 0 10px; flex-wrap:wrap; }
   .visao-btn{ padding:6px 11px; border-radius:8px; font-size:11px; font-weight:600; color:var(--muted); background:none; border:0; cursor:pointer; }
   .visao-btn:hover{ color:var(--text); }
@@ -2134,6 +2140,7 @@ html.saga-embed #modalTarefa{background:transparent}
       <div class="contador-resultados-filtro" id="contadorResultadosFiltro"></div>
     </div>
 
+    <div class="conteudo-visoes-tarefas" data-saga-movimento-proprio>
     <!-- ===== VISAO KANBAN ===== -->
     <div id="visaoKanban">
       <div class="linha-colunas-ocultas" id="linhaColunasOcultas" hidden></div>
@@ -2141,7 +2148,7 @@ html.saga-embed #modalTarefa{background:transparent}
     </div>
 
     <!-- ===== VISAO LISTA ===== -->
-    <div id="visaoLista" style="display:none;">
+    <div id="visaoLista" hidden>
       <div class="painel-lista-tarefas">
         <div class="sub-toggle-lista">
           <div class="sub-toggle-item ativo" data-modolista="tabela">Tabela</div>
@@ -2176,6 +2183,7 @@ html.saga-embed #modalTarefa{background:transparent}
 
         <div id="blocoListaAgrupada" style="display:none; padding:6px 0 14px;"></div>
       </div>
+    </div>
     </div>
 
       </main>
@@ -2928,11 +2936,7 @@ function encontrarTarefaDaNotificacao(notificacao){
 }
 
 function ativarVisaoKanban(){
-  document.querySelectorAll('.opcao-visao-tarefas').forEach(function(opcao){
-    opcao.classList.toggle('ativa', opcao.getAttribute('data-visao') === 'kanban');
-  });
-  document.getElementById('visaoKanban').style.display = 'block';
-  document.getElementById('visaoLista').style.display = 'none';
+  trocarVisaoTarefas('kanban',true);
 }
 
 function navegarParaTarefaDaNotificacao(notificacao){
@@ -4536,14 +4540,17 @@ document.getElementById('btnConfirmarNovaColuna').addEventListener('click', asyn
 });
 
 /* ===== Toggle de visoes (Kanban / Lista) ===== */
-document.querySelectorAll('.opcao-visao-tarefas').forEach(function(opcao){
-  opcao.addEventListener('click', function(){
-    document.querySelectorAll('.opcao-visao-tarefas').forEach(function(o){ o.classList.remove('ativa'); });
-    opcao.classList.add('ativa');
-    var visao = opcao.getAttribute('data-visao');
-    document.getElementById('visaoKanban').style.display = visao === 'kanban' ? 'block' : 'none';
-    document.getElementById('visaoLista').style.display = visao === 'lista' ? 'block' : 'none';
+function trocarVisaoTarefas(visao,animar){
+  document.querySelectorAll('.opcao-visao-tarefas').forEach(function(opcao){
+    opcao.classList.toggle('ativa',opcao.dataset.visao===visao);
   });
+  var quadro=document.getElementById('visaoKanban'),lista=document.getElementById('visaoLista');
+  quadro.parentElement.classList.toggle('movendo',animar);
+  quadro.inert=quadro.hidden=visao!=='kanban';
+  lista.inert=lista.hidden=visao!=='lista';
+}
+document.querySelectorAll('.opcao-visao-tarefas').forEach(function(opcao){
+  opcao.addEventListener('click',function(){trocarVisaoTarefas(opcao.dataset.visao,true);});
 });
 
 /* =====================================================================
@@ -5788,7 +5795,7 @@ function aplicarEstadoTelaTarefas(o){
   sincronizarUiFiltrosTarefas();
   var painel = document.getElementById('painelFiltrosExpandido'), btnMais = document.getElementById('btnTogglePainelFiltros');
   if(painel && o.maisFiltros && painel.hidden){ painel.hidden = false; if(btnMais){ btnMais.classList.add('ativo'); btnMais.setAttribute('aria-expanded', 'true'); } }
-  var bv = document.querySelector('.opcao-visao-tarefas[data-visao="' + (o.visao === 'lista' ? 'lista' : 'kanban') + '"]'); if(bv) bv.click();
+  trocarVisaoTarefas(o.visao === 'lista' ? 'lista' : 'kanban',false);
   var bl = document.querySelector('.sub-toggle-item[data-modolista="' + (o.modoLista === 'agrupada' ? 'agrupada' : 'tabela') + '"]'); if(bl) bl.click();
   try{ if(typeof renderMenuEtiquetasFiltro === 'function') renderMenuEtiquetasFiltro(); }catch(e){}
   paginaAtualLista = o.pagina || 1;
