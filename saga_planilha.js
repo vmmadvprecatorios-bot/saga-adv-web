@@ -26,12 +26,22 @@ window.SagaPlanilha=(function(){
   function trocaVazioAntigo(lista){return (lista||[]).map(function(v){return v===VAZIO_ANTIGO||v==='\ufffdvazio'?VAZIO:v;});}
   // 02/12 (Dr. Victor; bloco 518): colunas do PERFIL do cliente titular (pessoas.dados_extra.perfil): só leitura aqui
   // (editar pela ficha, com a trava do Jurídico); filtro e Kanban agrupam sem acento, sem maiúscula e sem espaço sobrando.
-  var COLS_PERFIL={'pessoa.cargo':'perfil_cargo','pessoa.situacao_funcional':'perfil_situacao','pessoa.orgao':'perfil_orgao'};
+  var COLS_PERFIL={'pessoa.cargo':'perfil_cargo','pessoa.situacao_funcional':'perfil_situacao','pessoa.orgao':'perfil_orgao','pessoa.esfera':'esfera'};
+  // 02/12 (Dr. Victor: "faça a esfera por regra também"; bloco 519): Esfera calculada, não gravada. MESMA regra da
+  // perfil_esfera() do banco (mudou uma, mudar a outra): Portal = Federal; prefeitura/município = Municipal; marcas
+  // federais = Federal; estado/PM/TJ/Detran/SEFAZ... = Estadual; sem pista = vazio.
+  var RE_MUNICIPAL=/(prefeitura|municip|camara (de vereadores|municipal)|\bdmtt\b|\biprev\b)/,
+    RE_FEDERAL=/(federal|seguro social|instituto nacional|\buniao\b|ministerio|\bmin\.|\binss\b|\buf[a-z]{1,3}\b|\bif[a-z]{2}\b|\bpf\b|\bprf\b|\bdpf\b|\bdprf\b|receita|\btrf|\btre[- ]|\btrt|\bdnit\b|\bdnocs\b|ibama|icmbio|funasa|funai|fundacao nacional|\bagu\b|\bpgfn\b|\bibge\b|\bincra\b|exercito|marinha|aeronautica|\bcomaer\b|\bmapa\b|\bmcti\b|\bmre\b|\bmpdg\b|siape|banco do brasil|banco bras|caixa economica|\bcef\b|correios|ebserh)/,
+    RE_ESTADUAL=/(\bestad(o|ual)\b|secretaria de estado|policia (militar|civil)|bombeiro|tribunal de justica|\btj[a-z]{2}\b|assembleia|detran|\bseduc\b|\bsefaz\b|uneal|uncisal|alagoas previdencia|\bpm[a-z]{2}\b)/;
+  function esferaPerfil(pe){
+    if(!pe)return null;if(pe.perfil_portal)return 'Federal';
+    var t=' '+norm((pe.perfil_orgao||'')+' '+(pe.perfil_cargo||''))+' ';if(!t.trim())return null;
+    if(RE_MUNICIPAL.test(t))return 'Municipal';if(RE_FEDERAL.test(t))return 'Federal';if(RE_ESTADUAL.test(t))return 'Estadual';return null;}
   // começam escondidas (aparecem em "Colunas"); Cargo e Situação funcional começam à vista
   var PERFIL_OCULTA_PADRAO=['pessoa.orgao'];
   function ehPerfil(c){return !!(c&&COLS_PERFIL[c.campo_sistema]);}
   function chavePerfil(v){return norm(String(v).replace(/\s+/g,' ').replace(/[\s.;,:-]+$/,'').trim());}
-  var SISTEMA_SO_LEITURA=['processo.codigo','processo.fase','processo.criado_em','processo.atualizado_em','processo.providencia','pessoa.cargo','pessoa.situacao_funcional','pessoa.orgao'];
+  var SISTEMA_SO_LEITURA=['processo.codigo','processo.fase','processo.criado_em','processo.atualizado_em','processo.providencia','pessoa.cargo','pessoa.situacao_funcional','pessoa.orgao','pessoa.esfera'];
   // colunas preenchidas sozinhas pelo sistema (não se edita na planilha nem se arrasta no Kanban)
   var COLUNAS_AUTOMATICAS=['captacao.carta'];
   // Colunas que só fazem sentido numa fase
@@ -101,6 +111,7 @@ window.SagaPlanilha=(function(){
       case 'processo.providencia':return p.providencia_atual;
       case 'processo.origem':return p.origem_id;
       case 'processo.campanha':return p.campanha_origem_id;
+      case 'pessoa.esfera':return esferaPerfil(pe);
       case 'pessoa.cargo':case 'pessoa.situacao_funcional':case 'pessoa.orgao':{var vp=pe[COLS_PERFIL[c.campo_sistema]];vp=vp==null?'':String(vp).replace(/\s+/g,' ').trim();return vp||null;}
     }
     return (p.campos||{})[c.id];
@@ -997,8 +1008,8 @@ window.SagaPlanilha=(function(){
     if(c.campo_sistema==='pessoa.situacao_vital')return [{id:'vivo',nome:'Vivo'},{id:'falecido',nome:'Falecido'}];
     if(ehPerfil(c)){// valores que existem na planilha, os mais comuns primeiro (situação funcional na ordem Ativo, Aposentado, Pensionista)
       var cont={},nomes={};(state.baseProcessos||[]).forEach(function(p){var v=bruto(p,c);if(v==null)return;var k=chavePerfil(v);cont[k]=(cont[k]||0)+1;if(!nomes[k])nomes[k]=v;});
-      var FIXA={ativo:1,aposentado:2,pensionista:3};
-      return Object.keys(cont).sort(function(a,b){if(c.campo_sistema==='pessoa.situacao_funcional'&&(FIXA[a]||FIXA[b]))return (FIXA[a]||9)-(FIXA[b]||9);return cont[b]-cont[a]||a.localeCompare(b);}).map(function(k){return {id:k,nome:nomes[k]};});}
+      var FIXA=c.campo_sistema==='pessoa.esfera'?{federal:1,estadual:2,municipal:3}:{ativo:1,aposentado:2,pensionista:3};
+      return Object.keys(cont).sort(function(a,b){if((c.campo_sistema==='pessoa.situacao_funcional'||c.campo_sistema==='pessoa.esfera')&&(FIXA[a]||FIXA[b]))return (FIXA[a]||9)-(FIXA[b]||9);return cont[b]-cont[a]||a.localeCompare(b);}).map(function(k){return {id:k,nome:nomes[k]};});}
     if(c.campo_sistema==='processo.origem')return opcoesOrigemCli();
     if(c.campo_sistema==='processo.campanha')return opcoesCampanhaCli();
     if(c.tipo==='usuario')return (state.responsaveis||[]).map(function(u){return {id:u.id,nome:u.nome_completo};});
