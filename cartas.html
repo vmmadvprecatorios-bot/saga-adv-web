@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612020128"></script>
+<script src="saga_guard.js?v=202612020151"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -87,7 +87,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
 @media(max-width:760px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.modelo-grade{grid-template-columns:1fr}.modelo-lista{flex-direction:row;overflow-x:auto;max-height:none}.modelo-lista button{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612020128">
+<link rel="stylesheet" href="saga_tema.css?v=202612020151">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -98,7 +98,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
   <div class="page-head">
     <div>
       <h1>Cartas</h1>
-      <p>Endereços enviados pela ficha (ícone de carta em Localização). Cada endereço é uma linha: o mesmo cliente com 3 endereços recebe 3 cartas. Marque as linhas e imprima as etiquetas (escolhendo o que vai nelas) e as cartas no modelo do tipo de ação.</p>
+      <p>Cada endereço enviado pela ficha aparece em uma linha. Em Localização, use o ícone de carta para enviar um endereço à lista. Marque as linhas que quiser imprimir e escolha o que vai nas etiquetas. Cada carta usa o modelo do tipo de ação.</p>
     </div>
     <div class="botoes">
       <button class="btn" type="button" id="btnModelos" hidden>Modelos de carta</button>
@@ -107,7 +107,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
   <div class="barra">
     <div class="pills" id="pillsStatus"></div>
     <select class="sel" id="selTese" aria-label="Tipo de ação"><option value="">Todos os tipos de ação</option></select>
-    <input class="busca" id="busca" type="search" placeholder="Buscar por nome, CPF, cidade, CEP ou processo..." autocomplete="off">
+    <input class="busca" id="busca" type="search" placeholder="Buscar por nome, CPF, cidade, CEP ou número do processo..." autocomplete="off">
   </div>
   <div class="acoes-sel" id="acoesSel" hidden>
     <b id="qtdSel">0 selecionadas</b>
@@ -124,7 +124,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
   <div class="tabela-wrap"><div class="tabela-scroll">
     <table>
       <thead><tr>
-        <th style="width:34px"><input type="checkbox" class="ck" id="ckTodos" aria-label="Marcar todas"></th>
+        <th style="width:34px"><input type="checkbox" class="ck" id="ckTodos" aria-label="Marcar todas as cartas"></th>
         <th>Destinatário</th><th>Tipo de ação</th><th>Processo</th><th>Tribunal</th><th>Valor do precatório</th><th>Endereço</th><th>Cidade / UF</th><th>CEP</th><th>Situação</th><th>Na lista desde</th>
       </tr></thead>
       <tbody id="tbCartas"></tbody>
@@ -140,11 +140,11 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
     <div><div class="tit">Papel</div><div class="formatos" id="etqFormatos"></div></div>
     <div><div class="tit">Prévia</div><div class="previa-etq" id="etqPrevia"></div></div>
   </div>
-  <div class="md-rod"><button class="btn" type="button" data-fechar="moEtq">Cancelar</button><button class="btn btn-ouro" type="button" id="etqImprimir">Imprimir / salvar PDF</button></div>
+  <div class="md-rod"><button class="btn" type="button" data-fechar="moEtq">Cancelar</button><button class="btn btn-ouro" type="button" id="etqImprimir">Imprimir ou salvar em PDF</button></div>
 </div></div>
 
 <div class="mo" id="moModelos" role="dialog" aria-modal="true" aria-label="Modelos de carta"><div class="md larga">
-  <div class="md-cab"><div><h2>Modelos de carta</h2><p>Um modelo para cada tipo de ação; quem não tiver modelo próprio usa o padrão. Clique num marcador para colocá-lo no texto: na impressão ele vira o dado de cada cliente.</p></div><button class="md-x" type="button" data-fechar="moModelos">✕</button></div>
+  <div class="md-cab"><div><h2>Modelos de carta</h2><p>Cada tipo de ação usa um modelo próprio ou o modelo padrão. Clique em um marcador para inseri-lo no texto. Na impressão, ele será substituído pela informação correspondente.</p></div><button class="md-x" type="button" data-fechar="moModelos">✕</button></div>
   <div class="md-corpo">
     <div class="modelo-grade">
       <div class="modelo-lista" id="modLista"></div>
@@ -155,7 +155,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
       </div>
     </div>
   </div>
-  <div class="md-rod"><button class="btn" type="button" id="modPrevia">Ver como fica (PDF)</button><span style="flex:1"></span><button class="btn" type="button" data-fechar="moModelos">Fechar</button><button class="btn btn-ouro" type="button" id="modSalvar">Salvar modelo</button></div>
+  <div class="md-rod"><button class="btn" type="button" id="modPrevia">Ver prévia em PDF</button><span style="flex:1"></span><button class="btn" type="button" data-fechar="moModelos">Fechar</button><button class="btn btn-ouro" type="button" id="modSalvar">Salvar modelo</button></div>
 </div></div>
 
 <div class="toast-wrap" id="toastWrap"></div>
@@ -167,9 +167,9 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612020128"></script>
-<script src="saga_texto.js?v=202612020128"></script>
-<script src="saga_pdf.js?v=202612020128"></script>
+<script src="saga_ui.js?v=202612020151"></script>
+<script src="saga_texto.js?v=202612020151"></script>
+<script src="saga_pdf.js?v=202612020151"></script>
 <script>
 /* =====================================================================
    SAGA · Cartas (T102): fila de cartas (cartas_fila, bloco 103), etiquetas e cartas por modelo do tipo de ação
@@ -209,7 +209,7 @@ function dadosDe(l){
 async function carregar(){
   $('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Carregando…</td></tr>';
   var r=await _sb.from('cartas_fila').select('id,status,destinatario,logradouro,numero,complemento,bairro,cidade,uf,cep,criado_em,impressa_em,enviada_em,pessoa_id,processo_id,contato_id,pessoa:pessoas(id,nome_completo,cpf),processo:processos(id,numero_processo_cnj,valor_precatorio_origem,campos,tese_id,tese:teses(id,nome))').order('criado_em',{ascending:false}).limit(5000);
-  if(r.error){$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Erro ao carregar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';return;}
+  if(r.error){$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Não foi possível carregar a lista de cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';return;}
   C.linhas=r.data||[];
   var tes={};C.linhas.forEach(function(l){var t=l.processo&&l.processo.tese;if(t)tes[t.id]=t.nome;});
   var sel=$('selTese'),atual=sel.value;
@@ -235,15 +235,15 @@ function desenhar(){
   desenharPills();
   var lista=filtradas(),tb=$('tbCartas');
   Object.keys(C.sel).forEach(function(id){if(!lista.some(function(l){return l.id===id;}))delete C.sel[id];});
-  if(!lista.length){tb.innerHTML='<tr><td colspan="11" class="vazio"><b>'+(C.linhas.length?'Nada neste filtro.':'Nenhuma carta na lista ainda.')+'</b>'+(C.linhas.length?'':'Na ficha do cliente, em Localização, clique em "Enviar carta" no endereço desejado.')+'</td></tr>';contarSel();return;}
+  if(!lista.length){tb.innerHTML='<tr><td colspan="11" class="vazio"><b>'+(C.linhas.length?'Nenhuma carta corresponde ao filtro.':'Nenhuma carta na lista ainda.')+'</b>'+(C.linhas.length?'':'Na ficha do cliente, em Localização, clique em "Enviar carta" no endereço desejado.')+'</td></tr>';contarSel();return;}
   tb.innerHTML=lista.map(function(l){
     var d=dadosDe(l),cor=(STATUS.find(function(s){return s[0]===l.status;})||[])[2]||'#8a94a8';
     return '<tr data-id="'+l.id+'"><td><input type="checkbox" class="ck" data-ck="'+l.id+'"'+(C.sel[l.id]?' checked':'')+'></td>'+
       '<td class="quebra"><span class="link-ficha" data-ficha="'+esc(l.pessoa_id)+'">'+esc(d.nome)+'</span>'+(d.parente?'<small>parente de '+esc(d.cliente)+'</small>':'')+(d.cpf&&!d.parente?'<small>CPF '+esc(d.cpf)+'</small>':'')+'</td>'+
-      '<td>'+esc(d.tipo_acao||'—')+'</td><td>'+esc(d.processo||'—')+(d.processo_originario?'<small>orig. '+esc(d.processo_originario)+'</small>':'')+'</td>'+
-      '<td>'+esc(d.tribunal||'—')+'</td><td>'+esc(d.valor||'—')+'</td>'+
+      '<td>'+esc(d.tipo_acao||'Não informado')+'</td><td>'+esc(d.processo||'Não informado')+(d.processo_originario?'<small>Processo originário: '+esc(d.processo_originario)+'</small>':'')+'</td>'+
+      '<td>'+esc(d.tribunal||'Não informado')+'</td><td>'+esc(d.valor||'Não informado')+'</td>'+
       '<td class="quebra">'+esc(d.rua)+(d.complemento?'<small>'+esc(d.complemento)+'</small>':'')+(d.bairro?'<small>'+esc(d.bairro)+'</small>':'')+'</td>'+
-      '<td>'+esc([d.cidade,d.uf].filter(Boolean).join(' / ')||'—')+'</td><td>'+esc(d.cep||'—')+'</td>'+
+      '<td>'+esc([d.cidade,d.uf].filter(Boolean).join(' / ')||'Não informado')+'</td><td>'+esc(d.cep||'Não informado')+'</td>'+
       '<td><span class="st" style="--c:'+cor+'"><i></i><select data-st-linha="'+l.id+'" aria-label="Situação">'+Object.keys(NOME_ST).map(function(k){return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+NOME_ST[k]+'</option>';}).join('')+'</select></span></td>'+
       '<td>'+dataBR(l.criado_em)+(l.enviada_em?'<small>enviada '+dataBR(l.enviada_em)+'</small>':l.impressa_em?'<small>impressa '+dataBR(l.impressa_em)+'</small>':'')+'</td></tr>';
   }).join('');
@@ -259,10 +259,10 @@ function contarSel(){
 }
 async function mudarStatus(ids,st){
   if(!ids.length)return;
-  if(st==='cancelada'){var ok=window.sagaConfirmar?await sagaConfirmar('Tirar da lista',ids.length+' carta(s) saem da lista (ficam em "Fora da lista").','Tirar',true):confirm('Tirar da lista?');if(!ok)return;}
+  if(st==='cancelada'){var ok=window.sagaConfirmar?await sagaConfirmar('Tirar da lista',ids.length+' na seleção. As cartas retiradas ficam em "Fora da lista".','Tirar da lista',true):confirm('Tirar da lista?');if(!ok)return;}
   var r=await _sb.from('cartas_fila').update({status:st}).in('id',ids);
-  if(r.error){toast('Não foi possível mudar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
-  toast(ids.length+' carta(s) marcada(s) como '+NOME_ST[st].toLowerCase()+'.','success');
+  if(r.error){toast('Não foi possível alterar a situação das cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+  toast(ids.length+' na seleção. Nova situação: '+NOME_ST[st].toLowerCase()+'.','success');
   C.sel={};await carregar();
 }
 
@@ -315,7 +315,7 @@ function imprimirEtiquetas(){
 }
 async function perguntarImpressas(){
   var ids=selecionadas().filter(function(l){return l.status==='a_enviar';}).map(function(l){return l.id;});if(!ids.length)return;
-  setTimeout(async function(){var ok=window.sagaConfirmar?await sagaConfirmar('Marcar como impressas?','Deu tudo certo na impressão? Marque as '+ids.length+' carta(s) como "Impressa" para saber o que já saiu.','Marcar'):confirm('Marcar como impressas?');if(ok)mudarStatus(ids,'impressa');},1800);
+  setTimeout(async function(){var ok=window.sagaConfirmar?await sagaConfirmar('Marcar como impressas?','A impressão deu certo? Total a marcar: '+ids.length+'. A situação das cartas muda para "Impressa".','Marcar'):confirm('Marcar como impressas?');if(ok)mudarStatus(ids,'impressa');},1800);
 }
 
 /* ----- cartas ----- */
@@ -333,7 +333,7 @@ function paginaCarta(d,corpo){
 function imprimirCartas(){
   var s=selecionadas();if(!s.length)return;
   var sem=0;var pags=s.map(function(l){var d=dadosDe(l),m=modeloDe(d.tese_id);if(!m){sem++;return '';}return paginaCarta(d,m.corpo);}).filter(Boolean);
-  if(!pags.length){toast('Não há modelo de carta. Crie um em "Modelos de carta".','error');return;}
+  if(!pags.length){toast('Não foi possível imprimir as cartas. Falta um modelo. Crie um em "Modelos de carta".','error');return;}
   SagaPdf.imprimir({cru:true,css:CSS_CARTA,paginas:pags,arquivo:'Cartas - '+pags.length});
   perguntarImpressas();
 }
@@ -349,7 +349,7 @@ async function abrirModelos(){
   abrir('moModelos');
 }
 function listarModelos(){
-  var itens=[{id:null,nome:'Modelo padrão',det:'para quem não tiver modelo próprio'}].concat(C.teses.map(function(t){return {id:t.id,nome:t.nome,det:modeloDe(t.id)&&modeloDe(t.id).tese_id===t.id?'modelo próprio':'usa o padrão'};}));
+  var itens=[{id:null,nome:'Modelo padrão',det:'para tipos de ação sem modelo próprio'}].concat(C.teses.map(function(t){return {id:t.id,nome:t.nome,det:modeloDe(t.id)&&modeloDe(t.id).tese_id===t.id?'modelo próprio':'usa o modelo padrão'};}));
   $('modLista').innerHTML=itens.map(function(i){return '<button type="button" data-mod="'+(i.id||'')+'" class="'+((i.id||null)===C.modAtual?'ativo':'')+'"><b>'+esc(i.nome)+'</b>'+esc(i.det)+'</button>';}).join('');
 }
 function escolherModelo(teseId){
@@ -365,7 +365,7 @@ async function salvarModelo(){
   var corpo=$('modCorpo').value,titulo=$('modTitulo').value.trim()||'Modelo';
   var proprio=C.modelos.find(function(m){return m.ativo&&(m.tese_id||null)===C.modAtual;});
   var r=proprio?await _sb.from('cartas_modelos').update({titulo:titulo,corpo:corpo,atualizado_em:new Date().toISOString()}).eq('id',proprio.id):await _sb.from('cartas_modelos').insert({tese_id:C.modAtual,titulo:titulo,corpo:corpo});
-  if(r.error){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+  if(r.error){toast('Não foi possível salvar o modelo de carta: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   await carregarModelos();listarModelos();toast('Modelo salvo.','success');
 }
 function previaModelo(){

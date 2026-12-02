@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612020128"></script>
+<script src="saga_guard.js?v=202612020151"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -89,7 +89,7 @@ a.pb-link{color:var(--text);font-weight:600;text-decoration:none}a.pb-link:hover
 @media(max-width:1100px){.quadro{grid-template-columns:repeat(2,minmax(240px,1fr))}}
 @media(max-width:700px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.quadro{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612020128">
+<link rel="stylesheet" href="saga_tema.css?v=202612020151">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -100,12 +100,12 @@ a.pb-link{color:var(--text);font-weight:600;text-decoration:none}a.pb-link:hover
   <div class="page-head">
     <div>
       <h1>Pedidos de busca</h1>
-      <p id="pbAjuda">Pedidos de consulta (Lemit, Data Solution) feitos nas fichas, em Localização &gt; Pedir busca. Quem atende pega o pedido, faz a consulta e lê o PDF ou os prints da consulta aqui (nada disso fica guardado: só as informações vão para o pedido); quem pediu recebe o aviso no sino e confere na ficha.</p>
+      <p id="pbAjuda">Os pedidos de consulta (Lemit, Data Solution) vêm da ficha, em Localização &gt; Pedir busca. Quem atende pega o pedido, faz a consulta e lê o PDF ou as capturas de tela aqui. Só as informações lidas ficam no pedido. Quem pediu recebe um aviso no sino e confere o resultado na ficha.</p>
     </div>
   </div>
   <div class="barra">
     <div class="pills" id="pbVisoes" hidden></div>
-    <input class="busca" id="pbBusca" type="search" placeholder="Buscar por nome, CPF ou cliente..." autocomplete="off">
+    <input class="busca" id="pbBusca" type="search" placeholder="Buscar por nome ou CPF..." autocomplete="off">
   </div>
   <div class="quadro" id="pbQuadro"><div class="coluna-vazia">Carregando os pedidos...</div></div>
 </main>
@@ -133,8 +133,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612020128"></script>
-<script src="saga_localizacao.js?v=202612020128"></script>
+<script src="saga_ui.js?v=202612020151"></script>
+<script src="saga_localizacao.js?v=202612020151"></script>
 <script>
 /* =====================================================================
    SAGA · Pedidos de busca (bloco 140, 09/11). Quem pede: qualquer pessoa, na ficha (Localização > Pedir busca).
@@ -202,7 +202,7 @@ function desenhar(){
     if(c[0]==='a_fazer'||c[0]==='em_andamento')itens.sort(function(a,b){return (b.urgente===true)-(a.urgente===true)||new Date(a.criado_em)-new Date(b.criado_em);});
     var cor=c[0]==='fim'?'#e5484d':c[0]==='a_fazer'?'#d97706':c[0]==='em_andamento'?'#2563eb':'#16a34a';
     return '<section class="coluna" data-coluna="'+c[0]+'"><div class="coluna-cab" style="--c:'+cor+'"><i></i>'+esc(c[1])+'<span>'+itens.length+'</span></div>'
-      +(itens.length?itens.map(cartao).join(''):'<div class="coluna-vazia">'+(c[0]==='a_fazer'?'Nenhum pedido esperando.':'Nada aqui.')+'</div>')+'</section>';
+      +(itens.length?itens.map(cartao).join(''):'<div class="coluna-vazia">'+(c[0]==='a_fazer'?'Nenhum pedido a fazer.':'Nenhum pedido nesta coluna.')+'</div>')+'</section>';
   }).join('');
   $('pbQuadro').innerHTML=html;
   var agora={};B.pedidos.forEach(function(p){agora[p.id]=p.situacao;});B.antes=agora;
@@ -215,36 +215,36 @@ function cartao(p){
     +(p.situacao==='pronto'?(p.conferido_em?'<span class="pb-chip ok">Conferido</span>':'<span class="pb-chip">Aguardando conferência</span>'):'')
     +(p.situacao==='cancelado'?'<span class="pb-chip">Cancelado</span>':p.situacao==='nao_encontrado'?'<span class="pb-chip urgente">Sem resultado</span>':'')+'</div>';
   h+='<div class="pb-nome">'+esc(p.nome)+' <small>'+esc(p.alvo_id?(p.parentesco||'Parente'):'Cliente')+'</small></div>';
-  h+='<div class="pb-linha">'+(dig(p.cpf).length===11?'CPF '+esc(cpfFmt(p.cpf))+(window.sagaIconeCopiar?sagaIconeCopiar(cpfFmt(p.cpf),'CPF'):''):'<span class="pb-meta">sem CPF na ficha: buscar pelo nome</span>')+'</div>';
-  if(p.alvo_id)h+='<div class="pb-linha">Cliente: <a class="pb-link" href="'+esc(urlFicha(p))+'">'+esc(pe.nome_completo||'abrir ficha')+'</a></div>';
+  h+='<div class="pb-linha">'+(dig(p.cpf).length===11?'CPF '+esc(cpfFmt(p.cpf))+(window.sagaIconeCopiar?sagaIconeCopiar(cpfFmt(p.cpf),'CPF'):''):'<span class="pb-meta">Sem CPF na ficha. Busque pelo nome.</span>')+'</div>';
+  if(p.alvo_id)h+='<div class="pb-linha">Cliente: <a class="pb-link" href="'+esc(urlFicha(p))+'">'+esc(pe.nome_completo||'Abrir a ficha')+'</a></div>';
   else h+='<div class="pb-linha"><a class="pb-link" href="'+esc(urlFicha(p))+'">Abrir a ficha</a></div>';
   if(p.observacao)h+='<div class="pb-recado">“'+esc(p.observacao)+'”</div>';
-  h+='<div class="pb-meta">Pedido por '+esc(nomeUsu(p.pedido_por_id)||'—')+' · '+esc(quando(p.criado_em))+'</div>';
-  if(p.atendido_por_id&&p.situacao==='em_andamento')h+='<div class="pb-meta">Com '+esc(nomeUsu(p.atendido_por_id))+(p.iniciado_em?' desde '+esc(quando(p.iniciado_em)):'')+'</div>';
+  h+='<div class="pb-meta">Pedido por '+esc(nomeUsu(p.pedido_por_id)||'pessoa não informada')+' · '+esc(quando(p.criado_em))+'</div>';
+  if(p.atendido_por_id&&p.situacao==='em_andamento')h+='<div class="pb-meta">Com '+esc(nomeUsu(p.atendido_por_id))+(p.iniciado_em?' · '+esc(quando(p.iniciado_em)):'')+'</div>';
   else if(p.atendido_por_id&&!aberto)h+='<div class="pb-meta">Atendido por '+esc(nomeUsu(p.atendido_por_id))+' · '+esc(quando(p.concluido_em))+'</div>';
   var lidas=p.leituras||[];
   if(lidas.length){
     h+='<div class="pb-arqs">'+lidas.map(function(a){
       var podeTirar=B.atender&&aberto&&!a.descartado;
-      return '<div class="pb-arq'+(a.descartado?' fora':'')+'" title="'+(a.descartado?'Marcada para não usar: as informações foram descartadas':'Lida por '+esc(nomeUsu(a.lido_por_id))+' '+esc(quando(a.lido_em)))+'"><span>📄</span><b>'+esc((a.fonte||'Leitura')+' · '+(a.arquivo_nome||'consulta'))+'</b><small class="pb-meta">'+esc(SagaLocalizacao.resumoLeitura(a.resumo))+(a.dados||a.descartado?'':' · já conferido')+'</small>'
-        +(a.dados?'<button type="button" data-acao="ver" data-leitura="'+esc(a.id)+'">Ver</button>':'')
-        +(podeTirar?'<button type="button" data-acao="nao-usar" data-leitura="'+esc(a.id)+'" title="Leitura errada (ex.: outra pessoa): as informações dela são descartadas">Não usar</button>':'')+'</div>';
+      return '<div class="pb-arq'+(a.descartado?' fora':'')+'" title="'+(a.descartado?'Leitura descartada. As informações não serão usadas.':'Lida por '+esc(nomeUsu(a.lido_por_id))+' '+esc(quando(a.lido_em)))+'"><span>📄</span><b>'+esc((a.fonte||'Leitura')+' · '+(a.arquivo_nome||'consulta'))+'</b><small class="pb-meta">'+esc(SagaLocalizacao.resumoLeitura(a.resumo))+(a.dados||a.descartado?'':' · já conferido')+'</small>'
+        +(a.dados?'<button type="button" data-acao="ver" data-leitura="'+esc(a.id)+'">Ver leitura</button>':'')
+        +(podeTirar?'<button type="button" data-acao="nao-usar" data-leitura="'+esc(a.id)+'" title="Descarta esta leitura. Use se a consulta for de outra pessoa.">Não usar</button>':'')+'</div>';
     }).join('')+'</div>';
   }
   if(p.resposta&&!aberto)h+='<div class="pb-resp">'+(p.situacao==='nao_encontrado'?'Sem resultado: ':'Recado: ')+esc(p.resposta)+'</div>';
   var ac='';
-  if(B.atender&&p.situacao==='a_fazer')ac+='<button type="button" class="btn btn-ouro" data-acao="pegar">Pegar</button><button type="button" class="btn" data-acao="ler">Ler consulta (PDF ou print)</button>';
+  if(B.atender&&p.situacao==='a_fazer')ac+='<button type="button" class="btn btn-ouro" data-acao="pegar">Pegar</button><button type="button" class="btn" data-acao="ler">Ler consulta (PDF ou captura de tela)</button>';
   if(B.atender&&p.situacao==='em_andamento'){
     if(p.atendido_por_id&&p.atendido_por_id!==B.eu)ac+='<button type="button" class="btn" data-acao="pegar">Pegar para mim</button>';
-    ac+='<button type="button" class="btn" data-acao="ler">Ler consulta (PDF ou print)</button>'
-      +'<button type="button" class="btn btn-ouro" data-acao="pronto"'+(ativos(p).length?'':' disabled title="Leia a consulta (PDF ou print) antes"')+'>Devolver pronto</button>'
+    ac+='<button type="button" class="btn" data-acao="ler">Ler consulta (PDF ou captura de tela)</button>'
+      +'<button type="button" class="btn btn-ouro" data-acao="pronto"'+(ativos(p).length?'':' disabled title="Leia a consulta antes de devolver o pedido"')+'>Devolver pronto</button>'
       +'<button type="button" class="btn" data-acao="nao-encontrado">Não encontrado</button>'
-      +(p.atendido_por_id===B.eu?'<button type="button" class="btn" data-acao="soltar" title="Volta para A fazer, para outra pessoa pegar">Soltar</button>':'');
+      +(p.atendido_por_id===B.eu?'<button type="button" class="btn" data-acao="soltar" title="Volta para A fazer, onde outra pessoa pode pegar o pedido">Devolver à fila</button>':'');
   }
   if(aberto&&(meu||B.admin))ac+='<button type="button" class="btn perigo" data-acao="cancelar">Cancelar pedido</button>';
   if(meu&&p.situacao==='pronto'&&!p.conferido_em)ac+='<a class="btn btn-ouro pb-link" href="'+esc(urlFicha(p))+'">Conferir na ficha</a>';
   if(ac)h+='<div class="pb-acoes">'+ac+'</div>';
-  if(B.atender&&aberto)h+='<div class="pb-dica">Dá para soltar o PDF ou os prints aqui em cima do cartão. São lidos no seu computador e não ficam guardados.</div>';
+  if(B.atender&&aberto)h+='<div class="pb-dica">Arraste o PDF ou as capturas de tela para este cartão. Os arquivos são lidos no navegador e não ficam guardados.</div>';
   return h+'</article>';
 }
 
@@ -252,7 +252,7 @@ function cartao(p){
 function pedido(id){return B.pedidos.find(function(p){return p.id===id;});}
 async function rpc(nome,args,ok){
   var r=await _sb.rpc(nome,args);
-  if(r.error){toast('Não deu certo: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return false;}
+  if(r.error){toast('Não foi possível atualizar o pedido de busca: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return false;}
   if(ok)toast(ok,'success');
   await carregar();return true;
 }
@@ -272,11 +272,11 @@ function infoHtml(d){
   var f=d.ficha||{},fi=[];
   if(f.data_nascimento)fi.push('<li>Data de nascimento: '+esc(f.data_nascimento)+'</li>');
   if(f.nome_mae)fi.push('<li>Nome da mãe: '+esc(f.nome_mae)+'</li>');
-  if(f.falecido===true)fi.push('<li><b>Falecido(a)</b>, segundo a consulta</li>');else if(f.falecido===false)fi.push('<li>Sem registro de óbito na consulta</li>');
+  if(f.falecido===true)fi.push('<li><b>Óbito informado</b> na consulta</li>');else if(f.falecido===false)fi.push('<li>Sem registro de óbito na consulta</li>');
   if(f.aposentado)fi.push('<li>Aposentado: '+(f.aposentado==='possivel'?'possível':'sim')+'</li>');
   if(f.profissao)fi.push('<li>Profissão: '+esc(f.profissao)+'</li>');
   (f.historico||[]).forEach(function(v){fi.push('<li>Vínculo: '+esc(v.orgao||v.fantasia||'')+(v.cargo?' · '+esc(v.cargo):'')+'</li>');});
-  return (sec('Telefones',tel)+sec('E-mails',em)+sec('Endereços',en)+sec('Parentes',pa)+sec('Dados da pessoa',fi))||'<p class="pb-meta">Nada lido.</p>';
+  return (sec('Telefones',tel)+sec('E-mails',em)+sec('Endereços',en)+sec('Parentes',pa)+sec('Dados da pessoa',fi))||'<p class="pb-meta">Nenhuma informação lida.</p>';
 }
 function avisoPessoaPedido(p,d){
   var f=d.ficha||{},av=[];
@@ -294,9 +294,9 @@ function fecharLeitura(){$('pbLeitura').classList.remove('aberto');B.leituraOk=n
 /* 17/11 (Dr. Victor): "Ler consulta" abre a janela para soltar o PDF, escolher ou COLAR os prints (Ctrl+V); vários prints de uma vez */
 function abrirReceber(p){
   soltarZona();
-  abrirJanelaLeitura('Ler a consulta: '+p.nome,'Solte o PDF, escolha o arquivo ou cole o print da tela da consulta (Win+Shift+S e depois Ctrl+V). Tudo é lido aqui no seu computador: o PDF e os prints não ficam guardados.','<div id="pbZona"></div>',true,'Ler');
+  abrirJanelaLeitura('Ler consulta: '+p.nome,'Arraste ou escolha um arquivo, ou cole uma captura de tela da consulta (Win+Shift+S e depois Ctrl+V). Os arquivos são lidos no navegador e não ficam guardados.','<div id="pbZona"></div>',true,'Ler');
   B.zona=SagaLocalizacao.zonaConsulta($('pbZona'));
-  B.leituraOk=function(){var fs=B.zona?B.zona.arquivos():[];if(!fs.length){toast('Solte o PDF, escolha o arquivo ou cole o print (Ctrl+V).','warning');return;}lerParaPedido(p,fs,true);};
+  B.leituraOk=function(){var fs=B.zona?B.zona.arquivos():[];if(!fs.length){toast('Escolha um arquivo da consulta ou cole uma captura de tela (Ctrl+V).','warning');return;}lerParaPedido(p,fs,true);};
 }
 // lê o PDF aqui no navegador; mostra o que achou; com o "Guardar", vão para o pedido só as informações
 async function lerParaPedido(p,arquivos,daJanela){
@@ -304,40 +304,40 @@ async function lerParaPedido(p,arquivos,daJanela){
   var imgs=arquivos.filter(SagaLocalizacao.ehImagem),f=arquivos[0];
   if(!imgs.length){
     if(arquivos.length>1)toast('Leia um PDF de cada vez (Lemit e Data Solution separados).','warning');
-    if(!/\.(pdf|txt)$/i.test(f.name)&&!/pdf|text\/plain/.test(f.type||'')){toast('"'+esc(f.name)+'" não é PDF nem imagem: use o PDF da consulta ou o print da tela.','warning');return;}
+    if(!/\.(pdf|txt)$/i.test(f.name)&&!/pdf|text\/plain/.test(f.type||'')){toast('"'+esc(f.name)+'" tem um formato que o leitor não aceita. Use um PDF, uma imagem ou um arquivo de texto da consulta.','warning');return;}
   }
   var ok=$('pbLOk');
   if(daJanela){ok.disabled=true;ok.textContent='Lendo...';}
-  else toast(imgs.length?'Lendo '+(imgs.length>1?imgs.length+' prints':'o print')+' aqui no seu computador...':'Lendo o PDF aqui no seu computador...','info');
+  else toast(imgs.length?'Lendo '+(imgs.length>1?imgs.length+' capturas de tela':'a captura de tela')+' no navegador...':'Lendo o arquivo no navegador...','info');
   var dados;
   try{dados=SagaLocalizacao.paraPedido(await SagaLocalizacao.lerArquivos(imgs.length?imgs:[f],function(t){if(daJanela)ok.textContent=t;}));}
-  catch(er){toast('Não foi possível ler: '+esc(er.message||''),'error');if(daJanela){ok.disabled=false;ok.textContent='Ler';}return;}
+  catch(er){toast('Não foi possível ler o arquivo da consulta: '+esc(er.message||''),'error');if(daJanela){ok.disabled=false;ok.textContent='Ler';}return;}
   soltarZona();
   var nomeArq=imgs.length?(imgs.length>1?imgs.length+' prints da tela':'print da tela'):f.name;
   var vazio=!dados.telefone.length&&!dados.email.length&&!dados.endereco.length&&!dados.parentes.length&&!Object.keys(dados.ficha||{}).length;
-  if(vazio){toast(imgs.length?'Não encontrei telefone, e-mail, endereço nem dados da pessoa '+(imgs.length>1?'nestes prints':'neste print')+'. Confira se o print pegou a consulta e se a letra está legível (zoom 100% ou mais).':'Não encontrei informações neste arquivo.','warning');if(daJanela)abrirReceber(p);return;}
-  abrirJanelaLeitura('Informações lidas: '+p.nome,(dados.fonte||'Consulta')+' · '+nomeArq+'. '+(imgs.length?'Os prints não são guardados':'O PDF não é guardado')+': vão para o pedido só estas informações, e quem pediu confere e grava na ficha.',
-    (imgs.length?'<div class="pb-alerta">Lido de print (imagem): confira cada número com atenção, porque a leitura de imagem pode trocar um dígito.</div>':'')+avisoPessoaPedido(p,dados)+infoHtml(dados),true);
+  if(vazio){toast(imgs.length?'Não encontrei telefone, e-mail, endereço nem dados da pessoa '+(imgs.length>1?'nestas capturas':'nesta captura')+'. Confira se o texto da consulta está completo e legível. Use ampliação de 100% ou mais.':'Não encontrei informações no arquivo da consulta.','warning');if(daJanela)abrirReceber(p);return;}
+  abrirJanelaLeitura('Informações lidas: '+p.nome,(dados.fonte||'Consulta')+' · '+nomeArq+'. '+(imgs.length?'As capturas não ficam guardadas':'O arquivo não fica guardado')+'. Só estas informações vão para o pedido. Quem pediu confere e salva na ficha.',
+    (imgs.length?'<div class="pb-alerta">Leitura de imagem. Confira cada número, pois algum dígito pode ter sido lido incorretamente.</div>':'')+avisoPessoaPedido(p,dados)+infoHtml(dados),true);
   B.leituraOk=async function(){
     $('pbLOk').disabled=true;
     var r=await _sb.rpc('pedido_busca_registrar_leitura',{p_id:p.id,p_leitura:{arquivo_nome:nomeArq,dados:dados}});
     $('pbLOk').disabled=false;
-    if(r.error){toast('Não deu certo: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
-    fecharLeitura();toast('Informações guardadas no pedido ('+(imgs.length?'os prints não foram guardados':'o PDF não foi guardado')+'). Agora é só "Devolver pronto".','success');
+    if(r.error){toast('Não foi possível guardar as informações no pedido: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+    fecharLeitura();toast('Informações guardadas no pedido ('+(imgs.length?'sem as capturas de tela':'sem o arquivo da consulta')+'). Para finalizar, clique em "Devolver pronto".','success');
     await carregar();
   };
 }
 function verLeitura(p,leituraId){
   var a=(p.leituras||[]).find(function(x){return x.id===leituraId;});
   if(!a||!a.dados){toast('Estas informações já foram conferidas ou descartadas.','info');return;}
-  abrirJanelaLeitura('Informações lidas: '+p.nome,(a.fonte||'Consulta')+' · lida por '+nomeUsu(a.lido_por_id)+' '+quando(a.lido_em)+'. O PDF não foi guardado.',
+  abrirJanelaLeitura('Informações lidas: '+p.nome,(a.fonte||'Consulta')+' · lida por '+nomeUsu(a.lido_por_id)+' '+quando(a.lido_em)+'. Os arquivos da consulta não ficaram guardados.',
     avisoPessoaPedido(p,a.dados)+infoHtml(a.dados),false);
 }
 async function acao(btn){
   var card=btn.closest('[data-id]');if(!card)return;var p=pedido(card.dataset.id);if(!p)return;var a=btn.dataset.acao;
   if(a==='pegar'){
     if(p.atendido_por_id&&p.atendido_por_id!==B.eu&&!(await sagaConfirmar('Pegar este pedido?',nomeUsu(p.atendido_por_id)+' já está com ele. Pegar mesmo assim?','Pegar para mim',false)))return;
-    await rpc('pedido_busca_pegar',{p_id:p.id},'Pedido com você. Faça a consulta e leia o PDF ou os prints.');
+    await rpc('pedido_busca_pegar',{p_id:p.id},'Pedido com você. Faça a consulta e leia o PDF ou as capturas de tela.');
   }
   else if(a==='soltar')await rpc('pedido_busca_soltar',{p_id:p.id},'Pedido devolvido para "A fazer".');
   else if(a==='ler')abrirReceber(p);
@@ -392,7 +392,7 @@ async function init(){
   (res[2].data||[]).forEach(function(u){B.usuarios[u.id]=u.nome_completo;});B.eu=res[3].data?res[3].data.id:null;
   var salvo=null;try{salvo=localStorage.getItem('saga-buscas-visao');}catch(er){}
   B.visao=(B.atender||B.verTodos)?(salvo==='meus'?'meus':'todos'):'meus';
-  if(!B.atender)$('pbAjuda').textContent='Os seus pedidos de busca (Lemit, Data Solution). Para pedir, abra a ficha do cliente > Localização > Pedir busca. Quando a busca voltar, você recebe o aviso no sino e confere as informações na ficha (o PDF não fica guardado).';
+  if(!B.atender)$('pbAjuda').textContent='Para pedir uma busca (Lemit, Data Solution), abra a ficha do cliente e escolha Localização > Pedir busca. Quando o resultado estiver pronto, você recebe um aviso no sino e confere as informações na ficha. Os arquivos da consulta não ficam guardados.';
   var q=new URLSearchParams(location.search).get('pedido');if(q){B.destaque=q;}
   desenharVisoes();
   await carregar();

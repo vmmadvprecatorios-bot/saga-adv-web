@@ -60,7 +60,7 @@ function fecharJanela(){$('janela').classList.remove('aberto');J.ok=null;}
 async function confirmarJanela(){
   if(!J.ok)return;$('jOk').disabled=true;$('jErro').textContent='';
   try{var r=await J.ok($('jCorpo'));if(r!==false)fecharJanela();}
-  catch(e){$('jErro').textContent='Não consegui salvar: '+erroMsg(e);}
+  catch(e){$('jErro').textContent='Não foi possível concluir a ação desta janela: '+erroMsg(e);}
   $('jOk').disabled=false;
 }
 
@@ -90,9 +90,9 @@ async function carregarExtras(){
   if(P.aba==='meu'||P.aba==='validar'||P.aba==='geral')desenhar();
 }
 function htmlPreValidar(){
-  if(P.preErro)return '<div class="erro-caixa"><b>Não consegui carregar os pré-validados.</b>Motivo: '+esc(P.preErro)+'</div>';
+  if(P.preErro)return '<div class="erro-caixa"><b>Não foi possível carregar as pré-validações.</b> Motivo: '+esc(P.preErro)+'</div>';
   var l=P.pre||[];if(!l.length)return '';
-  return '<section class="painel"><h2>Pré-validados pelo sistema ('+l.length+')</h2><div class="ajuda" style="margin-bottom:8px">O cálculo do PSS foi conferido e deu valor a restituir (processo APTO). Confirme com 1 clique para o prêmio contar neste mês; se não estiver certo, diga o motivo.</div>'+
+  return '<section class="painel"><h2>Pré-validações do sistema ('+l.length+')</h2><div class="ajuda" style="margin-bottom:8px">O cálculo do PSS foi conferido e indicou valor a restituir (processo APTO). Confirme para o prêmio contar neste mês. Se houver erro, informe o motivo.</div>'+
     '<div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Cliente</th><th>Tese</th><th class="num">A restituir</th><th>Iniciou</th><th>Pegou a documentação</th><th></th></tr></thead><tbody>'+
     l.map(function(x){var f=linkFicha(x.pessoa_id,x.processo_id);
       return '<tr><td><a href="'+esc(f||'#')+'" style="color:inherit">'+esc(x.cliente||'Cliente')+'</a><div class="cod">'+esc(x.codigo||'')+' · desde '+esc(dataBR(x.criado_em))+'</div></td><td>'+esc(x.tese||'—')+' <span class="selo ok">APTO</span></td><td class="num">'+esc(rs(x.total_restituir))+'</td><td>'+esc(x.captador||'—')+'</td><td>'+esc(x.documentador||'—')+'</td>'+
@@ -104,7 +104,7 @@ async function decidirPre(id,ok){
   if(ok){
     var b=document.querySelector('[data-pre-ok="'+id+'"]');if(b)b.disabled=true;
     var r=await _sb.rpc('premio_pre_decidir',{p_id:id,p_confirmar:true,p_motivo:null});
-    if(r.error){if(b)b.disabled=false;toast('Não confirmou: '+erroMsg(r.error),'erro');return;}
+    if(r.error){if(b)b.disabled=false;toast('Não foi possível confirmar a pré-validação: '+erroMsg(r.error),'erro');return;}
     var tr=b&&b.closest('tr');if(tr&&window.sagaRiscar)sagaRiscar(tr,{recolher:true});
     toast('Confirmado: o prêmio conta neste mês e quem ganha recebeu o aviso.','success');
     setTimeout(function(){P.validar.lista=null;carregar();},450);return;
@@ -116,27 +116,27 @@ async function decidirPre(id,ok){
 function htmlPrevistos(){
   if(!P.d||P.d.quem&&P.d.quem!==P.d.eu)return '';
   var m=P.minhas;if(!m)return '';
-  if(m.erro)return '<div class="erro-caixa"><b>Não consegui carregar os seus pré-validados.</b>Motivo: '+esc(m.erro)+'</div>';
+  if(m.erro)return '<div class="erro-caixa"><b>Não foi possível carregar suas pré-validações.</b> Motivo: '+esc(m.erro)+'</div>';
   if(!m.length)return '';
   var SIT={pendente:'<span class="selo amarelo">previsto · aguardando confirmação</span>',confirmada:'<span class="selo ok">confirmado</span>',descartada:'<span class="selo vermelho">não confirmado</span>'};
-  return '<section class="painel"><h2>Pré-validados pelo sistema</h2><div class="ajuda" style="margin-bottom:8px">Quando o cálculo do PSS de um cliente seu dá valor a restituir, o prêmio fica previsto aqui até o Dr. Victor ou a Hevelyn confirmarem.</div><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Cliente</th><th>Tese</th><th>Situação</th><th>Quando</th></tr></thead><tbody>'+
+  return '<section class="painel"><h2>Pré-validações do sistema</h2><div class="ajuda" style="margin-bottom:8px">Quando o cálculo do PSS indica valor a restituir para um cliente seu, a previsão do prêmio aparece aqui até a equipe responsável confirmar.</div><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Cliente</th><th>Tese</th><th>Situação</th><th>Quando</th></tr></thead><tbody>'+
     m.map(function(x){return '<tr><td>'+esc(x.cliente||'Cliente')+'<div class="cod">'+esc(x.codigo||'')+'</div></td><td>'+esc(x.tese||'—')+'</td><td>'+(SIT[x.situacao]||esc(x.situacao))+(x.motivo&&x.situacao==='descartada'?'<div class="cod">'+esc(x.motivo)+'</div>':'')+'</td><td>'+esc(dataBR(x.decidido_em||x.criado_em))+'</td></tr>';}).join('')+
     '</tbody></table></div></section>';
 }
 function htmlPagamentos(admin){
-  if(P.pagsErro)return '<div class="erro-caixa"><b>Não consegui carregar os pagamentos do prêmio.</b>Motivo: '+esc(P.pagsErro)+'</div>';
+  if(P.pagsErro)return '<div class="erro-caixa"><b>Não foi possível carregar os pagamentos do prêmio.</b> Motivo: '+esc(P.pagsErro)+'</div>';
   var quem=(P.d&&(P.d.quem||P.d.eu))||null;
   var l=(P.pags||[]).filter(function(x){return admin||!quem||x.usuario_id===quem;});if(!l.length)return '';
-  return '<section class="painel"><h2>'+(admin?'Pagamento do prêmio (meses fechados)':'Pagamentos do prêmio')+'</h2><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Mês</th>'+(admin?'<th>Pessoa</th>':'')+'<th class="num">Valor</th><th>Situação</th>'+(admin?'<th></th>':'')+'</tr></thead><tbody>'+
+  return '<section class="painel"><h2>'+(admin?'Pagamentos do prêmio (meses fechados)':'Pagamentos do prêmio')+'</h2><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Mês</th>'+(admin?'<th>Pessoa</th>':'')+'<th class="num">Valor</th><th>Situação</th>'+(admin?'<th></th>':'')+'</tr></thead><tbody>'+
     l.map(function(x){var mes=String(x.mes).slice(0,10);
       return '<tr><td style="text-transform:capitalize">'+esc(mesNome(mes))+'</td>'+(admin?'<td>'+esc(x.nome||'')+'</td>':'')+'<td class="num">'+esc(rs(x.total))+'</td><td>'+(x.pago?'<span class="selo ok">Recebido em '+esc(dataBR(String(x.pago_em)+'T12:00:00'))+'</span>':'<span class="selo amarelo">A receber</span>')+'</td>'+
-        (admin?'<td class="num">'+(x.pago?'<button class="btn btn-sm" type="button" data-pag="'+esc(mes)+'|'+esc(x.usuario_id)+'|0">Desfazer</button>':'<button class="btn btn-sm btn-ouro" type="button" data-pag="'+esc(mes)+'|'+esc(x.usuario_id)+'|1">Marcar pago</button>')+'</td>':'')+'</tr>';}).join('')+
+        (admin?'<td class="num">'+(x.pago?'<button class="btn btn-sm" type="button" data-pag="'+esc(mes)+'|'+esc(x.usuario_id)+'|0">Desfazer marcação</button>':'<button class="btn btn-sm btn-ouro" type="button" data-pag="'+esc(mes)+'|'+esc(x.usuario_id)+'|1">Marcar como pago</button>')+'</td>':'')+'</tr>';}).join('')+
     '</tbody></table></div></section>';
 }
 async function marcarPago(v,b){
   var p=v.split('|');b.disabled=true;
   var r=await _sb.rpc('premio_pagamento_marcar',{p_mes:p[0],p_usuario:p[1],p_pago:p[2]==='1',p_data:null});
-  if(r.error){b.disabled=false;toast('Não marcou: '+erroMsg(r.error),'erro');return;}
+  if(r.error){b.disabled=false;toast('Não foi possível atualizar a situação do pagamento: '+erroMsg(r.error),'erro');return;}
   toast(p[2]==='1'?'Marcado como pago: a pessoa vê "Recebido" e recebeu o aviso.':'Voltou para "A receber".','success');
   carregarExtras();
 }
@@ -159,7 +159,7 @@ function marcarAba(){
 }
 function desenhar(){
   var a=$('area');
-  if(P.erro){a.innerHTML='<div class="erro-caixa"><b>Não consegui carregar o prêmio.</b>Motivo: '+esc(P.erro)+'<br>Clique em "Atualizar". Se continuar, mande esta mensagem ao administrador.</div>';return;}
+  if(P.erro){a.innerHTML='<div class="erro-caixa"><b>Não foi possível carregar o prêmio.</b> Motivo: '+esc(P.erro)+'<br>Clique em "Atualizar". Se o erro continuar, envie esta mensagem ao administrador.</div>';return;}
   if(!P.d){a.innerHTML='<div class="vazio">Carregando…</div>';return;}
   var h='';
   if(P.aba==='meu')h=htmlMeu();
@@ -174,7 +174,7 @@ function desenhar(){
 /* ---------- Meu progresso ---------- */
 function avisoInicio(){
   var c=cfg();if(P.d.vale)return '';
-  return '<div class="aviso">O prêmio começa a valer em <b>'+esc(mesNome(c.inicio_mes))+'</b>. Os números de '+esc(mesNome(P.d.mes))+' são só para acompanhar: ainda não viram dinheiro.</div>';
+  return '<div class="aviso">O prêmio começa a valer em <b>'+esc(mesNome(c.inicio_mes))+'</b>. Os números de '+esc(mesNome(P.d.mes))+' servem para acompanhar o progresso e não geram pagamento.</div>';
 }
 function htmlMeu(){
   var m=P.d.meu,h='';
@@ -192,17 +192,17 @@ function htmlMeu(){
   var deg='';for(var k=1;k<=plato;k++){deg+='<div class="degrau'+(k<=val?' feito':'')+'"><b>'+k+'º</b>'+esc(rs(degrau(m.nivel,k)).replace('R$ ','R$ '))+'</div>';}
   var msg=bateu
     ?'Platô batido! A partir de agora <b>cada processo validado vale '+esc(rs(degrau(m.nivel,plato)))+'</b> neste mês'+(Number(m.proximo_nivel)>Number(m.nivel)?' e no mês que vem você sobe para o <b>nível '+esc(m.proximo_nivel)+'</b>.':'.')
-    :'Faltam <b>'+esc(m.faltam)+' processo'+(m.faltam>1?'s':'')+' validado'+(m.faltam>1?'s':'')+'</b> para o platô. O próximo vale <b>'+esc(rs(m.proximo_valor))+'</b>'+(Number(m.meses_sem_plato)>=1&&Number(m.nivel)>1?' · atenção: mais um mês sem bater o platô e o nível desce.':'.');
+    :'Para alcançar o platô, você precisa de mais <b>'+esc(m.faltam)+' processo'+(m.faltam>1?'s':'')+' validado'+(m.faltam>1?'s':'')+'</b>. O próximo vale <b>'+esc(rs(m.proximo_valor))+'</b>'+(Number(m.meses_sem_plato)>=1&&Number(m.nivel)>1?'. Atenção: o nível cai se você ficar mais um mês sem alcançar o platô.':'.');
   h+='<section class="painel"><div class="topo-meu"><div class="selo-nivel" title="Seu nível neste mês"><small>Nível</small><b>'+esc(m.nivel)+'</b></div><div>'+
     '<div class="prog-tit"><span><b>'+esc(val)+'</b> de <b>'+esc(plato)+'</b> processos válidos para o platô · '+esc(mesNome(P.d.mes))+'</span><span>Previsão do prêmio: <b>'+esc(rs(m.total))+'</b></span></div>'+
     '<div class="prog'+(bateu?' batido':'')+'" role="progressbar" aria-valuemin="0" aria-valuemax="'+plato+'" aria-valuenow="'+val+'"><div class="enche" data-alvo="'+pct+'"></div></div>'+
     '<div class="degraus">'+deg+'</div><div class="prog-msg">'+msg+'</div></div></div>'+
     '<div class="grade">'+
-      kpi('Captados no mês',num(m.captados),'cartões novos com você como captador(a)')+
+      kpi('Captados no mês',num(m.captados),'cartões novos que registram você como responsável pela captação')+
       kpi('Validados no mês',num(m.validados),'contam na escada')+
       kpi('Extras',num(m.extras),'mesmo cliente e habilitação')+
       kpi('Escada',rs(m.valor_escada),'com peso da tese e divisão')+
-      kpi('Plus e bônus',rs(Number(m.valor_plus)+Number(m.valor_bonus)+Number(m.valor_indicacao||0)),'extras, aprovada de primeira, indicação')+
+      kpi('Valores extras e bônus',rs(Number(m.valor_plus)+Number(m.valor_bonus)+Number(m.valor_indicacao||0)),'processos extras, documentação aprovada de primeira e indicações')+
       kpi('Equipe e constância',rs(Number(m.valor_equipe)+Number(m.valor_constancia)),'prêmio coletivo e de constância')+
       (Number(m.ajustes)?kpi('Ajustes',rs(m.ajustes),'estornos e correções'):'')+
     '</div></section>';
@@ -210,7 +210,7 @@ function htmlMeu(){
   h+=htmlItens(m.itens||[]);
   if((P.d.ajustes||[]).length)h+='<section class="painel"><h2>Ajustes deste mês</h2><div class="tab-wrap"><table class="t"><thead><tr><th>Quando</th><th>Motivo</th><th class="num">Valor</th></tr></thead><tbody>'+
     P.d.ajustes.filter(function(a){return a.usuario_id===P.d.quem;}).map(function(a){return '<tr><td>'+esc(dataBR(a.criado_em))+'</td><td>'+esc(a.motivo)+'</td><td class="num">'+esc(rs(a.valor))+'</td></tr>';}).join('')+'</tbody></table></div></section>';
-  if(P.d.ranking&&P.d.ranking.length)h+='<section class="painel"><h2>Ranking do mês</h2><div class="barras-h">'+barrasH(P.d.ranking.map(function(r){return {nome:r.nome+' · nível '+r.nivel,n:r.validados};}))+'</div></section>';
+  if(P.d.ranking&&P.d.ranking.length)h+='<section class="painel"><h2>Classificação do mês</h2><div class="barras-h">'+barrasH(P.d.ranking.map(function(r){return {nome:r.nome+' · nível '+r.nivel,n:r.validados};}))+'</div></section>';
   h+=htmlPrevistos();
   h+=htmlPagamentos(false);
   h+=htmlHistorico();
@@ -221,11 +221,11 @@ function htmlEquipe(){
   var e=P.d.equipe;if(!e||!e.ligado)return '';
   var pct=e.meta?Math.min(100,Math.round(e.realizado/e.meta*100)):0;
   return '<section class="painel"><h2>Meta da equipe</h2><div class="sub">Soma dos platôs de todo mundo. Batida a meta, quem bateu o próprio platô ganha mais '+esc(rs(e.valor_por_pessoa))+'.</div>'+
-    '<div class="prog-tit" style="margin-top:12px"><span><b>'+esc(e.realizado)+'</b> de <b>'+esc(e.meta)+'</b> processos válidos da equipe</span><span>'+(e.batida?'<span class="selo ok">Meta batida</span>':'Faltam <b>'+esc(Math.max(0,e.meta-e.realizado))+'</b>')+'</span></div>'+
+    '<div class="prog-tit" style="margin-top:12px"><span><b>'+esc(e.realizado)+'</b> de <b>'+esc(e.meta)+'</b> processos válidos da equipe</span><span>'+(e.batida?'<span class="selo ok">Meta batida</span>':'Processos que faltam: <b>'+esc(Math.max(0,e.meta-e.realizado))+'</b>')+'</span></div>'+
     '<div class="prog'+(e.batida?' batido':'')+'"><div class="enche" data-alvo="'+pct+'"></div></div></section>';
 }
 function htmlItens(itens){
-  if(!itens.length)return '<section class="painel"><h2>Processos validados no mês</h2><div class="vazio">Nenhum processo validado neste mês ainda. Quando o Dr. Victor ou a Hevelyn validarem um processo seu, ele aparece aqui e a barra enche.</div></section>';
+  if(!itens.length)return '<section class="painel"><h2>Processos validados no mês</h2><div class="vazio">Ainda não há processos validados neste mês. Quando a equipe responsável validar um processo seu, ele aparecerá aqui.</div></section>';
   return '<section class="painel"><h2>Processos validados no mês</h2><div class="tab-wrap"><table class="t"><thead><tr><th>Cliente</th><th>Tese</th><th>Tipo</th><th>Sua parte</th><th class="num">Base</th><th class="num">Peso</th><th class="num">Valor</th></tr></thead><tbody>'+
     itens.map(function(i){var f=linkFicha(i.pessoa_id,i.processo_id);
       return '<tr><td>'+(f?'<a href="'+esc(f)+'" style="color:inherit">'+esc(i.cliente||'Cliente')+'</a>':esc(i.cliente||'Cliente'))+'<div class="cod">'+esc(i.codigo||'')+' · validado em '+esc(dataBR(i.validado_em))+'</div></td>'+
@@ -242,8 +242,8 @@ function htmlHistorico(){
   var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Captados e validados por mês">';
   hs.forEach(function(x,i){
     var cx=i*larg+larg/2,hc=(x.captados||0)/max*110,hv=(x.validados||0)/max*110;
-    svg+='<rect x="'+(cx-17)+'" y="'+(base-hc)+'" width="15" height="'+hc+'" rx="3" data-sg="coluna" fill="color-mix(in srgb,var(--text) 22%,transparent)"><title>'+esc(mesNome(x.mes))+': '+x.captados+' captados</title></rect>';
-    svg+='<rect x="'+(cx+2)+'" y="'+(base-hv)+'" width="15" height="'+hv+'" rx="3" data-sg="coluna" fill="var(--gold)"><title>'+esc(mesNome(x.mes))+': '+x.validados+' validados</title></rect>';
+    svg+='<rect x="'+(cx-17)+'" y="'+(base-hc)+'" width="15" height="'+hc+'" rx="3" data-sg="coluna" fill="color-mix(in srgb,var(--text) 22%,transparent)"><title>'+esc(mesNome(x.mes))+', processos captados: '+x.captados+'</title></rect>';
+    svg+='<rect x="'+(cx+2)+'" y="'+(base-hv)+'" width="15" height="'+hv+'" rx="3" data-sg="coluna" fill="var(--gold)"><title>'+esc(mesNome(x.mes))+', processos validados: '+x.validados+'</title></rect>';
     if(x.validados)svg+='<text x="'+(cx+9.5)+'" y="'+(base-hv-4)+'" font-size="10" text-anchor="middle" fill="currentColor">'+x.validados+'</text>';
     svg+='<text x="'+cx+'" y="'+(base+16)+'" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">'+esc(mesCurto(x.mes))+'</text>';
     if(x.vale&&Number(x.total))svg+='<text x="'+cx+'" y="'+(base+31)+'" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".85">'+esc(rs(x.total).replace(/,\d\d$/,''))+'</text>';
@@ -251,7 +251,7 @@ function htmlHistorico(){
   svg+='</svg>';
   h+='<div class="graf" style="overflow-x:auto"><div style="min-width:'+(hs.length>12?hs.length*44:560)+'px;max-width:1100px">'+svg+'</div></div><div class="legenda"><span><i style="background:color-mix(in srgb,var(--text) 22%,transparent)"></i>Captados</span><span><i style="background:var(--gold)"></i>Validados</span><span>Embaixo: prêmio do mês</span></div>';
   h+='<div class="duas" style="margin-top:16px"><div><h2 style="font-size:18px">Por tese</h2><div class="barras-h">'+((P.d.por_tese||[]).length?barrasH(P.d.por_tese.map(function(t){return {nome:t.tese,n:t.n};})):'<div class="ajuda">Nenhum processo validado ainda.</div>')+'</div></div>'+
-    '<div><h2 style="font-size:18px">Forma de captação</h2><div class="barras-h">'+((P.d.formas||[]).length?barrasH(P.d.formas.map(function(t){return {nome:t.forma,n:t.n};})):'<div class="ajuda">Nenhum cartão com você como captador(a).</div>')+'</div></div></div>';
+    '<div><h2 style="font-size:18px">Forma de captação</h2><div class="barras-h">'+((P.d.formas||[]).length?barrasH(P.d.formas.map(function(t){return {nome:t.forma,n:t.n};})):'<div class="ajuda">Nenhum cartão registra você como responsável pela captação.</div>')+'</div></div></div>';
   return h+'</section>';
 }
 function barrasH(l){var max=Math.max.apply(null,l.map(function(x){return x.n;}).concat([1]));return l.map(function(x){return '<div class="lin"><span class="nm" title="'+esc(x.nome)+'">'+esc(x.nome)+'</span><span class="tr"><i style="width:'+Math.round(x.n/max*100)+'%"></i></span><span class="q">'+esc(num(x.n))+'</span></div>';}).join('');}
@@ -280,7 +280,7 @@ function htmlTextos(secao){
 function htmlComo(){
   var c=cfg(),h='',l=niveis();
   var maxP=Math.max.apply(null,l.map(function(x){return Number(x.plato);}).concat([1]));
-  h+='<section class="painel"><h2>Tabela dos níveis</h2><div class="sub">Valor de cada processo válido no mês, na ordem em que é validado. Depois do platô, todo processo do mês paga o valor do platô. Valores antes do peso da tese e da divisão do prêmio cruzado.</div>'+
+  h+='<section class="painel"><h2>Tabela dos níveis</h2><div class="sub">Veja quanto vale cada processo, na ordem da validação. Ao alcançar o platô, os processos seguintes do mês valem o mesmo que o processo do platô. A tabela mostra os valores antes do peso da tese e da divisão do prêmio cruzado.</div>'+
     (P.d.admin?'<div class="barra" style="margin-top:10px"><button class="btn btn-ouro" type="button" id="btnRegras">Editar regras e valores</button><button class="btn" type="button" id="btnPesos">Peso das teses</button></div>':'')+
     '<div class="tab-wrap"><table class="t niveis-tab"><thead><tr><th>Nível</th>';
   for(var k=1;k<=maxP;k++)h+='<th class="num" style="text-align:center">'+k+'º</th>';
@@ -293,7 +293,7 @@ function htmlComo(){
   h+='<div class="regras-lista">'+
     regra('Começa a valer em',mesNome(c.inicio_mes))+
     regra('Subir de nível','Bateu o platô: sobe 1 nível no mês seguinte.')+
-    regra('Descer de nível','Depois de '+(c.meses_para_descer||2)+' meses seguidos sem bater o platô, desce 1 nível (nunca abaixo do 1).')+
+    regra('Descer de nível','Meses seguidos sem atingir o platô para descer um nível: '+(c.meses_para_descer||2)+'. O nível mínimo é 1.')+
     regra('Processo a mais do mesmo cliente',rs(c.plus_mesmo_cliente)+' fixo (fora da escada).')+
     regra('Habilitação',rs(c.plus_habilitacao)+' fixo (fora da escada).')+
     regra('Peso da tese','Padrão ×'+String(p.padrao||1).replace('.',',')+' · Médio ×'+String(p.medio||1.25).replace('.',',')+' · Alto ×'+String(p.alto||1.5).replace('.',',')+' (pelo honorário médio da tese no Financeiro).')+
@@ -301,9 +301,9 @@ function htmlComo(){
     regra('Estorno',c.estorno_erro_documentacao===false?'Desligado.':'Processo que cair por erro de documentação depois de pago: o valor é descontado no mês seguinte.',c.estorno_erro_documentacao===false)+
     regra('Prêmio cruzado','Quem iniciou: '+(cr.inicio||40)+'% · quem pegou a documentação: '+(cr.documentacao||60)+'%. A mesma pessoa leva 100%.')+
     regra('Meta da equipe',me.ligado?'Batida, quem bateu o próprio platô ganha '+rs(me.valor_por_pessoa)+'.':'Desligada.',!me.ligado)+
-    regra('Prêmio de constância',co.ligado?'Platô '+co.meses+' meses seguidos: +'+rs(co.valor)+'.':'Desligado.',!co.ligado)+
+    regra('Prêmio de constância',co.ligado?'Meses seguidos atingindo o platô: '+co.meses+'. Prêmio adicional: '+rs(co.valor)+'.':'Desligado.',!co.ligado)+
     regra('Prêmio por indicação',ind.ligado?'Cliente que veio por indicação: +'+rs(ind.valor)+' para quem iniciou.':'Desligado.',!ind.ligado)+
-    regra('Ranking',c.ranking?'Ligado: todos veem quantos processos cada um validou.':'Desligado.',!c.ranking)+
+    regra('Classificação',c.ranking?'Ativada: todos veem quantos processos cada pessoa validou.':'Desativada.',!c.ranking)+
   '</div><div class="clt"><b>Lembrete jurídico.</b> Prêmio é a liberalidade paga por desempenho superior ao ordinariamente esperado (CLT, art. 457, §§ 2º e 4º). Pago separado do salário e por desempenho de verdade, ele não integra a remuneração nem gera encargos. Por isso a regra é por resultado (processo validado) e o pagamento sai num lançamento à parte.</div></section>';
   h+=htmlTextos('premio');
   return h;
@@ -327,7 +327,7 @@ async function moverBloco(id,dir){
   var i=l.indexOf(b),j=i+dir;if(j<0||j>=l.length)return;
   var t=l[i];l[i]=l[j];l[j]=t;
   var r=await _sb.rpc('premio_normas_ordenar',{p_ids:l.map(function(x){return x.id;})});
-  if(r.error){toast('Não consegui mudar a ordem: '+erroMsg(r.error),'error');return;}
+  if(r.error){toast('Não foi possível mudar a ordem dos textos: '+erroMsg(r.error),'error');return;}
   await carregar();
 }
 function alternarBloco(id){
@@ -348,7 +348,7 @@ function editarRegras(){
       '<div><label class="r" for="rDesce">Meses seguidos sem platô para descer</label><input type="text" id="rDesce" data-inteiro data-max="1" value="'+esc(c.meses_para_descer||2)+'"></div></div>'+
       '<div class="cfg-sec"><h4>Níveis</h4><div class="niv-ed ajuda"><span></span><span>1º processo (R$)</span><span>Aumento por processo (R$)</span><span>Platô (nº)</span><span></span></div><div id="rNiveis">'+l.map(linhaNivel).join('')+'</div>'+
       '<button class="btn btn-sm" type="button" id="rMaisNivel">+ Nível</button></div>'+
-      '<div class="cfg-sec"><h4>Plus e qualidade</h4><div class="cols3">'+
+      '<div class="cfg-sec"><h4>Valores extras e bônus</h4><div class="cols3">'+
         campoMoeda('rMesmo','Processo a mais do mesmo cliente',c.plus_mesmo_cliente)+campoMoeda('rHab','Habilitação',c.plus_habilitacao)+campoMoeda('rPrim','Aprovada de primeira (bônus)',c.bonus_primeira)+
       '</div><label class="check" style="margin-top:8px"><input type="checkbox" id="rEstorno"'+(c.estorno_erro_documentacao===false?'':' checked')+'><span>Estornar no mês seguinte o processo que cair por erro de documentação</span></label></div>'+
       '<div class="cfg-sec"><h4>Peso da tese (multiplica a escada)</h4><div class="cols3">'+
@@ -364,7 +364,7 @@ function editarRegras(){
         '<div class="cols3" style="margin-top:8px"><div><label class="r" for="rConstM">Meses seguidos</label><input type="text" id="rConstM" data-inteiro data-max="2" value="'+esc(co.meses||3)+'"></div>'+campoMoeda('rConstV','Valor',co.valor)+'</div>'+
         '<label class="check" style="margin-top:8px"><input type="checkbox" id="rInd"'+(ind.ligado?' checked':'')+'><span>Prêmio por indicação (cliente com origem "Indicação")</span></label>'+
         '<div class="cols3" style="margin-top:8px">'+campoMoeda('rIndV','Valor por cliente indicado',ind.valor)+'</div>'+
-        '<label class="check" style="margin-top:8px"><input type="checkbox" id="rRank"'+(c.ranking?' checked':'')+'><span>Ranking ligado (todos veem quantos processos cada um validou no mês)</span></label></div>',
+        '<label class="check" style="margin-top:8px"><input type="checkbox" id="rRank"'+(c.ranking?' checked':'')+'><span>Mostrar a classificação (todos veem quantos processos cada pessoa validou no mês)</span></label></div>',
     depois:function(cx){
       cx.querySelector('#rMaisNivel').addEventListener('click',function(){
         var linhas=cx.querySelectorAll('[data-niv]'),ult=linhas.length?linhas[linhas.length-1]:null;
@@ -382,9 +382,9 @@ function editarRegras(){
       function v(id){return cx.querySelector('#'+id);}
       function dec(s){var n=Number(String(s||'').replace(/\./g,'').replace(',','.'));return isFinite(n)&&n>0?n:null;}
       var nivs=Array.prototype.map.call(cx.querySelectorAll('[data-niv]'),function(el,i){return {nivel:i+1,inicio:lerMoeda(el.querySelector('[data-f=inicio]').value),passo:lerMoeda(el.querySelector('[data-f=passo]').value)||0,plato:Number(el.querySelector('[data-f=plato]').value)};});
-      if(nivs.some(function(n){return n.inicio==null||!n.plato;})){$('jErro').textContent='Preencha o 1º processo e o platô de todos os níveis.';return false;}
+      if(nivs.some(function(n){return n.inicio==null||!n.plato;})){$('jErro').textContent='Preencha o valor do primeiro processo e o número do processo que marca o platô em cada nível.';return false;}
       var pp=dec(v('rPPad').value),pm=dec(v('rPMed').value),pa=dec(v('rPAlt').value);
-      if(!pp||!pm||!pa){$('jErro').textContent='Os pesos das teses precisam ser números (ex.: 1,25).';return false;}
+      if(!pp||!pm||!pa){$('jErro').textContent='Informe pesos maiores que zero, como 1,25.';return false;}
       var mes=v('rIni').value;if(!/^\d{4}-\d{2}$/.test(mes)){$('jErro').textContent='Escolha o mês de início.';return false;}
       var novo={inicio_mes:mes+'-01',niveis:nivs,meses_para_descer:Number(v('rDesce').value)||2,
         plus_mesmo_cliente:lerMoeda(v('rMesmo').value)||0,plus_habilitacao:lerMoeda(v('rHab').value)||0,bonus_primeira:lerMoeda(v('rPrim').value)||0,
@@ -393,7 +393,7 @@ function editarRegras(){
         meta_equipe:{ligado:v('rMeta').checked,valor_por_pessoa:lerMoeda(v('rMetaV').value)||0},
         constancia:{ligado:v('rConst').checked,meses:Number(v('rConstM').value)||3,valor:lerMoeda(v('rConstV').value)||0},
         indicacao:{ligado:v('rInd').checked,valor:lerMoeda(v('rIndV').value)||0},ranking:v('rRank').checked};
-      if(novo.cruzado.inicio+novo.cruzado.documentacao!==100){$('jErro').textContent='O prêmio cruzado precisa somar 100% (hoje soma '+(novo.cruzado.inicio+novo.cruzado.documentacao)+'%).';return false;}
+      if(novo.cruzado.inicio+novo.cruzado.documentacao!==100){$('jErro').textContent='Os percentuais do prêmio cruzado precisam somar 100%. A soma atual é '+(novo.cruzado.inicio+novo.cruzado.documentacao)+'%.';return false;}
       var r=await _sb.rpc('premio_config_salvar',{p_dados:novo});if(r.error)throw r.error;
       toast('Regras do prêmio salvas.','success');await carregar();
     }});
@@ -411,20 +411,20 @@ function editarPesos(){
       cx.querySelector('#pBusca').addEventListener('input',function(){var b=this.value.trim().toLowerCase();cx.querySelectorAll('#pLinhas tr').forEach(function(tr){tr.hidden=b&&tr.dataset.nome.indexOf(b)<0;});});
       cx.querySelector('#pLinhas').addEventListener('change',async function(e){var s=e.target.closest('select[data-tese]');if(!s)return;s.disabled=true;
         var r=await _sb.rpc('premio_tese_peso_salvar',{p_tese:s.dataset.tese,p_faixa:s.value});s.disabled=false;
-        if(r.error){$('jErro').textContent='Não consegui salvar: '+erroMsg(r.error);return;}toast('Peso da tese salvo.','success');});
+        if(r.error){$('jErro').textContent='Não foi possível salvar o peso da tese: '+erroMsg(r.error);return;}toast('Peso da tese salvo.','success');});
     },
     ok:async function(){await carregar();}});
 }
 
 /* ---------- Validar ---------- */
 function htmlValidar(){
-  var v=P.validar,h='<div class="barra"><div class="pills" role="group" aria-label="Quais processos"><button class="pill'+(v.sit==='pendentes'?' active':'')+'" type="button" data-vsit="pendentes">A validar</button><button class="pill'+(v.sit==='validados'?' active':'')+'" type="button" data-vsit="validados">Validados (120 dias)</button></div>'+
+  var v=P.validar,h='<div class="barra"><div class="pills" role="group" aria-label="Situação da validação"><button class="pill'+(v.sit==='pendentes'?' active':'')+'" type="button" data-vsit="pendentes">A validar</button><button class="pill'+(v.sit==='validados'?' active':'')+'" type="button" data-vsit="validados">Validados (120 dias)</button></div>'+
     '<input class="ent" id="vBusca" type="search" placeholder="Buscar por cliente, código ou número" value="'+esc(v.busca)+'" style="flex:1"></div>';
   if(v.sit==='pendentes')h+=htmlPreValidar();
-  h+='<div class="sub ajuda" style="margin-bottom:10px">Válido = documentação completa + cálculo pronto + valor a recuperar. O processo conta no mês em que é validado. Aparecem primeiro os cartões em "Documentos em mãos"; depois os do Jurídico ainda não validados.</div>';
-  if(v.erro)return h+'<div class="erro-caixa"><b>Não consegui carregar a lista.</b>Motivo: '+esc(v.erro)+'</div>';
+  h+='<div class="sub ajuda" style="margin-bottom:10px">Para validar, confirme que a documentação está completa, o cálculo está pronto e há valor a recuperar. O processo conta no mês da validação. Primeiro aparecem os cartões em "Documentos em mãos". Depois vêm os do Jurídico que ainda precisam de validação.</div>';
+  if(v.erro)return h+'<div class="erro-caixa"><b>Não foi possível carregar a lista de validações.</b> Motivo: '+esc(v.erro)+'</div>';
   if(v.lista===null)return h+'<div class="vazio">Carregando…</div>';
-  if(!v.lista.length)return h+'<div class="vazio">'+(v.busca?'Nada encontrado nesta busca.':(v.sit==='pendentes'?'Nenhum processo esperando validação.':'Nenhum processo validado nos últimos 120 dias.'))+'</div>';
+  if(!v.lista.length)return h+'<div class="vazio">'+(v.busca?'Nenhum processo corresponde à busca.':(v.sit==='pendentes'?'Nenhum processo a validar.':'Nenhum processo validado nos últimos 120 dias.'))+'</div>';
   h+='<section class="painel" style="padding:6px 10px"><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Cliente</th><th>Tese</th><th>'+(v.sit==='pendentes'?'Situação':'Validado em')+'</th><th>Iniciou</th><th>Pegou a documentação</th><th></th></tr></thead><tbody>'+
     v.lista.map(function(x){var f=linkFicha(x.pessoa_id,x.processo_id);
       var cli='<a href="'+esc(f||'#')+'" style="color:inherit">'+esc(x.cliente||'Cliente')+'</a><div class="cod">'+esc(x.codigo||'')+(x.numero?' · '+esc(cnj(x.numero)):'')+'</div>';
@@ -436,7 +436,7 @@ function htmlValidar(){
 async function abrirValidar(pid){
   var x=(P.validar.lista||[]).filter(function(i){return i.processo_id===pid;})[0];if(!x)return;
   var us=await usuarios();
-  function opts(sel){return '<option value="">— escolha —</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?' selected':'')+'>'+esc(u.nome_completo)+'</option>';}).join('');}
+  function opts(sel){return '<option value="">Escolha uma pessoa</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?' selected':'')+'>'+esc(u.nome_completo)+'</option>';}).join('');}
   abrirJanela({titulo:'Validar para o prêmio',sub:(x.cliente||'Cliente')+(x.codigo?' · '+x.codigo:'')+(x.tese?' · '+x.tese:''),botao:'Validar',
     corpo:'<label class="check"><input type="checkbox" id="vDoc"><span><b>Documentação completa</b>: tudo o que o rol da tese pede, legível e assinado.</span></label>'+
       '<label class="check"><input type="checkbox" id="vCalc"><span><b>Cálculo pronto</b>: os cálculos terminaram.</span></label>'+
@@ -447,9 +447,9 @@ async function abrirValidar(pid){
       '<div class="ajuda">Sugestão automática: o captador do cartão e quem mudou a etapa para "Documentos em mãos". Se for a mesma pessoa, ela fica com 100%.</div>'+
       '<div><label class="r" for="vObs">Observação (opcional)</label><textarea id="vObs" style="min-height:70px"></textarea></div>',
     ok:async function(c){
-      if(!c.querySelector('#vDoc').checked||!c.querySelector('#vCalc').checked||!c.querySelector('#vVal').checked){$('jErro').textContent='Para validar, confira e marque as 3 primeiras caixas.';return false;}
+      if(!c.querySelector('#vDoc').checked||!c.querySelector('#vCalc').checked||!c.querySelector('#vVal').checked){$('jErro').textContent='Confirme os três itens para validar: documentação completa, cálculo pronto e valor a recuperar.';return false;}
       var cap=c.querySelector('#vCap').value||null,doc=c.querySelector('#vDocu').value||null;
-      if(!cap&&!doc){$('jErro').textContent='Escolha quem iniciou a captação.';return false;}
+      if(!cap&&!doc){$('jErro').textContent='Escolha quem iniciou a captação ou quem pegou a documentação.';return false;}
       var r=await _sb.rpc('premio_validar',{p_processo:pid,p_doc_completa:true,p_calculo_pronto:true,p_valor_recuperar:true,p_primeira:c.querySelector('#vPrim').checked,p_captador:cap,p_documentador:doc,p_observacao:c.querySelector('#vObs').value||null});
       if(r.error)throw r.error;
       toast('Processo validado. Quem ganha recebeu o aviso no sino.','success');
@@ -467,7 +467,7 @@ function abrirCancelar(id){
     ok:async function(c){
       var r=await _sb.rpc('premio_validacao_cancelar',{p_validacao:id,p_motivo:c.querySelector('#cMot').value,p_erro_documentacao:c.querySelector('#cErro').checked});
       if(r.error)throw r.error;
-      toast(r.data&&r.data.estornos?'Validação cancelada; estorno lançado em '+mesNome(r.data.mes_estorno)+'.':'Validação cancelada.','success');
+      toast(r.data&&r.data.estornos?'Validação cancelada. Estorno lançado em '+mesNome(r.data.mes_estorno)+'.':'Validação cancelada.','success');
       P.validar.lista=null;carregarValidar();carregar();
     }});
 }
@@ -486,8 +486,8 @@ function htmlGeral(){
     kpi('Bateram o platô',bat+' de '+l.length,'sobem de nível no mês seguinte')+
     (d.equipe&&d.equipe.ligado?kpi('Meta da equipe',d.equipe.realizado+' de '+d.equipe.meta,d.equipe.batida?'batida':'ainda não'):'')+
   '</div></section>';
-  if(!l.length)return h+'<div class="vazio">Ninguém participando.</div>';
-  h+='<section class="painel" style="padding:8px 12px"><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Pessoa</th><th>Nível</th><th>Platô</th><th class="num">Captados</th><th class="num">Escada</th><th class="num">Plus/bônus</th><th class="num">Equipe</th><th class="num">Ajustes</th><th class="num">Total</th><th>Mês que vem</th></tr></thead><tbody>'+
+  if(!l.length)return h+'<div class="vazio">Nenhuma pessoa participa do prêmio neste mês.</div>';
+  h+='<section class="painel" style="padding:8px 12px"><div class="tab-wrap" style="margin-top:0"><table class="t"><thead><tr><th>Pessoa</th><th>Nível</th><th>Platô</th><th class="num">Captados</th><th class="num">Escada</th><th class="num">Valores extras e bônus</th><th class="num">Equipe</th><th class="num">Ajustes</th><th class="num">Total</th><th>Mês que vem</th></tr></thead><tbody>'+
     l.map(function(x){var pct=Math.min(100,Math.round(x.validados/x.plato*100));
       return '<tr class="linha-pessoa" data-pessoa="'+esc(x.usuario_id)+'" title="Ver o progresso desta pessoa"><td><b>'+esc(x.nome)+'</b></td><td>'+esc(x.nivel)+'</td><td><span class="mini-prog"><i style="width:'+pct+'%"></i></span>'+esc(x.validados)+'/'+esc(x.plato)+(x.bateu?' <span class="selo ok">platô</span>':'')+'</td>'+
         '<td class="num">'+esc(x.captados)+'</td><td class="num">'+esc(rs(x.valor_escada))+'</td><td class="num">'+esc(rs(Number(x.valor_plus)+Number(x.valor_bonus)+Number(x.valor_indicacao||0)))+'</td><td class="num">'+esc(rs(Number(x.valor_equipe)+Number(x.valor_constancia)))+'</td><td class="num">'+esc(rs(x.ajustes))+'</td><td class="num"><b>'+esc(rs(x.total))+'</b></td>'+
@@ -505,13 +505,13 @@ async function fecharMes(){
   var ok=window.sagaConfirmar?await sagaConfirmar('Fechar '+mesNome(d.mes),'Os valores de todos ficam GRAVADOS e não mudam mais (total '+rs(d.total)+'). Cada pessoa recebe o aviso no sino e o nível do mês seguinte é definido. Correções depois disso viram ajuste no mês seguinte.','Fechar o mês',false):confirm('Fechar o mês?');
   if(!ok)return;
   var r=await _sb.rpc('premio_fechar_mes',{p_mes:String(d.mes).slice(0,10)});
-  if(r.error){toast('Não consegui fechar: '+erroMsg(r.error),'error');return;}
+  if(r.error){toast('Não foi possível fechar o mês: '+erroMsg(r.error),'error');return;}
   toast('Mês fechado: '+rs(r.data&&r.data.total)+'.','success');await carregar();
 }
 async function lancarAjuste(){
   var l=(P.d.pessoas_cfg||[]);
   abrirJanela({titulo:'Lançar ajuste',sub:'Entra no mês aberto ('+mesNome(P.d.mes_aberto)+'). Use para correções depois do fechamento.',botao:'Lançar',
-    corpo:'<div><label class="r" for="aPes">Pessoa</label><select id="aPes"><option value="">— escolha —</option>'+l.map(function(p){return '<option value="'+esc(p.usuario_id)+'">'+esc(p.nome)+'</option>';}).join('')+'</select></div>'+
+    corpo:'<div><label class="r" for="aPes">Pessoa</label><select id="aPes"><option value="">Escolha uma pessoa</option>'+l.map(function(p){return '<option value="'+esc(p.usuario_id)+'">'+esc(p.nome)+'</option>';}).join('')+'</select></div>'+
       '<div class="cols2"><div><label class="r" for="aTipo">Tipo</label><select id="aTipo"><option value="1">Soma (a pessoa recebe a mais)</option><option value="-1">Desconto</option></select></div>'+
       '<div><label class="r" for="aVal">Valor (R$)</label><input type="text" id="aVal" data-moeda></div></div>'+
       '<div><label class="r" for="aMot">Motivo</label><textarea id="aMot" style="min-height:70px"></textarea></div>',
@@ -532,7 +532,7 @@ function editarPessoas(){
     depois:function(cx){cx.querySelector('#pesLinhas').addEventListener('change',async function(e){
       var tr=e.target.closest('tr[data-u]');if(!tr)return;
       var r=await _sb.rpc('premio_pessoa_salvar',{p_usuario:tr.dataset.u,p_participa:tr.querySelector('[data-part]').checked,p_nivel_manual:tr.querySelector('[data-niv]').value?Number(tr.querySelector('[data-niv]').value):null});
-      if(r.error){$('jErro').textContent='Não consegui salvar: '+erroMsg(r.error);return;}toast('Salvo.','success');});},
+      if(r.error){$('jErro').textContent='Não foi possível salvar os dados da pessoa no prêmio: '+erroMsg(r.error);return;}toast('Dados de participação salvos.','success');});},
     ok:async function(){await carregar();}});
 }
 function pdf(){
