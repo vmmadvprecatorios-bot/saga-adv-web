@@ -148,7 +148,7 @@
           box.querySelectorAll('button').forEach(function(b){b.onclick=function(){var p=l.find(function(x){return x.id===b.dataset.id;});escolhida=p;q('ptBusca').value=p.nome_completo;box.hidden=true;};});
         },250);
       });
-      q('ptNova').onclick=function(){novaPessoa=!novaPessoa;q('ptNovaBox').hidden=!novaPessoa;if(novaPessoa){q('ptBusca').value='';escolhida=null;q('ptNome').focus();}};
+      q('ptNova').onclick=function(){novaPessoa=!novaPessoa;(window.sagaRecolher?window.sagaRecolher(q('ptNovaBox'),!novaPessoa):(q('ptNovaBox').hidden=!novaPessoa));if(novaPessoa){q('ptBusca').value='';escolhida=null;q('ptNome').focus();}};
       q('ptCpf').addEventListener('input',function(){this.value=cpfFmt(this.value);});
     }
     q('ptSalvar').onclick=async function(){
@@ -232,7 +232,7 @@
       },250);
     });
     if(cfg.podeCriar){
-      q('psNova').onclick=function(){q('psNovaBox').hidden=!q('psNovaBox').hidden;if(!q('psNovaBox').hidden)q('psNome').focus();};
+      q('psNova').onclick=function(){var abrir=q('psNovaBox').hidden;(window.sagaRecolher?window.sagaRecolher(q('psNovaBox'),!abrir):(q('psNovaBox').hidden=!abrir));if(abrir)q('psNome').focus();}; /* 02/12: abre e fecha com movimento (regra de 06/11) */
       q('psCpf').addEventListener('input',function(){this.value=cpfFmt(this.value);});
       q('psNovaOk').onclick=async function(){
         var n=q('psNome').value.trim(),cpf=q('psCpf').value.trim()||null;if(!n){aviso('Escreva o nome da pessoa.',true);return;}

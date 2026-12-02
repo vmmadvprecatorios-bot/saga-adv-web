@@ -367,7 +367,7 @@ function janelaConta(k){
   var j=SagaDisparos.abrirJanela(novo?'Cadastrar e-mail de envio':'Editar e-mail de envio','Depois de salvar, clique em "Testar": o SAGA manda um e-mail de teste para você.',corpo,
     '<span class="esp"></span><button class="btn" type="button" data-sd-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="cOk">Salvar</button>');
   var q=j.q;
-  function prov(){var p=q('#cProv').value;q('#cAjuda').innerHTML=PROVEDORES[p].ajuda;q('#cSmtp').hidden=p!=='outro';}
+  function prov(){var p=q('#cProv').value;q('#cAjuda').innerHTML=PROVEDORES[p].ajuda;var sm=q('#cSmtp');if(sm.hidden!==(p!=='outro'))(window.sagaRecolher?window.sagaRecolher(sm,p!=='outro'):(sm.hidden=p!=='outro'));}
   q('#cProv').addEventListener('change',prov);prov();
   q('#cWa').addEventListener('input',function(){this.value=foneMasc(this.value);});
   ['#cLimM','#cLimT','#cPorta'].forEach(function(s){q(s).addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4);});});

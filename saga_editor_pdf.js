@@ -770,7 +770,7 @@ function abrirComprimir(){
   atualizarAvisoComp();abrirJanela('jComprimir');
 }
 function nivelComp(){return document.querySelector('input[name="nivel"]:checked').value;}
-function atualizarAvisoComp(){$('compAviso').hidden=nivelComp()!=='imagem';}
+function atualizarAvisoComp(){var a=$('compAviso'),oc=nivelComp()!=='imagem';if(a.hidden!==oc)(window.sagaRecolher?window.sagaRecolher(a,oc):(a.hidden=oc));}
 async function calcularComp(){
   var nivel=nivelComp(),prog=$('compProg');
   $('compErro').textContent='';$('compResultado').hidden=true;$('compBaixar').disabled=true;$('compCalc').disabled=true;prog.classList.add('ativo');

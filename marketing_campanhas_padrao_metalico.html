@@ -2204,8 +2204,8 @@ function ligarEventos(){
   });
   document.getElementById('mvVersao').addEventListener('click',function(){document.getElementById('mvArquivoVersao').click();});
   document.getElementById('mvArquivoVersao').addEventListener('change',function(){enviarNovaVersao(this.files[0]);});
-  document.getElementById('mvVersaoLink').addEventListener('click',function(){var w=document.getElementById('mvLinkVer');w.hidden=!w.hidden;if(!w.hidden)document.getElementById('mvLinkVerInput').focus();});
-  document.getElementById('mvLinkVerCancelar').addEventListener('click',function(){document.getElementById('mvLinkVer').hidden=true;});
+  document.getElementById('mvVersaoLink').addEventListener('click',function(){var w=document.getElementById('mvLinkVer'),abrir=w.hidden;(window.sagaRecolher?window.sagaRecolher(w,!abrir):(w.hidden=!abrir));if(abrir)document.getElementById('mvLinkVerInput').focus();});
+  document.getElementById('mvLinkVerCancelar').addEventListener('click',function(){var w=document.getElementById('mvLinkVer');(window.sagaRecolher?window.sagaRecolher(w,true):(w.hidden=true));});
   document.getElementById('mvLinkVerOk').addEventListener('click',enviarVersaoLink);
   document.getElementById('mvExcluir').addEventListener('click',function(){excluirMaterial(state.matAberto);});
   document.getElementById('mvDecisao').addEventListener('click',function(e){var b=e.target.closest('[data-decidir]');if(b)decidirMaterial(b.dataset.decidir,b);});

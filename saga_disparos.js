@@ -239,7 +239,7 @@
     if (q('#sdProc')) q('#sdProc').addEventListener('change', function(){ mexeuDocs = false; carregarDocs().then(previa); });
     j.ov.addEventListener('change', function(e){ var c = e.target.closest('[data-sd-doc]'); if (!c) return; mexeuDocs = true; if (c.checked) marcados.add(c.dataset.sdDoc); else marcados.delete(c.dataset.sdDoc); adiar(); });
     if (um) q('#sdEmail').addEventListener('input', adiar);
-    q('#sdQuando').addEventListener('change', function(){ q('#sdData').hidden = this.value !== 'data'; });
+    q('#sdQuando').addEventListener('change', function(){ recolher(q('#sdData'), this.value !== 'data'); });
     carregarDocs().then(previa);
     q('#sdOk').addEventListener('click', async function(){
       var bt = this; var aPartir = null;

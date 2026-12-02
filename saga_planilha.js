@@ -1094,7 +1094,7 @@ window.SagaPlanilha=(function(){
   }
   function ligarGerenciarColunas(ov,fechar){
     var tipo=ov.querySelector('[data-nc-tipo]'),ops=ov.querySelector('[data-nc-opcoes]');
-    tipo.onchange=function(){ops.hidden=tipo.value!=='opcao';};
+    tipo.onchange=function(){(window.sagaRecolher?window.sagaRecolher(ops,tipo.value!=='opcao'):(ops.hidden=tipo.value!=='opcao'));};
     var reabrir=async function(msg){await carregarColunas();fechar();aplicar();escolherColunas();if(msg)aviso(msg);};
     ov.querySelector('[data-nc-criar]').onclick=async function(){
       var nome=ov.querySelector('[data-nc-nome]').value.trim();
@@ -1968,7 +1968,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
       campo.value=v==null?'':String(v);campo.className='sp-editor';
       wrap=document.createElement('span');wrap.className='sp-edit-wrap';wrap.appendChild(campo);
       inpNova=document.createElement('input');inpNova.type='text';inpNova.className='sp-editor';inpNova.placeholder='Nome da nova opção';inpNova.hidden=true;wrap.appendChild(inpNova);
-      campo.addEventListener('change',function(){inpNova.hidden=campo.value!=='__nova';if(!inpNova.hidden)inpNova.focus();});
+      campo.addEventListener('change',function(){var nv=campo.value==='__nova';(window.sagaRecolher?window.sagaRecolher(inpNova,!nv):(inpNova.hidden=!nv));if(nv)inpNova.focus();});
       ler=function(){if(campo.value==='__nova'){var n=inpNova.value.trim();if(!n)throw new Error('Escreva o nome da nova opção.');return {__nova:n};}return campo.value||null;};
       bruto=function(){return campo.value+'\u0001'+inpNova.value;};
       definir=function(b){var p=String(b).split('\u0001');if(Array.from(campo.options).some(function(o){return o.value===p[0];}))campo.value=p[0];inpNova.value=p[1]||'';inpNova.hidden=campo.value!=='__nova';};
