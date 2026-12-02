@@ -19,7 +19,22 @@ const PALETAS=[
   {id:'aco',nome:'Aço',tons:['#06141B','#11212D','#253745','#4A5C6A','#9BA8AB','#CCD0CF']},
   {id:'marsala',nome:'Marsala',tons:['#561C24','#6D2932','#C7B7A3','#E8D8C4']},
   {id:'cafe',nome:'Café',tons:['#3B2A1F','#6F4E37','#B08968','#D4B996','#EDE3D4','#FFF9F0']},
-  {id:'mel',nome:'Mel',tons:['#5A4A0D','#7A5E12','#A67917','#CC961F','#EBB84A','#F3D789','#FFF3D8']}];
+  {id:'mel',nome:'Mel',tons:['#5A4A0D','#7A5E12','#A67917','#CC961F','#EBB84A','#F3D789','#FFF3D8']},
+  // 01/12 (Dr. Victor, por print): mais 14 paletas
+  {id:'cereja',nome:'Cereja',tons:['#2B010B','#540012','#8F001A','#D4193C','#FF6B7A','#FFE7EA']},
+  {id:'glacial',nome:'Azul glacial',tons:['#0A1F44','#0D3E7C','#1579E6','#5BAFF9','#B9DEFF','#EAF6FF']},
+  {id:'pistache',nome:'Pistache',tons:['#1B3B1A','#2E5D2C','#5B8F43','#8FCF6A','#C7E9A5','#F3FBE6']},
+  {id:'lavanda',nome:'Lavanda',tons:['#4B2E83','#6C44D9','#9671F6','#BCA6FF','#DDD0FF','#F5F2FF']},
+  {id:'agua',nome:'Água tropical',tons:['#004D4D','#007E7A','#00B3A6','#34DCC7','#A6F4EA','#E8FFFB']},
+  {id:'carmim',nome:'Rubi intenso',tons:['#5B0A14','#8F0417','#E11D3A','#FF4757','#FFA3AE','#FFE8EB']},
+  {id:'areia',nome:'Areia do deserto',tons:['#3E2A1F','#6B4426','#A0673A','#D9A870','#F4D9B6','#FFF6E8']},
+  {id:'eletrico',nome:'Ciano elétrico',tons:['#001F2E','#003E5C','#007EA7','#00C2FF','#7BEFFF','#E6FCFF']},
+  {id:'oliva',nome:'Oliva',tons:['#2B3A0A','#4D6B17','#7A9F2A','#B4D658','#D9EC9A','#F5FAE6']},
+  {id:'pessego',nome:'Pêssego',tons:['#7A2E1E','#C24D33','#FF7A59','#FFA98A','#FFD6C2','#FFF4EF']},
+  {id:'esmeralda',nome:'Esmeralda',tons:['#071D16','#0E3B2E','#174D38','#2E7D5B','#5EBE97','#D6F7E8']},
+  {id:'rosaantigo',nome:'Rosa antigo',tons:['#381A27','#6E2D40','#98546D','#C27C92','#E7A9BA','#F7E4E9']},
+  {id:'champanhe',nome:'Champanhe',tons:['#2E1A05','#5C3311','#A66B2E','#D1A450','#F2D7A4','#FFF5E1']},
+  {id:'cobre',nome:'Cobre',tons:['#3B1F0E','#6A2E14','#A14E22','#D2693C','#E8A067','#FCE9D8']}];
 const h2r=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];};
 const hx=c=>'#'+c.map(v=>('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2)).join('').toUpperCase();
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
