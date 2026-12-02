@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021429',itens:[
+{d:'2026-12-02',versao:'202612021441',itens:[
+ 'Planilha do Jurídico e da Captação: coluna Esfera (Federal, Estadual ou Municipal), calculada pelo órgão e pelo cargo do perfil, com filtro e Organizar por no Kanban.',
  'Planilha do Jurídico e da Captação: colunas novas Cargo e Situação funcional (e Órgão, em Colunas), vindas do perfil do cliente, com filtro, ordem e Organizar por no Kanban; para alterar, use a ficha.',
  'Tarefas de prazo que vêm de intimação: o responsável conclui, comenta e muda a coluna; título, prazo e responsável só são alterados pelo Dr. Victor e pela Hevelyn.',
  'Ficha do cliente: no título do Processo e do Painel lateral, botões Abrir tudo e Recolher tudo só daquele lado, e a chavinha Um de cada vez (abrir um bloco fecha o que estava aberto ali).',

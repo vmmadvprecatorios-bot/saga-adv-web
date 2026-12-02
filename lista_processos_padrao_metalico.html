@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612021429"></script>
+<script src="saga_guard.js?v=202612021441"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -468,7 +468,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 .aviso-trava-jur{margin:8px 0 4px;padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--text);font-size:13px;line-height:1.45;max-width:760px}
 .aviso-trava-jur strong{color:var(--gold)}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612021429">
+<link rel="stylesheet" href="saga_tema.css?v=202612021441">
 </head>
 <body data-theme="dark">
 
@@ -728,19 +728,19 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612021429"></script>
-<script src="saga_paginacao.js?v=202612021429"></script>
-<script src="saga_teses.js?v=202612021429"></script>
-<script src="saga_etiquetas.js?v=202612021429"></script>
-<script src="saga_partes.js?v=202612021429"></script>
-<script src="saga_roscas.js?v=202612021429"></script>
-<script src="saga_paineis.js?v=202612021429"></script>
-<script src="saga_xlsx.js?v=202612021429"></script>
-<script src="saga_fichas.js?v=202612021429"></script>
-<script src="saga_origem.js?v=202612021429"></script>
-<script src="saga_planilha.js?v=202612021429"></script>
-<script src="saga_recursos.js?v=202612021429"></script>
-<script src="saga_tribunais.js?v=202612021429"></script>
+<script src="saga_ui.js?v=202612021441"></script>
+<script src="saga_paginacao.js?v=202612021441"></script>
+<script src="saga_teses.js?v=202612021441"></script>
+<script src="saga_etiquetas.js?v=202612021441"></script>
+<script src="saga_partes.js?v=202612021441"></script>
+<script src="saga_roscas.js?v=202612021441"></script>
+<script src="saga_paineis.js?v=202612021441"></script>
+<script src="saga_xlsx.js?v=202612021441"></script>
+<script src="saga_fichas.js?v=202612021441"></script>
+<script src="saga_origem.js?v=202612021441"></script>
+<script src="saga_planilha.js?v=202612021441"></script>
+<script src="saga_recursos.js?v=202612021441"></script>
+<script src="saga_tribunais.js?v=202612021441"></script>
 <script>
 // ============================================================
 // VMMADV - LISTA DE PROCESSOS - FASE 3 - Supabase Integration
@@ -1496,7 +1496,7 @@ async function lerBaseProcessos(f){
       if(codPessoas.length)pessoaIds=Array.from(new Set((pessoaIds||[]).concat(codPessoas)));}
     if(dgBusca.length>=6){try{var rr=await _sb.from('processos_recursos').select('processo_id').eq('ativo',true).ilike('numero_digitos','%'+dgBusca+'%').limit(300);if(!rr.error)recIds=Array.from(new Set((rr.data||[]).map(function(x){return x.processo_id;})));}catch(e){}}
     var montarSelect=function(){return 'id,codigo,codigos_antigos,area_direito_id,origem_id,campanha_origem_id,numero_processo_cnj,tipo_acao,valor_causa,data_inicio,data_prazo,sigilo,responsavel_id,pessoa_id,status_id,tese_id,campos,captador_id,situacao_acao_id,ultima_movimentacao_em,valor_precatorio_origem,criado_em,atualizado_em,'+(window._temProvidencia===false?'':'providencia_atual,providencia_prazo,')+
-      'pessoa:pessoas!pessoa_id(id,nome_completo,cpf,uf,telefone_whatsapp,email,situacao_vital,codigo,perfil_cargo:dados_extra->perfil->>cargo,perfil_situacao:dados_extra->perfil->>situacao_funcional,perfil_orgao:dados_extra->perfil->>orgao),tese:teses!tese_id(id,nome,cor),status:status_funil!status_id'+(FASE_FIXA?'!inner':'')+'(id,nome,cor,fase,ordem,etapa),responsavel:usuarios!responsavel_id(id,nome_completo)';};
+      'pessoa:pessoas!pessoa_id(id,nome_completo,cpf,uf,telefone_whatsapp,email,situacao_vital,codigo,perfil_cargo:dados_extra->perfil->>cargo,perfil_situacao:dados_extra->perfil->>situacao_funcional,perfil_orgao:dados_extra->perfil->>orgao,perfil_portal:dados_extra->perfil->fonte_portal),tese:teses!tese_id(id,nome,cor),status:status_funil!status_id'+(FASE_FIXA?'!inner':'')+'(id,nome,cor,fase,ordem,etapa),responsavel:usuarios!responsavel_id(id,nome_completo)';};
     var consulta=function(inicio,passo,contar){
       var q=_sb.from('processos').select(montarSelect(),contar?{count:'exact'}:undefined).eq('excluido_logico',false);
       if(FASE_FIXA)q=q.eq('status.fase',FASE_FIXA);
@@ -2480,6 +2480,6 @@ document.addEventListener('saga-atualizar',function(){
   showToast('Informações atualizadas.','success');
 });
 </script>
-<script src="saga_busca_processos.js?v=202612021429"></script>
+<script src="saga_busca_processos.js?v=202612021441"></script>
 </body>
 </html>
