@@ -430,24 +430,31 @@
 
   /* ---------- Processo fora da lista (02/12, Dr. Victor: "atualizar um processo que NÃO está na lista e mandar para a Renata ou a Luísa") ---------- */
   var PECAS = { impulso: 'Impulso processual', manifestacao: 'Manifestação', cumprimento: 'Cumprimento de sentença', outra: 'Outra peça' };
+  /* Busca própria e leve (02/12): a busca do topo (busca_global) também olha telefones e anotações e passava do limite
+     de 8 s da tela pelo CPF (~30 s) e pelo código (~6 s). Aqui: código VMM pela codigo_achar, número do processo,
+     CPF e nome direto nas tabelas (cada um só vê o que já pode ver). Erro aparece na tela com o motivo. */
+  function fmtCnj(d){ return d.length === 20 ? d.slice(0,7) + '-' + d.slice(7,9) + '.' + d.slice(9,13) + '.' + d.slice(13,14) + '.' + d.slice(14,16) + '.' + d.slice(16) : d; }
+  function fmtCpf(d){ return d.length === 11 ? d.slice(0,3) + '.' + d.slice(3,6) + '.' + d.slice(6,9) + '-' + d.slice(9) : d; }
   async function buscarProcessos(q){
-    var r = await sb().rpc('busca_global', { p_termo: q });
-    if(r.error) throw r.error;
-    var d = r.data || {}, itens = [];
-    (d.processos || []).slice(0, 12).forEach(function(p){
-      itens.push({ processo_id: p.id, pessoa_id: p.pessoa_id || (p.pessoa && p.pessoa.id) || null, cliente: p.pessoa && p.pessoa.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj });
-    });
-    var pes = (d.pessoas || []).slice(0, 8);
-    if(pes.length){
-      var pr = await sb().from('processos').select('id,codigo,numero_processo_cnj,pessoa_id').in('pessoa_id', pes.map(function(p){ return p.id; })).eq('excluido_logico', false).limit(40);
-      if(pr.error) throw pr.error;
-      (pr.data || []).forEach(function(p){
-        if(itens.some(function(x){ return x.processo_id === p.id; })) return;
-        var dono = pes.filter(function(x){ return x.id === p.pessoa_id; })[0] || {};
-        itens.push({ processo_id: p.id, pessoa_id: p.pessoa_id, cliente: dono.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj });
-      });
+    var t = String(q || '').trim(), dig = t.replace(/\D/g, ''), pids = [], pesIds = [], ok = function(r){ if(r.error) throw r.error; return r.data || []; };
+    if(/^vmm/i.test(t) || (dig.length > 0 && dig.length <= 5 && dig === t.replace(/\s/g, ''))){
+      ok(await sb().rpc('codigo_achar', { p_termo: t })).forEach(function(c){ if(c.processo_id) pids.push(c.processo_id); else if(c.pessoa_id) pesIds.push(c.pessoa_id); });
+    } else if(dig.length >= 15 && /^[\d.\-\s]+$/.test(t)){
+      ok(await sb().from('processos').select('id').in('numero_processo_cnj', [fmtCnj(dig), dig, t]).eq('excluido_logico', false).limit(10)).forEach(function(p){ pids.push(p.id); });
+    } else if(dig.length === 11 && /^[\d.\-\s]+$/.test(t)){
+      ok(await sb().from('pessoas').select('id').in('cpf', [dig, fmtCpf(dig)]).limit(5)).forEach(function(p){ pesIds.push(p.id); });
+    } else {
+      var padrao = '%' + t.replace(/[%_,()]/g, ' ').trim().split(/\s+/).join('%') + '%';
+      ok(await sb().from('pessoas').select('id').ilike('nome_completo', padrao).limit(12)).forEach(function(p){ pesIds.push(p.id); });
     }
-    return itens.slice(0, 20);
+    var consulta = sb().from('processos').select('id,codigo,numero_processo_cnj,pessoa_id,pessoas!processos_pessoa_id_fkey(nome_completo)').eq('excluido_logico', false).limit(20);
+    if(pids.length && pesIds.length) consulta = consulta.or('id.in.(' + pids.join(',') + '),pessoa_id.in.(' + pesIds.join(',') + ')');
+    else if(pids.length) consulta = consulta.in('id', pids);
+    else if(pesIds.length) consulta = consulta.in('pessoa_id', pesIds);
+    else return [];
+    return ok(await consulta).map(function(p){
+      return { processo_id: p.id, pessoa_id: p.pessoa_id, cliente: p.pessoas && p.pessoas.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj };
+    });
   }
   function rotulo(x){ return [x.codigo, x.cliente, x.numero ? cnj(x.numero) : 'sem número'].filter(Boolean).join(' · '); }
   function abrirFora(alvoJa){
