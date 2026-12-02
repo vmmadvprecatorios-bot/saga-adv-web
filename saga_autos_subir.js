@@ -77,6 +77,7 @@
   function envios(){ return (S.dados && S.dados.envios) || []; }
   function envioDe(pid){ return envios().filter(function(x){ return x.processo_id === pid && ['cancelado'].indexOf(x.situacao) < 0; })[0] || null; }
   function agora(){ return (S.dados && S.dados.agora) || {}; }
+  function agoraRenata(){ return (S.dados && S.dados.agora_renata) || {}; }
 
   var SIT = {
     na_fila: ['Autos no SAGA, esperando a Luísa', 'ouro'], analisando: ['A Luísa está analisando', 'amarelo'], proposta: ['Proposta em Para aprovar', 'ouro'],
@@ -123,8 +124,8 @@
     var h = '', a = agora();
     if(S.erro) h += '<div class="sa-erro" style="margin-bottom:12px"><b>Não foi possível carregar os autos enviados ao SAGA.</b> Motivo: ' + esc(S.erro) + '. Tente "Atualizar".</div>';
     if(!S.dados) return h;
-    if(S.dados.pode_subir) h += '<div class="sa-fora"><button class="btn btn-p btn-ouro" type="button" data-sa-fora>+ Processo fora da lista</button>' +
-      '<span class="sa-det">Qualquer processo do sistema: enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa.</span></div>';
+    if(S.dados.pode_subir) h += '<div class="sa-fora"><button class="btn btn-p btn-ouro" type="button" data-sa-fora>+ Pedido imediato</button>' +
+      '<span class="sa-det">Qualquer processo do sistema, da lista ou fora dela: enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa, com "Fazer agora".</span></div>';
     var ped = S.dados.pedidos || [];
     if(ped.length) h += '<section class="sa-bloco"><h2>A Luísa pediu (' + ped.length + ')</h2><small>Peças que a Luísa precisa ler para completar a análise. Baixe-as no tribunal e envie por esta tela.</small>' +
       ped.map(function(p){ var f = ficha(p);
@@ -138,7 +139,9 @@
       }).join('') + '</section>';
     var ativos = envios().filter(function(x){ return ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(x.situacao) >= 0; });
     var feitos = envios().filter(function(x){ return ['aprovado', 'reprovado'].indexOf(x.situacao) >= 0; });
-    var cfg = a.pode_configurar ? '<button class="btn btn-p" type="button" data-sa-config>' + (a.ligado ? 'Analisar agora: ligado' : 'Analisar agora: configurar') + '</button>' : '';
+    var ar = agoraRenata();
+    var cfg = a.pode_configurar ? '<div class="sa-acoes"><button class="btn btn-p" type="button" data-sa-config>' + (a.ligado ? 'Luísa agora: ligado' : 'Luísa agora: configurar') + '</button>' +
+      '<button class="btn btn-p" type="button" data-sa-config-renata>' + (ar.ligado ? 'Renata agora: ligado' : 'Renata agora: configurar') + '</button></div>' : '';
     var linhaAgora = a.ligado ? 'Analisar agora: ' + (S.dados.chamadas_hoje || 0) + ' de ' + a.limite_dia + ' chamadas hoje.' : (a.configurado ? 'A análise imediata está configurada, mas desligada.' : 'A análise imediata ainda não foi configurada. A Luísa analisa os arquivos às 21h30.');
     if(ativos.length || feitos.length || cfg){
       h += '<section class="sa-bloco"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h2>Autos no SAGA</h2>' +
@@ -166,7 +169,8 @@
     if(!S.dados) return '';
     var x = envioDe(item.processo_id), h = '';
     if(x && ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(x.situacao) >= 0) return botoesEnvio(x);
-    if(S.dados.pode_subir) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-subir="' + esc(item.processo_id) + '">Enviar autos</button>';
+    if(S.dados.pode_subir) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-subir="' + esc(item.processo_id) + '">Enviar autos</button>' +
+      '<button class="btn btn-p" type="button" data-sa-pedir="' + esc(item.processo_id) + '">Pedir agora</button>';
     return h;
   }
 
@@ -365,7 +369,35 @@
     return r.data && r.data.ok ? r.data : { ok: false, erro: (r.data && r.data.erro) || 'resposta inesperada' };
   }
 
+  async function chamarAgente(corpo){
+    var x;
+    try{ x = await sb().functions.invoke('agente-agora', { body: corpo }); }catch(e){ return { ok: false, erro: erroTxt(e) }; }
+    var d = x.data;
+    if(x.error){ d = null; try{ if(x.error.context && typeof x.error.context.json === 'function') d = await x.error.context.json(); }catch(e){} }
+    if(d && d.ok) return d;
+    return { ok: false, erro: (d && d.erro) || (x.error && erroTxt(x.error)) || 'resposta inesperada' };
+  }
+
   /* ---------- configurar (só o administrador) ---------- */
+  function abrirConfigRenata(){
+    var a = agoraRenata();
+    abrirJanela('<h3>Fazer agora: Renata</h3><div class="sa-sub">O "Fazer agora" do pedido de peça chama a tarefa da Renata no Claude na hora. Cole aqui o <b>endereço</b> (Fire URL) e a <b>chave</b> do gatilho de API da tarefa da Renata (no Claude: a tarefa > Adicionar gatilho > API > Gerar chave). A chave fica no cofre do SAGA; aqui só aparecem os 4 últimos caracteres. O limite de chamadas por dia é o mesmo da Luísa (as duas somadas).</div>' +
+      '<div class="sa-campo"><label for="saCfRUrl">Endereço para chamar a Renata</label><input type="text" id="saCfRUrl" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_.../fire"' + (a.rotina ? ' value="https://api.anthropic.com/v1/claude_code/routines/' + esc(a.rotina) + '/fire"' : '') + '></div>' +
+      '<div class="sa-campo"><label for="saCfRToken">Chave' + (a.token_final ? ' (guardada: termina em ' + esc(a.token_final) + '; deixe vazio para manter)' : '') + '</label><input type="password" id="saCfRToken" autocomplete="off"></div>' +
+      '<div class="sa-campo"><span>Situação</span><div class="sa-escolha" id="saCfRLig"><button type="button" data-l="1"' + (a.ligado_cfg ? ' class="active"' : '') + '>Ligado</button><button type="button" data-l="0"' + (a.ligado_cfg ? '' : ' class="active"') + '>Desligado</button></div></div>' +
+      '<div class="sa-res" id="saCfRRes"></div><div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saCfROk">Salvar</button></div>',
+      function(f){
+        f.querySelector('#saCfRLig').addEventListener('click', function(e){ var b = e.target.closest('[data-l]'); if(!b) return; f.querySelectorAll('#saCfRLig button').forEach(function(x){ x.classList.toggle('active', x === b); }); });
+        $('saCfROk').addEventListener('click', async function(){
+          var url = $('saCfRUrl').value.trim(), tk = $('saCfRToken').value.trim(), lig = !!f.querySelector('#saCfRLig .active[data-l="1"]');
+          this.disabled = true;
+          var r = await sb().rpc('agente_agora_renata_salvar', { p_fire_url: url || null, p_token: tk || null, p_ligado: lig });
+          this.disabled = false;
+          if(r.error){ $('saCfRRes').innerHTML = '<div class="sa-erro">Não foi possível salvar a configuração da Renata: ' + esc(erroTxt(r.error)) + '</div>'; return; }
+          fecharJanela(); toast('Configuração do "Fazer agora" da Renata salva.', 'success'); if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
+        });
+      });
+  }
   function abrirConfig(){
     var a = agora();
     abrirJanela('<h3>Analisar agora</h3><div class="sa-sub">O botão chama a tarefa da Luísa no Claude na hora. Cole aqui o <b>endereço</b> (Fire URL) e a <b>chave</b> do gatilho de API da tarefa "Luísa: análise de autos" (no Claude: a tarefa > Adicionar gatilho > API > Gerar chave). A chave fica no cofre do SAGA; aqui só aparecem os 4 últimos caracteres. Cada chamada gasta da cota da assinatura do Claude.</div>' +
@@ -418,14 +450,15 @@
     return itens.slice(0, 20);
   }
   function rotulo(x){ return [x.codigo, x.cliente, x.numero ? cnj(x.numero) : 'sem número'].filter(Boolean).join(' · '); }
-  function abrirFora(){
+  function abrirFora(alvoJa){
     var ultima = 0;
-    abrirJanela('<h3>Processo fora da lista</h3><div class="sa-sub">Ache o processo pelo nome do cliente, CPF, código VMM ou número.</div>' +
+    abrirJanela('<h3>Pedido imediato</h3><div class="sa-sub">' + (alvoJa ? 'Escolha o que fazer neste processo.' : 'Ache o processo pelo nome do cliente, CPF, código VMM ou número.') + ' Nada sai do escritório sem a sua aprovação: a resposta chega em Para aprovar.</div>' +
       '<div class="sa-campo"><label for="saForaQ">Buscar</label><input type="text" id="saForaQ" maxlength="120" placeholder="Ex.: VMM-01234, nome ou número do processo" autocomplete="off"></div>' +
       '<div class="sa-busca-res" id="saForaRes"></div><div id="saForaEsc"></div>' +
       '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Fechar</button></div>',
       function(f){
         var q = f.querySelector('#saForaQ'), box = f.querySelector('#saForaRes'), t = null, lista = [];
+        if(alvoJa){ q.closest('.sa-campo').hidden = true; escolhido(f, alvoJa); return; }
         q.focus();
         q.addEventListener('input', function(){
           clearTimeout(t); var v = q.value.trim();
@@ -446,8 +479,8 @@
     f.querySelector('#saForaEsc').innerHTML = '<div class="sa-sub" style="margin-top:10px"><b>' + esc(rotulo(alvo)) + '</b>' +
       (aberto ? '<br>Este processo já tem autos com a Luísa: ' + seloEnvio(env) : '') + '</div>' +
       '<div class="sa-opcoes">' +
-        '<button class="btn btn-ouro" type="button" data-op="autos"><b>Enviar autos para a Luísa analisar</b><br><span class="sa-det">Autos inteiros ou uma peça; a análise (resumo e estratégia) vai para Para aprovar.</span></button>' +
-        '<button class="btn" type="button" data-op="peca"><b>Pedir uma peça à Renata</b><br><span class="sa-det">Já entra liberada (pedido seu); a petição vai para Para aprovar.</span></button>' +
+        '<button class="btn" type="button" data-op="autos"><b>Enviar autos para a Luísa analisar</b><br><span class="sa-det">Autos inteiros ou uma peça; a análise (resumo e estratégia) vai para Para aprovar.</span></button>' +
+        '<button class="btn" type="button" data-op="peca"><b>Pedir uma peça à Renata</b><br><span class="sa-det">Já entra liberada (pedido seu); pode chamar a Renata na hora. A petição passa pela Luísa e vai para Para aprovar.</span></button>' +
         '<button class="btn" type="button" data-op="livre"><b>Pedido livre à Luísa</b><br><span class="sa-det">Ex.: atualizar o resumo, conferir algo, levantar o que falta. Pode chamar na hora.</span></button>' +
       '</div><div id="saForaForm"></div>';
     f.querySelector('.sa-opcoes').addEventListener('click', function(e){
@@ -465,7 +498,9 @@
       : '') +
       '<div class="sa-campo"><label for="saFTxt">' + (op === 'peca' ? 'O que a petição deve pedir (instrução para a Renata)' : 'O que a Luísa deve fazer') + '</label><textarea id="saFTxt" maxlength="4000"></textarea></div>' +
       '<div class="sa-campo"><label for="saFPrazo">Prazo (opcional)</label><input type="date" id="saFPrazo"></div>' +
-      (op === 'livre' && agora().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Chamar a Luísa agora (gasta da cota do Claude)</label>' : '') +
+      (op === 'livre' && agora().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Fazer agora: chamar a Luísa na hora (gasta da cota do Claude)</label>' : '') +
+      (op === 'peca' ? (agoraRenata().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Fazer agora: chamar a Renata na hora (gasta da cota do Claude)</label>'
+        : '<div class="sa-det" style="margin-top:6px">O "Fazer agora" da Renata ainda não está ligado: a peça entra na fila e ela faz na próxima rodada.</div>') : '') +
       '<div class="sa-res" id="saFRes"></div>' +
       '<div class="sa-rod"><button class="btn btn-ouro" type="button" id="saFOk">' + (op === 'peca' ? 'Mandar para a Renata' : 'Mandar para a Luísa') + '</button></div>';
     box.querySelector('#saFOk').addEventListener('click', async function(){
@@ -475,10 +510,16 @@
       try{
         if(op === 'peca'){
           var peca = box.querySelector('#saFPeca').value, tit = box.querySelector('#saFTit').value.trim() || (PECAS[peca] + ': ' + (alvo.cliente || alvo.codigo || 'processo'));
-          var r = await sb().rpc('agente_peca_pedir', { p_processo: alvo.processo_id, p_peca: peca, p_titulo: tit, p_instrucoes: txt, p_prazo: prazo, p_prioridade: 'normal', p_origem: 'tela' });
+          var chamarR = box.querySelector('#saFAgora') && box.querySelector('#saFAgora').checked;
+          var r = await sb().rpc('agente_peca_pedir', { p_processo: alvo.processo_id, p_peca: peca, p_titulo: tit, p_instrucoes: txt, p_prazo: prazo, p_prioridade: chamarR ? 'urgente' : 'normal', p_origem: 'tela' });
           if(r.error) throw r.error;
           S.ocupado = false; fecharJanela();
           toast((r.data && r.data.ja_existia) ? 'Já havia um pedido aberto desta peça: a sua instrução foi juntada a ele.' : 'Pedido na fila da Renata (já liberado). A petição chega em Para aprovar.', 'success');
+          if(chamarR && r.data && r.data.id){
+            var xr = await chamarAgente({ peca_id: r.data.id });
+            if(xr.ok) toast('A Renata foi chamada agora. A petição chega em Para aprovar (avisa no sino).', 'success');
+            else toast('A peça ficou na fila, mas a Renata não foi chamada na hora: ' + xr.erro + '.', 'error');
+          }
         } else {
           var r2 = await sb().rpc('agente_pedido_criar', { p_agente: 'luisa', p_tipo: 'levantamento', p_modelo: 'livre', p_titulo: null, p_texto: txt,
             p_filtro: { processos: [alvo.processo_id] }, p_prazo: prazo, p_processo: alvo.processo_id });
@@ -487,10 +528,9 @@
           S.ocupado = false; fecharJanela();
           toast('Pedido feito à Luísa: ' + ((r2.data && r2.data.titulo) || 'pedido livre') + '. A resposta chega em Para aprovar > Levantamentos.', 'success');
           if(chamar){
-            var x = await sb().functions.invoke('agente-agora', { body: { pedido_id: r2.data.id } }), d = x.data;
-            if(x.error && x.error.context && typeof x.error.context.json === 'function'){ try{ d = await x.error.context.json(); }catch(er){} }
-            if(d && d.ok) toast('A Luísa foi chamada agora.', 'success');
-            else toast('O pedido ficou na fila, mas a Luísa não foi chamada na hora: ' + ((d && d.erro) || (x.error && erroTxt(x.error)) || 'erro desconhecido') + '.', 'error');
+            var xl = await chamarAgente({ pedido_id: r2.data.id });
+            if(xl.ok) toast('A Luísa foi chamada agora.', 'success');
+            else toast('O pedido ficou na fila, mas a Luísa não foi chamada na hora: ' + xl.erro + '.', 'error');
           }
         }
         if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
@@ -535,6 +575,12 @@
       return true;
     }
     if(e.target.closest('[data-sa-config]')){ abrirConfig(); return true; }
+    if(e.target.closest('[data-sa-config-renata]')){ abrirConfigRenata(); return true; }
+    if((b = e.target.closest('[data-sa-pedir]'))){
+      var ip = (itens || []).filter(function(x){ return x.processo_id === b.dataset.saPedir; })[0];
+      if(ip) abrirFora({ processo_id: ip.processo_id, pessoa_id: ip.pessoa_id, cliente: ip.cliente, codigo: ip.codigo, numero: ip.numero });
+      return true;
+    }
     if(e.target.closest('[data-sa-fora]')){ abrirFora(); return true; }
     return false;
   }

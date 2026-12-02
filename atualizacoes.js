@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021702',itens:[
+{d:'2026-12-02',versao:'202612021721',itens:[
  'Minhas Tarefas mais rápida: a tela desenha só o que está à vista (quadro, lista ou resumo), os cartões fora da tela esperam a vez e trocar entre Quadro e Lista ficou leve de novo.',
  'Modo claro das cores normais com mais cor e menos branco (papel tingido): cartões, bordas e botões mais visíveis e texto mais fácil de ler. Os temas de vidro continuam como estavam.',
  'Planilha do Jurídico e da Captação: coluna Esfera (Federal, Estadual ou Municipal), calculada pelo órgão e pelo cargo do perfil, com filtro e Organizar por no Kanban.',
@@ -46,7 +46,8 @@ window.SAGA_ATUALIZACOES=[
  'Com a chavinha "Efeitos de movimento" desligada, tudo continua trocando na hora.',
  'Revisão de textos em Relatórios dos clientes, Disparos de e-mail, Para aprovar e Enviar documento: palavras mais claras e erros que dizem o que não deu certo.',
  'Disparos de e-mail: "Rodar agora" agora se chama "Iniciar rodada de envio" e "Pôr na fila" virou "Adicionar à fila".',
- 'Autos para baixar: novo botão "+ Processo fora da lista" para escolher qualquer processo do sistema e enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa (só o Dr. Victor e a Hevelyn).'
+ 'Autos para baixar: novo botão "+ Pedido imediato" e "Pedir agora" em cada processo da lista: escolher qualquer processo do sistema e enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa (só o Dr. Victor e a Hevelyn).',
+ 'Pedido imediato: com "Fazer agora", a Luísa ou a Renata são chamadas na hora; a resposta chega em Para aprovar e nada sai do escritório sem aprovação.'
 ]},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
