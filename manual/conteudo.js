@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.46",
-  data: "30/11/2026",
+  versao: "3.47",
+  data: "02/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.47", data: "02/12/2026", mudou: "Ponto: parte nova **Lançar férias e licenças por período** (Ponto > Cadastro): escolhe a pessoa e o período e o sistema marca todos os dias; dá para editar e desfazer." },
     { versao: "3.46", data: "30/11/2026", mudou: "Rótulos acertados com as telas (revisão de textos)" },
     { versao: "3.45", data: "28/11/2026", mudou: "Teses e oportunidades: como usar **IR e aposentadoria** e **Abono e Tema 1.233** no Mapa dos servidores e como revisar e gravar uma listagem na **Base única**." },
     { versao: "3.44", data: "28/11/2026", mudou: "Primeiros passos: como usar o calendário nos campos de data e a barra de páginas das listas." },
@@ -348,6 +349,17 @@ window.SAGA_MANUAL = {
             "Abas **Equipe** (quem está trabalhando agora), **Banco de horas**, **Relatórios** e **Baixar PDF** (folha de ponto).",
             "Os relatórios chegam sozinhos por e-mail ao gestor: o **diário** às 20h dos dias úteis, o **semanal** na sexta e o de **fechamento** no dia 25.",
             "Em **Cadastro** e nas configurações do Ponto ficam a jornada de cada um, os feriados e os horários dos lembretes."
+          ]
+        },
+        { id: "ferias", titulo: "Para o gestor: lançar férias e licenças por período",
+          quando: "Quando alguém sai de férias ou de licença e você não quer marcar dia a dia. Só o administrador e quem cuida do ponto da equipe.",
+          passos: [
+            "No Ponto, abra a aba **Cadastro** e desça até o quadro **Férias e licenças**.",
+            "Clique em [[+ Lançar férias ou licença]], escolha o **colaborador**, o **tipo** (Férias ou Licença) e as datas **De** e **Até** (com o calendário).",
+            "Clique em [[Salvar]]. O sistema marca **todos os dias** do período, inclusive fim de semana, e avisa quantos dias ficaram de fora.",
+            "Ficam de fora o dia que já tem batida de ponto, o dia que já tem outra situação (atestado, folga...) e o dia antes da admissão ou depois do desligamento.",
+            "Para mudar as datas, clique em [[Editar]]. Para cancelar, clique em [[Desfazer]] e confirme: só saem os dias que o próprio período marcou.",
+            "Dois períodos da mesma pessoa não podem se cruzar. O banco de horas e os relatórios tratam esses dias como qualquer dia de férias ou licença (sem carga), e tudo fica no Registro de atividades."
           ]
         },
         { id: "acessos", titulo: "Para o administrador: entradas no sistema (aba Acessos)",
