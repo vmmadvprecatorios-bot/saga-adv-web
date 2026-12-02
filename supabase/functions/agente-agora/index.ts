@@ -6,8 +6,6 @@
 // Bloco 505/506 (02/12/2026): acao "limpar_autos" (agendador autos-limpar): apaga do Storage SÓ os arquivos que o banco
 // marcou no fim do ciclo (autos_limpeza_pendentes, só a chave de serviço) e conta o resultado (autos_limpeza_resultado).
 // pedido_id: chama a Luísa na hora para um pedido de levantamento ou relatório (agente_pedido_chamada_registrar).
-// Bloco 507 (02/12/2026): modelo "auto" | "sonnet" | "opus". O banco decide pela regra (agente_chamada_modelo: processos do
-// Dr. Camargo e casos complexos = Opus) e a função dispara a tarefa certa (Sonnet = a de sempre; Opus = agente_agora_segredo_opus).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
@@ -46,16 +44,13 @@ Deno.serve(async (req) => {
     : await sbPessoa.rpc("agente_chamada_registrar", { p_envio: envio, p_motivo: motivo, p_entrega: entrega });
   if (reg.error) return resp(req, { ok: false, erro: reg.error.message, codigo: reg.error.code || null }, 400);
   const chamada = (reg.data as { id: string; texto: string });
-  const pedidoModelo = ["sonnet", "opus"].includes(String(corpo.modelo)) ? String(corpo.modelo) : "auto";
-  const mod = await sbPessoa.rpc("agente_chamada_modelo", { p_chamada: chamada.id, p_modelo: pedidoModelo });
-  const escolha = (mod.error ? { modelo: "sonnet", motivo: "regra indisponível", aviso: "Não consegui ler a regra do modelo (" + mod.error.message + "): foi pela Sonnet." } : mod.data) as { modelo: string; motivo?: string; aviso?: string };
 
   // 2. endereço e chave do gatilho (só a chave de serviço lê)
   const sbServ = createClient(URL_SB, SERVICO, { auth: { persistSession: false } });
   const fim = async (ok: boolean, sessao: string | null, erro: string | null) => {
     await sbServ.rpc("agente_chamada_resultado", { p_id: chamada.id, p_ok: ok, p_sessao: sessao, p_erro: erro });
   };
-  const seg = await sbServ.rpc(escolha.modelo === "opus" ? "agente_agora_segredo_opus" : "agente_agora_segredo");
+  const seg = await sbServ.rpc("agente_agora_segredo");
   const s = (seg.data || {}) as { fire_url?: string; token?: string };
   if (seg.error || !s.fire_url || !s.token) {
     const m = "Não achei o endereço ou a chave do gatilho no cofre" + (seg.error ? ` (${seg.error.message})` : "") + ": o administrador precisa configurar o \"Analisar agora\".";
@@ -85,7 +80,7 @@ Deno.serve(async (req) => {
     }
     const sessao = typeof j.claude_code_session_url === "string" ? j.claude_code_session_url : null;
     await fim(true, sessao, null);
-    return resp(req, { ok: true, chamada: chamada.id, sessao, modelo: escolha.modelo, motivo: escolha.motivo || null, aviso: escolha.aviso || null });
+    return resp(req, { ok: true, chamada: chamada.id, sessao });
   } catch (e) {
     const m = "Não consegui falar com o Claude (" + (e instanceof Error ? e.message : String(e)).slice(0, 160) + "). Tente de novo em alguns minutos.";
     await fim(false, null, m);

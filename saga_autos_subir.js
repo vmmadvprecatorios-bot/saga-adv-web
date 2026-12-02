@@ -50,7 +50,6 @@
       '.sa-campo{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:12px}' +
       '.sa-campo input[type=text],.sa-campo input[type=password],.sa-campo input[type=number],.sa-campo textarea{height:34px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:0 10px;font:inherit;color:inherit}' +
       '.sa-campo textarea{height:64px;padding:8px 10px;resize:vertical}' +
-      '.sa-mod{height:32px;border-radius:10px;font-size:12px;padding:0 8px;max-width:100%}' +
       '.sa-escolha{display:flex;gap:4px;padding:3px;border:1px solid var(--border-soft);border-radius:11px;width:max-content;max-width:100%;flex-wrap:wrap}' +
       '.sa-escolha button{height:30px;padding:0 12px;border-radius:8px;font-size:12px;color:var(--muted);border:1px solid transparent}' +
       '.sa-escolha button.active{color:var(--text);background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}' +
@@ -106,12 +105,7 @@
   function botoesEnvio(x){
     var a = agora(), h = '';
     if(podeChamar(x)){
-      if(a.ligado){
-        var md = (x.modelo && x.modelo.modelo) || 'sonnet', nm = md === 'opus' ? 'Opus' : 'Sonnet';
-        h += '<select class="sa-mod" data-sa-mod="' + esc(x.id) + '" aria-label="Qual Luísa analisa" title="' + esc('Automático: ' + nm + ((x.modelo && x.modelo.motivo) ? ' (' + x.modelo.motivo + ')' : '')) + '">' +
-          '<option value="auto">Automático: ' + nm + '</option><option value="sonnet">Sonnet (simples)</option><option value="opus">Opus (complexo)</option></select>';
-        h += '<button class="btn btn-p btn-ouro" type="button" data-sa-agora="' + esc(x.id) + '" title="Chama a Luísa agora (gasta da cota do Claude)">Analisar agora</button>';
-      }
+      if(a.ligado) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-agora="' + esc(x.id) + '" title="Chama a Luísa agora (gasta da cota do Claude)">Analisar agora</button>';
       else h += '<button class="btn btn-p" type="button" disabled title="O administrador ainda não configurou o gatilho da Luísa">Analisar agora (desligado)</button>';
     }
     if(x.situacao === 'proposta' || x.situacao === 'ajustar') h += '<a class="btn btn-p" href="agentes_aprovar.html">Para aprovar ↗</a>';
@@ -353,9 +347,9 @@
   }
 
   /* ---------- Analisar agora ---------- */
-  async function analisarAgora(envioId, motivo, entregaId, modelo){
+  async function analisarAgora(envioId, motivo, entregaId){
     var r;
-    try{ r = await sb().functions.invoke('agente-agora', { body: { envio_id: envioId, motivo: motivo || 'analisar', entrega_id: entregaId || null, modelo: modelo || 'auto' } }); }
+    try{ r = await sb().functions.invoke('agente-agora', { body: { envio_id: envioId, motivo: motivo || 'analisar', entrega_id: entregaId || null } }); }
     catch(e){ return { ok: false, erro: erroTxt(e) }; }
     if(r.error){
       var m = erroTxt(r.error);
@@ -373,9 +367,6 @@
       '<div class="sa-campo"><label for="saCfgToken">Chave' + (a.token_final ? ' (guardada: termina em ' + esc(a.token_final) + '; deixe vazio para manter)' : '') + '</label><input type="password" id="saCfgToken" autocomplete="off"></div>' +
       '<div class="sa-campo"><label for="saCfgLim">Chamadas por dia (1 a 30)</label><input type="number" id="saCfgLim" min="1" max="30" value="' + esc(a.limite_dia || 10) + '"></div>' +
       '<div class="sa-campo"><span>Situação</span><div class="sa-escolha" id="saCfgLig"><button type="button" data-l="1"' + (a.ligado_cfg ? ' class="active"' : '') + '>Ligado</button><button type="button" data-l="0"' + (a.ligado_cfg ? '' : ' class="active"') + '>Desligado</button></div></div>' +
-      '<div class="sa-sub" style="margin-top:10px"><b>Luísa Opus</b> (processos do Dr. Camargo e casos complexos): outra tarefa no Claude, "Luísa: análise de autos (Opus)", com o seu gatilho. Vale a regra: cliente que veio do parceiro Sarmento, Camargo e Sarmento, ou etiqueta "Dr. Camargo" no processo. Sem ela, tudo vai pela Sonnet com aviso.</div>' +
-      '<div class="sa-campo"><label for="saCfgUrlO">Endereço do gatilho da tarefa Opus</label><input type="text" id="saCfgUrlO" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_.../fire"' + (a.opus && a.opus.rotina ? ' value="https://api.anthropic.com/v1/claude_code/routines/' + esc(a.opus.rotina) + '/fire"' : '') + '></div>' +
-      '<div class="sa-campo"><label for="saCfgTokenO">Chave da tarefa Opus' + (a.opus && a.opus.token_final ? ' (guardada: termina em ' + esc(a.opus.token_final) + '; deixe vazio para manter)' : '') + '</label><input type="password" id="saCfgTokenO" autocomplete="off"></div>' +
       '<div class="sa-res" id="saCfgRes"></div><div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saCfgOk">Salvar</button></div>',
       function(f){
         f.querySelector('#saCfgLig').addEventListener('click', function(e){ var b = e.target.closest('[data-l]'); if(!b) return; f.querySelectorAll('#saCfgLig button').forEach(function(x){ x.classList.toggle('active', x === b); }); });
@@ -385,11 +376,6 @@
           var r = await sb().rpc('agente_agora_config_salvar', { p_fire_url: url || null, p_token: tk || null, p_limite: lim || null, p_ligado: lig });
           this.disabled = false;
           if(r.error){ $('saCfgRes').innerHTML = '<div class="sa-erro">Não consegui salvar: ' + esc(erroTxt(r.error)) + '</div>'; return; }
-          var uo = $('saCfgUrlO').value.trim(), to = $('saCfgTokenO').value.trim();
-          if(uo || to){
-            var ro = await sb().rpc('agente_agora_opus_salvar', { p_fire_url: uo || null, p_token: to || null });
-            if(ro.error){ $('saCfgRes').innerHTML = '<div class="sa-erro">A Sonnet foi salva, mas a Opus não: ' + esc(erroTxt(ro.error)) + '</div>'; return; }
-          }
           fecharJanela(); toast('Configuração do "Analisar agora" salva.', 'success'); if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
         });
       });
@@ -419,13 +405,9 @@
     }
     if((b = e.target.closest('[data-sa-agora]'))){
       b.disabled = true; var txt = b.textContent; b.textContent = 'Chamando a Luísa…';
-      var sel = document.querySelector('[data-sa-mod="' + b.dataset.saAgora + '"]');
-      analisarAgora(b.dataset.saAgora, 'analisar', null, sel ? sel.value : 'auto').then(async function(r){
+      analisarAgora(b.dataset.saAgora, 'analisar').then(async function(r){
         b.disabled = false; b.textContent = txt;
-        if(r.ok){
-          toast('A Luísa ' + (r.modelo === 'opus' ? '(Opus)' : '(Sonnet)') + ' foi chamada. A proposta chega em Para aprovar em alguns minutos (avisa no sino).', 'success');
-          if(r.aviso) toast(r.aviso, 'error');
-        }
+        if(r.ok) toast('A Luísa foi chamada. A proposta chega em Para aprovar em alguns minutos (avisa no sino).', 'success');
         else toast('O "Analisar agora" falhou: ' + r.erro, 'error');
         if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
       });
