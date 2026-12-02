@@ -267,11 +267,11 @@ function camposConteudo(e){
     // 20/11 (Dr. Victor): a petição chega como TEXTO; ele lê e corrige aqui e o Word/PDF final sai depois de aprovar
     var dec=e.situacao==='aprovado'||e.situacao==='executado';
     h2+='<div class="doc-peca"><button class="btn'+(e.situacao==='pendente'?' btn-ouro':'')+'" type="button" data-texto="'+esc(k.id)+'">'+(e.situacao==='pendente'?'Ler e corrigir':'Ler o texto')+'</button>'+
-      '<button class="btn" type="button" data-ver-peca="'+esc(k.id)+'">Ver como vai sair</button>'+
+      '<button class="btn" type="button" data-ver-peca="'+esc(k.id)+'">Ver prévia da petição</button>'+
       '<span class="det">Texto no SAGA · versão '+esc(k.texto_versao||1)+(e.situacao==='pendente'?' · o Word e o PDF saem quando você aprovar':'')+'</span></div>';
     var soB=k.situacao==='protocolado'||k.situacao==='cancelado';
     if(dec&&soB)h2+='<div class="doc-peca"><button class="lnk" type="button" data-final="docx" data-so-baixar="1" data-peca="'+esc(k.id)+'">Baixar em Word ↓</button><button class="lnk" type="button" data-final="pdf" data-so-baixar="1" data-peca="'+esc(k.id)+'">Baixar em PDF ↓</button><span class="det">'+(k.situacao==='protocolado'?'Protocolada: a petição não fica guardada no SAGA; baixar gera de novo pelo texto, sem guardar.':'Substituída por uma versão ajustada: baixar gera pelo texto, sem guardar.')+'</span></div>';
-    else if(dec)h2+='<div class="doc-peca">'+(e.documento?'<button class="btn" type="button" data-ver-doc="'+esc(e.documento.caminho)+'" data-nome="'+esc(e.documento.nome)+'">Ver o Word final</button>':'')+'<button class="lnk" type="button" data-final="docx" data-peca="'+esc(k.id)+'"'+(e.documento?' data-word="'+esc(e.documento.caminho)+'" data-nome="'+esc(e.documento.nome)+'"':'')+'>Baixar em Word ↓</button>'+
+    else if(dec)h2+='<div class="doc-peca">'+(e.documento?'<button class="btn" type="button" data-ver-doc="'+esc(e.documento.caminho)+'" data-nome="'+esc(e.documento.nome)+'">Abrir Word final</button>':'')+'<button class="lnk" type="button" data-final="docx" data-peca="'+esc(k.id)+'"'+(e.documento?' data-word="'+esc(e.documento.caminho)+'" data-nome="'+esc(e.documento.nome)+'"':'')+'>Baixar em Word ↓</button>'+
       '<button class="lnk" type="button" data-final="pdf" data-peca="'+esc(k.id)+'"'+(k.pdf?' data-word="'+esc(k.pdf.caminho)+'" data-nome="'+esc(k.pdf.nome)+'"':'')+'>Baixar em PDF ↓</button>'+
       '<span class="det">'+(e.documento?esc(e.documento.nome)+' · pasta Petições da ficha':'O Word final ainda não foi gerado: toque em "Baixar em Word"')+'</span></div>';
   }else if(e.documento)h2+='<div class="doc-peca"><button class="btn" type="button" data-ver-doc="'+esc(e.documento.caminho)+'" data-nome="'+esc(e.documento.nome)+'">Ver</button><button class="lnk" type="button" data-word="'+esc(e.documento.caminho)+'" data-nome="'+esc(e.documento.nome)+'">Abrir o Word ↓</button><span class="det">'+esc(e.documento.nome)+' · pasta Petições da ficha</span></div>';
@@ -317,7 +317,7 @@ function desenharComRenata(){
 
     '<label class="det" style="display:flex;gap:6px;align-items:center">Ordem <select id="prOrdem"><option value="prioridade"'+(PR.ordem==='prioridade'?' selected':'')+'>Prioridade</option><option value="prazo"'+(PR.ordem==='prazo'?' selected':'')+'>Prazo</option><option value="parado"'+(PR.ordem==='parado'?' selected':'')+'>Tempo parado</option></select></label></div>'+
     (decide&&l.length?'<div class="lote" id="prLote" hidden><span id="prLoteN"></span><button class="btn btn-ouro" type="button" data-pr-lote="fazer">Pode fazer</button><button class="btn" type="button" data-pr-lote="depois">Depois</button><button class="btn btn-perigo" type="button" data-pr-lote="nao_fazer">Não fazer</button></div>':'')+
-    (!l.length?'<div class="vazio" style="padding:16px"><b>'+({aguardando:'Nada esperando a sua aprovação.',depois:'Nada guardado para depois.',fila:'Nada na fila da Renata.'}[PR.sit])+'</b>'+(PR.sit==='aguardando'?'<br>Aqui ficam só os PEDIDOS de peça. As petições que a Renata já fez ficam em "Prontas para revisar".':'')+'</div>':'')+
+    (!l.length?'<div class="vazio" style="padding:16px"><b>'+({aguardando:'Nenhum pedido aguardando aprovação.',depois:'Nenhum pedido deixado para depois.',fila:'Nenhum pedido na fila da Renata.'}[PR.sit])+'</b>'+(PR.sit==='aguardando'?'<br>Aqui ficam só os PEDIDOS de peça. As petições que a Renata já fez ficam em "Prontas para revisar".':'')+'</div>':'')+
     l.map(function(k){var m=NOME_SIT_PECA[k.situacao]||[k.situacao,''],f=k.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(k.pessoa_id)+'&processo_id='+encodeURIComponent(k.processo_id):null;
       var amarelo=k.ultimo_erro&&k.situacao!=='erro',par=tempoParado(k.parado_desde);
       var etq='<span class="selo">'+esc(NOME_PECA[k.peca]||k.peca||'Peça')+'</span>'+
@@ -351,7 +351,7 @@ function htmlPlano(k){
   if(p.refazer)L.splice(1,0,['O que muda',p.refazer]);
   return '<details class="plano-peca"'+(k.situacao==='aguardando_aprovacao'?' open':'')+'><summary>Plano da peça</summary><dl class="campos">'+
     L.filter(function(x){return x[1];}).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>';}).join('')+
-    ((p.falta||[]).length?'<dt>Falta ou incerto</dt><dd>'+(p.falta||[]).map(esc).join('; ')+'</dd>':'')+
+    ((p.falta||[]).length?'<dt>Informações pendentes ou incertas</dt><dd>'+(p.falta||[]).map(esc).join('; ')+'</dd>':'')+
     '</dl><div class="det">Quer mudar algo? Toque em "Pode fazer" e escreva a orientação: a Renata segue e a Luísa confere.</div></details>';
 }
 function abrirJanelaPeca(modo,ids){
@@ -365,11 +365,11 @@ function abrirJanelaPeca(modo,ids){
 }
 function atualizarLotePr(){
   var ids=Object.keys(PR.marc).filter(function(k){return PR.marc[k];}),b=$('prLote');
-  if(b){b.hidden=!ids.length;$('prLoteN').textContent=ids.length+' marcado(s)';}
+  if(b){b.hidden=!ids.length;$('prLoteN').textContent='Selecionados: '+ids.length;}
 }
 async function decidirPecas(ids,dec,motivo){
   var r=await _sb.rpc('agente_pecas_decidir',{p_ids:ids,p_decisao:dec,p_motivo:motivo||null});
-  if(r.error){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+  if(r.error){toast('Não foi possível registrar a decisão sobre o pedido de peça: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
   var er=(r.data&&r.data.erros)||[];
   toast((dec==='fazer'?'Liberado para a Renata: ela faz na próxima rodada ('+proximaRodadaRenata()+').':(dec==='depois'?'Guardado para depois.':'Encerrado: a Renata não vai fazer.'))+(er.length?' Não mudou: '+er.map(function(x){return x.titulo+' ('+x.erro+')';}).join('; '):''),er.length?'error':'success');
   PR.marc={};await carregar();
@@ -379,7 +379,7 @@ async function decidirPecas(ids,dec,motivo){
     var r=await _sb.storage.from('documentos-clientes').createSignedUrl(b.dataset.word,300,{download:b.dataset.nome||true});
     if(r.error)throw r.error;
     location.href=r.data.signedUrl;
-  }catch(e){toast('Não consegui abrir o Word: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Abra pela pasta Petições da ficha.','error');}
+  }catch(e){toast('Não foi possível abrir o arquivo do Word: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Abra pela pasta Petições da ficha.','error');}
   b.disabled=false;
 }
 function htmlEntrega(e){
@@ -393,13 +393,13 @@ function htmlEntrega(e){
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
     (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+(e.tipo==='analise_autos'?'A Luísa refaz (chamada na hora pelo "Analisar agora", ou na varredura das 21h30).':'O agente refaz na próxima rodada.')+'</div>':'')+
     (e.situacao==='reprovado'?'<div class="ajuste-ant"><b>Motivo:</b> '+esc(e.motivo_reprovacao)+'</div>':'')+
-    (e.erro?'<div class="erro-caixa" style="margin-top:6px"><b>Erro ao executar</b>'+esc(e.erro)+'</div>':'')+
+    (e.erro?'<div class="erro-caixa" style="margin-top:6px"><b>Não foi possível executar a ação desta entrega</b>'+esc(e.erro)+'</div>':'')+
     '<div class="selos">'+seloSit(e)+seloPrazo(e)+(e.prioridade==='urgente'?'<span class="selo vermelho">Urgente</span>':(e.prioridade==='alta'?'<span class="selo amarelo">Prioridade alta</span>':''))+
       (e.versao>1?'<span class="selo">Versão '+esc(e.versao)+'</span>':'')+seloPeca(e)+'<span class="selo">Entregue em '+esc(dataHoraBR(e.criado_em))+'</span></div>'+
     '</div></div><div class="acoes">'+
     (f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
     (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'">Intimação ↗</a>':'')+
-    (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Já protocolei</button>':'')+
+    (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Protocolei</button>':'')+
     (pend&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-aprovar="'+esc(e.id)+'">'+rotAprovar+'</button><button class="btn" type="button" data-ajustar="'+esc(e.id)+'">Mandar ajustar</button><button class="btn btn-perigo" type="button" data-reprovar="'+esc(e.id)+'">Reprovar</button>':'')+
     '</div></div>';
 }
@@ -446,17 +446,17 @@ function desenhar(){
   marcarAbas();contarAbas();desenharExtra();
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&P.sub==='protocolar'){area.innerHTML='';$('resumo').innerHTML='';desenharComRenata();atualizarLote();return;}
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&SUB_PR[P.sub]){area.innerHTML='';$('resumo').innerHTML='';atualizarLote();desenharComRenata();return;}
-  if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+esc(P.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
+  if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não foi possível carregar as entregas dos agentes.</b>Motivo: '+esc(P.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
   var l=filtrados();
   if(!l.length){
-    area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nada encontrado nesta busca.':({pendentes:'Nada para aprovar em '+ABA_NOME[P.aba]+'.',ajuste:'Nada voltou para ajuste em '+ABA_NOME[P.aba]+'.',decididas:'Nenhuma entrega decidida em '+ABA_NOME[P.aba]+' nos últimos 60 dias.'}[P.sit]))+'</b>'+
+    area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nenhuma entrega encontrada nesta busca.':({pendentes:'Nada para aprovar em '+ABA_NOME[P.aba]+'.',ajuste:'Nada voltou para ajuste em '+ABA_NOME[P.aba]+'.',decididas:'Nenhuma entrega decidida em '+ABA_NOME[P.aba]+' nos últimos 60 dias.'}[P.sit]))+'</b>'+
       (P.sit==='pendentes'&&!P.busca?({intimacoes:'Quando a Luísa classificar uma intimação, aparece aqui.',peticoes:'Quando a Renata terminar uma petição, ela aparece aqui e no sino.',diligencias:'Análises dos autos, o relatório de manutenção do dia e o que falta protocolar aparecem aqui.',relatorios:'O relatório para o cliente que a Luísa prepara no fim do ciclo dos autos aparece aqui.',levantamentos:'Peça um levantamento em "+ Pedir à Luísa / Renata".'}[P.aba]||''):'')+'</div>';
     $('resumo').innerHTML='';atualizarLote();desenharComRenata();return;
   }
   area.innerHTML='<section class="grupo">'+l.map(htmlEntrega).join('')+'</section>';
   desenharComRenata();
   var c=P.dados.contagem||{};
-  $('resumo').innerHTML=P.sit==='pendentes'?'<b>'+l.length+'</b> para aprovar'+(c.vencendo?' · <b>'+c.vencendo+'</b> com prazo em até 2 dias':'')+(c.urgentes?' · <b>'+c.urgentes+'</b> urgente(s)':''):'<b>'+l.length+'</b> entrega(s)';
+  $('resumo').innerHTML=P.sit==='pendentes'?'<b>'+l.length+'</b> para aprovar'+(c.vencendo?' · <b>'+c.vencendo+'</b> com prazo em até 2 dias':'')+(c.urgentes?' · Urgentes: <b>'+c.urgentes+'</b>':''):'Total de entregas: <b>'+l.length+'</b>';
   atualizarLote();
 }
 function desenharQualidade(){
@@ -473,7 +473,7 @@ function desenharAutonomia(){
 }
 function atualizarLote(){
   var ids=Object.keys(P.marcados).filter(function(k){return P.marcados[k];});
-  $('barraLote').hidden=!ids.length;$('loteN').textContent=ids.length+' marcada(s)';
+  $('barraLote').hidden=!ids.length;$('loteN').textContent='Selecionadas: '+ids.length;
 }
 async function gerarFinalDepois(ents){
   // petição com texto no SAGA: gera o Word final no timbrado e guarda na pasta Petições
@@ -491,7 +491,7 @@ async function decidir(id,decisao,comentario){
   try{
     if(el&&window.sagaRiscar&&decisao==='aprovar')await sagaRiscar(el,{texto:'.oque',esperar:gravando,recolher:true});else await gravando;
     toast(decisao==='aprovar'?'Aprovado.':(decisao==='ajustar'?'Mandado ajustar: o agente refaz na próxima rodada.':'Reprovado.'),'success');ok=true;
-  }catch(e){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido'),'error');}
+  }catch(e){toast('Não foi possível registrar a decisão sobre a entrega: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido'),'error');}
   if(ok&&decisao==='aprovar')await gerarFinalDepois([ent]);
   if(ok&&decisao==='aprovar'&&window.SagaAgentesPedidos)await SagaAgentesPedidos.aposAprovar([ent]);
   if(ok&&decisao==='aprovar'&&window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar([ent]);
@@ -502,14 +502,14 @@ async function decidir(id,decisao,comentario){
 }
 async function aprovarLote(){
   var ids=Object.keys(P.marcados).filter(function(k){return P.marcados[k];});if(!ids.length)return;
-  var ok=window.sagaConfirmar?await sagaConfirmar('Aprovar '+ids.length+' entrega(s)','Cada uma faz o que diz em "Ao aprovar" (ex.: cria a tarefa).','Aprovar',false):confirm('Aprovar '+ids.length+' entrega(s)?');
+  var ok=window.sagaConfirmar?await sagaConfirmar('Aprovar entregas selecionadas: '+ids.length,'O SAGA vai executar as ações indicadas em "Ao aprovar" em cada entrega.','Aprovar',false):confirm('Aprovar as entregas selecionadas? Total: '+ids.length);
   if(!ok)return;
   $('loteAprovar').disabled=true;
   var r=await _sb.rpc('agente_entregas_decidir_lote',{p_ids:ids,p_decisao:'aprovar',p_comentario:null});
   $('loteAprovar').disabled=false;
-  if(r.error){toast('Não consegui aprovar o lote: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+  if(r.error){toast('Não foi possível aprovar as entregas selecionadas: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
   var er=(r.data&&r.data.erros)||[];
-  toast(r.data.ok+' aprovada(s)'+(er.length?'; '+er.length+' com erro: '+er.map(function(x){return x.erro;}).join(' | '):'.'),er.length?'error':'success');
+  toast('Entregas aprovadas: '+r.data.ok+(er.length?'; '+er.length+' com erro: '+er.map(function(x){return x.erro;}).join(' | '):'.'),er.length?'error':'success');
   var comErro={};er.forEach(function(x){if(x.id)comErro[x.id]=1;});
   var aprovadas=P.lista.filter(function(x){return ids.indexOf(x.id)>=0&&!comErro[x.id];});
   await gerarFinalDepois(aprovadas);
@@ -541,8 +541,8 @@ async function confirmarJanela(){
 }
 async function protocolei(id,obs){
   var r=await _sb.rpc('agente_peca_protocolei',{p_entrega:id,p_observacao:obs||null});
-  if(r.error){toast('Não consegui marcar o protocolo: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
-  toast('Marcada como protocolada: a tarefa e a intimação foram concluídas e a ficha foi anotada'+(r.data&&r.data.copias_tiradas?'; a petição e a pasta "Para protocolar" ('+r.data.copias_tiradas+' arquivo(s)) estão sendo apagadas do SAGA':'')+(r.data&&r.data.relatorio?'; a Luísa vai preparar o relatório para o cliente':'')+'.','success');
+  if(r.error){toast('Não foi possível registrar o protocolo da petição: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+  toast('Marcada como protocolada: a tarefa e a intimação foram concluídas e a ficha foi anotada'+(r.data&&r.data.copias_tiradas?'. O SAGA está removendo a petição e a pasta "Para protocolar" (total de arquivos: '+r.data.copias_tiradas+')':'')+(r.data&&r.data.relatorio?'; a Luísa vai preparar o relatório para o cliente':'')+'.','success');
   if(r.data&&r.data.copias_tiradas&&window.SagaParaProtocolar)await SagaParaProtocolar.limpar();
   await carregar();
   if(window.SagaUI&&SagaUI.contarDia)try{SagaUI.contarDia();}catch(e){}
@@ -550,7 +550,7 @@ async function protocolei(id,obs){
 async function trocarAutonomia(b){
   var novo=b.dataset.sozinho!=='1';
   var r=await _sb.rpc('agente_autonomia_salvar',{p_tipo:b.dataset.auton,p_sozinho:novo});
-  if(r.error){toast('Não consegui mudar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+  if(r.error){toast('Não foi possível salvar a configuração de autonomia: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
   toast('Salvo.','success');await carregar();
 }
 function trocarAba(a){
@@ -583,7 +583,7 @@ function ligar(){
       if(!window.SagaPecaTexto){toast('O gerador não carregou nesta tela (atualize a página).','error');return;}
       fi.disabled=true;var tt=fi.textContent;fi.textContent='Gerando...';
       SagaPecaTexto.gerarFinal(fi.dataset.peca,fi.dataset.final,{baixar:true,soBaixar:fi.dataset.soBaixar==='1'}).then(function(){toast((fi.dataset.final==='pdf'?'PDF':'Word')+(fi.dataset.soBaixar==='1'?' baixado (não fica guardado no SAGA).':' guardado na pasta Petições da ficha e baixado.'),'success');if(fi.dataset.soBaixar==='1'){fi.disabled=false;fi.textContent=tt;}else carregar();})
-        .catch(function(er){toast('Não consegui gerar o '+(fi.dataset.final==='pdf'?'PDF':'Word')+': '+((er&&er.message)||'erro desconhecido'),'error');fi.disabled=false;fi.textContent=tt;});
+        .catch(function(er){toast('Não foi possível gerar o arquivo em '+(fi.dataset.final==='pdf'?'PDF':'Word')+': '+((er&&er.message)||'erro desconhecido'),'error');fi.disabled=false;fi.textContent=tt;});
       return;}
     var w=e.target.closest('[data-word]');if(w){abrirWord(w);return;}
     var pr=e.target.closest('[data-protocolei]');if(pr){var en=P.lista.filter(function(x){return x.id===pr.dataset.protocolei;})[0];if(en)abrirJanela(en,'protocolei');return;}
@@ -625,7 +625,7 @@ async function init(){
   if(ab){var copiar=function(){$('nAba_recados').textContent=!ab.hidden&&ab.textContent.trim()?ab.textContent.trim():'';};copiar();
     new MutationObserver(copiar).observe(ab,{attributes:true,childList:true,characterData:true,subtree:true});}
 }
-init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
+init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Não foi possível abrir a tela Para aprovar.';desenhar();});
 </script>
 <script src="saga_agentes_extra.js?v=202612021458"></script>
 <script src="saga_autos_analise.js?v=202612021458"></script>
