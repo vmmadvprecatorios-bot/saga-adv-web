@@ -76,7 +76,7 @@ const EXP = Math.floor(Date.now() / 1000) + 6 * 3600;
 const JWT = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: UID, role: 'authenticated', exp: EXP, aud: 'authenticated', email: 'teste@exemplo.invalid', session_id: 'sess-teste' }) + '.assinatura';
 const USUARIO = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'teste@exemplo.invalid', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const SESSAO = { access_token: JWT, refresh_token: 'refresh-teste', token_type: 'bearer', expires_in: 6 * 3600, expires_at: EXP, user: USUARIO };
-const PERFIL = { id: 'p1', auth_user_id: UID, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', eh_administrador: true, ativo: true, preferencias: {}, tema: 'dark' };
+const PERFIL = { id: 'p1', auth_user_id: UID, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', eh_administrador: true, ativo: true, preferencias: process.env.COR ? { cor: process.env.COR } : {}, tema: 'dark' };
 const PESSOAS = [
   { id: 'c1', nome_completo: 'Cliente Inventado Um', codigo: 'VMM-00001', cpf: null, dados_extra: {} },
   { id: 'c2', nome_completo: 'Cliente Inventado Dois', codigo: 'VMM-00002', cpf: null, dados_extra: {} }

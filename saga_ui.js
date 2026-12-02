@@ -92,7 +92,36 @@
     {id:'cafe',nome:'Café',descricao:'Paleta marrom café e creme',escuro:'Café Noite',claro:'Café Dia',grupo:'paletas',familia:'cafe'},
     {id:'vidro-cafe',nome:'Café',descricao:'Paleta marrom café e creme em vidro',escuro:'Vidro Café Noite',claro:'Vidro Café Dia',vidro:true,grupo:'paletas',familia:'cafe'},
     {id:'mel',nome:'Mel',descricao:'Paleta dourado mel',escuro:'Mel Noite',claro:'Mel Dia',grupo:'paletas',familia:'mel'},
-    {id:'vidro-mel',nome:'Mel',descricao:'Paleta dourado mel em vidro',escuro:'Vidro Mel Noite',claro:'Vidro Mel Dia',vidro:true,grupo:'paletas',familia:'mel'}];
+    {id:'vidro-mel',nome:'Mel',descricao:'Paleta dourado mel em vidro',escuro:'Vidro Mel Noite',claro:'Vidro Mel Dia',vidro:true,grupo:'paletas',familia:'mel'},
+    // 01/12 (Dr. Victor, por print): mais 14 paletas (ferramentas/gerar_paletas.js)
+    {id:'cereja',nome:'Cereja',descricao:'Paleta vermelho cereja',escuro:'Cereja Noite',claro:'Cereja Dia',grupo:'paletas',familia:'cereja'},
+    {id:'vidro-cereja',nome:'Cereja',descricao:'Paleta vermelho cereja em vidro',escuro:'Vidro Cereja Noite',claro:'Vidro Cereja Dia',vidro:true,grupo:'paletas',familia:'cereja'},
+    {id:'glacial',nome:'Azul glacial',descricao:'Paleta azul glacial',escuro:'Azul glacial Noite',claro:'Azul glacial Dia',grupo:'paletas',familia:'glacial'},
+    {id:'vidro-glacial',nome:'Azul glacial',descricao:'Paleta azul glacial em vidro',escuro:'Vidro Azul glacial Noite',claro:'Vidro Azul glacial Dia',vidro:true,grupo:'paletas',familia:'glacial'},
+    {id:'pistache',nome:'Pistache',descricao:'Paleta verde pistache',escuro:'Pistache Noite',claro:'Pistache Dia',grupo:'paletas',familia:'pistache'},
+    {id:'vidro-pistache',nome:'Pistache',descricao:'Paleta verde pistache em vidro',escuro:'Vidro Pistache Noite',claro:'Vidro Pistache Dia',vidro:true,grupo:'paletas',familia:'pistache'},
+    {id:'lavanda',nome:'Lavanda',descricao:'Paleta lavanda',escuro:'Lavanda Noite',claro:'Lavanda Dia',grupo:'paletas',familia:'lavanda'},
+    {id:'vidro-lavanda',nome:'Lavanda',descricao:'Paleta lavanda em vidro',escuro:'Vidro Lavanda Noite',claro:'Vidro Lavanda Dia',vidro:true,grupo:'paletas',familia:'lavanda'},
+    {id:'agua',nome:'Água tropical',descricao:'Paleta água tropical',escuro:'Água tropical Noite',claro:'Água tropical Dia',grupo:'paletas',familia:'agua'},
+    {id:'vidro-agua',nome:'Água tropical',descricao:'Paleta água tropical em vidro',escuro:'Vidro Água tropical Noite',claro:'Vidro Água tropical Dia',vidro:true,grupo:'paletas',familia:'agua'},
+    {id:'carmim',nome:'Rubi intenso',descricao:'Paleta vermelho rubi intenso',escuro:'Rubi intenso Noite',claro:'Rubi intenso Dia',grupo:'paletas',familia:'carmim'},
+    {id:'vidro-carmim',nome:'Rubi intenso',descricao:'Paleta vermelho rubi intenso em vidro',escuro:'Vidro Rubi intenso Noite',claro:'Vidro Rubi intenso Dia',vidro:true,grupo:'paletas',familia:'carmim'},
+    {id:'areia',nome:'Areia do deserto',descricao:'Paleta areia do deserto',escuro:'Areia do deserto Noite',claro:'Areia do deserto Dia',grupo:'paletas',familia:'areia'},
+    {id:'vidro-areia',nome:'Areia do deserto',descricao:'Paleta areia do deserto em vidro',escuro:'Vidro Areia do deserto Noite',claro:'Vidro Areia do deserto Dia',vidro:true,grupo:'paletas',familia:'areia'},
+    {id:'eletrico',nome:'Ciano elétrico',descricao:'Paleta ciano elétrico',escuro:'Ciano elétrico Noite',claro:'Ciano elétrico Dia',grupo:'paletas',familia:'eletrico'},
+    {id:'vidro-eletrico',nome:'Ciano elétrico',descricao:'Paleta ciano elétrico em vidro',escuro:'Vidro Ciano elétrico Noite',claro:'Vidro Ciano elétrico Dia',vidro:true,grupo:'paletas',familia:'eletrico'},
+    {id:'oliva',nome:'Oliva',descricao:'Paleta verde oliva',escuro:'Oliva Noite',claro:'Oliva Dia',grupo:'paletas',familia:'oliva'},
+    {id:'vidro-oliva',nome:'Oliva',descricao:'Paleta verde oliva em vidro',escuro:'Vidro Oliva Noite',claro:'Vidro Oliva Dia',vidro:true,grupo:'paletas',familia:'oliva'},
+    {id:'pessego',nome:'Pêssego',descricao:'Paleta pêssego',escuro:'Pêssego Noite',claro:'Pêssego Dia',grupo:'paletas',familia:'pessego'},
+    {id:'vidro-pessego',nome:'Pêssego',descricao:'Paleta pêssego em vidro',escuro:'Vidro Pêssego Noite',claro:'Vidro Pêssego Dia',vidro:true,grupo:'paletas',familia:'pessego'},
+    {id:'esmeralda',nome:'Esmeralda',descricao:'Paleta verde esmeralda',escuro:'Esmeralda Noite',claro:'Esmeralda Dia',grupo:'paletas',familia:'esmeralda'},
+    {id:'vidro-esmeralda',nome:'Esmeralda',descricao:'Paleta verde esmeralda em vidro',escuro:'Vidro Esmeralda Noite',claro:'Vidro Esmeralda Dia',vidro:true,grupo:'paletas',familia:'esmeralda'},
+    {id:'rosaantigo',nome:'Rosa antigo',descricao:'Paleta rosa antigo',escuro:'Rosa antigo Noite',claro:'Rosa antigo Dia',grupo:'paletas',familia:'rosaantigo'},
+    {id:'vidro-rosaantigo',nome:'Rosa antigo',descricao:'Paleta rosa antigo em vidro',escuro:'Vidro Rosa antigo Noite',claro:'Vidro Rosa antigo Dia',vidro:true,grupo:'paletas',familia:'rosaantigo'},
+    {id:'champanhe',nome:'Champanhe',descricao:'Paleta dourado champanhe',escuro:'Champanhe Noite',claro:'Champanhe Dia',grupo:'paletas',familia:'champanhe'},
+    {id:'vidro-champanhe',nome:'Champanhe',descricao:'Paleta dourado champanhe em vidro',escuro:'Vidro Champanhe Noite',claro:'Vidro Champanhe Dia',vidro:true,grupo:'paletas',familia:'champanhe'},
+    {id:'cobre',nome:'Cobre',descricao:'Paleta cobre',escuro:'Cobre Noite',claro:'Cobre Dia',grupo:'paletas',familia:'cobre'},
+    {id:'vidro-cobre',nome:'Cobre',descricao:'Paleta cobre em vidro',escuro:'Vidro Cobre Noite',claro:'Vidro Cobre Dia',vidro:true,grupo:'paletas',familia:'cobre'}];
   // a outra versão (normal ↔ vidro) da mesma cor
   global.sagaCorPar=function(id){var c=global.SAGA_CORES.find(function(x){return x.id===id;});if(!c)return null;
     var p=global.SAGA_CORES.find(function(x){return x.familia===c.familia&&x.id!==c.id;});return p?p.id:null;};
@@ -100,7 +129,7 @@
   // (as versões vidro das cores normais e o Vidro Ônix saem da semente, SAGA_VIDRO_SEMENTES no saga_guard.js)
   global.SAGA_FUNDOS={azul:['#172234','#DAE3F1'],grafite:['#191714','#E7E6E4'],novembro:['#0B1B2C','#D6E8F5'],rosa:['#1E1219','#F4D7E5'],natal:['#0E1D16','#DDEEE4'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
     profundo:['#0A1B2E','#D7E5F4'],ciano:['#06181E','#D7EFF4'],ambar:['#140F0A','#F2E6D9'],aurora:['#100C22','#DFDAF1'],onix:['#070707','#E0E0E0'],
-    rubi:['#2B0505','#FACACC'],bordo:['#1F080F','#EAB7C4'],ouro:['#261A00','#FFF0A6'],lima:['#0E1F08','#D2F3A7'],aco:['#06141B','#BFC6C6'],marsala:['#331015','#DFCFBB'],cafe:['#241A13','#FAF3E9'],mel:['#221C05','#FCECC3']};
+    rubi:['#2B0505','#FACACC'],bordo:['#1F080F','#EAB7C4'],ouro:['#261A00','#FFF0A6'],lima:['#0E1F08','#D2F3A7'],aco:['#06141B','#BFC6C6'],marsala:['#331015','#DFCFBB'],cafe:['#241A13','#FAF3E9'],mel:['#221C05','#FCECC3'],cereja:['#2B010B','#FFC7CD'],glacial:['#091B3C','#DDF0FF'],pistache:['#0F200E','#E8F6D5'],lavanda:['#21143A','#EFE9FF'],agua:['#002121','#D7FCF7'],carmim:['#3C070D','#FFD6DB'],areia:['#261A13','#FCEEDB'],eletrico:['#001F2E','#CAF9FF'],oliva:['#161E05','#EEF6D2'],pessego:['#32130C','#FFECE3'],esmeralda:['#071D16','#B7E8D3'],rosaantigo:['#2C141F','#F3D5DD'],champanhe:['#2A1805','#FCEDD1'],cobre:['#2C170B','#F7D6BB']};
   global.sagaFundoCor=function(cor,claro){var sem=global.SAGA_VIDRO_SEMENTES&&global.SAGA_VIDRO_SEMENTES[cor];
     if(sem&&global.sagaVidroLivre){try{var vs=global.sagaVidroLivre(sem.cor,sem);return claro?vs.c.fundo:vs.e.fundo;}catch(e){}}
     if(cor==='vidro-livre'&&global.sagaVidroLivre){try{var vl=global.sagaVidroLivre(localStorage.getItem('saga-vidro-cor')||'#5AA9FF');return claro?vl.c.fundo:vl.e.fundo;}catch(e){}}
