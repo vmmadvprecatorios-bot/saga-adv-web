@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-01',versao:'202612020151',itens:[
+{d:'2026-12-01',versao:'202612020202',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
  'Intimações: o botão "Mudar" do prazo agora se chama "Ajustar prazo".',
@@ -32,7 +32,9 @@ window.SAGA_ATUALIZACOES=[
  'Janela de criar tarefa mais simples: à vista só o essencial (título, tipo, descrição, responsável, prazo e etiqueta); o resto fica em "Mais opções", que já abre sozinho quando a tarefa usa esses campos.',
  'Revisão de textos em Cartas, Pedidos de busca, Parceiros e Normas e prêmio: palavras mais claras e mensagens de erro que dizem o que não deu certo.',
  'Pedidos de busca: o botão "Soltar" agora se chama "Devolver à fila".',
- 'Parceiros: "Pôr na lista" virou "Voltar à lista" e "Esconder clientes" virou "Ocultar clientes".']},
+ 'Parceiros: "Pôr na lista" virou "Voltar à lista" e "Esconder clientes" virou "Ocultar clientes".',
+ 'Revisão de textos em Treinamentos, Sugestões de melhoria, Registro de atividades e Pedidos do Saga IA: palavras mais claras e erros que dizem o que não deu certo.',
+ 'Sugestões: o botão "Tirar do arquivo" agora se chama "Desarquivar".']},
 {d:'2026-11-30',versao:'202612010149',itens:[
  'Nova tela Comunicação > Atualizações do SAGA: lista, dia a dia, o que mudou no sistema, com número e código de cada atualização e a versão que está no ar (também na Saúde do sistema).',
  'Autos no SAGA: em Autos para baixar, "Subir autos" lê o processo no seu próprio navegador e a Luísa analisa; o resultado chega em Para aprovar.',
