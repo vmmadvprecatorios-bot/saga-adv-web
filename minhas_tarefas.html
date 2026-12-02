@@ -1881,6 +1881,14 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
     .layout-tarefas-grid.calendario-oculto .tr-linha-graficos .painel-lateral-tarefas{margin-top:0}
   }
   @media (max-width:640px){.tr-linha-graficos .tr-graficos,.layout-tarefas-grid.calendario-oculto .tr-linha-graficos .tr-graficos{display:flex}}
+/* 02/12: janela da tarefa enxuta: "Mais opções" recolhido */
+.tf-mais-btn{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;width:100%;margin:2px 0 4px;padding:9px 12px;border:1px dashed var(--border);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.tf-mais-btn:hover{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}.tf-mais-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tf-mais-btn small{font-weight:400;font-size:11px;color:var(--muted)}
+.tf-mais-seta{display:inline-block;transition:transform .26s cubic-bezier(.22,.78,.25,1)}.tf-mais-btn[aria-expanded="true"] .tf-mais-seta{transform:rotate(90deg)}
+.tf-mais-btn[aria-expanded="true"] small{display:none}
+html.saga-sem-movimento .tf-mais-seta{transition:none}
+.tf-mais[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612020121">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */
@@ -2229,6 +2237,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <textarea id="textareaDescricaoTarefa" placeholder="Detalhes da tarefa..."></textarea>
         </div>
 
+        <div class="tf-mais" id="tfMaisEsq" hidden>
         <div class="campo-tf">
           <label>Subtarefas / Lista de verificação</label>
           <div class="lista-subtarefas-modal" id="listaSubtarefasModal"></div>
@@ -2245,6 +2254,8 @@ html.saga-embed #modalTarefa{background:transparent}
           <div class="lista-anexos-modal" id="listaAnexosModal"></div>
         </div>
 
+        </div>
+
         <div class="secao-comentarios-tarefa" id="secaoComentariosTarefa" style="display:none;">
           <div class="secao-comentarios-titulo">Comentários</div>
           <div class="lista-comentarios-tarefa" id="listaComentariosTarefa"></div>
@@ -2259,17 +2270,7 @@ html.saga-embed #modalTarefa{background:transparent}
 
       </div>
       <aside class="tf-lateral" aria-label="Detalhes da tarefa">
-        <div class="linha-2-campos-tf">
-          <div class="campo-tf">
-            <label id="labelColunaTarefa">Coluna</label>
-            <div class="select-custom-tf" id="selectColunaTarefaCustom" data-select-id="selectColunaTarefa">
-              <button type="button" class="select-custom-tf-valor" aria-labelledby="labelColunaTarefa" aria-haspopup="listbox" aria-expanded="false">
-                <span>Selecione uma coluna</span><span class="select-custom-tf-seta"></span>
-              </button>
-              <div class="select-custom-tf-lista" role="listbox"></div>
-            </div>
-            <select id="selectColunaTarefa" class="select-nativo-oculto" aria-hidden="true" tabindex="-1"></select>
-          </div>
+        <div class="tf-resp">
           <div class="campo-tf">
             <label id="labelResponsavelTarefa">Responsável</label>
             <div class="select-custom-tf" id="selectResponsavelTarefaCustom" data-select-id="selectResponsavelTarefa">
@@ -2300,6 +2301,24 @@ html.saga-embed #modalTarefa{background:transparent}
         </div>
 
         <div class="campo-tf">
+          <label>Etiqueta</label>
+          <div id="campoEtiquetaTarefa"></div>
+        </div>
+
+        <button type="button" class="tf-mais-btn" id="btnTfMais" aria-expanded="false" aria-controls="tfMaisDir tfMaisEsq"><span class="tf-mais-seta" aria-hidden="true">›</span> Mais opções <small id="tfMaisResumo">coluna, situação, prioridade, subtarefas, anexos, outros responsáveis, compartilhar</small></button>
+        <!-- 02/12 (Dr. Victor pelo Diário 5): o pouco usado fica em "Mais opções" (abre sozinho quando a tarefa já usa algum destes campos) -->
+        <div class="tf-mais" id="tfMaisDir" hidden>
+          <div class="campo-tf">
+            <label id="labelColunaTarefa">Coluna</label>
+            <div class="select-custom-tf" id="selectColunaTarefaCustom" data-select-id="selectColunaTarefa">
+              <button type="button" class="select-custom-tf-valor" aria-labelledby="labelColunaTarefa" aria-haspopup="listbox" aria-expanded="false">
+                <span>Selecione uma coluna</span><span class="select-custom-tf-seta"></span>
+              </button>
+              <div class="select-custom-tf-lista" role="listbox"></div>
+            </div>
+            <select id="selectColunaTarefa" class="select-nativo-oculto" aria-hidden="true" tabindex="-1"></select>
+          </div>
+        <div class="campo-tf">
           <label>Situação</label>
           <div class="pills-prioridade" id="pillsStatusTarefa">
             <div class="pill-prioridade-opcao pill-status-tarefa selecionada" data-status="pendente">Nova</div>
@@ -2316,11 +2335,6 @@ html.saga-embed #modalTarefa{background:transparent}
             <div class="pill-prioridade-opcao" data-prioridade="alta">Alta</div>
             <div class="pill-prioridade-opcao" data-prioridade="urgente">Urgente</div>
           </div>
-        </div>
-
-        <div class="campo-tf">
-          <label>Etiqueta</label>
-          <div id="campoEtiquetaTarefa"></div>
         </div>
 
         <div class="campo-tf" id="campoOutrosResponsaveis">
@@ -2343,6 +2357,7 @@ html.saga-embed #modalTarefa{background:transparent}
           </div>
         </div>
 
+        </div>
       </aside>
     </div>
 
@@ -5044,6 +5059,21 @@ async function mostrarOrigemIntimacao(idTarefa){
     el.style.display = 'flex';
   }catch(e){}
 }
+// 02/12 (Dr. Victor pelo Diário 5): janela da tarefa enxuta. À vista: título, tipo/processo, descrição, responsável,
+// prazo e etiqueta. Em "Mais opções" (sagaRecolher): coluna, situação, prioridade, subtarefas, anexos, outros responsáveis, compartilhar.
+function tfMaisTemAlgo(){
+  var e=estadoModalTarefa||{};
+  var st=document.querySelector('#pillsStatusTarefa .selecionada');
+  return !!((e.subtarefas&&e.subtarefas.length)||(e.anexos&&e.anexos.length)||(e.compartilhar&&e.compartilhar.length)||(e.responsaveisExtras&&e.responsaveisExtras.length)||
+    (e.prioridade&&e.prioridade!=='media')||(st&&st.getAttribute('data-status')!=='pendente'));
+}
+function tfMaisAbrir(abrir, naHora){
+  var b=document.getElementById('btnTfMais');if(!b)return;
+  b.setAttribute('aria-expanded', abrir?'true':'false');
+  ['tfMaisDir','tfMaisEsq'].forEach(function(id){var el=document.getElementById(id);if(!el||el.hidden===!abrir)return;
+    if(naHora||!window.sagaRecolher)el.hidden=!abrir;else window.sagaRecolher(el,!abrir);});
+}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#btnTfMais');if(!b)return;ev.preventDefault();tfMaisAbrir(b.getAttribute('aria-expanded')!=='true',false);});
 function abrirModalTarefa(idTarefa, colunaPreSelecionada){
   popularSelectColunas();
   popularSelectResponsavel();
@@ -5110,6 +5140,8 @@ function abrirModalTarefa(idTarefa, colunaPreSelecionada){
     selecionarValorSelectCustomTarefa('selectColunaTarefa', colunaPreSelecionada || '');
   }
 
+  // 02/12: "Mais opções" já abre quando a tarefa usa algum dos campos de lá (nada fica escondido sem a pessoa saber)
+  tfMaisAbrir(tfMaisTemAlgo(), true);
   if(menuEtiquetaTarefa) menuEtiquetaTarefa.atualizar();
   modalTarefaEl.classList.add('aberto');
   // dentro da ficha (janela embutida) não entra com o cursor no Título: a pessoa clica onde quiser
