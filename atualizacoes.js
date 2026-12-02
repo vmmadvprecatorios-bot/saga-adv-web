@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021056',itens:[
+{d:'2026-12-02',versao:'202612021220',itens:[
  'O tema não pisca mais ao trocar de tela: quem usa o modo claro (inclusive Vidro com foto de fundo) não vê mais a tela passar pelo escuro, nem logo depois de uma versão nova.',
  'Janelas com partes que rolam (como a do colaborador no Ponto): a roda do mouse rola a parte que está embaixo do mouse; fora da janela nada rola.',
  'Agenda do escritório: os prazos das tarefas que vieram de intimação aparecem para toda a equipe no dia do prazo, com o código do cliente; clique para abrir a tarefa.',

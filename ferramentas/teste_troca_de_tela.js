@@ -371,10 +371,17 @@ async function rodada(navegador, base, cfg) {
     // 25/11: no navegador de teste (sem placa de vídeo), raramente (~1 em 10, só na atualização para a versão nova da
     // ficha, com a tela ocupada carregando) sai uma sequência de quadros lisos com o DOM certo por dentro. O defeito real
     // de piscar acontece SEMPRE; então uma falha só vale se repetir na 2ª tentativa.
-    if (r.falhas.length) { const r2 = await rodar(); if (!r2.falhas.length) { r2.repetiu = true; r = r2; } }
+    // 02/12: medido na troca "ficha -> ficha pela busca do topo" (letra Normal): ~1 em 6 na 1ª tentativa, com o
+    // saga_guard de hoje, com o de antes e com o site inteiro de 01/12 (antes das mudanças do dia): o mesmo quadro liso
+    // (variação 0 no menu E na barra ao mesmo tempo, ~1,8 s). Duas seguidas por acaso pararam o versionar do Codex.
+    // Agora a falha precisa se repetir em 3 tentativas (o defeito real aparece nas 3); UMA=1 mostra a 1ª falha e não repete.
+    for (let t = 2; r.falhas.length && t <= 3; t++) {
+      if (process.env.UMA) { console.log('1ª FALHA: ' + r.nome); r.falhas.slice(0, 4).forEach(f => console.log('   * ' + f)); break; }
+      const r2 = await rodar(); if (!r2.falhas.length) { r2.repetiu = t; r = r2; } else r = r2;
+    }
     const ok = !r.falhas.length;
     if (!ok) ruim++;
-    console.log((ok ? 'OK     ' : 'FALHOU ') + r.nome + `  (${r.quadros} quadros${r.repetiu ? ', passou na 2ª tentativa' : ''}${c.versaoNova ? ', atualizou sozinha: ' + (r.recarregou ? 'sim' : 'NÃO') : ''})`);
+    console.log((ok ? 'OK     ' : 'FALHOU ') + r.nome + `  (${r.quadros} quadros${r.repetiu ? ', passou na ' + r.repetiu + 'ª tentativa' : ''}${c.versaoNova ? ', atualizou sozinha: ' + (r.recarregou ? 'sim' : 'NÃO') : ''})`);
     r.falhas.slice(0, 8).forEach(f => console.log('         - ' + f));
     if (r.falhas.length > 8) console.log(`         ... e mais ${r.falhas.length - 8}`);
     if (c.versaoNova && !r.recarregou) { console.log('         - a tela NÃO se atualizou com a versão nova (o teste da versão não valeu)'); ruim++; }
