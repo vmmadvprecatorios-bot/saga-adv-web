@@ -45,10 +45,14 @@ elif _mudou:
     try:
         r = subprocess.run(['node', os.path.join('ferramentas', 'teste_troca_de_tela.js'), '--rapido'])
         cod = r.returncode
+        # 02/12: e o teste da janela aberta e a roda do mouse (a roda rola só o que está sob o mouse, dentro da janela)
+        if cod == 0:
+            r2 = subprocess.run(['node', os.path.join('ferramentas', 'teste_janela_roda.js')])
+            cod = r2.returncode
     except FileNotFoundError:
         cod = 2
     if cod == 1:
-        sys.exit('PARADO: o teste da troca de tela FALHOU (menu lateral ou barra de cima piscaram). Nada foi gravado. '
+        sys.exit('PARADO: o teste da troca de tela (ou o da roda do mouse com janela aberta) FALHOU. Nada foi gravado. '
                  'Conserte ou volte atrás antes de publicar (REGRA SUPREMA, 25/11).')
     if cod == 0:
         try:

@@ -118,9 +118,15 @@
       var sub=[onde,l.sistema].filter(Boolean).join(' · ');
       return '<a role="menuitem" href="'+e((window.sagaUrlSegura?sagaUrlSegura(l.link,{http:true}):(/^https?:\/\//i.test(String(l.link||''))?l.link:'')))+'" target="_blank" rel="noopener noreferrer">'+e(l.nome||'Consulta processual')+(sub?'<small>'+e(sub)+'</small>':'')+'</a>';}).join('');
     document.body.appendChild(m);menuAberto=m;
-    var r=ancora.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
-    var x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
-    m.style.left=x+'px';m.style.top=y+'px';
+    // 02/12 (Dr. Victor: "o menu dos links abre para o lado, fora do cartão/janela"): com a letra Grande/Maior (zoom na
+    // página) o navegador multiplica left/top pelo zoom e o menu saía deslocado. As contas são feitas em pixels da tela
+    // (escala medida no próprio menu) e divididas pela escala; o menu fica alinhado ao botão e sempre dentro da tela.
+    m.style.left='0px';m.style.top='0px';
+    var r=ancora.getBoundingClientRect(),mr=m.getBoundingClientRect(),esc=m.offsetWidth?mr.width/m.offsetWidth:1;if(!(esc>0))esc=1;
+    var w=mr.width,h=mr.height,mg=8;
+    var x=Math.min(Math.max(mg,r.left),innerWidth-w-mg),y=r.bottom+6;
+    if(y+h>innerHeight-mg)y=r.top-h-6>=mg?r.top-h-6:Math.max(mg,innerHeight-h-mg);
+    m.style.left=Math.max(mg,x)/esc+'px';m.style.top=y/esc+'px';
     m.addEventListener('click',function(){setTimeout(fecharMenu,0);});
     document.addEventListener('keydown',teclaMenu,true);
     var p=m.querySelector('a');if(p)p.focus({preventScroll:true});
