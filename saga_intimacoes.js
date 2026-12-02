@@ -1645,11 +1645,22 @@
       marcarSituacao(id,b.dataset.situacao).then(function(ok){if(ok)toast('Situação atualizada.','sucesso');});
     });
   }
-  function abrirMenuEm(m,btn){
+  // 02/12 (Dr. Victor: o menu "Abrir processo no tribunal" abria ~300 px à esquerda, fora da janela): o menu era alinhado
+  // pela borda DIREITA do botão (menu largo + botão estreito no canto esquerdo = menu para fora) e as contas não
+  // descontavam a letra Grande/Maior (zoom). Agora: esq=true alinha pela borda esquerda do botão; as contas são em
+  // pixels da tela (escala medida no próprio menu); o menu fica dentro da janela aberta (se couber) e dentro da tela.
+  function abrirMenuEm(m,btn,esq){
     m.style.maxHeight='calc(100dvh - 16px)';m.style.overflowY='auto';
-    document.body.appendChild(m);var r=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth||180;
-    m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';
-    m.style.top=(r.bottom+4+h>innerHeight-8?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+    document.body.appendChild(m);m.style.left='0px';m.style.top='0px';
+    var esc0=m.offsetWidth?m.getBoundingClientRect().width/m.offsetWidth:1;if(!(esc0>0))esc0=1;
+    m.style.boxSizing='border-box';m.style.maxWidth=Math.max(160,(innerWidth-16)/esc0)+'px';
+    var r=btn.getBoundingClientRect(),mr=m.getBoundingClientRect(),esc=m.offsetWidth?mr.width/m.offsetWidth:1;if(!(esc>0))esc=1;
+    var w=mr.width||180,h=mr.height,mg=8,L=mg,R=innerWidth-mg;
+    var caixa=btn.closest&&btn.closest('.si-modal,[role="dialog"]');
+    if(caixa){var cr=caixa.getBoundingClientRect();if(cr.width>=w+2*mg){L=Math.max(L,cr.left+mg);R=Math.min(R,cr.right-mg);}}
+    var x=esq?r.left:r.right-w;x=Math.max(L,Math.min(x,R-w));
+    var y=r.bottom+4;if(y+h>innerHeight-mg)y=r.top-h-4>=mg?r.top-h-4:Math.max(mg,innerHeight-h-mg);
+    m.style.left=x/esc+'px';m.style.top=y/esc+'px';
   }
 
   /* ---------- links da consulta de cada tribunal (T53) ---------- */
@@ -1659,7 +1670,7 @@
     fecharMenus();var m=document.createElement('div');m.className='si-menu';
     var jj=justicaDe(i),misto=l.some(function(x){return x._secao;})&&l.some(function(x){return !x._secao;});
     m.innerHTML='<div class="tit">'+(jj.sigla==='—'?'Abrir no tribunal':'Abrir no '+esc(jj.sigla))+(jj.secao?' · '+esc(jj.uf):'')+'</div>'+l.map(function(x,k){return '<button type="button" data-l="'+k+'">'+esc(x.nome)+(misto?' · '+esc(x._secao?'Justiça Federal '+(UF_PREP[jj.uf]||'')+' '+(UF_NOME[jj.uf]||jj.uf):siglaExibida(jj.sigla)+' (2º grau)'):'')+(x.sistema?' · '+esc(x.sistema):'')+'</button>';}).join('');
-    abrirMenuEm(m,btn);
+    abrirMenuEm(m,btn,true);
     m.addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;fecharMenus();copiar(cnj(i));var u1=(window.sagaUrlSegura?sagaUrlSegura(l[Number(b.dataset.l)].link,{http:true}):(/^https?:\/\//i.test(String(l[Number(b.dataset.l)].link||''))?l[Number(b.dataset.l)].link:''));if(u1)window.open(u1,'_blank','noopener');});
   }
   function abrirLinks(){renderLinks();document.getElementById('siLinks').classList.add('open');}
