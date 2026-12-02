@@ -105,8 +105,8 @@
   function botoesEnvio(x){
     var a = agora(), h = '';
     if(podeChamar(x)){
-      if(a.ligado) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-agora="' + esc(x.id) + '" title="Chama a Luísa agora (gasta da cota do Claude)">Analisar agora</button>';
-      else h += '<button class="btn btn-p" type="button" disabled title="O administrador ainda não configurou o gatilho da Luísa">Analisar agora (desligado)</button>';
+      if(a.ligado) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-agora="' + esc(x.id) + '" title="Inicia a análise com a Luísa e usa parte do limite da assinatura">Analisar agora</button>';
+      else h += '<button class="btn btn-p" type="button" disabled title="A análise imediata ainda não foi configurada">Analisar agora (desligado)</button>';
     }
     if(x.situacao === 'proposta' || x.situacao === 'ajustar') h += '<a class="btn btn-p" href="agentes_aprovar.html">Para aprovar ↗</a>';
     if(['na_fila', 'erro', 'analisando'].indexOf(x.situacao) >= 0) h += '<button class="btn btn-p" type="button" data-sa-cancelar="' + esc(x.id) + '">Tirar da análise</button>';
@@ -117,27 +117,27 @@
   function htmlTopo(){
     estilo();
     var h = '', a = agora();
-    if(S.erro) h += '<div class="sa-erro" style="margin-bottom:12px"><b>Não consegui carregar os autos subidos no SAGA.</b> Motivo: ' + esc(S.erro) + '. Tente "Atualizar".</div>';
+    if(S.erro) h += '<div class="sa-erro" style="margin-bottom:12px"><b>Não foi possível carregar os autos enviados ao SAGA.</b> Motivo: ' + esc(S.erro) + '. Tente "Atualizar".</div>';
     if(!S.dados) return h;
     var ped = S.dados.pedidos || [];
-    if(ped.length) h += '<section class="sa-bloco"><h2>A Luísa pediu (' + ped.length + ')</h2><small>Peças que ela precisa ler para completar a análise de processos já analisados. Baixe no tribunal e suba aqui.</small>' +
+    if(ped.length) h += '<section class="sa-bloco"><h2>A Luísa pediu (' + ped.length + ')</h2><small>Peças que a Luísa precisa ler para completar a análise. Baixe-as no tribunal e envie por esta tela.</small>' +
       ped.map(function(p){ var f = ficha(p);
         return '<div class="sa-it"><div style="min-width:0;flex:1"><div class="sa-nome">' + (f ? '<a href="' + esc(f) + '">' + esc(p.cliente || 'Cliente') + '</a>' : esc(p.cliente || 'Cliente')) + (p.codigo ? ' · ' + esc(p.codigo) : '') + '</div>' +
           '<div class="sa-det"><span class="num-cnj">' + esc(cnj(p.numero)) + '</span></div>' +
           '<div style="font-size:12.5px;margin-top:4px"><b>' + esc(p.o_que) + '</b>' + (p.desde ? ' (desde ' + esc(dataBR(p.desde)) + (p.ate ? ' até ' + esc(dataBR(p.ate)) : '') + ')' : '') + '</div>' +
           (p.motivo ? '<div class="sa-det">Por quê: ' + esc(p.motivo) + '</div>' : '') +
           '<div class="sa-det">Pedido de ' + esc(p.agente || 'Luísa') + ' em ' + esc(dataHoraBR(p.criado_em)) + '</div></div>' +
-          '<div class="sa-acoes">' + (S.dados.pode_subir ? '<button class="btn btn-p btn-ouro" type="button" data-sa-subir-pedido="' + esc(p.id) + '">Subir a peça</button>' : '') +
+          '<div class="sa-acoes">' + (S.dados.pode_subir ? '<button class="btn btn-p btn-ouro" type="button" data-sa-subir-pedido="' + esc(p.id) + '">Enviar peça</button>' : '') +
           '<button class="btn btn-p" type="button" data-sa-dispensar-pedido="' + esc(p.id) + '">Dispensar</button></div></div>';
       }).join('') + '</section>';
     var ativos = envios().filter(function(x){ return ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(x.situacao) >= 0; });
     var feitos = envios().filter(function(x){ return ['aprovado', 'reprovado'].indexOf(x.situacao) >= 0; });
     var cfg = a.pode_configurar ? '<button class="btn btn-p" type="button" data-sa-config>' + (a.ligado ? 'Analisar agora: ligado' : 'Analisar agora: configurar') + '</button>' : '';
-    var linhaAgora = a.ligado ? 'Analisar agora: ' + (S.dados.chamadas_hoje || 0) + ' de ' + a.limite_dia + ' chamadas hoje.' : (a.configurado ? 'O "Analisar agora" está configurado, mas desligado.' : 'O "Analisar agora" ainda não foi configurado: a Luísa analisa na varredura das 21h30.');
+    var linhaAgora = a.ligado ? 'Analisar agora: ' + (S.dados.chamadas_hoje || 0) + ' de ' + a.limite_dia + ' chamadas hoje.' : (a.configurado ? 'A análise imediata está configurada, mas desligada.' : 'A análise imediata ainda não foi configurada. A Luísa analisa os arquivos às 21h30.');
     if(ativos.length || feitos.length || cfg){
       h += '<section class="sa-bloco"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h2>Autos no SAGA</h2>' +
-        '<small>Autos que subiram aqui. A Luísa lê, faz o resumo e a estratégia e entrega em Para aprovar. ' + esc(linhaAgora) + '</small></div>' + cfg + '</div>' +
-        (ativos.length ? ativos.map(htmlEnvio).join('') : '<div class="sa-det">Nenhum autos esperando a análise.</div>') +
+        '<small>A Luísa analisa os autos enviados por esta tela. O resumo e a estratégia aparecem em Para aprovar. ' + esc(linhaAgora) + '</small></div>' + cfg + '</div>' +
+        (ativos.length ? ativos.map(htmlEnvio).join('') : '<div class="sa-det">Nenhum arquivo de autos aguardando análise.</div>') +
         (feitos.length ? '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px">Analisados nos últimos 15 dias (' + feitos.length + ')</summary>' + feitos.map(htmlEnvio).join('') + '</details>' : '') +
         '</section>';
     }
@@ -147,9 +147,9 @@
     var f = ficha(x);
     return '<div class="sa-it" data-sa-envio="' + esc(x.id) + '"><div style="min-width:0;flex:1"><div class="sa-nome">' + (f ? '<a href="' + esc(f) + '">' + esc(x.cliente || 'Cliente') + '</a>' : esc(x.cliente || 'Cliente')) + (x.codigo ? ' · ' + esc(x.codigo) : '') + '</div>' +
       '<div class="sa-det"><span class="num-cnj">' + esc(cnj(x.numero)) + '</span></div>' +
-      '<div>' + seloEnvio(x) + (x.numero_confere === 'nao' ? '<span class="sa-selo vermelho">Número do PDF diferente (confirmado por quem subiu)</span>' : (x.numero_confere === 'nao_achado' ? '<span class="sa-selo amarelo">Número não achado no PDF</span>' : '')) + '</div>' +
+      '<div>' + seloEnvio(x) + (x.numero_confere === 'nao' ? '<span class="sa-selo vermelho">Número do PDF diferente (envio confirmado)</span>' : (x.numero_confere === 'nao_achado' ? '<span class="sa-selo amarelo">Número do processo não encontrado no PDF</span>' : '')) + '</div>' +
       '<div class="sa-det">' + esc(detalheEnvio(x)) + '</div>' +
-      (x.situacao === 'erro' && x.erro ? '<div class="sa-erro"><b>A Luísa não conseguiu analisar.</b> Motivo: ' + esc(x.erro) + '</div>' : '') +
+      (x.situacao === 'erro' && x.erro ? '<div class="sa-erro"><b>A Luísa não conseguiu analisar este arquivo.</b> Motivo: ' + esc(x.erro) + '</div>' : '') +
       htmlChamada(x) + '</div><div class="sa-acoes">' + botoesEnvio(x) + '</div></div>';
   }
   function seloLinha(pid){
@@ -160,7 +160,7 @@
     if(!S.dados) return '';
     var x = envioDe(item.processo_id), h = '';
     if(x && ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(x.situacao) >= 0) return botoesEnvio(x);
-    if(S.dados.pode_subir) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-subir="' + esc(item.processo_id) + '">Subir autos</button>';
+    if(S.dados.pode_subir) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-subir="' + esc(item.processo_id) + '">Enviar autos</button>';
     return h;
   }
 
@@ -245,17 +245,17 @@
   function abrirSubir(alvo, pedido){
     S.sub = { alvo: alvo, pedido: pedido || null, tipo: pedido ? 'peca' : 'inteiro', arquivo: null, leitura: null };
     abrirJanela(
-      '<h3>' + (pedido ? 'Subir a peça pedida' : 'Subir autos') + '</h3>' +
+      '<h3>' + (pedido ? 'Enviar peça' : 'Enviar autos') + '</h3>' +
       '<div class="sa-sub">' + esc(alvo.cliente || 'Cliente') + (alvo.codigo ? ' · ' + esc(alvo.codigo) : '') + ' · <span class="num-cnj">' + esc(cnj(alvo.numero)) + '</span>' +
         (pedido ? '<br>A Luísa pediu: <b>' + esc(pedido.o_que) + '</b>' : '') + '</div>' +
       '<div class="sa-campo"><span>O que é este PDF?</span><div class="sa-escolha" id="saTipo"><button type="button" data-t="inteiro"' + (pedido ? '' : ' class="active"') + '>Autos inteiros</button><button type="button" data-t="peca"' + (pedido ? ' class="active"' : '') + '>Uma peça ou parte</button></div></div>' +
       '<div id="saPecaCampos"' + (pedido ? '' : ' hidden') + '><div class="sa-campo"><label for="saPecaData">Data da peça (se souber)</label><input type="date" id="saPecaData"></div>' +
-        '<div class="sa-campo"><label for="saPecaDesc">Que peça é</label><input type="text" id="saPecaDesc" maxlength="300" placeholder="Ex.: intimação de 25/11 sobre o cálculo" value="' + esc(pedido ? pedido.o_que : '') + '"></div></div>' +
+        '<div class="sa-campo"><label for="saPecaDesc">Descrição da peça</label><input type="text" id="saPecaDesc" maxlength="300" placeholder="Ex.: intimação de 25/11 sobre o cálculo" value="' + esc(pedido ? pedido.o_que : '') + '"></div></div>' +
       '<label class="sa-arq" id="saArq" for="saArqIn"><b>Escolha o PDF</b> ou solte aqui<br><span id="saArqNome">O PDF é lido neste computador (inclusive páginas escaneadas); nada vai para site de fora.</span></label>' +
       '<input type="file" id="saArqIn" accept="application/pdf,.pdf" hidden>' +
       '<div id="saProg" hidden><div class="sa-prog" id="saProgTxt">Lendo…</div><div class="sa-barra"><i id="saProgBar"></i></div></div>' +
       '<div class="sa-res" id="saRes"></div>' +
-      '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saEnviar" disabled>Guardar e mandar para a Luísa</button></div>',
+      '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saEnviar" disabled>Salvar e enviar para análise</button></div>',
       function(f){
         f.querySelector('#saTipo').addEventListener('click', function(e){ var b = e.target.closest('[data-t]'); if(!b || S.ocupado) return;
           f.querySelectorAll('#saTipo button').forEach(function(x){ x.classList.toggle('active', x === b); }); S.sub.tipo = b.dataset.t;
@@ -289,15 +289,15 @@
       var vazias = pags.filter(function(p){ return String(p.texto || '').replace(/\s/g, '').length < 20; }).length;
       var h = '<div><b>' + pags.length + ' páginas lidas</b>' + (r.paginas_imagem ? ' (' + r.paginas_imagem + ' escaneadas, lidas pela imagem: os números podem ter erro)' : '') + '. ' +
         idx.length + ' peças no índice: ' + esc(Object.keys(tiposCont).slice(0, 8).map(function(k){ return k + ' ' + tiposCont[k]; }).join(', ')) + '.</div>';
-      if(r.cortado) h += '<div class="sa-aviso">O PDF tem mais de ' + MAX_PAG + ' páginas: só as primeiras ' + MAX_PAG + ' foram lidas. Divida o PDF no Editor de PDF e suba em partes.</div>';
-      if(vazias > pags.length * 0.3) h += '<div class="sa-aviso">' + vazias + ' páginas ficaram quase sem texto (imagem ruim?). A Luísa vai avisar se faltar algo.</div>';
+      if(r.cortado) h += '<div class="sa-aviso">O PDF tem mais de ' + MAX_PAG + ' páginas: só as primeiras ' + MAX_PAG + ' foram lidas. Divida o PDF no Editor de PDF e envie em partes.</div>';
+      if(vazias > pags.length * 0.3) h += '<div class="sa-aviso">' + vazias + ' páginas ficaram com pouco texto legível. A Luísa vai avisar se faltar algo.</div>';
       if(conf.confere === 'sim') h += '<div style="margin-top:6px"><span class="sa-selo ok">Número do processo conferido no PDF</span></div>';
-      else if(conf.confere === 'nao') h += '<div class="sa-erro"><b>Atenção: o número achado no PDF é ' + esc(cnj(conf.lido)) + '</b>, diferente deste processo (' + esc(cnj(S.sub.alvo.numero)) + '). Confira se escolheu o arquivo certo.' +
+      else if(conf.confere === 'nao') h += '<div class="sa-erro"><b>Atenção: o número encontrado no PDF é ' + esc(cnj(conf.lido)) + '</b>, diferente deste processo (' + esc(cnj(S.sub.alvo.numero)) + '). Confira se escolheu o arquivo certo.' +
         '<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="saConfirmo"> Conferi: o PDF é deste processo (ex.: autos de recurso ou de origem)</label></div>';
-      else h += '<div class="sa-aviso">Não achei o número do processo nas primeiras páginas. Confira se é o arquivo certo antes de mandar.</div>';
+      else h += '<div class="sa-aviso">O número do processo não foi encontrado nas primeiras páginas. Confira se é o arquivo certo antes de enviar.</div>';
       $('saRes').innerHTML = h; $('saEnviar').disabled = false;
     }catch(e){
-      $('saRes').innerHTML = '<div class="sa-erro"><b>Não consegui ler o PDF.</b> Motivo: ' + esc(erroTxt(e)) + '</div>';
+      $('saRes').innerHTML = '<div class="sa-erro"><b>Não foi possível ler o PDF. Confira o arquivo e tente de novo.</b> Motivo: ' + esc(erroTxt(e)) + '</div>';
     }finally{ S.ocupado = false; }
   }
   async function enviar(){
@@ -305,7 +305,7 @@
     var L = s.leitura, alvo = s.alvo, confirmo = false;
     if(L.conf.confere === 'nao'){ var cx = $('saConfirmo'); confirmo = !!(cx && cx.checked); if(!confirmo){ toast('Marque que conferiu o arquivo (o número do PDF é de outro processo).', 'error'); return; } }
     var pecaData = s.tipo === 'peca' ? ($('saPecaData').value || null) : null, pecaDesc = s.tipo === 'peca' ? $('saPecaDesc').value.trim() : null;
-    if(s.tipo === 'peca' && !pecaData && !pecaDesc && !s.pedido){ toast('Diga que peça é (a data ou o que é).', 'error'); return; }
+    if(s.tipo === 'peca' && !pecaData && !pecaDesc && !s.pedido){ toast('Informe a data ou descreva a peça.', 'error'); return; }
     S.ocupado = true; $('saEnviar').disabled = true;
     var caminho = null, docId = null;
     try{
@@ -342,7 +342,7 @@
       if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
     }catch(e){
       S.ocupado = false; $('saEnviar').disabled = false;
-      $('saRes').insertAdjacentHTML('beforeend', '<div class="sa-erro"><b>Não deu para terminar.</b> Motivo: ' + esc(erroTxt(e)) + '</div>');
+      $('saRes').insertAdjacentHTML('beforeend', '<div class="sa-erro"><b>Não foi possível concluir o envio do arquivo.</b> Motivo: ' + esc(erroTxt(e)) + '</div>');
     }
   }
 
@@ -363,7 +363,7 @@
   function abrirConfig(){
     var a = agora();
     abrirJanela('<h3>Analisar agora</h3><div class="sa-sub">O botão chama a tarefa da Luísa no Claude na hora. Cole aqui o <b>endereço</b> (Fire URL) e a <b>chave</b> do gatilho de API da tarefa "Luísa: análise de autos" (no Claude: a tarefa > Adicionar gatilho > API > Gerar chave). A chave fica no cofre do SAGA; aqui só aparecem os 4 últimos caracteres. Cada chamada gasta da cota da assinatura do Claude.</div>' +
-      '<div class="sa-campo"><label for="saCfgUrl">Endereço do gatilho (Fire URL)</label><input type="text" id="saCfgUrl" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_.../fire"' + (a.rotina ? ' value="https://api.anthropic.com/v1/claude_code/routines/' + esc(a.rotina) + '/fire"' : '') + '></div>' +
+      '<div class="sa-campo"><label for="saCfgUrl">Endereço para iniciar a análise</label><input type="text" id="saCfgUrl" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_.../fire"' + (a.rotina ? ' value="https://api.anthropic.com/v1/claude_code/routines/' + esc(a.rotina) + '/fire"' : '') + '></div>' +
       '<div class="sa-campo"><label for="saCfgToken">Chave' + (a.token_final ? ' (guardada: termina em ' + esc(a.token_final) + '; deixe vazio para manter)' : '') + '</label><input type="password" id="saCfgToken" autocomplete="off"></div>' +
       '<div class="sa-campo"><label for="saCfgLim">Chamadas por dia (1 a 30)</label><input type="number" id="saCfgLim" min="1" max="30" value="' + esc(a.limite_dia || 10) + '"></div>' +
       '<div class="sa-campo"><span>Situação</span><div class="sa-escolha" id="saCfgLig"><button type="button" data-l="1"' + (a.ligado_cfg ? ' class="active"' : '') + '>Ligado</button><button type="button" data-l="0"' + (a.ligado_cfg ? '' : ' class="active"') + '>Desligado</button></div></div>' +
@@ -375,7 +375,7 @@
           this.disabled = true;
           var r = await sb().rpc('agente_agora_config_salvar', { p_fire_url: url || null, p_token: tk || null, p_limite: lim || null, p_ligado: lig });
           this.disabled = false;
-          if(r.error){ $('saCfgRes').innerHTML = '<div class="sa-erro">Não consegui salvar: ' + esc(erroTxt(r.error)) + '</div>'; return; }
+          if(r.error){ $('saCfgRes').innerHTML = '<div class="sa-erro">Não foi possível salvar a configuração da análise: ' + esc(erroTxt(r.error)) + '</div>'; return; }
           fecharJanela(); toast('Configuração do "Analisar agora" salva.', 'success'); if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
         });
       });
@@ -384,7 +384,7 @@
     abrirJanela('<h3>' + esc(titulo) + '</h3><div class="sa-sub">' + esc(sub) + '</div><div class="sa-campo"><label for="saMot">' + esc(rotulo) + '</label><textarea id="saMot" maxlength="500"></textarea></div>' +
       '<div class="sa-res" id="saMotRes"></div><div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saMotOk">Confirmar</button></div>',
       function(){ setTimeout(function(){ $('saMot').focus(); }, 80);
-        $('saMotOk').addEventListener('click', async function(){ var t = $('saMot').value.trim(); if(t.length < 5){ $('saMotRes').innerHTML = '<div class="sa-erro">Escreva o motivo (mínimo 5 letras).</div>'; return; }
+        $('saMotOk').addEventListener('click', async function(){ var t = $('saMot').value.trim(); if(t.length < 5){ $('saMotRes').innerHTML = '<div class="sa-erro">Escreva um motivo com pelo menos 5 caracteres.</div>'; return; }
           this.disabled = true; var e = await aoOk(t); this.disabled = false;
           if(e){ $('saMotRes').innerHTML = '<div class="sa-erro">' + esc(e) + '</div>'; return; }
           fecharJanela(); if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar(); }); });
@@ -416,13 +416,13 @@
     if((b = e.target.closest('[data-sa-cancelar]'))){
       var id = b.dataset.saCancelar;
       abrirMotivo('Tirar da análise', 'Sai da fila da Luísa e o arquivo é apagado do SAGA (os autos não ficam guardados).', 'Motivo', async function(t){
-        var r = await sb().rpc('autos_envio_cancelar', { p_envio: id, p_motivo: t }); return r.error ? 'Não consegui: ' + erroTxt(r.error) : null; });
+        var r = await sb().rpc('autos_envio_cancelar', { p_envio: id, p_motivo: t }); return r.error ? 'Não foi possível cancelar a análise: ' + erroTxt(r.error) : null; });
       return true;
     }
     if((b = e.target.closest('[data-sa-dispensar-pedido]'))){
       var pid = b.dataset.saDispensarPedido;
       abrirMotivo('Dispensar o pedido da Luísa', 'O pedido sai da lista; ela fica sabendo pelo motivo.', 'Motivo', async function(t){
-        var r = await sb().rpc('autos_pedido_dispensar', { p_pedido: pid, p_motivo: t }); return r.error ? 'Não consegui: ' + erroTxt(r.error) : null; });
+        var r = await sb().rpc('autos_pedido_dispensar', { p_pedido: pid, p_motivo: t }); return r.error ? 'Não foi possível dispensar o pedido: ' + erroTxt(r.error) : null; });
       return true;
     }
     if(e.target.closest('[data-sa-config]')){ abrirConfig(); return true; }

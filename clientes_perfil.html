@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612020959"></script>
+<script src="saga_guard.js?v=202612021229"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -121,7 +121,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
   .tb td[data-r]::before{content:attr(data-r);display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612020959">
+<link rel="stylesheet" href="saga_tema.css?v=202612021229">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -132,17 +132,17 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
   <div class="page-head">
     <div>
       <h1>Clientes por perfil</h1>
-      <p>Ache clientes pelo perfil (situação funcional, órgão, cargo, idade, ano de ingresso e de aposentadoria) e pelas teses que já têm ou ainda não têm, para oferecer uma tese nova. O perfil vem do agente de petições e do que a equipe preenche na ficha do cliente, em "Editar dados do cliente".</p>
+      <p>Encontre clientes por situação funcional, órgão, cargo, idade, ano de ingresso ou de aposentadoria. Para oferecer uma tese, filtre também pelas teses que os clientes já têm ou ainda não têm. Os dados vêm do agente de petições e da seção "Editar dados do cliente", na ficha.</p>
     </div>
     <div class="botoes"><button class="btn" type="button" id="btnLimpar">Limpar filtros</button><button class="btn" type="button" id="btnPdf">Salvar em PDF</button></div>
   </div>
   <div class="ctx-tese" id="ctxTese" role="status" hidden></div>
   <div class="barra">
-    <div class="pills" id="pillsQuem" role="group" aria-label="Quais clientes">
+    <div class="pills" id="pillsQuem" role="group" aria-label="Filtrar clientes por preenchimento do perfil">
       <button class="pill active" type="button" data-quem="perfil">Com perfil preenchido<b id="nPerfil"></b></button>
       <button class="pill" type="button" data-quem="todos">Todos os clientes<b id="nTodos"></b></button>
     </div>
-    <div class="pills" id="pillsFase" role="group" aria-label="Onde">
+    <div class="pills" id="pillsFase" role="group" aria-label="Filtrar clientes por área">
       <button class="pill active" type="button" data-fase="todas">Jurídico e Captação</button>
       <button class="pill" type="button" data-fase="juridico">Jurídico</button>
       <button class="pill" type="button" data-fase="captacao">Captação</button>
@@ -153,7 +153,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
     <div class="campo"><label for="fTexto">Nome ou CPF</label><input class="ent" id="fTexto" type="search" autocomplete="off" placeholder="Digite o nome ou o CPF"></div>
     <div class="campo"><div class="rot"><span>Situação funcional</span><button type="button" id="btnOpcoesSit" hidden>Opções</button></div><div class="mm" id="mmSit" data-vazio="Todas"></div></div>
     <div class="campo"><div class="rot"><span>Órgão</span></div><div class="mm" id="mmOrgao" data-vazio="Todos"></div></div>
-    <div class="campo"><label for="fCargo">Cargo ou profissão <small>(vários: separe com ;)</small></label><input class="ent" id="fCargo" type="search" autocomplete="off" list="listaCargos" placeholder="Ex.: auditor; analista; técnico"><datalist id="listaCargos"></datalist></div>
+    <div class="campo"><label for="fCargo">Cargo ou profissão <small>(separe vários cargos com ponto e vírgula)</small></label><input class="ent" id="fCargo" type="search" autocomplete="off" list="listaCargos" placeholder="Ex.: auditor; analista; técnico"><datalist id="listaCargos"></datalist></div>
     <div class="campo"><div class="rot"><span>UF</span></div><div class="mm" id="mmUf" data-vazio="Todas"></div></div>
     <div class="campo"><label for="fVital">Vivo ou falecido</label><select class="ent" id="fVital"><option value="">Todos</option><option value="vivo">Vivo</option><option value="falecido">Falecido</option><option value="nao_informado">Não informado</option></select></div>
     <div class="campo"><div class="rot"><span>Idade (anos)</span></div><div class="faixa"><input class="ent" id="fIdade1" inputmode="numeric" maxlength="3" placeholder="de" aria-label="Idade de"><span>até</span><input class="ent" id="fIdade2" inputmode="numeric" maxlength="3" placeholder="até" aria-label="Idade até"></div></div>
@@ -172,7 +172,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
 <div class="janela-fundo" id="janelaOpcoes" hidden>
   <div class="janela" role="dialog" aria-modal="true" aria-labelledby="tituloOpcoes">
     <h3 id="tituloOpcoes">Opções da situação funcional</h3>
-    <p>Renomear muda também o que está gravado na ficha dos clientes. Remover só tira a opção do menu: quem já tem continua com ela.</p>
+    <p>Ao renomear uma opção, você também atualiza esse nome nas fichas dos clientes. Ao remover uma opção, você a retira do menu e mantém o que já foi preenchido nas fichas.</p>
     <div id="listaOpcoes"></div>
     <div class="op-nova"><input class="ent" id="novaOpcao" maxlength="60" placeholder="Nova opção (ex.: Anistiado)"><button class="btn prim" type="button" id="btnNovaOpcao">Adicionar</button></div>
     <div class="janela-pe"><button class="btn" type="button" id="btnFecharOpcoes">Fechar</button></div>
@@ -187,9 +187,9 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612020959"></script>
-<script src="saga_paginacao.js?v=202612020959"></script>
-<script src="saga_pdf.js?v=202612020959"></script>
+<script src="saga_ui.js?v=202612021229"></script>
+<script src="saga_paginacao.js?v=202612021229"></script>
+<script src="saga_pdf.js?v=202612021229"></script>
 <script>
 /* =====================================================================
    SAGA · Clientes por perfil (bloco 138): clientes_perfil_opcoes / clientes_perfil_buscar
@@ -224,14 +224,14 @@ function montarMenu(id,itens,chaveSel){
     var f=norm(filtro);var sel=C.sel[chaveSel];
     var vis=itens.filter(function(it){return !f||norm(it.nome).indexOf(f)>=0;});
     raiz.querySelector('.mm-lista').innerHTML=vis.length?vis.map(function(it){
-      return '<label class="mm-op"'+(it.variantes?' title="'+esc('Junta: '+it.variantes.map(function(x){return x.nome+' ('+n(x.n)+')';}).join(' · '))+'"':'')+'><input type="checkbox" value="'+esc(it.v)+'"'+(sel.indexOf(it.v)>=0?' checked':'')+'><span>'+esc(it.nome)+'</span>'+(it.n!=null?'<small>'+n(it.n)+'</small>':'')+'</label>';
-    }).join(''):'<div class="mm-vazio">'+(itens.length?'Nada com esse nome.':'Ainda não há valores preenchidos.')+'</div>';
+      return '<label class="mm-op"'+(it.variantes?' title="'+esc('Inclui estas formas de escrever: '+it.variantes.map(function(x){return x.nome+' ('+n(x.n)+')';}).join(' · '))+'"':'')+'><input type="checkbox" value="'+esc(it.v)+'"'+(sel.indexOf(it.v)>=0?' checked':'')+'><span>'+esc(it.nome)+'</span>'+(it.n!=null?'<small>'+n(it.n)+'</small>':'')+'</label>';
+    }).join(''):'<div class="mm-vazio">'+(itens.length?'Nenhuma opção encontrada com esse nome.':'Nenhuma opção disponível.')+'</div>';
   }
   function rotulo(){
     var sel=C.sel[chaveSel];
     if(!sel.length){btn.textContent=vazio;btn.classList.remove('tem');return;}
     var nomes=sel.map(function(v){var it=itens.find(function(x){return x.v===v;});return it?it.nome:v;});
-    btn.textContent=nomes.length<=2?nomes.join(', '):nomes.length+' escolhidos';btn.classList.add('tem');
+    btn.textContent=nomes.length<=2?nomes.join(', '):nomes.length+' opções selecionadas';btn.classList.add('tem');
   }
   MM[id].rotulo=rotulo;MM[id].desenhar=desenharLista;
   function abrir(sim){
@@ -259,7 +259,7 @@ document.addEventListener('click',function(){document.querySelectorAll('.mm.aber
 /* ---------- opções dos filtros ---------- */
 async function carregarOpcoes(){
   var r=await _sb.rpc('clientes_perfil_opcoes');
-  if(r.error){toast('Não foi possível carregar as opções: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+  if(r.error){toast('Não foi possível carregar as opções dos filtros: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
   var o=r.data||{};C.opcoes=o;
   $('nPerfil').textContent=n(o.com_perfil);$('nTodos').textContent=n(o.total_pessoas);
   montarMenu('mmSit',(o.situacao_funcional||[]).map(function(x){return {v:x.v,nome:x.nome,n:x.n,id:x.id};}),'sit');
@@ -360,7 +360,7 @@ function filtros(){
 function filtrosAtivos(){var f=filtros(),k=0;['texto','cargo','situacao_vital','listagem_al','idade_de','idade_ate','ingresso_de','ingresso_ate','aposentadoria_de','aposentadoria_ate'].forEach(function(c){if(f[c])k++;});['situacao_funcional','orgao','uf','tese_tem','tese_nao_tem'].forEach(function(c){if(f[c].length)k++;});return k;}
 function marcarBotaoFiltros(){var k=filtrosAtivos();$('nFiltros').textContent=k?' · '+k+(k===1?' ativo':' ativos'):'';}
 var celular=window.matchMedia('(max-width:760px)');
-function ajustarFiltrosCelular(){var sec=$('filtros');if(celular.matches){if(!sec.dataset.mexido)sec.hidden=true;}else{sec.hidden=false;}var ab=!sec.hidden;$('btnFiltros').setAttribute('aria-expanded',String(ab));$('btnFiltros').firstChild.textContent=ab?'Esconder filtros':'Mostrar filtros';}
+function ajustarFiltrosCelular(){var sec=$('filtros');if(celular.matches){if(!sec.dataset.mexido)sec.hidden=true;}else{sec.hidden=false;}var ab=!sec.hidden;$('btnFiltros').setAttribute('aria-expanded',String(ab));$('btnFiltros').firstChild.textContent=ab?'Ocultar filtros':'Mostrar filtros';}
 var tmBusca=null;
 function mudou(atraso){marcarBotaoFiltros();desenharCtxTese();clearTimeout(tmBusca);tmBusca=setTimeout(function(){C.pagina=1;buscar();},atraso==null?250:atraso);}
 // 24/11 (Dr. Victor): paginação comum (saga_paginacao.js: Mostrar 5·10·50·100·Todos, páginas numeradas)
@@ -373,7 +373,7 @@ async function buscar(){
     {offset:P.offset(),quantos:P.quantos(),lote:1000});
   if(meu!==C.pedido)return;
   area.classList.remove('carregando');
-  if(r.error){area.innerHTML='<div class="tabela"><div class="vazio"><b>Não foi possível buscar</b>'+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</div></div>';$('resumo').textContent='';$('pag').hidden=true;return;}
+  if(r.error){area.innerHTML='<div class="tabela"><div class="vazio"><b>Não foi possível buscar clientes por perfil</b>'+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</div></div>';$('resumo').textContent='';$('pag').hidden=true;return;}
   C.total=r.total||0;C.linhas=r.linhas||[];P.total(C.total);C.pagina=P.pagina;
   desenhar();
 }
@@ -392,11 +392,11 @@ function desenhar(){
   var temFiltro=JSON.stringify(filtros())!==JSON.stringify(Object.assign(filtrosVazios(),{fase:C.fase,so_com_perfil:C.quem==='perfil',ordem:$('fOrdem').value}));
   $('resumo').innerHTML=C.total?'<b>'+n(C.total)+'</b> '+(C.total===1?'cliente encontrado':'clientes encontrados'):'';
   if(!C.linhas.length){
-    var msg=C.quem==='perfil'&&C.opcoes&&!C.opcoes.com_perfil?'<b>Nenhum cliente com perfil preenchido ainda</b>O perfil é preenchido pelo agente de petições ao mandar a ficha ao SAGA, ou pela equipe na ficha do cliente ("Editar dados do cliente"). Para procurar em todos, escolha "Todos os clientes".'
-      :'<b>Nenhum cliente com esses filtros</b>'+(temFiltro?'Tente tirar algum filtro ou escolha "Todos os clientes".':'');
+    var msg=C.quem==='perfil'&&C.opcoes&&!C.opcoes.com_perfil?'<b>Ainda não há clientes com perfil preenchido</b>O perfil é preenchido pelo agente de petições ao enviar a ficha ao SAGA, ou pela equipe na ficha do cliente ("Editar dados do cliente"). Para procurar em todos, escolha "Todos os clientes".'
+      :'<b>Nenhum cliente com esses filtros</b>'+(temFiltro?'Remova um filtro ou escolha "Todos os clientes" e tente de novo.':'');
     area.innerHTML='<div class="tabela"><div class="vazio">'+msg+'</div></div>';$('pag').hidden=true;return;
   }
-  area.innerHTML='<div class="tabela"><table class="tb"><thead><tr><th>Cliente</th><th>Perfil</th><th>Idade</th><th>Ingresso</th><th>Aposentadoria</th><th>Processos e teses</th></tr></thead><tbody>'+
+  area.innerHTML='<div class="tabela"><table class="tb"><thead><tr><th>Cliente</th><th>Perfil</th><th>Idade (anos)</th><th>Ano de ingresso</th><th>Aposentadoria</th><th>Processos e teses</th></tr></thead><tbody>'+
     C.linhas.map(function(l){
       var local=[l.municipio,l.uf].filter(Boolean).join('/');
       var subs=[l.cpf?fmtCpf(l.cpf):'',local].filter(Boolean).join(' · ');
@@ -404,11 +404,11 @@ function desenhar(){
         var g=p.grupo||'captacao';
         return '<a class="tese" style="--g:'+(CORES_GRUPO[g]||'#8a94a8')+'" href="'+urlFicha(l.pessoa_id,p.id)+'" data-ficha title="'+esc((p.numero?fmtCnj(p.numero)+' · ':'')+(p.tese||'Sem tese')+' · '+(NOMES_GRUPO[g]||g))+'"><i></i><span>'+esc(p.tese||'Sem tese')+'</span></a>';
       }).join('');
-      return '<tr><td class="c-nome"><a class="nome-cliente" href="'+urlFicha(l.pessoa_id)+'" data-ficha>'+esc(l.nome||'Sem nome')+'</a>'+(l.situacao_vital==='falecido'?' <span class="chip falecido">falecido</span>':'')+(l.na_listagem_al?' <span class="chip" title="'+(l.na_listagem_al==='cpf'?'Achado na listagem do SINTSEP/AL pelo CPF':'Achado na listagem do SINTSEP/AL só pelo nome: conferir')+'">listagem AL'+(l.na_listagem_al==='cpf'?'':' (nome)')+'</span>':'')+(subs?'<span class="sub">'+esc(subs)+'</span>':'')+'</td>'+
+      return '<tr><td class="c-nome"><a class="nome-cliente" href="'+urlFicha(l.pessoa_id)+'" data-ficha>'+esc(l.nome||'Sem nome')+'</a>'+(l.situacao_vital==='falecido'?' <span class="chip falecido">falecido</span>':'')+(l.na_listagem_al?' <span class="chip" title="'+(l.na_listagem_al==='cpf'?'Encontrado na listagem do SINTSEP/AL pelo CPF':'Encontrado na listagem do SINTSEP/AL apenas pelo nome. Confira antes de usar.')+'">listagem AL'+(l.na_listagem_al==='cpf'?'':' (nome)')+'</span>':'')+(subs?'<span class="sub">'+esc(subs)+'</span>':'')+'</td>'+
         '<td class="c-perfil" data-r="Perfil">'+linhaPerfil(l.perfil)+'</td>'+
-        '<td class="num" data-r="Idade">'+(l.idade!=null?l.idade+' anos':'—')+'</td>'+
-        '<td class="num" data-r="Ingresso">'+(l.ano_ingresso||'—')+'</td>'+
-        '<td class="num" data-r="Aposentadoria">'+(l.ano_aposentadoria||'—')+'</td>'+
+        '<td class="num" data-r="Idade">'+(l.idade!=null?l.idade+'':'Não informada')+'</td>'+
+        '<td class="num" data-r="Ingresso">'+(l.ano_ingresso||'Não informado')+'</td>'+
+        '<td class="num" data-r="Aposentadoria">'+(l.ano_aposentadoria||'Não informado')+'</td>'+
         '<td class="c-teses" data-r="Processos e teses"><div class="teses">'+(procs||'<span class="sub">Nenhum processo</span>')+'</div></td></tr>';
     }).join('')+'</tbody></table></div>';
   $('pag').hidden=false;pag().render($('pag'));
@@ -439,7 +439,7 @@ async function salvarPdf(){
   try{
     var p=filtros();p.pagina=1;p.limite=1000;
     var r=await _sb.rpc('clientes_perfil_buscar',{p:p});
-    if(r.error){toast('Não foi possível montar o PDF: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível gerar o PDF da busca: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
     var d=r.data||{},ls=d.linhas||[];
     if(!ls.length){toast('Nenhum cliente para pôr no PDF.');return;}
     var html='<div class="kpis"><div class="forte"><span>Clientes</span><b>'+n(d.total)+'</b></div>'+(d.total>ls.length?'<div><span>No documento</span><b>'+n(ls.length)+' primeiros</b></div>':'')+'</div>'+
@@ -458,7 +458,7 @@ async function salvarPdf(){
 var OP={lista:[]};
 async function carregarOpcoesSit(){
   var r=await _sb.from('etiquetas_catalogo').select('id,nome,ordem,ativo').eq('categoria','perfil_situacao_funcional').eq('ativo',true).order('ordem');
-  if(r.error){toast('Não foi possível ler as opções: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+  if(r.error){toast('Não foi possível carregar as opções da situação funcional: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
   OP.lista=r.data||[];desenharOpcoesSit();
 }
 function desenharOpcoesSit(){
@@ -473,7 +473,7 @@ async function trocarOrdem(i,j){
   OP.lista[i]=b;OP.lista[j]=a;
   var ups=OP.lista.map(function(o,k){return _sb.from('etiquetas_catalogo').update({ordem:k+1}).eq('id',o.id);});
   var rs=await Promise.all(ups);var erro=rs.find(function(x){return x.error;});
-  if(erro){toast('Não foi possível reordenar: '+(window.sagaErroBanco?window.sagaErroBanco(erro.error):erro.error.message),'error');}
+  if(erro){toast('Não foi possível salvar a nova ordem das opções: '+(window.sagaErroBanco?window.sagaErroBanco(erro.error):erro.error.message),'error');}
   desenharOpcoesSit();opcoesMudaram=true;
 }
 var opcoesMudaram=false;
@@ -501,7 +501,7 @@ function ligar(){
   $('btnPdf').addEventListener('click',salvarPdf);
   // Celular: filtros recolhidos atrás de um botão (movimento do sistema)
   $('btnFiltros').addEventListener('click',function(){var sec=$('filtros');var abrir=sec.hidden;sec.dataset.mexido='1';
-    this.setAttribute('aria-expanded',String(abrir));this.firstChild.textContent=abrir?'Esconder filtros':'Mostrar filtros';
+    this.setAttribute('aria-expanded',String(abrir));this.firstChild.textContent=abrir?'Ocultar filtros':'Mostrar filtros';
     if(window.sagaRecolher)sagaRecolher(sec,!abrir);else sec.hidden=!abrir;});
   if(celular.addEventListener)celular.addEventListener('change',ajustarFiltrosCelular);
   ajustarFiltrosCelular();
@@ -525,7 +525,7 @@ function ligar(){
       var ok=window.sagaConfirmar?await sagaConfirmar('Remover a opção?','"'+o.nome+'" sai do menu. Os clientes que já têm essa situação continuam com ela.','Remover',true):confirm('Remover "'+o.nome+'"?');
       if(!ok)return;
       var r=await _sb.from('etiquetas_catalogo').update({ativo:false}).eq('id',o.id);
-      if(r.error){toast('Não foi possível remover: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+      if(r.error){toast('Não foi possível remover a opção de situação funcional: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
       OP.lista.splice(i,1);desenharOpcoesSit();opcoesMudaram=true;
     }
   });
@@ -534,7 +534,7 @@ function ligar(){
     var id=inp.closest('.op-linha').dataset.id,nome=inp.value.trim(),ant=inp.dataset.nomeAnt;
     if(!nome){inp.value=ant;return;}if(nome===ant)return;
     var r=await _sb.rpc('perfil_opcao_renomear',{p_id:id,p_nome:nome});
-    if(r.error){toast('Não foi possível renomear: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');inp.value=ant;return;}
+    if(r.error){toast('Não foi possível renomear a opção de situação funcional: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');inp.value=ant;return;}
     inp.dataset.nomeAnt=nome;var o=OP.lista.find(function(x){return x.id===id;});if(o)o.nome=nome;opcoesMudaram=true;
     toast('Opção renomeada'+(r.data&&r.data.clientes_atualizados?' ('+r.data.clientes_atualizados+' fichas atualizadas)':'')+'.');
   });
@@ -543,7 +543,7 @@ function ligar(){
     if(OP.lista.some(function(o){return norm(o.nome)===norm(nome);})){toast('Essa opção já existe.');return;}
     var ordem=OP.lista.reduce(function(m,o){return Math.max(m,o.ordem||0);},0)+1;
     var r=await _sb.from('etiquetas_catalogo').insert({categoria:'perfil_situacao_funcional',nome:nome,cor:'#64748b',ordem:ordem}).select('id,nome,ordem,ativo').single();
-    if(r.error){toast('Não foi possível adicionar: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+    if(r.error){toast('Não foi possível adicionar a opção de situação funcional: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
     OP.lista.push(r.data);$('novaOpcao').value='';desenharOpcoesSit();opcoesMudaram=true;
   }
   $('btnNovaOpcao').addEventListener('click',nova);
@@ -565,7 +565,7 @@ async function init(){
   await aplicarParametros();
   await buscar();
 }
-init().catch(function(e){toast('Erro ao abrir: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){toast('Não foi possível abrir a busca de clientes por perfil: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
 </body>
 </html>

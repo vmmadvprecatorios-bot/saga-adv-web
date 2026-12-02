@@ -11,7 +11,20 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612020959',itens:[
+{d:'2026-12-02',versao:'202612021229',itens:[
+ 'Tarefas de prazo que vêm de intimação: o responsável conclui, comenta e muda a coluna; título, prazo e responsável só são alterados pelo Dr. Victor e pela Hevelyn.',
+ 'Ficha do cliente: no título do Processo e do Painel lateral, botões Abrir tudo e Recolher tudo só daquele lado, e a chavinha Um de cada vez (abrir um bloco fecha o que estava aberto ali).',
+ 'O tema não pisca mais ao trocar de tela: quem usa o modo claro (inclusive Vidro com foto de fundo) não vê mais a tela passar pelo escuro, nem logo depois de uma versão nova.',
+ 'Janelas com partes que rolam (como a do colaborador no Ponto): a roda do mouse rola a parte que está embaixo do mouse; fora da janela nada rola.',
+ 'Agenda do escritório: os prazos das tarefas que vieram de intimação aparecem para toda a equipe no dia do prazo, com o código do cliente; clique para abrir a tarefa.',
+ 'Conferência da consulta (Pedido de busca) em cliente do Jurídico: o sistema preenche sozinho só o que estava vazio (nascimento, nome da mãe, profissão, órgão, cargo, situação vital).',
+ 'Ficha do cliente: telefones, e-mails e endereços mostram até 4 de cada vez e o resto rola dentro do quadro; Linha do tempo, Andamentos do tribunal e Comentários ficam juntos no fim.',
+ 'Botão do tribunal: o menu com os links abre ao lado do botão e dentro da tela, também com a letra maior.'
+,
+ 'Revisão de textos em Precatórios e RPV, Autos para baixar, Clientes por perfil e Fichas do agente: palavras mais claras e erros que dizem o que não deu certo.',
+ 'Autos para baixar: o botão "Subir autos" agora se chama "Enviar autos" e "Guardar e mandar para a Luísa" virou "Salvar e enviar para análise".',
+ 'Clientes por perfil: "Esconder filtros" virou "Ocultar filtros" e o ano de ingresso em branco mostra "Não informado".',
+
  'Para aprovar agora tem abas por setor, com o número de pendências em cada uma: Intimações, Petições, Diligenciamentos, Relatórios ao cliente, Levantamentos e Recados.',
  'Petições dividida em partes: prontas para revisar, pedidos esperando o "Pode fazer", em preparo, aguardando pendência e depois. Petição pronta e pendência da Renata também avisam no sino.',
  'Novo botão "+ Pedir à Luísa / Renata": pede um levantamento (por exemplo, por que alguns clientes ainda não foram protocolados) ou um relatório para o cliente. A resposta vem com um cartão por cliente, com botões para criar a tarefa, pedir a peça ou marcar como visto.',

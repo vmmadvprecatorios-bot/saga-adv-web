@@ -20,12 +20,14 @@
     {k:'processo',col:'meio',nome:'Processo (situação, fase, etiquetas, petição)'},
     {k:'dados',col:'meio',nome:'Dados do processo'},
     {k:'recursos',col:'meio',nome:'Recursos deste processo',resumo:function(c){var b=c.querySelector('.rec-tit b');return b?n(b.textContent,'recurso','recursos'):'nenhum';}},
-    {k:'andamentos',col:'meio',nome:'Andamentos no tribunal (CNJ)',resumo:function(c){var b=c.querySelector('.and-tit b');return b?n(b.textContent,'andamento','andamentos'):'';}},
     {k:'resumo_agente',col:'meio',nome:'Resumo do agente de petições'},
     {k:'checklists',col:'meio',nome:'Listas de verificação',resumo:function(c){var q=c.querySelectorAll('.checklist-bloco').length;return q?n(q,'lista de verificação','listas de verificação'):'nenhum';}},
     {k:'atendimentos',col:'meio',nome:'Atendimentos'},
-    // 21/11 (ideia 3 do check-up): começa FECHADO e só carrega quando a pessoa abre (saga_linha_tempo.js)
+    // 02/12 (Dr. Victor): os blocos do histórico do processo ficam JUNTOS no fim da coluna do meio, nesta ordem:
+    // Linha do tempo → Andamentos no tribunal (CNJ) → Comentários e histórico.
+    // 21/11 (ideia 3 do check-up): a Linha do tempo começa FECHADA e só carrega quando a pessoa abre (saga_linha_tempo.js)
     {k:'linha_tempo',col:'meio',nome:'Linha do tempo',fechadoPadrao:true},
+    {k:'andamentos',col:'meio',nome:'Andamentos no tribunal (CNJ)',resumo:function(c){var b=c.querySelector('.and-tit b');return b?n(b.textContent,'andamento','andamentos'):'';}},
     {k:'comentarios',col:'meio',nome:'Comentários e histórico',resumo:function(c){var q=c.querySelectorAll('#timeline .item-timeline:not(.evento-sistema)').length;return q?n(q,'comentário','comentários'):'nenhum comentário';}},
     {k:'retorno',col:'lado',nome:'Retorno agendado',resumo:function(c){var t=c.querySelector('#blocoRetorno .titulo-retorno,#blocoRetorno h4,#blocoRetorno strong,#blocoRetorno b');return t?curto(t.textContent):'';}},
     {k:'partes',col:'lado',nome:'Partes do processo',resumo:function(c){var t=c.querySelector('#secaoPartes > .secao-titulo');var m=t&&t.textContent.match(/\((\d+)\)/);return m?n(m[1],'parte','partes'):'';}},
@@ -78,13 +80,23 @@
   function estadoVisual(b,aberto){b.el.classList.toggle('fb-fechado',!aberto);b.cab.setAttribute('aria-expanded',aberto?'true':'false');
     b.cab.title=aberto?'Recolher este bloco':'Abrir este bloco';if(!aberto)atualizarResumo(b);else b.res.textContent='';}
   function atualizarResumo(b){var t='';try{t=b.def.resumo?b.def.resumo(b.corpo):'';}catch(e){}if(b.res.textContent!==t)b.res.textContent=t;}
-  function abrirFechar(k,abrir,semAnimar){var b=B[k];if(!b)return;var aberto=!b.el.classList.contains('fb-fechado');if(aberto===abrir)return;
+  /* 02/12 (Dr. Victor): "UM DE CADA VEZ" por módulo (Processo = coluna do meio, Painel lateral = coluna da lateral; chaves
+     separadas). Ligada, abrir um bloco fecha sozinho o que estava aberto NAQUELE módulo (sanfona, com o movimento do
+     sistema). Lembrada em localStorage 'saga-ficha-sanfona-meio' / '-lado' (acompanha a conta pelo sagaSinc).
+     "Abrir tudo" continua abrindo todos, mesmo com a chave ligada. */
+  var SANF='saga-ficha-sanfona-';
+  function sanfona(col){try{return localStorage.getItem(SANF+col)==='1';}catch(e){return false;}}
+  function sanfonaLigar(col,ligar){try{localStorage.setItem(SANF+col,ligar?'1':'0');}catch(e){}}
+  function colunaDe(k){var o=ordemAtual();return o.lado.indexOf(k)>=0?'lado':'meio';}
+  function abrirFechar(k,abrir,semAnimar,semSanfona){var b=B[k];if(!b)return;var aberto=!b.el.classList.contains('fb-fechado');if(aberto===abrir)return;
     estadoVisual(b,abrir);
     var i=P.fechados.indexOf(k);if(abrir&&i>=0)P.fechados.splice(i,1);if(!abrir&&i<0)P.fechados.push(k);gravar();
+    if(abrir&&!semSanfona){var col=colunaDe(k);if(sanfona(col))Object.keys(B).forEach(function(x){if(x!==k&&colunaDe(x)===col&&!B[x].el.classList.contains('fb-fechado'))abrirFechar(x,false,semAnimar,true);});}
     if(semAnimar||!global.sagaRecolher||b.el.hidden||b.el.offsetParent===null){b.corpo.hidden=!abrir;return;}
     global.sagaRecolher(b.corpo,!abrir);}
   function alternar(k){var b=B[k];if(b)abrirFechar(k,b.el.classList.contains('fb-fechado'));}
-  function todos(abrir){Object.keys(B).forEach(function(k){abrirFechar(k,abrir);});}
+  // col (opcional): 'meio' ou 'lado' = só os blocos daquele módulo
+  function todos(abrir,col){Object.keys(B).forEach(function(k){if(!col||colunaDe(k)===col)abrirFechar(k,abrir,false,true);});}
 
   /* ---------- colunas e ordem ---------- */
   function ordemPadrao(){var o={meio:[],lado:[]};BLOCOS.forEach(function(d){o[d.col].push(d.k);});return o;}
@@ -172,6 +184,6 @@
     var orig=Element.prototype.scrollIntoView;
     if(!orig._fichaBlocos){var novo=function(){try{abrirOndeEsta(this);}catch(e){}return orig.apply(this,arguments);};novo._fichaBlocos=true;Element.prototype.scrollIntoView=novo;}
   }
-  global.SagaFichaBlocos={abrir:abrir,fechar:function(k){abrirFechar(k,false);},todos:todos,colunas:mudarColunas,organizar:organizar,BLOCOS:BLOCOS};
+  global.SagaFichaBlocos={abrir:abrir,fechar:function(k){abrirFechar(k,false);},todos:todos,colunas:mudarColunas,organizar:organizar,BLOCOS:BLOCOS,sanfona:sanfona,sanfonaLigar:sanfonaLigar};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })(window);

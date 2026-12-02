@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612020959"></script>
+<script src="saga_guard.js?v=202612021229"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -88,7 +88,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md,html.sem-movimento .seta{trans
   .ent{min-width:0;width:100%;flex-basis:100%}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612020959">
+<link rel="stylesheet" href="saga_tema.css?v=202612021229">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -99,7 +99,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md,html.sem-movimento .seta{trans
   <div class="page-head">
     <div>
       <h1>Autos para baixar</h1>
-      <p>Processos ATIVOS do Jurídico que ainda não têm o resumo do agente (ou cujo resumo ficou para trás) e precisam dos autos para a Luísa e a Renata conhecerem o processo. Baixe os autos no site do tribunal e toque em <b>Subir autos</b>: o PDF é lido neste computador, vai para a pasta do cliente (Autos) e a Luísa faz o resumo e a estratégia (<b>Analisar agora</b> chama ela na hora); a proposta vai para <b>Para aprovar</b> e, aprovada, o processo ganha a etiqueta "Autos analisados" e sai da fila. Senhas e token do tribunal nunca passam pelo SAGA.</p>
+      <p>Processos ativos do Jurídico sem resumo do agente ou com resumo desatualizado. Baixe os autos no site do tribunal e clique em <b>Enviar autos</b>. O PDF é lido neste computador e salvo na pasta Autos do cliente. A Luísa prepara o resumo e a estratégia. Use <b>Analisar agora</b> para iniciar a análise imediatamente. A proposta aparece em <b>Para aprovar</b>. Após a aprovação, o processo recebe a etiqueta "Autos analisados" e sai da fila. Senhas e token do tribunal nunca passam pelo SAGA.</p>
     </div>
     <div class="cab-acoes">
       <button class="btn" type="button" id="btnLimite" hidden>Limite por dia</button>
@@ -110,7 +110,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md,html.sem-movimento .seta{trans
   <div class="numeros" id="numeros"></div>
   <div class="barra">
     <div class="pills" role="group" aria-label="Tribunal" id="pTrib"></div>
-    <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, código ou número">
+    <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, código ou número do processo">
   </div>
   <div id="area"></div>
 </main>
@@ -130,10 +130,10 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612020959"></script>
-<script src="saga_tribunais.js?v=202612020959"></script>
-<script src="saga_leitor_docs.js?v=202612020959"></script>
-<script src="saga_autos_subir.js?v=202612020959"></script>
+<script src="saga_ui.js?v=202612021229"></script>
+<script src="saga_tribunais.js?v=202612021229"></script>
+<script src="saga_leitor_docs.js?v=202612021229"></script>
+<script src="saga_autos_subir.js?v=202612021229"></script>
 <script>
 /* =====================================================================
    SAGA · Autos para baixar (blocos 290-292; 20/11/2026, pedido do Dr. Victor)
@@ -176,12 +176,12 @@ function filtrados(){
 function desenharNumeros(){
   var d=A.dados||{},c=d.contagens||{};
   var cx=[
-    {n:d.restante_hoje||0,t:'para baixar hoje (limite '+(d.limite_dia||5)+' por dia; '+plural(d.baixados_hoje||0,'baixado','baixados')+' hoje)',dest:true},
-    {n:c.na_fila||0,t:'na fila (sem resumo ou a atualizar)'},
+    {n:d.restante_hoje||0,t:'para baixar hoje (limite de '+(d.limite_dia||5)+' por dia, '+plural(d.baixados_hoje||0,'baixado','baixados')+' hoje)',dest:true},
+    {n:c.na_fila||0,t:'na fila (sem resumo ou com resumo desatualizado)'},
     {n:c.faixa_1||0,t:'com intimação aberta ou peça pedida'},
     {n:c.aguardando_analise||0,t:'baixados, aguardando a análise'},
     {n:c.em_dia||0,t:'com o resumo do agente em dia'},
-    {n:c.sem_numero||0,t:'ainda sem número (sem autos; contexto da ficha)'}
+    {n:c.sem_numero||0,t:'sem número do processo'}
   ];
   $('numeros').innerHTML=cx.map(function(k){return '<div class="num'+(k.dest?' destaque':'')+'"><b>'+esc(k.n)+'</b><span>'+esc(k.t)+'</span></div>';}).join('');
 }
@@ -193,7 +193,7 @@ function desenharTribunais(){
 function htmlItem(x){
   var f=linkFicha(x),m=x.marca||null,ms=m&&m.situacao;
   var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=SagaTribunais.icone(x.numero);}catch(e){}
-  var selos='<span class="selo trib">'+esc(x.tribunal||'?')+'</span><span class="selo f'+esc(x.faixa)+'">'+esc(x.motivo)+'</span>';
+  var selos='<span class="selo trib">'+esc(x.tribunal||'Tribunal não informado')+'</span><span class="selo f'+esc(x.faixa)+'">'+esc(x.motivo)+'</span>';
   if(x.situacao==='a_atualizar'&&x.resumo_em)selos+='<span class="selo amarelo">Resumo de '+esc(dataBR(x.resumo_em))+'</span>';
   if(x.ultima_intimacao&&x.faixa!==3)selos+='<span class="selo">Última intimação '+esc(dataBR(x.ultima_intimacao))+'</span>';
   if(x.sigilo)selos+='<span class="selo amarelo">Sigilo</span>';
@@ -220,7 +220,7 @@ function grupo(chave,titulo,sub,lista,copiar,fechadoPadrao){
 }
 function desenhar(){
   if(A.erro){
-    $('erro').innerHTML='<div class="erro-caixa"><b>Não consegui carregar a fila de autos.</b>Motivo: '+esc(A.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';
+    $('erro').innerHTML='<div class="erro-caixa"><b>Não foi possível carregar a fila de autos.</b>Motivo: '+esc(A.erro)+'<br>Clique em "Atualizar". Se o erro continuar, envie esta mensagem ao administrador.</div>';
     if(!A.dados){$('numeros').innerHTML='';$('area').innerHTML='';return;}
   }else $('erro').innerHTML='';
   if(!A.dados)return;
@@ -236,12 +236,12 @@ function desenhar(){
   if(!itens().length){
     $('area').innerHTML=(window.SagaAutos?SagaAutos.htmlTopo():'')+'<div class="grupo"><div class="vazio"><b>Nenhum processo na fila.</b>Todos os processos ativos com número já têm o resumo do agente em dia.</div></div>';return;
   }
-  if(!l.length){$('area').innerHTML='<div class="grupo"><div class="vazio"><b>Nada encontrado com este filtro.</b></div></div>';return;}
+  if(!l.length){$('area').innerHTML='<div class="grupo"><div class="vazio"><b>Nenhum processo encontrado. Tente mudar o filtro.</b></div></div>';return;}
   var d=A.dados;
   if(window.SagaAutos)h+=SagaAutos.htmlTopo();
-  if(!A.trib&&!A.busca&&(d.restante_hoje||0)===0)h+='<div class="aviso"><b>O lote de hoje está feito</b> ('+plural(d.baixados_hoje||0,'processo baixado','processos baixados')+', limite '+d.limite_dia+' por dia). A fila continua amanhã; para baixar mais hoje, o administrador pode subir o limite.</div>';
-  h+=grupo('lote','Lote de hoje','Os primeiros da fila, até o limite do dia. Copie os números, baixe os autos no tribunal e toque em "Subir autos" (a Luísa analisa e a proposta vai para Para aprovar).',lote,true,false);
-  h+=grupo('baixados','Baixados: aguardando a análise','Autos subidos aqui (a Luísa analisa) ou salvos na pasta 01 Entrada do computador; saem daqui quando a análise é aprovada ou a ficha do agente chega ao SAGA.',baix,false,false);
+  if(!A.trib&&!A.busca&&(d.restante_hoje||0)===0)h+='<div class="aviso"><b>O lote de hoje foi concluído</b> ('+plural(d.baixados_hoje||0,'processo baixado','processos baixados')+', limite '+d.limite_dia+' por dia). A fila continua amanhã. Para baixar mais processos hoje, o administrador pode aumentar o limite.</div>';
+  h+=grupo('lote','Lote de hoje','Primeiros processos da fila, até o limite do dia. Copie os números, baixe os autos no tribunal e clique em "Enviar autos". A Luísa faz a análise, e a proposta aparece em "Para aprovar".',lote,true,false);
+  h+=grupo('baixados','Baixados: aguardando a análise','Autos enviados por esta tela ou salvos na pasta 01 Entrada do computador. Eles saem da lista quando a análise é aprovada ou a ficha do agente chega ao SAGA.',baix,false,false);
   [1,2,3,4,5].forEach(function(f){
     var lf=resto.filter(function(x){return x.faixa===f;});
     h+=grupo('f'+f,f+'. '+FAIXAS[f],plural(lf.length,'processo','processos'),lf,true,f>=4);
@@ -254,15 +254,15 @@ function copiar(chave){
   if(chave==='lote')sel=l.filter(function(x){return x.lote_de_hoje;});
   else{var f=Number(String(chave).slice(1));sel=l.filter(function(x){return x.faixa===f&&!x.lote_de_hoje&&!(x.marca&&(x.marca.situacao==='baixado'||x.marca.situacao==='dispensado'));});}
   var txt=sel.map(function(x){return cnj(x.numero);}).join('\n');
-  if(!txt){toast('Nada para copiar.','error');return;}
+  if(!txt){toast('Nenhum número de processo para copiar.','error');return;}
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject(new Error('sem área de transferência'))).then(function(){
     toast(plural(sel.length,'número copiado','números copiados')+(A.trib?' ('+A.trib+')':'')+'.','success');
-  }).catch(function(e){toast('Não consegui copiar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'')+'. Selecione os números na tela.','error');});
+  }).catch(function(e){toast('Não foi possível copiar os números dos processos: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'')+'. Selecione os números na tela.','error');});
 }
 async function marcar(id,acao,obs){
   var r=await _sb.rpc('autos_fila_marcar',{p_processo:id,p_acao:acao,p_obs:obs||null});
-  if(r.error){toast('Não consegui marcar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'erro desconhecido'),'error');return false;}
-  toast({pegar:'Marcado: você vai baixar.',baixei:'Marcado como baixado. Sai da fila quando a ficha do agente chegar.',dispensar:'Dispensado.',voltar:'Voltou para a fila.'}[acao]||'Feito.','success');
+  if(r.error){toast('Não foi possível atualizar a situação dos autos na fila: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'erro desconhecido'),'error');return false;}
+  toast({pegar:'Você ficou responsável por baixar os autos.',baixei:'Autos marcados como baixados. O processo sai da fila quando a ficha do agente chegar.',dispensar:'Dispensado.',voltar:'Voltou para a fila.'}[acao]||'Feito.','success');
   await carregar();return true;
 }
 // janela (dispensar / limite)
@@ -271,11 +271,11 @@ function abrirJanela(tipo,x){
   var ehLim=tipo==='limite';
   $('jCampo').hidden=ehLim;$('jNum').hidden=!ehLim;
   if(ehLim){
-    $('jTitulo').textContent='Limite por dia';$('jSub').textContent='Quantos processos baixar e analisar por dia (1 a 30). Cada análise de autos gasta o uso da assinatura do Claude: comece pequeno.';
+    $('jTitulo').textContent='Limite por dia';$('jSub').textContent='Informe quantos processos podem ser baixados e analisados por dia, de 1 a 30. Cada análise consome parte do limite da assinatura, então comece com poucos processos.';
     $('jRotulo').textContent='Processos por dia';$('jRotulo').htmlFor='jNum';$('jNum').value=String((A.dados&&A.dados.limite_dia)||5);$('jOk').textContent='Salvar limite';
   }else{
     $('jTitulo').textContent='Dispensar da fila';$('jSub').textContent=(x.cliente||'')+' · '+cnj(x.numero);
-    $('jRotulo').textContent='Motivo (obrigatório)';$('jRotulo').htmlFor='jCampo';$('jCampo').value='';$('jCampo').placeholder='Ex.: processo em segredo de justiça sem acesso; autos já estão com o parceiro';$('jOk').textContent='Dispensar';
+    $('jRotulo').textContent='Motivo (obrigatório)';$('jRotulo').htmlFor='jCampo';$('jCampo').value='';$('jCampo').placeholder='Ex.: os autos já foram enviados pelo parceiro';$('jOk').textContent='Dispensar';
   }
   $('janela').classList.add('aberto');setTimeout(function(){(ehLim?$('jNum'):$('jCampo')).focus();},60);
 }
@@ -288,11 +288,11 @@ async function confirmarJanela(){
     $('jOk').disabled=true;
     var r=await _sb.rpc('autos_fila_config_salvar',{p_limite:n});
     $('jOk').disabled=false;
-    if(r.error){$('jErro').textContent='Não consegui salvar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'');return;}
+    if(r.error){$('jErro').textContent='Não foi possível salvar o limite diário: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'');return;}
     fecharJanela();toast('Limite salvo: '+n+' por dia.','success');await carregar();return;
   }
   var obs=$('jCampo').value.trim();
-  if(obs.length<5){$('jErro').textContent='Escreva o motivo (mínimo 5 letras).';return;}
+  if(obs.length<5){$('jErro').textContent='Escreva um motivo com pelo menos 5 caracteres.';return;}
   $('jOk').disabled=true;var ok=await marcar(j.x.processo_id,'dispensar',obs);$('jOk').disabled=false;
   if(ok)fecharJanela();
 }
@@ -338,7 +338,7 @@ async function init(){
   if(window.SagaAutos)SagaAutos.aoMudar=carregar;
   await carregar();
 }
-init().catch(function(e){A.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
+init().catch(function(e){A.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Não foi possível abrir a tela de autos.';desenhar();});
 </script>
 </body>
 </html>

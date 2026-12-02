@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612020959"></script>
+<script src="saga_guard.js?v=202612021229"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -70,7 +70,7 @@ html[data-cor="grafite"] body[data-theme="dark"] .btn-ouro,html[data-cor="grafit
 @media(max-width:760px){.dv-tab thead{display:none}.dv-tab tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--border-soft)}.dv-tab td{border:0;padding:2px 0;background:transparent!important}.dv-tab tr{border-radius:10px}.dv-tab td.dv-campo,.dv-tab td.dv-acoes-td{grid-column:1/-1}.dv-tab td[data-r]::before{content:attr(data-r);display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.dv-tab .dv-acoes{justify-content:flex-start}}
 @media(max-width:760px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.it-topo{grid-template-columns:minmax(0,1fr)}.it-acoes{justify-content:flex-start}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612020959">
+<link rel="stylesheet" href="saga_tema.css?v=202612021229">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -81,12 +81,12 @@ html[data-cor="grafite"] body[data-theme="dark"] .btn-ouro,html[data-cor="grafit
   <div class="page-head">
     <div>
       <h1>Fichas do agente</h1>
-      <p>O que o agente de petições mandou ao SAGA depois de gravar a ficha do cliente. Quando o número do processo bate com um processo do SAGA, o resumo entra sozinho na ficha do cliente. Aqui ficam os casos que precisam de você: processo ainda não cadastrado, número faltando ou repetido. Só o administrador geral vê esta tela.</p>
+      <p>Consulte as fichas enviadas pelo agente de petições. Quando o número corresponde a um processo do SAGA, o resumo entra automaticamente na ficha do cliente. Revise os casos de processos ainda sem cadastro e de números ausentes ou repetidos. Só o administrador geral vê esta tela.</p>
     </div>
     <div class="botoes"><button class="btn" type="button" id="btnAtualizar">Atualizar</button></div>
   </div>
   <div class="barra">
-    <div class="pills" id="pills" role="tablist" aria-label="Situação">
+    <div class="pills" id="pills" role="tablist" aria-label="Filtrar fichas por situação">
       <button class="pill active" type="button" data-sit="pendente">Pendentes<b id="nPendente"></b></button>
       <button class="pill" type="button" data-sit="divergencias">Divergências<b id="nDivergencias"></b></button>
       <button class="pill" type="button" data-sit="aplicada">Aplicadas<b id="nAplicada"></b></button>
@@ -106,7 +106,7 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612020959"></script>
+<script src="saga_ui.js?v=202612021229"></script>
 <script>
 /* =====================================================================
    SAGA · Fichas do agente (T122): lê ponte_obsidian_entradas (bloco 123); só o administrador geral
@@ -161,7 +161,7 @@ async function buscar(){
   if(P.sit==='divergencias'){
     if(!P.cols){var rc=await _sb.from('lista_colunas').select('id,nome,tipo,opcoes');P.cols=rc.data||[];}
     var dv=await carregarDivergencias();if(pedido!==P.pedido)return;
-    if(dv.erro){$('area').innerHTML='<div class="lista"><div class="vazio"><b>Não foi possível abrir</b>'+esc(dv.erro.message)+'</div></div>';return;}
+    if(dv.erro){$('area').innerHTML='<div class="lista"><div class="vazio"><b>Não foi possível carregar as divergências</b>'+esc(dv.erro.message)+'</div></div>';return;}
     P.linhas=dv.lista;P.procs={};
     var idsD=P.linhas.map(function(l){return l.processo_id;});
     if(idsD.length){var qd=await _sb.from('processos').select('id,pessoa_id,numero_processo_cnj,pessoas(nome_completo)').in('id',idsD);(qd.data||[]).forEach(function(p){P.procs[p.id]=p;});}
@@ -169,7 +169,7 @@ async function buscar(){
   }
   var r=await _sb.from('ponte_obsidian_entradas').select('id,recebido_em,numero_processo,cliente,dados,situacao,processo_id,motivo,resolvido_em').eq('situacao',P.sit).order('recebido_em',{ascending:false}).limit(300);
   if(pedido!==P.pedido)return;
-  if(r.error){$('area').innerHTML='<div class="lista"><div class="vazio"><b>Não foi possível abrir</b>'+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</div></div>';return;}
+  if(r.error){$('area').innerHTML='<div class="lista"><div class="vazio"><b>Não foi possível carregar as fichas do agente</b>'+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</div></div>';return;}
   P.linhas=r.data||[];
   var ids=[...new Set(P.linhas.map(function(l){return l.processo_id;}).filter(Boolean))];
   P.procs={};
@@ -183,30 +183,30 @@ function detalhe(d){
   if(Array.isArray(d.linha_tempo)&&d.linha_tempo.length)h+='<h4>Linha do tempo</h4><p>'+d.linha_tempo.map(function(e){return esc((e.data||'')+' · '+(e.evento||''));}).join('\n')+'</p>';
   if(Array.isArray(d.pecas)&&d.pecas.length)h+='<h4>Peças</h4><p>'+d.pecas.map(function(e){return esc((e.data||'')+' · '+(e.peca||e.titulo||'')+(e.situacao?' ('+e.situacao+')':''));}).join('\n')+'</p>';
   (Array.isArray(d.outros)?d.outros:[]).forEach(function(o){if(o&&o.texto)h+='<h4>'+esc(o.titulo||'Outras informações')+'</h4><p>'+esc(o.texto)+'</p>';});
-  return h||'<p>Sem conteúdo.</p>';
+  return h||'<p>Esta ficha não contém detalhes.</p>';
 }
 function desenhar(){
   var area=$('area');
   if(!P.linhas.length){
-    var txt={pendente:'Nenhuma pendência. Tudo o que o agente mandou já entrou no SAGA.',aplicada:'Nada aplicado ainda.',descartada:'Nada descartado.'}[P.sit];
-    area.innerHTML='<div class="lista"><div class="vazio"><b>Nada por aqui</b>'+esc(txt)+'</div></div>';$('resumoTopo').textContent='';return;
+    var txt={pendente:'Nenhuma ficha recebida está pendente de revisão.',aplicada:'Nenhuma ficha foi aplicada até agora.',descartada:'Nenhuma ficha foi descartada.'}[P.sit];
+    area.innerHTML='<div class="lista"><div class="vazio"><b>Nenhuma ficha nesta situação</b>'+esc(txt)+'</div></div>';$('resumoTopo').textContent='';return;
   }
   area.innerHTML='<div class="lista">'+P.linhas.map(function(l){
     var pr=l.processo_id&&P.procs[l.processo_id];
     var sub=(l.numero_processo?fmtCnj(l.numero_processo):'Sem número do processo')+' · recebida em '+quando(l.recebido_em);
     var motivo=l.situacao==='pendente'?(l.motivo||'Pendente'):(l.situacao==='aplicada'?'Aplicada'+(pr?' em '+(pr.pessoas&&pr.pessoas.nome_completo||'')+' ('+fmtCnj(pr.numero_processo_cnj)+')':''):'Descartada');
-    var acoes='<button class="btn" type="button" data-ver="'+l.id+'" aria-expanded="'+(!!P.abertos[l.id])+'">'+(P.abertos[l.id]?'Esconder':'Ver o que veio')+'</button>';
-    if(l.situacao==='pendente')acoes+='<button class="btn" type="button" data-ligar="'+l.id+'">Ligar a um processo</button><button class="btn" type="button" data-descartar="'+l.id+'">Descartar</button>';
+    var acoes='<button class="btn" type="button" data-ver="'+l.id+'" aria-expanded="'+(!!P.abertos[l.id])+'">'+(P.abertos[l.id]?'Ocultar detalhes':'Ver detalhes')+'</button>';
+    if(l.situacao==='pendente')acoes+='<button class="btn" type="button" data-ligar="'+l.id+'">Vincular a um processo</button><button class="btn" type="button" data-descartar="'+l.id+'">Descartar</button>';
     if(pr)acoes+='<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>';
     return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(l.cliente||'(sem nome)')+'</div><div class="it-sub">'+esc(sub)+'</div><span class="it-motivo" style="--c:'+CORES[l.situacao]+'">'+esc(motivo)+'</span></div><div class="it-acoes">'+acoes+'</div></div>'+
       '<div class="it-detalhe" id="det-'+l.id+'"'+(P.abertos[l.id]?'':' hidden')+'>'+detalhe(l.dados)+'</div>'+
       '<div class="ligar" id="lig-'+l.id+'" hidden><input class="busca" type="search" placeholder="Digite o número do processo ou o nome do cliente..." data-busca-proc="'+l.id+'"><div class="res-proc" id="res-'+l.id+'"></div></div></div>';
   }).join('')+'</div>';
-  $('resumoTopo').textContent=P.linhas.length+' ficha'+(P.linhas.length===1?'':'s')+(P.sit==='pendente'?' esperando você.':'.');
+  $('resumoTopo').textContent=P.linhas.length+' ficha'+(P.linhas.length===1?'':'s')+(P.sit==='pendente'?' aguardando revisão.':'.');
 }
 function desenharDiv(){
   var area=$('area');
-  if(!P.linhas.length){area.innerHTML='<div class="lista"><div class="vazio"><b>Nada para decidir</b>Quando o agente mandar um dado diferente do que já está no SAGA, ele aparece aqui.</div></div>';$('resumoTopo').textContent='';return;}
+  if(!P.linhas.length){area.innerHTML='<div class="lista"><div class="vazio"><b>Nenhuma divergência para revisar</b>Dados enviados pelo agente que diferem dos dados do SAGA aparecem aqui para revisão.</div></div>';$('resumoTopo').textContent='';return;}
   area.innerHTML='<div class="lista">'+P.linhas.map(function(l){
     var pr=P.procs[l.processo_id];
     var nome=pr&&pr.pessoas&&pr.pessoas.nome_completo||l.cliente||'(sem nome)';
@@ -214,7 +214,7 @@ function desenharDiv(){
     var linhas=l.abertas.map(function(d){
       var k=l.id+'|'+d.campo;
       return '<tr data-dv="'+esc(k)+'"><td class="dv-campo">'+esc(nomeDiv(d.campo))+'</td><td data-r="No SAGA">'+esc(valorDiv(d.campo,d.no_saga))+'</td><td data-r="O agente mandou" class="dv-novo">'+esc(valorDiv(d.campo,d.agente))+'</td>'+
-        '<td class="dv-acoes-td"><div class="dv-acoes"><button class="btn" type="button" data-dv-escolha="saga" data-dv-k="'+esc(k)+'">Manter o do SAGA</button><button class="btn" type="button" data-dv-escolha="agente" data-dv-k="'+esc(k)+'">Usar o do agente</button></div></td></tr>';
+        '<td class="dv-acoes-td"><div class="dv-acoes"><button class="btn" type="button" data-dv-escolha="saga" data-dv-k="'+esc(k)+'">Manter o valor do SAGA</button><button class="btn" type="button" data-dv-escolha="agente" data-dv-k="'+esc(k)+'">Usar o valor do agente</button></div></td></tr>';
     }).join('');
     return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(nome)+'</div><div class="it-sub">'+esc(sub)+'</div><span class="it-motivo" style="--c:#d97706">'+l.abertas.length+' dado'+(l.abertas.length===1?'':'s')+' para decidir</span></div><div class="it-acoes">'+(pr?'<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>':'')+'</div></div>'+
       '<table class="dv-tab"><thead><tr><th>Campo</th><th>No SAGA</th><th>O agente mandou</th><th></th></tr></thead><tbody>'+linhas+'</tbody></table></div>';
@@ -226,12 +226,12 @@ async function decidir(k,escolha,btn){
   var i=k.indexOf('|'),entrada=k.slice(0,i),campo=k.slice(i+1);
   var l=P.linhas.find(function(x){return x.id===entrada;});var d=l&&l.abertas.find(function(x){return x.campo===campo;});
   if(escolha==='agente'){
-    var ok=window.sagaConfirmar?await sagaConfirmar('Usar o valor do agente?','"'+nomeDiv(campo)+'" passa de '+valorDiv(campo,d&&d.no_saga)+' para '+valorDiv(campo,d&&d.agente)+'. A troca fica no Registro de atividades.','Usar o do agente',false):confirm('Usar o valor do agente?');
+    var ok=window.sagaConfirmar?await sagaConfirmar('Usar o valor do agente?','"'+nomeDiv(campo)+'" passa de '+valorDiv(campo,d&&d.no_saga)+' para '+valorDiv(campo,d&&d.agente)+'. A troca fica no Registro de atividades.','Usar o valor do agente',false):confirm('Usar o valor do agente?');
     if(!ok)return;
   }
   var tr=btn.closest('tr');tr.querySelectorAll('button').forEach(function(b){b.disabled=true;});
   var r=await _sb.rpc('ponte_obsidian_divergencia',{p_entrada:entrada,p_campo:campo,p_escolha:escolha});
-  if(r.error){toast('Não foi possível: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');tr.querySelectorAll('button').forEach(function(b){b.disabled=false;});return;}
+  if(r.error){toast('Não foi possível salvar a decisão sobre a divergência: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');tr.querySelectorAll('button').forEach(function(b){b.disabled=false;});return;}
   toast(escolha==='agente'?'Valor do agente gravado no SAGA.':'Mantido o valor do SAGA.','success');
   l.abertas=l.abertas.filter(function(x){return x.campo!==campo;});
   var depois=function(){contar();if(!l.abertas.length){P.linhas=P.linhas.filter(function(x){return x!==l;});var it=$('it-'+entrada);if(it&&window.sagaRecolher)sagaRecolher(it,true,desenharDiv);else desenharDiv();}else desenharDiv();};
@@ -256,16 +256,16 @@ async function buscarProcessos(id,termo){
     var ids=(pe.data||[]).map(function(x){return x.id;});
     if(ids.length){var r3=await _sb.from('processos').select('id,pessoa_id,numero_processo_cnj,pessoas(nome_completo)').eq('excluido_logico',false).in('pessoa_id',ids).limit(30);lista=r3.data||[];}
   }
-  res.innerHTML=lista.length?lista.map(function(p){return '<button type="button" data-escolher="'+id+'|'+p.id+'">'+esc(p.pessoas&&p.pessoas.nome_completo||'(sem nome)')+'<small>'+esc(fmtCnj(p.numero_processo_cnj)||'sem número')+'</small></button>';}).join(''):'<div class="vazio" style="padding:12px">Nenhum processo encontrado. Se ele ainda não existe, cadastre no SAGA e depois peça ao agente para mandar a ficha de novo: ela entra sozinha.</div>';
+  res.innerHTML=lista.length?lista.map(function(p){return '<button type="button" data-escolher="'+id+'|'+p.id+'">'+esc(p.pessoas&&p.pessoas.nome_completo||'(sem nome)')+'<small>'+esc(fmtCnj(p.numero_processo_cnj)||'sem número')+'</small></button>';}).join(''):'<div class="vazio" style="padding:12px">Nenhum processo encontrado. Se ainda não foi cadastrado, cadastre-o no SAGA e peça ao agente para reenviar a ficha. Ela será vinculada automaticamente.</div>';
 }
 async function aplicar(entrada,processo){
   var l=P.linhas.find(function(x){return x.id===entrada;});
-  var msg=processo?'O resumo de "'+(l&&l.cliente||'')+'" vai para a ficha deste processo. Se o processo já tinha resumo do agente, ele é trocado por este.':'A ficha de "'+(l&&l.cliente||'')+'" sai da lista de pendências e não entra no SAGA. Você pode mandar de novo pelo agente quando quiser.';
-  var ok=window.sagaConfirmar?await sagaConfirmar(processo?'Ligar a este processo?':'Descartar esta ficha?',msg,processo?'Ligar':'Descartar',!processo):confirm(msg);
+  var msg=processo?'O resumo de "'+(l&&l.cliente||'')+'" será vinculado à ficha deste processo. Se já houver um resumo do agente, ele será substituído.':'A ficha de "'+(l&&l.cliente||'')+'" sai da lista de pendências e não entra no SAGA. Você pode pedir ao agente para reenviar a ficha.';
+  var ok=window.sagaConfirmar?await sagaConfirmar(processo?'Vincular a este processo?':'Descartar esta ficha?',msg,processo?'Vincular':'Descartar',!processo):confirm(msg);
   if(!ok)return;
   var r=await _sb.rpc('ponte_obsidian_aplicar',{p_entrada:entrada,p_processo:processo||null});
-  if(r.error){toast('Não foi possível: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
-  toast(processo?'Resumo ligado ao processo.':'Ficha descartada.','success');
+  if(r.error){toast('Não foi possível atualizar a ficha do agente: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+  toast(processo?'Resumo vinculado ao processo.':'Ficha descartada.','success');
   var el=$('it-'+entrada);
   if(el&&window.sagaRecolher)sagaRecolher(el,true,buscar);else buscar();
 }
@@ -280,7 +280,7 @@ function ligar(){
   });
   $('area').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
-    if(b.dataset.ver){var id=b.dataset.ver;P.abertos[id]=!P.abertos[id];b.textContent=P.abertos[id]?'Esconder':'Ver o que veio';b.setAttribute('aria-expanded',String(!!P.abertos[id]));recolher($('det-'+id),!P.abertos[id]);}
+    if(b.dataset.ver){var id=b.dataset.ver;P.abertos[id]=!P.abertos[id];b.textContent=P.abertos[id]?'Ocultar detalhes':'Ver detalhes';b.setAttribute('aria-expanded',String(!!P.abertos[id]));recolher($('det-'+id),!P.abertos[id]);}
     else if(b.dataset.ligar){var lg=$('lig-'+b.dataset.ligar);var abrir=lg.hidden;recolher(lg,!abrir);if(abrir){var inp=lg.querySelector('input');var l=P.linhas.find(function(x){return x.id===b.dataset.ligar;});if(inp&&!inp.value&&l&&l.cliente){inp.value=l.cliente;buscarProcessos(l.id,l.cliente);}setTimeout(function(){inp&&inp.focus();},50);}}
     else if(b.dataset.dvEscolha)decidir(b.dataset.dvK,b.dataset.dvEscolha,b);
     else if(b.dataset.descartar)aplicar(b.dataset.descartar,null);
@@ -302,7 +302,7 @@ async function init(){
     $('pills').querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x.dataset.sit===abre);});P.sit=abre;}
   await buscar();
 }
-init().catch(function(e){toast('Erro ao abrir: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){toast('Não foi possível abrir a tela de fichas do agente: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
 </body>
 </html>

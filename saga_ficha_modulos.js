@@ -8,7 +8,9 @@
      ficha (SagaFichaBlocos.colunas: 'ambas' | 'meio' | 'lado'); os dois caminhos mostram a mesma coisa.
    - Escolha do Cliente lembrada em localStorage 'saga-ficha-modulos' (acompanha a conta); as colunas ficam no
      'saga-ficha-blocos' de sempre. Movimento suave (sagaRecolher); "Efeitos de movimento" desligado troca na hora.
-   - No celular os cartões ficam empilhados e cada um recolhe. */
+   - No celular os cartões ficam empilhados e cada um recolhe.
+   - 02/12 (Dr. Victor): no título do Processo e do Painel lateral, "Abrir tudo", "Recolher tudo" (só os blocos daquele
+     módulo) e a chavinha "Um de cada vez" (sanfona do módulo; SagaFichaBlocos.sanfona/sanfonaLigar). */
 (function(){
   'use strict';
   var CHAVE='saga-ficha-modulos';
@@ -25,16 +27,29 @@
     '#fichaCliente.fm .ficha-corpo:not([data-fb-colunas="ambas"])>.fb-trilho:not([hidden]){border:1px solid var(--border-soft)!important;border-radius:14px;background:var(--panel)!important}',
     '#fichaCliente.fm>.localization-view{border:1px solid var(--border);border-radius:16px;background:var(--panel)}',
     '.fm-tit{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--border-soft);min-width:0}',
-    '.fm-tit button{all:unset;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);white-space:nowrap;padding:4px 2px;min-height:28px}',
-    '.fm-tit button,.fm-tit button:hover,.fm-tit button:focus,.fm-tit button:active{background:none!important;border:0!important;box-shadow:none!important}',
-    '.fm-tit button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}',
+    '.fm-tit [data-mod-alternar]{all:unset;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);white-space:nowrap;padding:4px 2px;min-height:28px}',
+    '.fm-tit [data-mod-alternar],.fm-tit [data-mod-alternar]:hover,.fm-tit [data-mod-alternar]:focus,.fm-tit [data-mod-alternar]:active{background:none!important;border:0!important;box-shadow:none!important}',
+    '.fm-tit [data-mod-alternar]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}',
     '.fm-seta{transition:transform .32s cubic-bezier(.22,.78,.25,1)}',
     '.fm-tit[data-fechado="1"] .fm-seta{transform:rotate(-90deg)}',
     '.fm-res{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}',
     '.fm-tit:not([data-fechado="1"]) .fm-res{visibility:hidden}',
     '.ficha-header .fm-cab-corpo[hidden]{display:none!important}',
     '.ficha-header.fm-recolhido .fm-tit{margin-bottom:8px}',
-    '@media(max-width:760px){.fm-tit button{min-height:40px}}',
+    // 02/12: Abrir tudo / Recolher tudo / Um de cada vez, SÓ dos blocos daquele módulo (botões finos)
+    '.fm-tit{flex-wrap:wrap}',
+    '.fm-acoes{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}',
+    '.fm-tit[data-fechado="1"] .fm-acoes{display:none}',
+    '.fm-mini{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;min-height:28px;border:1px solid var(--border-soft);border-radius:999px;background:var(--sb-sec,color-mix(in srgb,var(--text) 4%,transparent));color:var(--muted);font:inherit;font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s,background-color .2s}',
+    '.fm-mini:hover{color:var(--text);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}',
+    '.fm-mini:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+    '.fm-mini.active{color:var(--text);border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 16%,transparent)}',
+    '.fm-chave{position:relative;display:inline-block;width:26px;height:14px;border-radius:999px;background:color-mix(in srgb,var(--text) 18%,transparent);transition:background-color .26s cubic-bezier(.22,.78,.25,1);flex:none}',
+    '.fm-chave::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--text);opacity:.75;transition:transform .26s cubic-bezier(.22,.78,.25,1)}',
+    '.fm-mini.active .fm-chave{background:color-mix(in srgb,var(--gold) 70%,transparent)}',
+    '.fm-mini.active .fm-chave::after{transform:translateX(12px);opacity:1}',
+    'html.saga-sem-movimento .fm-chave,html.saga-sem-movimento .fm-chave::after,html.saga-sem-movimento .fm-mini{transition:none}',
+    '@media(max-width:760px){.fm-tit [data-mod-alternar]{min-height:40px}.fm-mini{min-height:40px;padding:6px 12px}.fm-acoes{margin-left:0;width:100%}}',
     'html.saga-sem-movimento .fm-seta{transition:none}',
     '.coluna-lateral>.fm-tit{grid-column:1/-1}',
     // celular (ficha estreita): as colunas não valem (cartões empilhados); cada módulo recolhe no próprio cartão
@@ -54,7 +69,11 @@
     Array.prototype.slice.call(cab.childNodes).forEach(function(n){if(n!==abas)emb.appendChild(n);});
     cab.insertBefore(emb,abas||null);
     function titulo(el,k,nome){var t=document.createElement('div');t.className='fm-tit';t.setAttribute('data-mod',k);
-      t.innerHTML='<button type="button" data-mod-alternar="'+k+'" aria-expanded="true">'+SETA+nome+'</button><span class="fm-res"></span>';
+      var acoes=k==='topo'?'':'<span class="fm-acoes" role="group" aria-label="Blocos deste módulo">'+
+        '<button type="button" class="fm-mini" data-mod-blocos="abrir" data-col="'+k+'" title="Abrir todos os blocos deste módulo">▾ Abrir tudo</button>'+
+        '<button type="button" class="fm-mini" data-mod-blocos="recolher" data-col="'+k+'" title="Recolher todos os blocos deste módulo">▸ Recolher tudo</button>'+
+        '<button type="button" class="fm-mini" role="switch" aria-checked="false" data-mod-sanfona="'+k+'" title="Ligada: abrir um bloco fecha sozinho o que estava aberto neste módulo"><span class="fm-chave" aria-hidden="true"></span>Um de cada vez</button></span>';
+      t.innerHTML='<button type="button" data-mod-alternar="'+k+'" aria-expanded="true">'+SETA+nome+'</button><span class="fm-res"></span>'+acoes;
       el.insertBefore(t,el.firstChild);return t;}
     var tCab=titulo(cab,'topo','Cliente'),tMeio=titulo(meio,'meio','Processo'),tLado=titulo(lado,'lado','Painel lateral');
 
@@ -67,7 +86,10 @@
       var visiveis=Array.prototype.slice.call(lado.querySelectorAll('[data-bloco]')).filter(function(b){return !b.hidden;}).length;
       tLado.querySelector('.fm-res').textContent=visiveis+(visiveis===1?' bloco':' blocos')+': retorno, partes, responsável, pastas, tarefas…';
     }
-    function marcar(t,fechado){t.setAttribute('data-fechado',fechado?'1':'0');var b=t.querySelector('button');b.setAttribute('aria-expanded',fechado?'false':'true');
+    function pintarSanfona(){[tMeio,tLado].forEach(function(t){var b=t.querySelector('[data-mod-sanfona]');if(!b)return;
+      var on=!!(window.SagaFichaBlocos&&SagaFichaBlocos.sanfona&&SagaFichaBlocos.sanfona(b.getAttribute('data-mod-sanfona')));
+      b.classList.toggle('active',on);b.setAttribute('aria-checked',on?'true':'false');});}
+    function marcar(t,fechado){t.setAttribute('data-fechado',fechado?'1':'0');var b=t.querySelector('[data-mod-alternar]');b.setAttribute('aria-expanded',fechado?'false':'true');
       b.title=fechado?'Abrir este módulo':'Recolher este módulo';}
     function colunas(){return corpo.getAttribute('data-fb-colunas')||'ambas';}
     function estreita(){return ficha.getBoundingClientRect().width<=760;}
@@ -79,9 +101,15 @@
     // estado guardado do Cliente
     var P=ler();
     if(P.topo){emb.hidden=true;cab.classList.add('fm-recolhido');}
-    marcar(tCab,!!P.topo);pintarColunas();
+    marcar(tCab,!!P.topo);pintarColunas();pintarSanfona();
+    window.addEventListener('saga-preferencias-chegaram',pintarSanfona);
+    window.addEventListener('storage',function(e){if(e.key&&e.key.indexOf('saga-ficha-sanfona-')===0)pintarSanfona();});
 
     document.addEventListener('click',function(e){
+      var bb=e.target.closest('[data-mod-blocos]');
+      if(bb&&ficha.contains(bb)){if(window.SagaFichaBlocos)SagaFichaBlocos.todos(bb.getAttribute('data-mod-blocos')==='abrir',bb.getAttribute('data-col'));return;}
+      var bs=e.target.closest('[data-mod-sanfona]');
+      if(bs&&ficha.contains(bs)){var col=bs.getAttribute('data-mod-sanfona');if(window.SagaFichaBlocos&&SagaFichaBlocos.sanfonaLigar)SagaFichaBlocos.sanfonaLigar(col,!SagaFichaBlocos.sanfona(col));pintarSanfona();return;}
       var b=e.target.closest('[data-mod-alternar]');if(!b||!ficha.contains(b))return;
       var k=b.getAttribute('data-mod-alternar');
       if(k==='topo'){
@@ -103,7 +131,7 @@
     if(abasEl)new MutationObserver(function(){resumos();}).observe(abasEl,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-selected']});
     setTimeout(resumos,1500);
     var tr=null;window.addEventListener('resize',function(){clearTimeout(tr);tr=setTimeout(pintarColunas,150);});
-    window.SagaFichaModulos={recolherCliente:function(f){if(!!f!==emb.hidden){var b=tCab.querySelector('button');b.click();}},resumos:resumos};
+    window.SagaFichaModulos={recolherCliente:function(f){if(!!f!==emb.hidden){var b=tCab.querySelector('[data-mod-alternar]');b.click();}},resumos:resumos};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();

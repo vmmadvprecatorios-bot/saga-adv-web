@@ -152,6 +152,9 @@ async function medir(quadros, regioes){
   return saida;
 }`;
 
+// 02/12: "foto" de fundo inventada (degradê em SVG) para o caso Vidro com FOTO
+const FOTO = 'data:image/svg+xml;base64,' + Buffer.from("<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#9ec5ff'/><stop offset='1' stop-color='#f4d9b0'/></linearGradient></defs><rect width='800' height='450' fill='url(#g)'/><circle cx='620' cy='120' r='70' fill='#fff8e0'/></svg>").toString('base64');
+
 // ---------- vigia dentro de cada tela (por quadro, pelo DOM) ----------
 const VIGIA = () => {
   const reg = [];
@@ -176,7 +179,8 @@ const VIGIA = () => {
       cobre.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + String(el.className).split(' ').join('.')) + ' op=' + (+cs.opacity).toFixed(2));
     });
     reg.push({ abs: Date.now(), t: Math.round(performance.now() - t0), vt: !!document.activeViewTransition, classes: h.className, sb: ef(sb), tb: ef(tb),
-      portao: !!(portao && parseFloat(getComputedStyle(portao).opacity) > 0.05), cobre, body: document.body ? +getComputedStyle(document.body).opacity : null });
+      portao: !!(portao && parseFloat(getComputedStyle(portao).opacity) > 0.05), cobre, body: document.body ? +getComputedStyle(document.body).opacity : null,
+      tema: document.body ? document.body.getAttribute('data-theme') : null, esquema: h.style.colorScheme || null, metal: h.classList.contains('saga-metal'), fundo: h.getAttribute('data-vidro-fundo') });
     if (reg.length < 400) requestAnimationFrame(passo);
   }
   requestAnimationFrame(passo);
@@ -188,7 +192,7 @@ const VIGIA = () => {
 
 function sessaoNoNavegador(opc) {
   const agora = Date.now();
-  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, agora: ag }) => {
+  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, foto, agora: ag }) => {
     try {
       if (sessionStorage.getItem('__sagaSemente')) return; // só na primeira tela de cada rodada
       sessionStorage.setItem('__sagaSemente', '1');
@@ -202,6 +206,8 @@ function sessaoNoNavegador(opc) {
       if (mov) localStorage.setItem('saga-movimento', mov);
       if (metal) localStorage.setItem('saga-metal', '1');
       if (claro) localStorage.setItem('saga-tema', 'light');
+      // 02/12: Vidro com FOTO de fundo (o Dr. Victor usa Azul vidro, claro, com a foto dele)
+      if (foto) { localStorage.setItem('saga-vidro-fundo', 'imagem'); localStorage.setItem('saga-vidro-imagem', foto); }
       // 01/12 (Dr. Victor): com o MENU LATERAL RECOLHIDO a troca de tela escurecia tudo e o menu voltava ABERTO
       localStorage.setItem('saga-sidebar-colapsada', recolhido ? 'true' : 'false');
     } catch (e) {}
@@ -213,7 +219,7 @@ async function rodada(navegador, base, cfg) {
   await ctx.route(SUPA + '/**', rotearBanco);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!fmoskdxgjulagedzjxxk)/, r => r.fulfill({ status: 204, body: '' }));
-  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!process.env.METAL, claro: !!process.env.CLARO, agora: Date.now() });
+  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!(cfg.metal || process.env.METAL), claro: !!(cfg.claro || process.env.CLARO), foto: cfg.foto ? FOTO : null, agora: Date.now() });
   await ctx.addInitScript(VIGIA);
   const page = await ctx.newPage();
   const erros = [];
@@ -276,6 +282,15 @@ async function rodada(navegador, base, cfg) {
     });
   });
   const ref0 = vigia.find(v => v.sb && v.sb.op === 1 && v.tb && v.tb.op === 1);
+  // 02/12 (Dr. Victor: "o tema pisca: claro vai para escuro e volta"): em NENHUM quadro a tela pode estar com o tema
+  // errado (o <body> nasce com data-theme="dark" no HTML; o saga_guard troca antes do 1º desenho) nem perder o metalizado
+  const temaCerto = (cfg.claro || process.env.CLARO) ? 'light' : 'dark';
+  vigia.forEach(v => {
+    if (v.tema && v.tema !== temaCerto) falhas.push(`tela nova ${v.t} ms: TEMA ERRADO no <body> (${v.tema}, devia ser ${temaCerto}): a tela pisca de tema`);
+    if (v.esquema && v.esquema !== temaCerto) falhas.push(`tela nova ${v.t} ms: esquema de cor ${v.esquema} (devia ser ${temaCerto})`);
+    if ((cfg.metal || process.env.METAL) && !v.metal) falhas.push(`tela nova ${v.t} ms: o METALIZADO sumiu`);
+    if (cfg.foto && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: a FOTO de fundo sumiu (fundo ${v.fundo})`);
+  });
   vigia.forEach(v => {
     // durante a passagem do navegador (view transition) o que aparece é a imagem segura do menu e da barra;
     // o estado por dentro da tela nova só conta fora dela
@@ -327,12 +342,21 @@ async function rodada(navegador, base, cfg) {
   ];
   // COR=<id> troca a cor do 1º visual (ex.: COR=vidro-livre confere que a cor que saiu vira o Azul · vidro sem piscar)
   const visuais = RAPIDO ? [{ v: 'Azul escuro, letra Normal' + (process.env.COR ? ' (cor ' + process.env.COR + ')' : ''), cor: process.env.COR || null, letra: null }]
-    : [{ v: 'Azul escuro, letra Normal', cor: null, letra: null }, { v: 'Azul escuro, letra Maior', cor: null, letra: '1.2' }, { v: 'Vidro, letra Normal', cor: 'vidro-azul', letra: null }];
+    : [{ v: 'Azul escuro, letra Normal', cor: null, letra: null }, { v: 'Azul escuro, letra Maior', cor: null, letra: '1.2' }, { v: 'Vidro, letra Normal', cor: 'vidro-azul', letra: null },
+       { v: 'Azul CLARO, letra Normal', cor: null, letra: null, claro: true }];
+  // 02/12: o visual do Dr. Victor (Azul vidro, CLARO, com FOTO de fundo) + metalizado + letra Maior, no rápido e no completo
+  const VISUAL_DR = { v: 'Vidro CLARO com FOTO, metalizado, letra Maior', cor: 'vidro-azul', letra: '1.2', claro: true, metal: true, foto: true };
   const casos = [];
   visuais.forEach(vs => trocas.forEach(([n, de, para, como, comVersao]) => {
-    casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra });
-    if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, versaoNova: true });
+    casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, claro: vs.claro, metal: vs.metal, foto: vs.foto });
+    if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, claro: vs.claro, metal: vs.metal, foto: vs.foto, versaoNova: true });
   }));
+  // visual do Dr. Victor: todas as trocas no completo; no rápido, as que têm versão nova no meio (as que mais piscavam)
+  trocas.filter(t => !RAPIDO || t[4]).forEach(([n, de, para, como, comVersao]) => {
+    const vs = VISUAL_DR;
+    if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, metal: true, foto: true });
+    if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, metal: true, foto: true, versaoNova: true });
+  });
   // 01/12: as mesmas trocas com o MENU LATERAL RECOLHIDO (no rápido: Azul escuro; no completo: também Vidro)
   (RAPIDO ? visuais : [visuais[0], visuais[2]]).forEach(vs => trocas.forEach(([n, de, para, como, comVersao]) => {
     casos.push({ nome: `${n} · ${vs.v} · MENU RECOLHIDO`, de, para, como, cor: vs.cor, letra: vs.letra, recolhido: true });
@@ -347,10 +371,17 @@ async function rodada(navegador, base, cfg) {
     // 25/11: no navegador de teste (sem placa de vídeo), raramente (~1 em 10, só na atualização para a versão nova da
     // ficha, com a tela ocupada carregando) sai uma sequência de quadros lisos com o DOM certo por dentro. O defeito real
     // de piscar acontece SEMPRE; então uma falha só vale se repetir na 2ª tentativa.
-    if (r.falhas.length) { const r2 = await rodar(); if (!r2.falhas.length) { r2.repetiu = true; r = r2; } }
+    // 02/12: medido na troca "ficha -> ficha pela busca do topo" (letra Normal): ~1 em 6 na 1ª tentativa, com o
+    // saga_guard de hoje, com o de antes e com o site inteiro de 01/12 (antes das mudanças do dia): o mesmo quadro liso
+    // (variação 0 no menu E na barra ao mesmo tempo, ~1,8 s). Duas seguidas por acaso pararam o versionar do Codex.
+    // Agora a falha precisa se repetir em 3 tentativas (o defeito real aparece nas 3); UMA=1 mostra a 1ª falha e não repete.
+    for (let t = 2; r.falhas.length && t <= 3; t++) {
+      if (process.env.UMA) { console.log('1ª FALHA: ' + r.nome); r.falhas.slice(0, 4).forEach(f => console.log('   * ' + f)); break; }
+      const r2 = await rodar(); if (!r2.falhas.length) { r2.repetiu = t; r = r2; } else r = r2;
+    }
     const ok = !r.falhas.length;
     if (!ok) ruim++;
-    console.log((ok ? 'OK     ' : 'FALHOU ') + r.nome + `  (${r.quadros} quadros${r.repetiu ? ', passou na 2ª tentativa' : ''}${c.versaoNova ? ', atualizou sozinha: ' + (r.recarregou ? 'sim' : 'NÃO') : ''})`);
+    console.log((ok ? 'OK     ' : 'FALHOU ') + r.nome + `  (${r.quadros} quadros${r.repetiu ? ', passou na ' + r.repetiu + 'ª tentativa' : ''}${c.versaoNova ? ', atualizou sozinha: ' + (r.recarregou ? 'sim' : 'NÃO') : ''})`);
     r.falhas.slice(0, 8).forEach(f => console.log('         - ' + f));
     if (r.falhas.length > 8) console.log(`         ... e mais ${r.falhas.length - 8}`);
     if (c.versaoNova && !r.recarregou) { console.log('         - a tela NÃO se atualizou com a versão nova (o teste da versão não valeu)'); ruim++; }

@@ -225,6 +225,17 @@
     rubi:['#2B0505','#FACACC'],bordo:['#1F080F','#EAB7C4'],ouro:['#261A00','#FFF0A6'],lima:['#0E1F08','#D2F3A7'],aco:['#06141B','#BFC6C6'],marsala:['#331015','#DFCFBB'],cafe:['#241A13','#FAF3E9'],mel:['#221C05','#FCECC3'],cereja:['#2B010B','#FFC7CD'],glacial:['#091B3C','#DDF0FF'],pistache:['#0F200E','#E8F6D5'],lavanda:['#21143A','#EFE9FF'],agua:['#002121','#D7FCF7'],carmim:['#3C070D','#FFD6DB'],areia:['#261A13','#FCEEDB'],eletrico:['#001F2E','#CAF9FF'],oliva:['#161E05','#EEF6D2'],pessego:['#32130C','#FFECE3'],esmeralda:['#071D16','#B7E8D3'],rosaantigo:['#2C141F','#F3D5DD'],champanhe:['#2A1805','#FCEDD1'],cobre:['#2C170B','#F7D6BB']};
   html.style.background=(FUNDOS[cor]||FUNDOS.azul)[tema==='light'?1:0];
   html.style.colorScheme=tema==='light'?'light':'dark';
+  // 02/12 (Dr. Victor: "o tema pisca: claro vai para escuro e volta", sobretudo logo depois de versão nova): toda tela
+  // nasce com <body data-theme="dark"> escrito no HTML e o saga_ui.js só aplicava o claro depois (no fim da página ou no
+  // DOMContentLoaded da ficha/Modelos). Com a rede lenta (versão nova, sem cópia guardada) o navegador desenhava o menu e
+  // a barra no ESCURO antes disso. Agora o tema salvo vai para o <body> no instante em que ele nasce (antes do 1º desenho).
+  // NÃO TIRAR: o teste_troca_de_tela confere o tema em cada quadro (tema claro, Vidro com foto, metalizado).
+  (function(){
+    function por(){var b=document.body;if(b&&b.getAttribute('data-theme')!==tema)b.setAttribute('data-theme',tema);}
+    if(document.body){por();return;}
+    try{var mo=new MutationObserver(function(){if(document.body){por();mo.disconnect();}});mo.observe(html,{childList:true});}catch(e){}
+    document.addEventListener('DOMContentLoaded',por);
+  })();
   // 12/11 (T151b): "Vidro com a sua cor" (coringa). A partir da cor escolhida monta as variáveis do claro (--vl-c-*)
   // e do escuro (--vl-e-*) no html, com o destaque e o texto conferidos para ter boa leitura (contraste mínimo).
   (function(){
@@ -1111,7 +1122,10 @@
     // Quem rola é a janela do navegador (viewport): ela recebe o overflow do html ou, se o html não tiver, o do body
     // (várias telas põem overflow no body). Por isso: html hidden e body visible, para o body nunca virar caixa própria.
     st.textContent='html.saga-janela-aberta{overflow:hidden !important;}html.saga-janela-aberta body{overflow:visible !important;}'+
-      '[data-saga-janela-ativa],[data-saga-janela-ativa] *{overscroll-behavior:contain;}';
+      // 02/12 (Dr. Victor: "com o mouse em cima da parte da janela que tem barra de rolagem a roda não rola"): o contain
+      // ia para TODO bloco de dentro (*); uma tabela que rola só para o LADO (Ponto) virava um bloco rolável que travava a
+      // roda vertical ali. Agora só a janela leva o contain; quem decide o resto é o decidir() abaixo.
+      '[data-saga-janela-ativa]{overscroll-behavior:contain;}';
     (document.head||html).appendChild(st);
     var NAO_TAG=/^(TD|TH|TR|TBODY|THEAD|TABLE|SPAN|A|B|I|EM|STRONG|SMALL|P|LI|UL|OL|INPUT|SELECT|OPTION|TEXTAREA|BUTTON|LABEL|IMG|BR|SCRIPT|STYLE|LINK|svg|path|g|circle|rect|line|text|use)$/i;
     function olhar(el){try{if(el&&el.nodeType===1&&!NAO_TAG.test(el.tagName)&&!el.closest(FORA)&&getComputedStyle(el).position==='fixed')cand.add(el);}catch(e){}}
@@ -1140,20 +1154,29 @@
     window.sagaJanelaAberta=function(){conferir();return ativas.length>0;};
     function frente(){return ativas[ativas.length-1]||null;}
     function liberado(t){return !!(t&&t.closest&&t.closest('#sidebarSaga,#topbarSaga'));}
-    // algum bloco rolável entre o alvo e a janela consegue rolar nessa direção?
+    // 02/12: a roda vale para o 1º bloco, do mouse para fora até a janela, que ROLA NAQUELA DIREÇÃO (tem o que rolar);
+    // bloco que só rola para o lado não conta na roda vertical (a tabela larga do Ponto deixa a janela rolar). Se esse
+    // bloco já está no fim (ou no começo), a roda PARA ali: não passa para o bloco de fora, nem para a janela, nem para
+    // trás (como o menu lateral).
+    function rolavel(el,eixo){var cs=getComputedStyle(el);
+      return eixo==='y'?(/(auto|scroll|overlay)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1):(/(auto|scroll|overlay)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1);}
     function podeRolar(alvo,jan,dx,dy){
+      var eixo=dy?'y':'x',d=dy||dx;if(!d)return false;
       for(var el=alvo;el&&el.nodeType===1;el=el.parentElement){
-        var cs=getComputedStyle(el);
-        if(dy&&/(auto|scroll|overlay)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1){if(dy<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1)return true;}
-        if(dx&&/(auto|scroll|overlay)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1){if(dx<0?el.scrollLeft>0:el.scrollLeft+el.clientWidth<el.scrollWidth-1)return true;}
+        if(rolavel(el,eixo)){
+          if(eixo==='y')return d<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1;
+          return d<0?el.scrollLeft>0:el.scrollLeft+el.clientWidth<el.scrollWidth-1;
+        }
         if(el===jan)break;
       }
       return false;
     }
+    // fundo escuro de uma janela (camada que cobre a tela), não a caixa: roda em cima dele não rola nada
+    function ehFundo(jan,t){return t===jan&&!(jan.tagName==='DIALOG'||jan.getAttribute('role')==='dialog');}
     function decidir(ev,dx,dy){
       if(!travado)return;var t=ev.target;if(liberado(t))return;
       var j=frente();
-      if(!j||!j.contains(t)){if(ev.cancelable)ev.preventDefault();return;}
+      if(!j||!j.contains(t)||ehFundo(j,t)){if(ev.cancelable)ev.preventDefault();return;}
       if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;
       if(!podeRolar(t,j,dx,dy)&&ev.cancelable)ev.preventDefault();
     }

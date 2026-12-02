@@ -6,7 +6,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 v = time.strftime('%Y%m%d%H%M')
 
 # 25/11/2026 (Dr. Victor, REGRA SUPREMA): "ao trocar de tela, a barra de cima e o menu lateral ficam INTACTOS, nem
-# piscam; só o conteúdo troca". Se saga_guard.js, saga_ui.js ou saga_tema.css mudaram desde o último teste que
+# piscam; só o conteúdo troca". Se QUALQUER tela/código/estilo (.html/.js/.css da raiz) mudou desde o último teste que
 # passou neste computador, roda antes o teste da troca de tela (ferramentas/teste_troca_de_tela.js, banco simulado).
 # Falhou: PARA e nada é gravado. Sem Playwright: aviso grande (rode o teste completo antes de publicar).
 # Pular (só em emergência, com o OK do Dr. Victor): python3 ferramentas/versionar.py --sem-teste
@@ -23,23 +23,49 @@ try:
         _ok = json.load(a)
 except Exception:
     _ok = {}
-_mudou = not (_ok.get('guard') == _hash('saga_guard.js') and _ok.get('ui') == _hash('saga_ui.js') and _ok.get('tema') == _hash('saga_tema.css'))
+# 02/12/2026 (Dr. Victor: "o tema pisca depois de cada publicação; isso tem de ser imutável"): o teste passa a rodar
+# quando QUALQUER tela (.html), código (.js) ou estilo (.css) da raiz mudou desde o último teste que passou (antes eram só
+# saga_guard/saga_ui/saga_tema). O número de versão (?v=) e o atualizacoes.js não contam (mudam a cada publicação).
+def _hash_telas():
+    h = hashlib.sha1()
+    for f in sorted(glob.glob('*.html') + glob.glob('*.js') + glob.glob('*.css')):
+        if f == 'atualizacoes.js':
+            continue
+        with open(f, 'rb') as a:
+            dado = a.read()
+        h.update(f.encode() + b'\0' + re.sub(rb'([?&]v=)\d{12}', rb'\1', dado))
+    return h.hexdigest()
+_telas = _hash_telas()
+_mudou = _ok.get('telas') != _telas
 if '--sem-teste' in sys.argv:
     print('=' * 78 + '\nATENÇÃO: versão gravada SEM o teste da troca de tela (--sem-teste).\n'
           'Rode antes de publicar: node ferramentas/teste_troca_de_tela.js\n' + '=' * 78)
 elif _mudou:
-    print('saga_guard.js / saga_ui.js / saga_tema.css mudaram desde o último teste da troca de tela: rodando o teste rápido...')
+    print('Telas, códigos ou estilos mudaram desde o último teste da troca de tela: rodando o teste rápido...')
     try:
         r = subprocess.run(['node', os.path.join('ferramentas', 'teste_troca_de_tela.js'), '--rapido'])
         cod = r.returncode
+        # 02/12: e o teste da janela aberta e a roda do mouse (a roda rola só o que está sob o mouse, dentro da janela)
+        if cod == 0:
+            r2 = subprocess.run(['node', os.path.join('ferramentas', 'teste_janela_roda.js')])
+            cod = r2.returncode
     except FileNotFoundError:
         cod = 2
     if cod == 1:
-        sys.exit('PARADO: o teste da troca de tela FALHOU (menu lateral ou barra de cima piscaram). Nada foi gravado. '
+        sys.exit('PARADO: o teste da troca de tela (ou o da roda do mouse com janela aberta) FALHOU. Nada foi gravado. '
                  'Conserte ou volte atrás antes de publicar (REGRA SUPREMA, 25/11).')
+    if cod == 0:
+        try:
+            with open(_marca, encoding='utf-8') as a:
+                _ok = json.load(a)
+        except Exception:
+            _ok = {}
+        _ok['telas'] = _telas
+        with open(_marca, 'w', encoding='utf-8') as a:
+            json.dump(_ok, a)
     if cod != 0:
         print('=' * 78 + '\nATENÇÃO: o teste da troca de tela NÃO rodou (Node/Playwright ausente?).\n'
-              'NÃO publique mudança em saga_guard.js, saga_ui.js ou saga_tema.css sem rodar:\n'
+              'NÃO publique mudança de tela, código ou estilo sem rodar:\n'
               '    node ferramentas/teste_troca_de_tela.js\n' + '=' * 78)
 padrao = re.compile(r'((?:src|href)=")((?:saga_[a-z_]+|ponto_calculo|atualizacoes|manual/conteudo)\.(?:js|css))(?:\?v=\d+)?(")')
 for f in glob.glob('*.html'):
