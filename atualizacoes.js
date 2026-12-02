@@ -11,6 +11,14 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-02',versao:'202612020959',itens:[
+ 'Para aprovar agora tem abas por setor, com o número de pendências em cada uma: Intimações, Petições, Diligenciamentos, Relatórios ao cliente, Levantamentos e Recados.',
+ 'Petições dividida em partes: prontas para revisar, pedidos esperando o "Pode fazer", em preparo, aguardando pendência e depois. Petição pronta e pendência da Renata também avisam no sino.',
+ 'Novo botão "+ Pedir à Luísa / Renata": pede um levantamento (por exemplo, por que alguns clientes ainda não foram protocolados) ou um relatório para o cliente. A resposta vem com um cartão por cliente, com botões para criar a tarefa, pedir a peça ou marcar como visto.',
+ 'Relatório para o cliente feito pela Luísa: depois de aprovado, o Word vai para a pasta "Relatórios processuais" da ficha.',
+ 'Os autos que sobem para a análise não ficam guardados: quando o trabalho com eles termina, o arquivo é apagado sozinho e fica na ficha a anotação de quando foram analisados e apagados.',
+ 'Diligenciamentos mostra as petições aprovadas que ainda falta protocolar.'
+]},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',
