@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612021441"></script>
+<script src="saga_guard.js?v=202612021458"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -260,7 +260,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612021441">
+<link rel="stylesheet" href="saga_tema.css?v=202612021458">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -554,8 +554,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612021441"></script>
-<script src="saga_teses.js?v=202612021441"></script>
+<script src="saga_ui.js?v=202612021458"></script>
+<script src="saga_teses.js?v=202612021458"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -901,12 +901,12 @@ async function salvarAvisos(){
 }
 /* ----- Cor do tema (Azul padrão, Grafite...) ----- */
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='prCorSalvar')salvarCorTema();else if(e.target&&e.target.id==='prCorDesfazer')desfazerCorTema();});
-var AMOSTRAS={rubi:['#2B0505','#670C0C','#F26A6D','#F8B5B8','#FEF3F4','#9C181C'],bordo:['#1F080F','#520E22','#D1637E','#E29CAD','#FAEDF1','#7D1831'],ouro:['#261A00','#573F00','#FFD700','#FFEB82','#FFFBEB','#826300'],lima:['#0E1F08','#2C4E13','#A4E75A','#C8F096','#ECFAD7','#436F19'],aco:['#06141B','#182935','#9BA8AB','#B7BFC0','#DEE0E0','#3C4B56'],marsala:['#331015','#6D2932','#C7B7A3','#DACAB6','#F0E6D9','#6D2932'],cafe:['#241A13','#553F2E','#EDE3D4','#F7F0E4','#FFFBF5','#786855'],mel:['#221C05','#55400D','#F3D789','#FAE7B7','#FFF7E6','#7A6027'],cereja:['#2B010B','#690015','#FF6B7A','#FFB3BB','#FFEFF1','#9F132D'],glacial:['#091B3C','#0D4383','#B9DEFF','#D5ECFF','#F1F9FF','#386B99'],pistache:['#0F200E','#2B4D24','#C7E9A5','#E1F3CB','#F7FCEF','#4E7039'],lavanda:['#21143A','#4B338B','#DDD0FF','#EBE4FF','#F9F7FF','#6A5E90'],agua:['#002121','#004B48','#A6F4EA','#CCFAF4','#F0FFFC','#1C776C'],carmim:['#3C070D','#8C0A1D','#FFA3AE','#FFCBD1','#FFF0F2','#AA2F3A'],areia:['#261A13','#5E3C22','#F4D9B6','#FAEAD3','#FFF9F0','#806342'],eletrico:['#001F2E','#004B69','#7BEFFF','#B9F7FF','#EFFDFF','#007296'],oliva:['#161E05','#374A11','#D9EC9A','#E9F4C6','#F9FCEF','#5E6F2E'],pessego:['#32130C','#703021','#FFD6C2','#FFE7DC','#FFF8F5','#8A5C4B'],esmeralda:['#071D16','#114132','#5EBE97','#A4DFC6','#E4FAF0','#246247'],rosaantigo:['#2C141F','#6A3244','#E7A9BA','#F0CBD5','#FAEDF1','#774C59'],champanhe:['#2A1805','#603A16','#F2D7A4','#FAE8C7','#FFF9EC','#7B602F'],cobre:['#2C170B','#6F3316','#E8A067','#F4CAA9','#FDF1E6','#8C4628'],azul:['#172234','#212e44','#4b8af5','#CBD8EB','#EFF3F8','#1554C1'],grafite:['#1A1A1A','#242424','#D4B98A','#DEDCD9','#F4F4F3','#745B34'],
+var AMOSTRAS={rubi:['#2B0505','#670C0C','#F26A6D','#F8ABAE','#FCE2E4','#90161A'],bordo:['#1F080F','#520E22','#D1637E','#DE8EA2','#F3D6DE','#6A142A'],ouro:['#261A00','#573F00','#FFD700','#FFE870','#FFF6CE','#7D5F00'],lima:['#0E1F08','#2C4E13','#A4E75A','#C3EF8E','#DDF6BA','#406B18'],aco:['#06141B','#182935','#9BA8AB','#B4BCBD','#C8CDCC','#3A4853'],marsala:['#331015','#6D2932','#C7B7A3','#D8C8B4','#E5D5C1','#6D2932'],cafe:['#241A13','#553F2E','#EDE3D4','#F6EEE2','#FEF7EE','#736451'],mel:['#221C05','#55400D','#F3D789','#F9E5B1','#FEF1D2','#755C25'],cereja:['#2B010B','#690015','#FF6B7A','#FFA9B2','#FFDDE1','#93112A'],glacial:['#091B3C','#0D4383','#B9DEFF','#D2EAFF','#E6F4FF','#366792'],pistache:['#0F200E','#2B4D24','#C7E9A5','#DDF2C6','#EFFAE1','#4A6C37'],lavanda:['#21143A','#4B338B','#DDD0FF','#E9E1FF','#F3EFFF','#665A8A'],agua:['#002121','#004B48','#A6F4EA','#C7FAF3','#E3FEFA','#1B7268'],carmim:['#3C070D','#8C0A1D','#FFA3AE','#FFC6CD','#FFE2E6','#9C2C35'],areia:['#261A13','#5E3C22','#F4D9B6','#FAE8CF','#FEF4E4','#7B5F3F'],eletrico:['#001F2E','#004B69','#7BEFFF','#B1F6FF','#DDFBFF','#006E90'],oliva:['#161E05','#374A11','#D9EC9A','#E7F3C0','#F3F9E0','#5A6B2C'],pessego:['#32130C','#703021','#FFD6C2','#FFE5D9','#FFF2EB','#855848'],esmeralda:['#071D16','#114132','#5EBE97','#9ADBC0','#CCF2E2','#215A42'],rosaantigo:['#2C141F','#6A3244','#E7A9BA','#EFC7D2','#F6DFE5','#724956'],champanhe:['#2A1805','#603A16','#F2D7A4','#F9E6C3','#FEF3DC','#765D2D'],cobre:['#2C170B','#6F3316','#E8A067','#F2C5A0','#FAE3CF','#814025'],azul:['#172234','#212e44','#4b8af5','#ADC4E6','#D7E3F4','#1246A1'],grafite:['#1A1A1A','#242424','#D4B98A','#D0CCC3','#E9E7E2','#634D2C'],
   vidro:['#0A1B2E','#1B3B5A','#5AA9FF','#E1E8F0','#7DB8F2','#1F5E9E'],'vidro-ciano':['#04161C','#0B2F38','#22D3EE','#DDF3F3','#4FE3DE','#0B6E73'],
   'vidro-ambar':['#120D08','#3A2618','#FF8A3D','#F6ECDD','#FFB547','#8A4E0C'],'vidro-aurora':['#0E0A1F','#2E2459','#8F7BFF','#ECE8FA','#B39BFF','#5233B5'],
-  novembro:['#0B1B2C','#1C5C93','#3A9DE6','#C6DEF1','#EDF4FA','#11609C'],rosa:['#1E1219','#8A2E5A','#E85A93','#EFC8DA','#F9EEF3','#A91E5A'],natal:['#0E1D16','#1E5A3C','#DB444C','#D0E7DA','#F0F7F3','#BC242C'],
+  novembro:['#0B1B2C','#1C5C93','#3A9DE6','#A9CEEA','#D6E8F5','#0F5285'],rosa:['#1E1219','#8A2E5A','#E85A93','#EAA9C7','#F5D6E4','#861848'],natal:['#0E1D16','#1E5A3C','#DB444C','#B4DEC7','#DBF0E4','#A72027'],
   // 17/11: versões normais das cores de vidro e o Ônix (as versões vidro das cores normais vêm da semente: amostraCor)
-  profundo:['#0A1522','#213C5A','#4C9BF0','#C8DAEF','#EEF3F9','#0E5CAF'],ciano:['#091D23','#21525A','#4CDBF0','#C8E8EF','#EEF7F9','#0A6C7B'],ambar:['#1D150E','#5D371D','#FA8C42','#EDDBC9','#F9F4EE','#9D4807'],aurora:['#0F0C1F','#281F5B','#8B77F8','#D2CBEB','#F1EFF8','#3E1CC4'],onix:['#0E0E0E','#2B2B2B','#D9D9D9','#D6D6D6','#F4F4F4','#2E2E2E']};
+  profundo:['#0A1522','#213C5A','#4C9BF0','#A9C7EA','#D6E4F5','#0C4D92'],ciano:['#091D23','#21525A','#4CDBF0','#A9DFEA','#D6F0F5','#095F6D'],ambar:['#1D150E','#5D371D','#FA8C42','#E9C9AA','#F5E6D6','#893F06'],aurora:['#0F0C1F','#281F5B','#8B77F8','#B8ADE6','#DDD7F4','#3819B3'],onix:['#0E0E0E','#2B2B2B','#D9D9D9','#C9C9C9','#E6E6E6','#2E2E2E']};
 function amostraCor(id){var sem=window.SAGA_VIDRO_SEMENTES&&SAGA_VIDRO_SEMENTES[id];if(sem&&window.sagaVidroLivre){try{return sagaVidroLivre(sem.cor,sem).amostra;}catch(e){}}return AMOSTRAS[id]||AMOSTRAS.azul;}
 // 02/12: cor com oculto:true (parecida demais com outra) sai das listas, mas continua valendo para quem já usa
 function corNaLista(c,manter){return !c.oculto||(manter&&manter.indexOf(c.id)>=0);}
