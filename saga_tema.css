@@ -324,7 +324,7 @@ html[data-cor="grafite"] body[data-theme="dark"] .opcao-multi-check.marcada .cai
 /* 12/11 (T151b, Dr. Victor): cartões de cor todos do mesmo tamanho, em grade e por grupo, só com a paleta e o nome */
 .saga-cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;max-width:640px}
 .saga-cor-grupo{grid-column:1/-1;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 -2px}.saga-cor-grupo:first-child{margin-top:0}
-.saga-cor-op{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;min-width:0;height:108px;padding:10px;position:relative;border:1px solid var(--border-soft);border-radius:12px;background:var(--panel-2);color:var(--text);cursor:pointer;text-align:left;font:inherit;transition:border-color .25s cubic-bezier(.22,.78,.25,1),transform .2s cubic-bezier(.22,.78,.25,1)}
+.saga-cor-op{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:7px;min-width:0;height:136px;padding:10px;position:relative;border:1px solid var(--border-soft);border-radius:12px;background:var(--panel-2);color:var(--text);cursor:pointer;text-align:left;font:inherit;transition:border-color .25s cubic-bezier(.22,.78,.25,1),transform .2s cubic-bezier(.22,.78,.25,1)}
 .saga-cor-op:hover{border-color:var(--border)}.saga-cor-op:active{transform:scale(.97)}
 .saga-cor-op.active{border-color:var(--champ,var(--gold));box-shadow:0 0 0 2px color-mix(in srgb,var(--champ,var(--gold)) 35%,transparent)}
 .saga-cor-op:disabled{opacity:.55;cursor:not-allowed}
@@ -348,6 +348,12 @@ html[data-cor="grafite"] body[data-theme="dark"] .cartao-rodape{border-top-color
 html[data-cor="grafite"] body[data-theme="dark"] :is(.modal-overlay,#overlay,.overlay.ativo,.overlay.open){background:rgba(10,10,10,.55)}
 .saga-cor-op .saga-cor-nomes{margin-top:3px;color:var(--text);opacity:.8}
 /* 17/11 (cores em dobro): escolha "Normal / Vidro" dentro do cartão */
+.saga-cor-metal{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:10.5px;line-height:1;color:var(--muted);padding:3px 8px 3px 3px;border:1px solid var(--border-soft);border-radius:999px;cursor:pointer;transition:color .25s cubic-bezier(.22,.78,.25,1),background-color .25s cubic-bezier(.22,.78,.25,1)}
+.saga-cor-metal i{width:22px;height:12px;border-radius:999px;background:color-mix(in srgb,var(--text) 18%,transparent);position:relative;transition:background-color .25s cubic-bezier(.22,.78,.25,1)}
+.saga-cor-metal i::after{content:"";position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:var(--text);transition:transform .25s cubic-bezier(.22,.78,.25,1)}
+.saga-cor-metal.active{color:var(--text)}.saga-cor-metal.active i{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 60%,#fff),var(--gold))}.saga-cor-metal.active i::after{transform:translateX(10px)}
+.saga-cor-metal:hover{color:var(--text)}.saga-cor-metal:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+html.saga-sem-movimento .saga-cor-metal,html.saga-sem-movimento .saga-cor-metal i,html.saga-sem-movimento .saga-cor-metal i::after{transition:none}
 .saga-cor-versao{display:flex;gap:2px;padding:2px;border:1px solid var(--border-soft);border-radius:999px;align-self:flex-start;font-size:10.5px;line-height:1}.saga-cor-versao [data-versao]{padding:3px 9px;border-radius:999px;color:var(--muted);cursor:pointer;transition:background-color .25s cubic-bezier(.22,.78,.25,1),color .25s cubic-bezier(.22,.78,.25,1)}.saga-cor-versao [data-versao]:hover{color:var(--text)}.saga-cor-versao [data-versao].active{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--text)}.saga-cor-versao [data-versao]:focus-visible{outline:2px solid var(--gold);outline-offset:1px}.saga-cor-versao.so{border-color:transparent;padding:5px 2px;color:var(--muted)}
 
 /* Grafite escuro: a regra geral pinta botões/abas ativos com fundo = destaque e letra branca; no Grafite escuro o destaque é claro, então a letra fica escura */
@@ -991,7 +997,7 @@ html[data-cor^="vidro"] body .calendario-wrap{-webkit-backdrop-filter:none;backd
     text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 }
 
-/* ===== METALIZADO (PROTÓTIPO, 01/12/2026, Dr. Victor; ainda sem botão: liga com localStorage saga-metal = '1') =====
+/* ===== METALIZADO (01/12/2026, aprovado pelo Dr. Victor em 02/12; chavinha "Metalizado" no cartão de cada cor em Preferências; localStorage saga-metal = '1', acompanha a conta) =====
    Acabamento de metal escovado POR CIMA da cor do tema (vale para todas as cores, normal e vidro, claro e escuro):
    barra de cima, menu lateral, item ativo do menu, botões de ação e escolhas selecionadas. Só camadas de luz
    translúcidas (a cor e o contraste do texto continuam os do tema); listas e planilha não mudam (sem peso extra). */
