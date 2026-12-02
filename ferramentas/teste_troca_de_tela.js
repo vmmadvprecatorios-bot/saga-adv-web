@@ -251,7 +251,7 @@ async function rodada(navegador, base, cfg) {
   await page.waitForTimeout((cfg.versaoNova ? 4500 : 3000) + (cfg.espera || +(process.env.ESPERA || 0)));
   await cdp.send('Page.stopScreencast');
   const vigia = await page.evaluate(() => window.__sagaVigia || []).catch(() => []);
-  if (process.env.DEPURAR) console.log('    [depois]', await page.evaluate(() => [location.href, document.readyState, document.documentElement.className, !!document.getElementById('sagaFimDaTela'), (window.__sagaVigia||[]).length, JSON.stringify(window.__sagaMarcos), (window.__sagaVigia||[])[0] && window.__sagaVigia[0].t].join(' | ')).catch(e => 'erro ' + e.message));
+  if (process.env.DEPURAR) console.log('    [depois]', await page.evaluate(() => [location.href, document.readyState, document.documentElement.className, 'cor=' + document.documentElement.getAttribute('data-cor') + '/' + localStorage.getItem('saga-cor-salva'), !!document.getElementById('sagaFimDaTela'), (window.__sagaVigia||[]).length, JSON.stringify(window.__sagaMarcos), (window.__sagaVigia||[])[0] && window.__sagaVigia[0].t].join(' | ')).catch(e => 'erro ' + e.message));
   if (process.env.DEPURAR) vigia.forEach(v => console.log('   ', v.abs - t0, 'ms', v.vt ? 'passagem' : '', v.classes, JSON.stringify(v.sb), v.cobre.join(',')));
   const recarregou = await page.evaluate(() => Object.keys(sessionStorage).some(k => /^saga-recarregou-/.test(k)));
   const enderecoFinal = page.url();
@@ -323,7 +323,8 @@ async function rodada(navegador, base, cfg) {
     ['Saúde do sistema -> ficha', SAUDE, FICHA1, 'link', false],
     ['lista -> Minhas Tarefas', LISTA, TAREFAS, 'busca', false],
   ];
-  const visuais = RAPIDO ? [{ v: 'Azul escuro, letra Normal', cor: null, letra: null }]
+  // COR=<id> troca a cor do 1º visual (ex.: COR=vidro-livre confere que a cor que saiu vira o Azul · vidro sem piscar)
+  const visuais = RAPIDO ? [{ v: 'Azul escuro, letra Normal' + (process.env.COR ? ' (cor ' + process.env.COR + ')' : ''), cor: process.env.COR || null, letra: null }]
     : [{ v: 'Azul escuro, letra Normal', cor: null, letra: null }, { v: 'Azul escuro, letra Maior', cor: null, letra: '1.2' }, { v: 'Vidro, letra Normal', cor: 'vidro-azul', letra: null }];
   const casos = [];
   visuais.forEach(vs => trocas.forEach(([n, de, para, como, comVersao]) => {

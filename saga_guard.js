@@ -212,6 +212,9 @@
   // Cor do tema (Azul padrão ou Grafite), escolhida nas Configurações > Preferências (ou fixada pelo administrador)
   var cor='azul';
   try{cor=localStorage.getItem('saga-cor-salva')||localStorage.getItem('saga-cor')||'azul';}catch(e){}
+  // 02/12 (Dr. Victor): a opção "Vidro: A sua cor" (vidro-livre) saiu; quem estava com ela passa sozinho para o Azul · vidro,
+  // já antes da 1ª imagem (sem piscar). O motor sagaVidroLivre continua: as cores de vidro com semente dependem dele.
+  if(cor==='vidro-livre'){cor='vidro-azul';try{localStorage.setItem('saga-cor-salva',cor);localStorage.setItem('saga-cor',cor);}catch(e){}}
   if(cor&&cor!=='azul')html.setAttribute('data-cor',cor);
   // fundo de cada cor antes da 1ª imagem ([escuro, claro]; a mesma lista do SAGA_FUNDOS no saga_ui.js)
   var FUNDOS={azul:['#172234','#DAE3F1'],grafite:['#191714','#E7E6E4'],novembro:['#0B1B2C','#D6E8F5'],rosa:['#1E1219','#F4D7E5'],natal:['#0E1D16','#DDEEE4'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],

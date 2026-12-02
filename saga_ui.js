@@ -68,8 +68,7 @@
     {id:'ambar',nome:'Âmbar de reator',descricao:'Âmbar sem vidro',escuro:'Âmbar Noite',claro:'Âmbar Claro',grupo:'vidro',familia:'ambar'},
     {id:'vidro-aurora',nome:'Aurora violeta',descricao:'Vidro tecnológico com destaque violeta',escuro:'Vidro Aurora Noite',claro:'Vidro Aurora Claro',vidro:true,grupo:'vidro',familia:'aurora',principal:true},
     {id:'aurora',nome:'Aurora violeta',descricao:'Violeta sem vidro',escuro:'Aurora Noite',claro:'Aurora Claro',grupo:'vidro',familia:'aurora'},
-    // coringa: a pessoa escolhe a cor (saga-vidro-cor) e o saga_guard.js monta o resto (sagaVidroLivre); só em vidro
-    {id:'vidro-livre',nome:'A sua cor',descricao:'Vidro tecnológico na cor que você escolher',escuro:'Vidro com a sua cor (noite)',claro:'Vidro com a sua cor (dia)',vidro:true,livre:true,grupo:'vidro',familia:'livre'},
+    // 02/12 (Dr. Victor): o coringa "Vidro: A sua cor" (vidro-livre) saiu da lista; quem tinha passa para o Azul · vidro (sagaCorId)
     // 12/11 (T48): temas de campanha; com o "Tema do mês" ligado, entram sozinhos no mês de cada um
     {id:'novembro',nome:'Novembro Azul',descricao:'Campanha de saúde do homem',escuro:'Novembro Azul Noite',claro:'Novembro Azul Céu',mes:11,grupo:'campanhas',familia:'novembro'},
     {id:'vidro-novembro',nome:'Novembro Azul',descricao:'Novembro Azul em vidro',escuro:'Vidro Novembro Azul Noite',claro:'Vidro Novembro Azul Céu',vidro:true,grupo:'campanhas',familia:'novembro'},
@@ -111,7 +110,7 @@
   // "Tema do mês" (12/11): o administrador liga e escolhe a cor de cada mês (padrão: out Rosa, nov Novembro Azul, dez Natal);
   // vale para toda a equipe, menos para quem tem a cor fixada pelo administrador
   global.sagaTemaDoMes=function(rg,data){rg=rg||global._sagaTemasRegra||{};var m=rg.mes||{};if(!m.ativo)return null;
-    var mes=String(((data||new Date()).getMonth())+1),cor=(m.meses||{})[mes];
+    var mes=String(((data||new Date()).getMonth())+1),cor=global.sagaCorId((m.meses||{})[mes]);
     return cor&&global.SAGA_CORES.some(function(c){return c.id===cor;})?cor:null;};
   global.sagaNomeTema=function(cor,modo){var c=global.SAGA_CORES.find(function(x){return x.id===cor;})||global.SAGA_CORES[0];return modo==='light'?c.claro:c.escuro;};
   // dica do botão do sol e da lua: diz qual tema vai entrar ao clicar
@@ -121,11 +120,11 @@
   // cores que a pessoa pode usar: fixada > "todos" para ela > regra geral do escritório (o Azul sempre pode)
   global.sagaTemasPermitidos=function(u){
     u=u||_perfilAtual||{};var todas=global.SAGA_CORES.map(function(c){return c.id;});
-    if(u.tema_cor_fixo)return [u.tema_cor_fixo];
+    if(u.tema_cor_fixo)return [global.sagaCorId(u.tema_cor_fixo)];
     var rg=global._sagaTemasRegra||{todos:true};
     var tm=global.sagaTemaDoMes(rg);if(tm)return [tm];
     if(u.temas_modo==='todos'||rg.todos!==false||u.eh_administrador)return todas;
-    var lib=(rg.liberados||[]).concat(['azul']);return todas.filter(function(id){return lib.indexOf(id)>=0;});
+    var lib=(rg.liberados||[]).map(global.sagaCorId).concat(['azul']);return todas.filter(function(id){return lib.indexOf(id)>=0;});
   };
   // opcoes.previa = só mostra nesta tela (Configurações, antes de "Salvar cor do tema"): não grava no navegador
   // nem muda as outras abas abertas
@@ -144,7 +143,10 @@
       if(global.sagaVidroAnimar)global.sagaVidroAnimar();},
     definir:function(chave,valor){try{if(valor===null||valor===undefined||valor===false)localStorage.removeItem('saga-vidro-'+chave);else localStorage.setItem('saga-vidro-'+chave,valor===true?'1':String(valor));}catch(e){return false;}global.sagaVidro.aplicar();return true;}
   };
+  // 02/12: cor que saiu da lista -> a que a substitui (vale para o salvo no navegador, a cor fixada e a regra da equipe)
+  global.sagaCorId=function(c){return c==='vidro-livre'?'vidro-azul':c;};
   global.sagaAplicarCor=function(cor,opcoes){
+    cor=global.sagaCorId(cor);
     if(!global.SAGA_CORES.some(function(c){return c.id===cor;}))cor='azul';
     var h=document.documentElement;
     if(cor==='azul')h.removeAttribute('data-cor');else h.setAttribute('data-cor',cor);
@@ -1283,7 +1285,7 @@
       // cadeado (17/11): a escolha guardada no perfil vale em qualquer computador
       try{var cdp=(r.data.preferencias||{}).cadeado;if(cdp&&typeof cdp==='object'){var cdj=JSON.stringify({modo:cdp.modo,seg:cdp.seg});if(localStorage.getItem('saga-cadeado')!==cdj&&global.sagaCadeado)global.sagaCadeado.configurar({modo:cdp.modo,seg:cdp.seg});}}catch(e){}
       try{var vlc=(r.data.preferencias||{}).vidro_cor;if(vlc&&/^#[0-9a-f]{6}$/i.test(vlc)&&localStorage.getItem('saga-vidro-cor')!==vlc)localStorage.setItem('saga-vidro-cor',vlc);}catch(e){}
-      var corEsc=r.data.tema_cor_fixo||global.sagaTemaDoMes()||(r.data.preferencias||{}).cor||'azul';
+      var corEsc=global.sagaCorId(r.data.tema_cor_fixo||global.sagaTemaDoMes()||(r.data.preferencias||{}).cor||'azul');
       if(!r.data.tema_cor_fixo&&global.sagaTemasPermitidos(r.data).indexOf(corEsc)<0)corEsc='azul';
       global.sagaAplicarCor(corEsc);
       _avisosDesligados=((r.data.preferencias_notificacao||{}).desligados)||[];
