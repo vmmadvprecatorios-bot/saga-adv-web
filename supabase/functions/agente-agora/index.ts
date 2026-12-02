@@ -3,6 +3,9 @@
 // as agentes, limite por dia, nada repetido em 10 min), lê o endereço e a chave do gatilho no cofre (só a chave de serviço)
 // e dispara a tarefa agendada da Luísa pelo gatilho de API do Claude, com o código da chamada no texto.
 // Publicar com verify_jwt true. Erros voltam sempre com o motivo em português (regra "erros sempre à vista").
+// Bloco 505/506 (02/12/2026): acao "limpar_autos" (agendador autos-limpar): apaga do Storage SÓ os arquivos que o banco
+// marcou no fim do ciclo (autos_limpeza_pendentes, só a chave de serviço) e conta o resultado (autos_limpeza_resultado).
+// pedido_id: chama a Luísa na hora para um pedido de levantamento ou relatório (agente_pedido_chamada_registrar).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
@@ -28,13 +31,17 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return resp(req, { ok: false, erro: "Use POST." }, 405);
   let corpo: Record<string, unknown> = {};
   try { corpo = await req.json(); } catch { return resp(req, { ok: false, erro: "Pedido sem JSON." }, 400); }
-  const envio = corpo.envio_id, motivo = corpo.motivo === "ajustar" ? "ajustar" : "analisar", entrega = corpo.entrega_id ?? null;
-  if (!ehUuid(envio)) return resp(req, { ok: false, erro: "Diga quais autos (envio_id)." }, 400);
+  if (corpo.acao === "limpar_autos") return await limparAutos(req);
+  const envio = corpo.envio_id ?? null, pedido = corpo.pedido_id ?? null, motivo = corpo.motivo === "ajustar" ? "ajustar" : "analisar", entrega = corpo.entrega_id ?? null;
+  if (pedido !== null && !ehUuid(pedido)) return resp(req, { ok: false, erro: "pedido_id inválido." }, 400);
+  if (pedido === null && !ehUuid(envio)) return resp(req, { ok: false, erro: "Diga quais autos (envio_id) ou qual pedido (pedido_id)." }, 400);
   if (entrega !== null && !ehUuid(entrega)) return resp(req, { ok: false, erro: "entrega_id inválido." }, 400);
 
   // 1. como a pessoa: o banco confere permissão, limite e repetição
   const sbPessoa = createClient(URL_SB, ANON, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } }, auth: { persistSession: false } });
-  const reg = await sbPessoa.rpc("agente_chamada_registrar", { p_envio: envio, p_motivo: motivo, p_entrega: entrega });
+  const reg = pedido !== null
+    ? await sbPessoa.rpc("agente_pedido_chamada_registrar", { p_pedido: pedido })
+    : await sbPessoa.rpc("agente_chamada_registrar", { p_envio: envio, p_motivo: motivo, p_entrega: entrega });
   if (reg.error) return resp(req, { ok: false, erro: reg.error.message, codigo: reg.error.code || null }, 400);
   const chamada = (reg.data as { id: string; texto: string });
 
@@ -80,3 +87,25 @@ Deno.serve(async (req) => {
     return resp(req, { ok: false, erro: m }, 502);
   }
 });
+
+// Robô do fim do ciclo dos autos: só apaga o que o banco devolve (PDF dos autos e texto lido daquele envio).
+async function limparAutos(req: Request) {
+  const sb = createClient(URL_SB, SERVICO, { auth: { persistSession: false } });
+  const p = await sb.rpc("autos_limpeza_pendentes", { p_limite: 20 });
+  if (p.error) return resp(req, { ok: false, erro: "Não consegui ler o que apagar: " + p.error.message }, 500);
+  const lista = (p.data || []) as { envio_id: string; bucket: string; caminhos: string[] }[];
+  const feitos: unknown[] = [];
+  for (const it of lista) {
+    let erro: string | null = null;
+    try {
+      const caminhos = (it.caminhos || []).filter((c) => typeof c === "string" && c.length > 40 && !c.includes(".."));
+      if (caminhos.length) {
+        const r = await sb.storage.from(it.bucket || "documentos-clientes").remove(caminhos);
+        if (r.error) erro = "Storage recusou: " + r.error.message;
+      }
+    } catch (e) { erro = "Falha ao falar com o Storage: " + (e instanceof Error ? e.message : String(e)).slice(0, 200); }
+    const fim = await sb.rpc("autos_limpeza_resultado", { p_envio: it.envio_id, p_ok: erro === null, p_erro: erro });
+    feitos.push({ envio_id: it.envio_id, ok: erro === null, erro: erro || (fim.error ? "Apagou, mas não consegui anotar no banco: " + fim.error.message : null) });
+  }
+  return resp(req, { ok: true, apagados: feitos.filter((x) => (x as { ok: boolean }).ok).length, itens: feitos });
+}
