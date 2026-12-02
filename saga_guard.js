@@ -225,6 +225,17 @@
     rubi:['#2B0505','#FACACC'],bordo:['#1F080F','#EAB7C4'],ouro:['#261A00','#FFF0A6'],lima:['#0E1F08','#D2F3A7'],aco:['#06141B','#BFC6C6'],marsala:['#331015','#DFCFBB'],cafe:['#241A13','#FAF3E9'],mel:['#221C05','#FCECC3'],cereja:['#2B010B','#FFC7CD'],glacial:['#091B3C','#DDF0FF'],pistache:['#0F200E','#E8F6D5'],lavanda:['#21143A','#EFE9FF'],agua:['#002121','#D7FCF7'],carmim:['#3C070D','#FFD6DB'],areia:['#261A13','#FCEEDB'],eletrico:['#001F2E','#CAF9FF'],oliva:['#161E05','#EEF6D2'],pessego:['#32130C','#FFECE3'],esmeralda:['#071D16','#B7E8D3'],rosaantigo:['#2C141F','#F3D5DD'],champanhe:['#2A1805','#FCEDD1'],cobre:['#2C170B','#F7D6BB']};
   html.style.background=(FUNDOS[cor]||FUNDOS.azul)[tema==='light'?1:0];
   html.style.colorScheme=tema==='light'?'light':'dark';
+  // 02/12 (Dr. Victor: "o tema pisca: claro vai para escuro e volta", sobretudo logo depois de versão nova): toda tela
+  // nasce com <body data-theme="dark"> escrito no HTML e o saga_ui.js só aplicava o claro depois (no fim da página ou no
+  // DOMContentLoaded da ficha/Modelos). Com a rede lenta (versão nova, sem cópia guardada) o navegador desenhava o menu e
+  // a barra no ESCURO antes disso. Agora o tema salvo vai para o <body> no instante em que ele nasce (antes do 1º desenho).
+  // NÃO TIRAR: o teste_troca_de_tela confere o tema em cada quadro (tema claro, Vidro com foto, metalizado).
+  (function(){
+    function por(){var b=document.body;if(b&&b.getAttribute('data-theme')!==tema)b.setAttribute('data-theme',tema);}
+    if(document.body){por();return;}
+    try{var mo=new MutationObserver(function(){if(document.body){por();mo.disconnect();}});mo.observe(html,{childList:true});}catch(e){}
+    document.addEventListener('DOMContentLoaded',por);
+  })();
   // 12/11 (T151b): "Vidro com a sua cor" (coringa). A partir da cor escolhida monta as variáveis do claro (--vl-c-*)
   // e do escuro (--vl-e-*) no html, com o destaque e o texto conferidos para ter boa leitura (contraste mínimo).
   (function(){
