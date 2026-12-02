@@ -152,6 +152,8 @@
     if(u.tema_cor_fixo)return [global.sagaCorId(u.tema_cor_fixo)];
     var rg=global._sagaTemasRegra||{todos:true};
     var tm=global.sagaTemaDoMes(rg);if(tm)return [tm];
+    // 01/12 (bloco 503): cores escolhidas pelo administrador só para esta pessoa (o Azul sempre pode)
+    if(u.temas_modo==='escolhidas'){var esc2=(u.temas_liberados||[]).map(global.sagaCorId).concat(['azul']);return todas.filter(function(id){return esc2.indexOf(id)>=0;});}
     if(u.temas_modo==='todos'||rg.todos!==false||u.eh_administrador)return todas;
     var lib=(rg.liberados||[]).map(global.sagaCorId).concat(['azul']);return todas.filter(function(id){return lib.indexOf(id)>=0;});
   };

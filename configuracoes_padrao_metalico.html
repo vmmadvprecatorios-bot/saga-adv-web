@@ -125,7 +125,22 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
   html.saga-cor-trocando::view-transition-group(root){animation-duration:.38s}
   html.saga-cor-trocando::view-transition-old(root),html.saga-cor-trocando::view-transition-new(root){animation-duration:.38s;animation-timing-function:cubic-bezier(.22,.78,.25,1);mix-blend-mode:normal}
   .temas-regra{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--border-soft);border-radius:12px}.temas-lista{display:flex;flex-wrap:wrap;gap:4px 16px;padding:4px 0 0 24px}
-  .temas-regra label.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer}.temas-regra input{width:15px;height:15px;accent-color:var(--gold)}
+  .sc{display:flex;flex-direction:column;gap:8px;padding:4px 0 0;width:100%}
+  .temas-lista{display:block!important;padding:4px 0 0!important}
+  .sc-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sc-topo .sc-procura{flex:1 1 200px;min-width:0;max-width:320px}.sc-conta{font-size:12px;color:var(--muted)}
+  .sc-grupo{border:1px solid var(--border-soft);border-radius:10px;padding:6px 10px}.sc-grupo[hidden]{display:none}
+  .sc-gtit{display:flex;align-items:center;gap:8px}.sc-abre{display:inline-flex;align-items:center;gap:6px;background:none!important;border:0!important;padding:4px 2px!important;font-size:12.5px;font-weight:600;color:var(--text)!important;cursor:pointer;box-shadow:none!important}
+  .sc-abre small{font-weight:400;color:var(--muted)}.sc-seta{display:inline-block;transition:transform .24s cubic-bezier(.22,.78,.25,1)}.sc-grupo.aberto .sc-seta{transform:rotate(90deg)}
+  .sc-itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:2px 12px;padding:4px 0 4px 22px}
+  .sc-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);min-width:0;padding:3px 4px;border-radius:7px}.sc-item:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}.sc-item[hidden],.sc-itens[hidden]{display:none}
+  .sc-am{display:inline-flex;flex:0 0 auto;border-radius:5px;overflow:hidden;border:1px solid var(--border-soft)}.sc-am i{display:block;width:7px;height:16px}
+  .sc-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-v{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:11px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}
+  .sc input[type=checkbox]{width:15px;height:15px;accent-color:var(--gold);flex:0 0 auto}
+  .cp-modos{display:flex;flex-wrap:wrap;gap:6px 18px}.cp-modos label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text);cursor:pointer}
+  .cores-pessoa{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border-soft);border-radius:12px}
+  .cores-pessoa .linha{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.cores-pessoa .aviso{font-size:12px;color:var(--muted)}
+  .temas-regra label.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer}.temas-regra input:is([type=radio],[type=checkbox]){width:15px;height:15px;accent-color:var(--gold)}
   .aparelhos{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
   .aparelho{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border-soft);border-radius:12px;background:color-mix(in srgb,var(--text) 2%,transparent)}
   .aparelho.atual{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
@@ -397,6 +412,10 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="t" style="margin:16px 0 6px">Tema do mês</div>
       <div class="s" style="margin:0 0 8px">Ligado, o SAGA troca sozinho a cor de toda a equipe no mês de cada campanha (ex.: outubro Rosa, novembro Novembro Azul, dezembro Natal). Nos meses sem cor marcada, cada um usa a própria escolha. Quem tem a cor fixada abaixo continua com ela.</div>
       <div id="temaMes"></div>
+      <!-- 01/12 (Dr. Victor; bloco 503): cores que CADA colaborador pode usar -->
+      <div class="t" style="margin:16px 0 6px">Cores de um colaborador</div>
+      <div class="s" style="margin:0 0 8px">Escolha a pessoa e marque as cores que ela pode usar (o Azul fica sempre liberado). Vale mais que a regra do escritório; a cor fixada (lista abaixo) vale mais que tudo.</div>
+      <div class="cores-pessoa" id="coresPessoa"></div>
       <div class="t" style="margin:16px 0 6px">Por colaborador</div>
       <div id="listaCoresEquipe"></div>
     </div>
@@ -1058,19 +1077,55 @@ function trocarCorSuave(cor,previa){
 }
 // voltou para esta tela pela memória do navegador: a prévia não salva some e vale a cor salva
 window.addEventListener('pageshow',function(ev){if(ev.persisted&&state.eu&&document.getElementById('prCor'))montarCores();});
+// 01/12 (Dr. Victor): seleção ORGANIZADA de cores (regra do escritório e cores de cada colaborador): por grupo, com busca,
+// marcar/desmarcar o grupo inteiro, amostra pequena e a versão (normal/vidro). sempre = ids que ficam marcados e travados (Azul).
+function semAcentoCor(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function seletorCores(box,marcadas,sempre){
+  sempre=sempre||['azul'];var set={};(marcadas||[]).forEach(function(id){set[window.sagaCorId?sagaCorId(id):id]=1;});sempre.forEach(function(id){set[id]=1;});
+  var cores=coresDisponiveis(),grupos=(window.SAGA_GRUPOS_CORES||[]).concat([{id:'',nome:'Outras'}]);
+  var chk=function(c){var trav=sempre.indexOf(c.id)>=0;return '<label class="sc-v"><input type="checkbox" value="'+esc(c.id)+'"'+(set[c.id]?' checked':'')+(trav?' disabled title="Sempre liberada"':'')+'> '+(c.vidro?'vidro':'normal')+'</label>';};
+  var html='<div class="sc"><div class="sc-topo"><input type="search" class="sc-procura" placeholder="Procurar cor pelo nome" aria-label="Procurar cor pelo nome"><span class="sc-conta"></span>'+
+    '<button type="button" class="btn-secondary btn-sm" data-sc="todas">Marcar todas</button><button type="button" class="btn-secondary btn-sm" data-sc="nenhuma">Desmarcar todas</button></div>';
+  grupos.forEach(function(g){
+    var lista=cores.filter(function(c){return (c.grupo||'')===g.id||(!g.id&&!grupos.some(function(x){return x.id&&x.id===c.grupo;}));});if(!lista.length)return;
+    var fams=[],porFam={};lista.forEach(function(c){var k=c.familia||c.id;if(!porFam[k]){porFam[k]=[];fams.push(k);}porFam[k].push(c);});
+    var algum=lista.some(function(c){return set[c.id]&&sempre.indexOf(c.id)<0;});
+    html+='<div class="sc-grupo'+(algum?' aberto':'')+'" data-g="'+esc(g.id)+'"><div class="sc-gtit"><input type="checkbox" data-sc-grupo aria-label="Marcar o grupo '+esc(g.nome)+' inteiro">'+
+      '<button type="button" class="sc-abre" aria-expanded="'+algum+'"><span class="sc-seta">›</span> '+esc(g.nome)+' <small></small></button></div><div class="sc-itens"'+(algum?'':' hidden')+'>'+
+      fams.map(function(k){var vs=porFam[k].slice().sort(function(a,b){return (a.vidro?1:0)-(b.vidro?1:0);}),c0=vs[0];
+        return '<div class="sc-item" data-busca="'+esc(semAcentoCor(c0.nome))+'" title="'+esc(c0.descricao||'')+'"><span class="sc-am">'+amostraCor(c0.id).slice(0,4).map(function(x){return '<i style="background:'+esc(x)+'"></i>';}).join('')+'</span><span class="sc-nm">'+esc(c0.nome)+'</span>'+vs.map(chk).join('')+'</div>';}).join('')+'</div></div>';
+  });
+  box.innerHTML=html+'</div>';
+  var raiz=box.querySelector('.sc'),todos=function(){return Array.prototype.slice.call(raiz.querySelectorAll('.sc-itens input'));};
+  function abrir(g,sim){var it=g.querySelector('.sc-itens');if(it.hidden===!sim)return;g.classList.toggle('aberto',sim);g.querySelector('.sc-abre').setAttribute('aria-expanded',sim);if(window.sagaRecolher)sagaRecolher(it,!sim);else it.hidden=!sim;}
+  function contar(){
+    raiz.querySelectorAll('.sc-grupo').forEach(function(g){var ins=Array.prototype.slice.call(g.querySelectorAll('.sc-itens input')),m=ins.filter(function(i){return i.checked;}).length,gc=g.querySelector('[data-sc-grupo]');
+      gc.checked=m===ins.length;gc.indeterminate=m>0&&m<ins.length;g.querySelector('.sc-gtit small').textContent='('+m+' de '+ins.length+')';});
+    var t=todos(),m=t.filter(function(i){return i.checked;}).length;raiz.querySelector('.sc-conta').textContent=m+' de '+t.length+' cores marcadas';
+  }
+  raiz.addEventListener('change',function(e){var gc=e.target.closest('[data-sc-grupo]');
+    if(gc){gc.closest('.sc-grupo').querySelectorAll('.sc-itens input').forEach(function(i){if(!i.disabled&&!i.closest('.sc-item').hidden)i.checked=gc.checked;});}contar();});
+  raiz.addEventListener('click',function(e){var a=e.target.closest('.sc-abre');if(a){var g=a.closest('.sc-grupo');abrir(g,!g.classList.contains('aberto'));return;}
+    var b=e.target.closest('[data-sc]');if(!b)return;var v=b.dataset.sc==='todas';todos().forEach(function(i){if(!i.disabled)i.checked=v;});contar();});
+  raiz.querySelector('.sc-procura').addEventListener('input',function(){var q=semAcentoCor(this.value.trim());
+    raiz.querySelectorAll('.sc-grupo').forEach(function(g){var algum=false;g.querySelectorAll('.sc-item').forEach(function(it){var ok=!q||it.dataset.busca.indexOf(q)>=0;it.hidden=!ok;if(ok)algum=true;});
+      g.hidden=!algum;if(q&&algum)abrir(g,true);});});
+  contar();
+  return {valores:function(){return todos().filter(function(i){return i.checked;}).map(function(i){return i.value;});}};
+}
 async function montarTemasRegra(){
   var box=document.getElementById('temasRegra');if(!box)return;
   var r=await _sb.rpc('temas_regra');var rg=(r&&r.data)||{todos:true,liberados:['azul','grafite']};window._sagaTemasRegra=rg;montarTemaMes();
   var cores=coresDisponiveis();
   box.innerHTML='<label class="chk"><input type="radio" name="temasModo" value="todos"'+(rg.todos!==false?' checked':'')+'> Todas as cores liberadas para toda a equipe</label>'+
     '<label class="chk"><input type="radio" name="temasModo" value="lista"'+(rg.todos===false?' checked':'')+'> Só as cores marcadas abaixo</label>'+
-    '<div class="temas-lista"'+(rg.todos===false?'':' hidden')+'>'+cores.map(function(c){var on=c.id==='azul'||(rg.liberados||[]).indexOf(c.id)>=0;return '<label class="chk"><input type="checkbox" value="'+esc(c.id)+'"'+(on?' checked':'')+(c.id==='azul'?' disabled title="O Azul é a cor padrão e fica sempre liberada"':'')+'> '+esc(nomeCorV(c))+'</label>';}).join('')+'</div>'+
+    '<div class="temas-lista"'+(rg.todos===false?'':' hidden')+'></div>'+
     '<div style="margin-top:8px"><button type="button" class="btn-primary btn-sm" id="temasRegraSalvar">Salvar regra</button></div>';
-  var lista=box.querySelector('.temas-lista');
+  var lista=box.querySelector('.temas-lista'),selRegra=seletorCores(lista,rg.liberados||[],['azul']);
   box.querySelectorAll('input[name="temasModo"]').forEach(function(i){i.addEventListener('change',function(){var mostrar=box.querySelector('input[name="temasModo"]:checked').value==='lista';if(window.sagaRecolher)sagaRecolher(lista,!mostrar);else lista.hidden=!mostrar;});});
   box.querySelector('#temasRegraSalvar').addEventListener('click',async function(){
     var todos=box.querySelector('input[name="temasModo"]:checked').value==='todos';
-    var lib=Array.prototype.map.call(box.querySelectorAll('.temas-lista input:checked'),function(i){return i.value;});
+    var lib=selRegra.valores();
     this.disabled=true;var rr=await _sb.rpc('temas_regra_salvar',{p_todos:todos,p_liberados:lib});this.disabled=false;
     if(rr.error){showToast('Não foi possível salvar as cores permitidas para a equipe. Tente salvar de novo. Detalhes: '+esc(erroTexto(rr.error)),'error');return;}
     window._sagaTemasRegra=rr.data;showToast(todos?'Todas as cores liberadas para a equipe.':'Regra salva: a equipe só escolhe entre as cores marcadas.','success');montarCoresEquipe();
@@ -1104,22 +1159,54 @@ async function montarCoresEquipe(){
   if(!state.adminGeral){painel.hidden=true;return;}
   painel.hidden=false;var lista=document.getElementById('listaCoresEquipe');lista.innerHTML='<div class="s">Carregando...</div>';
   if(!document.getElementById('temasRegra').innerHTML)montarTemasRegra();
-  var r=await _sb.from('usuarios').select('id,nome_completo,tema_cor_fixo,temas_modo,preferencias,eh_administrador').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo');
+  var r=await _sb.from('usuarios').select('id,nome_completo,tema_cor_fixo,temas_modo,temas_liberados,preferencias,eh_administrador').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo');
+  if(!r.error)montarCoresPessoa(r.data||[]);
   if(r.error){lista.innerHTML='<div class="s">Não foi possível carregar a lista da equipe. Use o botão Atualizar no alto da tela. Detalhes: '+esc(erroTexto(r.error))+'</div>';return;}
-  var opcoes=function(v){return '<option value="">Segue a regra do escritório</option><option value="__todos"'+(v==='__todos'?' selected':'')+'>Todos os temas liberados para ela</option>'+coresDisponiveis().map(function(c){return '<option value="'+esc(c.id)+'"'+(v===c.id?' selected':'')+'>Só '+esc(nomeCorV(c))+' (fixo; troca só claro/escuro)</option>';}).join('');};
+  var opcoes=function(v,u){return '<option value="">Segue a regra do escritório</option><option value="__todos"'+(v==='__todos'?' selected':'')+'>Todos os temas liberados para ela</option>'+
+    '<option value="__escolhidas"'+(v==='__escolhidas'?' selected':'')+'>Só as cores escolhidas'+(u&&u.temas_modo==='escolhidas'?' ('+((u.temas_liberados||[]).length)+')':'')+'…</option>'+coresDisponiveis().map(function(c){return '<option value="'+esc(c.id)+'"'+(v===c.id?' selected':'')+'>Só '+esc(nomeCorV(c))+' (fixo; troca só claro/escuro)</option>';}).join('');};
   lista.innerHTML=(r.data||[]).filter(function(u){return u.id!==state.eu.id;}).map(function(u){
     var escolhida=(u.preferencias||{}).cor||'azul',nomeEsc=nomeCor(escolhida);
-    return '<div class="linha-opcao"><div><div class="t">'+esc(u.nome_completo||'')+'</div><div class="s">'+(u.tema_cor_fixo?'Cor fixada pelo administrador':u.temas_modo==='todos'?'Todos os temas liberados · usa hoje: '+esc(nomeEsc):'Usa hoje: '+esc(nomeEsc))+'</div></div>'+
-      '<div class="campo" style="margin:0;min-width:230px"><select data-cor-usuario="'+esc(u.id)+'"'+(u.eh_administrador?' disabled title="O cadastro de um administrador só pode ser alterado por ele mesmo."':'')+'>'+opcoes(u.tema_cor_fixo||(u.temas_modo==='todos'?'__todos':''))+'</select></div></div>';
+    return '<div class="linha-opcao"><div><div class="t">'+esc(u.nome_completo||'')+'</div><div class="s">'+(u.tema_cor_fixo?'Cor fixada pelo administrador':u.temas_modo==='todos'?'Todos os temas liberados · usa hoje: '+esc(nomeEsc):u.temas_modo==='escolhidas'?(u.temas_liberados||[]).length+' cores escolhidas · usa hoje: '+esc(nomeEsc):'Usa hoje: '+esc(nomeEsc))+'</div></div>'+
+      '<div class="campo" style="margin:0;min-width:230px"><select data-cor-usuario="'+esc(u.id)+'"'+(u.eh_administrador?' disabled title="O cadastro de um administrador só pode ser alterado por ele mesmo."':'')+'>'+opcoes(u.tema_cor_fixo||(u.temas_modo==='todos'?'__todos':u.temas_modo==='escolhidas'?'__escolhidas':''),u)+'</select></div></div>';
   }).join('')||'<div class="s">Nenhum colaborador com conta ainda.</div>';
   lista.querySelectorAll('[data-cor-usuario]').forEach(function(sel){sel.addEventListener('change',async function(){
-    sel.disabled=true;var v=sel.value,uid=sel.dataset.corUsuario;
+    var v=sel.value,uid=sel.dataset.corUsuario;
+    if(v==='__escolhidas'){var ps=document.getElementById('cpPessoa');if(ps){ps.value=uid;ps.dispatchEvent(new Event('change'));document.getElementById('coresPessoa').scrollIntoView({behavior:'smooth',block:'center'});}return;}
+    sel.disabled=true;
     var r1=await _sb.rpc('usuario_definir_tema_cor',{p_usuario:uid,p_cor:v&&v!=='__todos'?v:null});
     var r2=r1.error?r1:await _sb.rpc('usuario_definir_temas_modo',{p_usuario:uid,p_modo:v==='__todos'?'todos':null});
     sel.disabled=false;
     if(r2.error){showToast('Não foi possível salvar a cor desse colaborador. Escolha a opção novamente. Detalhes: '+esc(erroTexto(r2.error)),'error');return;}
     showToast(v==='__todos'?'Todos os temas liberados para o colaborador.':v?'Cor fixada para o colaborador.':'O colaborador segue a regra do escritório.','success');montarCoresEquipe();
   });});
+}
+// 01/12 (bloco 503): o administrador escolhe a pessoa e marca as cores dela (usuario_temas_salvar: geral | todos | escolhidas)
+function montarCoresPessoa(equipe){
+  var box=document.getElementById('coresPessoa');if(!box)return;
+  var gente=(equipe||[]).filter(function(u){return u.id!==state.eu.id&&!u.eh_administrador;});
+  var atual=box.dataset.pessoa||'';
+  box.innerHTML='<div class="linha"><div class="campo" style="margin:0;min-width:240px"><select id="cpPessoa" aria-label="Colaborador"><option value="">Escolha o colaborador</option>'+
+    gente.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===atual?' selected':'')+'>'+esc(u.nome_completo||'')+'</option>';}).join('')+'</select></div></div><div id="cpCorpo"></div>';
+  var sel=box.querySelector('#cpPessoa'),corpo=box.querySelector('#cpCorpo');
+  function mostrar(){
+    var u=gente.find(function(x){return x.id===sel.value;});box.dataset.pessoa=sel.value;
+    if(!u){corpo.innerHTML='';return;}
+    var modo=u.temas_modo==='todos'?'todos':u.temas_modo==='escolhidas'?'escolhidas':'geral';
+    corpo.innerHTML=(u.tema_cor_fixo?'<div class="aviso">Esta pessoa está com a cor fixada ('+esc(nomeCor(u.tema_cor_fixo))+'): enquanto estiver fixada, ela só usa essa cor. Para valer a escolha abaixo, tire a cor fixada na lista "Por colaborador".</div>':'')+
+      '<div class="cp-modos">'+[['geral','Segue a regra do escritório'],['todos','Todas as cores'],['escolhidas','Só as cores marcadas']].map(function(o){
+        return '<label><input type="radio" name="cpModo" value="'+o[0]+'"'+(modo===o[0]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
+      '<div id="cpLista"'+(modo==='escolhidas'?'':' hidden')+'></div><div><button type="button" class="btn-primary btn-sm" id="cpSalvar">Salvar cores de '+esc((u.nome_completo||'').split(' ')[0])+'</button></div>';
+    var listaEl=corpo.querySelector('#cpLista'),seletor=seletorCores(listaEl,u.temas_liberados||[],['azul']);
+    corpo.querySelectorAll('input[name="cpModo"]').forEach(function(i){i.addEventListener('change',function(){var m=corpo.querySelector('input[name="cpModo"]:checked').value;if(window.sagaRecolher)sagaRecolher(listaEl,m!=='escolhidas');else listaEl.hidden=m!=='escolhidas';});});
+    corpo.querySelector('#cpSalvar').addEventListener('click',async function(){
+      var m=corpo.querySelector('input[name="cpModo"]:checked').value,cores=m==='escolhidas'?seletor.valores():null;
+      this.disabled=true;var rr=await _sb.rpc('usuario_temas_salvar',{p_usuario:u.id,p_modo:m,p_cores:cores});this.disabled=false;
+      if(rr.error){showToast('Não foi possível salvar as cores de '+esc(u.nome_completo||'')+'. Detalhes: '+esc(erroTexto(rr.error)),'error');return;}
+      showToast(m==='geral'?esc(u.nome_completo||'')+' segue a regra do escritório.':m==='todos'?'Todas as cores liberadas para '+esc(u.nome_completo||'')+'.':esc(u.nome_completo||'')+' pode usar '+(rr.data&&rr.data.cores?rr.data.cores.length:cores.length)+' cores.','success');
+      montarCoresEquipe();
+    });
+  }
+  sel.addEventListener('change',mostrar);mostrar();
 }
 function aplicarLetra(v){
   try{localStorage.setItem('saga-letra',String(v));}catch(e){}
