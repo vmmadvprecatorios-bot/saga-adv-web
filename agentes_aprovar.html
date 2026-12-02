@@ -94,6 +94,11 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 .rodape-q b{color:var(--text);font-weight:600}
 .auton{margin-top:16px}.auton .ped{grid-template-columns:minmax(0,1fr) auto}.auton .ped .acoes{border-top:0;padding-top:0}
 .btn-perigo{border-color:color-mix(in srgb,var(--danger,#e5484d) 50%,transparent)}
+.abas-setor{display:flex;flex-wrap:wrap;margin-bottom:10px;max-width:100%}.abas-setor .pill{height:34px;font-size:12.5px;padding:0 13px}
+.abas-setor .pill b:empty,.pills .pill b:empty{display:none}
+#subPet{margin-bottom:12px;flex-wrap:wrap}#subPet[hidden]{display:none}
+#extraAba:empty{display:none}#extraAba{margin-bottom:12px}
+@media(max-width:760px){.abas-setor{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.abas-setor .pill{flex:0 0 auto;min-height:40px}#subPet{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;max-width:100%}#subPet .pill{flex:0 0 auto;min-height:40px}}
 .plano-peca{margin-top:8px;border:1px solid var(--border-soft);border-radius:10px;padding:6px 10px;background:color-mix(in srgb,var(--panel) 70%,transparent)}.plano-peca summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--gold)}.plano-peca dl{margin:6px 0}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612020151">
@@ -111,6 +116,21 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
     </div>
     <button class="btn" type="button" id="btnAtualizar">Atualizar</button>
   </div>
+  <div class="pills abas-setor" role="tablist" aria-label="Setor" id="abasSetor">
+    <button class="pill active" type="button" role="tab" data-aba="intimacoes">Intimações<b id="nAba_intimacoes"></b></button>
+    <button class="pill" type="button" role="tab" data-aba="peticoes">Petições<b id="nAba_peticoes"></b></button>
+    <button class="pill" type="button" role="tab" data-aba="diligencias">Diligenciamentos<b id="nAba_diligencias"></b></button>
+    <button class="pill" type="button" role="tab" data-aba="relatorios">Relatórios ao cliente<b id="nAba_relatorios"></b></button>
+    <button class="pill" type="button" role="tab" data-aba="levantamentos">Levantamentos<b id="nAba_levantamentos"></b></button>
+    <button class="pill" type="button" data-aba="recados" title="Abre os recados para a Luísa e a Renata">Recados<b id="nAba_recados"></b></button>
+  </div>
+  <div class="pills" id="subPet" role="group" aria-label="Petições" hidden>
+    <button class="pill active" type="button" data-sub="prontas">Prontas para revisar<b id="nSub_prontas"></b></button>
+    <button class="pill" type="button" data-sub="pedidos">Pedidos: esperando o "Pode fazer"<b id="nSub_pedidos"></b></button>
+    <button class="pill" type="button" data-sub="preparo">Em preparo<b id="nSub_preparo"></b></button>
+    <button class="pill" type="button" data-sub="pendencias">Aguardando pendência<b id="nSub_pendencias"></b></button>
+    <button class="pill" type="button" data-sub="depois">Depois<b id="nSub_depois"></b></button>
+  </div>
   <div class="barra">
     <div class="pills" role="group" aria-label="Quais entregas">
       <button class="pill active" type="button" data-sit="pendentes">Para aprovar<b id="nPend"></b></button>
@@ -127,6 +147,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
   </div>
   <div class="lote" id="barraLote" hidden><span id="loteN"></span><button class="btn btn-ouro" type="button" id="loteAprovar">Aprovar os marcados</button><button class="btn" type="button" id="loteLimpar">Desmarcar</button></div>
   <div class="resumo" id="resumo">Carregando…</div>
+  <div id="extraAba"></div>
   <div id="area"></div>
   <section class="grupo" id="comRenata" hidden></section>
   <div class="rodape-q" id="qualidade"></div>
@@ -156,7 +177,12 @@ window._sb=_sb;
    Dados: agente_entregas_painel; decisão: agente_entrega_decidir / agente_entregas_decidir_lote;
    o que roda sozinho (só o administrador): agente_autonomia_salvar. Erros sempre à vista.
    ===================================================================== */
-var P={sit:'pendentes',ag:'',lista:[],busca:'',erro:null,dados:null,marcados:{},janela:null};
+var P={sit:'pendentes',ag:'',lista:[],busca:'',erro:null,dados:null,marcados:{},janela:null,aba:'intimacoes',sub:'prontas'};
+/* 02/12/2026 (Dr. Victor): Para aprovar em ABAS por setor (bloco 506: agente_setor no banco) */
+var SETOR_TIPO={classificacao_intimacao:'intimacoes',classificacao_pedido:'intimacoes',peticao:'peticoes',peca_nao_feita:'peticoes',relatorio_cliente:'relatorios',levantamento:'levantamentos'};
+function setorDe(e){return e.setor||SETOR_TIPO[e.tipo]||'diligencias';}
+var SUB_PR={pedidos:'aguardando',preparo:'fila',depois:'depois'};
+var ABA_NOME={intimacoes:'Intimações',peticoes:'Petições',diligencias:'Diligenciamentos',relatorios:'Relatórios ao cliente',levantamentos:'Levantamentos'};
 var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
 var REGRAS={protocolada_sem_numero:'"Protocolada" sem número CNJ',cnj_invalido:'Número CNJ com dígito errado',ativo_sem_responsavel:'Ativo do Jurídico sem responsável',
   documento_sem_pasta:'Documento fora de pasta',cpf_ausente_ou_invalido:'Cliente do Jurídico sem CPF ou com CPF inválido',nome_repetido:'Fichas com o mesmo nome',
@@ -182,8 +208,15 @@ async function carregar(){
   desenhar();desenharQualidade();desenharAutonomia();
 }
 function filtrados(){
-  var b=semAcento(P.busca.trim());if(!b)return P.lista;
-  return P.lista.filter(function(e){return semAcento([e.titulo,e.resumo,e.cliente,e.codigo,e.numero,e.agente_nome].join(' ')).indexOf(b)>=0;});
+  var b=semAcento(P.busca.trim());
+  var l=P.lista.filter(function(e){return setorDe(e)===P.aba;});
+  if(P.aba==='peticoes'&&P.sit==='pendentes'){
+    if(P.sub==='prontas')l=l.filter(function(e){return e.tipo!=='peca_nao_feita';});
+    else if(P.sub==='pendencias')l=l.filter(function(e){return e.tipo==='peca_nao_feita';});
+    else l=[];
+  }
+  if(!b)return l;
+  return l.filter(function(e){return semAcento([e.titulo,e.resumo,e.cliente,e.codigo,e.numero,e.agente_nome].join(' ')).indexOf(b)>=0;});
 }
 function seloPrazo(e){
   if(!e.prazo)return '';
@@ -196,6 +229,8 @@ function seloSit(e){
 }
 function camposConteudo(e){
   if(e.tipo==='analise_autos'&&window.SagaAutosAnalise)return SagaAutosAnalise.html(e);
+  if(e.tipo==='levantamento'&&window.SagaAgentesPedidos)return SagaAgentesPedidos.htmlLevantamento(e);
+  if(e.tipo==='relatorio_cliente'&&window.SagaAgentesPedidos)return SagaAgentesPedidos.htmlRelatorio(e);
   var c=e.conteudo||{},h='';
   if(e.tipo==='relatorio_manutencao'){
     var pr=c.por_regra||{},ks=Object.keys(pr);
@@ -258,7 +293,8 @@ function tempoParado(d){
 }
 function desenharComRenata(){
   var box=$('comRenata'),todos=(P.dados&&P.dados.pecas_com_a_renata)||[];
-  if(!todos.length||P.sit!=='pendentes'){box.hidden=true;box.innerHTML='';return;}
+  if(P.sit!=='pendentes'||P.aba!=='peticoes'||!SUB_PR[P.sub]){box.hidden=true;box.innerHTML='';return;}
+  PR.sit=SUB_PR[P.sub];
   var grupos={aguardando:['aguardando_aprovacao'],depois:['depois'],fila:['na_fila','em_preparo','em_revisao','revisao_ajustar','ajustar','erro']};
   var cont={aguardando:0,depois:0,fila:0};todos.forEach(function(k){Object.keys(grupos).forEach(function(g){if(grupos[g].indexOf(k.situacao)>=0)cont[g]++;});});
   var l=todos.filter(function(k){return grupos[PR.sit].indexOf(k.situacao)>=0;});
@@ -271,11 +307,10 @@ function desenharComRenata(){
   var pode=P.dados.pode_aprovar,decide=pode&&PR.sit!=='fila';
   box.hidden=false;
   box.innerHTML='<div class="grupo-cab"><div><h2>Pedidos para a Renata</h2><small>A Renata só começa uma peça depois do seu "Pode fazer". Ela trabalha de hora em hora (aos 35 min, 7h às 19h e 21h).</small></div>'+
-    '<div class="pills" role="group" aria-label="Quais pedidos">'+
-      [['aguardando','Aguardando sua aprovação'],['depois','Depois'],['fila','Na fila da Renata']].map(function(o){return '<button type="button" class="pill'+(PR.sit===o[0]?' active':'')+'" data-pr-sit="'+o[0]+'">'+o[1]+'<b>'+(cont[o[0]]?' '+cont[o[0]]:'')+'</b></button>';}).join('')+'</div>'+
+
     '<label class="det" style="display:flex;gap:6px;align-items:center">Ordem <select id="prOrdem"><option value="prioridade"'+(PR.ordem==='prioridade'?' selected':'')+'>Prioridade</option><option value="prazo"'+(PR.ordem==='prazo'?' selected':'')+'>Prazo</option><option value="parado"'+(PR.ordem==='parado'?' selected':'')+'>Tempo parado</option></select></label></div>'+
     (decide&&l.length?'<div class="lote" id="prLote" hidden><span id="prLoteN"></span><button class="btn btn-ouro" type="button" data-pr-lote="fazer">Pode fazer</button><button class="btn" type="button" data-pr-lote="depois">Depois</button><button class="btn btn-perigo" type="button" data-pr-lote="nao_fazer">Não fazer</button></div>':'')+
-    (!l.length?'<div class="vazio" style="padding:16px"><b>'+({aguardando:'Nada esperando a sua aprovação.',depois:'Nada guardado para depois.',fila:'Nada na fila da Renata.'}[PR.sit])+'</b>'+(PR.sit==='aguardando'?'<br>Aqui ficam só os PEDIDOS de peça. As petições que a Renata já fez aparecem no alto, em "Para aprovar", com "Abrir o Word".':'')+'</div>':'')+
+    (!l.length?'<div class="vazio" style="padding:16px"><b>'+({aguardando:'Nada esperando a sua aprovação.',depois:'Nada guardado para depois.',fila:'Nada na fila da Renata.'}[PR.sit])+'</b>'+(PR.sit==='aguardando'?'<br>Aqui ficam só os PEDIDOS de peça. As petições que a Renata já fez ficam em "Prontas para revisar".':'')+'</div>':'')+
     l.map(function(k){var m=NOME_SIT_PECA[k.situacao]||[k.situacao,''],f=k.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(k.pessoa_id)+'&processo_id='+encodeURIComponent(k.processo_id):null;
       var amarelo=k.ultimo_erro&&k.situacao!=='erro',par=tempoParado(k.parado_desde);
       var etq='<span class="selo">'+esc(NOME_PECA[k.peca]||k.peca||'Peça')+'</span>'+
@@ -289,7 +324,7 @@ function desenharComRenata(){
         htmlPlano(k)+
         (k.orientacao?'<div class="aviso-amarelo" style="margin-top:6px"><b>Sua orientação para a Renata:</b> '+esc(k.orientacao)+'</div>':'')+
         (k.nota_depois&&k.situacao==='depois'?'<div class="det" style="margin-top:4px"><b>Nota:</b> '+esc(k.nota_depois)+'</div>':'')+
-        (k.situacao==='na_fila'||k.situacao==='em_preparo'?'<div class="det" style="margin-top:6px">Ainda não há o que aprovar: a Renata faz '+(k.situacao==='em_preparo'?'agora':'na próxima rodada ('+esc(proximaRodadaRenata())+')')+' e a petição aparece aqui em cima, em Para aprovar, com o Word.</div>':'')+
+        (k.situacao==='na_fila'||k.situacao==='em_preparo'?'<div class="det" style="margin-top:6px">Ainda não há o que aprovar: a Renata faz '+(k.situacao==='em_preparo'?'agora':'na próxima rodada ('+esc(proximaRodadaRenata())+')')+' e a petição aparece em "Prontas para revisar".</div>':'')+
         (k.situacao==='depois'?'<div class="det" style="margin-top:6px">Guardada para depois'+(k.decidido_por?' por '+esc(k.decidido_por):'')+(k.decidido_em?' em '+esc(dataBR(k.decidido_em)):'')+'. A Renata não faz enquanto estiver aqui.</div>':'')+
         (k.situacao==='em_revisao'||k.situacao==='revisao_ajustar'?(window.SagaAgentesExtra&&SagaAgentesExtra.revisaoNaFila?SagaAgentesExtra.revisaoNaFila(k):''):'')+
         (k.situacao==='ajustar'?'<div class="det" style="margin-top:6px">Voltou para ajuste: a Renata refaz na próxima rodada ('+esc(proximaRodadaRenata())+').</div>':'')+
@@ -360,13 +395,52 @@ function htmlEntrega(e){
     (pend&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-aprovar="'+esc(e.id)+'">'+rotAprovar+'</button><button class="btn" type="button" data-ajustar="'+esc(e.id)+'">Mandar ajustar</button><button class="btn btn-perigo" type="button" data-reprovar="'+esc(e.id)+'">Reprovar</button>':'')+
     '</div></div>';
 }
+function contarAbas(){
+  var d=P.dados||{},ps=d.por_setor||{},pr=d.pecas_com_a_renata||[];
+  function np(s){return (ps[s]&&ps[s].pendentes)||0;}
+  function cnt(sits){return pr.filter(function(k){return sits.indexOf(k.situacao)>=0;}).length;}
+  var aguard=cnt(['aguardando_aprovacao']),fila=cnt(['na_fila','em_preparo','em_revisao','revisao_ajustar','ajustar','erro']),dep=cnt(['depois']);
+  var pend=P.sit==='pendentes'?P.lista:[];
+  var prontas=pend.filter(function(e){return e.tipo==='peticao';}).length,pendencias=pend.filter(function(e){return e.tipo==='peca_nao_feita';}).length;
+  var n={intimacoes:np('intimacoes'),peticoes:np('peticoes')+aguard,diligencias:np('diligencias')+(d.falta_protocolar||[]).length,
+    relatorios:np('relatorios'),levantamentos:np('levantamentos')};
+  Object.keys(n).forEach(function(k){var el=$('nAba_'+k);if(el)el.textContent=n[k]?String(n[k]):'';});
+  var sub={prontas:prontas,pedidos:aguard,preparo:fila,pendencias:pendencias,depois:dep};
+  Object.keys(sub).forEach(function(k){var el=$('nSub_'+k);if(el)el.textContent=sub[k]?String(sub[k]):'';});
+}
+function marcarAbas(){
+  document.querySelectorAll('#abasSetor [data-aba]').forEach(function(x){var on=x.dataset.aba===P.aba;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false');});
+  document.querySelectorAll('#subPet [data-sub]').forEach(function(x){x.classList.toggle('active',x.dataset.sub===P.sub);});
+  $('subPet').hidden=!(P.aba==='peticoes'&&P.sit==='pendentes');
+}
+function htmlFaltaProtocolar(){
+  var l=(P.dados&&P.dados.falta_protocolar)||[];if(!l.length)return '';
+  return '<section class="grupo"><div class="grupo-cab"><div><h2>Falta protocolar</h2><small>Petições aprovadas esperando o protocolo. Depois de protocolar, toque em "Protocolei".</small></div></div>'+
+    l.map(function(k){var f=k.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(k.pessoa_id)+'&processo_id='+encodeURIComponent(k.processo_id):null;
+      var d=k.prazo?Math.floor((new Date(k.prazo+'T12:00:00')-Date.now())/86400000):null;
+      return '<div class="ped"><div><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>':'')+'</div>'+
+        '<div class="selos">'+(k.prazo?'<span class="selo '+(d<0?'vermelho':(d<=2?'amarelo':''))+'">Protocolar até '+esc(dataBR(k.prazo))+'</span>':'<span class="selo">Sem prazo</span>')+(k.aprovada_em?'<span class="selo ok">Aprovada em '+esc(dataHoraBR(k.aprovada_em))+'</span>':'')+'</div></div>'+
+        '<div class="acoes">'+(f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+(k.documento?'<button class="lnk" type="button" data-word="'+esc(k.documento.caminho)+'" data-nome="'+esc(k.documento.nome)+'">Abrir o Word ↓</button>':'')+
+        (P.dados.pode_aprovar&&k.entrega_id?'<button class="btn btn-ouro" type="button" data-protocolei-f="'+esc(k.entrega_id)+'" data-titulo="'+esc(k.titulo)+'">Protocolei</button>':'')+'</div></div>';}).join('')+'</section>';
+}
+function desenharExtra(){
+  var el=$('extraAba'),h='';
+  if(!P.erro&&P.dados){
+    if(P.aba==='levantamentos'&&window.SagaAgentesPedidos)h=SagaAgentesPedidos.htmlPedidos(['levantamento']);
+    else if(P.aba==='relatorios'&&window.SagaAgentesPedidos)h=SagaAgentesPedidos.htmlPedidos(['relatorio_cliente']);
+    else if(P.aba==='diligencias'&&P.sit==='pendentes')h=htmlFaltaProtocolar();
+  }
+  el.innerHTML=h;
+}
 function desenhar(){
   var area=$('area');
+  marcarAbas();contarAbas();desenharExtra();
+  if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&SUB_PR[P.sub]){area.innerHTML='';$('resumo').innerHTML='';atualizarLote();desenharComRenata();return;}
   if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+esc(P.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
   var l=filtrados();
   if(!l.length){
-    area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nada encontrado nesta busca.':({pendentes:'Nada para aprovar agora.',ajuste:'Nada voltou para ajuste.',decididas:'Nenhuma entrega decidida nos últimos 60 dias.'}[P.sit]))+'</b>'+
-      (P.sit==='pendentes'&&!P.busca?'Quando a Luísa classificar uma intimação ou entregar o relatório de manutenção do dia, aparece aqui.':'')+'</div>';
+    area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nada encontrado nesta busca.':({pendentes:'Nada para aprovar em '+ABA_NOME[P.aba]+'.',ajuste:'Nada voltou para ajuste em '+ABA_NOME[P.aba]+'.',decididas:'Nenhuma entrega decidida em '+ABA_NOME[P.aba]+' nos últimos 60 dias.'}[P.sit]))+'</b>'+
+      (P.sit==='pendentes'&&!P.busca?({intimacoes:'Quando a Luísa classificar uma intimação, aparece aqui.',peticoes:'Quando a Renata terminar uma petição, ela aparece aqui e no sino.',diligencias:'Análises dos autos, o relatório de manutenção do dia e o que falta protocolar aparecem aqui.',relatorios:'O relatório para o cliente que a Luísa prepara no fim do ciclo dos autos aparece aqui.',levantamentos:'Peça um levantamento em "+ Pedir à Luísa / Renata".'}[P.aba]||''):'')+'</div>';
     $('resumo').innerHTML='';atualizarLote();desenharComRenata();return;
   }
   area.innerHTML='<section class="grupo">'+l.map(htmlEntrega).join('')+'</section>';
@@ -409,6 +483,8 @@ async function decidir(id,decisao,comentario){
     toast(decisao==='aprovar'?'Aprovado.':(decisao==='ajustar'?'Mandado ajustar: o agente refaz na próxima rodada.':'Reprovado.'),'success');ok=true;
   }catch(e){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido'),'error');}
   if(ok&&decisao==='aprovar')await gerarFinalDepois([ent]);
+  if(ok&&decisao==='aprovar'&&window.SagaAgentesPedidos)await SagaAgentesPedidos.aposAprovar([ent]);
+  if(ok&&decisao==='ajustar'&&ent&&(ent.tipo==='levantamento'||ent.tipo==='relatorio_cliente')&&ent.agente==='luisa'&&ent.conteudo&&ent.conteudo.pedido_id&&window.SagaAgentesPedidos)await SagaAgentesPedidos.chamar(ent.conteudo.pedido_id);
   if(ok&&decisao==='ajustar'&&ent&&ent.tipo==='analise_autos'&&window.SagaAutosAnalise)await SagaAutosAnalise.chamarAjuste(ent);
   await carregar();
   if(window.SagaUI&&SagaUI.contarDia)try{SagaUI.contarDia();}catch(e){}
@@ -424,7 +500,9 @@ async function aprovarLote(){
   var er=(r.data&&r.data.erros)||[];
   toast(r.data.ok+' aprovada(s)'+(er.length?'; '+er.length+' com erro: '+er.map(function(x){return x.erro;}).join(' | '):'.'),er.length?'error':'success');
   var comErro={};er.forEach(function(x){if(x.id)comErro[x.id]=1;});
-  await gerarFinalDepois(P.lista.filter(function(x){return ids.indexOf(x.id)>=0&&!comErro[x.id];}));
+  var aprovadas=P.lista.filter(function(x){return ids.indexOf(x.id)>=0&&!comErro[x.id];});
+  await gerarFinalDepois(aprovadas);
+  if(window.SagaAgentesPedidos)await SagaAgentesPedidos.aposAprovar(aprovadas);
   await carregar();
 }
 function abrirJanela(e,modo){
@@ -462,7 +540,18 @@ async function trocarAutonomia(b){
   if(r.error){toast('Não consegui mudar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
   toast('Salvo.','success');await carregar();
 }
+function trocarAba(a){
+  if(a==='recados'){if(window.SagaAgentesExtra&&SagaAgentesExtra.abrirRecados)SagaAgentesExtra.abrirRecados();else toast('Os recados não carregaram nesta tela (atualize a página).','error');return;}
+  if(!ABA_NOME[a]||P.aba===a)return;
+  P.aba=a;P.marcados={};marcarAbas();setTimeout(desenhar,0);
+}
 function ligar(){
+  $('abasSetor').addEventListener('click',function(e){var b=e.target.closest('[data-aba]');if(b)trocarAba(b.dataset.aba);});
+  $('subPet').addEventListener('click',function(e){var b=e.target.closest('[data-sub]');if(!b||P.sub===b.dataset.sub)return;P.sub=b.dataset.sub;PR.marc={};marcarAbas();setTimeout(desenhar,0);});
+  $('extraAba').addEventListener('click',function(e){
+    var w=e.target.closest('[data-word]');if(w){abrirWord(w);return;}
+    var pf=e.target.closest('[data-protocolei-f]');if(pf){abrirJanela({id:pf.dataset.protocoleiF,titulo:pf.dataset.titulo},'protocolei');return;}
+  });
   document.querySelectorAll('.pill[data-sit]').forEach(function(b){b.addEventListener('click',function(){
     if(P.sit===b.dataset.sit)return;document.querySelectorAll('.pill[data-sit]').forEach(function(x){x.classList.toggle('active',x===b);});P.sit=b.dataset.sit;setTimeout(carregar,0);});});
   document.querySelectorAll('.pill[data-ag]').forEach(function(b){b.addEventListener('click',function(){
@@ -509,14 +598,25 @@ function ligar(){
 }
 async function init(){
   ligar();
+  try{var qa=new URLSearchParams(location.search).get('aba');if(qa&&ABA_NOME[qa])P.aba=qa;}catch(e){}
+  if(window.SagaVolta)SagaVolta.registrar('agentes_aprovar',{ler:function(){return {aba:P.aba,sub:P.sub,sit:P.sit,ag:P.ag};},
+    aplicar:function(s){if(s.aba&&ABA_NOME[s.aba])P.aba=s.aba;if(s.sub&&(s.sub==='prontas'||s.sub==='pendencias'||SUB_PR[s.sub]))P.sub=s.sub;
+      if(s.sit)P.sit=s.sit;if(s.ag!=null)P.ag=s.ag;
+      document.querySelectorAll('.pill[data-sit]').forEach(function(x){x.classList.toggle('active',x.dataset.sit===P.sit);});
+      document.querySelectorAll('.pill[data-ag]').forEach(function(x){x.classList.toggle('active',x.dataset.ag===P.ag);});},rolagem:[]});
+  marcarAbas();
   await SagaUI.carregar('agentes_aprovar');
   var s=await _sb.auth.getSession();if(!s.data||!s.data.session){location.href='login_padrao_metalico.html';return;}
   await carregar();
+  var ab=$('axBadge');
+  if(ab){var copiar=function(){$('nAba_recados').textContent=!ab.hidden&&ab.textContent.trim()?ab.textContent.trim():'';};copiar();
+    new MutationObserver(copiar).observe(ab,{attributes:true,childList:true,characterData:true,subtree:true});}
 }
 init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
 </script>
 <script src="saga_agentes_extra.js?v=202612020151"></script>
 <script src="saga_autos_analise.js?v=202612020151"></script>
+<script src="saga_agentes_pedidos.js?v=202612020151"></script>
 <script src="saga_timbrado.js?v=202612020151"></script>
 <script src="saga_modelos_editor.js?v=202612020151"></script>
 <script src="saga_visor.js?v=202612020151"></script>
