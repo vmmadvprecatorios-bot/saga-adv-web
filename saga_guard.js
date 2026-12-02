@@ -1129,7 +1129,16 @@
     (document.head||html).appendChild(st);
     var NAO_TAG=/^(TD|TH|TR|TBODY|THEAD|TABLE|SPAN|A|B|I|EM|STRONG|SMALL|P|LI|UL|OL|INPUT|SELECT|OPTION|TEXTAREA|BUTTON|LABEL|IMG|BR|SCRIPT|STYLE|LINK|svg|path|g|circle|rect|line|text|use)$/i;
     function olhar(el){try{if(el&&el.nodeType===1&&!NAO_TAG.test(el.tagName)&&!el.closest(FORA)&&getComputedStyle(el).position==='fixed')cand.add(el);}catch(e){}}
-    function varrer(raiz){if(!raiz||raiz.nodeType!==1)return;olhar(raiz);var l=raiz.querySelectorAll('*');for(var i=0;i<l.length;i++)olhar(l[i]);}
+    // 02/12 (Dr. Victor: "Minhas Tarefas muito lenta"): o miolo de um bloco com content-visibility (ex.: cartão das
+    // tarefas fora da tela) não é lido: ler o estilo de cada pedaço dele obrigava o navegador a calcular o que ele ia pular.
+    function varrer(raiz){
+      if(!raiz||raiz.nodeType!==1)return;olhar(raiz);
+      var w=document.createTreeWalker(raiz,1,{acceptNode:function(el){
+        if(NAO_TAG.test(el.tagName))return 3;
+        try{var cs=getComputedStyle(el);if(cs.position==='fixed'&&!el.closest(FORA))cand.add(el);var cv=cs.contentVisibility;if(cv==='auto'||cv==='hidden')return 2;}catch(e){}
+        return 3;}});
+      while(w.nextNode()){}
+    }
     function ehAberta(el){
       if(!el.isConnected)return false;
       var cs=getComputedStyle(el);
@@ -1629,10 +1638,20 @@
   if(document.body)vigiarBody();else document.addEventListener('DOMContentLoaded',vigiarBody);
 
   // ---- cores ----
-  var tela=null;
+  var tela=null,memo={},memoChave='';
+  // 02/12 (Dr. Victor: "Minhas Tarefas muito lenta"): cada cor que não é #rrggbb (ex.: var(--gold)) era medida pondo um
+  // <span> na página e lendo o estilo dele; a cada mudança na tela o pintor automático fazia isso para cada rosca e o
+  // navegador recalculava o estilo da página INTEIRA a cada medida (0,9 s por redesenho no computador lento). Agora a
+  // medida fica guardada até o tema, a cor, o claro/escuro ou o metalizado mudarem.
+  function chaveTema(){var h=document.documentElement,b=document.body;return (h.getAttribute('data-cor')||'')+'|'+(b?b.getAttribute('data-theme'):'')+'|'+h.className.indexOf('saga-metal');}
   function rgb(cor,ref){
     var m=/^#([0-9a-f]{6})$/i.exec(String(cor||'').trim());
     if(m){var n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255];}
+    var ck=chaveTema();if(ck!==memoChave){memo={};memoChave=ck;}
+    var k=String(cor);if(memo[k])return memo[k].slice();
+    var v=rgbMedir(cor,ref);if(ref&&ref.isConnected)memo[k]=v.slice();return v;
+  }
+  function rgbMedir(cor,ref){
     var pai=ref&&ref.isConnected?(ref instanceof SVGElement?(ref.ownerSVGElement||ref).parentNode:ref):document.body;
     if(!pai)return [128,128,128];
     var s=document.createElement('span');s.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';s.style.color=cor;

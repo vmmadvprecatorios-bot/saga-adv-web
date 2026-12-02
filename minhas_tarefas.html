@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612021458"></script>
+<script src="saga_guard.js?v=202612021632"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -495,10 +495,7 @@
   .contador-resultados-filtro{ font-size:11px; color:var(--muted); margin-bottom:14px; }
   .conteudo-visoes-tarefas{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   .conteudo-visoes-tarefas > div{grid-area:1/1}
-  .conteudo-visoes-tarefas.movendo > div{transition:opacity 300ms cubic-bezier(.22,.78,.25,1),display 300ms allow-discrete}
-  .conteudo-visoes-tarefas > [hidden]{display:none;opacity:0}
-  @starting-style{.conteudo-visoes-tarefas.movendo > div:not([hidden]){opacity:0}}
-  html.saga-sem-movimento .conteudo-visoes-tarefas.movendo > div{transition:none}
+  .conteudo-visoes-tarefas > [hidden]{display:none}
   .visao-tarefas{ display:inline-flex; gap:4px; padding:4px; border-radius:11px; border:1px solid var(--border-soft); margin:0 0 10px; flex-wrap:wrap; }
   .visao-btn{ padding:6px 11px; border-radius:8px; font-size:11px; font-weight:600; color:var(--muted); background:none; border:0; cursor:pointer; }
   .visao-btn:hover{ color:var(--text); }
@@ -574,6 +571,8 @@
   .card-tarefa{
     background:color-mix(in srgb,var(--text) 5%,transparent); border:1px solid var(--border-soft); border-radius:12px;
     padding:12px; cursor:pointer; transition:border-color 0.16s ease;
+    /* 02/12 (lentidão): cartão fora da tela não é calculado nem desenhado até chegar perto (o Ctrl+F continua achando) */
+    content-visibility:auto; contain-intrinsic-size:auto 150px;
   }
   .card-tarefa:hover{ border-color:color-mix(in srgb,var(--gold) 35%,transparent); }
   .card-tarefa.arrastando{ opacity:0.4; }
@@ -1896,7 +1895,7 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
 html.saga-sem-movimento .tf-mais-seta{transition:none}
 .tf-mais[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612021458">
+<link rel="stylesheet" href="saga_tema.css?v=202612021632">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */
 try{if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add('saga-embed');}}catch(e){}</script>
 <style>
@@ -2453,13 +2452,13 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612021458"></script>
-<script src="saga_paginacao.js?v=202612021458"></script>
-<script src="saga_etiquetas.js?v=202612021458"></script>
-<script src="saga_mencoes.js?v=202612021458"></script>
-<script src="saga_prazos.js?v=202612021458"></script>
-<script src="saga_texto.js?v=202612021458"></script>
-<script src="saga_tribunais.js?v=202612021458"></script>
+<script src="saga_ui.js?v=202612021632"></script>
+<script src="saga_paginacao.js?v=202612021632"></script>
+<script src="saga_etiquetas.js?v=202612021632"></script>
+<script src="saga_mencoes.js?v=202612021632"></script>
+<script src="saga_prazos.js?v=202612021632"></script>
+<script src="saga_texto.js?v=202612021632"></script>
+<script src="saga_tribunais.js?v=202612021632"></script>
 <script>
 /* =====================================================================
    SISTEMA VMMADV - MINHAS TAREFAS
@@ -3293,6 +3292,7 @@ function aplicarResumoTarefas(animar){
   document.getElementById('textoBtnResumo').textContent = resumoTarefasAberto ? 'Ocultar resumo' : 'Mostrar resumo';
   var cal = document.getElementById('btnToggleCalendario'); if(cal) cal.style.display = resumoTarefasAberto ? '' : 'none';
   atualizarBadgeResumo();
+  if(resumoTarefasAberto && typeof desenharVisoesPendentes === 'function') desenharVisoesPendentes();
 }
 function atualizarBadgeResumo(){
   var b = document.getElementById('badgeResumoAtrasadas'); if(!b) return;
@@ -3634,12 +3634,27 @@ function aplicarFiltrosERenderizar(){
   atualizarBotaoPedidosClaude();
   var filtradas = obterTarefasFiltradas();
   document.getElementById('contadorResultadosFiltro').innerHTML = '<strong>' + filtradas.length + '</strong>' + (filtradas.length === 1 ? ' tarefa exibida de ' : ' tarefas exibidas de ') + window.SAGA_TASKS.length;
-  renderizarKanban(filtradas);
-  renderizarListaTabela(filtradas);
-  renderizarListaAgrupada(filtradas);
+  // 02/12 (Dr. Victor: "Minhas Tarefas muito lenta"): só desenha o que está À VISTA. Antes, cada filtro, busca ou
+  // conclusão refazia o quadro, a tabela, a lista agrupada (todas as tarefas), os gráficos e o calendário, mesmo
+  // escondidos. O que está escondido fica marcado e é desenhado ao aparecer (trocarVisaoTarefas, Tabela/Agrupada, resumo).
+  tarefasFiltradasAtuais = filtradas;
+  visoesPendentes = { kanban:true, tabela:true, agrupada:true, resumo:true };
+  desenharVisoesPendentes();
   atualizarKpisTarefas();
-  renderGraficosTarefas();
-  renderizarMiniCalendario();
+}
+var tarefasFiltradasAtuais = null, visoesPendentes = {};
+function visaoTarefasAVista(){
+  var lista = document.getElementById('visaoLista'), modo = document.querySelector('.sub-toggle-item.ativo');
+  var m = modo ? modo.getAttribute('data-modolista') : 'tabela';
+  return { kanban: !document.getElementById('visaoKanban').hidden, tabela: !lista.hidden && m !== 'agrupada', agrupada: !lista.hidden && m === 'agrupada', resumo: resumoTarefasAberto };
+}
+function desenharVisoesPendentes(){
+  var f = tarefasFiltradasAtuais; if(!f) return;
+  var v = visaoTarefasAVista();
+  if(v.kanban && visoesPendentes.kanban){ visoesPendentes.kanban = false; renderizarKanban(f); }
+  if(v.tabela && visoesPendentes.tabela){ visoesPendentes.tabela = false; renderizarListaTabela(f); }
+  if(v.agrupada && visoesPendentes.agrupada){ visoesPendentes.agrupada = false; renderizarListaAgrupada(f); }
+  if(v.resumo && visoesPendentes.resumo){ visoesPendentes.resumo = false; renderGraficosTarefas(); renderizarMiniCalendario(); }
 }
 
 
@@ -4230,7 +4245,9 @@ function criarArquivoConcluidasColuna(colunaId, tarefasConcluidas){
 
   var lista = document.createElement('div');
   lista.className = 'lista-arquivadas-coluna';
-  tarefasConcluidas.forEach(function(t){ lista.appendChild(criarCardTarefaEl(t)); });
+  // 02/12 (lentidão): as concluídas só viram cartão com o arquivo da coluna ABERTO (fechado, eram ~40% dos cartões
+  // desenhados à toa a cada filtro); abrir o arquivo já redesenha o quadro.
+  if(abrirConcl) tarefasConcluidas.forEach(function(t){ lista.appendChild(criarCardTarefaEl(t)); });
   arquivo.appendChild(lista);
 
   return arquivo;
@@ -4545,9 +4562,15 @@ function trocarVisaoTarefas(visao,animar){
     opcao.classList.toggle('ativa',opcao.dataset.visao===visao);
   });
   var quadro=document.getElementById('visaoKanban'),lista=document.getElementById('visaoLista');
-  quadro.parentElement.classList.toggle('movendo',animar);
+  var nova=visao==='lista'?lista:quadro,mudou=nova.hidden;
   quadro.inert=quadro.hidden=visao!=='kanban';
   lista.inert=lista.hidden=visao!=='lista';
+  desenharVisoesPendentes();
+  // 02/12: a entrada suave é uma animação só de opacidade (feita pela placa de vídeo). A versão anterior, com
+  // @starting-style e transição do display, fazia o navegador recalcular o estilo de todos os cartões (~1 s a mais).
+  var semMov=document.documentElement.classList.contains('saga-sem-movimento');
+  try{ if(!semMov&&localStorage.getItem('saga-movimento')==='reduzido') semMov=true; }catch(e){}
+  if(animar&&mudou&&!semMov&&nova.animate) nova.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,.78,.25,1)'});
 }
 document.querySelectorAll('.opcao-visao-tarefas').forEach(function(opcao){
   opcao.addEventListener('click',function(){trocarVisaoTarefas(opcao.dataset.visao,true);});
@@ -4567,6 +4590,7 @@ document.querySelectorAll('.sub-toggle-item').forEach(function(item){
     var modo = item.getAttribute('data-modolista');
     document.getElementById('blocoListaTabela').style.display = modo === 'tabela' ? 'block' : 'none';
     document.getElementById('blocoListaAgrupada').style.display = modo === 'agrupada' ? 'block' : 'none';
+    desenharVisoesPendentes();
   });
 });
 
