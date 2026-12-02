@@ -80,13 +80,23 @@
   function estadoVisual(b,aberto){b.el.classList.toggle('fb-fechado',!aberto);b.cab.setAttribute('aria-expanded',aberto?'true':'false');
     b.cab.title=aberto?'Recolher este bloco':'Abrir este bloco';if(!aberto)atualizarResumo(b);else b.res.textContent='';}
   function atualizarResumo(b){var t='';try{t=b.def.resumo?b.def.resumo(b.corpo):'';}catch(e){}if(b.res.textContent!==t)b.res.textContent=t;}
-  function abrirFechar(k,abrir,semAnimar){var b=B[k];if(!b)return;var aberto=!b.el.classList.contains('fb-fechado');if(aberto===abrir)return;
+  /* 02/12 (Dr. Victor): "UM DE CADA VEZ" por módulo (Processo = coluna do meio, Painel lateral = coluna da lateral; chaves
+     separadas). Ligada, abrir um bloco fecha sozinho o que estava aberto NAQUELE módulo (sanfona, com o movimento do
+     sistema). Lembrada em localStorage 'saga-ficha-sanfona-meio' / '-lado' (acompanha a conta pelo sagaSinc).
+     "Abrir tudo" continua abrindo todos, mesmo com a chave ligada. */
+  var SANF='saga-ficha-sanfona-';
+  function sanfona(col){try{return localStorage.getItem(SANF+col)==='1';}catch(e){return false;}}
+  function sanfonaLigar(col,ligar){try{localStorage.setItem(SANF+col,ligar?'1':'0');}catch(e){}}
+  function colunaDe(k){var o=ordemAtual();return o.lado.indexOf(k)>=0?'lado':'meio';}
+  function abrirFechar(k,abrir,semAnimar,semSanfona){var b=B[k];if(!b)return;var aberto=!b.el.classList.contains('fb-fechado');if(aberto===abrir)return;
     estadoVisual(b,abrir);
     var i=P.fechados.indexOf(k);if(abrir&&i>=0)P.fechados.splice(i,1);if(!abrir&&i<0)P.fechados.push(k);gravar();
+    if(abrir&&!semSanfona){var col=colunaDe(k);if(sanfona(col))Object.keys(B).forEach(function(x){if(x!==k&&colunaDe(x)===col&&!B[x].el.classList.contains('fb-fechado'))abrirFechar(x,false,semAnimar,true);});}
     if(semAnimar||!global.sagaRecolher||b.el.hidden||b.el.offsetParent===null){b.corpo.hidden=!abrir;return;}
     global.sagaRecolher(b.corpo,!abrir);}
   function alternar(k){var b=B[k];if(b)abrirFechar(k,b.el.classList.contains('fb-fechado'));}
-  function todos(abrir){Object.keys(B).forEach(function(k){abrirFechar(k,abrir);});}
+  // col (opcional): 'meio' ou 'lado' = só os blocos daquele módulo
+  function todos(abrir,col){Object.keys(B).forEach(function(k){if(!col||colunaDe(k)===col)abrirFechar(k,abrir,false,true);});}
 
   /* ---------- colunas e ordem ---------- */
   function ordemPadrao(){var o={meio:[],lado:[]};BLOCOS.forEach(function(d){o[d.col].push(d.k);});return o;}
@@ -174,6 +184,6 @@
     var orig=Element.prototype.scrollIntoView;
     if(!orig._fichaBlocos){var novo=function(){try{abrirOndeEsta(this);}catch(e){}return orig.apply(this,arguments);};novo._fichaBlocos=true;Element.prototype.scrollIntoView=novo;}
   }
-  global.SagaFichaBlocos={abrir:abrir,fechar:function(k){abrirFechar(k,false);},todos:todos,colunas:mudarColunas,organizar:organizar,BLOCOS:BLOCOS};
+  global.SagaFichaBlocos={abrir:abrir,fechar:function(k){abrirFechar(k,false);},todos:todos,colunas:mudarColunas,organizar:organizar,BLOCOS:BLOCOS,sanfona:sanfona,sanfonaLigar:sanfonaLigar};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })(window);
