@@ -434,15 +434,21 @@
      de 8 s da tela pelo CPF (~30 s) e pelo código (~6 s). Aqui: código VMM pela codigo_achar, número do processo,
      CPF e nome direto nas tabelas (cada um só vê o que já pode ver). Erro aparece na tela com o motivo. */
   function fmtCnj(d){ return d.length === 20 ? d.slice(0,7) + '-' + d.slice(7,9) + '.' + d.slice(9,13) + '.' + d.slice(13,14) + '.' + d.slice(14,16) + '.' + d.slice(16) : d; }
+  // pedaço do número no formato guardado (0000000-00.0000.0.00.0000): os sinais entram nas mesmas posições
+  function fmtCnjParcial(d){ var o = '', sep = { 7: '-', 9: '.', 13: '.', 14: '.', 16: '.' }; for(var i = 0; i < d.length && i < 20; i++){ if(i && sep[i]) o += sep[i]; o += d[i]; } return o; }
   function fmtCpf(d){ return d.length === 11 ? d.slice(0,3) + '.' + d.slice(3,6) + '.' + d.slice(6,9) + '-' + d.slice(9) : d; }
   async function buscarProcessos(q){
     var t = String(q || '').trim(), dig = t.replace(/\D/g, ''), pids = [], pesIds = [], ok = function(r){ if(r.error) throw r.error; return r.data || []; };
     if(/^vmm/i.test(t) || (dig.length > 0 && dig.length <= 5 && dig === t.replace(/\s/g, ''))){
       ok(await sb().rpc('codigo_achar', { p_termo: t })).forEach(function(c){ if(c.processo_id) pids.push(c.processo_id); else if(c.pessoa_id) pesIds.push(c.pessoa_id); });
-    } else if(dig.length >= 15 && /^[\d.\-\s]+$/.test(t)){
-      ok(await sb().from('processos').select('id').in('numero_processo_cnj', [fmtCnj(dig), dig, t]).eq('excluido_logico', false).limit(10)).forEach(function(p){ pids.push(p.id); });
-    } else if(dig.length === 11 && /^[\d.\-\s]+$/.test(t)){
-      ok(await sb().from('pessoas').select('id').in('cpf', [dig, fmtCpf(dig)]).limit(5)).forEach(function(p){ pesIds.push(p.id); });
+    } else if(dig.length >= 6 && /^[\d.\-\s]+$/.test(t)){
+      // número do processo inteiro ou um pedaço (com ou sem pontos); 11 dígitos também pode ser CPF: procura os dois
+      var pedido = [sb().from('processos').select('id').eq('excluido_logico', false).limit(15)
+        .or('numero_processo_cnj.ilike.*' + fmtCnjParcial(dig) + '*,numero_processo_cnj.ilike.*' + dig + '*')];
+      if(dig.length === 11) pedido.push(sb().from('pessoas').select('id').in('cpf', [dig, fmtCpf(dig)]).limit(5));
+      var rs = await Promise.all(pedido);
+      ok(rs[0]).forEach(function(p){ pids.push(p.id); });
+      if(rs[1]) ok(rs[1]).forEach(function(p){ pesIds.push(p.id); });
     } else {
       var padrao = '%' + t.replace(/[%_,()]/g, ' ').trim().split(/\s+/).join('%') + '%';
       ok(await sb().from('pessoas').select('id').ilike('nome_completo', padrao).limit(12)).forEach(function(p){ pesIds.push(p.id); });

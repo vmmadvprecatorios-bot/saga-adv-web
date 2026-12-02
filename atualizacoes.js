@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021912',itens:[
+{d:'2026-12-02',versao:'202612021922',itens:[
  'Intimações: a roda lateral do mouse (e Shift + roda) volta a correr o quadro de colunas para o lado, também com o mouse em cima dos cartões.',
  'Minhas Tarefas mais rápida: a tela desenha só o que está à vista (quadro, lista ou resumo), os cartões fora da tela esperam a vez e trocar entre Quadro e Lista ficou leve de novo.',
  'Modo claro das cores normais com mais cor e menos branco (papel tingido): cartões, bordas e botões mais visíveis e texto mais fácil de ler. Os temas de vidro continuam como estavam.',
@@ -49,7 +49,7 @@ window.SAGA_ATUALIZACOES=[
  'Disparos de e-mail: "Rodar agora" agora se chama "Iniciar rodada de envio" e "Pôr na fila" virou "Adicionar à fila".',
  'Autos para baixar: novo botão "+ Pedido imediato" e "Pedir agora" em cada processo da lista: escolher qualquer processo do sistema e enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa (só o Dr. Victor e a Hevelyn).',
  'Pedido imediato: com "Fazer agora", a Luísa ou a Renata são chamadas na hora; a resposta chega em Para aprovar e nada sai do escritório sem aprovação.',
- 'Pedido imediato: a busca do processo ficou rápida e passou a achar pelo código VMM, pelo número do processo (com ou sem pontos), pelo CPF e pelo nome do cliente.'
+ 'Pedido imediato: a busca do processo ficou rápida e passou a achar pelo código VMM, pelo número do processo (inteiro ou só um pedaço, com ou sem pontos), pelo CPF e pelo nome do cliente.'
 ]},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
