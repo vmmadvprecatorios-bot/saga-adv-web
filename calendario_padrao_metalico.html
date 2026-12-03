@@ -6,7 +6,7 @@
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMMADV Sistema | Calendário</title>
+<title>VMMADV | Agenda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -433,11 +433,11 @@
 
     <div class="header-pagina">
       <div>
-        <h1>Calendário</h1>
+        <h1>Agenda</h1>
         <div class="contagem"><span id="subMinha">Seus compromissos e tarefas, <strong id="nomeUsuarioHeader">...</strong></span><span id="subEscritorio" hidden>Eventos que todo o escritório vê. Assim ninguém marca outra coisa no mesmo horário.</span></div>
       </div>
       <div class="header-acoes-ag">
-      <div class="botoes-view" id="escopoAgenda" role="group" aria-label="Qual agenda">
+      <div class="botoes-view" id="escopoAgenda" role="group" aria-label="Escolher agenda">
         <div class="btn-view" id="btnEscopoMinha" data-escopo="minha" title="Seus compromissos (particulares e do escritório) e suas tarefas">Minha agenda</div>
         <div class="btn-view" id="btnEscopoEscritorio" data-escopo="escritorio" title="Eventos que todo o escritório vê">Agenda do escritório</div>
       </div>
@@ -455,13 +455,13 @@
         <button class="btn-nav-cal" id="btnPeriodoAnterior" aria-label="Período anterior">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="periodo-texto" id="periodoTexto" title="Clique para navegar rapidamente">Junho de 2026</div>
+        <div class="periodo-texto" id="periodoTexto" title="Escolher mês e ano">Junho de 2026</div>
         <button class="btn-nav-cal" id="btnPeriodoSeguinte" aria-label="Próximo período">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <button class="btn-hoje" id="btnHoje">Hoje</button>
-      <select class="sel-pessoa-ag" id="filtroPerfilAg" hidden aria-label="Ver os eventos de um perfil (Jurídico, Captação...)" title="Evento ligado a processo segue a fase do processo (Jurídico ou Captação); sem processo, segue o perfil da pessoa da agenda"><option value="">Todos os perfis</option></select>
+      <select class="sel-pessoa-ag" id="filtroPerfilAg" hidden aria-label="Ver os eventos de um perfil (Jurídico, Captação...)" title="Compromissos ligados a um processo seguem a fase dele (Jurídico ou Captação). Os demais seguem o perfil da pessoa da agenda."><option value="">Todos os perfis</option></select>
       <select class="sel-pessoa-ag" id="filtroPessoaAg" hidden aria-label="Ver os eventos de uma pessoa"><option value="">Todas as pessoas</option></select>
       <button class="btn-novo-comp" id="btnNovoCompromisso">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
@@ -521,7 +521,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <div class="aviso-leitura" id="avisoLeitura" style="display:none;">Você está vendo um compromisso de outro colaborador. Só quem criou, a pessoa da agenda e o Jurídico (nos eventos do escritório) podem mudar.</div>
+    <div class="aviso-leitura" id="avisoLeitura" style="display:none;">Este compromisso é de outro colaborador. Só quem o criou ou a pessoa da agenda pode alterá-lo. Na agenda do escritório, o Jurídico também pode editar.</div>
     <div class="aviso-serie" id="avisoSerie" hidden></div>
     <div class="campo-modal sat-evento" id="satEvento" hidden></div>
     <div class="campo-modal">
@@ -532,7 +532,7 @@
       <label>Tipo</label>
       <div class="dropdown-tipo" id="dropdownTipo">
         <div class="dropdown-tipo-valor" id="dropTipoValor">
-          <span id="dropTipoTexto">Selecionar tipo...</span>
+          <span id="dropTipoTexto">Selecione o tipo</span>
           <div class="dropdown-tipo-seta"></div>
         </div>
         <div class="dropdown-tipo-lista" id="dropTipoLista"></div>
@@ -640,7 +640,7 @@
       <label>Cliente</label>
       <input type="text" id="tarefaCliente" disabled>
     </div>
-    <p class="aviso-tarefa-escr" id="tarefaAvisoEscr" hidden>Prazo de intimação na agenda do escritório: você pode ver; só quem cuida da tarefa (ou o Dr. Victor e a Hevelyn) altera ou conclui.</p>
+    <p class="aviso-tarefa-escr" id="tarefaAvisoEscr" hidden>Você pode consultar este prazo de intimação na agenda do escritório. Só a pessoa responsável pela tarefa, o Dr. Victor ou a Hevelyn podem alterar ou concluir a tarefa.</p>
     <div class="modal-botoes">
       <button type="button" class="btn-cancelar-modal" id="tarefaAbrirLink" hidden>Abrir a tarefa ↗</button>
       <button class="btn-cancelar-modal" id="btnCancelarTarefa">Fechar</button>
@@ -653,7 +653,7 @@
 <div class="modal-gen-overlay" id="modalConfirmarExclusao">
   <div class="modal-gen-caixa">
     <h4>Confirmar exclusão</h4>
-    <p id="textoConfirmarExclusao">Deseja realmente excluir este compromisso? Esta ação não pode ser desfeita.</p>
+    <p id="textoConfirmarExclusao">Deseja excluir este compromisso? Esta ação não pode ser desfeita.</p>
     <div class="modal-gen-botoes">
       <button class="btn-gen-cancelar" id="btnCancelarExclusao">Cancelar</button>
       <button class="btn-gen-danger" id="btnConfirmarExclusao">Excluir</button>
@@ -720,6 +720,12 @@ var NOMES_SEMANA = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 // ================================================================
 // TOAST
 // ================================================================
+function detalhesErroAgenda(erro) {
+  if (window.sagaErroBanco) return window.sagaEsc(window.sagaErroBanco(erro));
+  var codigo = erro && (erro.code || erro.status);
+  return window.sagaEsc((erro && erro.message || String(erro)) + (codigo ? ' (código ' + codigo + ')' : ''));
+}
+
 function showToast(msg, tipo) {
   tipo = tipo || 'info';
   var c = document.getElementById('toast-container');
@@ -892,12 +898,12 @@ async function inicializar() {
         // evento do escritório de outra pessoa (aviso no sino) ou fora do período: busca direto
         var rcUrl = await _sb.from('compromissos').select(COLUNAS_COMP).eq('id', compUrl).maybeSingle();
         if (rcUrl.data) abrirModalCompromisso(rcUrl.data);
-        else showToast('Não foi possível encontrar este compromisso. Confira os eventos na Agenda.', 'erro');
+        else showToast('Não foi possível encontrar este compromisso. Confira os compromissos na Agenda.' + (rcUrl.error ? ' Motivo: ' + detalhesErroAgenda(rcUrl.error) : ''), 'erro');
       }
     }
 
   } catch(e) {
-    showToast('Não foi possível abrir a Agenda. Use o botão Atualizar no alto da tela.', 'erro');
+    showToast('Não foi possível abrir a Agenda. Use o botão Atualizar no alto da tela. Motivo: ' + detalhesErroAgenda(e), 'erro');
   }
 }
 
@@ -931,8 +937,8 @@ async function salvarPreferencias() {
       filtros: { categorias: categoriasMap },
       atualizado_em: new Date().toISOString()
     }, { onConflict: 'usuario_id,tela' });
-    if (r && r.error) showToast('Não foi possível salvar as categorias. Tente de novo. Detalhes: ' + escaparHtml(window.sagaErroBanco ? window.sagaErroBanco(r.error) : r.error.message || 'sem informação do sistema'), 'erro');
-  } catch(e) { showToast('Não foi possível salvar as categorias. Confira a conexão e tente de novo.', 'erro'); }
+    if (r && r.error) showToast('Não foi possível salvar as categorias. Tente de novo. Detalhes: ' + detalhesErroAgenda(r.error), 'erro');
+  } catch(e) { showToast('Não foi possível salvar as categorias. Tente de novo. Motivo: ' + detalhesErroAgenda(e), 'erro'); }
 }
 
 // ================================================================
@@ -1017,7 +1023,7 @@ async function carregarEventos(transicao) {
 
   } catch(e) {
     if (versao !== versaoCarregamentoCalendario) return;
-    showToast('Não foi possível carregar os eventos deste período. Use o botão Atualizar no alto da tela.', 'erro');
+    showToast('Não foi possível carregar os eventos deste período. Use o botão Atualizar no alto da tela. Motivo: ' + detalhesErroAgenda(e), 'erro');
     compromissos = []; tarefas = [];
   }
 
@@ -1176,7 +1182,7 @@ function atualizarRepeticaoUI() {
 
 function mostrarSkeletonCalendario() {
   var wrap = document.getElementById('calendarioWrap');
-  wrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:12.5px;">Carregando eventos...</div>';
+  wrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:12.5px;">Carregando a agenda…</div>';
 }
 
 function atualizarContagem() {
@@ -1345,7 +1351,7 @@ function renderRoscasAgenda() {
   roscasAgenda.atualizar([
     {id:'tipo',titulo:'Compromissos por categoria',rotulo:'eventos',dica:'Compromissos do período visível. Clique para destacar.',
       itens:agrupar(function(c) { return c.tipo; },function(id) { return nomeDoTipo(id) || 'Sem categoria'; },corDoTipo)},
-    {id:'responsavel',titulo:'Responsável pelo cadastro',rotulo:'eventos',dica:'Responsável pelo cadastro do compromisso. Clique para destacar.',
+    {id:'responsavel',titulo:'Responsável pelo cadastro',rotulo:'eventos',dica:'Mostra quem cadastrou cada compromisso. Clique para destacar.',
       itens:agrupar(function(c) { return c.criado_por_id; },function(id) { return id ? nomesRoscasAgenda.get(id) || 'Pessoa não identificada' : 'Sem responsável'; },function(id) { return id ? null : 'var(--g-sem)'; })}
   ]);
 }
@@ -1355,7 +1361,7 @@ async function prazosIntimacoesEscritorio(inicio, fim) {
   if (r.error) {
     // função ainda não aplicada no banco: a agenda segue sem os prazos, com o aviso à vista (regra: erro sempre à vista)
     if (String(r.error.code) === 'PGRST202' || /agenda_prazos_intimacoes/.test(String(r.error.message || ''))) {
-      showToast('Prazos das intimações ainda não aparecem na agenda do escritório: falta a atualização do banco (' + (window.sagaErroBanco ? sagaErroBanco(r.error) : r.error.message) + ').', 'aviso');
+      showToast('Os prazos das intimações estão indisponíveis na agenda do escritório. Avise o administrador para conferir a atualização do sistema. Motivo: ' + detalhesErroAgenda(r.error), 'aviso');
       return { data: [] };
     }
     return { error: r.error };
@@ -1426,7 +1432,7 @@ function renderizarLista() {
     grupo.appendChild(itens);
     lista.appendChild(grupo);
   }
-  if (!algum) lista.innerHTML = '<div class="al-vazio"><b>Nada marcado neste mês</b>Clique em "Novo compromisso" para incluir um evento.</div>';
+  if (!algum) lista.innerHTML = '<div class="al-vazio"><b>Nada marcado neste mês</b>Clique em "Novo compromisso" para marcar um compromisso.</div>';
   wrap.appendChild(lista);
   var h = lista.querySelector('.al-dia.hoje');
   if (h && calendarioJaRenderizado === false) h.scrollIntoView({ block: 'nearest' });
@@ -1720,7 +1726,7 @@ function abrirPainelDia(date) {
     var card = document.createElement('div');
     card.className = 'evento-card-painel';
     card.style.borderLeftColor = cor;
-    card.innerHTML = '<div class="evento-card-hora" style="color:' + cor + ';">' + formatarHora(c.data_hora_inicio) + (c.data_hora_fim ? ' - ' + formatarHora(c.data_hora_fim) : '') + '</div>' +
+    card.innerHTML = '<div class="evento-card-hora" style="color:' + cor + ';">' + formatarHora(c.data_hora_inicio) + (c.data_hora_fim ? ' até ' + formatarHora(c.data_hora_fim) : '') + '</div>' +
       '<div class="evento-card-titulo">' + escaparHtml(rotuloEvento(c)) + marcasEvento(c) + '</div>' +
       '<div class="evento-card-detalhe">' + escaparHtml(nomeDoTipo(c.tipo)) + (c.local_ou_link ? ' &middot; ' + escaparHtml(c.local_ou_link) : '') + '</div>';
     card.addEventListener('click', function() { document.getElementById('painelDiaOverlay').classList.remove('aberto'); abrirModalCompromisso(c); });
@@ -1937,7 +1943,7 @@ function marcarEstadoEvento(el, c) {
 function limparModalComp() {
   editandoId = null; tipoSelecionado = null; processoIdSelecionado = null;
   document.getElementById('compTitulo').value     = '';
-  document.getElementById('dropTipoTexto').textContent = 'Selecionar tipo...';
+  document.getElementById('dropTipoTexto').textContent = 'Selecione o tipo';
   document.getElementById('compInicio').value     = '';
   document.getElementById('compFim').value        = '';
   document.getElementById('compLocal').value      = '';
@@ -1995,7 +2001,7 @@ function abrirModalCompromisso(comp) {
 
   document.getElementById('modalCompTitulo').textContent = eEuCriador ? 'Editar Compromisso' : 'Compromisso';
   tipoSelecionado = comp.tipo;
-  document.getElementById('dropTipoTexto').textContent = nomeDoTipo(comp.tipo) || comp.tipo || 'Selecionar tipo...';
+  document.getElementById('dropTipoTexto').textContent = nomeDoTipo(comp.tipo) || comp.tipo || 'Selecione o tipo';
   document.getElementById('compTitulo').value           = comp.titulo || '';
   document.getElementById('compInicio').value           = toLocalDatetimeValue(new Date(serie.data_hora_inicio));
   document.getElementById('compFim').value              = serie.data_hora_fim ? toLocalDatetimeValue(new Date(serie.data_hora_fim)) : '';
@@ -2134,7 +2140,7 @@ document.getElementById('btnSalvarComp').addEventListener('click', async functio
       abrirPainelDia(painelDiaAtual);
     }
   } catch(e) {
-    showToast('Não foi possível salvar o compromisso. Confira os campos e clique em Salvar novamente.', 'erro');
+    showToast('Não foi possível salvar o compromisso. Confira os campos e clique em Salvar novamente. Motivo: ' + detalhesErroAgenda(e), 'erro');
   } finally {
     document.getElementById('btnSalvarComp').disabled = false;
     document.getElementById('btnSalvarComp').textContent = 'Salvar';
@@ -2152,7 +2158,7 @@ document.getElementById('btnExcluirComp').addEventListener('click', function() {
       document.getElementById('modalCompromisso').classList.remove('aberto');
       await carregarEventos();
     } catch(e) {
-      showToast('Não foi possível excluir o compromisso. Clique em Excluir compromisso e confirme novamente.', 'erro');
+      showToast('Não foi possível excluir o compromisso. Clique em Excluir compromisso e confirme novamente. Motivo: ' + detalhesErroAgenda(e), 'erro');
     }
   };
   document.getElementById('modalConfirmarExclusao').classList.add('aberto');
@@ -2269,7 +2275,7 @@ document.getElementById('btnConcluirTarefa').addEventListener('click', async fun
     document.getElementById('modalTarefa').classList.remove('aberto');
     await carregarEventos();
   } catch(e) {
-    showToast('Não foi possível concluir a tarefa. Clique em Marcar como concluída novamente.', 'erro');
+    showToast('Não foi possível concluir a tarefa. Clique em Marcar como concluída novamente. Motivo: ' + detalhesErroAgenda(e), 'erro');
   } finally {
     btn.disabled = false; btn.textContent = 'Marcar como concluída';
   }
@@ -2357,7 +2363,7 @@ atualizarPeriodoTexto();
           if (compAtual !== comp) return;
           if (!at) { sat.innerHTML = '<div class="sub-conclusao">Não foi possível carregar o atendimento. Feche a janela e abra o atendimento novamente.</div>'; return; }
           SagaAtendimentos.bloco(sat, at, { mostrarCliente: true, onMudou: function(){ carregarEventos(); } });
-        }).catch(function(){ sat.innerHTML = '<div class="sub-conclusao">Não foi possível carregar o atendimento. Feche a janela e abra o atendimento novamente.</div>'; });
+        }).catch(function(erro){ sat.innerHTML = '<div class="sub-conclusao">Não foi possível carregar o atendimento. Feche a janela e abra o atendimento novamente. Motivo: ' + detalhesErroAgenda(erro) + '</div>'; });
       }
     }
   }
@@ -2376,15 +2382,15 @@ atualizarPeriodoTexto();
       ? await _sb.rpc('agenda_concluir_ocorrencia', { p_id: compAtual.id, p_data: compAtual._dia, p_concluido: $('compConcluido').checked })
       : await _sb.rpc('agenda_concluir', { p_id: compAtual.id, p_concluido: $('compConcluido').checked, p_comentario: $('compConclusaoTexto').value || null });
     b.disabled = false;
-    if (r.error) { showToast('Não foi possível salvar a conclusão. Clique em Salvar conclusão novamente. Detalhes: ' + esc(window.sagaErroBanco ? window.sagaErroBanco(r.error) : r.error.message || 'sem informação do sistema'), 'erro'); return; }
-    showToast($('compConcluido').checked ? 'Evento concluído.' : 'Evento reaberto.', 'sucesso');
+    if (r.error) { showToast('Não foi possível salvar a conclusão. Clique em Salvar conclusão novamente. Detalhes: ' + detalhesErroAgenda(r.error), 'erro'); return; }
+    showToast($('compConcluido').checked ? 'Compromisso concluído.' : 'Compromisso reaberto.', 'sucesso');
     $('modalCompromisso').classList.remove('aberto');
     await carregarEventos();
   });
   async function responder(aceitar){
     if (!compAtual) return;
     var r = await _sb.rpc('agenda_responder', { p_compromisso: compAtual.id, p_aceitar: aceitar, p_motivo: $('pedidoMotivo').value || null });
-    if (r.error) { showToast('Não foi possível responder ao pedido de atendimento. Tente confirmar ou recusar novamente. Detalhes: ' + esc(window.sagaErroBanco ? window.sagaErroBanco(r.error) : r.error.message || 'sem informação do sistema'), 'erro'); return; }
+    if (r.error) { showToast('Não foi possível responder ao pedido de atendimento. Tente confirmar ou recusar novamente. Detalhes: ' + detalhesErroAgenda(r.error), 'erro'); return; }
     showToast(aceitar ? 'Atendimento confirmado.' : 'Pedido recusado.', 'sucesso');
     $('modalCompromisso').classList.remove('aberto');
     await carregarEventos();
