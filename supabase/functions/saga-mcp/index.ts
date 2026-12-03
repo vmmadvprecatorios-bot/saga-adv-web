@@ -759,6 +759,19 @@ const FERRAMENTAS: Ferramenta[] = [
         p_peca_imediata: a.peca_imediata === true, p_peca_modelo: uuidOuNulo(a.peca_modelo_id, "o id do modelo") };
     },
   },
+  // Bloco 536 (02/12/2026, Dr. Victor): juntar a intimação ao trabalho que JÁ está em andamento (sem cartão novo para decidir).
+  {
+    name: "juntar_triagem", title: "Luísa: juntar a intimação a um trabalho já em andamento", muda: true,
+    description: "SÓ PARA LOGIN DE AGENTE (Luísa). Use quando a intimação (ou andamento) é sobre algo que JÁ está sendo feito no processo: veja processo.trabalho_em_andamento no triagem_pendentes (pecas da Renata, autos e análise, pedidos, entregas_pendentes). destino_tipo: peca | entrega | autos | pedido; destino_id: o id de lá; motivo: por que é o mesmo trabalho (português simples). prazo_data (AAAA-MM-DD) e info: só se a intimação traz prazo ou fato novo (prazo mais curto que o da peça sobe o prazo e a prioridade dela; a Renata recebe a intimação em intimacoes_ligadas_depois). Não cria cartão para decidir: vira um registro 'Já em andamento' em Decididas, que o Dr. Victor pode desfazer com 'Separar'. A intimação NÃO é concluída. Se a intimação traz algo NOVO (prazo que muda o que fazer, decisão que muda a estratégia, pedido diferente), use entregar_triagem.",
+    inputSchema: { type: "object", properties: { item_id: { type: "string" }, destino_tipo: { type: "string", enum: ["peca", "entrega", "autos", "pedido"] },
+      destino_id: { type: "string" }, motivo: { type: "string" }, prazo_data: { type: "string", description: "AAAA-MM-DD" }, info: { type: "string" } },
+      required: ["item_id", "destino_tipo", "destino_id", "motivo"], additionalProperties: false },
+    rpc: "conector_triagem_juntar", args: (a) => {
+      if (a.prazo_data != null && a.prazo_data !== "" && !ehData(a.prazo_data)) throw new ErroArgs("prazo_data no formato AAAA-MM-DD.");
+      return { p_item: exigeUuid(a.item_id, "o id do item da triagem"), p_destino_tipo: String(a.destino_tipo || ""), p_destino_id: exigeUuid(a.destino_id, "o id do destino"),
+        p_motivo: texto(a.motivo, 600), p_prazo_data: a.prazo_data || null, p_info: texto(a.info, 1500) };
+    },
+  },
   // Autos e análise na hora (blocos 487-488, 01/12/2026): a Luísa lê os autos que subiram no SAGA e propõe a ficha
   {
     name: "autos_para_analisar", title: "Luísa: autos para analisar", muda: true,
@@ -1232,7 +1245,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.14" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.15" },
         instructions: INSTRUCOES,
       });
     }

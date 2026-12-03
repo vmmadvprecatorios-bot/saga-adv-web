@@ -45,6 +45,7 @@ button.lnk{background:none;cursor:pointer;font-family:inherit}
 .ped .det{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px}
 .ped .det b{color:var(--text);font-weight:500}
 .selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.grupo-proc{border:1px solid var(--border-soft);border-radius:14px;margin:8px 10px;overflow:hidden}.grupo-proc .gp-cab{font-size:12.5px;padding:8px 14px;background:color-mix(in srgb,var(--gold) 7%,transparent);border-bottom:1px solid var(--border-soft)}.grupo-proc .ped:last-child{border-bottom:0}
 .selo{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--border-soft);color:var(--muted);white-space:nowrap}
 .selo.amarelo{color:var(--warning,#d97706);border-color:color-mix(in srgb,var(--warning,#d97706) 50%,transparent)}
 .selo.vermelho{color:var(--danger,#e5484d);border-color:color-mix(in srgb,var(--danger,#e5484d) 55%,transparent)}
@@ -341,7 +342,7 @@ function desenharComRenata(){
         (k.situacao==='em_revisao'||k.situacao==='revisao_ajustar'?(window.SagaAgentesExtra&&SagaAgentesExtra.revisaoNaFila?SagaAgentesExtra.revisaoNaFila(k):''):'')+
         (k.situacao==='ajustar'?'<div class="det" style="margin-top:6px">Voltou para ajuste: a Renata refaz na próxima rodada ('+esc(proximaRodadaRenata())+').</div>':'')+
         (k.ultimo_erro?'<div class="'+(amarelo?'aviso-amarelo':'erro-caixa')+'" style="margin-top:6px"><b>'+(amarelo?'Erro passageiro ('+esc(k.tentativas)+'ª tentativa): tenta de novo na próxima rodada.':'Erro')+'</b> '+esc(k.ultimo_erro)+'</div>':'')+
-        '<div class="selos">'+etq+'<span class="selo">Pedida em '+esc(dataHoraBR(k.desde))+'</span></div></div></div>'+
+        '<div class="selos">'+etq+htmlLigadas(k.intimacoes_ligadas)+'<span class="selo">Pedida em '+esc(dataHoraBR(k.desde))+'</span></div></div></div>'+
         '<div class="acoes">'+(f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
           (decide?'<button class="btn btn-ouro" type="button" data-pr-dec="fazer" data-pr-id="'+esc(k.id)+'">Pode fazer</button>'+(k.situacao!=='depois'?'<button class="btn" type="button" data-pr-dec="depois" data-pr-id="'+esc(k.id)+'">Depois</button>':'')+'<button class="btn btn-perigo" type="button" data-pr-dec="nao_fazer" data-pr-id="'+esc(k.id)+'">Não fazer</button>':'')+
           (pode&&k.situacao==='na_fila'?'<button class="btn" type="button" data-pr-dec="depois" data-pr-id="'+esc(k.id)+'" title="Tira da fila da Renata">Depois</button>':'')+
@@ -388,6 +389,34 @@ async function decidirPecas(ids,dec,motivo){
   }catch(e){toast('Não consegui abrir o Word: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Abra pela pasta Petições da ficha.','error');}
   b.disabled=false;
 }
+/* Organização (bloco 536): intimações ligadas, "já em andamento" com Separar e o que há do mesmo processo em outras abas */
+function htmlLigadas(l){
+  l=Array.isArray(l)?l:[];if(!l.length)return '';
+  return l.map(function(x){var d=x.data?dataBR(x.data):'';return '<span class="selo ok" title="'+esc('Juntada pela Luísa: '+(x.motivo||'')+(x.info?' · '+x.info:''))+'">Intimação'+(d?' de '+esc(d):'')+' ligada'+(x.prazo?' · prazo '+esc(dataBR(x.prazo)):'')+'</span>';}).join('');
+}
+function htmlJuntada(e){
+  var j=e.conteudo&&e.conteudo.juntada;if(!j)return '';
+  return '<div class="aviso-amarelo" style="margin-top:6px"><b>Já em andamento:</b> a Luísa juntou esta intimação a '+esc(j.destino||'um trabalho do mesmo processo')+'. '+esc(j.motivo||'')+
+    (j.prazo?' Prazo informado: '+esc(dataBR(j.prazo))+'.':'')+(j.info?' '+esc(j.info):'')+' A intimação continua aberta.</div>';
+}
+function outrasAbas(e){
+  if(!e.processo_id)return '';
+  var cont={};P.lista.forEach(function(x){if(x.id!==e.id&&x.processo_id===e.processo_id){var s=setorDe(x);if(s!==P.aba)cont[s]=(cont[s]||0)+1;}});
+  var pr=((P.dados&&P.dados.pecas_com_a_renata)||[]).filter(function(k){return k.processo_id===e.processo_id;}).length;
+  var h=Object.keys(cont).map(function(s){return '<button class="lnk" type="button" data-ir-aba="'+esc(s)+'">'+esc(ABA_NOME[s]||s)+' ('+cont[s]+')</button>';}).join(' · ');
+  if(pr&&P.aba!=='peticoes')h+=(h?' · ':'')+'<button class="lnk" type="button" data-ir-aba="peticoes">Com a Renata ('+pr+')</button>';
+  return h?'<div class="det" style="margin-top:4px">Também deste processo: '+h+'</div>':'';
+}
+function htmlLista(l){
+  /* cartões do MESMO processo ficam juntos num cartão do processo (a ordem segue a do primeiro de cada processo) */
+  var ordem=[],grupos={};
+  l.forEach(function(e){var k=e.processo_id||('sem:'+e.id);if(!grupos[k]){grupos[k]=[];ordem.push(k);}grupos[k].push(e);});
+  return ordem.map(function(k){var g=grupos[k];
+    if(g.length<2)return htmlEntrega(g[0]);
+    var e0=g[0];
+    return '<div class="grupo-proc"><div class="gp-cab"><b>'+esc(e0.cliente||'Processo')+'</b>'+(e0.codigo?' · '+esc(e0.codigo):'')+(e0.numero?' · <span class="num-cnj">'+esc(cnj(e0.numero))+'</span>':'')+' · '+g.length+' itens deste processo</div>'+g.map(htmlEntrega).join('')+'</div>';
+  }).join('');
+}
 function htmlEntrega(e){
   var pend=e.situacao==='pendente',f=linkFicha(e),a=e.acao||{};
   var rotAprovar=a.tipo==='nada'||!a.tipo?'Ciente':'Aprovar';
@@ -399,15 +428,16 @@ function htmlEntrega(e){
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
     (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+'A agente refaz na próxima rodada, ou antes se o "Fazer agora" foi marcado (veja a fila no alto da tela).'+'</div>':'')+
     (e.situacao==='reprovado'?'<div class="ajuste-ant"><b>Motivo:</b> '+esc(e.motivo_reprovacao)+'</div>':'')+
-    htmlAutosApoio(e)+
+    htmlJuntada(e)+htmlAutosApoio(e)+outrasAbas(e)+
     (e.erro?'<div class="erro-caixa" style="margin-top:6px"><b>Erro ao executar</b>'+esc(e.erro)+'</div>':'')+
     '<div class="selos">'+seloSit(e)+seloPrazo(e)+(e.prioridade==='urgente'?'<span class="selo vermelho">Urgente</span>':(e.prioridade==='alta'?'<span class="selo amarelo">Prioridade alta</span>':''))+
-      (e.versao>1?'<span class="selo">Versão '+esc(e.versao)+'</span>':'')+seloPeca(e)+'<span class="selo">Entregue em '+esc(dataHoraBR(e.criado_em))+'</span></div>'+
+      (e.versao>1?'<span class="selo">Versão '+esc(e.versao)+'</span>':'')+seloPeca(e)+htmlLigadas(e.intimacoes_ligadas)+'<span class="selo">Entregue em '+esc(dataHoraBR(e.criado_em))+'</span></div>'+
     '</div></div><div class="acoes">'+
     (f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
     (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'">Intimação ↗</a>':'')+
     (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Já protocolei</button>':'')+
-    (P.dados.pode_aprovar&&e.processo_id&&['pendente','aprovado','executado','erro'].indexOf(e.situacao)>=0?'<button class="btn" type="button" data-anexar-autos="'+esc(e.id)+'" title="Sobe os autos (ou uma peça) e manda a agente refazer com eles">Anexar autos e refazer</button>':'')+
+    (P.dados.pode_aprovar&&e.conteudo&&e.conteudo.juntada&&e.situacao==='executado'?'<button class="btn" type="button" data-separar="'+esc(e.id)+'" title="Desfaz: a intimação volta para a triagem da Luísa como item próprio">Separar</button>':'')+
+    (P.dados.pode_aprovar&&e.processo_id&&!(e.conteudo&&e.conteudo.juntada)&&['pendente','aprovado','executado','erro'].indexOf(e.situacao)>=0?'<button class="btn" type="button" data-anexar-autos="'+esc(e.id)+'" title="Sobe os autos (ou uma peça) e manda a agente refazer com eles">Anexar autos e refazer</button>':'')+
     (pend&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-aprovar="'+esc(e.id)+'">'+rotAprovar+'</button><button class="btn" type="button" data-ajustar="'+esc(e.id)+'">Mandar ajustar</button><button class="btn btn-perigo" type="button" data-reprovar="'+esc(e.id)+'">Reprovar</button>':'')+
     '</div></div>';
 }
@@ -469,7 +499,7 @@ function desenhar(){
       (P.sit==='pendentes'&&!P.busca?({intimacoes:'Quando a Luísa classificar uma intimação, aparece aqui.',peticoes:'Quando a Renata terminar uma petição, ela aparece aqui e no sino.',diligencias:'Análises dos autos, o relatório de manutenção do dia e o que falta protocolar aparecem aqui.',relatorios:'O relatório para o cliente que a Luísa prepara no fim do ciclo dos autos aparece aqui.',levantamentos:'Peça um levantamento em "+ Pedir à Luísa / Renata".'}[P.aba]||''):'')+'</div>';
     $('resumo').innerHTML='';atualizarLote();desenharComRenata();return;
   }
-  area.innerHTML='<section class="grupo">'+l.map(htmlEntrega).join('')+'</section>';
+  area.innerHTML='<section class="grupo">'+htmlLista(l)+'</section>';
   desenharComRenata();
   var c=P.dados.contagem||{};
   $('resumo').innerHTML=P.sit==='pendentes'?'<b>'+l.length+'</b> para aprovar'+(c.vencendo?' · <b>'+c.vencendo+'</b> com prazo em até 2 dias':'')+(c.urgentes?' · <b>'+c.urgentes+'</b> urgente(s)':''):'<b>'+l.length+'</b> entrega(s)';
@@ -577,6 +607,14 @@ async function trocarAutonomia(b){
   if(r.error){toast('Não consegui mudar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
   toast('Salvo.','success');await carregar();
 }
+async function separar(id,b){
+  var ok=window.sagaConfirmar?await sagaConfirmar('Separar','A ligação sai e a intimação volta para a triagem da Luísa como item próprio (ela classifica de novo). Nada é apagado.','Separar',false):confirm('Separar?');
+  if(!ok)return;b.disabled=true;
+  var r=await _sb.rpc('triagem_separar',{p_entrega:id});
+  b.disabled=false;
+  if(r.error){toast('Não consegui separar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+  toast((r.data&&r.data.mensagem)||'Separada.','success');await carregar();
+}
 function trocarAba(a){
   if(a==='recados'){if(window.SagaAgentesExtra&&SagaAgentesExtra.abrirRecados)SagaAgentesExtra.abrirRecados();else toast('Os recados não carregaram nesta tela (atualize a página).','error');return;}
   if(!ABA_NOME[a]||P.aba===a)return;
@@ -610,6 +648,8 @@ function ligar(){
         .catch(function(er){toast('Não consegui gerar o '+(fi.dataset.final==='pdf'?'PDF':'Word')+': '+((er&&er.message)||'erro desconhecido'),'error');fi.disabled=false;fi.textContent=tt;});
       return;}
     var w=e.target.closest('[data-word]');if(w){abrirWord(w);return;}
+    var ia=e.target.closest('[data-ir-aba]');if(ia){trocarAba(ia.dataset.irAba);window.scrollTo({top:0,behavior:'smooth'});return;}
+    var sp=e.target.closest('[data-separar]');if(sp){separar(sp.dataset.separar,sp);return;}
     var ax=e.target.closest('[data-anexar-autos]');if(ax){var en2=P.lista.filter(function(x){return x.id===ax.dataset.anexarAutos;})[0];
       if(!en2)return;if(!window.SagaAutos||!SagaAutos.anexarERefazer){toast('O envio dos autos não carregou nesta tela (atualize a página).','error');return;}
       SagaAutos.anexarERefazer({processo_id:en2.processo_id,pessoa_id:en2.pessoa_id,cliente:en2.cliente,codigo:en2.codigo,numero:en2.numero},en2,carregar);return;}
