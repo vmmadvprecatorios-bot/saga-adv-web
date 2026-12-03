@@ -14,7 +14,7 @@ window.SAGA_ATUALIZACOES=[
 {d:'2026-12-03',versao:'202612030115',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
 ]},
-{d:'2026-12-02',versao:'202612030146',itens:[
+{d:'2026-12-02',versao:'202612030201',itens:[
  'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',
  'Com foto de fundo, os cartões e as faixas ficaram um pouco menos transparentes: a foto continua aparecendo, mas não passa por cima das letras.',
  'Letras pequenas (datas, números de processo, descrições, contagens e selos) ficaram um pouco mais grossas em todas as cores; selos coloridos que quase sumiam no claro ficaram legíveis.',
