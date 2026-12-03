@@ -107,6 +107,7 @@ var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
 <script src="saga_ui.js?v=202612031754"></script>
+<script src="saga_tribunais.js?v=202612031754"></script>
 <script>
 /* =====================================================================
    SAGA · Fichas do agente (T122): lê ponte_obsidian_entradas (bloco 123); só o administrador geral
@@ -193,12 +194,12 @@ function desenhar(){
   }
   area.innerHTML='<div class="lista">'+P.linhas.map(function(l){
     var pr=l.processo_id&&P.procs[l.processo_id];
-    var sub=(l.numero_processo?fmtCnj(l.numero_processo):'Sem número do processo')+' · recebida em '+quando(l.recebido_em);
+    var sub=(l.numero_processo?fmtCnj(l.numero_processo):'Sem número do processo')+' · recebida em '+quando(l.recebido_em),subNum=l.numero_processo||'';
     var motivo=l.situacao==='pendente'?(l.motivo||'Pendente'):(l.situacao==='aplicada'?'Aplicada'+(pr?' em '+(pr.pessoas&&pr.pessoas.nome_completo||'')+' ('+fmtCnj(pr.numero_processo_cnj)+')':''):'Descartada');
     var acoes='<button class="btn" type="button" data-ver="'+l.id+'" aria-expanded="'+(!!P.abertos[l.id])+'">'+(P.abertos[l.id]?'Ocultar detalhes':'Ver detalhes')+'</button>';
     if(l.situacao==='pendente')acoes+='<button class="btn" type="button" data-ligar="'+l.id+'">Vincular a um processo</button><button class="btn" type="button" data-descartar="'+l.id+'">Descartar</button>';
     if(pr)acoes+='<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>';
-    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(l.cliente||'(sem nome)')+'</div><div class="it-sub">'+esc(sub)+'</div><span class="it-motivo" style="--c:'+CORES[l.situacao]+'">'+esc(motivo)+'</span></div><div class="it-acoes">'+acoes+'</div></div>'+
+    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(l.cliente||'(sem nome)')+'</div><div class="it-sub">'+esc(sub)+(subNum?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(subNum):''):'')+'</div><span class="it-motivo" style="--c:'+CORES[l.situacao]+'">'+esc(motivo)+'</span></div><div class="it-acoes">'+acoes+'</div></div>'+
       '<div class="it-detalhe" id="det-'+l.id+'"'+(P.abertos[l.id]?'':' hidden')+'>'+detalhe(l.dados)+'</div>'+
       '<div class="ligar" id="lig-'+l.id+'" hidden><input class="busca" type="search" placeholder="Digite o número do processo ou o nome do cliente..." data-busca-proc="'+l.id+'"><div class="res-proc" id="res-'+l.id+'"></div></div></div>';
   }).join('')+'</div>';
@@ -210,13 +211,13 @@ function desenharDiv(){
   area.innerHTML='<div class="lista">'+P.linhas.map(function(l){
     var pr=P.procs[l.processo_id];
     var nome=pr&&pr.pessoas&&pr.pessoas.nome_completo||l.cliente||'(sem nome)';
-    var sub=fmtCnj(pr?pr.numero_processo_cnj:l.numero_processo)+' · enviada em '+quando(l.recebido_em);
+    var sub=fmtCnj(pr?pr.numero_processo_cnj:l.numero_processo)+' · enviada em '+quando(l.recebido_em),subNum=(pr?pr.numero_processo_cnj:l.numero_processo)||'';
     var linhas=l.abertas.map(function(d){
       var k=l.id+'|'+d.campo;
       return '<tr data-dv="'+esc(k)+'"><td class="dv-campo">'+esc(nomeDiv(d.campo))+'</td><td data-r="No SAGA">'+esc(valorDiv(d.campo,d.no_saga))+'</td><td data-r="O agente mandou" class="dv-novo">'+esc(valorDiv(d.campo,d.agente))+'</td>'+
         '<td class="dv-acoes-td"><div class="dv-acoes"><button class="btn" type="button" data-dv-escolha="saga" data-dv-k="'+esc(k)+'">Manter o valor do SAGA</button><button class="btn" type="button" data-dv-escolha="agente" data-dv-k="'+esc(k)+'">Usar o valor do agente</button></div></td></tr>';
     }).join('');
-    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(nome)+'</div><div class="it-sub">'+esc(sub)+'</div><span class="it-motivo" style="--c:#d97706">'+l.abertas.length+' dado'+(l.abertas.length===1?'':'s')+' para decidir</span></div><div class="it-acoes">'+(pr?'<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>':'')+'</div></div>'+
+    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(nome)+'</div><div class="it-sub">'+esc(sub)+(subNum?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(subNum):''):'')+'</div><span class="it-motivo" style="--c:#d97706">'+l.abertas.length+' dado'+(l.abertas.length===1?'':'s')+' para decidir</span></div><div class="it-acoes">'+(pr?'<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>':'')+'</div></div>'+
       '<table class="dv-tab"><thead><tr><th>Campo</th><th>No SAGA</th><th>O agente mandou</th><th></th></tr></thead><tbody>'+linhas+'</tbody></table></div>';
   }).join('')+'</div>';
   var tot=P.linhas.reduce(function(a,l){return a+l.abertas.length;},0);

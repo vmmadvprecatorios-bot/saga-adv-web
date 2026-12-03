@@ -654,7 +654,7 @@
         '<button class="si-mover" type="button" data-mover title="Alterar situação ou concluir">⇄</button></div>'+
       '<div class="si-just">'+esc(j.rotulo)+'</div>'+
       htmlAdvogados(i)+
-      '<div class="si-proc"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar o número do processo">'+ICO_COPIAR+'</button></div>'+
+      '<div class="si-proc"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar o número do processo">'+ICO_COPIAR+'</button>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(i.numero_processo||cnj(i)):'')+'</div>'+
       htmlRecurso(i)+
       '<div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+'</div>'+
       '<div class="si-doc">'+esc([i.tipo_documento,i.orgao].filter(Boolean).join(' · '))+'</div>'+
@@ -895,7 +895,7 @@
       var j=justicaDe(i),u=urgencia(i),cli=clienteDe(i);
       return '<tr data-int="'+esc(i.id)+'" class="'+(i.concluida?'concluida':'')+'"><td><button class="si-chk'+(i.concluida?' on':'')+'" type="button" data-chk title="'+(i.concluida?'Reabrir':'Concluir')+'">'+(i.concluida?'✓':'')+'</button></td>'+
         '<td style="white-space:nowrap">'+dataBR(i.data_disponibilizacao,'Sem data')+'</td>'+
-        '<td style="white-space:nowrap"><span class="si-proc" style="margin:0"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar">'+ICO_COPIAR+'</button></span><div class="si-sub">'+esc(i.classe||'')+'</div></td>'+
+        '<td style="white-space:nowrap"><span class="si-proc" style="margin:0"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar">'+ICO_COPIAR+'</button>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(i.numero_processo||cnj(i)):'')+'</span><div class="si-sub">'+esc(i.classe||'')+'</div></td>'+
         '<td><div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+'</div>'+(cli?'<div class="si-sub">Cliente do SAGA</div>':'')+'</td>'+
         '<td><b>'+esc(siglaExibida(j.sigla))+'</b><div class="si-sub">'+esc(j.rotulo)+'</div><div class="si-sub">'+esc(i.orgao||'')+'</div></td>'+
         '<td>'+esc(i.tipo_documento||i.tipo_comunicacao||'')+'</td>'+

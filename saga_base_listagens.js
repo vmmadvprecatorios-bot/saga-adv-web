@@ -263,7 +263,7 @@
     w.innerHTML='<div class="bu-rolagem"><table class="bu-tab"><thead><tr><th>Listagem</th><th>Processo</th><th>Órgão · esfera · UF</th><th>Linhas</th><th>Importada</th><th></th></tr></thead><tbody>'+
       L.lista.map(function(l){
         return '<tr><td data-r="Listagem"><b>'+esc(l.titulo)+'</b><span class="bu-sub">'+esc(TIPOS[l.tipo]||l.tipo)+(l.paginas?' · páginas '+esc(l.paginas):'')+(l.arquivo_nome?' · '+esc(l.arquivo_nome):'')+'</span></td>'+
-          '<td data-r="Processo" class="n">'+esc(l.processo?(global.sagaFmt?global.sagaFmt.cnj(l.processo):l.processo):'')+(l.tribunal?'<span class="bu-sub">'+esc(l.tribunal)+'</span>':'')+(l.data_juntada?'<span class="bu-sub">juntada em '+esc(dataBR(l.data_juntada))+(l.juntada_por?' por '+esc(l.juntada_por):'')+'</span>':'')+'</td>'+
+          '<td data-r="Processo" class="n">'+esc(l.processo?(global.sagaFmt?global.sagaFmt.cnj(l.processo):l.processo):'')+(l.processo?(global.SagaTribunais&&global.SagaTribunais.icone?global.SagaTribunais.icone(l.processo):''):'')+(l.tribunal?'<span class="bu-sub">'+esc(l.tribunal)+'</span>':'')+(l.data_juntada?'<span class="bu-sub">juntada em '+esc(dataBR(l.data_juntada))+(l.juntada_por?' por '+esc(l.juntada_por):'')+'</span>':'')+'</td>'+
           '<td data-r="Órgão">'+esc(l.orgao||'')+(l.esfera?' · '+esc(ESFERAS[l.esfera]||l.esfera):'')+(l.uf?' · '+esc(l.uf):'')+(l.municipio?' · '+esc(l.municipio):'')+'</td>'+
           '<td data-r="Linhas" class="n">'+num(l.linhas)+'<span class="bu-sub">'+num(l.novas)+' novas · '+num(l.existentes)+' já existiam · '+num(l.conferir)+' a conferir</span></td>'+
           '<td data-r="Importada">'+esc(dataHora(l.criado_em))+(l.por?'<span class="bu-sub">'+esc(l.por)+'</span>':'')+'</td>'+
