@@ -36,7 +36,8 @@ window.SAGA_ATUALIZACOES=[
   'Para aprovar: ao entrar num caso e ir para a ficha, a seta de voltar (e o voltar do mouse) traz de novo o caso e depois a lista, no mesmo lugar em que você estava.',
   'Para aprovar tem agora três formas de ver (Por caso, Lista e Quadro por quem está com o caso) e um gráfico no alto: clicar numa parte do gráfico filtra os casos.',
   'A conversa do caso não trava mais a tela ao rolar: mostra as últimas mensagens e um botão para ver as anteriores.',
-  'Depois de aprovar uma petição, o caso mostra onde ela está: Word e PDF na pasta Petições da ficha, o pacote Para protocolar e a tarefa Protocolar, com os botões para abrir.'
+  'Depois de aprovar uma petição, o caso mostra onde ela está: Word e PDF na pasta Petições da ficha, o pacote Para protocolar e a tarefa Protocolar, com os botões para abrir.',
+  'Menu lateral: o item "Meus honorários" não some mais e volta a cada troca de tela; o menu já abre com ele no lugar.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
