@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-03',versao:'202612031701',itens:[
+  'Para aprovar por caso: a etapa Relatório mostra quando o relatório ao cliente já foi pedido à Luísa e está na fila ou sendo feito.',
   'Para aprovar: o botão "Já protocolei" da pasta Para protocolar voltou a funcionar dentro do caso (antes não abria a janela).',
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',

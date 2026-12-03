@@ -223,6 +223,7 @@
     if(tem(c.pend, function(e){ return e.tipo === 'relatorio_cliente'; })){ est.relatorio = 'a'; txt.relatorio = 'Pronto para aprovar'; }
     else if(tem(c.aju, function(e){ return e.tipo === 'relatorio_cliente'; })){ est.relatorio = 'g'; txt.relatorio = 'Ajuste com a Luísa'; }
     else if(tem(c.dec, function(e){ return e.tipo === 'relatorio_cliente' && e.situacao !== 'reprovado'; })){ est.relatorio = 'f'; txt.relatorio = 'Aprovado'; }
+    else if(tem(c.pedidos, function(q){ return q.tipo === 'relatorio_cliente'; })){ var qr = c.pedidos.filter(function(q){ return q.tipo === 'relatorio_cliente'; })[0]; est.relatorio = qr.situacao === 'erro' ? 'a' : 'g'; txt.relatorio = qr.situacao === 'erro' ? 'Erro no pedido: veja abaixo' : (qr.situacao === 'em_andamento' ? 'Luísa fazendo agora' : 'Pedido à Luísa (na fila)'); }
     else txt.relatorio = 'Opcional';
     c.est = est; c.txt = txt;
     c.protEm = null; c.dec.forEach(function(e){ if(e.peca && e.peca.protocolado_em && (!c.protEm || e.peca.protocolado_em > c.protEm)) c.protEm = e.peca.protocolado_em; });
