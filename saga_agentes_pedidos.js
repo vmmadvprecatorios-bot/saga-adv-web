@@ -108,26 +108,102 @@
     return h + '<dl class="campos"><dt>Ao aprovar</dt><dd>o Word sai no papel timbrado do escritório e vai para a pasta "Relatórios processuais" do cliente (o relatório fica "pronto"). Enviar ao cliente continua sendo feito por vocês.</dd></dl>';
   }
 
-  /* ---------- Word do relatório (ao aprovar ou pelo botão) ---------- */
+  /* ---------- Word do relatório (ao aprovar ou pelo botão) ----------
+     03/12/2026 (Dr. Victor): o relatório segue a skill relatorio-vmm (modelo aprovado em 22/10/2026), no MESMO papel
+     timbrado das petições: título, quadro do processo em negrito (cliente e código VMM, nº CNJ, juízo, tese, parte
+     contrária, data), tópicos "Do Que Trata O Processo", "O Que Já Foi Decidido" (tabela Data | Andamento),
+     "Fase Atual" (tabela de valores), "Próximos Passos" (lista), ressalva, disposição, "Maceió/AL, <data>." e a
+     assinatura só do Dr. Victor e da Hevelyn (camargo:false).
+     O que a Luísa manda (entregar_relatorio_cliente: paragrafos) pode vir MARCADO, linha a linha:
+       "## Título do tópico"            → tópico
+       "- item"                          → item de lista (os seguidos viram uma lista)
+       "07/08/2025 | Ação protocolada"   → linha da tabela Data | Andamento
+       "Honorários (25%) | R$ 6.366,58"  → linha da tabela de valores (a última com "líquido"/"total" fica em destaque)
+       "Réu: União (Fazenda Nacional)"   → (só no 1º parágrafo) vai para o quadro do processo
+     Sem marcação (formato antigo): os parágrafos viram "Do Que Trata O Processo", a última movimentação "Fase Atual"
+     e o próximo passo "Próximos Passos". */
+  var MESES_EXT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function dataExtenso(d){ return d.getDate() + ' de ' + MESES_EXT[d.getMonth()] + ' de ' + d.getFullYear(); }
+  function dataBr(d){ return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function cnjFmt(n){ var d = String(n || '').replace(/\D/g, ''); return d.length === 20 ? d.slice(0, 7) + '-' + d.slice(7, 9) + '.' + d.slice(9, 13) + '.' + d.slice(13, 14) + '.' + d.slice(14, 16) + '.' + d.slice(16) : String(n || ''); }
+  function blocosDoTexto(linhas){
+    var out = [], lista = null, tab = null;
+    function fechar(){
+      if(lista){ out.push({ tipo: 'pedidos', itens: lista }); out.push({ tipo: 'branco' }); lista = null; }
+      if(tab){
+        var valores = tab.some(function(l){ return /R\$\s*\d/.test(l[l.length - 1]); });
+        var t = { tipo: 'tabela', cabecalho: valores ? ['Descrição', 'Valor'] : ['Data', 'Andamento'], larguras: valores ? [5954, 2600] : [1700, 6854], linhas: tab };
+        if(!valores) t.alinhamento = ['left', 'left'];
+        if(valores && /l[ií]quido|total|fica para/i.test(tab[tab.length - 1][0])) t.total = true;
+        out.push(t); out.push({ tipo: 'branco' }); tab = null;
+      }
+    }
+    linhas.forEach(function(raw){
+      String(raw || '').split(/\n/).forEach(function(l){
+        l = l.trim(); if(!l) return;
+        var m;
+        if((m = /^#{1,3}\s*(.+)$/.exec(l))){ fechar(); out.push({ tipo: 'topico', texto: m[1].trim() }); out.push({ tipo: 'branco' }); return; }
+        if((m = /^[-•*]\s+(.+)$/.exec(l))){ if(tab) fechar(); (lista = lista || []).push(m[1].trim()); return; }
+        var cel = l.split(/\s+\|\s+/);
+        if(cel.length === 2 && cel[0] && cel[1]){ if(lista) fechar(); (tab = tab || []).push([cel[0].trim(), cel[1].trim()]); return; }
+        fechar(); out.push({ tipo: 'paragrafo', texto: l }); out.push({ tipo: 'branco' });
+      });
+    });
+    fechar();
+    return out;
+  }
+  /* blocos do relatório (sem banco: usado também no teste) */
+  function blocosRelatorio(ent, dados, hoje){
+    var c = ent.conteudo || {}, d = dados || {}, pr = d.processo || {}, pe = d.pessoa || {};
+    hoje = hoje || new Date();
+    var paras = (c.paragrafos || []).map(function(x){ return String(x || ''); });
+    var reu = c.parte_contraria || c.reu || '';
+    if(!reu && paras.length && (reu = /^(?:Réu|Ré|Parte contrária)\s*:\s*(.+)$/i.exec(paras[0].trim()))){ reu = reu[1]; paras = paras.slice(1); }
+    var nome = pe.nome || ent.cliente || '', codigo = pe.codigo || ent.codigo_cliente || '';
+    var numero = cnjFmt(pr.numero || ent.numero || '');
+    var juizo = [pr.orgao_julgador, pr.tribunal].filter(Boolean).join(' · ');
+    var B = [{ tipo: 'titulo_peca', texto: 'Relatório Do Processo' }, { tipo: 'branco' }];
+    if(nome) B.push({ tipo: 'linha_negrito', texto: 'Cliente: ' + nome + (codigo ? ' (' + codigo + ')' : '') });
+    if(numero) B.push({ tipo: 'linha_negrito', texto: 'Processo nº ' + numero + (pr.codigo ? ' · ' + pr.codigo : '') });
+    else if(pr.codigo) B.push({ tipo: 'linha_negrito', texto: 'Processo: ' + pr.codigo + ' (ainda sem número no tribunal)' });
+    if(juizo) B.push({ tipo: 'linha_negrito', texto: 'Juízo: ' + juizo });
+    if(pr.tese) B.push({ tipo: 'linha_negrito', texto: 'Assunto: ' + pr.tese });
+    if(reu) B.push({ tipo: 'linha_negrito', texto: 'Parte contrária: ' + reu });
+    B.push({ tipo: 'linha_negrito', texto: 'Data do relatório: ' + dataBr(hoje) });
+    B.push({ tipo: 'branco' });
+    var marcado = paras.some(function(x){ return /^\s*#{1,3}\s/m.test(x); });
+    if(marcado) B = B.concat(blocosDoTexto(paras));
+    else {
+      if(paras.length){ B.push({ tipo: 'topico', texto: 'Do Que Trata O Processo' }, { tipo: 'branco' }); B = B.concat(blocosDoTexto(paras)); }
+      if(c.ultima_movimentacao){ B.push({ tipo: 'topico', texto: 'Fase Atual' }, { tipo: 'branco' }, { tipo: 'paragrafo', texto: c.ultima_movimentacao }, { tipo: 'branco' }); }
+      if(c.proximo_passo){ B.push({ tipo: 'topico', texto: 'Próximos Passos' }, { tipo: 'branco' }, { tipo: 'pedidos', itens: [c.proximo_passo, 'Avisaremos assim que houver novidade no processo.'] }, { tipo: 'branco' }); }
+    }
+    if(!/podem variar/i.test(paras.join(' '))) B.push({ tipo: 'paragrafo', texto: c.ressalva || 'Os valores e prazos citados podem variar conforme o cálculo final aceito pelo juízo e a data do pagamento. Não há prazo definido para o juiz decidir; acompanharemos o processo e informaremos qualquer movimentação.' }, { tipo: 'branco' });
+    B.push({ tipo: 'paragrafo', texto: 'Colocamo-nos à disposição para esclarecer qualquer dúvida.' }, { tipo: 'branco' });
+    B.push({ tipo: 'paragrafo', texto: 'Maceió/AL, ' + dataExtenso(hoje) + '.' }, { tipo: 'branco', n: 2 });
+    B.push({ tipo: 'assinatura', camargo: false });
+    return B;
+  }
   async function gerarRelatorio(ent){
     if(!window.SagaTimbrado) throw new Error('o gerador do Word não carregou nesta tela (atualize a página)');
-    var c = ent.conteudo || {};
     var ts = await SagaTimbrado.listar(sb());
     var t = ts.filter(function(x){ return x.chave === 'vmm'; })[0] || ts[0];
     if(!t) throw new Error('nenhum papel timbrado guardado no SAGA (Modelos > Petições e timbrados)');
-    var blocos = [{ tipo: 'titulo_peca', texto: 'Relatório do processo' }];
-    if(ent.cliente) blocos.push({ tipo: 'linha_negrito', texto: 'Cliente: ' + ent.cliente + (ent.numero ? ' · Processo ' + (window.sagaFmt && sagaFmt.cnj ? sagaFmt.cnj(ent.numero) : ent.numero) : '') });
-    (c.paragrafos || []).forEach(function(p){ blocos.push({ tipo: 'paragrafo', texto: p }); });
-    if(c.ultima_movimentacao) blocos.push({ tipo: 'paragrafo', texto: 'Última movimentação: ' + c.ultima_movimentacao });
-    if(c.proximo_passo) blocos.push({ tipo: 'paragrafo', texto: 'Próximo passo: ' + c.proximo_passo });
-    blocos.push({ tipo: 'paragrafo', texto: 'Maceió, ' + new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' });
+    /* dados do processo para o quadro (cliente, código, CNJ, juízo, tese); sem eles o relatório sai só com o que a entrega trouxe */
+    var dados = {};
+    if(ent.processo_id){ try{ var pd = await sb().rpc('peticao_dados', { p_processo_id: ent.processo_id }); if(!pd.error) dados = pd.data || {}; }catch(e){} }
+    var hoje = new Date();
+    var blocos = blocosRelatorio(ent, dados, hoje);
+    var cliNome = (dados.pessoa && dados.pessoa.nome) || ent.cliente || 'cliente';
+    var cnjNum = cnjFmt((dados.processo && dados.processo.numero) || ent.numero || '');
     // 02/12 (Dr. Victor): Word + PDF na pasta "Relatórios processuais" (o relatório anterior do processo sai sozinho: bloco 510)
-    var base = SagaTimbrado.nomeArquivo('Relatorio do processo - ' + (ent.cliente || 'cliente') + ' - ' + new Date().toISOString().slice(0, 10));
+    /* nome da skill: relatório_<cliente>_<nº do processo>_<dd-mm-aaaa> */
+    var base = ('relatório_' + cliNome + (cnjNum ? '_' + cnjNum : '') + '_' + dataBr(hoje).replace(/\//g, '-')).replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').trim().slice(0, 150);
     var uid = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
     var reg = null;
     for(var fi = 0; fi < 2; fi++){
       var formato = fi === 0 ? 'docx' : 'pdf';
-      var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: blocos, formato: formato, titulo: 'Relatório do processo' });
+      var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: blocos, formato: formato, titulo: 'Relatório do processo', impressao: false });
       var nome = base + '.' + formato;
       var caminho = ent.processo_id + '/' + uid + '_' + nome.replace(/[^a-zA-Z0-9._-]/g, '_');
       var tipo = formato === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -353,6 +429,6 @@
     });
   }
   ligar();
-  window.SagaAgentesPedidos = { htmlLevantamento: htmlLevantamento, htmlRelatorio: htmlRelatorio, htmlPedidos: htmlPedidos, aposAprovar: aposAprovar, abrirPedido: abrirPedido, chamar: chamar };
+  window.SagaAgentesPedidos = { htmlLevantamento: htmlLevantamento, htmlRelatorio: htmlRelatorio, blocosRelatorio: blocosRelatorio, htmlPedidos: htmlPedidos, aposAprovar: aposAprovar, abrirPedido: abrirPedido, chamar: chamar };
   try{ if(typeof window.desenhar === 'function' && window.P && window.P.dados) window.desenhar(); }catch(e){}
 })();
