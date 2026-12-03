@@ -87,7 +87,7 @@ function h(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return 
 function tam(b){b=Number(b)||0;return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';}
 function quando(iso){try{return new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Maceio',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
 function reduzido(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
-function erroTela(t){$('area').innerHTML='<div class="aviso-erro"><b>Não foi possível abrir o envio.</b><br>'+h(t)+'</div>';}
+function erroTela(t){$('area').innerHTML='<div class="aviso-erro"><b>Não foi possível abrir o envio.</b><br>'+window.sagaEsc(t)+'</div>';}
 function caminhoPastas(p){var mapa={};(E.dados.pastas||[]).forEach(function(x){mapa[x.id]=x;});var nomes=[],x=p,i=0;while(x&&i<10){nomes.unshift(x.nome);x=mapa[x.pai_id];i++;}return nomes.join(' / ');}
 function desenhar(){
   var d=E.dados;
@@ -114,7 +114,7 @@ function desenhar(){
     zona.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)enviarVarios(e.dataTransfer.files);});}
 }
 function linhaNova(nome){
-  var el=document.createElement('div');el.className='item';el.innerHTML='<span class="nome">'+h(nome)+'</span><span class="st">Enviando…</span><div class="barra"><i></i></div>';
+  var el=document.createElement('div');el.className='item';el.innerHTML='<span class="nome">'+window.sagaEsc(nome)+'</span><span class="st">Enviando…</span><div class="barra"><i></i></div>';
   $('lista').appendChild(el);
   if(!reduzido()&&el.animate)el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.78,.25,1)'});
   return el;
@@ -134,7 +134,7 @@ async function enviar(file){
   bar.style.width='80%';
   var pasta=$('selPasta')?$('selPasta').value||null:null;
   var r=await _sb.rpc('documento_envio_concluir',{p_token:E.token,p_nome:file.name,p_caminho:caminho,p_tamanho:file.size,p_pasta_id:pasta});
-  if(r.error){try{await _sb.storage.from(BUCKET).remove([caminho]);}catch(e){}return falhou(r.error.message||'erro ao registrar');}
+  if(r.error){try{await _sb.storage.from(BUCKET).remove([caminho]);}catch(e){}return falhou('falha ao registrar o documento na ficha. '+window.sagaErroBanco(r.error)+'. Tente enviar o arquivo novamente.');}
   bar.style.width='100%';
   setTimeout(function(){if(bar.parentNode)bar.parentNode.remove();st.className='st ok';st.textContent='✓ Guardado · '+tam(file.size);},320);
 }
@@ -146,10 +146,10 @@ async function init(){
   try{if(reduzido())document.documentElement.classList.add('sem-movimento');}catch(e){}
   await SagaUI.carregar('enviar_documento');
   var r=await _sb.rpc('documento_envio_ler',{p_token:E.token});
-  if(r.error){erroTela(r.error.message||'erro desconhecido');return;}
+  if(r.error)throw r.error;
   E.dados=r.data;desenhar();
 }
-init().catch(function(e){erroTela((e&&e.message)||'Erro ao abrir a tela.');});
+init().catch(function(e){erroTela(window.sagaErroBanco(e)+'. Abra o link de novo. Se a falha continuar, peça um novo link.');});
 </script>
 </body>
 </html>
