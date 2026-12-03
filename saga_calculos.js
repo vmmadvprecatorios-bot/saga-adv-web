@@ -659,23 +659,47 @@ window.SagaCalculos = (function(){
     r.faltando.forEach(function(f){ var p = FALTA_PASSO[f]; if(p) falta[p]++; });
     return falta;
   }
+  /* a conta passo a passo (uma lista só para a tela e para o PDF): [rótulo, valor, tipo] tipo = 'total' | 'sub' | '' */
+  function contaLinhas(r){
+    var t = r.tese, c = r.cumprimento, q = r.req, L = [];
+    L.push(['PSS máximo sobre o principal (11%)', reais(q.C54)]);
+    L.push(['PSS que caiu sobre os juros (indevido)', reais(Math.max(q.E54, 0) || 0)]);
+    if(t.proporcao_1997 != null){
+      L.push(['Proporção das competências até 06/1997', pct(t.proporcao_1997)]);
+      L.push(['Parte do principal até 06/1997 (de ' + reais(t.principal_requisitado) + ')', reais(t.parcela_ate_1997)]);
+      L.push(['PSS a maior nessa parte (5%)', reais(t.excesso_5)]);
+    }
+    if(t.isencao) L.push(['Isenção total', reais(t.isencao)]);
+    L.push(['Base a restituir (antes da SELIC)', reais(t.base_total), 'total']);
+    L.push(['Corrigido pela SELIC (1º desconto)', reais(c.G6 + c.G12)]);
+    if(c.G9) L.push(['2º saque corrigido', reais(c.G9)]);
+    L.push(['Total do cumprimento', reais(c.total), 'total']);
+    L.push(['Honorários contratuais (' + pct(c.pct_contratuais, 1) + ')', reais(c.honorarios_contratuais)]);
+    c.divisao.forEach(function(l){ L.push([l.nome + ' (' + pct(l.pct, 1) + ')', reais(l.valor), 'sub']); });
+    L.push(['Honorários de sucumbência (' + pct(c.pct_sucumbencia, 1) + ')', reais(c.honorarios_sucumbencia)]);
+    L.push(['Fica para o cliente', reais(c.valor_autor), 'total']);
+    L.push(['Conferência: principal + juros + honorários', reais(q.A55)]);
+    L.push(['Principal + juros', reais(q.A58)]);
+    return L;
+  }
   function contaHtml(r){
-    var t = r.tese, c = r.cumprimento, q = r.req;
-    return '<table class="cl-conta"><tbody>'
-      + '<tr><td>PSS máximo sobre o principal (11%)</td><td>' + esc(reais(q.C54)) + '</td></tr>'
-      + '<tr><td>PSS que caiu sobre os juros (indevido)</td><td>' + esc(reais(Math.max(q.E54, 0) || 0)) + '</td></tr>'
-      + (t.proporcao_1997 != null ? '<tr><td>Proporção das competências até 06/1997</td><td>' + esc(pct(t.proporcao_1997)) + '</td></tr><tr><td>Parte do principal até 06/1997 (de ' + esc(reais(t.principal_requisitado)) + ')</td><td>' + esc(reais(t.parcela_ate_1997)) + '</td></tr><tr><td>PSS a maior nessa parte (5%)</td><td>' + esc(reais(t.excesso_5)) + '</td></tr>' : '')
-      + (t.isencao ? '<tr><td>Isenção total</td><td>' + esc(reais(t.isencao)) + '</td></tr>' : '')
-      + '<tr class="cl-total"><td>Base a restituir (antes da SELIC)</td><td>' + esc(reais(t.base_total)) + '</td></tr>'
-      + '<tr><td>Corrigido pela SELIC (1º desconto)</td><td>' + esc(reais(c.G6 + c.G12)) + '</td></tr>'
-      + (c.G9 ? '<tr><td>2º saque corrigido</td><td>' + esc(reais(c.G9)) + '</td></tr>' : '')
-      + '<tr class="cl-total"><td>Total do cumprimento</td><td>' + esc(reais(c.total)) + '</td></tr>'
-      + '<tr><td>Honorários contratuais (' + esc(pct(c.pct_contratuais, 1)) + ')</td><td>' + esc(reais(c.honorarios_contratuais)) + '</td></tr>'
-      + c.divisao.map(function(l){ return '<tr><td style="padding-left:14px;color:var(--muted)">' + esc(l.nome) + ' (' + esc(pct(l.pct, 1)) + ')</td><td>' + esc(reais(l.valor)) + '</td></tr>'; }).join('')
-      + '<tr><td>Honorários de sucumbência (' + esc(pct(c.pct_sucumbencia, 1)) + ')</td><td>' + esc(reais(c.honorarios_sucumbencia)) + '</td></tr>'
-      + '<tr class="cl-total"><td>Fica para o cliente</td><td>' + esc(reais(c.valor_autor)) + '</td></tr>'
-      + '<tr><td>Conferência: principal + juros + honorários</td><td>' + esc(reais(q.A55)) + '</td></tr><tr><td>Principal + juros</td><td>' + esc(reais(q.A58)) + '</td></tr>'
-      + '</tbody></table>';
+    return '<table class="cl-conta"><tbody>' + contaLinhas(r).map(function(l){
+      return '<tr' + (l[2] === 'total' ? ' class="cl-total"' : '') + '><td' + (l[2] === 'sub' ? ' style="padding-left:14px;color:var(--muted)"' : '') + '>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  /* o que está certo e o que falta, em linguagem simples (tela e PDF): [{t, f}] f = precisa de atenção */
+  function itensConferencia(e, r){
+    var itens = [];
+    r.faltando.forEach(function(f){ itens.push({ f: 1, t: 'Falta: ' + f }); });
+    var tot = num(e.total_requisitorio);
+    if(tot != null && Math.abs(tot - r.req.A55) <= 0.05) itens.push({ t: 'Principal + juros + honorários (' + reais(r.req.A55) + ') bate com o total do requisitório' });
+    r.avisos.forEach(function(a){ itens.push({ f: 1, t: a }); });
+    var lidos = PASSO1.filter(function(k){ return e[k] != null && e[k] !== ''; });
+    var semConf = lidos.filter(function(k){ return !(S.conf || {})[k]; });
+    if(lidos.length) itens.push(semConf.length ? { f: 1, t: semConf.length + ' de ' + lidos.length + ' números do passo 1 ainda sem a marca "Conferi": ' + semConf.map(function(k){ return campoDef(k).r; }).join('; ') } : { t: 'Todos os ' + lidos.length + ' números do passo 1 conferidos com o documento' });
+    var img = Object.keys(S.origem || {}).filter(function(k){ return S.origem[k] && S.origem[k].imagem; });
+    if(img.length) itens.push({ f: 1, t: img.length + ' número(s) lido(s) da imagem (documento escaneado ou foto): confira com atenção' });
+    if(!r.faltando.length) itens.push({ t: 'Todos os dados obrigatórios preenchidos' });
+    return itens;
   }
   function resultadoHtml(e, r){
     var c = r.cumprimento, t = r.tese;
@@ -684,18 +708,7 @@ window.SagaCalculos = (function(){
     h += '<div class="cl-grandes"><div class="cl-grande dest"><div class="r">Valor a restituir, corrigido</div><div class="v">' + esc(reais(c.total) || 'R$ 0,00') + '</div><div class="d">' + esc(reais(t.base_total)) + (e.selic_1 != null ? ' + SELIC ' + esc(pct(e.selic_1, 2)) : ' (sem a SELIC)') + '</div></div>'
       + '<div class="cl-grande"><div class="r">Honorários contratuais (' + esc(pct(c.pct_contratuais, 1)) + ')</div><div class="v">' + esc(reais(c.honorarios_contratuais)) + '</div><div class="d">' + c.divisao.map(function(l){ return esc(l.nome.replace(/, Camargo.*$/, '').replace(/^Dr\. /, '').replace(/ de Medeiros Morais| de Lima Morais/, '')) + ' ' + esc(reais(l.valor)); }).join(' · ') + '</div></div>'
       + '<div class="cl-grande"><div class="r">Fica para o cliente</div><div class="v">' + esc(reais(c.valor_autor)) + '</div><div class="d">Sucumbência: ' + esc(reais(c.honorarios_sucumbencia)) + '</div></div></div>';
-    /* conferência: o que está certo e o que falta, em linguagem simples */
-    var itens = [];
-    r.faltando.forEach(function(f){ itens.push({ f: 1, t: 'Falta: ' + f }); });
-    var tot = num(e.total_requisitorio);
-    if(tot != null && Math.abs(tot - r.req.A55) <= 0.05) itens.push({ t: 'Principal + juros + honorários (' + reais(r.req.A55) + ') bate com o total do requisitório' });
-    r.avisos.forEach(function(a){ itens.push({ f: 1, t: a }); });
-    var lidos = PASSO1.filter(function(k){ var el = document.getElementById('cl_' + k); return el && el.value.trim(); });
-    var semConf = lidos.filter(function(k){ return !S.conf[k]; });
-    if(lidos.length) itens.push(semConf.length ? { f: 1, t: semConf.length + ' de ' + lidos.length + ' números do passo 1 ainda sem a marca "Conferi": ' + semConf.map(function(k){ return campoDef(k).r; }).join('; ') } : { t: 'Todos os ' + lidos.length + ' números do passo 1 conferidos com o documento' });
-    var img = Object.keys(S.origem || {}).filter(function(k){ return S.origem[k] && S.origem[k].imagem; });
-    if(img.length) itens.push({ f: 1, t: img.length + ' número(s) lido(s) da imagem (documento escaneado ou foto): confira com atenção' });
-    if(!r.faltando.length) itens.push({ t: 'Todos os dados obrigatórios preenchidos' });
+    var itens = itensConferencia(e, r);
     h += '<div class="cl-g">Conferência</div><ul class="cl-lista">' + itens.map(function(i){ return '<li' + (i.f ? ' class="f"' : '') + '>' + esc(i.t) + '</li>'; }).join('') + '</ul>';
     return h;
   }
@@ -850,18 +863,29 @@ window.SagaCalculos = (function(){
     finally{ b1.disabled = b2.disabled = !S.pode; }
   }
 
+  /* Resumo em PDF: SÓ PARA USO INTERNO (Dr. Victor, 03/12/2026). O que vai para os autos é a planilha do cumprimento
+     (Planilhas do cálculo, saga_calculos_planilhas.js). Mesmo conteúdo da tela: os 3 números, a conferência, os dados
+     usados com a origem e a conta passo a passo. Sem CPF. */
   function pdf(){
     var e = ler(), r = calcular(e), c = r.cumprimento, t = r.tese;
-    var linhas = function(arr){ return arr.map(function(l){ return '<tr><td>' + esc(l[0]) + '</td><td style="text-align:right">' + esc(l[1]) + '</td></tr>'; }).join(''); };
-    var html = '<h2>Planilha de cálculo · PSS</h2>'
-      + '<table class="tab"><tbody>' + linhas([['Requisitório', e.prc || ''], ['Data-base', e.data_base || ''], ['Data da atualização', e.data_atualizacao || ''],
-          ['PSS recolhido no requisitório', reais(e.pss_recolhido)], ['PSS máximo sobre o principal (11%)', reais(r.req.C54)], ['PSS sobre os juros (indevido)', reais(Math.max(r.req.E54, 0) || 0)],
-          ['Proporção das competências até 06/1997', t.proporcao_1997 != null ? pct(t.proporcao_1997) : '-'], ['PSS a maior (5%)', reais(t.excesso_5)], ['Isenção total', reais(t.isencao)]]) + '</tbody></table>'
-      + '<h3>Cumprimento de sentença</h3><table class="tab"><tbody>' + linhas([['Valor a restituir (1ª retenção)', reais(c.D6 + c.D12)], ['SELIC (1ª retenção)', e.selic_1 != null ? pct(e.selic_1, 6) : '-'],
-          ['Corrigido', reais(c.G6 + c.G12)], ['2ª parcela corrigida', reais(c.G9)], ['TOTAL', reais(c.total)], ['Honorários contratuais', reais(c.honorarios_contratuais)],
-          ['Honorários de sucumbência', reais(c.honorarios_sucumbencia)], ['Valor do autor', reais(c.valor_autor)]].concat(c.divisao.map(function(l){ return [l.nome + ' (' + pct(l.pct, 1) + ')', reais(l.valor)]; }))) + '</tbody></table>'
-      + (r.avisos.length ? '<p><b>Atenção:</b> ' + r.avisos.map(esc).join(' ') + '</p>' : '');
-    window.SagaPdf.imprimir({ titulo: 'Cálculo do PSS', subtitulo: S.ctx.titulo || '', arquivo: 'Calculo_PSS', paginas: [html] });
+    var sit = S.atual ? (S.atual.situacao === 'conferido' ? 'Conferido (versão ' + S.atual.versao + ')' : 'Rascunho (versão ' + S.atual.versao + ')') : 'Não salvo';
+    var veredito = r.valido ? 'Tem direito: há valor a restituir' : (r.faltando.length ? 'Faltam dados para concluir' : 'Sem valor a restituir com estes dados');
+    var html = '<div class="alerta" style="margin-bottom:8px">Uso interno do escritório. Não juntar aos autos: para os autos use a planilha do cumprimento (Planilhas do cálculo).</div>'
+      + '<p style="margin:0 0 8px"><b>' + esc(veredito) + '</b> · ' + esc(sit) + (e.prc ? ' · ' + esc(e.prc) : '') + (e.data_atualizacao ? ' · atualizado até ' + esc(e.data_atualizacao) : '') + '</p>'
+      + '<div class="kpis"><div class="forte"><span>Valor a restituir, corrigido</span><b>' + esc(reais(c.total) || 'R$ 0,00') + '</b></div>'
+      + '<div><span>Base (antes da SELIC)</span><b>' + esc(reais(t.base_total)) + '</b></div>'
+      + '<div><span>Honorários contratuais (' + esc(pct(c.pct_contratuais, 1)) + ')</span><b>' + esc(reais(c.honorarios_contratuais)) + '</b></div>'
+      + '<div><span>Fica para o cliente</span><b>' + esc(reais(c.valor_autor)) + '</b></div></div>'
+      + '<div class="secao">Conferência</div><table class="tab"><tbody>' + itensConferencia(e, r).map(function(i){ return '<tr><td style="width:18px" class="c">' + (i.f ? '!' : '✓') + '</td><td>' + esc(i.t) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + '<div class="secao">Dados usados</div><table class="tab"><thead><tr><th>Dado</th><th class="num">Valor</th><th>De onde veio</th><th class="c">Conferido</th></tr></thead><tbody>'
+      + PASSO1.concat(['data_atualizacao', 'selic_1', 'parcela2_valor', 'parcela2_data', 'selic_2', 'valor_isencao']).filter(function(k){ return e[k] != null && e[k] !== ''; }).map(function(k){
+          var cd = campoDef(k), o = (S.origem || {})[k];
+          return '<tr><td>' + esc(cd.r) + '</td><td class="num">' + esc(cd.f === 'reais' ? reais(e[k]) : cd.f === 'pct' ? pct(e[k], 6) : valorCampo(cd, e[k])) + '</td><td>' + (o ? esc(origemTxt(o)) + (o.trecho ? '<br><i style="color:#5f6f86">“' + esc(String(o.trecho).slice(0, 120)) + '”</i>' : '') : 'Digitado') + '</td><td class="c">' + (PASSO1.indexOf(k) >= 0 ? ((S.conf || {})[k] ? 'sim' : 'não') : '') + '</td></tr>'; }).join('')
+      + '</tbody></table>'
+      + '<div class="secao">Como chegamos nesse valor</div><table class="tab"><tbody>' + contaLinhas(r).map(function(l){
+          return '<tr' + (l[2] === 'total' ? ' class="total"' : '') + '><td' + (l[2] === 'sub' ? ' style="padding-left:14px"' : '') + '>' + esc(l[0]) + '</td><td class="num">' + esc(l[1]) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + '<p style="margin-top:8px;color:#5f6f86;font-size:7.5pt">Fórmulas da planilha matriz do PSS. SELIC pela Calculadora do Cidadão (o print fica na pasta do processo).</p>';
+    window.SagaPdf.imprimir({ titulo: 'Cálculo do PSS · resumo interno', subtitulo: S.ctx.titulo || '', arquivo: 'Calculo_PSS_resumo_interno', paginas: [html] });
   }
 
   return { abrir: abrir, calcular: calcular, camposPeticao: camposPeticao, lerTexto: lerTexto };
