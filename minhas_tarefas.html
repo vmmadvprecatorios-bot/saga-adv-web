@@ -1923,7 +1923,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="header-pagina-tarefas">
       <div>
         <h1>Minhas Tarefas</h1>
-        <div class="subtitulo-pagina">Quadro pessoal e coletivo. <strong id="textoResumoVisao">Carregando perfil…</strong></div>
+        <div class="subtitulo-pagina">Organize suas tarefas e acompanhe as da equipe. <strong id="textoResumoVisao">Carregando perfil…</strong></div>
       </div>
       <div class="acoes-header-tarefas">
         <div class="toggle-visoes-tarefas">
@@ -1994,7 +1994,7 @@ html.saga-embed #modalTarefa{background:transparent}
       </div>
       <div class="mini-calendario-grid" id="miniCalendarioGrid"></div>
       <div class="nota-integracao-calendario">
-        Clique em uma data para ver as tarefas daquele dia. Os pontos azuis indicam que existem tarefas programadas.
+        Clique em uma data para ver as tarefas do dia. Os pontos azuis marcam os dias com tarefas.
       </div>
     </div>
       </aside>
@@ -2198,7 +2198,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="modal-tf-header-flex">
       <div>
         <h3 id="tituloModalTarefa">Nova tarefa</h3>
-        <div class="modal-tf-sub">Preencha os dados da tarefa. Ao escolher uma tarefa vinculada a um processo, os campos do processo aparecem.</div>
+        <div class="modal-tf-sub">Preencha os dados da tarefa. Se ela estiver ligada a um processo, o formulário mostra os campos para escolher o processo.</div>
       </div>
       <div class="btn-fechar-modal-tf" id="btnFecharModalTarefa">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -2246,7 +2246,7 @@ html.saga-embed #modalTarefa{background:transparent}
 
         <div class="tf-mais" id="tfMaisEsq" hidden>
         <div class="campo-tf">
-          <label>Subtarefas / Lista de verificação</label>
+          <label>Lista de verificação</label>
           <div class="lista-subtarefas-modal" id="listaSubtarefasModal"></div>
           <div class="btn-add-subtarefa" id="btnAddSubtarefa">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -2256,7 +2256,7 @@ html.saga-embed #modalTarefa{background:transparent}
 
         <div class="campo-tf">
           <label>Anexos</label>
-          <div class="area-anexos-drop" id="areaAnexosDrop">Arraste arquivos ou clique para anexar (até 25 MB cada)</div>
+          <div class="area-anexos-drop" id="areaAnexosDrop">Arraste arquivos para cá ou clique para escolher. Limite de 25 MB por arquivo.</div>
           <input type="file" id="inputAnexosTarefa" multiple style="display:none">
           <div class="lista-anexos-modal" id="listaAnexosModal"></div>
         </div>
@@ -2269,7 +2269,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <div class="novo-comentario-wrap">
             <textarea id="textareaNovoComentario" placeholder="Escreva um comentário. Use @ para marcar um colega."></textarea>
             <select id="selectMoverAoComentar" title="Ao comentar, mover a tarefa para esta coluna" style="height:38px;max-width:150px;padding:0 8px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:11px;align-self:flex-end"></select>
-            <button class="btn-enviar-comentario" id="btnEnviarComentario" title="Enviar o comentário (o &quot;Salvar tarefa&quot; também grava o que estiver escrito)" aria-label="Enviar o comentário">
+            <button class="btn-enviar-comentario" id="btnEnviarComentario" title="Enviar o comentário. O botão Salvar tarefa também envia o comentário que você digitou." aria-label="Enviar o comentário">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12l16-8-6 16-3-7-7-1z" fill="#0a0e1a"/></svg>
             </button>
           </div>
@@ -2410,7 +2410,7 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="modal-overlay-tf" id="modalStatusTarefa">
   <div class="modal-tf modal-tf-pequeno" style="max-width:480px">
     <h3>Situações das tarefas</h3>
-    <div class="modal-tf-sub">Crie, renomeie, mude a cor e a ordem. "Nova", "Em andamento" e "Concluída" são a base do sistema: dá para renomear, não para remover. Remover só desativa: as tarefas que já estão na situação continuam nela.</div>
+    <div class="modal-tf-sub">Você pode criar situações e alterar o nome, a cor e a ordem. As situações padrão "Nova", "Em andamento" e "Concluída" podem ser renomeadas. Ao remover outra situação, ela deixa de aparecer para novas escolhas, e as tarefas que já a usam continuam nela.</div>
     <div class="lista-status-ger" id="listaStatusGer"></div>
     <button type="button" class="btn-novo-status-ger" id="btnNovoStatusTarefa">+ Nova situação</button>
     <div class="rodape-modal-tf">
@@ -2437,10 +2437,10 @@ html.saga-embed #modalTarefa{background:transparent}
   <div class="modal-tf modal-tf-pequeno">
     <div class="modal-tf-header-flex">
       <div>
-        <h3 id="tituloModalEventosDia">Eventos do dia</h3>
+        <h3 id="tituloModalEventosDia">Tarefas do dia</h3>
         <div class="modal-tf-sub" id="subtituloModalEventosDia">Tarefas programadas para esta data.</div>
       </div>
-      <button type="button" class="btn-fechar-modal-tf" id="btnFecharModalEventosDia" aria-label="Fechar eventos do dia">
+      <button type="button" class="btn-fechar-modal-tf" id="btnFecharModalEventosDia" aria-label="Fechar tarefas do dia">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="5" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="5" x2="5" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -2866,6 +2866,12 @@ function tarefaEhEstaSemana(tarefa){
 }
 
 /* ===== Toast de notificacao (substitui alert() nativo em todo o sistema) ===== */
+function motivoErroTarefa(erro){
+  if(!erro) return 'O sistema não informou o motivo';
+  var codigo = erro.code || erro.statusCode || erro.status;
+  if(!erro.code && erro.statusCode) erro = Object.assign({}, erro, {message:erro.message, code:erro.statusCode});
+  return window.sagaErroBanco ? window.sagaErroBanco(erro) : (erro.message || String(erro)) + (codigo ? ' (código ' + codigo + ')' : '');
+}
 function mostrarToast(mensagem, tipo){
   tipo = tipo || 'sucesso';
   var icones = {
@@ -3162,7 +3168,7 @@ function renderMenuEtiquetasFiltro(){
     var lapis = setas + (isAdmin ? '<button type="button" class="mef-editar" data-editar="' + escaparHtml(e.id) + '" title="Renomear, mudar a cor ou tirar da lista" aria-label="Editar ' + escaparHtml(e.nome) + '">✎</button>' : '');
     h += linha('data-et="' + escaparHtml(e.id) + '"', filtrosAtivos.etiquetas.indexOf(e.id) !== -1, '<span class="mef-bola" style="--c:' + SagaEtiquetas.cor(e.cor) + '"></span>', e.nome + (e.ativo === true ? '' : ' (fora da lista)'), contarAbertasEtiqueta(function(t){ return t.etiquetaId === e.id; }), lapis);
   });
-  if(!catalogoEtiquetas) h += '<div class="mef-vazio">Carregando as etiquetas...</div>';
+  if(!catalogoEtiquetas) h += '<div class="mef-vazio">Carregando as etiquetas…</div>';
   var desativadas = todas.filter(function(e){ return e.ativo !== true; });
   if(isAdmin && desativadas.length){
     h += '<button type="button" class="mef-ver-desativadas" aria-expanded="' + mostrarEtiquetasDesativadas + '">' + (mostrarEtiquetasDesativadas ? 'Ocultar' : 'Ver') + ' as tiradas da lista (' + desativadas.length + ')</button>';
@@ -3238,11 +3244,11 @@ async function salvarEditorEtiquetaFiltro(){
     var ok = await catalogoEtiquetas.carregar();
     if(!ok) throw new Error('A etiqueta foi salva, mas a lista não recarregou. Feche e abra a tela.');
     if(!p.p_ativo && p.p_id) filtrosAtivos.etiquetas = filtrosAtivos.etiquetas.filter(function(x){ return x !== p.p_id; });
-    mostrarToast(p.p_id ? 'Etiqueta "' + nome + '" salva.' : 'Etiqueta "' + nome + '" criada.', 'sucesso');
+    mostrarToast('Etiqueta "' + window.sagaEsc(nome) + (p.p_id ? '" salva.' : '" criada.'), 'sucesso');
     fecharEditorEtiquetaFiltro();
     aplicarFiltrosERenderizar();
   }catch(err){
-    msg.textContent = 'Não foi possível salvar: ' + escaparHtml(String((window.sagaErroBanco?window.sagaErroBanco(err):(err&&err.message)) || 'O sistema não informou o motivo').replace(/\.$/, '')) + '.';
+    msg.textContent = 'Não foi possível salvar a etiqueta. Motivo: ' + motivoErroTarefa(err).replace(/\.$/, '') + '. Confira os dados e tente de novo.';
   }finally{ ed.querySelectorAll('button,input').forEach(function(b){ b.disabled = false; }); }
 }
 document.getElementById('listaMultiEtiqueta').addEventListener('click', function(ev){
@@ -4003,8 +4009,8 @@ function desenharGerenciarStatusTarefa(){
   box.innerHTML = rascunhoStatusTarefa.map(function(x, i){
     var im = movel.indexOf(x);
     return '<div class="linha-status-ger' + (x.ativo ? '' : ' inativo') + '" data-i="' + i + '">' +
-      '<input type="color" value="' + escaparHtml(x.cor) + '" data-cor aria-label="Cor do status">' +
-      '<input type="text" maxlength="40" value="' + escaparHtml(x.nome) + '" data-nome aria-label="Nome do status"' + (x.ativo ? '' : ' disabled') + '>' +
+      '<input type="color" value="' + escaparHtml(x.cor) + '" data-cor aria-label="Cor da situação">' +
+      '<input type="text" maxlength="40" value="' + escaparHtml(x.nome) + '" data-nome aria-label="Nome da situação"' + (x.ativo ? '' : ' disabled') + '>' +
       '<div class="acoes">' + (x.chave === 'concluida' ? '<span class="selo-base">sempre por último</span>' :
         '<button type="button" data-sobe title="Subir"' + (im > 0 ? '' : ' disabled') + '>▲</button><button type="button" data-desce title="Descer"' + (im >= 0 && im < movel.length - 1 ? '' : ' disabled') + '>▼</button>' +
         (x.base ? '<button type="button" disabled title="Situação de base: não pode ser removida">✕</button>' : (x.ativo ? '<button type="button" data-remover title="Remover (desativa)">✕</button>' : '<button type="button" data-reativar title="Reativar">↺</button>'))) +
@@ -4057,7 +4063,7 @@ async function definirStatusTarefa(id, novo){
   if(!(await salvarCamposTarefa(id, { status: novo }))) return;
   t.status = novo; t.dataConclusao = null;
   aplicarFiltrosERenderizar();
-  mostrarToast('Tarefa marcada como <strong>' + rotuloStatusTarefa(t) + '</strong>.', 'sucesso');
+  mostrarToast('Tarefa marcada como <strong>' + window.sagaEsc(rotuloStatusTarefa(t)) + '</strong>.', 'sucesso');
 }
 var menuStatusTarefaEl = null;
 function fecharMenuStatusTarefa(){ if(menuStatusTarefaEl){ menuStatusTarefaEl.remove(); menuStatusTarefaEl = null; } }
@@ -4099,7 +4105,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') fecharM
 function htmlStatusTarefa(t, podeMexer){
   var atrasada = t.status !== 'concluida' && tarefaEstaAtrasada(t);
   return '<div class="linha-status-card">' +
-    '<button type="button" class="btn-status-tarefa st-' + t.status + '" style="--c-st:' + escaparHtml(corStatusTarefa(t.status)) + '"' + (podeMexer ? '' : ' disabled') + ' title="' + (podeMexer ? 'Mudar a situação' : 'Situação') + '"><i></i>' + rotuloStatusTarefa(t) + (podeMexer ? ' <span class="seta-status">▾</span>' : '') + '</button>' +
+    '<button type="button" class="btn-status-tarefa st-' + t.status + '" style="--c-st:' + escaparHtml(corStatusTarefa(t.status)) + '"' + (podeMexer ? '' : ' disabled') + ' title="' + (podeMexer ? 'Mudar a situação' : 'Situação') + '"><i></i>' + window.sagaEsc(rotuloStatusTarefa(t)) + (podeMexer ? ' <span class="seta-status">▾</span>' : '') + '</button>' +
     (atrasada ? '<span class="selo-atrasada-card">Atrasada</span>' : '') + '</div>';
 }
 
@@ -4153,7 +4159,7 @@ function criarCardTarefaEl(tarefa){
   // responsável e prazo; desde 14/11 também o NÚMERO DO PROCESSO; prioridade só quando é alta ou urgente); o resto (status, quem passou, compartilhada,
   // atalhos Ficha/Intimações) fica só na janela (17/11: o cartão não expande ao passar o mouse).
   var prioridadeHtml = (tarefa.prioridade === 'alta' || tarefa.prioridade === 'urgente') ? '<span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span>' : '';
-  var seloPedidoHtml = tarefaPedidoClaude(tarefa) ? '<div class="selo-pedido-claude" title="O Saga IA pediu isto para você trazer; quando você trouxer na conversa, ele mesmo dá como concluído">Pedido do Saga IA</div>' : '';
+  var seloPedidoHtml = tarefaPedidoClaude(tarefa) ? '<div class="selo-pedido-claude" title="Envie o que o Saga IA pediu na conversa. Ele marca a tarefa como concluída.">Pedido do Saga IA</div>' : '';
   var compartilhadaHtml = !podeMexer ? '<div class="selo-compartilhada-card"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>Compartilhada com você</div>' : ((tarefa.compartilhadaCom || []).length ? '<div class="selo-compartilhada-card"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="2"/></svg>Compartilhada com ' + tarefa.compartilhadaCom.length + '</div>' : '');
   // 14/11 (Dr. Victor: "bater o olho e SEMPRE ver o número do processo"): o número fica À VISTA no cartão, como texto
   // de verdade (o Ctrl+F do navegador acha), com o botão do tribunal; não vai para o .card-extra.
@@ -4650,10 +4656,10 @@ function criarLinhaTabela(tarefa){
     '<td><div class="checkbox-conclusao' + (tarefa.status === 'concluida' ? ' marcado' : '') + '" data-id-check="' + tarefa.id + '">' +
       (tarefa.status === 'concluida' ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 6" stroke="#0a0e1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') +
     '</div></td>' +
-    '<td class="titulo-lista-tarefa">' + escaparHtml(tarefa.titulo) + ' <span class="btn-status-tarefa st-' + tarefa.status + '" style="margin-left:6px;cursor:default;--c-st:' + escaparHtml(corStatusTarefa(tarefa.status)) + '"><i></i>' + rotuloStatusTarefa(tarefa) + '</span>' + (tarefa.status !== 'concluida' && tarefaEstaAtrasada(tarefa) ? ' <span class="selo-atrasada-card">Atrasada</span>' : '') + '</td>' +
+    '<td class="titulo-lista-tarefa">' + escaparHtml(tarefa.titulo) + ' <span class="btn-status-tarefa st-' + tarefa.status + '" style="margin-left:6px;cursor:default;--c-st:' + escaparHtml(corStatusTarefa(tarefa.status)) + '"><i></i>' + window.sagaEsc(rotuloStatusTarefa(tarefa)) + '</span>' + (tarefa.status !== 'concluida' && tarefaEstaAtrasada(tarefa) ? ' <span class="selo-atrasada-card">Atrasada</span>' : '') + '</td>' +
     '<td>' + (tarefa.tipo === 'pessoal' ? 'Pessoal' : 'Processo') + '</td>' +
     '<td>' + (tarefa.processoVinculado ? '<span class="lista-proc-num">' + escaparHtml(tarefa.processoVinculado.numero) + (window.SagaTribunais ? SagaTribunais.icone(tarefa.processoVinculado.numero) : '') + '</span>' + htmlAtalhosLigacao(tarefa.processoVinculado) : '-') + '</td>' +
-    '<td>' + (tarefa.processoVinculado ? tarefa.processoVinculado.tribunal : '-') + '</td>' +
+    '<td>' + (tarefa.processoVinculado ? window.sagaEsc(tarefa.processoVinculado.tribunal) : '-') + '</td>' +
     '<td>' + (tarefa.processoVinculado ? escaparHtml(rotuloFaseTarefa(tarefa.processoVinculado.fase)) : '-') + '</td>' +
     '<td>' + escaparHtml(idsResponsaveisTarefa(tarefa).map(nomeUsuario).join(', ') || '-') + '</td>' +
     '<td><span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span></td>' +
@@ -5419,7 +5425,7 @@ async function sincronizarAnexosTarefa(idTarefa){
     var rem = estadoModalTarefa.anexosRemovidos[i];
     var rd = await _sb.from('tarefas_anexos').delete().eq('id', rem.id).select('id');
     if(!rd.error && rd.data && rd.data.length) await _sb.storage.from('tarefas-anexos').remove([rem.caminho]);
-    else falhas.push(rem.nome + ' (não foi possível remover: ' + ((rd.error && (window.sagaErroBanco ? window.sagaErroBanco(rd.error) : rd.error.message)) || 'a exclusão não foi confirmada') + ')');
+    else falhas.push(rem.nome + ' (não foi possível remover: ' + ((rd.error && motivoErroTarefa(rd.error)) || 'a exclusão não foi confirmada') + ')');
   }
   var salvos = [];
   for(var j = 0; j < estadoModalTarefa.anexos.length; j++){
@@ -5427,15 +5433,15 @@ async function sincronizarAnexosTarefa(idTarefa){
     if(!a.pendente){ salvos.push(a); continue; }
     var caminho = idTarefa + '/' + Date.now() + '_' + nomeArquivoSeguro(a.nome);
     var up = await _sb.storage.from('tarefas-anexos').upload(caminho, a.arquivo, { contentType: a.arquivo.type || 'application/octet-stream' });
-    if(up.error){ falhas.push(a.nome + ' (não foi possível enviar: ' + (window.sagaErroBanco ? window.sagaErroBanco(up.error) : up.error.message) + ')'); continue; }
+    if(up.error){ falhas.push(a.nome + ' (não foi possível enviar: ' + motivoErroTarefa(up.error) + ')'); continue; }
     var reg = await _sb.from('tarefas_anexos').insert({
       tarefa_id: idTarefa, nome_arquivo: a.nome, caminho_storage: caminho,
       tamanho_bytes: a.arquivo.size, tipo_mime: a.arquivo.type || null, enviado_por_id: usuarioLogadoId
     }).select('id').single();
-    if(reg.error){ falhas.push(a.nome + ' (não foi possível registrar: ' + (window.sagaErroBanco ? window.sagaErroBanco(reg.error) : reg.error.message) + ')'); await _sb.storage.from('tarefas-anexos').remove([caminho]); continue; }
+    if(reg.error){ falhas.push(a.nome + ' (não foi possível registrar: ' + motivoErroTarefa(reg.error) + ')'); await _sb.storage.from('tarefas-anexos').remove([caminho]); continue; }
     salvos.push({ id:reg.data.id, nome:a.nome, caminho:caminho, tamanho:a.arquivo.size, tipo:a.arquivo.type, enviadoPorId:usuarioLogadoId });
   }
-  if(falhas.length) mostrarToast((falhas.length === 1 ? 'Falha em um anexo. ' : 'Falha em ' + falhas.length + ' anexos. ') + escaparHtml(falhas.join('. ')) + '. Abra a tarefa para conferir os anexos e tente novamente.', 'erro');
+  if(falhas.length) mostrarToast((falhas.length === 1 ? 'Falha em um anexo. ' : 'Falha em ' + falhas.length + ' anexos. ') + window.sagaEsc(falhas.join('. ')) + '. Abra a tarefa para conferir os anexos e tente novamente.', 'erro');
   return salvos;
 }
 
@@ -5653,7 +5659,7 @@ function abrirEventosDoDia(isoDate){
       item.className = 'item-evento-dia' + (tarefa.status === 'concluida' ? ' evento-dia-concluido' : '');
       var processo = tarefa.processoVinculado ? tarefa.processoVinculado.numero + ' - ' + tarefa.processoVinculado.cliente : 'Tarefa pessoal';
       item.innerHTML =
-        '<span class="hora-evento-dia">' + (tarefa.horaPrazo || 'Sem hora') + '</span>' +
+        '<span class="hora-evento-dia">' + window.sagaEsc(tarefa.horaPrazo || 'Sem hora') + '</span>' +
         '<span class="corpo-evento-dia">' +
           '<span class="titulo-evento-dia">' + escaparHtml(tarefa.titulo) + '</span>' +
           '<span class="meta-evento-dia">' +
@@ -5856,7 +5862,7 @@ async function iniciarMinhasTarefas(){
   if(qsTI.get('processo') && !document.documentElement.classList.contains('saga-embed')){
     filtroProcessoUrl = qsTI.get('processo');
     var achouProc = window.SAGA_TASKS.some(function(t){ return t.processoVinculado && t.processoVinculado.id === filtroProcessoUrl; });
-    if(!achouProc) mostrarToast('Nenhuma tarefa sua ou que você possa ver neste processo.', 'aviso');
+    if(!achouProc) mostrarToast('Nenhuma tarefa deste processo está disponível para você.', 'aviso');
     history.replaceState(null,'',location.pathname);
   }
   aplicarFiltrosERenderizar();

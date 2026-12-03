@@ -257,7 +257,7 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
   <div class="page-head">
     <div>
       <h1>Teses e oportunidades</h1>
-      <p>Atualizações das teses do escritório, a prateleira dos produtos jurídicos que oferecemos e o radar de oportunidades (o que já foi julgado e o que vai ser julgado).</p>
+      <p>Acompanhe as atualizações das teses, os produtos jurídicos do escritório e os julgamentos que podem trazer oportunidades.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="botoesTopo"></div>
   </div>
@@ -274,7 +274,7 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
       <button class="pill" type="button" data-aba="medicos" id="abaMedicos" hidden title="Só o administrador geral">Médicos</button>
       <button class="pill" type="button" data-aba="devedores" id="abaDevedores" hidden title="Só o administrador geral">Devedores/PGFN</button>
     </div>
-    <div class="vis" id="visoes" role="group" aria-label="Modo de ver"></div>
+    <div class="vis" id="visoes" role="group" aria-label="Modo de visualização"></div>
   </div>
 
   <section class="aba-pane ativo" id="aba-atualizacoes">
@@ -284,7 +284,7 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
   </section>
 
   <section class="aba-pane" id="aba-prateleira">
-    <div class="barra"><input class="busca" id="buscaProd" type="search" placeholder="Buscar produto, público, documento..." autocomplete="off"><select class="sel" id="filtroProdSit" aria-label="Situação"></select><select class="sel" id="filtroArea" aria-label="Área"></select><select class="sel" id="filtroEsfera" aria-label="Esfera"><option value="">Federal, estadual e municipal</option><option value="federal">Federal</option><option value="estadual">Estadual</option><option value="municipal">Municipal</option></select><select class="sel" id="filtroPessoa" aria-label="Pessoa"><option value="">Pessoa física e empresa</option><option value="pf">Pessoa física</option><option value="pj">Empresa (PJ)</option></select></div>
+    <div class="barra"><input class="busca" id="buscaProd" type="search" placeholder="Buscar por produto, público ou documento…" autocomplete="off"><select class="sel" id="filtroProdSit" aria-label="Situação"></select><select class="sel" id="filtroArea" aria-label="Área"></select><select class="sel" id="filtroEsfera" aria-label="Esfera"><option value="">Federal, estadual e municipal</option><option value="federal">Federal</option><option value="estadual">Estadual</option><option value="municipal">Municipal</option></select><select class="sel" id="filtroPessoa" aria-label="Pessoa"><option value="">Pessoa física e empresa</option><option value="pf">Pessoa física</option><option value="pj">Empresa (PJ)</option></select></div>
     <div class="graf-bloco" id="grafProd"></div>
     <div id="prodConteudo"></div>
   </section>
@@ -294,7 +294,7 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
     <div class="barra">
       <div class="abas" id="radarStatus"></div>
       <input class="busca" id="buscaRadar" type="search" placeholder="Buscar tema, tribunal, assunto..." autocomplete="off">
-      <select class="sel" id="fFase" aria-label="Julgamento"><option value="">Julgado ou a julgar</option><option value="julgado">Já julgado</option><option value="pendente">Ainda não julgado (pauta ou em andamento)</option><option value="a_julgar">Vai ser julgado (pautado)</option><option value="em_andamento">Em andamento</option><option value="norma">Norma ou ato da Receita</option><option value="outro">Outros</option></select>
+      <select class="sel" id="fFase" aria-label="Julgamento"><option value="">Julgado ou a julgar</option><option value="julgado">Já julgado</option><option value="pendente">Ainda não julgado (pauta ou em andamento)</option><option value="a_julgar">Julgamento marcado</option><option value="em_andamento">Em andamento</option><option value="norma">Norma ou ato da Receita</option><option value="outro">Outros</option></select>
       <select class="sel" id="fImpacto" aria-label="Impacto"><option value="">Qualquer impacto</option><option value="positivo">Positivo para o escritório</option><option value="negativo">Negativo (atenção)</option><option value="neutro">Neutro</option></select>
       <select class="sel" id="fTipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="oportunidade">Oportunidades</option><option value="observacao">Em observação</option><option value="atencao">Atenção do escritório</option></select>
       <select class="sel" id="fArea" aria-label="Área"></select>
@@ -381,6 +381,12 @@ var VISOES={
 };
 function $(id){return document.getElementById(id);}
 function esc(v){return window.sagaEsc?window.sagaEsc(v):String(v==null?'':v).replace(/[&<>"'`]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c];});}
+function motivoErroTese(erro){
+  if(!erro)return 'O sistema não informou o motivo';
+  var codigo=erro.code||erro.statusCode||erro.status;
+  if(!erro.code&&erro.statusCode)erro=Object.assign({},erro,{message:erro.message,code:erro.statusCode});
+  return window.sagaEsc(window.sagaErroBanco?window.sagaErroBanco(erro):(erro.message||String(erro))+(codigo?' (código '+codigo+')':''));
+}
 function toast(msg){var w=$('toastWrap');var t=document.createElement('div');t.className='toast';t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},4500);}
 function norm(v){return String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
 function dataBR(iso){if(!iso)return '';var d=new Date(String(iso).length===10?iso+'T12:00:00':iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR');}
@@ -403,7 +409,7 @@ function btnClientes(id,texto,classe){
 function abrirEscolhaTese(){
   var lista=T.teses.filter(function(t){return t.ativo!==false;});
   var atual=T.tese&&T.tese!=='__geral'?T.tese:'';
-  $('mdConf').innerHTML='<div class="md-cab"><div><h2>Achar clientes para uma tese</h2><p>Abre "Clientes por perfil" com os clientes do Jurídico que ainda não têm a tese escolhida. Lá dá para afinar pelo perfil (situação funcional, órgão, idade...).</p></div><button class="md-x" type="button" data-fechar="moConf" aria-label="Fechar">✕</button></div>'+
+  $('mdConf').innerHTML='<div class="md-cab"><div><h2>Encontrar clientes para uma tese</h2><p>Abre "Clientes por perfil" com os clientes do Jurídico que ainda não têm a tese escolhida. Lá dá para afinar pelo perfil (situação funcional, órgão, idade...).</p></div><button class="md-x" type="button" data-fechar="moConf" aria-label="Fechar">✕</button></div>'+
     '<div class="md-corpo"><div class="campo"><label for="escTese">Tese (tipo de ação)</label><select id="escTese"><option value="">Escolha a tese…</option>'+lista.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===atual?' selected':'')+'>'+esc(t.nome)+'</option>';}).join('')+'</select></div></div>'+
     '<div class="md-rod"><button class="btn" type="button" data-fechar="moConf">Cancelar</button><a class="btn btn-ouro btn-clientes" id="escIr" href="clientes_perfil.html" data-clientes-tese="">'+ICO_CLI+'<span>Achar clientes</span></a></div>';
   abrir('moConf');
@@ -534,7 +540,7 @@ function desenharBotoes(){
   else if(T.aba==='radar'&&p.criar)b='<button class="btn btn-ouro" type="button" id="btnNovo">+ Novo item no radar</button>';
   if(p.admin&&T.aba!=='radar'&&T.aba!=='base')b='<button class="btn" type="button" id="btnOpcoes">'+(T.aba==='prateleira'?'Organizar opções':'Organizar situações')+'</button>'+b;
   if(T.aba==='base'||T.aba==='listagem'||T.aba==='mapa'||T.aba==='base-unica'||T.aba==='servidores_al'||T.aba==='medicos'||T.aba==='devedores')b='';
-  if(PODE_CLIENTES&&T.aba!=='radar'&&T.aba!=='base'&&T.aba!=='listagem'&&T.aba!=='mapa'&&T.aba!=='base-unica'&&T.aba!=='servidores_al'&&T.aba!=='medicos'&&T.aba!=='devedores')b='<button class="btn btn-clientes" type="button" id="btnAcharClientes">'+ICO_CLI+'Achar clientes para uma tese</button>'+b;
+  if(PODE_CLIENTES&&T.aba!=='radar'&&T.aba!=='base'&&T.aba!=='listagem'&&T.aba!=='mapa'&&T.aba!=='base-unica'&&T.aba!=='servidores_al'&&T.aba!=='medicos'&&T.aba!=='devedores')b='<button class="btn btn-clientes" type="button" id="btnAcharClientes">'+ICO_CLI+'Encontrar clientes para uma tese</button>'+b;
   $('botoesTopo').innerHTML=b;
   var ac=$('btnAcharClientes');if(ac)ac.onclick=abrirEscolhaTese;
   var n=$('btnNovo');if(n)n.onclick=function(){if(T.aba==='atualizacoes')formPost(null);else if(T.aba==='prateleira')formProduto(null);else formRadar(null);};
@@ -619,14 +625,14 @@ async function novaOpcao(sel,cat){
   if(sel.value!=='__nova')return;
   var nome=prompt('Nome da nova opção:');sel.value='';if(!nome||!nome.trim())return;
   var r=await _sb.from('etiquetas_catalogo').insert({categoria:cat,nome:nome.trim(),cor:'#8a94a8',ordem:opcoes(cat).length+1}).select('id,nome,cor,categoria,ordem,ativo').single();
-  if(r.error){toast('Não foi possível criar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+  if(r.error){toast('Não foi possível criar a opção. Confira o nome e tente de novo. Motivo: '+motivoErroTese(r.error));return;}
   T.cat.push(r.data);var at=r.data.id;sel.innerHTML=opcoesSel(cat,at,sel.dataset.vazio||'');sel.value=at;montarFiltros();
 }
 function formPost(id){
   var p=id?T.posts.find(function(x){return x.id===id;}):null;
   if(p?!T.perm.editar:!T.perm.criar)return;
   $('mdForm').className='md';
-  $('mdForm').innerHTML='<div class="md-cab"><div><h2>'+(p?'Editar atualização':'Nova atualização de tese')+'</h2><p>A equipe recebe o aviso no sino e lê aqui, sem precisar perguntar.</p></div><button class="md-x" type="button" data-fechar="moForm" aria-label="Fechar">✕</button></div>'+
+  $('mdForm').innerHTML='<div class="md-cab"><div><h2>'+(p?'Editar atualização':'Nova atualização de tese')+'</h2><p>A equipe recebe um aviso no sino e pode ler a atualização nesta tela.</p></div><button class="md-x" type="button" data-fechar="moForm" aria-label="Fechar">✕</button></div>'+
     '<div class="md-corpo"><div class="grade2"><div class="campo"><label for="fpTese">Tese (tipo de ação)</label><select id="fpTese"><option value="">Geral (escritório)</option>'+T.teses.map(function(t){return '<option value="'+t.id+'"'+(p&&p.tese_id===t.id?' selected':'')+'>'+esc(t.nome)+'</option>';}).join('')+'</select></div>'+
     '<div class="campo"><label for="fpSit">Situação da tese</label><select id="fpSit" data-vazio="Sem situação">'+opcoesSel('tese_situacao',p&&p.situacao_id,'Sem situação')+'</select></div></div>'+
     '<div class="campo"><label for="fpTit">Título</label><input id="fpTit" maxlength="200" placeholder="Ex.: PSS: julgamento marcado no STJ para 20/11" value="'+esc(p?p.titulo:'')+'"></div>'+
@@ -642,16 +648,16 @@ function formPost(id){
     if(!dados.titulo){toast('Escreva o título.');return;}
     if(dados.link&&!/^https:\/\//i.test(dados.link)){toast('O link precisa começar com https://');return;}
     this.disabled=true;var r=p?await _sb.from('teses_atualizacoes').update(dados).eq('id',p.id):await _sb.from('teses_atualizacoes').insert(dados);this.disabled=false;
-    if(r.error){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+    if(r.error){toast('Não foi possível salvar a atualização. Confira os dados e tente de novo. Motivo: '+motivoErroTese(r.error));return;}
     fechar('moForm');toast(p?'Atualização salva.':'Atualização publicada. A equipe foi avisada no sino.');carregarTudo();
   };
-  var arq=$('fpArq');if(arq)arq.onclick=async function(){var r=await _sb.from('teses_atualizacoes').update({ativo:!p.ativo}).eq('id',p.id);if(r.error){toast('Não foi possível: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}fechar('moForm');toast(p.ativo?'Atualização arquivada (some para a equipe).':'Atualização reativada.');carregarTudo();};
+  var arq=$('fpArq');if(arq)arq.onclick=async function(){var r=await _sb.from('teses_atualizacoes').update({ativo:!p.ativo}).eq('id',p.id);if(r.error){toast((p.ativo?'Não foi possível arquivar a atualização.':'Não foi possível reativar a atualização.')+' Tente de novo. Motivo: '+motivoErroTese(r.error));return;}fechar('moForm');toast(p.ativo?'Atualização arquivada (some para a equipe).':'Atualização reativada.');carregarTudo();};
 }
 async function excluirPost(id){
   var p=T.posts.find(function(x){return x.id===id;});if(!p||!T.perm.excluir)return;
   if(!await confirmar('Excluir atualização?','A atualização <b>'+esc(p.titulo)+'</b> será apagada de vez do sistema, para toda a equipe. Isso não pode ser desfeito.','Excluir de vez'))return;
   var r=await _sb.from('teses_atualizacoes').delete().eq('id',id);
-  if(r.error){toast('Não foi possível excluir: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+  if(r.error){toast('Não foi possível excluir a atualização. Tente de novo. Motivo: '+motivoErroTese(r.error));return;}
   fechar('moLer');fechar('moForm');toast('Atualização excluída.');carregarTudo();
 }
 
@@ -773,7 +779,7 @@ function htmlKanbanProd(lista){
 }
 async function mudarProduto(id,campo,valor){
   var d={};d[campo]=valor||null;var r=await _sb.from('produtos_juridicos').update(d).eq('id',id);
-  if(r.error){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));desenharProdutos();return;}
+  if(r.error){toast('Não foi possível salvar a alteração do produto. Tente de novo. Motivo: '+motivoErroTese(r.error));desenharProdutos();return;}
   var p=T.produtos.find(function(x){return x.id===id;});if(p)p[campo]=valor||null;desenharProdutos();
 }
 function siglaTese(id){var t=T.teses.find(function(x){return x.id===id;});return t?(t.sigla||''):'';}
@@ -786,7 +792,7 @@ function chipsProd(p){
     (cr.situacoes||[]).map(function(e){return '<span class="chip jul">'+esc(e)+'</span>';}).join('')+(p.ativo?'':'<span class="chip neg">Fora da prateleira</span>')+'</div>';
 }
 function htmlClassif(p){
-  var it=[['Viabilidade',p.viabilidade_id],['Ticket',p.ticket_id],['Escalável',p.escalavel_id]].filter(function(x){return x[1]&&catPorId(x[1]);});
+  var it=[['Viabilidade',p.viabilidade_id],['Faixa de honorários',p.ticket_id],['Possibilidade de atender mais clientes',p.escalavel_id]].filter(function(x){return x[1]&&catPorId(x[1]);});
   if(!it.length)return '';
   return '<div class="bloco"><b>Classificação</b><div class="chips" style="margin-top:4px">'+it.map(function(x){var c=catPorId(x[1]);return '<span class="chip sit" style="--c:'+esc(c.cor||'#8a94a8')+'" title="'+esc(x[0])+'"><i></i>'+esc(x[0])+': '+esc(c.nome)+'</span>';}).join('')+'</div></div>';
 }
@@ -841,9 +847,13 @@ async function enviarArquivos(pid,files){
     toast('Enviando '+esc(f.name)+' ('+(i+1)+' de '+files.length+')...');
     var caminho=pid+'/'+Date.now()+'-'+nomeSeguro(f.name);
     var up=await _sb.storage.from('produtos-arquivos').upload(caminho,f,{contentType:f.type||undefined,upsert:false});
-    if(up.error){toast('Não foi possível enviar '+esc(f.name)+': '+esc(/size|large|exceed/i.test(up.error.message)?'arquivo maior que o limite do armazenamento':(window.sagaErroBanco?window.sagaErroBanco(up.error):up.error.message)));continue;}
+    if(up.error){
+      var erroEnvio=/size|large|exceed/i.test(up.error.message)?Object.assign({},up.error,{message:'O arquivo ultrapassa o limite de tamanho'}):up.error;
+      toast('Não foi possível enviar '+window.sagaEsc(f.name)+': '+motivoErroTese(erroEnvio)+'. Escolha outro arquivo ou tente de novo.');
+      continue;
+    }
     var r=await _sb.from('produtos_arquivos').insert({produto_id:pid,nome:f.name,caminho:caminho,tipo:f.type||null,tamanho:f.size}).select('id,produto_id,nome,caminho,tipo,tamanho,criado_em').single();
-    if(r.error){toast('Arquivo enviado, mas não foi registrado: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));continue;}
+    if(r.error){toast('O arquivo foi enviado, mas não apareceu na lista de anexos. Motivo: '+motivoErroTese(r.error));continue;}
     if(r.data)T.arquivos.push(r.data);ok++;
   }
   if(ok)toast(ok+(ok===1?' arquivo guardado na pasta.':' arquivos guardados na pasta.'));
@@ -852,7 +862,7 @@ async function enviarArquivos(pid,files){
 async function verArquivo(id){
   var a=T.arquivos.find(function(x){return x.id===id;});if(!a)return;
   var r=await _sb.storage.from('produtos-arquivos').createSignedUrl(a.caminho,3600);
-  var url=r&&r.data&&r.data.signedUrl;if(!url){toast('Não foi possível abrir o arquivo.');return;}
+  var url=r&&r.data&&r.data.signedUrl;if(!url){toast('Não foi possível abrir o arquivo. Clique no arquivo para tentar de novo.'+(r&&r.error?' Motivo: '+motivoErroTese(r.error):''));return;}
   var t=tipoArq(a),v=t==='img'?'<img src="'+esc(url)+'" alt="'+esc(a.nome)+'">':t==='video'?'<video src="'+esc(url)+'" controls></video>':t==='pdf'?'<iframe src="'+esc(url)+'" title="'+esc(a.nome)+'"></iframe>':'<div class="vazio">Este tipo de arquivo abre no programa do computador. Use "Baixar".</div>';
   $('mdArq').innerHTML='<div class="md-cab"><div><h2>'+esc(a.nome)+'</h2><p>'+tamanho(a.tamanho)+'</p></div><button class="md-x" type="button" data-fechar="moArq" aria-label="Fechar">✕</button></div><div class="md-corpo"><div class="ver-arq">'+v+'</div></div><div class="md-rod"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" download="'+esc(a.nome)+'">Baixar</a><button class="btn btn-ouro" type="button" data-fechar="moArq">Fechar</button></div>';
   abrir('moArq');
@@ -861,8 +871,8 @@ async function tirarArquivo(id){
   var a=T.arquivos.find(function(x){return x.id===id;});if(!a)return;
   if(!await confirmar('Tirar arquivo da pasta?','O arquivo <b>'+esc(a.nome)+'</b> será apagado do sistema.','Apagar arquivo'))return;
   var s=await _sb.storage.from('produtos-arquivos').remove([a.caminho]);
-  if(s.error){toast('Não foi possível apagar: '+esc((window.sagaErroBanco?window.sagaErroBanco(s.error):s.error.message)));return;}
-  var r=await _sb.from('produtos_arquivos').delete().eq('id',id);if(r.error){toast(esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+  if(s.error){toast('Não foi possível apagar o arquivo. Tente de novo. Motivo: '+motivoErroTese(s.error));return;}
+  var r=await _sb.from('produtos_arquivos').delete().eq('id',id);if(r.error){toast('O arquivo foi apagado, mas não foi possível atualizar a lista de anexos. Motivo: '+motivoErroTese(r.error));return;}
   T.arquivos=T.arquivos.filter(function(x){return x.id!==id;});desenharArquivos(a.produto_id);desenharProdutos();
 }
 function formProduto(id,base){
@@ -870,18 +880,18 @@ function formProduto(id,base){
   if(p?!T.perm.editar:!T.perm.criar)return;
   var v=function(k){return esc(p?(p[k]||''):(base[k]||''));};
   $('mdForm').className='md largo';
-  $('mdForm').innerHTML='<div class="md-cab"><div><h2>'+(p?'Editar produto':'Novo produto jurídico')+'</h2><p>Cada produto é uma tese que o escritório oferece ou estuda oferecer. Os arquivos ficam na pasta do produto.</p></div><button class="md-x" type="button" data-fechar="moForm" aria-label="Fechar">✕</button></div>'+
+  $('mdForm').innerHTML='<div class="md-cab"><div><h2>'+(p?'Editar produto':'Novo produto jurídico')+'</h2><p>Cadastre uma tese que o escritório oferece ou estuda oferecer. Guarde os documentos na pasta do produto.</p></div><button class="md-x" type="button" data-fechar="moForm" aria-label="Fechar">✕</button></div>'+
     '<div class="md-corpo"><div class="campo"><label for="ppNome">Nome do produto</label><input id="ppNome" maxlength="160" value="'+v('nome')+'" placeholder="Ex.: Restituição do PSS sobre precatório"></div>'+
     '<div class="grade3"><div class="campo"><label for="ppArea">Área do direito</label><select id="ppArea"><option value="">Sem área</option>'+T.areas.map(function(a){return '<option value="'+a.id+'"'+(p&&p.area_id===a.id?' selected':'')+'>'+esc(a.nome)+'</option>';}).join('')+'</select></div>'+
     '<div class="campo"><label for="ppSit">Situação</label><select id="ppSit" data-vazio="Sem situação">'+opcoesSel('produto_situacao',p&&p.situacao_id,'Sem situação')+'</select></div>'+
-    '<div class="campo"><label for="ppTese">Tipo de ação ligado</label><select id="ppTese"><option value="">Nenhum</option>'+T.teses.map(function(t){return '<option value="'+t.id+'"'+(p&&p.tese_id===t.id?' selected':'')+'>'+esc(t.nome)+'</option>';}).join('')+'</select></div></div>'+
+    '<div class="campo"><label for="ppTese">Tipo de ação vinculado</label><select id="ppTese"><option value="">Nenhum</option>'+T.teses.map(function(t){return '<option value="'+t.id+'"'+(p&&p.tese_id===t.id?' selected':'')+'>'+esc(t.nome)+'</option>';}).join('')+'</select></div></div>'+
     '<div class="campo"><label for="ppRes">Resumo da tese</label><textarea id="ppRes" rows="3">'+v('resumo')+'</textarea></div>'+
     '<div class="grade2"><div class="campo"><label for="ppPub">Quem tem direito (público-alvo)</label><textarea id="ppPub" rows="3">'+v('publico')+'</textarea></div>'+
     '<div class="campo"><label for="ppDoc">Documentos necessários</label><textarea id="ppDoc" rows="3">'+v('documentos')+'</textarea></div></div>'+
     '<div class="campo"><label for="ppFun">Fundamento e jurisprudência</label><textarea id="ppFun" rows="3">'+v('fundamento')+'</textarea></div>'+
     '<div class="grade3"><div class="campo"><label for="ppViab">Viabilidade da tese</label><select id="ppViab">'+opcoesSel('produto_viabilidade',p&&p.viabilidade_id,'Sem classificação')+'</select></div>'+
-    '<div class="campo"><label for="ppTicket">Ticket</label><select id="ppTicket">'+opcoesSel('produto_ticket',p&&p.ticket_id,'Sem classificação')+'</select></div>'+
-    '<div class="campo"><label for="ppEsc">Escalável</label><select id="ppEsc">'+opcoesSel('produto_escalavel',p&&p.escalavel_id,'Sem classificação')+'</select></div></div>'+
+    '<div class="campo"><label for="ppTicket">Faixa de honorários</label><select id="ppTicket">'+opcoesSel('produto_ticket',p&&p.ticket_id,'Sem classificação')+'</select></div>'+
+    '<div class="campo"><label for="ppEsc">Possibilidade de atender mais clientes</label><select id="ppEsc">'+opcoesSel('produto_escalavel',p&&p.escalavel_id,'Sem classificação')+'</select></div></div>'+
     '<div class="grade3"><div class="campo"><label for="ppSite">Página do site</label><input id="ppSite" maxlength="500" placeholder="https://victormoraisadv.com.br/..." value="'+v('site_url')+'"></div>'+
     '<div class="campo"><label for="ppSite3">Página 3Pj (captação)</label><input id="ppSite3" maxlength="500" placeholder="https://..." value="'+v('site_3pj_url')+'"></div>'+
     '<div class="campo"><label for="ppDrive">Pasta no Google Drive</label><input id="ppDrive" maxlength="500" placeholder="https://drive.google.com/..." value="'+v('drive_pasta_url')+'"></div></div>'+
@@ -895,16 +905,16 @@ function formProduto(id,base){
     var d={nome:$('ppNome').value.trim(),area_id:$('ppArea').value||null,situacao_id:$('ppSit').value||null,tese_id:$('ppTese').value||null,resumo:$('ppRes').value.trim(),publico:$('ppPub').value.trim(),documentos:$('ppDoc').value.trim(),fundamento:$('ppFun').value.trim(),
       etiquetas:$('ppEtq').value.split(',').map(function(x){return x.trim();}).filter(Boolean)};
     if(!d.nome){toast('Escreva o nome do produto.');return;}
-    var pub=lerFormPublico();if(pub.linkRuim){toast('Algum link não começa com https:// — confira os vídeos e links.');return;}
+    var pub=lerFormPublico();if(pub.linkRuim){toast('Confira os endereços dos vídeos e os outros links. Todos devem começar com https://.');return;}
     d.cor=$('ppCor').value||null;var urls=[['site_url','ppSite'],['site_3pj_url','ppSite3'],['drive_pasta_url','ppDrive']];for(var ui=0;ui<urls.length;ui++){var uv=$(urls[ui][1]).value.trim();if(uv&&!urlSegura(uv)){toast('O endereço precisa começar com https://');return;}d[urls[ui][0]]=uv||null;}d.viabilidade_id=$('ppViab').value||null;d.ticket_id=$('ppTicket').value||null;d.escalavel_id=$('ppEsc').value||null;d.publico_criterios=pub.criterios;d.esferas=pub.esferas;d.pessoa_tipo=pub.pessoa_tipo;d.links=pub.links;d.explicacao=pub.explicacao||null;
     this.disabled=true;
     var r=p?await _sb.from('produtos_juridicos').update(d).eq('id',p.id).select('id').single():await _sb.from('produtos_juridicos').insert(d).select('id').single();
-    this.disabled=false;if(r.error){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+    this.disabled=false;if(r.error){toast('Não foi possível salvar o produto. Confira os dados e tente de novo. Motivo: '+motivoErroTese(r.error));return;}
     if(base.radarId&&r.data){await _sb.from('radar_oportunidades').update({status:'incorporado',produto_id:r.data.id}).eq('id',base.radarId);}
     fechar('moForm');toast(base.radarId?'Incorporado à prateleira.':'Produto salvo.');await carregarTudo();
     if(!p&&r.data&&!base.radarId){trocarAba('prateleira');abrirPasta(r.data.id);}
   };
-  var at=$('ppAtivo');if(at)at.onclick=async function(){var r=await _sb.from('produtos_juridicos').update({ativo:!p.ativo}).eq('id',p.id);if(r.error){toast(esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}fechar('moForm');carregarTudo();};
+  var at=$('ppAtivo');if(at)at.onclick=async function(){var r=await _sb.from('produtos_juridicos').update({ativo:!p.ativo}).eq('id',p.id);if(r.error){toast('Não foi possível mudar a disponibilidade do produto. Tente de novo. Motivo: '+motivoErroTese(r.error));return;}fechar('moForm');carregarTudo();};
 }
 /* janela curta: editar só o público de uma tese já criada (17/11, Dr. Victor) */
 function formPublico(id){
@@ -917,7 +927,7 @@ function formPublico(id){
   $('ppSalvarPub').onclick=async function(){
     var pub=lerFormPublico(),d={publico:$('ppPub').value.trim(),publico_criterios:pub.criterios,esferas:pub.esferas,pessoa_tipo:pub.pessoa_tipo};
     this.disabled=true;var r=await _sb.from('produtos_juridicos').update(d).eq('id',p.id);this.disabled=false;
-    if(r.error){toast('Não foi possível salvar o público: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+    if(r.error){toast('Não foi possível salvar o público da tese. Confira os dados e tente de novo. Motivo: '+motivoErroTese(r.error));return;}
     Object.assign(p,d);fechar('moForm');toast('Público da tese salvo.');desenharProdutos();setTimeout(function(){abrirPasta(p.id);},230);
   };
 }
@@ -925,9 +935,9 @@ async function excluirProduto(id){
   var p=T.produtos.find(function(x){return x.id===id;});if(!p||!T.perm.excluir)return;
   var arqs=arquivosDe(id);
   if(!await confirmar('Excluir produto?','O produto <b>'+esc(p.nome)+'</b>'+(arqs.length?' e os '+arqs.length+' arquivos da pasta':'')+' serão apagados de vez do sistema. Isso não pode ser desfeito.','Excluir de vez'))return;
-  if(arqs.length){var s=await _sb.storage.from('produtos-arquivos').remove(arqs.map(function(a){return a.caminho;}));if(s.error){toast('Não foi possível apagar os arquivos: '+esc((window.sagaErroBanco?window.sagaErroBanco(s.error):s.error.message)));return;}}
+  if(arqs.length){var s=await _sb.storage.from('produtos-arquivos').remove(arqs.map(function(a){return a.caminho;}));if(s.error){toast('Não foi possível apagar os arquivos: '+motivoErroTese(s.error));return;}}
   var r=await _sb.from('produtos_juridicos').delete().eq('id',id);
-  if(r.error){toast('Não foi possível excluir: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}
+  if(r.error){toast('Não foi possível excluir o produto. Tente de novo. Motivo: '+motivoErroTese(r.error));return;}
   fechar('moLer');fechar('moForm');toast('Produto excluído.');carregarTudo();
 }
 
@@ -1021,7 +1031,7 @@ function verRadar(id){
 }
 async function statusRadar(id,st){
   if(st==='incorporado'){var it=T.radar.find(function(x){return x.id===id;});incorporar(it);return;}
-  var r=await _sb.from('radar_oportunidades').update({status:st}).eq('id',id);if(r.error){toast(esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));desenharRadar();return;}
+  var r=await _sb.from('radar_oportunidades').update({status:st}).eq('id',id);if(r.error){toast('Não foi possível mudar a situação do item. Tente de novo. Motivo: '+motivoErroTese(r.error));desenharRadar();return;}
   var it2=T.radar.find(function(x){return x.id===id;});if(it2)it2.status=st;fechar('moLer');desenharRadar();desenharBotoes();
 }
 function incorporar(it){
@@ -1034,7 +1044,7 @@ function formRadar(id){
   var v=function(k){return esc(r&&r[k]||'');};
   var sel=function(idc,obj,atual){return '<select id="'+idc+'">'+Object.keys(obj).map(function(k){return '<option value="'+k+'"'+(k===atual?' selected':'')+'>'+esc(obj[k])+'</option>';}).join('')+'</select>';};
   $('mdForm').className='md largo';
-  $('mdForm').innerHTML='<div class="md-cab"><div><h2>'+(r?'Editar item do radar':'Novo item do radar')+'</h2><p>Tema julgado ou a julgar que pode impactar o escritório. Se valer a pena, incorpore à prateleira.</p></div><button class="md-x" type="button" data-fechar="moForm" aria-label="Fechar">✕</button></div>'+
+  $('mdForm').innerHTML='<div class="md-cab"><div><h2>'+(r?'Editar item do radar':'Novo item do radar')+'</h2><p>Cadastre um julgamento concluído ou previsto que possa afetar o escritório. Se houver oportunidade, adicione o item à prateleira de produtos.</p></div><button class="md-x" type="button" data-fechar="moForm" aria-label="Fechar">✕</button></div>'+
     '<div class="md-corpo"><div class="campo"><label for="rdTit">Título</label><input id="rdTit" maxlength="240" value="'+v('titulo')+'"></div>'+
     '<div class="grade3"><div class="campo"><label for="rdTipo">Tipo</label>'+sel('rdTipo',TIPO,r?r.tipo:'oportunidade')+'</div><div class="campo"><label for="rdFase">Julgamento</label>'+sel('rdFase',FASE,r?r.fase:'julgado')+'</div><div class="campo"><label for="rdImp">Impacto para o escritório</label>'+sel('rdImp',IMPACTO,r?r.impacto:'positivo')+'</div></div>'+
     '<div class="grade3"><div class="campo"><label for="rdArea">Área</label><select id="rdArea"><option value="">Sem área</option>'+AREAS_RADAR.map(function(a){return '<option'+(r&&r.area===a?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select></div><div class="campo"><label for="rdTrib">Tribunal ou órgão</label><input id="rdTrib" value="'+v('tribunal')+'" placeholder="STF, STJ, TRF5, Receita..."></div><div class="campo"><label for="rdJul">Data do julgamento ou da pauta</label><input id="rdJul" type="date" value="'+v('data_julgamento')+'"></div></div>'+
@@ -1053,19 +1063,19 @@ function formRadar(id){
     if(!d.titulo){toast('Escreva o título.');return;}
     if((d.link&&!/^https:\/\//i.test(d.link))||(d.link_extra&&!/^https:\/\//i.test(d.link_extra))){toast('Os links precisam começar com https://');return;}
     this.disabled=true;var q=r?await _sb.from('radar_oportunidades').update(d).eq('id',r.id):await _sb.from('radar_oportunidades').insert(d);this.disabled=false;
-    if(q.error){toast('Não foi possível salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(q.error):q.error.message)));return;}fechar('moForm');toast('Item do radar salvo.');carregarTudo();
+    if(q.error){toast('Não foi possível salvar o item do radar. Confira os dados e tente de novo. Motivo: '+motivoErroTese(q.error));return;}fechar('moForm');toast('Item do radar salvo.');carregarTudo();
   };
 }
 async function excluirRadar(id){
   var r=T.radar.find(function(x){return x.id===id;});if(!r||!T.perm.excluir)return;
   if(!await confirmar('Excluir item do radar?','O item <b>'+esc(r.titulo)+'</b> e o histórico dele serão apagados de vez. Se o radar diário trouxer esse tema de novo, ele volta como item novo.','Excluir de vez'))return;
   var q=await _sb.from('radar_oportunidades').delete().eq('id',id);
-  if(q.error){toast('Não foi possível excluir: '+esc((window.sagaErroBanco?window.sagaErroBanco(q.error):q.error.message)));return;}
+  if(q.error){toast('Não foi possível excluir o item do radar. Tente de novo. Motivo: '+motivoErroTese(q.error));return;}
   fechar('moLer');fechar('moForm');toast('Item excluído.');carregarTudo();
 }
 
 /* ---------- organizar situações (administrador: renomear, cor, ordem, desativar) ---------- */
-var CAT_NOMES={tese_situacao:'Situações das atualizações',produto_situacao:'Situações dos produtos',produto_viabilidade:'Viabilidade da tese',produto_ticket:'Ticket',produto_escalavel:'Escalável'};
+var CAT_NOMES={tese_situacao:'Situações das atualizações',produto_situacao:'Situações dos produtos',produto_viabilidade:'Viabilidade da tese',produto_ticket:'Faixa de honorários',produto_escalavel:'Possibilidade de atender mais clientes'};
 function organizarOpcoes(cat){
   var lista=T.cat.filter(function(c){return c.categoria===cat;}).sort(function(a,b){return (a.ordem||0)-(b.ordem||0);});
   $('mdForm').className='md';
@@ -1078,12 +1088,12 @@ function organizarOpcoes(cat){
     if(e.target.closest('[data-sobe]')&&l.previousElementSibling)l.parentNode.insertBefore(l,l.previousElementSibling);
     if(e.target.closest('[data-desce]')&&l.nextElementSibling&&l.nextElementSibling.dataset.opc)l.parentNode.insertBefore(l.nextElementSibling,l);
     box.querySelectorAll('[data-opc]').forEach(function(x,i,arr){x.querySelector('[data-sobe]').disabled=!i;x.querySelector('[data-desce]').disabled=i===arr.length-1;});});
-  $('opcAdd').onclick=async function(){var n=$('opcNova').value.trim();if(!n)return;var r=await _sb.from('etiquetas_catalogo').insert({categoria:cat,nome:n,cor:'#8a94a8',ordem:lista.length+1}).select('id,nome,cor,categoria,ordem,ativo').single();if(r.error){toast(esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)));return;}T.cat.push(r.data);organizarOpcoes(cat);};
+  $('opcAdd').onclick=async function(){var n=$('opcNova').value.trim();if(!n)return;var r=await _sb.from('etiquetas_catalogo').insert({categoria:cat,nome:n,cor:'#8a94a8',ordem:lista.length+1}).select('id,nome,cor,categoria,ordem,ativo').single();if(r.error){toast('Não foi possível criar a opção. Confira o nome e tente de novo. Motivo: '+motivoErroTese(r.error));return;}T.cat.push(r.data);organizarOpcoes(cat);};
   abrir('moForm');var oc=$('opcCat');if(oc)oc.onchange=function(){organizarOpcoes(this.value);};
   $('opcSalvar').onclick=async function(){
     var linhas=box.querySelectorAll('[data-opc]'),erro=null;this.disabled=true;
     for(var i=0;i<linhas.length;i++){var l=linhas[i],ins=l.querySelectorAll('input');var r=await _sb.from('etiquetas_catalogo').update({cor:ins[0].value,nome:ins[1].value.trim()||'Sem nome',ordem:i+1,ativo:ins[2].checked}).eq('id',l.dataset.opc);if(r.error)erro=r.error;}
-    this.disabled=false;if(erro){toast('Não foi possível salvar: '+esc(erro.message));return;}fechar('moForm');toast('Situações atualizadas.');carregarTudo();
+    this.disabled=false;if(erro){toast('Não foi possível salvar as opções. Confira as alterações e tente de novo. Motivo: '+motivoErroTese(erro));return;}fechar('moForm');toast('Situações atualizadas.');carregarTudo();
   };
 }
 
@@ -1202,7 +1212,7 @@ async function init(){
   await carregarTudo();
   var post=q.get('post');if(post){trocarAba('atualizacoes');lerPost(post);}
 }
-init().catch(function(e){toast('Erro ao abrir: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''));});
+init().catch(function(e){toast('Não foi possível abrir Teses e oportunidades. Atualize a página. Motivo: '+motivoErroTese(e));});
 </script>
 </body>
 </html>
