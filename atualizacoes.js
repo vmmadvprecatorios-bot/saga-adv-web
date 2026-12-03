@@ -24,7 +24,11 @@ window.SAGA_ATUALIZACOES=[
   'Ficha, Pastas do cliente: "Documentos pessoais" tem agora uma pasta para cada pessoa (o cliente e cada herdeiro ou parte), e "Documentos processuais" e "Documentos probatórios" uma pasta para cada tese. Em cada pasta aparece o que já tem e o que falta (em amarelo, com "+ Anexar" e "Já está na ficha"); documento ilegível ou de outra pessoa pode ser marcado como "Não serve", com o motivo.',
   'No alto de Pastas do cliente, o quadro "Documentos do processo" mostra quantos documentos o processo já tem, quem está completo e quando foi conferido, com "Conferir agora". Toda noite o SAGA confere os processos ativos do Jurídico e os da Captação com documentação pedida ou em mãos: o responsável (ou a captadora) recebe uma tarefa com o que falta (processo sem responsável vai para a Hevelyn), e ela se conclui sozinha quando o documento chega.',
   'Administrador: "Lista do que cada tese exige" (criar, renomear, ordenar e tirar da lista) e "Organizar documentos antigos" (prévia antes, aplicar numa ficha ou em todas à noite, e desfazer).',
-  'Textos mais claros no Financeiro, na Agenda, no Login e em Configurações; avisos de erro da Agenda e de Configurações agora mostram o motivo e o código.'
+  'Textos mais claros no Financeiro, na Agenda, no Login e em Configurações; avisos de erro da Agenda e de Configurações agora mostram o motivo e o código.',
+  'Papéis de parede guardados no SAGA: em Configurações > Preferências > Vidro você sobe várias imagens de uma vez (escolher, soltar ou Ctrl+V), elas ficam guardadas no SAGA e você troca com um clique, no computador e no celular. A imagem que você já usava entra sozinha na galeria.',
+  'Galeria do escritório: imagens escolhidas pelo administrador que toda a equipe pode usar com um clique.',
+  'O administrador pode fixar o papel de parede (e, se quiser, a cor) para toda a equipe ou para uma pessoa, em Preferências > Equipe. Quem está com o papel fixado vê o aviso e continua escolhendo entre claro e escuro.',
+  'Metalizado agora é escolhido em cada cor: ligar a chavinha em uma cor não muda as outras. Quem já usava o Metalizado ficou com ele ligado só na cor que estava usando.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',

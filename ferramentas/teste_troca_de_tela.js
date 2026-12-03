@@ -83,9 +83,11 @@ const PESSOAS = [
 ];
 // todas as permissões que o menu conhece (o usuário de teste vê todas as telas)
 const TODAS_PERMISSOES = (() => { try { const t = fs.readFileSync(path.join(RAIZ, 'saga_ui.js'), 'utf8'); return [...new Set((t.match(/'[a-z_]+\.[a-z_]+'/g) || []).map(x => x.slice(1, -1)))]; } catch (e) { return []; } })();
+// 03/12 (papéis de parede): no caso 'papel FIXADO pelo escritório' o saga_inicio traz o fundo fixado
+let FUNDO_CASO = null;
 function respostaRpc(nome, corpo) {
   switch (nome) {
-    case 'saga_inicio': return { perfil: PERFIL, permissoes: TODAS_PERMISSOES, equipe: [{ id: 'p1', nome_completo: 'Pessoa de Teste', ativo: true, tem_login: true }], cores: null, marca: null };
+    case 'saga_inicio': return { fundo: FUNDO_CASO, perfil: PERFIL, permissoes: TODAS_PERMISSOES, equipe: [{ id: 'p1', nome_completo: 'Pessoa de Teste', ativo: true, tem_login: true }], cores: null, marca: null };
     case 'login_regras': return { ok: true, isento: true, fim_dia: false, agora: new Date().toISOString(), dia_util: true, ini_min: 0, fim_min: 1439 };
     case 'ponto_trava': return { travar: false };
     case 'entrada_conferir': return { ok: true, liberado: true };
@@ -192,7 +194,7 @@ const VIGIA = () => {
 
 function sessaoNoNavegador(opc) {
   const agora = Date.now();
-  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, foto, agora: ag }) => {
+  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, foto, fixo, agora: ag }) => {
     try {
       if (sessionStorage.getItem('__sagaSemente')) return; // só na primeira tela de cada rodada
       sessionStorage.setItem('__sagaSemente', '1');
@@ -208,6 +210,8 @@ function sessaoNoNavegador(opc) {
       if (claro) localStorage.setItem('saga-tema', 'light');
       // 02/12: Vidro com FOTO de fundo (o Dr. Victor usa Azul vidro, claro, com a foto dele)
       if (foto) { localStorage.setItem('saga-vidro-fundo', 'imagem'); localStorage.setItem('saga-vidro-imagem', foto); }
+      // 03/12: papel de parede FIXADO pelo escritório (cópia no aparelho); a escolha da pessoa é outra (montanhas)
+      if (fixo) { localStorage.setItem('saga-vidro-fundo', 'montanhas'); localStorage.setItem('saga-fundo-fixo', 'galeria/e1.jpg'); localStorage.setItem('saga-fundo-fixo-img', fixo); }
       // 01/12 (Dr. Victor): com o MENU LATERAL RECOLHIDO a troca de tela escurecia tudo e o menu voltava ABERTO
       localStorage.setItem('saga-sidebar-colapsada', recolhido ? 'true' : 'false');
     } catch (e) {}
@@ -219,7 +223,7 @@ async function rodada(navegador, base, cfg) {
   await ctx.route(SUPA + '/**', rotearBanco);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!fmoskdxgjulagedzjxxk)/, r => r.fulfill({ status: 204, body: '' }));
-  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!(cfg.metal || process.env.METAL), claro: !!(cfg.claro || process.env.CLARO), foto: cfg.foto ? FOTO : null, agora: Date.now() });
+  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!(cfg.metal || process.env.METAL), claro: !!(cfg.claro || process.env.CLARO), foto: cfg.foto ? FOTO : null, fixo: cfg.fixo ? FOTO : null, agora: Date.now() });
   await ctx.addInitScript(VIGIA);
   const page = await ctx.newPage();
   const erros = [];
@@ -290,6 +294,7 @@ async function rodada(navegador, base, cfg) {
     if (v.esquema && v.esquema !== temaCerto) falhas.push(`tela nova ${v.t} ms: esquema de cor ${v.esquema} (devia ser ${temaCerto})`);
     if ((cfg.metal || process.env.METAL) && !v.metal) falhas.push(`tela nova ${v.t} ms: o METALIZADO sumiu`);
     if (cfg.foto && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: a FOTO de fundo sumiu (fundo ${v.fundo})`);
+    if (cfg.fixo && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: o PAPEL DE PAREDE FIXADO sumiu (fundo ${v.fundo})`);
   });
   vigia.forEach(v => {
     // durante a passagem do navegador (view transition) o que aparece é a imagem segura do menu e da barra;
@@ -357,6 +362,12 @@ async function rodada(navegador, base, cfg) {
     if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, metal: true, foto: true });
     if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, metal: true, foto: true, versaoNova: true });
   });
+  // 03/12: papel de parede FIXADO pelo escritório (Vidro escuro): no rápido, as trocas com versão nova no meio
+  trocas.filter(t => !RAPIDO || t[4]).forEach(([n, de, para, como, comVersao]) => {
+    const vs = { v: 'Vidro escuro, papel de parede FIXADO pelo escritório', cor: 'vidro-azul', letra: null, fixo: true };
+    if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, fixo: true });
+    if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, fixo: true, versaoNova: true });
+  });
   // 01/12: as mesmas trocas com o MENU LATERAL RECOLHIDO (no rápido: Azul escuro; no completo: também Vidro)
   (RAPIDO ? visuais : [visuais[0], visuais[2]]).forEach(vs => trocas.forEach(([n, de, para, como, comVersao]) => {
     casos.push({ nome: `${n} · ${vs.v} · MENU RECOLHIDO`, de, para, como, cor: vs.cor, letra: vs.letra, recolhido: true });
@@ -365,6 +376,9 @@ async function rodada(navegador, base, cfg) {
   const filtro = (ARGS.find(a => a.startsWith('--caso=')) || '').slice(7).toLowerCase();
   let ruim = 0;
   for (const c of casos.filter(c => !filtro || c.nome.toLowerCase().includes(filtro))) {
+    FUNDO_CASO = c.fixo ? { img: 'galeria/e1.jpg', cor: null, origem: 'escritorio' } : null;
+    // 03/12: o perfil simulado traz a cor do caso (na vida real a conta tem a cor da pessoa; antes voltava ao Azul no meio da troca)
+    PERFIL.preferencias = (c.cor || process.env.COR) ? { cor: c.cor || process.env.COR } : {};
     let r;
     const rodar = async () => { try { return await rodada(navegador, base, c); } catch (e) { return { nome: c.nome, falhas: ['o teste não rodou: ' + (e.message || e).split('\n')[0]], quadros: 0 }; } };
     r = await rodar();
