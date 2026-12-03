@@ -212,7 +212,7 @@ async function carregar(){
   P.erro=null;P.dados=r.data||{};P.lista=P.dados.entregas||[];P.marcados={};
   P.apoio=[];
   if(P.dados.pode_aprovar){try{var ap=await _sb.from('autos_envios').select('id,processo_id,enviado_em,apoio_entrega_id,arquivo_situacao').eq('situacao','apoio').eq('ativo',true).is('ciclo_fim_em',null);
-    if(ap.error)P.apoioErro=(window.sagaErroBanco?sagaErroBanco(ap.error):ap.error.message);else{P.apoio=ap.data||[];P.apoioErro=null;}}catch(er){P.apoioErro=er&&er.message;}}
+    if(ap.error)P.apoioErro=(window.sagaErroBanco?sagaErroBanco(ap.error):ap.error.message);else{P.apoio=ap.data||[];P.apoioErro=null;}}catch(er){P.apoioErro=window.sagaErroBanco?window.sagaErroBanco(er):(er&&er.message);}}
   if(vez!==P.vez)return;
   var c=P.dados.contagem||{};
   $('nPend').textContent=c.pendentes?String(c.pendentes):'';$('nAjuste').textContent=c.ajuste?String(c.ajuste):'';

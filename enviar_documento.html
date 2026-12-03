@@ -130,7 +130,11 @@ async function enviar(file){
   var caminho=E.dados.processo_id+'/'+crypto.randomUUID()+'_'+String(file.name).replace(/[^a-zA-Z0-9._-]/g,'_');
   bar.style.width='35%';
   var up=await _sb.storage.from(BUCKET).upload(caminho,file,{contentType:file.type||TIPOS[ext],upsert:false});
-  if(up.error)return falhou((up.error.message||'erro no envio')+(up.error.statusCode?' (código '+up.error.statusCode+')':'')+'. Tente de novo.');
+  if(up.error){
+    var erro=up.error;
+    if(!erro.code&&erro.statusCode)erro=Object.assign({},erro,{message:erro.message,code:erro.statusCode});
+    return falhou('falha no envio do arquivo. '+window.sagaErroBanco(erro)+'. Tente de novo.');
+  }
   bar.style.width='80%';
   var pasta=$('selPasta')?$('selPasta').value||null:null;
   var r=await _sb.rpc('documento_envio_concluir',{p_token:E.token,p_nome:file.name,p_caminho:caminho,p_tamanho:file.size,p_pasta_id:pasta});

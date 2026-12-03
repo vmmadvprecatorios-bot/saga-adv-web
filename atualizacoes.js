@@ -11,9 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031124',itens:[
+{d:'2026-12-03',versao:'202612031116',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
-  'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
+  'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.'
+,'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
   'Papéis de parede guardados no SAGA: em Configurações > Preferências > Vidro você sobe várias imagens de uma vez (escolher, soltar ou Ctrl+V), elas ficam guardadas no SAGA e você troca com um clique, no computador e no celular. A imagem que você já usava entra sozinha na galeria.',
   'Galeria do escritório: imagens escolhidas pelo administrador que toda a equipe pode usar com um clique.',
   'O administrador pode fixar o papel de parede (e, se quiser, a cor) para toda a equipe ou para uma pessoa, em Preferências > Equipe. Quem está com o papel fixado vê o aviso e continua escolhendo entre claro e escuro.'
