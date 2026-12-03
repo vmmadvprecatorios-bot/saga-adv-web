@@ -38,8 +38,8 @@
   function n(v){return v==null?0:Number(v)||0;}
   /* CUMPRIMENTO DE SENTENÇA (22/11/2026, Dr. Victor; bloco 385): tipo de peça novo da Renata. O nome do tipo fica aqui e
      entra no NOME_PECA da tela (agentes_aprovar.html), para a etiqueta dos "Pedidos para a Renata" sair certa. */
-  var NOME_PECA_X={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',cumprimento:'Cumprimento de sentença',outra:'Outra peça'};
-  try{if(typeof NOME_PECA==='object'&&NOME_PECA&&!NOME_PECA.cumprimento)NOME_PECA.cumprimento=NOME_PECA_X.cumprimento;}catch(e){}
+  var NOME_PECA_X={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',cumprimento:'Cumprimento de sentença',recurso:'Recurso ou resposta a recurso',outra:'Outra peça'};
+  try{if(typeof NOME_PECA==='object'&&NOME_PECA){if(!NOME_PECA.cumprimento)NOME_PECA.cumprimento=NOME_PECA_X.cumprimento;if(!NOME_PECA.recurso)NOME_PECA.recurso=NOME_PECA_X.recurso;}}catch(e){}
   function cnj(x){return window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(x):(x||'');}
   function chave(a){a=String(a||'').toLowerCase();return ({triagem:'luisa',manutencao:'luisa',coordenador:'luisa',luisa:'luisa',redator:'renata',renata:'renata'})[a]||a;}
   var NOME={luisa:'Luísa',renata:'Renata'};

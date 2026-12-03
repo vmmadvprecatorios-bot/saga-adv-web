@@ -296,7 +296,7 @@ function proximaRodadaRenata(){
   return 'amanhã às 7h35';
 }
 var NOME_SIT_PECA={aguardando_aprovacao:['Aguardando sua aprovação','amarelo'],depois:['Depois',''],na_fila:['Na fila da Renata',''],em_preparo:['A Renata está preparando',''],ajustar:['Voltou para ajuste: a Renata refaz','amarelo'],em_revisao:['Na revisão da Luísa',''],revisao_ajustar:['Voltou da revisão: a Renata corrige','amarelo'],erro:['Erro: precisa de alguém','vermelho']};
-var NOME_PECA={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',outra:'Outra peça'};
+var NOME_PECA={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',cumprimento:'Cumprimento de sentença',recurso:'Recurso ou resposta a recurso',outra:'Outra peça'};
 var PR={sit:'aguardando',ordem:'prioridade',marc:{}};
 function tempoParado(d){
   if(!d)return '';var dias=Math.floor((Date.now()-new Date(d+'T12:00:00'))/86400000);

@@ -204,8 +204,8 @@
     function ag(k, nome, txt){ return '<div class="sa-quem-ag' + (sug === k ? ' sug' : '') + '" data-quem="' + k + '"><b>' + nome + '</b>: ' + txt +
       '<span class="sa-quem-sug"' + (sug === k ? '' : ' hidden') + '>indicada para este pedido</span></div>'; }
     var corpo = ag('luisa', 'LUÍSA', 'lê e organiza: triagem das intimações, análise dos autos, levantamentos, relatório ao cliente e revisão das petições da Renata.') +
-      ag('renata', 'RENATA', 'escreve: petições pelos modelos do SAGA (impulso processual, manifestação, inicial do PSS e cumprimento de sentença).') +
-      '<div class="sa-quem-nao">Nenhuma das duas faz recurso, contrarrazões nem memoriais (precisam dos autos e do advogado). Nenhuma assina, protocola ou manda nada para fora: tudo volta para Para aprovar.</div>';
+      ag('renata', 'RENATA', 'escreve TODAS as petições: impulso processual, manifestação, réplica, inicial do PSS, cumprimento de sentença e recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando a peça precisa dos autos e eles não estão no SAGA, ela pede o que subir, nunca inventa.') +
+      '<div class="sa-quem-nao">Nenhuma das duas assina, protocola ou manda nada para fora: tudo volta para Para aprovar, e o senhor aprova.</div>';
     if(opc.aberto === 'so') return '<div class="sa-quem" data-sa-quem>' + corpo + '</div>';
     return '<details class="sa-quem" data-sa-quem' + (opc.aberto ? ' open' : '') + '><summary>Quem faz o quê</summary>' + corpo + '</details>';
   }
@@ -214,12 +214,12 @@
     var q = raiz && raiz.querySelector('[data-sa-quem]'); if(!q) return;
     q.querySelectorAll('[data-quem]').forEach(function(x){ var s = x.dataset.quem === sug; x.classList.toggle('sug', s); var m = x.querySelector('.sa-quem-sug'); if(m) m.hidden = !s; });
   }
-  /* peça que nenhuma das duas faz: avisa (não proíbe) */
-  var RE_NAO_FAZ = /\b(recurso|apela[cç][aã]o|agravo|embargos|contrarraz|contra-raz|memoriais)/i;
-  function quemAvisoTexto(txt){ return RE_NAO_FAZ.test(String(txt || '')) ? '<div class="sa-aviso sa-quem-av">Recurso, contrarrazões e memoriais as agentes não fazem: precisam dos autos e do advogado. Se for isso, faça pela equipe; se for outra coisa, pode mandar.</div>' : ''; }
+  /* recurso pedido com outro tipo: sugere o tipo Recurso e lembra dos autos (não proíbe) */
+  var RE_RECURSO = /\b(recurso|apela[cç][aã]o|agravo|embargos|contrarraz|contra-raz|memoriais)/i;
+  function quemAvisoTexto(txt, tipo){ return (tipo !== 'recurso' && RE_RECURSO.test(String(txt || ''))) ? '<div class="sa-aviso sa-quem-av">Parece um recurso ou uma resposta a recurso: escolha o tipo "Recurso ou resposta a recurso". A Renata faz, mas precisa dos autos (a decisão ou o recurso da outra parte): se ainda não estão no SAGA, envie junto; sem eles ela devolve dizendo o que subir.</div>' : ''; }
   function abrirQuemFaz(){
     abrirJanela('<h3>Quem faz o quê</h3><div class="sa-sub">Para quem pedir: a Luísa ou a Renata.</div>' + quemFazHtml(null, { aberto: 'so' }) +
-      '<div class="sa-det" style="margin-top:6px">Na dúvida: se é para LER (autos, intimação, ficha) ou organizar, peça à Luísa; se é para ESCREVER uma petição do SAGA, peça à Renata.</div>' +
+      '<div class="sa-det" style="margin-top:6px">Na dúvida: se é para LER (autos, intimação, ficha) ou organizar, peça à Luísa; se é para ESCREVER qualquer petição, inclusive recurso, peça à Renata.</div>' +
       '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Fechar</button></div>');
   }
 
@@ -487,7 +487,7 @@
   }
 
   /* ---------- Processo fora da lista (02/12, Dr. Victor: "atualizar um processo que NÃO está na lista e mandar para a Renata ou a Luísa") ---------- */
-  var PECAS = { impulso: 'Impulso processual', manifestacao: 'Manifestação', cumprimento: 'Cumprimento de sentença', outra: 'Outra peça' };
+  var PECAS = { impulso: 'Impulso processual', manifestacao: 'Manifestação', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso ou resposta a recurso (apelação, agravo, embargos, contrarrazões, memoriais)', outra: 'Outra peça' };
   /* Busca própria e leve (02/12): a busca do topo (busca_global) também olha telefones e anotações e passava do limite
      de 8 s da tela pelo CPF (~30 s) e pelo código (~6 s). Aqui: código VMM pela codigo_achar, número do processo,
      CPF e nome direto nas tabelas (cada um só vê o que já pode ver). Erro aparece na tela com o motivo. */
@@ -582,7 +582,7 @@
       ok.disabled = true; S.ocupado = true; res.innerHTML = '<div class="sa-det">Gravando…</div>';
       try{
         if(op === 'peca'){
-          var peca = box.querySelector('#saFPeca').value, tit = box.querySelector('#saFTit').value.trim() || (PECAS[peca] + ': ' + (alvo.cliente || alvo.codigo || 'processo'));
+          var peca = box.querySelector('#saFPeca').value, tit = box.querySelector('#saFTit').value.trim() || (PECAS[peca].split(' (')[0] + ': ' + (alvo.cliente || alvo.codigo || 'processo'));
           var chamarR = box.querySelector('#saFAgora') && box.querySelector('#saFAgora').checked;
           var r = await sb().rpc('agente_peca_pedir', { p_processo: alvo.processo_id, p_peca: peca, p_titulo: tit, p_instrucoes: txt, p_prazo: prazo, p_prioridade: chamarR ? 'urgente' : 'normal', p_origem: 'tela' });
           if(r.error) throw r.error;
@@ -611,8 +611,8 @@
     });
     var t = box.querySelector('#saFTxt'); if(t) t.focus();
     if(op === 'peca'){
-      var avisar = function(){ box.querySelector('#saFAviso').innerHTML = quemAvisoTexto(box.querySelector('#saFTxt').value + ' ' + box.querySelector('#saFTit').value); };
-      box.querySelector('#saFTxt').addEventListener('input', avisar); box.querySelector('#saFTit').addEventListener('input', avisar);
+      var avisar = function(){ box.querySelector('#saFAviso').innerHTML = quemAvisoTexto(box.querySelector('#saFTxt').value + ' ' + box.querySelector('#saFTit').value, box.querySelector('#saFPeca').value); };
+      box.querySelector('#saFTxt').addEventListener('input', avisar); box.querySelector('#saFTit').addEventListener('input', avisar); box.querySelector('#saFPeca').addEventListener('change', avisar);
     }
   }
 

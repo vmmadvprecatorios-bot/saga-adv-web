@@ -19,7 +19,7 @@
   function dataHora(d){ if(!d) return ''; var x = new Date(d); return x.toLocaleDateString('pt-BR') + ' às ' + x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
   function $(id){ return document.getElementById(id); }
   var FICHA = 'ficha_cliente_padrao_metalico_FINAL.html';
-  var PECA = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', outra: 'Outra peça' };
+  var PECA = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso ou resposta a recurso', outra: 'Outra peça' };
   var SIT_PED = { na_fila: ['Na fila', ''], em_andamento: ['A agente está fazendo', ''], entregue: ['Entregue', 'ok'], erro: ['Erro', 'vermelho'], cancelado: ['Cancelado', ''] };
   var MODELO = { nao_protocolado: 'Por que não foi protocolado', documentacao: 'Documentação e quem é quem', livre: 'Texto livre', fim_ciclo_autos: 'Fim do ciclo dos autos', manual: 'Pedido na tela' };
   var EQUIPE = null, TESES = null;
