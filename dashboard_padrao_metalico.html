@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612031743"></script>
+<script src="saga_guard.js?v=202612031729"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMMADV Sistema | Painel geral</title>
+<title>VMMADV | Painel geral</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -606,7 +606,7 @@
   .pg-cinza{ color:var(--muted); font-size:12px; }
   @media(max-width:760px){ .pg-prazos{ grid-template-columns:1fr; } .pg-prazo-num{ font-size:38px; } }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612031743">
+<link rel="stylesheet" href="saga_tema.css?v=202612031729">
 </head>
 <body data-theme="dark">
 
@@ -646,16 +646,16 @@
     </section>
     <!-- 21/11 (ideia 10 do check-up): "Mais números" começa RECOLHIDO e só busca os dados ao abrir (menos pedidos ao banco) -->
     <section class="pg-mais" id="pgMais">
-      <button type="button" class="pg-mais-tit pg-mais-bt" id="pgMaisBt" aria-expanded="false" aria-controls="pgMaisCorpo"><svg class="pg-mais-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mais números <span class="pg-mais-res">quadros antigos: processos, status, prazos, UF, tarefas, avisos e CNJ</span></button>
+      <button type="button" class="pg-mais-tit pg-mais-bt" id="pgMaisBt" aria-expanded="false" aria-controls="pgMaisCorpo"><svg class="pg-mais-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mais números <span class="pg-mais-res">Processos, situações, prazos, estados, tarefas, notificações e CNJ</span></button>
       <div id="pgMaisCorpo" hidden>
 
     <!-- ===== FILTROS ===== -->
     <div class="barra-filtros-dash">
       <div class="grupo-datas">
         <span class="label-data">De</span>
-        <input type="date" class="campo-data" id="filtroDataInicio" aria-label="Data inicio">
-        <span class="label-data">ate</span>
-        <input type="date" class="campo-data" id="filtroDataFim" aria-label="Data fim">
+        <input type="date" class="campo-data" id="filtroDataInicio" aria-label="Data de início">
+        <span class="label-data">até</span>
+        <input type="date" class="campo-data" id="filtroDataFim" aria-label="Data final">
       </div>
 
       <div class="separador-filtros"></div>
@@ -668,7 +668,7 @@
         </div>
         <div class="dropdown-multi-lista" id="listaMultiEquipe">
           <div class="info-carregando-equipe" id="infoCarregandoEquipe">Carregando colaboradores...</div>
-          <button class="btn-aplicar-multi" id="btnAplicarEquipe">Aplicar selecao</button>
+          <button class="btn-aplicar-multi" id="btnAplicarEquipe">Aplicar seleção</button>
         </div>
       </div>
 
@@ -713,7 +713,7 @@
       </div>
     </div>
 
-    <section id="roscasDashboard" hidden aria-label="Gráficos do Dashboard"></section>
+    <section id="roscasDashboard" hidden aria-label="Gráficos do Painel geral"></section>
     <div id="erroRoscasDashboard" class="estado-vazio" role="status" hidden></div>
 
     <!-- ===== GRID PRINCIPAL ===== -->
@@ -724,7 +724,7 @@
 
         <!-- Widget 1: Processos por Status -->
         <div class="painel-dash-header">
-          <div class="painel-dash-titulo">Processos por Status</div>
+          <div class="painel-dash-titulo">Processos por situação</div>
         </div>
         <div id="barsStatus">
           <div class="skeleton-anim" style="height:12px;width:100%;margin-bottom:14px;"></div>
@@ -734,7 +734,7 @@
 
         <!-- Widget 2: Sem Movimentacao -->
         <div class="painel-dash-header" style="margin-top:26px;">
-          <div class="painel-dash-titulo">Processos sem Movimentacao</div>
+          <div class="painel-dash-titulo">Processos sem movimentação</div>
         </div>
         <!-- 12/11 (Dr. Victor): cada linha abre a lista dos processos; clicar no processo abre a ficha.
              Base: processos ATIVOS do Jurídico e a data da última movimentação (a mesma do painel "Processos parados"). -->
@@ -758,7 +758,7 @@
 
         <!-- Widget 3: Distribuicao por UF -->
         <div class="painel-dash-header" style="margin-top:26px;">
-          <div class="painel-dash-titulo">Distribuicao por UF</div>
+          <div class="painel-dash-titulo">Processos por UF</div>
         </div>
         <div id="listaUF">
           <div class="skeleton-anim" style="height:36px;width:100%;margin-bottom:10px;border-radius:9px;"></div>
@@ -793,11 +793,11 @@
               </svg>
               <div class="sla-anel-texto">
                 <div class="sla-anel-valor" id="slaMediaHoras">--</div>
-                <div class="sla-anel-label">medio</div>
+                <div class="sla-anel-label">média</div>
               </div>
             </div>
             <div class="sla-info">
-              <div class="sla-titulo">SLA de Resposta</div>
+              <div class="sla-titulo">Tempo de resposta</div>
               <div class="sla-meta" id="slaMeta">Carregando...</div>
               <div class="sla-status-badge" id="slaBadge">...</div>
             </div>
@@ -821,7 +821,7 @@
 
         <!-- Widget 5: Notificacoes -->
         <div class="painel-dash-header" style="margin-top:22px;">
-          <div class="painel-dash-titulo">Últimas Notificações</div>
+          <div class="painel-dash-titulo">Notificações recentes</div>
         </div>
         <div class="lista-notificacoes" id="listaNotificacoes">
           <div class="skeleton-anim" style="height:50px;width:100%;border-radius:10px;"></div>
@@ -850,7 +850,7 @@
     <div class="jp-cab">
       <div class="jp-cab-topo"><h3 id="jpTitulo">Processos parados</h3><button type="button" class="jp-fechar" id="jpFechar" aria-label="Fechar">✕</button></div>
       <div class="jp-sub" id="jpSub"></div>
-      <div class="jp-abas" id="jpAbas" role="group" aria-label="Qual lista mostrar"></div>
+      <div class="jp-abas" id="jpAbas" role="group" aria-label="Escolher lista de processos"></div>
       <div class="jp-ferr">
         <input type="search" id="jpBusca" placeholder="Filtrar por nome, número ou responsável..." autocomplete="off">
         <label id="jpSoSemResumoRot"><input type="checkbox" id="jpSoSemResumo"> Só sem o resumo do agente</label>
@@ -861,8 +861,8 @@
     <div class="jp-rodape" id="jpRodape"></div>
   </div>
 </div>
-<script src="saga_ui.js?v=202612031743"></script>
-<script src="saga_roscas.js?v=202612031743"></script>
+<script src="saga_ui.js?v=202612031729"></script>
+<script src="saga_roscas.js?v=202612031729"></script>
 
 <script>
 // ================================================================
@@ -1078,6 +1078,11 @@ function resolverSkeleton(id, val) {
 // ================================================================
 var pgDados = null, pgDias = 7;
 function pgEsc(v){ var d=document.createElement('div'); d.textContent=v==null?'':String(v); return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function pgMotivoErro(erro){
+  if(!erro) return 'O sistema não informou o motivo';
+  var codigo = erro.code || erro.status;
+  return window.sagaEsc(window.sagaErroBanco ? window.sagaErroBanco(erro) : (erro.message || String(erro)) + (codigo ? ' (código ' + codigo + ')' : ''));
+}
 function pgN(v){ return Number(v||0).toLocaleString('pt-BR'); }
 function pgDin(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}); }
 function pgLink(href, n, txt){ return '<a href="'+href+'">'+pgN(n)+' '+pgEsc(txt)+'</a>'; }
@@ -1105,7 +1110,7 @@ async function pgCarregar(){
     pgPintar();
   }catch(e){
     var q = new Date();
-    erro.innerHTML = '<b>Não foi possível ler os números do Painel geral</b> ('+pgEsc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+pgEsc(e.message||String(e))+(e.code?' (código '+pgEsc(e.code)+')':'')+'. Clique em Atualizar, no alto; se continuar, avise o administrador com esta mensagem.';
+    erro.innerHTML = '<b>Não foi possível ler os números do Painel geral</b> ('+pgEsc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+pgMotivoErro(e)+'. Clique em Atualizar no alto da tela. Se a falha continuar, avise o administrador com esta mensagem.';
     pgRecolher(erro,false);
     ['pgFatal','pgAtraso','pgHoje'].forEach(function(id){ var el=document.getElementById(id); el.classList.remove('skeleton-anim'); el.textContent='—'; });
   }
@@ -1205,7 +1210,7 @@ async function pgRobos(){
         return '<a class="pg-robo '+s+'" href="configuracoes_padrao_metalico.html?aba=saude" title="'+pgEsc((x.resumo||'')+(x.erro?' · Erro: '+x.erro:''))+'"><i></i>'+pgEsc(x.nome)+'</a>'; }).join('');
     pgRecolher(el,false);
   }catch(e){
-    el.innerHTML = '<span class="pg-robos-tit" style="color:var(--danger)">Não foi possível ler a saúde dos robôs: '+pgEsc(e.message||String(e))+'.</span><a class="pg-robo" href="configuracoes_padrao_metalico.html?aba=saude">Abrir Saúde do sistema</a>';
+    el.innerHTML = '<span class="pg-robos-tit" style="color:var(--danger)">Não foi possível ler a saúde dos robôs: '+pgMotivoErro(e)+'.</span><a class="pg-robo" href="configuracoes_padrao_metalico.html?aba=saude">Abrir Saúde do sistema</a>';
     pgRecolher(el,false);
   }
 }
@@ -1249,7 +1254,7 @@ async function inicializar() {
     pgMaisLigar();
 
   } catch(e) {
-    showToast('Erro ao abrir o Painel geral: ' + ((e && e.message) || 'recarregue a página') + '.', 'erro');
+    showToast('Não foi possível abrir o Painel geral. Atualize a página para tentar de novo. Motivo: ' + pgMotivoErro(e), 'erro');
   }
 }
 document.addEventListener('saga-atualizar', function() {
@@ -1276,7 +1281,7 @@ function pgMaisAbrir(abrir, animar) {
         await carregarTudo();
       } catch (e) {
         pgMaisCarregado = false;
-        showToast('Erro ao carregar "Mais números": ' + ((e && e.message) || 'tente de novo') + '.', 'erro');
+        showToast('Não foi possível carregar "Mais números". Abra a seção de novo para tentar novamente. Motivo: ' + pgMotivoErro(e), 'erro');
       }
     })();
   }
@@ -1341,10 +1346,10 @@ function atualizarTextoFiltro() {
   } else if (filtros.dataInicio) {
     partes.push('A partir de ' + formatarDataBR(filtros.dataInicio));
   } else if (filtros.dataFim) {
-    partes.push('Ate ' + formatarDataBR(filtros.dataFim));
+    partes.push('Até ' + formatarDataBR(filtros.dataFim));
   }
   if (filtros.responsaveisIds.length > 0) {
-    partes.push(filtros.responsaveisIds.length + ' colaborador(es) selecionado(s)');
+    partes.push(filtros.responsaveisIds.length + (filtros.responsaveisIds.length === 1 ? ' colaborador selecionado' : ' colaboradores selecionados'));
   }
   document.getElementById('textoFiltroAtivo').textContent = partes.length > 0 ? partes.join(' | ') : 'Sem filtros ativos';
 }
@@ -1385,7 +1390,7 @@ function renderizarMultiselectEquipe() {
   var html = '';
   Object.keys(grupos).sort().forEach(function(papel) {
     html += '<div class="grupo-equipe-multi">';
-    html += '<div class="grupo-equipe-multi-titulo">' + papel + '</div>';
+    html += '<div class="grupo-equipe-multi-titulo">' + window.sagaEsc(papel) + '</div>';
     grupos[papel].forEach(function(u) {
       var marcado = filtros.responsaveisIds.indexOf(u.id) >= 0;
       var check   = marcado
@@ -1393,7 +1398,7 @@ function renderizarMultiselectEquipe() {
         : '';
       html += '<div class="opcao-checkbox-equipe' + (marcado ? ' marcado' : '') + '" data-id="' + u.id + '">';
       html += '<div class="checkbox-equipe-custom">' + check + '</div>';
-      html += u.nome_completo;
+      html += window.sagaEsc(u.nome_completo);
       html += '</div>';
     });
     html += '</div>';
@@ -1574,7 +1579,7 @@ async function carregarRoscasDashboard() {
     });
     grupos.push(grafico('honorarios', 'Honorários esperados por tipo de ação', SagaRoscas.topo(valores,6,'Outras'), function(it) { return 'financeiro.html?aba=processos' + (it.nome && it.nome !== 'Outras' && it.nome !== 'Sem tese' ? '&busca=' + encodeURIComponent(it.nome) : ''); }, 'Expectativa dos processos criados no período e equipe selecionados.', true));
   }
-  if (!roscasDashboard) roscasDashboard = SagaRoscas.criar(document.getElementById('roscasDashboard'), {chave:'saga-dashboard-roscas-ocultas',rotulo:'Gráficos do Dashboard'});
+  if (!roscasDashboard) roscasDashboard = SagaRoscas.criar(document.getElementById('roscasDashboard'), {chave:'saga-dashboard-roscas-ocultas',rotulo:'Gráficos do Painel geral'});
   roscasDashboard.atualizar(grupos);
   var erro = document.getElementById('erroRoscasDashboard');
   var falhou=resultados.some(function(r){return r.status==='rejected';});
@@ -1676,12 +1681,12 @@ async function carregarKPIs() {
 
     var b4 = document.getElementById('kpi4badge');
     b4.className = totalNotif > 0 ? 'kpi-variacao alerta' : 'kpi-variacao ok';
-    b4.textContent = totalNotif > 0 ? 'nova(s)' : 'sem novas';
+    b4.textContent = totalNotif > 0 ? (totalNotif === 1 ? 'nova' : 'novas') : 'sem novas';
 
   } catch(e) {
     if (!cargaDashboardAtual(carga)) return;
     ['kpi1valor','kpi2valor','kpi3valor','kpi4valor'].forEach(function(id) { resolverSkeleton(id, '--'); });
-    showToast('Erro ao carregar KPIs. Verifique a conexão.', 'erro');
+    showToast('Não foi possível carregar os indicadores. Clique em Atualizar. Motivo: ' + pgMotivoErro(e), 'erro');
   }
 }
 
@@ -1696,7 +1701,7 @@ async function carregarStatusDistribuicao() {
     var rStatus = await _sb.from('status_funil').select('id, nome, cor').order('nome');
     if (!cargaDashboardAtual(carga)) return;
     if (rStatus.error || !rStatus.data || rStatus.data.length === 0) {
-      atualizarListaDashboard(container, '<div class="estado-vazio">Nenhum status cadastrado.</div>');
+      atualizarListaDashboard(container, rStatus.error ? '<div class="estado-vazio">Não foi possível carregar as situações dos processos. Clique em Atualizar. Motivo: ' + pgMotivoErro(rStatus.error) + '</div>' : '<div class="estado-vazio">Nenhuma situação cadastrada.</div>');
       return;
     }
 
@@ -1751,7 +1756,7 @@ async function carregarStatusDistribuicao() {
 
   } catch(e) {
     if (!cargaDashboardAtual(carga)) return;
-    atualizarListaDashboard(container, '<div class="estado-vazio">Erro ao carregar distribuicao por status.</div>');
+    atualizarListaDashboard(container, '<div class="estado-vazio">Não foi possível carregar as situações dos processos. Clique em Atualizar. Motivo: ' + pgMotivoErro(e) + '</div>');
   }
 }
 
@@ -1810,7 +1815,7 @@ function jpDesenhar(){
       + '<em class="jp-dias" style="--c:' + jpCor(p.dias) + ';font-style:normal">' + dias + '</em></button>';
   }).join('') : '<div class="jp-vazio">Nenhum processo nesta lista.</div>';
   var comNum = lista.filter(function(p){ return p.numero; }).length;
-  document.getElementById('jpRodape').textContent = numBR(lista.length) + ' processo(s) nesta lista' + (comNum < lista.length ? ' · ' + numBR(lista.length - comNum) + ' sem número' : '');
+  document.getElementById('jpRodape').textContent = numBR(lista.length) + (lista.length === 1 ? ' processo nesta lista' : ' processos nesta lista') + (comNum < lista.length ? ' · ' + numBR(lista.length - comNum) + ' sem número' : '');
 }
 function abrirJanelaParados(aba){
   _jpAba = aba || '30';
@@ -1858,7 +1863,7 @@ function fecharJanelaParados(){
   document.getElementById('jpCopiar').addEventListener('click', function(){
     var nums = jpListaAtual().map(function(p){ return p.numero; }).filter(Boolean);
     var txt = nums.join('\n');
-    var ok = function(){ showToast(numBR(nums.length) + ' número(s) copiado(s).', 'sucesso'); };
+    var ok = function(){ showToast(numBR(nums.length) + (nums.length === 1 ? ' número copiado.' : ' números copiados.'), 'sucesso'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Copie os números:', txt); });
     else prompt('Copie os números:', txt);
   });
@@ -1920,7 +1925,7 @@ async function carregarUF() {
 
     if (!cargaDashboardAtual(carga)) return;
     if (r.error || !r.data || r.data.length === 0) {
-      atualizarListaDashboard(container, '<div class="estado-vazio">Nenhum dado de UF disponível.</div>');
+      atualizarListaDashboard(container, r.error ? '<div class="estado-vazio">Não foi possível carregar os processos por UF. Clique em Atualizar. Motivo: ' + pgMotivoErro(r.error) + '</div>' : '<div class="estado-vazio">Nenhum dado de UF disponível.</div>');
       return;
     }
 
@@ -1929,9 +1934,9 @@ async function carregarUF() {
       var classBadge = idx === 0 ? 'badge-sigla-uf uf-primeiro' : (idx <= 2 ? 'badge-sigla-uf uf-destaque' : 'badge-sigla-uf');
       var pct = Math.round(row.pct_relativo_ao_maior || 0);
       html += '<div class="linha-uf" data-dashboard-id="uf-' + encodeURIComponent(row.uf) + '">';
-      html += '<div class="' + classBadge + '">' + (row.uf || 'N/D').substring(0, 2).toUpperCase() + '</div>';
+      html += '<div class="' + classBadge + '">' + window.sagaEsc((row.uf || 'UF').substring(0, 2).toUpperCase()) + '</div>';
       html += '<div class="corpo-linha-uf">';
-      html += '<div class="linha-uf-topo"><span class="linha-uf-nome">' + (row.uf || 'Indefinido') + '</span><span class="linha-uf-valor">' + numBR(row.total_processos) + '</span></div>';
+      html += '<div class="linha-uf-topo"><span class="linha-uf-nome">' + window.sagaEsc(row.uf || 'Não informado') + '</span><span class="linha-uf-valor">' + numBR(row.total_processos) + '</span></div>';
       html += '<div class="linha-uf-trilho"><div class="linha-uf-fill" style="width:' + pct + '%;"></div></div>';
       html += '</div></div>';
     });
@@ -1939,7 +1944,7 @@ async function carregarUF() {
 
   } catch(e) {
     if (!cargaDashboardAtual(carga)) return;
-    atualizarListaDashboard(container, '<div class="estado-vazio">Erro ao carregar distribuicao por UF.</div>');
+    atualizarListaDashboard(container, '<div class="estado-vazio">Não foi possível carregar os processos por UF. Clique em Atualizar. Motivo: ' + pgMotivoErro(e) + '</div>');
   }
 }
 
@@ -1961,7 +1966,7 @@ async function carregarTarefas() {
     if (r.error) throw r.error;
 
     if (!r.data || r.data.length === 0) {
-      atualizarListaDashboard(container, '<div class="estado-vazio">Sem tarefas pendentes. Bom trabalho!</div>');
+      atualizarListaDashboard(container, '<div class="estado-vazio">Nenhuma tarefa pendente.</div>');
       return;
     }
 
@@ -1970,11 +1975,11 @@ async function carregarTarefas() {
       var urg   = urgenciaPrazo(t.data_prazo);
       var label = labelUrgencia(urg);
       var data  = t.data_prazo ? formatarDataBR(t.data_prazo) : 'Sem prazo';
-      var tipo  = t.tipo ? ' &middot; ' + t.tipo : '';
+      var tipo  = t.tipo ? ' &middot; ' + window.sagaEsc(t.tipo) : '';
       html += '<div class="item-tarefa" data-id="' + t.id + '">';
       html += '<div class="info-tarefa">';
-      html += '<div class="titulo-tarefa">' + (t.titulo || 'Tarefa sem título') + '</div>';
-      html += '<div class="meta-tarefa">' + data + tipo + '</div>';
+      html += '<div class="titulo-tarefa">' + window.sagaEsc(t.titulo || 'Tarefa sem título') + '</div>';
+      html += '<div class="meta-tarefa">' + window.sagaEsc(data) + tipo + '</div>';
       html += '</div>';
       html += '<span class="badge-prazo ' + urg + '">' + label + '</span>';
       html += '<button class="btn-concluir-tarefa" title="Marcar como concluída" data-tarefa-id="' + t.id + '">';
@@ -1999,7 +2004,7 @@ async function carregarTarefas() {
 
   } catch(e) {
     if (!cargaDashboardAtual(carga)) return;
-    atualizarListaDashboard(container, '<div class="estado-vazio">Erro ao carregar tarefas.</div>');
+    atualizarListaDashboard(container, '<div class="estado-vazio">Não foi possível carregar as tarefas. Clique em Atualizar. Motivo: ' + pgMotivoErro(e) + '</div>');
   }
 }
 
@@ -2018,7 +2023,7 @@ async function concluirTarefa(idTarefa, btn) {
 
     showToast('Tarefa marcada como concluída.', 'sucesso');
   } catch(e) {
-    showToast('Erro ao concluir a tarefa. Tente novamente.', 'erro');
+    showToast('Não foi possível concluir a tarefa. Tente de novo. Motivo: ' + pgMotivoErro(e), 'erro');
     btn.disabled = false;
   }
 }
@@ -2040,7 +2045,7 @@ async function carregarNotificacoes() {
     if (r.error) throw r.error;
 
     if (!r.data || r.data.length === 0) {
-      atualizarListaDashboard(container, '<div class="estado-vazio">Sem notificações recentes.</div>');
+      atualizarListaDashboard(container, '<div class="estado-vazio">Nenhuma notificação recente.</div>');
       return;
     }
 
@@ -2048,11 +2053,11 @@ async function carregarNotificacoes() {
     r.data.forEach(function(n) {
       var cls     = n.lida ? 'item-notificacao' : 'item-notificacao nao-lida';
       var tipo    = (n.tipo || 'sistema').toLowerCase();
-      var resumo  = n.resumo || 'Notificacao do sistema';
+      var resumo  = n.resumo || 'Notificação do sistema';
       var tempo   = dataRelativa(n.criado_em);
       html += '<div class="' + cls + '" data-id="' + n.id + '" data-lida="' + n.lida + '">';
-      html += '<span class="badge-tipo-notif">' + tipo + '</span>';
-      html += '<span class="resumo-notif">' + resumo + '</span>';
+      html += '<span class="badge-tipo-notif">' + window.sagaEsc(tipo) + '</span>';
+      html += '<span class="resumo-notif">' + window.sagaEsc(resumo) + '</span>';
       html += '<span class="tempo-notif">' + tempo + '</span>';
       html += '</div>';
     });
@@ -2071,7 +2076,7 @@ async function carregarNotificacoes() {
 
   } catch(e) {
     if (!cargaDashboardAtual(carga)) return;
-    atualizarListaDashboard(container, '<div class="estado-vazio">Erro ao carregar notificações.</div>');
+    atualizarListaDashboard(container, '<div class="estado-vazio">Não foi possível carregar as notificações. Clique em Atualizar. Motivo: ' + pgMotivoErro(e) + '</div>');
   }
 }
 
@@ -2105,7 +2110,7 @@ document.getElementById('btnMarcarTodasLidas').addEventListener('click', async f
     if (b4) { b4.className = 'kpi-variacao ok'; b4.textContent = 'sem novas'; }
     showToast('Todas as notificações foram marcadas como lidas.', 'sucesso');
   } catch(e) {
-    showToast('Erro ao marcar notificações. Tente novamente.', 'erro');
+    showToast('Não foi possível marcar as notificações como lidas. Tente de novo. Motivo: ' + pgMotivoErro(e), 'erro');
   }
 });
 
@@ -2139,7 +2144,7 @@ async function carregarSLA() {
       badge.textContent = 'Dentro da meta';
     } else if (status.indexOf('aten') >= 0) {
       badge.className = 'sla-status-badge sla-atencao';
-      badge.textContent = 'Atencao';
+      badge.textContent = 'Atenção';
     } else {
       badge.className = 'sla-status-badge sla-atrasado';
       badge.textContent = d.status_sla_historico || 'Ver detalhes';
@@ -2163,11 +2168,11 @@ async function carregarSLA() {
     var lista = document.getElementById('slaLista');
     var itensSla = [];
     if (d.pendentes_dentro_meta > 0) itensSla.push({ label: numBR(d.pendentes_dentro_meta) + ' dentro da meta', cls: 'dentro-meta' });
-    if (d.pendentes_atencao     > 0) itensSla.push({ label: numBR(d.pendentes_atencao)     + ' em atencao',     cls: 'atencao' });
+    if (d.pendentes_atencao     > 0) itensSla.push({ label: numBR(d.pendentes_atencao)     + ' com alerta',     cls: 'atencao' });
     if (d.pendentes_atrasados   > 0) itensSla.push({ label: numBR(d.pendentes_atrasados)   + ' em atraso',      cls: 'atrasado' });
 
     if (itensSla.length === 0) {
-      atualizarListaDashboard(lista, '<div class="estado-vazio" style="padding:10px 0;">Sem pendencias no momento.</div>');
+      atualizarListaDashboard(lista, '<div class="estado-vazio" style="padding:10px 0;">Nenhuma pendência no momento.</div>');
     } else {
       atualizarListaDashboard(lista, itensSla.map(function(i) {
         return '<div class="sla-item" data-dashboard-id="sla-' + i.cls + '"><span class="sla-item-nome">Pendentes</span><span class="sla-item-badge ' + i.cls + '">' + i.label + '</span></div>';

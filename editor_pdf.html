@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612031743"></script>
+<script src="saga_guard.js?v=202612031729"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -255,7 +255,7 @@ a.btn{text-decoration:none;color:inherit}
   .ferr-cab #bConcluir{flex:1 1 100%}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612031743">
+<link rel="stylesheet" href="saga_tema.css?v=202612031729">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -266,11 +266,11 @@ a.btn{text-decoration:none;color:inherit}
   <div class="page-head">
     <div>
       <h1>Editor de PDF</h1>
-      <p>Escolha o que fazer: juntar, separar, comprimir, converter Word e fotos em PDF e mais. Tudo acontece neste computador; depois de cada operação você guarda na pasta do cliente, baixa, compartilha ou continua com outra operação.</p>
+      <p>Junte, separe ou comprima PDFs e converta documentos do Word e imagens. O navegador prepara o resultado neste aparelho. Em seguida, você pode baixar, compartilhar, guardar na pasta do cliente ou usar outra ferramenta.</p>
     </div>
     <span class="cadeado" title="Os arquivos são lidos, convertidos e montados pelo próprio navegador. Nada vai para outro site. Só vai para o SAGA se você clicar em &quot;Guardar na pasta do cliente&quot;.">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
-      O arquivo não sai deste computador
+      O arquivo é processado neste aparelho
     </span>
   </div>
 
@@ -280,14 +280,14 @@ a.btn{text-decoration:none;color:inherit}
   <section class="tela" id="telaInicio" aria-label="Escolha o que fazer">
     <div class="atual" id="atualBanner" hidden>
       <span class="atual-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-      <div class="atual-txt"><small>Continuando com este arquivo · escolha a próxima operação</small><b id="atualNome"></b><span id="atualInfo"></span></div>
+      <div class="atual-txt"><small>Escolha a próxima ferramenta para este arquivo</small><b id="atualNome"></b><span id="atualInfo"></span></div>
       <div class="atual-acoes"><button class="btn" type="button" id="atualVer">Ver as páginas</button><button class="btn" type="button" id="atualFechar">Fechar este arquivo</button></div>
     </div>
     <div id="cartoes"></div>
     <div class="solta" id="solta" role="button" tabindex="0" aria-label="Escolher arquivos">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3v5h5M12 11v6m0-6l-2.5 2.5M12 11l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <b>Ou arraste para cá PDFs, fotos ou um Word</b>
-      <span>PDF abre as páginas para organizar; fotos viram PDF; Word (.docx) é convertido em PDF.</span>
+      <b>Ou arraste para cá PDFs, fotos ou um documento do Word</b>
+      <span>Você pode organizar as páginas de um PDF ou converter fotos e documentos do Word (.docx) em PDF.</span>
     </div>
   </section>
   <div class="solta-mini" id="soltaMini">Solte para acrescentar os arquivos</div>
@@ -309,13 +309,13 @@ a.btn{text-decoration:none;color:inherit}
     <span class="sep"></span>
     <button class="btn" type="button" id="bGirarE" title="Girar para a esquerda (as marcadas, ou todas se nenhuma estiver marcada)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 9a8 8 0 112 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 4v5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Girar à esq.</span></button>
     <button class="btn" type="button" id="bGirarD" title="Girar para a direita (as marcadas, ou todas se nenhuma estiver marcada)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 9a8 8 0 10-2 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4v5h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Girar à dir.</span></button>
-    <button class="btn" type="button" id="bTirar" title="Tirar as páginas marcadas do documento"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Tirar marcadas</span></button>
+    <button class="btn" type="button" id="bTirar" title="Remover as páginas marcadas do documento"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Remover marcadas</span></button>
     <button class="btn" type="button" id="bExtrair" title="Gerar um PDF só com as páginas marcadas"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M8 3h8l3 3v6M5 21V5a2 2 0 012-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 17h8m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Extrair marcadas</span></button>
     <span class="sep"></span>
     <button class="btn" type="button" id="bSeparar" title="Separar em vários arquivos"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 4v16M18 4v16M10 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 9l-2 3 2 3M12 9l2 3-2 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Separar</span></button>
     <button class="btn" type="button" id="bNumerar" title="Número de página"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M11 15h2v3M12 15v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="txt" id="tNumerar">Numerar</span></button>
     <button class="btn" type="button" id="bComprimir" title="Reduzir o tamanho do arquivo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M8 3v6H2M16 3v6h6M8 21v-6H2M16 21v-6h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Comprimir</span></button>
-    <button class="btn" type="button" id="bParaImagem" title="Transformar as páginas em imagens JPG ou PNG"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="txt">Para imagem</span></button>
+    <button class="btn" type="button" id="bParaImagem" title="Transformar as páginas em imagens JPG ou PNG"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="txt">Para imagens</span></button>
     <button class="btn" type="button" id="bDesfazer" title="Desfazer a última mudança (Ctrl+Z)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 010 12h-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="txt">Desfazer</span></button>
     <button class="btn" type="button" id="bLimpar" title="Fechar todos os PDFs e começar de novo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="txt">Fechar tudo</span></button>
     <span class="cresce"></span>
@@ -336,10 +336,10 @@ a.btn{text-decoration:none;color:inherit}
 
 <!-- Separar -->
 <div class="mo" id="jSeparar" role="dialog" aria-modal="true" aria-labelledby="jSepararT" data-saga-movimento-proprio><div class="md">
-  <div class="md-cab"><h2 id="jSepararT">Separar em vários arquivos</h2><p>Os números são os das páginas como estão agora na tela (depois de reordenar e tirar). Vários arquivos vêm juntos num .zip.</p></div>
+  <div class="md-cab"><h2 id="jSepararT">Separar em vários arquivos</h2><p>Use os números das páginas na ordem atual da tela, depois de reorganizar ou remover páginas. Se houver mais de um arquivo, eles virão juntos em um arquivo ZIP.</p></div>
   <div class="md-corpo">
     <label class="opcao active" data-sep="cada"><input type="radio" name="sep" value="cada" checked><div><b>Cada página vira um arquivo</b><span id="sepCadaInfo"></span></div></label>
-    <label class="opcao" data-sep="intervalos"><input type="radio" name="sep" value="intervalos"><div><b>Por intervalos</b><span>Um arquivo para cada intervalo, separados por vírgula. Ex.: 1-3, 5, 7-9</span></div></label>
+    <label class="opcao" data-sep="intervalos"><input type="radio" name="sep" value="intervalos"><div><b>Por intervalos</b><span>Separe os intervalos por vírgula. Cada intervalo gera um arquivo. Ex.: 1-3, 5, 7-9</span></div></label>
     <input class="campo" id="sepIntervalos" placeholder="Ex.: 1-3, 5, 7-9" autocomplete="off" inputmode="numeric">
     <label class="opcao" data-sep="blocos"><input type="radio" name="sep" value="blocos"><div><b>De tantas em tantas páginas</b><span>Ex.: de 10 em 10 páginas (bom para limite de tamanho de petição).</span></div></label>
     <input class="campo" id="sepBlocos" type="number" min="1" value="10" inputmode="numeric" style="width:110px">
@@ -352,7 +352,7 @@ a.btn{text-decoration:none;color:inherit}
 
 <!-- Numerar -->
 <div class="mo" id="jNumerar" role="dialog" aria-modal="true" aria-labelledby="jNumerarT" data-saga-movimento-proprio><div class="md">
-  <div class="md-cab"><h2 id="jNumerarT">Número de página</h2><p>O número entra no pé de cada página quando o PDF for gerado ("Gerar o PDF"), separado ou comprimido.</p></div>
+  <div class="md-cab"><h2 id="jNumerarT">Número de página</h2><p>A numeração aparece no PDF ao gerar, separar ou comprimir o arquivo.</p></div>
   <div class="md-corpo">
     <label class="rot">Formato</label>
     <div class="pills" role="group" aria-label="Formato" id="numFormato">
@@ -361,12 +361,12 @@ a.btn{text-decoration:none;color:inherit}
       <button class="pill" type="button" data-v="pag">Página 1 de 10</button>
       <button class="pill" type="button" data-v="fls">Fls. 1</button>
     </div>
-    <label class="rot">Onde</label>
+    <label class="rot">Posição do número</label>
     <div class="pills" role="group" aria-label="Posição" id="numPos">
-      <button class="pill" type="button" data-v="esq">Pé, à esquerda</button>
-      <button class="pill active" type="button" data-v="centro">Pé, no centro</button>
-      <button class="pill" type="button" data-v="dir">Pé, à direita</button>
-      <button class="pill" type="button" data-v="topo">Alto, à direita</button>
+      <button class="pill" type="button" data-v="esq">Embaixo, à esquerda</button>
+      <button class="pill active" type="button" data-v="centro">Embaixo, no centro</button>
+      <button class="pill" type="button" data-v="dir">Embaixo, à direita</button>
+      <button class="pill" type="button" data-v="topo">Em cima, à direita</button>
     </div>
     <div class="linha">
       <label class="rot" for="numInicio">Começar em</label><input class="campo" id="numInicio" type="number" min="0" value="1" style="width:90px" inputmode="numeric">
@@ -381,7 +381,7 @@ a.btn{text-decoration:none;color:inherit}
 <div class="mo" id="jComprimir" role="dialog" aria-modal="true" aria-labelledby="jComprimirT" data-saga-movimento-proprio><div class="md">
   <div class="md-cab"><h2 id="jComprimirT">Comprimir (reduzir o tamanho)</h2><p>O texto continua texto (dá para selecionar e pesquisar); o SAGA reduz as fotos e as páginas escaneadas que estão dentro do PDF. Se não diminuir, avisa e mantém o original.</p></div>
   <div class="md-corpo">
-    <label class="opcao" data-nivel="sem"><input type="radio" name="nivel" value="sem"><div><b>Sem perder nada</b><span>Só reorganiza e compacta o arquivo por dentro. As imagens ficam como estão.</span></div></label>
+    <label class="opcao" data-nivel="sem"><input type="radio" name="nivel" value="sem"><div><b>Sem perda de qualidade</b><span>Só reorganiza e compacta o arquivo por dentro. As imagens ficam como estão.</span></div></label>
     <label class="opcao" data-nivel="leve"><input type="radio" name="nivel" value="leve"><div><b>Leve</b><span>Fotos e escaneados em boa definição (até ~2.400 pontos no lado maior). Quase não muda a aparência.</span></div></label>
     <label class="opcao active" data-nivel="media"><input type="radio" name="nivel" value="media" checked><div><b>Recomendada</b><span>Boa para protocolar e mandar por e-mail: leitura perfeita, arquivo bem menor.</span></div></label>
     <label class="opcao" data-nivel="forte"><input type="radio" name="nivel" value="forte"><div><b>Forte</b><span>Para limite de tamanho apertado. Foto e escaneado com menos detalhe.</span></div></label>
@@ -424,8 +424,8 @@ a.btn{text-decoration:none;color:inherit}
       </div>
       <div class="bloco">
         <h3>Escolhido</h3>
-        <div class="dica" id="edSelInfo">Nada escolhido. Use "Mover" e clique num texto ou tarja.</div>
-        <button class="btn btn-perigo" type="button" id="edTirarSel" disabled>Tirar o escolhido</button>
+        <div class="dica" id="edSelInfo">Nenhum item selecionado. Use "Mover" e clique em um texto ou em uma tarja.</div>
+        <button class="btn btn-perigo" type="button" id="edTirarSel" disabled>Remover item selecionado</button>
       </div>
     </div>
   </div>
@@ -439,7 +439,7 @@ a.btn{text-decoration:none;color:inherit}
     <label class="rot" for="senhaCampo">Senha do PDF</label>
     <input class="campo" id="senhaCampo" type="password" autocomplete="off">
     <div class="erro-campo" id="senhaErro"></div>
-    <div class="dica">A senha é usada só aqui, para abrir o arquivo, e não é guardada. Com senha, as páginas entram como imagem no PDF novo (o texto deixa de ser selecionável).</div>
+    <div class="dica">A senha serve para abrir o arquivo e não é guardada. No novo PDF, as páginas entram como imagens e você não poderá selecionar o texto.</div>
   </div>
   <div class="md-rod"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="senhaOk">Abrir</button></div>
 </div></div>
@@ -512,7 +512,7 @@ a.btn{text-decoration:none;color:inherit}
 
 <!-- PDF para imagem -->
 <div class="mo" id="jParaImagem" role="dialog" aria-modal="true" aria-labelledby="jParaImagemT" data-saga-movimento-proprio><div class="md">
-  <div class="md-cab"><h2 id="jParaImagemT">PDF para imagem</h2><p>Cada página vira uma imagem. Várias imagens vêm juntas num .zip.</p></div>
+  <div class="md-cab"><h2 id="jParaImagemT">PDF para imagem</h2><p>Cada página gera uma imagem. Se houver mais de uma imagem, elas virão juntas em um arquivo ZIP.</p></div>
   <div class="md-corpo">
     <label class="rot">Formato</label>
     <div class="pills" role="group" aria-label="Formato" id="piFormato"><button class="pill active" type="button" data-v="jpg">JPG (foto, menor)</button><button class="pill" type="button" data-v="png">PNG (nítido, maior)</button></div>
@@ -528,7 +528,7 @@ a.btn{text-decoration:none;color:inherit}
 
 <!-- Convertendo (Word) -->
 <div class="mo" id="jConverter" role="dialog" aria-modal="true" aria-labelledby="jConverterT" data-saga-movimento-proprio><div class="md">
-  <div class="md-cab"><h2 id="jConverterT">Convertendo o Word em PDF</h2><p id="jConverterSub">Tudo neste computador: o arquivo não vai para nenhum site.</p></div>
+  <div class="md-cab"><h2 id="jConverterT">Convertendo o Word em PDF</h2><p id="jConverterSub">O navegador converte o documento neste aparelho.</p></div>
   <div class="md-corpo"><div class="progresso ativo" id="cvProg"><div class="barra-p"><i></i></div><small>Começando…</small></div></div>
 </div></div>
 
@@ -541,9 +541,9 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612031743"></script>
+<script src="saga_ui.js?v=202612031729"></script>
 <script src="vendor/pdf-lib-1.17.1/pdf-lib.min.js"></script>
-<script src="saga_word_pdf.js?v=202612031743"></script>
-<script src="saga_editor_pdf.js?v=202612031743"></script>
+<script src="saga_word_pdf.js?v=202612031729"></script>
+<script src="saga_editor_pdf.js?v=202612031729"></script>
 </body>
 </html>
