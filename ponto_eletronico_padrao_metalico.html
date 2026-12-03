@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612030111"></script>
+<script src="saga_guard.js?v=202612030120"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMMADV | Ponto Eletrônico</title>
+<title>VMMADV | Ponto eletrônico</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -240,7 +240,7 @@ tr.apagado td{color:var(--muted)}
   #roscasMeuPonto .centro .n{font-size:15px}
 .ap-apelido{width:100%;min-width:160px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--text);font:inherit;font-size:12.5px}.ap-apelido:focus{outline:none;border-color:var(--gold)}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612030111">
+<link rel="stylesheet" href="saga_tema.css?v=202612030120">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -249,7 +249,7 @@ tr.apagado td{color:var(--muted)}
 <div class="sidebar" id="sidebarSaga"></div>
 <main class="content">
   <div class="page-head">
-    <div><h1>Ponto Eletrônico</h1><p id="subtitulo">Carregando…</p></div>
+    <div><h1>Ponto eletrônico</h1><p id="subtitulo">Carregando…</p></div>
     <div class="head-actions"><button class="btn-secondary" id="btnAtualizar" type="button">Atualizar</button></div>
   </div>
 
@@ -298,7 +298,7 @@ tr.apagado td{color:var(--muted)}
         <div class="ativ-form">
           <div class="campo"><label>Canal</label><select id="atCanal"></select></div>
           <div class="campo cli-busca"><label>Cliente (opcional)</label><input id="atCliente" placeholder="Digite o nome ou CPF" autocomplete="off"><div class="cli-escolhido" id="atClienteSel" style="display:none"></div><div class="sugestoes" id="atSug"></div></div>
-          <div class="campo" style="grid-column:1/-1"><label>O que foi feito</label><textarea id="atDesc" placeholder="Ex.: Retornei o cliente sobre o andamento do precatório"></textarea></div>
+          <div class="campo" style="grid-column:1/-1"><label>O que foi feito</label><textarea id="atDesc" placeholder="Ex.: Respondi ao cliente sobre o andamento do processo"></textarea></div>
         </div>
         <button class="btn-primary" id="atRegistrar" type="button">Registrar atividade</button>
         <div class="linha-tempo" id="atLista"></div>
@@ -316,7 +316,7 @@ tr.apagado td{color:var(--muted)}
   <section class="tab-pane" id="aba-just">
     <div class="panel" style="max-width:760px">
       <div class="panel-title">Nova justificativa</div>
-      <div class="panel-sub">Esqueceu de bater, ficou sem internet, atestado, atraso ou saída justificada. O gestor analisa e, se aprovar, o sistema corrige o seu ponto sozinho.</div>
+      <div class="panel-sub">Use a justificativa para uma marcação esquecida, falta de internet, atestado, atraso ou saída justificada. O sistema corrige o ponto se o gestor aprovar.</div>
       <div class="grid2" style="margin-top:12px">
         <div class="campo"><label>Data do ponto</label><input id="jData" type="date"></div>
         <div class="campo"><label>Tipo</label><select id="jTipo"></select></div>
@@ -669,13 +669,13 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612030111"></script>
-<script src="saga_texto.js?v=202612030111"></script>
-<script src="saga_ponto_relatorios.js?v=202612030111"></script>
+<script src="saga_ui.js?v=202612030120"></script>
+<script src="saga_texto.js?v=202612030120"></script>
+<script src="saga_ponto_relatorios.js?v=202612030120"></script>
 <script>if(window.SagaTexto){['atDesc','jDesc'].forEach(function(i){var e=document.getElementById(i);if(e)SagaTexto.ligar(e);});}</script>
-<script src="ponto_calculo.js?v=202612030111"></script>
-<script src="saga_roscas.js?v=202612030111"></script>
-<script src="saga_pdf.js?v=202612030111"></script>
+<script src="ponto_calculo.js?v=202612030120"></script>
+<script src="saga_roscas.js?v=202612030120"></script>
+<script src="saga_pdf.js?v=202612030120"></script>
 <script>
 /* =====================================================================
    PONTO ELETRONICO (modelo da planilha "Painel do Ponto VMMADV")
@@ -858,7 +858,7 @@ function renderHoje(calc){
   document.getElementById('dataHoje').textContent=PC.NOMES_DIA[PC.diaSemana(state.hoje)]+', '+dataBR(state.hoje)+(dia?' · '+dia.sit:'');
   var reg=regimeDe(c);
   document.getElementById('jornadaHoje').textContent=livre?'Diretoria: horário livre. Clique em INICIAR e ENCERRAR a cada período trabalhado.':
-    'Horário '+PC.hhmm(cj.entrada)+' às '+PC.hhmm(cj.saida)+' · carga '+PC.hhmm(cj.carga)+' · '+(reg.pausas?reg.pausas+' pausa(s) de '+reg.duracao+' min':'sem pausa remunerada')+(reg.almoco?' + almoço':'');
+    'Horário '+PC.hhmm(cj.entrada)+' às '+PC.hhmm(cj.saida)+' · carga '+PC.hhmm(cj.carga)+' · '+(reg.pausas?'Pausas remuneradas: '+reg.pausas+', '+reg.duracao+' min por pausa':'sem pausa remunerada')+(reg.almoco?' + almoço':'');
   var botoes,prox='';
   if(livre){
     var aberto=-1;for(var i=0;i<8;i+=2)if(mk[i]!==null&&mk[i+1]===null)aberto=i;
@@ -900,7 +900,7 @@ async function bater(botao,btn){
     msg.className='msg-ponto '+(r.data.ok?'ok':'erro');msg.textContent=r.data.mensagem;
     if(!r.data.ok&&r.data.fora)botaoPedirHo(msg);
     if(r.data.ok){await carregarMeuMes();carregarMinhasAtividades();if(window.SagaUI&&SagaUI.conferirPonto)SagaUI.conferirPonto();}
-  }catch(e){msg.className='msg-ponto erro';msg.textContent='Não foi possível registrar: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'tente de novo');}
+  }catch(e){msg.className='msg-ponto erro';msg.textContent='Não foi possível registrar a marcação do ponto: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'tente de novo');}
   finally{document.querySelectorAll('[data-botao]').forEach(function(b){b.disabled=false;});}
 }
 // Batida recusada por estar fora do escritório: atalho para pedir home office do dia
@@ -989,21 +989,21 @@ function prepararFormJust(){
 async function enviarJust(){
   var slot=document.getElementById('jSlot').value,hora=document.getElementById('jHora').value,horas=document.getElementById('jHoras').value;
   var btn=document.getElementById('jEnviar'),arq=document.getElementById('jArq').files[0],doc=document.getElementById('jDoc').value.trim();
-  if(arq&&arq.size>10485760){showToast('O arquivo passa de 10 MB.','error');return;}
+  if(arq&&arq.size>10485760){showToast('Escolha um arquivo de até 10 MB.','error');return;}
   btn.disabled=true;
   if(arq){
     // atestado vai para a pasta privada do proprio colaborador
     var nomeArq=arq.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80);
     var caminho=state.meuId+'/'+Date.now()+'-'+nomeArq;
     var up=await _sb.storage.from('atestados').upload(caminho,arq,{contentType:arq.type||undefined});
-    if(up.error){btn.disabled=false;showToast('Não foi possível enviar o arquivo: '+esc((window.sagaErroBanco?window.sagaErroBanco(up.error):up.error.message)),'error');return;}
+    if(up.error){btn.disabled=false;showToast('Não foi possível anexar o arquivo à justificativa: '+esc((window.sagaErroBanco?window.sagaErroBanco(up.error):up.error.message)),'error');return;}
     doc='atestados/'+caminho;
   }
   var r=await _sb.rpc('enviar_justificativa',{p_data:document.getElementById('jData').value||null,p_tipo:document.getElementById('jTipo').value,
     p_slot:slot===''?null:Number(slot),p_horario_min:hora?minDeHora(hora):null,p_horas_min:horas?minDeHora(horas):null,
     p_descricao:document.getElementById('jDesc').value,p_documento:doc});
   btn.disabled=false;
-  if(r.error){showToast('Erro: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+  if(r.error){showToast('Não foi possível enviar a justificativa: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   showToast(esc(r.data.mensagem),r.data.ok?'success':'error');
   if(r.data.ok){['jData','jHora','jHoras','jDoc','jDesc','jArq'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('jTipo').value='';document.getElementById('jSlot').value='';carregarMinhasJust();}
 }
@@ -1033,10 +1033,10 @@ function periodoHo(h){return dataBR(h.data_referencia)+(h.data_fim&&h.data_fim>h
 async function pedirHo(){
   var data=document.getElementById('hoData').value,ate=document.getElementById('hoAte').value||null;
   if(!data){showToast('Escolha o dia.','error');return;}
-  if(ate&&ate<data){showToast('O "Até" precisa ser no mesmo dia ou depois do primeiro dia.','error');return;}
+  if(ate&&ate<data){showToast('A data final deve ser igual ou posterior à data inicial.','error');return;}
   if(ate===data)ate=null;
   var r=await _sb.from('solicitacoes_home_office').insert({usuario_id:state.meuId,data_referencia:data,data_fim:ate,origem:'colaborador',solicitado_por_id:state.meuId,status:'pendente',comentario:document.getElementById('hoComentario').value.trim()||null});
-  if(r.error){showToast(r.error.code==='23505'?'Você já tem um pedido de home office começando em '+dataBR(data)+'.':'Erro: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+  if(r.error){showToast(r.error.code==='23505'?'Você já tem um pedido de home office começando em '+dataBR(data)+'.':'Não foi possível enviar o pedido de home office: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   showToast('Pedido de home office enviado. O administrador recebe o aviso no sino.','success');
   ['hoData','hoAte','hoComentario'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('hoAte').min=state.hoje;carregarMeusHo();
 }
@@ -1077,7 +1077,7 @@ async function carregarEquipe(){
   });
   var tb=document.getElementById('tbEquipe');
   tb.innerHTML=linhas.join('')||'<tr><td colspan="'+(state.pode.admin?12:11)+'" class="vazio">Nenhum colaborador ativo nesta data.</td></tr>';
-  document.getElementById('eqResumo').textContent=dataBR(data)+' · presentes '+presentes+' de '+previstos+(faltas?' · '+faltas+' falta(s)':'')+' · clique em uma pessoa para ver o mês';
+  document.getElementById('eqResumo').textContent=dataBR(data)+' · presentes '+presentes+' de '+previstos+(faltas?' · Faltas: '+faltas:'')+' · clique em uma pessoa para ver o mês';
   tb.querySelectorAll('[data-colab]').forEach(function(tr){tr.addEventListener('click',function(e){if(e.target.closest('[data-relc]'))return;abrirMesColab(tr.dataset.colab);});});
   tb.querySelectorAll('[data-relc]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var c=state.colabs.find(function(x){return x.id===b.dataset.relc;});abrirRelatorio(data,c,false);});});
   await Promise.all([carregarPendencias(),carregarRoscaEquipePonto()]);
@@ -1215,7 +1215,7 @@ async function carregarPendencias(){
 async function decidir(id,decisao){
   var resp=(document.querySelector('[data-resp="'+id+'"]')||{}).value||null;
   var r=await _sb.rpc('decidir_justificativa',{p_id:id,p_decisao:decisao,p_resposta:resp});
-  if(r.error){showToast('Erro: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+  if(r.error){showToast('Não foi possível registrar a decisão sobre a justificativa: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   showToast(esc(r.data.mensagem),r.data.ok?'success':'error');carregarEquipe();
 }
 async function decidirHo(id,status){
@@ -1237,7 +1237,7 @@ async function renderMesColab(){
   document.getElementById('mcSub').textContent=c.regime+' · '+(livre?'horário livre':PC.hhmm(cj.entrada)+' às '+PC.hhmm(cj.saida)+', carga '+PC.hhmm(cj.carga))+(c.cargo?' · '+c.cargo:'');
   document.getElementById('mcMes').textContent=NOMES_MES[state.mc.mes-1]+' de '+state.mc.ano;
   var t=calc.resumo;
-  document.getElementById('mcResumo').innerHTML=livre?'Horas no mês: <b>'+PC.hhmm(t.trab)+'</b> em '+t.dias+' dia(s)':
+  document.getElementById('mcResumo').innerHTML=livre?'Horas no mês: <b>'+PC.hhmm(t.trab)+'</b> · Dias trabalhados: '+t.dias:
     'Trabalhadas '+PC.hhmm(t.trab)+' de '+PC.hhmm(t.carga)+' · saldo '+saldoTxt(t.saldo)+' · faltas '+t.faltas+' · '+esc(t.perfil);
   document.getElementById('mcThead').innerHTML=cabecalhoMes(livre,state.pode.gerencia);
   var tb=document.getElementById('mcTb');
@@ -1624,7 +1624,7 @@ function montarGerarFeriados(){
       '<td>'+(existe?(state.feriados[f.data].liberado?'Sim':'Não'):'<input type="checkbox" data-gflib="'+i+'"'+(f.liberado?' checked':'')+'>')+'</td></tr>';
   }).join('');
   document.getElementById('gfTodos').checked=true;
-  document.getElementById('gfAviso').textContent=novos?novos+' data(s) nova(s) para incluir. As que já existem ficam como estão.':'Todas as datas deste ano já estão cadastradas.';
+  document.getElementById('gfAviso').textContent=novos?'Novas datas para incluir: '+novos+'. As datas já cadastradas ficam como estão.':'Todas as datas deste ano já estão cadastradas.';
 }
 async function salvarGerarFeriados(){
   var ano=Number(document.getElementById('gfAno').value),uf=document.getElementById('gfUf').value,cid=document.getElementById('gfCidade').value.trim();
@@ -1645,7 +1645,7 @@ async function salvarGerarFeriados(){
       if(r.error){showToast(esc(erroMsg(r)),'error');return;}
     }
     fecharModal('modalGerarFer');
-    showToast(linhas.length?linhas.length+' feriado(s) incluído(s) em '+ano+'.':'Nada novo para incluir.','success');
+    showToast(linhas.length?'Feriados incluídos: '+linhas.length+' em '+ano+'.':'Nada novo para incluir.','success');
     state.ferAno=ano;await carregarBase();renderFeriados();
   }finally{bt.disabled=false;}
 }
@@ -1703,7 +1703,7 @@ async function salvarFolga(){
     var r=await _sb.rpc('ponto_folga_lote',{p_datas:datas,p_colabs:colabs,p_motivo:motivo,p_remover:false});
     if(r.error){showToast(esc(erroMsg(r)),'error');return;}
     fecharModal('modalFolga');
-    showToast(r.data?'Folga concedida ('+r.data+' dia(s) lançados).':'Nenhum dia lançado: as pessoas já tinham outra situação nesses dias.',r.data?'success':'error');
+    showToast(r.data?'Folga concedida. Total de dias lançados: '+r.data+'.':'Nenhum dia lançado: as pessoas já tinham outra situação nesses dias.',r.data?'success':'error');
     state.ferAno=Number(ini.slice(0,4));await atualizarTudo();renderFeriados();
   }finally{bt.disabled=false;}
 }
@@ -1919,7 +1919,7 @@ async function salvarConfig(){
   var em=listaEmails(document.getElementById('cfEmails').value),ex=listaEmails(document.getElementById('cfExtras').value);
   var ruim=em.concat(ex).filter(function(e){return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);});
   if(ruim.length){showToast('E-mail inválido: '+esc(ruim.join(', ')),'error');return;}
-  if(!(num('cfFech')>=1&&num('cfFech')<=31)){showToast('Dia do fechamento entre 1 e 31.','error');return;}
+  if(!(num('cfFech')>=1&&num('cfFech')<=31)){showToast('Informe um dia de fechamento entre 1 e 31.','error');return;}
   var dados={inicio_contagem:document.getElementById('cfInicio').value||null,tolerancia_min:num('cfTol')||0,limite_alerta:num('cfLimite')||1,intervalo_alerta_min:Math.min(240,Math.max(5,num('cfIntervalo')||30)),lembrete_saida_min:Math.min(240,Math.max(0,num('cfLembSaida')||0)),lembrete_livre_min:(function(v){var m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?Math.min(1439,(+m[1])*60+(+m[2])):0;})(document.getElementById('cfLembLivre').value),dia_fechamento:num('cfFech'),
     hora_relatorio:num('cfHora'),dia_semanal:num('cfSemanal'),emails_gestor:em,emails_extras:ex,exigir_local:document.getElementById('cfLocal').checked,exigir_aparelho:!!(document.getElementById('cfAparelho')&&document.getElementById('cfAparelho').checked),
     email_diario:document.getElementById('cfEmDiario').checked,email_semanal:document.getElementById('cfEmSemanal').checked,email_fechamento:document.getElementById('cfEmFech').checked,atualizado_em:new Date().toISOString()};
@@ -2061,7 +2061,7 @@ async function registrarAtividade(){
   var btn=document.getElementById('atRegistrar');btn.disabled=true;
   var r=await _sb.from('atividades').insert({canal:document.getElementById('atCanal').value,descricao:desc,pessoa_id:state.atPessoa?state.atPessoa.id:null});
   btn.disabled=false;
-  if(r.error){showToast('Erro: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
+  if(r.error){showToast('Não foi possível registrar a atividade: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   showToast('Atividade registrada às '+horaDe(new Date().toISOString())+'.','success');
   document.getElementById('atDesc').value='';state.atPessoa=null;
   document.getElementById('atClienteSel').style.display='none';document.getElementById('atCliente').style.display='';
@@ -2622,8 +2622,8 @@ async function init(){
   tickRelogio();setInterval(tickRelogio,1000);
   var alvo=new URLSearchParams(location.search).get('aba');if(alvo)trocarAba(alvo);
 }
-init().catch(function(e){showToast('Erro ao abrir o ponto: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
+init().catch(function(e){showToast('Não foi possível abrir o ponto: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
-<script src="saga_ponto_afastamentos.js?v=202612030111"></script>
+<script src="saga_ponto_afastamentos.js?v=202612030120"></script>
 </body>
 </html>

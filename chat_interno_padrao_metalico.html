@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612030111"></script>
+<script src="saga_guard.js?v=202612030120"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMMADV | Chat Interno</title>
+<title>VMMADV | Chat interno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -357,7 +357,7 @@
     .seletor-papel button{padding:4px 6px;}
   }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612030111">
+<link rel="stylesheet" href="saga_tema.css?v=202612030120">
 </head>
 <body data-theme="dark">
 
@@ -374,7 +374,7 @@
     </div>
     <div id="secaoDireto">
       <span class="label-modal">Escolha com quem conversar:</span>
-      <input type="text" class="campo-modal" id="inputBuscaUsuario" placeholder="Filtrar pelo nome..." oninput="buscarUsuariosModal(this.value)" autocomplete="off">
+      <input type="text" class="campo-modal" id="inputBuscaUsuario" placeholder="Buscar pelo nome" oninput="buscarUsuariosModal(this.value)" autocomplete="off">
       <div id="resultadosBuscaUsuario" class="resultados-busca-modal" style="display:none"></div>
       <div id="usuarioSelecionadoInfo" class="usuario-selecionado-chip" style="display:none">
         <div class="av-mini" id="avSelDireto"></div>
@@ -386,7 +386,7 @@
       <input type="text" class="campo-modal" id="inputNomeGrupo" placeholder="Nome do grupo...">
       <span class="label-modal">Marque as pessoas do grupo:</span>
       <div id="chipsMembros" class="chips-membros"></div>
-      <input type="text" class="campo-modal" id="inputBuscaMembroGrupo" placeholder="Filtrar pelo nome..." oninput="carregarListaUsuariosGrupo()" autocomplete="off">
+      <input type="text" class="campo-modal" id="inputBuscaMembroGrupo" placeholder="Buscar pelo nome" oninput="carregarListaUsuariosGrupo()" autocomplete="off">
       <div id="membrosGrupoLista" class="lista-membros-modal" role="listbox" aria-multiselectable="true" aria-label="Colegas para o grupo"></div>
     </div>
     <div class="modal-gen-botoes" style="margin-top:18px;">
@@ -418,7 +418,7 @@
     <div class="legenda-papeis"><b>Administrador:</b> adiciona e remove pessoas, muda papéis, renomeia e apaga o grupo e qualquer mensagem. <b>Comentador:</b> envia mensagens e arquivos. <b>Leitor:</b> só lê e baixa arquivos.</div>
     <div id="secaoAdicionarMembros" style="display:none">
       <div class="grupo-secao-titulo">Adicionar pessoas</div>
-      <input type="text" class="campo-modal" id="inputAddMembro" placeholder="Filtrar pelo nome..." oninput="renderCandidatosGrupo(this.value)" autocomplete="off">
+      <input type="text" class="campo-modal" id="inputAddMembro" placeholder="Buscar pelo nome" oninput="renderCandidatosGrupo(this.value)" autocomplete="off">
       <div id="candidatosGrupo" class="resultados-busca-modal" style="display:none"></div>
     </div>
     <div class="acoes-grupo" id="acoesGrupo"></div>
@@ -455,10 +455,10 @@
   <div class="chat-area">
     <div class="lista-conversas" id="listaConversas">
       <div class="lista-conversas-header">
-        <h2>Chat Interno</h2>
+        <h2>Chat interno</h2>
         <div class="busca-conversa">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><line x1="20" y1="20" x2="16.5" y2="16.5" stroke="currentColor" stroke-width="2"/></svg>
-          <input type="text" id="inputBuscaConversa" placeholder="Buscar conversa..." oninput="filtrarConversas(this.value)">
+          <input type="text" id="inputBuscaConversa" placeholder="Buscar conversa" oninput="filtrarConversas(this.value)">
         </div>
       </div>
       <div class="abas-chat">
@@ -533,8 +533,8 @@
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612030111"></script>
-<script src="saga_chat_documentos.js?v=202612030111"></script>
+<script src="saga_ui.js?v=202612030120"></script>
+<script src="saga_chat_documentos.js?v=202612030120"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -711,7 +711,7 @@ function iniciaisConversa(c) {
 async function carregarConversas() {
   var res = await _sb.from('chat_conversas')
     .select('id,tipo,nome_grupo,finalidade,criado_em,criado_por_id,participantes:chat_participantes!conversa_id(usuario_id,papel,oculta_em,entrou_em)');
-  if (res.error) { showToast('Erro ao carregar conversas: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível carregar as conversas: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
 
   var convs = res.data || [];
   var ids = convs.map(function(c){ return c.id; });
@@ -864,7 +864,7 @@ function renderConversas() {
     if (c.lastMsg && !textoPrev) textoPrev = 'Arquivo enviado';
     var preview = c.lastMsg
       ? ((c.lastMsg.autor_id === state.meuInternoId ? 'Você: ' : '') + textoPrev.substring(0, 55))
-      : (c.souMembro ? 'Sem mensagens ainda' : 'Você não participa deste grupo');
+      : (c.souMembro ? 'Ainda não há mensagens' : 'Você não participa deste grupo');
     var hora = c.lastMsg ? fmtDataRelativa(c.lastMsg.criado_em) : '';
     var qtd = c.qtdNaoLidas || (c.temNaoLida ? 1 : 0);
     var badge = (state.mencoes[c.id] ? '<div class="badge-mencao" title="Alguém marcou você nesta conversa">@</div>' : '') +
@@ -897,7 +897,7 @@ function irParaMinhaMarcacao(convId) {
     }
   }
   _sb.rpc('chat_mencoes_lidas', { p_conversa: convId }).then(function(r){
-    if (r.error) { showToast('Não consegui tirar o aviso da marcação do sino: ' + esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message) || ''), 'aviso'); return; }
+    if (r.error) { showToast('Não foi possível marcar o aviso como lido no sino: ' + esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message) || ''), 'aviso'); return; }
     delete state.mencoes[convId];
     renderConversas();
     if (window.SagaUI) { if (SagaUI.contarDia) SagaUI.contarDia(); if (SagaUI.contarAvisos) SagaUI.contarAvisos(); }
@@ -1026,11 +1026,11 @@ async function carregarMensagens(conversaId, versao) {
     if (conv && conv.ocultaEm) q = q.gt('criado_em', conv.ocultaEm);
     var res = await q.order('criado_em', { ascending: false }).limit(200);
     if (versao !== versaoAberturaConversa || !state.conversaAtiva || state.conversaAtiva.id !== conversaId) return false;
-    if (res.error) { showToast('Erro ao carregar mensagens: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return false; }
+    if (res.error) { showToast('Não foi possível carregar as mensagens da conversa: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return false; }
     state.mensagens = (res.data || []).reverse();
     return true;
   } catch(e) {
-    if (versao === versaoAberturaConversa) showToast('Erro ao carregar mensagens: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
+    if (versao === versaoAberturaConversa) showToast('Não foi possível carregar as mensagens da conversa: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
     return false;
   }
 }
@@ -1098,8 +1098,8 @@ document.addEventListener('click', function(ev){
   function pronto(texto) { if (msg) substituirMensagemNaTela(msg); atualizarFaixaDocs(); if (texto) showToast(texto); }
   if (b.hasAttribute('data-cd-encaminhar')) { SagaChatDocs.encaminhar(a, function(_, texto){ pronto(texto); }); return; }
   b.disabled = true;
-  SagaChatDocs.ignorar(a).then(function(){ pronto('Marcado como não é documento de cliente.'); })
-    .catch(function(e){ b.disabled = false; showToast('Não marcou: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro'); });
+  SagaChatDocs.ignorar(a).then(function(){ pronto('O anexo foi retirado da lista de documentos de clientes.'); })
+    .catch(function(e){ b.disabled = false; showToast('Não foi possível retirar o anexo da lista de documentos: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro'); });
 });
 
 function acharAnexo(id) {
@@ -1314,7 +1314,7 @@ async function enviarMensagem() {
 
   if (res.error) {
     _enviando = false;
-    showToast('Erro ao enviar: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro');
+    showToast('Não foi possível enviar a mensagem: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro');
     textarea.value = texto;
     state.anexosPendentes = arquivos;
     renderAnexosPendentes();
@@ -1331,7 +1331,7 @@ async function enviarMensagem() {
     }
   }
   atualizarPreviewConversa(res.data);
-  if (marcados.length) _sb.rpc('chat_marcar', { p_mensagem: res.data.id, p_usuarios: marcados }).then(function(r){ if (r.error) showToast('A mensagem foi enviada, mas o aviso de marcação não: ' + esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message) || ''), 'aviso'); });
+  if (marcados.length) _sb.rpc('chat_marcar', { p_mensagem: res.data.id, p_usuarios: marcados }).then(function(r){ if (r.error) showToast('A mensagem foi enviada. Não foi possível avisar as pessoas marcadas: ' + esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message) || ''), 'aviso'); });
 
   if (arquivos.length) {
     var aviso = document.getElementById('enviandoAnexos');
@@ -1353,7 +1353,7 @@ async function enviarMensagem() {
     recolherAvisoChat(aviso,true);
     msg.anexos = enviados;
     substituirMensagemNaTela(msg);
-    if (falhas.length) showToast('Falha ao enviar: ' + falhas.join(', '), 'erro');
+    if (falhas.length) showToast('Não foi possível enviar estes anexos: ' + falhas.join(', '), 'erro');
     // Mensagem so de arquivos que nao subiram: remove a mensagem vazia
     if (!conteudo && !enviados.length) await _sb.from('chat_mensagens').delete().eq('id', msg.id);
   }
@@ -1493,7 +1493,7 @@ async function salvarEdicao(id) {
   var novo = aplicarTokens(ta.value.trim(), state.mencoesEdicao);
   if (!novo) { showToast('A mensagem não pode estar vazia.', 'aviso'); return; }
   var res = await _sb.from('chat_mensagens').update({ conteudo: novo, editada: true }).eq('id', id);
-  if (res.error) { showToast('Erro ao editar: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível salvar a edição da mensagem: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
   var idx = state.mensagens.findIndex(function(m){ return m.id === id; });
   if (idx !== -1) { state.mensagens[idx].conteudo = novo; state.mensagens[idx].editada = true; }
   state.editandoMsgId = null;
@@ -1520,7 +1520,7 @@ async function confirmarExclusao() {
   var caminhos = ((alvo && alvo.anexos) || []).map(function(a){ return a.caminho_storage; });
   if (caminhos.length) await _sb.storage.from('chat-anexos').remove(caminhos);
   var res = await _sb.from('chat_mensagens').delete().eq('id', id);
-  if (res.error) { showToast('Erro ao excluir: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível excluir a mensagem: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
   state.mensagens = state.mensagens.filter(function(m){ return m.id !== id; });
   var el = document.querySelector('[data-msg-id="' + id + '"]');
   if (el) el.remove();
@@ -1915,7 +1915,7 @@ async function salvarNomeGrupo() {
   var nome = document.getElementById('inputRenomearGrupo').value.trim();
   if (!nome) { showToast('Informe o nome do grupo.', 'aviso'); return; }
   var res = await _sb.from('chat_conversas').update({ nome_grupo: nome }).eq('id', state.conversaAtiva.id);
-  if (res.error) { showToast('Erro ao renomear: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível renomear o grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
   await recarregarConversaAtiva();
   renderGerenciarGrupo();
   showToast('Nome do grupo atualizado.', 'sucesso');
@@ -1939,7 +1939,7 @@ function pedirRemoverMembro(usuarioId) {
   pedirConfirmacao('Remover ' + nome + ' do grupo? A pessoa deixa de ver as mensagens e arquivos do grupo.', 'Remover', async function(){
     var res = await _sb.from('chat_participantes').delete()
       .eq('conversa_id', state.conversaAtiva.id).eq('usuario_id', usuarioId);
-    if (res.error) { showToast('Erro ao remover: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+    if (res.error) { showToast('Não foi possível remover a pessoa do grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
     await recarregarConversaAtiva();
     abrirGerenciarGrupo();
   });
@@ -1961,7 +1961,7 @@ function renderCandidatosGrupo(termo) {
 
 async function adicionarMembro(usuarioId) {
   var res = await _sb.from('chat_participantes').insert({ conversa_id: state.conversaAtiva.id, usuario_id: usuarioId, papel: 'comentador' });
-  if (res.error) { showToast('Erro ao adicionar: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível adicionar a pessoa ao grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
   document.getElementById('inputAddMembro').value = '';
   document.getElementById('candidatosGrupo').style.display = 'none';
   await recarregarConversaAtiva();
@@ -2022,7 +2022,7 @@ async function init() {
       if (!document.hidden && state.conversaAtiva) marcarComoLida(state.conversaAtiva.id);
     });
   } catch(e) {
-    showToast('Erro ao inicializar: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
+    showToast('Não foi possível abrir o chat: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
   }
 }
 

@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612030111',itens:[
+{d:'2026-12-02',versao:'202612030120',itens:[
  'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve as petições pelos modelos do SAGA. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
  'Ao pedir uma peça que nenhuma das duas faz (recurso, contrarrazões, memoriais), aparece um aviso.',
  'Intimações por e-mail: agora chegam só pelo robô do próprio SAGA, de hora em hora. A Saúde do sistema mostra a leitura antiga como desligada, sem aviso falso.',
@@ -59,7 +59,9 @@ window.SAGA_ATUALIZACOES=[
  'Autos para baixar: novo botão "+ Pedido imediato" e "Pedir agora" em cada processo da lista: escolher qualquer processo do sistema e enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa (só o Dr. Victor e a Hevelyn).',
  'Pedido imediato: com "Fazer agora", a Luísa ou a Renata são chamadas na hora; a resposta chega em Para aprovar e nada sai do escritório sem aprovação.',
  'Pedido imediato: a busca do processo ficou rápida e passou a achar pelo código VMM, pelo número do processo (inteiro ou só um pedaço, com ou sem pontos), pelo CPF e pelo nome do cliente.'
-]},
+,
+ 'Revisão de textos em Ponto, Chat, Marketing e Colaboradores: palavras mais claras e mensagens de erro que dizem o que não deu certo.',
+ 'Colaboradores: "Resetar senha" agora se chama "Redefinir senha".']},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',

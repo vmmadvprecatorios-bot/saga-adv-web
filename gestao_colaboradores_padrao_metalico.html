@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612030111"></script>
+<script src="saga_guard.js?v=202612030120"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMMADV | Gestão de Colaboradores</title>
+<title>VMMADV | Gestão de colaboradores</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -89,7 +89,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media (min-resolution:100000dppx){*,*:before,*:after{transition:none!important;animation:none!important}}
 .perfil-dd{position:relative}.perfil-dd-btn{width:100%;height:38px;padding:0 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left;color:var(--text)}.perfil-dd-btn svg{color:var(--gold);flex-shrink:0;transition:transform .2s}.perfil-dd.open .perfil-dd-btn svg{transform:rotate(180deg)}.perfil-dd-menu{display:none;position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow-y:auto;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--panel-solid);box-shadow:0 12px 30px rgba(0,0,0,.35)}.perfil-dd.open .perfil-dd-menu{display:block}.perfil-dd-item{display:block;width:100%;padding:8px 10px;border-radius:7px;background:none;border:0;color:var(--text);font:inherit;font-size:11px;text-align:left;cursor:pointer}.perfil-dd-item:hover{background:var(--panel-2)}.perfil-dd-item.sel{color:var(--gold);font-weight:600}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612030111">
+<link rel="stylesheet" href="saga_tema.css?v=202612030120">
 </head>
 <body data-theme="dark">
 
@@ -100,7 +100,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <div class="sidebar" id="sidebarSaga"></div>
     <main class="content">
       <section class="page-head">
-        <div class="page-title-stack"><h1>Gestão de Colaboradores</h1><p class="page-sub">Controle de acessos, status e segurança de credenciais da equipe.</p></div>
+        <div class="page-title-stack"><h1>Gestão de colaboradores</h1><p class="page-sub">Gerencie os cadastros e os acessos da equipe.</p></div>
         <button class="btn-primary" id="btnConvidarColaborador"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Convidar Colaborador</button>
         <div class="security-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="1.7"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Senhas são protegidas por segurança. Esta interface permite apenas resetar, nunca visualizar credenciais.</span></div>
       </section>
@@ -153,7 +153,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <article class="guest-panel panel" id="guestPanel"></article>
 </section>
 
-<div class="modal-overlay" id="resetModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h2 id="resetModalTitle">Resetar senha</h2><p id="resetModalSubtitle"></p></div><button class="modal-close" data-close="resetModal">✕</button></div><div class="modal-body" id="resetModalBody"></div><div class="modal-foot"><button class="btn-secondary" data-close="resetModal">Cancelar</button><button class="btn-danger" id="confirmResetButton">Confirmar reset</button></div></div></div>
+<div class="modal-overlay" id="resetModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h2 id="resetModalTitle">Redefinir senha</h2><p id="resetModalSubtitle"></p></div><button class="modal-close" data-close="resetModal">✕</button></div><div class="modal-body" id="resetModalBody"></div><div class="modal-foot"><button class="btn-secondary" data-close="resetModal">Cancelar</button><button class="btn-danger" id="confirmResetButton">Confirmar redefinição</button></div></div></div>
 <div class="modal-overlay" id="historyModal"><div class="modal wide"><div class="modal-head"><div class="modal-title-stack"><h2 id="historyModalTitle">Histórico de senha</h2><p>Registro de metadados de segurança. Nenhuma senha é exibida.</p></div><button class="modal-close" data-close="historyModal">✕</button></div><div class="modal-body"><div id="historyModalBody"></div><div class="pagination" id="historyPagination"></div></div><div class="modal-foot"><button class="btn-secondary" data-close="historyModal">Fechar</button></div></div></div>
 <div class="modal-overlay" id="confirmStatusModal"><div class="modal small"><div class="modal-head"><div class="modal-title-stack"><h2>Alterar status do colaborador</h2><p id="confirmStatusText"></p></div><button class="modal-close" data-close="confirmStatusModal">✕</button></div><div class="modal-foot"><button class="btn-secondary" data-close="confirmStatusModal">Cancelar</button><button class="btn-danger" id="confirmStatusButton">Desligar colaborador</button></div></div></div>
 <div class="modal-overlay" id="excluirAcessoModal"><div class="modal small"><div class="modal-head"><div class="modal-title-stack"><h2>Excluir acesso definitivamente</h2><p>O login de <strong id="excluirAcessoNome"></strong> será apagado e o e-mail ficará livre. Esta ação não pode ser desfeita. O nome continua no histórico de processos, tarefas, comentários e ponto. Para voltar a ter acesso, a pessoa precisará de um novo convite.</p></div><button class="modal-close" data-close="excluirAcessoModal">✕</button></div><div class="modal-body" style="padding:0 20px 16px"><label for="excluirAcessoConfirmacao" style="display:block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Para confirmar, digite EXCLUIR</label><input type="text" id="excluirAcessoConfirmacao" autocomplete="off" placeholder="EXCLUIR" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font:inherit;font-size:12px"></div><div class="modal-foot"><button class="btn-secondary" data-close="excluirAcessoModal">Cancelar</button><button class="btn-danger" id="confirmExcluirAcessoButton" disabled>Excluir acesso</button></div></div></div>
@@ -161,7 +161,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <div class="modal">
     <div class="modal-head">
       <div class="modal-title-stack">
-        <h2>Convidar Colaborador</h2>
+        <h2>Convidar colaborador</h2>
         <p>O colaborador receberá por e-mail um link para criar a senha de acesso.</p>
       </div>
       <button class="modal-close" data-close="inviteModal">&#10005;</button>
@@ -226,8 +226,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 <!-- Supabase JS SDK v2 (UMD) — apenas Anon Key (Publishable Key) no frontend -->
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612030111"></script>
-<script src="saga_roscas.js?v=202612030111"></script>
+<script src="saga_ui.js?v=202612030120"></script>
+<script src="saga_roscas.js?v=202612030120"></script>
 
 <script>
 // ============================================================
@@ -272,7 +272,7 @@ function closeModal(id){document.getElementById(id).classList.remove('open');}
 function positionPortalMenu(menu,anchor){var rect=anchor.getBoundingClientRect();var menuHeight=menu.offsetHeight||150;var top=rect.bottom+7;if(top+menuHeight>window.innerHeight-12&&rect.top-menuHeight-7>12)top=rect.top-menuHeight-7;menu.style.top=Math.max(12,top)+'px';menu.style.left=Math.max(12,rect.right-menu.offsetWidth)+'px';}
 function getEmployee(id){return state.employees.find(function(e){return e.id===id;});}
 function avatarColor(nome){var m={'Jurídico':'#4b8af5','Administrativo':'#6fa3d8','Estagiário':'#5dd8a0','Captação':'#e8b84c','Marketing':'#d7a1e5','Financeiro':'#8ca8e8','Administrador':'#6fa2ff'};return m[nome]||'#8b93a8';}
-function tipoLabel(tipo){return {convite_aceito:'Aceite do convite',reset_admin:'Reset pelo administrador',reset_proprio:'Troca pelo colaborador',primeira_senha:'Primeira senha'}[tipo]||tipo;}
+function tipoLabel(tipo){return {convite_aceito:'Aceite do convite',reset_admin:'Redefinição pelo administrador',reset_proprio:'Troca pelo colaborador',primeira_senha:'Primeira senha'}[tipo]||tipo;}
 function tipoKind(tipo){return (tipo==='reset_admin')?'admin':'self';}
 
 // ── Supabase: carregar colaboradores ──────────────────────────
@@ -312,7 +312,7 @@ async function loadEmployees(){
       };
     });
   }catch(e){
-    showToast('Erro ao carregar colaboradores: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'verifique sua conexão.'),'error');
+    showToast('Não foi possível carregar os colaboradores: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'verifique sua conexão.'),'error');
     state.employees = [];
   }
   state.loading = false;
@@ -481,7 +481,7 @@ function openActionMenu(employeeId, anchor){
   if(!emp) return;
   var menu = document.getElementById('actionMenuPortal');
   menu.innerHTML =
-    '<button data-reset-password="'+emp.id+'"><span>↻</span> Resetar senha</button>' +
+    '<button data-reset-password="'+emp.id+'"><span>↻</span> Redefinir senha</button>' +
     '<button data-view-history="'+emp.id+'"><span>◌</span> Ver histórico de senha</button>' +
     (emp.protected || !state.souAdmin ? '' : '<button data-excluir-acesso="'+emp.id+'" style="color:var(--danger)"><span>✕</span> Excluir acesso definitivamente</button>');
   menu.classList.add('open');
@@ -580,20 +580,20 @@ function openResetModal(employeeId){
   if(!emp || emp.protected){showToast('Sócio/Admin não pode ter a senha alterada por aqui.','error');return;}
   state.resetEmployeeId = employeeId;
   state.resetReason = 'Solicitação do colaborador';
-  document.getElementById('resetModalTitle').textContent = 'Resetar senha de '+emp.nome;
+  document.getElementById('resetModalTitle').textContent = 'Redefinir senha de '+emp.nome;
   document.getElementById('resetModalSubtitle').textContent = 'A senha atual não será exibida nem recuperada.';
   document.getElementById('resetModalBody').innerHTML =
     '<div class="warning-card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="1.6"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '<span>Um link de redefinição de senha será enviado para <b>'+esc(emp.email)+'</b>. A senha atual continuará válida até que o link seja usado. O colaborador será solicitado a criar uma nova senha ao clicar no link.</span></div>' +
     '<div class="field-grid" style="margin-top:16px">' +
-    '<div class="field-group full"><label for="resetReasonField">Motivo do reset</label>' +
+    '<div class="field-group full"><label for="resetReasonField">Motivo da redefinição</label>' +
     '<select class="field" id="resetReasonField" style="height:38px">' +
     '<option value="Solicitação do colaborador">Solicitação do colaborador</option>' +
     '<option value="Esqueceu a senha">Esqueceu a senha</option>' +
     '<option value="Medida de segurança preventiva">Medida de segurança preventiva</option>' +
     '<option value="Outro">Outro</option>' +
     '</select></div>' +
-    '<div class="field-group full" id="otherReasonWrap" hidden><label for="otherReason">Descreva o motivo</label><textarea id="otherReason" class="textarea" placeholder="Informe o motivo do reset"></textarea></div>' +
+    '<div class="field-group full" id="otherReasonWrap" hidden><label for="otherReason">Descreva o motivo</label><textarea id="otherReason" class="textarea" placeholder="Informe o motivo da redefinição"></textarea></div>' +
     '</div>';
   document.getElementById('resetReasonField').addEventListener('change', function(e){
     state.resetReason = e.target.value;
@@ -639,10 +639,10 @@ async function confirmReset(){
     closeModal('resetModal');
     showToast('Link de redefinição enviado para <b>'+esc(emp.email)+'</b>.', 'success');
   }catch(e){
-    showToast('Erro ao enviar link de reset: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'tente novamente.'),'error');
+    showToast('Não foi possível enviar o link de redefinição de senha: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'tente novamente.'),'error');
   }finally{
     btn.disabled = false;
-    btn.textContent = 'Confirmar reset';
+    btn.textContent = 'Confirmar redefinição';
   }
 }
 
@@ -666,7 +666,7 @@ async function openHistoryModal(employeeId){
     if(r.error) throw r.error;
     state.historyItems = r.data || [];
   }catch(e){
-    showToast('Erro ao carregar histórico: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');
+    showToast('Não foi possível carregar o histórico de redefinições de senha: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');
     state.historyItems = [];
   }
   state.historyLoading = false;
@@ -693,7 +693,7 @@ function renderHistory(){
     '<div class="empty-state"><svg width="31" height="31" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.5"/></svg><h3>Sem histórico de trocas</h3><p>Este colaborador ainda não alterou a senha desde a criação da conta.</p></div>';
 
   document.getElementById('historyPagination').innerHTML = list.length > size ?
-    '<span class="pagination-note">'+list.length+' registro(s)</span><div class="page-pages">' +
+    '<span class="pagination-note">Total de registros: '+list.length+'</span><div class="page-pages">' +
     Array.from({length:pages},function(_,i){return '<button class="page-pill '+(i+1===state.historyPage?'active':'')+'" data-history-page="'+(i+1)+'">'+(i+1)+'</button>';}).join('') +
     '</div>' : '';
 
@@ -712,7 +712,7 @@ function renderGuest(){
         '<div class="guest-success-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="1.7"/></svg></div>' +
         '<h1>Verifique seu e-mail</h1>' +
         '<p class="lead">Se o e-mail informado estiver cadastrado, você receberá um link para redefinir sua senha em poucos minutos.</p>' +
-        '<button class="btn-primary guest-action" id="backLoginButton">Voltar para o login</button>';
+        '<button class="btn-primary guest-action" id="backLoginButton">Voltar à tela de entrada</button>';
       document.getElementById('backLoginButton').addEventListener('click', function(){window.location.href='login_padrao_metalico.html';});
       return;
     }
@@ -724,7 +724,7 @@ function renderGuest(){
       '<div class="field-group"><label for="forgotEmail">E-mail cadastrado</label><input class="field" id="forgotEmail" type="email" placeholder="nome@vmmadv.com.br" required></div>' +
       '<button class="btn-primary guest-action" type="submit">Enviar link de redefinição</button>' +
       '</form>' +
-      '<p class="guest-footer">Lembrou a senha? <button id="guestLoginLink">Voltar para o login</button></p>';
+      '<p class="guest-footer">Lembrou a senha? <button id="guestLoginLink">Voltar à tela de entrada</button></p>';
     document.getElementById('guestLoginLink').addEventListener('click', function(){window.location.href='login_padrao_metalico.html';});
     document.getElementById('forgotForm').addEventListener('submit', async function(e){
       e.preventDefault();
@@ -760,7 +760,7 @@ function renderGuest(){
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
       '<span><b>Protótipo visual.</b> Nenhuma senha foi alterada. O fluxo real é executado por <code>reset_senha_padrao_metalico.html</code>.</span>' +
       '</div>' +
-      '<button class="btn-primary guest-action" id="goLoginButton">Ir para o login</button>';
+      '<button class="btn-primary guest-action" id="goLoginButton">Abrir a tela de entrada</button>';
     document.getElementById('goLoginButton').addEventListener('click', function(){window.location.href='login_padrao_metalico.html';});
     return;
   }
@@ -944,7 +944,7 @@ async function sendInvite(){
     else showToast(esc(envio.msg), 'error');
     loadEmployees();
   } catch(e) {
-    showToast('Erro ao registrar convite: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| 'verifique sua conexão.'), 'error');
+    showToast('Não foi possível registrar o convite: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| 'verifique sua conexão.'), 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Enviar Convite';
@@ -1018,7 +1018,7 @@ function renderEquipe(){
   document.querySelectorAll('[data-eq-remover]').forEach(function(b){b.addEventListener('click',function(){removerPessoa(b.dataset.eqRemover);});});
 }
 async function atualizarEquipe(){
-  try{await carregarEquipe();equipe.carregada=true;}catch(e){showToast('Erro ao carregar a equipe: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
+  try{await carregarEquipe();equipe.carregada=true;}catch(e){showToast('Não foi possível carregar a equipe: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
   renderEquipe();
 }
 function eqConfirmar(titulo,texto,botao){
@@ -1115,14 +1115,14 @@ async function convidarPessoa(id,btn,silencioso){
 async function convidarTodos(){
   var pend=equipe.lista.filter(eqPendente);
   if(!pend.length)return;
-  if(!await eqConfirmar('Convidar todos','Enviar o convite para '+pend.length+' pessoa(s) sem conta: '+pend.map(function(x){return x.u.nome_completo;}).join(', ')+'?','Enviar convites'))return;
+  if(!await eqConfirmar('Convidar todos','Enviar convites para pessoas sem conta. Total: '+pend.length+'. Pessoas selecionadas: '+pend.map(function(x){return x.u.nome_completo;}).join(', ')+'?','Enviar convites'))return;
   var bt=document.getElementById('eqConvidarTodos');bt.disabled=true;
   var ok=0,falhas=[];
   for(var i=0;i<pend.length;i++){
     bt.textContent='Enviando '+(i+1)+' de '+pend.length+'…';
     if(await convidarPessoa(pend[i].u.id,null,true))ok++;else falhas.push((pend[i].u.nome_completo||pend[i].u.email)+' ('+pend[i].erroEnvio+')');
   }
-  showToast(ok+' convite(s) enviado(s)'+(falhas.length?'. Falharam: '+esc(falhas.join('; ')):'.'),falhas.length?'error':'success');
+  showToast('Convites enviados: '+ok+(falhas.length?'. Falharam: '+esc(falhas.join('; ')):'.'),falhas.length?'error':'success');
   await atualizarEquipe();
 }
 async function removerPessoa(id){
@@ -1130,7 +1130,7 @@ async function removerPessoa(id){
   if(!await eqConfirmar('Remover da equipe','Remover '+(x.u.nome_completo||x.u.email)+' do pré-cadastro? O convite pendente é cancelado. Se depois quiser incluir de novo, é só cadastrar outra vez.','Remover'))return;
   var r=await _sb.rpc('equipe_remover',{p_usuario:id});
   if(r.error||!r.data||!r.data.ok){showToast(esc((r.data&&r.data.mensagem)||(r.error&&(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))||'Erro ao remover.'),'error');return;}
-  showToast('Removido(a) da equipe.','success');await atualizarEquipe();await loadEmployees();renderEmployees();
+  showToast('Cadastro removido da equipe.','success');await atualizarEquipe();await loadEmployees();renderEmployees();
 }
 // ============================================================
 // CONTROLE DE ACESSO (T29): horario e local de entrada da equipe
@@ -1185,7 +1185,7 @@ function renderAcesso(){
 async function atualizarAcesso(){try{await carregarAcesso();}catch(e){showToast('Erro ao carregar o controle de acesso: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');return;}renderAcesso();}
 async function salvarConfigAcesso(){
   var ini=eqMin(document.getElementById('acInicio').value),fim=eqMin(document.getElementById('acFim').value),ligar=document.getElementById('acAtivo').checked;
-  if(ini==null||fim==null||fim<=ini){showToast('Informe um horário de início e fim válido.','error');return;}
+  if(ini==null||fim==null||fim<=ini){showToast('Informe horários válidos de início e fim.','error');return;}
   if(ligar&&!acesso.cfg.acesso_ativo&&!await eqConfirmar('Ligar o controle de acesso','A partir de agora, a equipe só entra no sistema em dias úteis, das '+acHm(ini)+' às '+acHm(fim)+(document.getElementById('acLocal').checked?', e do escritório (ou em home office aprovado)':'')+'. Quem estiver fora disso sai do sistema em até 30 minutos. Você não é afetado. Ligar?','Ligar'))return;
   var r=await _sb.from('ponto_config').update({acesso_ativo:ligar,acesso_inicio_min:ini,acesso_fim_min:fim,acesso_exigir_local:document.getElementById('acLocal').checked}).eq('id',true);
   if(r.error){showToast('Erro ao salvar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
@@ -1221,7 +1221,7 @@ async function trocarAbaColab(aba){
   document.querySelectorAll('[data-aba-col]').forEach(function(b){b.classList.toggle('active',b.dataset.abaCol===aba);});
   var jaTinha=!!equipe.carregada;
   if(aba==='equipe'&&!jaTinha){
-    try{await carregarEquipe();equipe.carregada=true;}catch(e){showToast('Erro ao carregar a equipe: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
+    try{await carregarEquipe();equipe.carregada=true;}catch(e){showToast('Não foi possível carregar a equipe: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');}
     if(abaColabAtual!=='equipe')return; // a pessoa já trocou de aba enquanto carregava
     renderEquipe();
   }
