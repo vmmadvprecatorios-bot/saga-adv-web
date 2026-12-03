@@ -39,17 +39,29 @@
     // 02/12: Abrir tudo / Recolher tudo / Um de cada vez, SÓ dos blocos daquele módulo (botões finos)
     '.fm-tit{flex-wrap:wrap}',
     '.fm-acoes{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}',
+    // 03/12/2026 (Dr. Victor: "os botões ficaram grandes demais para essa barra; o texto quase não se lê"): botões de 24 px,
+    // na MESMA linha do título nos dois módulos; letra 10,5 px peso 500 na cor do texto (o degradê do título metalizado NÃO
+    // passa para eles: text-fill próprio). Coluna estreita (Painel lateral): Abrir/Recolher viram só a setinha (com o nome
+    // no title e no aria-label) para caber na linha.
+    '.fm-tit{flex-wrap:nowrap;container-type:inline-size;container-name:fmtit}',
+    '.fm-acoes{gap:4px;flex-wrap:nowrap;flex:none}',
     '.fm-tit[data-fechado="1"] .fm-acoes{display:none}',
     '.fm-mini{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;min-height:28px;border:1px solid var(--border-soft);border-radius:999px;background:var(--sb-sec,color-mix(in srgb,var(--text) 4%,transparent));color:var(--muted);font:inherit;font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s,background-color .2s}',
+    '.fm-mini{height:24px;min-height:24px;padding:0 9px;gap:4px;font-size:10.5px;font-weight:500;line-height:1;color:var(--text);border-color:var(--border);-webkit-text-fill-color:currentColor;background-clip:border-box}',
+    '.fm-res{-webkit-text-fill-color:currentColor}',
+    '.fm-curto{display:none}',
+    '@container fmtit (max-width:470px){.fm-mini[data-mod-blocos] .fm-rot{display:none}.fm-mini[data-mod-blocos]{width:22px;padding:0;justify-content:center}.fm-mini[data-mod-sanfona]{padding:0 7px}.fm-longo{display:none}.fm-curto{display:inline}[data-mod-alternar]{letter-spacing:.07em!important;gap:6px!important}.fm-acoes{gap:3px}}',
+    'body[data-theme="dark"] .fm-tit [data-mod-alternar]{color:var(--gold-light,var(--gold))}',
+    'html.saga-metal body[data-theme="dark"] .fm-tit{background-image:linear-gradient(90deg,var(--gold-light),color-mix(in srgb,var(--gold-light) 60%,#fff) 45%,var(--gold-light) 70%,color-mix(in srgb,var(--gold-light) 85%,#000))}',
     '.fm-mini:hover{color:var(--text);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}',
     '.fm-mini:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
     '.fm-mini.active{color:var(--text);border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 16%,transparent)}',
-    '.fm-chave{position:relative;display:inline-block;width:26px;height:14px;border-radius:999px;background:color-mix(in srgb,var(--text) 18%,transparent);transition:background-color .26s cubic-bezier(.22,.78,.25,1);flex:none}',
-    '.fm-chave::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--text);opacity:.75;transition:transform .26s cubic-bezier(.22,.78,.25,1)}',
+    '.fm-chave{position:relative;display:inline-block;width:20px;height:11px;border-radius:999px;background:color-mix(in srgb,var(--text) 18%,transparent);transition:background-color .26s cubic-bezier(.22,.78,.25,1);flex:none}',
+    '.fm-chave::after{content:"";position:absolute;top:2px;left:2px;width:7px;height:7px;border-radius:50%;background:var(--text);opacity:.75;transition:transform .26s cubic-bezier(.22,.78,.25,1)}',
     '.fm-mini.active .fm-chave{background:color-mix(in srgb,var(--gold) 70%,transparent)}',
-    '.fm-mini.active .fm-chave::after{transform:translateX(12px);opacity:1}',
+    '.fm-mini.active .fm-chave::after{transform:translateX(9px);opacity:1}',
     'html.saga-sem-movimento .fm-chave,html.saga-sem-movimento .fm-chave::after,html.saga-sem-movimento .fm-mini{transition:none}',
-    '@media(max-width:760px){.fm-tit [data-mod-alternar]{min-height:40px}.fm-mini{min-height:40px;padding:6px 12px}.fm-acoes{margin-left:0;width:100%}}',
+    '@media(max-width:760px){.fm-tit [data-mod-alternar]{min-height:40px}.fm-mini{height:auto;min-height:40px;padding:6px 12px}.fm-acoes{margin-left:0;width:100%;flex-wrap:wrap}.fm-tit{flex-wrap:wrap}}',
     'html.saga-sem-movimento .fm-seta{transition:none}',
     '.coluna-lateral>.fm-tit{grid-column:1/-1}',
     // celular (ficha estreita): as colunas não valem (cartões empilhados); cada módulo recolhe no próprio cartão
@@ -70,9 +82,9 @@
     cab.insertBefore(emb,abas||null);
     function titulo(el,k,nome){var t=document.createElement('div');t.className='fm-tit';t.setAttribute('data-mod',k);
       var acoes=k==='topo'?'':'<span class="fm-acoes" role="group" aria-label="Blocos deste módulo">'+
-        '<button type="button" class="fm-mini" data-mod-blocos="abrir" data-col="'+k+'" title="Abrir todos os blocos deste módulo">▾ Abrir tudo</button>'+
-        '<button type="button" class="fm-mini" data-mod-blocos="recolher" data-col="'+k+'" title="Recolher todos os blocos deste módulo">▸ Recolher tudo</button>'+
-        '<button type="button" class="fm-mini" role="switch" aria-checked="false" data-mod-sanfona="'+k+'" title="Ligada: abrir um bloco fecha sozinho o que estava aberto neste módulo"><span class="fm-chave" aria-hidden="true"></span>Um de cada vez</button></span>';
+        '<button type="button" class="fm-mini" data-mod-blocos="abrir" data-col="'+k+'" title="Abrir todos os blocos deste módulo" aria-label="Abrir todos os blocos deste módulo"><span aria-hidden="true">▾</span><span class="fm-rot">Abrir tudo</span></button>'+
+        '<button type="button" class="fm-mini" data-mod-blocos="recolher" data-col="'+k+'" title="Recolher todos os blocos deste módulo" aria-label="Recolher todos os blocos deste módulo"><span aria-hidden="true">▸</span><span class="fm-rot">Recolher tudo</span></button>'+
+        '<button type="button" class="fm-mini" role="switch" aria-checked="false" aria-label="Um de cada vez" data-mod-sanfona="'+k+'" title="Ligada: abrir um bloco fecha sozinho o que estava aberto neste módulo"><span class="fm-chave" aria-hidden="true"></span><span class="fm-longo">Um de cada vez</span><span class="fm-curto" aria-hidden="true">1 por vez</span></button></span>';
       t.innerHTML='<button type="button" data-mod-alternar="'+k+'" aria-expanded="true">'+SETA+nome+'</button><span class="fm-res"></span>'+acoes;
       el.insertBefore(t,el.firstChild);return t;}
     var tCab=titulo(cab,'topo','Cliente'),tMeio=titulo(meio,'meio','Processo'),tLado=titulo(lado,'lado','Painel lateral');
