@@ -654,6 +654,7 @@ function ligar(){
     var ax=e.target.closest('[data-anexar-autos]');if(ax){var en2=P.lista.filter(function(x){return x.id===ax.dataset.anexarAutos;})[0];
       if(!en2)return;if(!window.SagaAutos||!SagaAutos.anexarERefazer){toast('O envio dos autos não carregou nesta tela (atualize a página).','error');return;}
       SagaAutos.anexarERefazer({processo_id:en2.processo_id,pessoa_id:en2.pessoa_id,cliente:en2.cliente,codigo:en2.codigo,numero:en2.numero},en2,carregar);return;}
+    var pf2=e.target.closest('[data-protocolei-f]');if(pf2){abrirJanela({id:pf2.dataset.protocoleiF,titulo:pf2.dataset.titulo},'protocolei');return;}
     var pr=e.target.closest('[data-protocolei]');if(pr){var en=P.lista.filter(function(x){return x.id===pr.dataset.protocolei;})[0];if(en)abrirJanela(en,'protocolei');return;}
     var b=e.target.closest('[data-aprovar],[data-ajustar],[data-reprovar]');if(!b)return;
     var id=b.dataset.aprovar||b.dataset.ajustar||b.dataset.reprovar,ent=P.lista.filter(function(x){return x.id===id;})[0];if(!ent)return;
