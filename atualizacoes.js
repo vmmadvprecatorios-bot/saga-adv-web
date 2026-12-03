@@ -11,10 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612030115',itens:[
-  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
+{d:'2026-12-03',versao:'202612030156',itens:[
+  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
+  'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.'
 ]},
-{d:'2026-12-02',versao:'202612030201',itens:[
+{d:'2026-12-02',versao:'202612030208',itens:[
  'Minhas Tarefas (e os outros quadros) sem travar ao rolar e ao passar o mouse, sobretudo nas cores de Vidro com o fundo animado: o fundo animado agora descansa enquanto a pessoa rola ou mexe o mouse e volta logo depois.',
  'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve todas as petições. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
  'A Renata agora faz TODAS as petições, inclusive recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando faltam os autos, ela diz exatamente o que subir.',
