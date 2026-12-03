@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612021953"></script>
+<script src="saga_guard.js?v=202612030146"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -392,7 +392,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
 .gasto-linha .nao-soma{font-size:9.5px;font-weight:500;color:var(--muted);border:1px dashed var(--border-soft);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
 @media(max-width:700px){.mp-graf{height:180px}.mp-rank{grid-template-columns:1fr}.mp-robo .acoes{width:100%}.mp .mp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612021953">
+<link rel="stylesheet" href="saga_tema.css?v=202612030146">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -479,7 +479,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
       <div class="campo"><label for="mcInicio">Início</label><input id="mcInicio" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
       <div class="campo"><label for="mcFim">Fim</label><input id="mcFim" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
     </div>
-    <div class="campo"><label for="mcObs">Observação</label><textarea id="mcObs" placeholder="Público, canais, metas..."></textarea></div>
+    <div class="campo"><label for="mcObs">Observação</label><textarea id="mcObs" placeholder="Público, canais e metas"></textarea></div>
     <div class="secao">Link do WhatsApp e origem dos clientes</div>
     <div class="grid2">
       <div class="campo"><label for="mcRede">Rede principal</label><select id="mcRede"></select></div>
@@ -556,7 +556,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
         <div class="secao">Histórico e comentários</div>
         <div class="mv-hist" id="mvHist"></div>
         <div class="mv-pino-aviso" id="mvPinoAviso" hidden></div>
-        <div class="campo"><label for="mvTexto" id="mvTextoLabel">Comentário</label><textarea id="mvTexto" placeholder="Escreva um comentário... use @ para marcar um colega"></textarea></div>
+        <div class="campo"><label for="mvTexto" id="mvTextoLabel">Comentário</label><textarea id="mvTexto" placeholder="Escreva um comentário. Use @ para marcar um colega."></textarea></div>
         <div class="mv-acoes" id="mvAcoes"></div>
       </div>
     </div>
@@ -593,7 +593,7 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
       <div class="campo"><label for="mtTese">Tese ligada (opcional)</label><select id="mtTese"></select></div>
       <div class="campo"><label for="mtCor">Cor</label><input id="mtCor" type="color" value="#c9a84c"></div>
     </div>
-    <div class="campo"><label for="mtDesc">Descrição (opcional)</label><textarea id="mtDesc" placeholder="Público, objetivo, o que a pasta reúne..."></textarea></div>
+    <div class="campo"><label for="mtDesc">Descrição (opcional)</label><textarea id="mtDesc" placeholder="Público, objetivo e conteúdo da pasta"></textarea></div>
   </div>
   <div class="modal-foot"><button class="btn-secondary" data-fechar="modalTema" type="button">Cancelar</button><button class="btn-primary" id="mtSalvar" type="button">Salvar pasta</button></div>
 </div></div>
@@ -634,12 +634,12 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612021953"></script>
-<script src="saga_texto.js?v=202612021953"></script>
-<script src="saga_roscas.js?v=202612021953"></script>
-<script src="saga_origem.js?v=202612021953"></script>
-<script src="saga_mencoes.js?v=202612021953"></script>
-<script src="saga_pdf.js?v=202612021953"></script>
+<script src="saga_ui.js?v=202612030146"></script>
+<script src="saga_texto.js?v=202612030146"></script>
+<script src="saga_roscas.js?v=202612030146"></script>
+<script src="saga_origem.js?v=202612030146"></script>
+<script src="saga_mencoes.js?v=202612030146"></script>
+<script src="saga_pdf.js?v=202612030146"></script>
 <script>
 /* =====================================================================
    MARKETING (dados reais do banco; bloco 144, 10/11/2026)
@@ -1001,7 +1001,7 @@ function renderBarraArtes(base){
 }
 function vazioArtes(){
   var p=state.pasta,txt;
-  if(!state.materiais.length)txt='<b>Nenhuma arte enviada ainda.</b><br>Use "+ Novo" &gt; "Arte ou vídeo" para mandar artes e vídeos para aprovação.';
+  if(!state.materiais.length)txt='<b>Ainda não há artes nem vídeos enviados.</b><br>Use "+ Novo" &gt; "Arte ou vídeo" para enviar artes e vídeos para aprovação.';
   else if(p.tipo==='aguardando')txt='<b>Nada aguardando aprovação.</b>';
   else if(state.busca.trim())txt='Nenhuma arte com "'+esc(state.busca.trim())+'" nesta pasta.';
   else txt='<b>Nenhuma arte nesta pasta.</b>'+(state.pode.matCriar&&p.tipo!=='sem'?'<br>Clique em "+ Enviar arte ou vídeo aqui".':'');
@@ -1107,7 +1107,7 @@ async function salvarDados(m,podeTudo,btn){
   if(link&&!/^https?:\/\//i.test(link)){showToast('Use o endereço completo da publicação, começando com https://.','error');document.getElementById('mdLink').focus();return;}
   var campos={canal_id:document.getElementById('mdCanal').value||null,publicar_em:d.iso,link_publicacao:link||null};
   if(podeTudo){
-    var nome=document.getElementById('mdNome').value.trim();if(!nome){showToast('Dê um nome à arte.','error');return;}
+    var nome=document.getElementById('mdNome').value.trim();if(!nome){showToast('Informe o nome da arte.','error');return;}
     Object.assign(campos,{nome_arquivo:nome,tipo_material:document.getElementById('mdTipo').value,campanha_id:document.getElementById('mdCamp').value||null,
       tema_id:document.getElementById('mdTema').value||null,legenda:document.getElementById('mdLegenda').value});
   }
@@ -1117,7 +1117,7 @@ async function salvarDados(m,podeTudo,btn){
   var r=await _sb.rpc('material_salvar',{p_material:m.id,p_campos:campos});
   btn.disabled=false;
   if(r.error){showToast('Não foi possível salvar os dados da arte. Confira os campos e tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
-  showToast('Dados salvos.','success');await carregarTudo();abrirMaterial(m.id,{manterDados:true,manterPino:true,manterTexto:true});
+  showToast('Dados da arte salvos.','success');await carregarTudo();abrirMaterial(m.id,{manterDados:true,manterPino:true,manterTexto:true});
 }
 function renderHist(m){
   var pinos={};pinosDe(m).forEach(function(p){pinos[p.c.id]=p.n;});
@@ -1127,7 +1127,7 @@ function renderHist(m){
     if(c.acao==='nova_versao'&&(c.caminho_anterior||c.link_anterior))antes=' <button class="lnk" data-anterior="'+esc(c.caminho_anterior||'')+'" data-link-anterior="'+esc(linkSeguro(c.link_anterior)||'')+'" type="button">ver versão '+(c.versao-1)+'</button>';
     var pn=pinos[c.id]?'<span class="pino-mini" style="--c:'+a.cor+'">'+pinos[c.id]+'</span>':(c.pos_x!=null?'<span class="pino-mini velho" title="Ponto marcado na versão '+(c.versao||1)+'">v'+(c.versao||1)+'</span>':'');
     return '<div class="mv-item" data-com="'+esc(c.id)+'" style="--c:'+a.cor+'"><div class="quem">'+pn+'<b>'+esc(nomeUsuario(c.usuario_id)||'Alguém')+'</b> '+a.nome+(c.versao?' (v'+c.versao+')':'')+' · '+dataHoraBR(c.criado_em)+antes+'</div>'+(c.texto?'<div class="txt">'+htmlComentario(c.texto)+'</div>':'')+'</div>';
-  }).join(''):'<div class="sub">Nenhum comentário ainda.</div>';
+  }).join(''):'<div class="sub">Ainda não há comentários.</div>';
 }
 function renderDecisao(m){
   var ac=[],s=m.status_fluxo,ap=ehAprovador(),dono=souDono(m),dica='';
@@ -1139,7 +1139,7 @@ function renderDecisao(m){
   document.getElementById('mvDecisao').innerHTML=ac.join('');
   document.getElementById('mvDecisao').hidden=!ac.length;
   if(ap&&(s==='em_revisao'||s==='rascunho'))dica='Para pedir ajuste ou recusar, escreva no comentário o que precisa mudar (e, se quiser, marque o ponto na arte).';
-  else if(!ap&&s==='em_revisao')dica='Aguardando quem aprova as artes.';
+  else if(!ap&&s==='em_revisao')dica='Aguardando aprovação.';
   else if(s==='ajuste')dica=dono||ap?'Ajuste pedido: mande a nova versão ou, se mudou só o texto, ajuste em "Dados da arte" e clique em "Reenviar para aprovação".':'Ajuste pedido para quem enviou.';
   else if(s==='aprovado')dica=ap?'Aprovada. Depois de publicar, clique em "Marcar publicado" e cole o link da publicação em "Dados da arte".':'Aprovada: pode publicar. Depois cole o link da publicação em "Dados da arte".';
   else if(s==='reprovado')dica='Recusada. Se for refazer, mande uma nova arte.';
@@ -1337,7 +1337,7 @@ async function carregarEspaco(){
 async function enviarMateriais(){
   var fila=state.itens.filter(function(x){return x.st==='';});
   if(!fila.length){showToast('Escolha ao menos um arquivo ou cole um link.','error');return;}
-  if(fila.some(function(x){return !String(x.nome||'').trim();})){showToast('Dê um nome a cada item da lista.','error');return;}
+  if(fila.some(function(x){return !String(x.nome||'').trim();})){showToast('Informe um nome para cada item da lista.','error');return;}
   var d=lerData('mmData','Publicar em');if(!d.ok)return;
   var tipoSel=document.getElementById('mmTipo').value,camp=document.getElementById('mmCampanha').value||null,tema=document.getElementById('mmTema').value||null;
   if(tema==='__nova')tema=null;
@@ -1384,7 +1384,7 @@ function abrirTema(id,retorno){
 }
 async function salvarTema(){
   var nome=document.getElementById('mtNome').value.trim();
-  if(!nome){showToast('Dê um nome à pasta.','error');document.getElementById('mtNome').focus();return;}
+  if(!nome){showToast('Informe o nome da pasta.','error');document.getElementById('mtNome').focus();return;}
   var dados={nome:nome.slice(0,80),cor:document.getElementById('mtCor').value||'#c9a84c',tese_id:document.getElementById('mtTese').value||null,descricao:document.getElementById('mtDesc').value.trim()||null};
   var btn=document.getElementById('mtSalvar');btn.disabled=true;
   try{
@@ -1438,7 +1438,7 @@ function renderGerPastas(){
       +'<select data-g="tese" aria-label="Tese ligada"><option value="">Sem tese</option>'+state.teses.filter(function(x){return x.ativo!==false||x.id===t.tese_id;}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===t.tese_id?' selected':'')+'>'+esc(x.nome)+'</option>';}).join('')+'</select>'
       +'<button type="button" data-g="sobe" title="Subir"'+(i===0?' disabled':'')+'>↑</button><button type="button" data-g="desce" title="Descer"'+(i===l.length-1?' disabled':'')+'>↓</button>'
       +'<button type="button" data-g="tira" data-remover title="Remover da lista (só desativa)" style="color:var(--danger)">✕</button></div>';
-  }).join(''):'<div class="ger-vazio">Nenhuma pasta ainda.</div>';
+  }).join(''):'<div class="ger-vazio">Ainda não há pastas.</div>';
   document.getElementById('mpNova').hidden=!state.pode.temaCriar;
 }
 async function salvarTemaCampos(id,campos){
@@ -1574,9 +1574,9 @@ function adicionarGasto(){
 }
 async function salvarCampanha(){
   var nome=document.getElementById('mcNome').value.trim();
-  if(!nome){showToast('Dê um nome para a campanha.','error');return;}
+  if(!nome){showToast('Informe o nome da campanha.','error');return;}
   var di=lerData('mcInicio','Início');if(!di.ok)return;var df=lerData('mcFim','Fim');if(!df.ok)return;
-  if(di.iso&&df.iso&&df.iso<di.iso){showToast('A data final vem antes da data inicial. Escolha a mesma data do início ou uma data posterior.','error');return;}
+  if(di.iso&&df.iso&&df.iso<di.iso){showToast('A data de término deve ser igual ou posterior à data de início.','error');return;}
   var tema=document.getElementById('mcTema').value||null;if(tema==='__nova')tema=null;
   var dados={nome:nome,status:document.getElementById('mcStatus').value,responsavel_id:document.getElementById('mcResp').value||null,tema_id:tema,
     data_inicio:di.iso,data_fim:df.iso,orcamento_previsto:moedaParaNumero(document.getElementById('mcOrcamento').value),observacao:document.getElementById('mcObs').value.trim()||null};
@@ -1934,7 +1934,7 @@ function htmlMetaPainel(){
       +(m.campanha_id&&m.ligada_auto?' · ligada pelo código':'')+'</div></td>'
       +'<td class="num">'+moeda(x.t.gasto)+'</td><td class="num">'+num0(x.t.impressoes)+'</td><td class="num">'+num0(x.t.cliques)+'</td><td class="num">'+num0(x.t.conversas)+'</td>'
       +'<td class="num">'+(x.t.conversas>0?moeda(x.t.gasto/x.t.conversas):'—')+'</td><td>'+lig+'</td></tr>';
-  }).join(''):'<tr><td colspan="7" class="vazio">Nenhum anúncio do Meta rodou '+esc(rotuloPeriodo())+'.</td></tr>';
+  }).join(''):'<tr><td colspan="7" class="vazio">Nenhum anúncio do Meta foi veiculado '+esc(rotuloPeriodo())+'.</td></tr>';
   return '<section class="mp-bloco"><div class="mp-bloco-cab"><div><h3>Campanhas do Meta</h3><div class="sub2">O que o Meta mostra de cada campanha no período. Ponha o código da campanha do SAGA no nome da campanha do Meta (ex.: “IR27 - Imposto de renda”) e ela se liga sozinha; ou escolha ao lado.</div></div></div>'
     +'<div class="tabela-wrap"><table><thead><tr><th>Campanha do Meta</th><th class="num">Investido</th><th class="num">Impressões</th><th class="num">Cliques</th><th class="num">Conversas</th><th class="num">Por conversa</th><th>Campanha do SAGA</th></tr></thead><tbody>'+corpo+'</tbody></table></div></section>';
 }
@@ -1977,7 +1977,7 @@ function anunciosDoPeriodo(){
 }
 function htmlRankingLista(){
   var lista=anunciosDoPeriodo().slice(0,24);
-  if(!lista.length)return '<div class="mp-vazio">Nenhum anúncio do Meta rodou '+esc(rotuloPeriodo())+'.</div>';
+  if(!lista.length)return '<div class="mp-vazio">Nenhum anúncio do Meta foi veiculado '+esc(rotuloPeriodo())+'.</div>';
   return lista.map(function(a,i){
     var an=anuncioDe(a.id)||{},mc=metaCampDe(a.camp)||{},saga=mc.campanha_id?campDe(mc.campanha_id):null;
     var img=linkSeguro(an.imagem_url)||linkSeguro(an.miniatura_url),post=linkSeguro(an.link_post);
@@ -2032,7 +2032,7 @@ async function respostaRobo(r){
 async function atualizarMeta(btn){
   btn.disabled=true;var antes=btn.textContent;btn.textContent='Atualizando...';
   try{var x=await respostaRobo(await _sb.functions.invoke('meta-anuncios',{body:{acao:'atualizar'}}));showToast(esc(x.mensagem),x.ok?'success':'error');}
-  catch(e){showToast('Não foi possível falar com o robô do Meta. Use Atualizar agora para tentar de novo. Detalhes: '+esc(erroTexto(e)),'error');}
+  catch(e){showToast('Não foi possível solicitar a atualização dos anúncios do Meta. Use Atualizar agora para tentar de novo. Detalhes: '+esc(erroTexto(e)),'error');}
   btn.disabled=false;btn.textContent=antes;
   await carregarTudo();
 }

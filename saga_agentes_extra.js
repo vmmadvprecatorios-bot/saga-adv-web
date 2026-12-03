@@ -369,10 +369,12 @@
     var at=$('btnAtualizar');if(!at||$('axBtnRelatorio'))return false;
     var wrap=document.createElement('div');wrap.className='ax-linha';
     at.parentNode.insertBefore(wrap,at);
-    wrap.innerHTML='<button class="btn" type="button" id="axBtnRecados">Recados <span class="ax-badge" id="axBadge" hidden></span></button>'+
+    wrap.innerHTML='<button class="btn" type="button" id="axBtnQuem" title="O que a Luísa e a Renata fazem (e o que nenhuma das duas faz)">Quem faz o quê</button>'+
+      '<button class="btn" type="button" id="axBtnRecados">Recados <span class="ax-badge" id="axBadge" hidden></span></button>'+
       '<button class="btn" type="button" id="axBtnRelatorio">Relatório (PDF)</button>';
     wrap.appendChild(at);
     $('axBtnRecados').addEventListener('click',function(){abrirRecados();});
+    $('axBtnQuem').addEventListener('click',function(){if(window.SagaAutos&&SagaAutos.abrirQuemFaz)SagaAutos.abrirQuemFaz();else aviso('Não consegui abrir o quadro: recarregue a tela (falta o saga_autos_subir.js).','error');});
     $('axBtnRelatorio').addEventListener('click',function(){abrir(montarRelatorio());});
     return true;
   }

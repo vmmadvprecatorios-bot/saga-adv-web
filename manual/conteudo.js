@@ -712,7 +712,7 @@ window.SAGA_MANUAL = {
           quando: "Para entender de onde vem cada intimação.",
           passos: [
             "**Diário eletrônico (CNJ)**: o SAGA procura de hora em hora, todos os dias do ano, pelas OABs cadastradas em **OABs monitoradas**.",
-            "**E-mail dos tribunais** (PJe, e-Proc, e-SAJ, Recorte Digital): lidos 4 vezes por dia da caixa de e-mail do escritório. O que já veio pelo CNJ não se repete.",
+            "**E-mail dos tribunais** (PJe, e-Proc, e-SAJ, Recorte Digital): lidos de hora em hora pelo **robô do e-mail do próprio SAGA** (só leitura da caixa das intimações). O que já veio pelo CNJ não se repete.",
             "Intimação com número de processo cadastrado entra direto no processo; sem processo, fica em **Fora do SAGA**.",
             "Ao abrir a intimação de um processo cadastrado, o quadro **Resumo do agente** mostra a situação, o **próximo passo**, o prazo e a última movimentação que o agente deixou na ficha do processo. Se a intimação é mais nova que o resumo, o SAGA avisa para conferir ou usar [[Pedir ao agente]]. Sem resumo, o quadro avisa que o agente ainda não leu o processo."
           ]

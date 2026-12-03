@@ -11,13 +11,21 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'',itens:[
+{d:'2026-12-03',versao:'202612030115',itens:[
+  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
+]},
+{d:'2026-12-02',versao:'202612030146',itens:[
  'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',
  'Com foto de fundo, os cartões e as faixas ficaram um pouco menos transparentes: a foto continua aparecendo, mas não passa por cima das letras.',
- 'Letras pequenas (datas, números de processo, descrições, contagens e selos) ficaram um pouco mais grossas em todas as cores.',
- 'Selos coloridos que quase sumiam no claro (telefone "Não validado", "atrasadas" e situação da tarefa) ficaram mais legíveis.'
-]},
-{d:'2026-12-02',versao:'202612021953',itens:[
+ 'Letras pequenas (datas, números de processo, descrições, contagens e selos) ficaram um pouco mais grossas em todas as cores; selos coloridos que quase sumiam no claro ficaram legíveis.',
+ 'Ficha: na barra do Processo e do Painel lateral, os botões Abrir tudo, Recolher tudo e Um de cada vez ficaram menores, na mesma linha do título e com a letra mais legível.',
+ 'Minhas Tarefas (e os outros quadros) sem travar ao rolar e ao passar o mouse, sobretudo nas cores de Vidro com o fundo animado: o fundo animado agora descansa enquanto a pessoa rola ou mexe o mouse e volta logo depois.',
+ 'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve as petições pelos modelos do SAGA. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
+ 'Ao pedir uma peça que nenhuma das duas faz (recurso, contrarrazões, memoriais), aparece um aviso.',
+ 'Intimações por e-mail: agora chegam só pelo robô do próprio SAGA, de hora em hora. A Saúde do sistema mostra a leitura antiga como desligada, sem aviso falso.',
+ 'Para aprovar: botão "Anexar autos e refazer" em cada cartão com processo. Sobe os autos (ou só uma peça), diz o que refazer e chama a Luísa ou a Renata na hora; a versão nova volta para Para aprovar.',
+ 'O cartão mostra "Autos anexados em ... aguardando a agente" e, depois, "Feita com os autos anexados".',
+ 'Os autos anexados servem só de apoio para refazer e são apagados do SAGA quando o trabalho termina, como os outros autos.',
  'Busca do topo muito mais rápida: por CPF e telefone ficou em menos de 1 segundo (antes podia passar de 30 s e não achar nada); por código VMM, em um quarto de segundo.',
  'Cartão de PSS que chega da Captação ao Jurídico não cria mais a tarefa "Fazer o cálculo do PSS" nem o aviso no sino; as tarefas desse tipo que estavam abertas foram concluídas.',
  'Janela da intimação: o menu "Abrir processo no tribunal" abre logo abaixo do botão e dentro da janela, também com a letra maior e no celular.',
@@ -59,7 +67,9 @@ window.SAGA_ATUALIZACOES=[
  'Autos para baixar: novo botão "+ Pedido imediato" e "Pedir agora" em cada processo da lista: escolher qualquer processo do sistema e enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa (só o Dr. Victor e a Hevelyn).',
  'Pedido imediato: com "Fazer agora", a Luísa ou a Renata são chamadas na hora; a resposta chega em Para aprovar e nada sai do escritório sem aprovação.',
  'Pedido imediato: a busca do processo ficou rápida e passou a achar pelo código VMM, pelo número do processo (inteiro ou só um pedaço, com ou sem pontos), pelo CPF e pelo nome do cliente.'
-]},
+,
+ 'Revisão de textos em Ponto, Chat, Marketing e Colaboradores: palavras mais claras e mensagens de erro que dizem o que não deu certo.',
+ 'Colaboradores: "Resetar senha" agora se chama "Redefinir senha".','Avisos de erro em Para aprovar, Enviar documento e anexos do Chat agora mostram o motivo e o código.']},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',

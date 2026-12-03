@@ -226,6 +226,7 @@
     var ts = await teses(); ESC = [];
     var corpo = '<div class="agp-form">' +
       '<label>Para quem<select id="agpAg"><option value="luisa">Luísa (análise e levantamentos)</option><option value="renata">Renata (na rodada dela)</option></select></label>' +
+      (window.SagaAutos && SagaAutos.quemFazHtml ? '<div class="larga" id="agpQuem">' + SagaAutos.quemFazHtml('luisa') + '<div id="agpQuemAv"></div></div>' : '') +
       '<label>O que pedir<select id="agpTipo"><option value="nao_protocolado">Levantamento: por que não foi protocolado</option><option value="documentacao">Levantamento: documentação e quem é quem</option><option value="livre">Levantamento: texto livre</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
       '<label class="larga" id="agpTxtL">O que levantar (opcional nos modelos prontos)<textarea id="agpTxt" maxlength="4000" placeholder="Ex.: veja também quem estava em contato e se há outra tese que cabe."></textarea></label>' +
       '<div class="larga" id="agpFiltro" style="display:contents">' +
@@ -243,7 +244,13 @@
     var tipo = $('agpTipo');
     function ajustar(){ var rel = tipo.value === 'relatorio_cliente'; $('agpFiltro').style.display = rel ? 'none' : 'contents'; $('agpTxtL').firstChild.textContent = tipo.value === 'livre' ? 'O que levantar' : (rel ? 'Recado para a agente (opcional)' : 'O que levantar (opcional nos modelos prontos)'); }
     tipo.addEventListener('change', ajustar);
-    $('agpAg').addEventListener('change', function(){ var l = this.value === 'luisa'; $('agpAgora').disabled = !l; if(!l) $('agpAgora').checked = false; });
+    $('agpAg').addEventListener('change', function(){ var l = this.value === 'luisa'; $('agpAgora').disabled = !l; if(!l) $('agpAgora').checked = false; quemAviso(); });
+    /* Quem faz o quê: levantamento e relatório ao cliente são da Luísa; a Renata escreve petições */
+    function quemAviso(){
+      var av = $('agpQuemAv'); if(!av) return;
+      av.innerHTML = $('agpAg').value === 'renata' ? '<div class="aviso-amarelo" style="margin-top:6px">Levantamento e relatório ao cliente são trabalho da Luísa (ela lê e organiza). A Renata escreve petições: para pedir uma petição, use "Pedido imediato" em Autos para baixar ou o "Pedir agora" do processo.</div>' : '';
+    }
+    tipo.addEventListener('change', quemAviso);
     var tmr; $('agpBusca').addEventListener('input', function(){ clearTimeout(tmr); var q = this.value.trim(); tmr = setTimeout(function(){ buscar(q); }, 300); });
     $('agpRes').addEventListener('click', function(e){ var b = e.target.closest('[data-pid]'); if(!b) return;
       if(!ESC.some(function(x){ return x.id === b.dataset.pid; }) && ESC.length < 30) ESC.push({ id: b.dataset.pid, rot: b.dataset.rot });
