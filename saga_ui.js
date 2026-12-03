@@ -1258,6 +1258,18 @@
     // sem ponto final: as telas montam a frase em volta ("Não foi possível salvar: ...")
     return frase.replace(/[.\s]+$/,'')+(cod?' (código '+cod+')':'');
   };
+  // 03/12 (Dr. Victor: "toda vez que tiver um número de processo"): a busca do topo mostra o botão do tribunal; o
+  // saga_tribunais.js (mesma versão deste arquivo) é carregado só quando precisa e só se a tela não o tiver
+  var _tribSrc=(function(){try{var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';return base+'saga_tribunais.js'+(vm?'?v='+vm[1]:'');}catch(e){return 'saga_tribunais.js';}})();
+  var _tribPedido=false;
+  function tribunaisNaBusca(){
+    var trib=global.SagaTribunais;
+    if(trib){document.querySelectorAll('.sg-trib-ph[data-cnj]').forEach(function(el){var h='';try{h=trib.icone(el.getAttribute('data-cnj'))||'';}catch(e){}if(h)el.outerHTML=h;else el.remove();});return;}
+    if(_tribPedido)return;_tribPedido=true;
+    var sc=document.createElement('script');sc.src=_tribSrc;sc.onload=tribunaisNaBusca;
+    sc.onerror=function(){try{console.warn('[SAGA] o botão do tribunal (saga_tribunais.js) não carregou na busca do topo');}catch(e){}};
+    document.head.appendChild(sc);
+  }
   // window.sagaCampoData(input): campo de data dd/mm/aaaa próprio (o do navegador segue o idioma dele: 11/16/2026).
   // Mantém input.value em AAAA-MM-DD (o que as telas já gravam); a pessoa digita só os números.
   // 24/11 (Dr. Victor: "todo lugar em que eu tiver que digitar uma data, quero o CALENDÁRIO EMBUTIDO"): o
@@ -2109,7 +2121,7 @@
       }
       if(processos.length){
         html+='<div class="pop-title">Processos</div>';
-        html+=processos.map(function(pr){var pn=pr.pessoa&&pr.pessoa.nome_completo?pr.pessoa.nome_completo:'Sem cliente';return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(pr.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(pn)+(pr.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(pr.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(pr.numero_processo_cnj?esc(global.sagaFmt.cnj(pr.numero_processo_cnj)):'Sem número do processo')+'</div></div></div>';}).join('');
+        html+=processos.map(function(pr){var pn=pr.pessoa&&pr.pessoa.nome_completo?pr.pessoa.nome_completo:'Sem cliente';return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(pr.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(pn)+(pr.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(pr.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(pr.numero_processo_cnj?esc(global.sagaFmt.cnj(pr.numero_processo_cnj))+' <span class="sg-trib-ph" data-cnj="'+esc(String(pr.numero_processo_cnj).replace(/\D/g,''))+'"></span>':'Sem número do processo')+'</div></div></div>';}).join('');
       }
       if(colaboradores.length){
         html+='<div class="pop-title">Colaboradores</div>';
@@ -2117,6 +2129,7 @@
       }
       if(!html)html='<div style="padding:14px;font-size:10.5px;color:var(--muted);text-align:center">Nenhum resultado.<div style="margin-top:6px;font-size:9.5px;line-height:1.4">Dá para buscar pelo nome, CPF, número do processo, telefone (com ou sem DDD), e-mail ou CEP. Para endereço, comece com rua, av., quadra...</div></div>';
       pop.innerHTML=html;
+      if(pop.querySelector('.sg-trib-ph'))tribunaisNaBusca();
     }catch(e){
       if(minhaBusca!==_buscaAtual)return;
       pop.innerHTML='<div style="padding:14px;font-size:10.5px;color:#e08383;text-align:center">Erro na busca.</div>';
