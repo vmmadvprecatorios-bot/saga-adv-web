@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612030156',itens:[
+{d:'2026-12-03',versao:'202612031121',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
   'Cálculo do PSS da ficha com janela nova, em 3 passos: 1. Conferir com os documentos (uma tabela com cada número, o arquivo, a página, o trecho do documento e a marca "Conferi"), 2. Valores e correção (SELIC e o contrato numa linha só) e 3. Resultado (três números grandes e a lista do que conferir). As contas são as mesmas de antes.',
