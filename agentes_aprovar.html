@@ -206,7 +206,7 @@ async function carregar(){
   var vez=P.vez=(P.vez||0)+1;
   var r=await _sb.rpc('agente_entregas_painel',{p_situacao:P.sit,p_agente:P.ag||null,p_busca:null});
   if(vez!==P.vez)return; /* chegou depois de um pedido mais novo: ignora */
-  if(r.error){P.erro=r.error.message||String(r.error);P.lista=[];desenhar();return;}
+  if(r.error){P.erro=r.error;P.lista=[];desenhar();return;}
   P.erro=null;P.dados=r.data||{};P.lista=P.dados.entregas||[];P.marcados={};
   P.apoio=[];
   if(P.dados.pode_aprovar){try{var ap=await _sb.from('autos_envios').select('id,processo_id,enviado_em,apoio_entrega_id,arquivo_situacao').eq('situacao','apoio').eq('ativo',true).is('ciclo_fim_em',null);
@@ -461,7 +461,7 @@ function desenhar(){
   marcarAbas();contarAbas();desenharExtra();
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&P.sub==='protocolar'){area.innerHTML='';$('resumo').innerHTML='';desenharComRenata();atualizarLote();return;}
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&SUB_PR[P.sub]){area.innerHTML='';$('resumo').innerHTML='';atualizarLote();desenharComRenata();return;}
-  if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+esc(P.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
+  if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+window.sagaEsc(window.sagaErroBanco(P.erro))+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
   var l=filtrados();
   if(!l.length){
     area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nada encontrado nesta busca.':({pendentes:'Nada para aprovar em '+ABA_NOME[P.aba]+'.',ajuste:'Nada voltou para ajuste em '+ABA_NOME[P.aba]+'.',decididas:'Nenhuma entrega decidida em '+ABA_NOME[P.aba]+' nos últimos 60 dias.'}[P.sit]))+'</b>'+
@@ -643,7 +643,7 @@ async function init(){
   if(ab){var copiar=function(){$('nAba_recados').textContent=!ab.hidden&&ab.textContent.trim()?ab.textContent.trim():'';};copiar();
     new MutationObserver(copiar).observe(ab,{attributes:true,childList:true,characterData:true,subtree:true});}
 }
-init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
+init().catch(function(e){P.erro=e||new Error('Erro ao abrir a tela.');desenhar();});
 </script>
 <script src="saga_agentes_extra.js?v=202612030102"></script>
 <script src="saga_autos_subir.js?v=202612030102"></script>

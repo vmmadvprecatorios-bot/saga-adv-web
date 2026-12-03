@@ -1341,19 +1341,29 @@ async function enviarMensagem() {
       aviso.textContent = 'Enviando arquivo ' + (i + 1) + ' de ' + arquivos.length + ': ' + f.name;
       recolherAvisoChat(aviso,false);
       var caminho = conversaId + '/' + msg.id + '/' + Date.now() + '_' + nomeSeguro(f.name);
-      var up = await _sb.storage.from('chat-anexos').upload(caminho, f, { contentType: f.type || 'application/octet-stream', upsert: false });
-      if (up.error) { falhas.push(f.name); continue; }
+      var up = await _sb.storage.from('chat-anexos').upload(caminho, f, { contentType: f.type || 'application/octet-stream', upsert: false })
+        .catch(function(erro){ return {error:erro}; });
+      if (up.error) { falhas.push({nome:f.name, erro:up.error}); continue; }
       var reg = await _sb.from('chat_anexos').insert({
         mensagem_id: msg.id, nome_arquivo: f.name, caminho_storage: caminho,
         tamanho_bytes: f.size, tipo_mime: f.type || null
       }).select('id,nome_arquivo,caminho_storage,tamanho_bytes,tipo_mime').single();
-      if (reg.error) { falhas.push(f.name); await _sb.storage.from('chat-anexos').remove([caminho]); continue; }
+      if (reg.error) { falhas.push({nome:f.name, erro:reg.error}); await _sb.storage.from('chat-anexos').remove([caminho]); continue; }
       enviados.push(reg.data);
     }
     recolherAvisoChat(aviso,true);
     msg.anexos = enviados;
     substituirMensagemNaTela(msg);
-    if (falhas.length) showToast('Não foi possível enviar estes anexos: ' + falhas.join(', '), 'erro');
+    if (falhas.length) {
+      var motivos = falhas.map(function(falha){
+        var erro = falha.erro;
+        if (!erro.code && erro.statusCode) {
+          erro = Object.assign({}, erro, {message:erro.message, code:erro.statusCode});
+        }
+        return falha.nome + ': ' + window.sagaErroBanco(erro);
+      });
+      showToast('Não foi possível enviar estes anexos: ' + motivos.join('. ') + '. Tente enviar de novo os arquivos com falha.', 'erro');
+    }
     // Mensagem so de arquivos que nao subiram: remove a mensagem vazia
     if (!conteudo && !enviados.length) await _sb.from('chat_mensagens').delete().eq('id', msg.id);
   }
