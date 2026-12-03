@@ -268,29 +268,34 @@
       var saB=op.satDestaque!=null?op.satDestaque:Math.max(s,.7),saD=op.satDestaque!=null?op.satDestaque:Math.max(s,.6),stx=op.satFundo!=null?Math.min(.3,sb):.3,smu=op.satFundo!=null?Math.min(.15,sb):.15;
       var lB=op.luzDestaque!=null?op.luzDestaque:.6,lD=op.luzDestaque!=null?Math.min(.95,op.luzDestaque+.12):.72;
       var halo=op.halo?(function(){var n=parseInt(op.halo.replace('#',''),16);return [n>>16&255,n>>8&255,n&255];})():null;
+      // 03/12/2026 (Dr. Victor: "as letras pequenas e apagadas quase não se leem sobre a foto"): texto e apagado mais firmes
+      // (escuro: texto 97% de luz e apagado com contraste >= 7; claro: texto >= 14 e apagado >= 8); o halo fica no saga_tema.css
       // escuro
       // luzFundo (19/11, Dr. Victor: Ônix x Grafite bem diferentes no escuro): o Ônix usa fundo mais preto; sem op = .08 de sempre
       var lz=op.luzFundo!=null?op.luzFundo/.08:1;
       var f=hsl2rgb(hf,sb,.08*lz),f2=hsl2rgb(hf,sb,.14*lz),vid=hsl2rgb(hf,sb,.18*lz);
-      var bri=ajustar(h,saB,lB,f2,3.2,true),dest=ajustar(h,saD,lD,f2,4.5,true),tx=hsl2rgb(hf,stx,.94),mu=ajustar(hf,smu,.7,f2,4.5,true);
+      var bri=ajustar(h,saB,lB,f2,3.2,true),dest=ajustar(h,saD,lD,f2,4.5,true),tx=hsl2rgb(hf,stx,.975),mu=ajustar(hf,smu,.82,f2,7,true);
       var mo=[hx(hsl2rgb(hf,sb*.8,.10*lz)),hx(hsl2rgb(hf,sb*.8,.13*lz)),hx(hsl2rgb(hf,sb*.8,.16*lz))];
       v.e={fundo:hx(f),navy2:rgba(f,.55),navy3:rgba(f2,.6),panel:rgba(vid,.58),panel2:rgba(vid,.66),solid:hx(f2),borda:'rgba(220,232,245,.16)',borda2:'rgba(220,232,245,.09)',texto:hx(tx),muted:hx(mu),gold:hx(bri),gold2:hx(dest),
         ceu:'linear-gradient(180deg,'+hx(hsl2rgb(hf,sb,.06*lz))+' 0%,'+hx(hsl2rgb(hf,sb,.17*lz))+' 60%,'+hx(hsl2rgb(hf,sb*.8,.32*lz))+' 100%)',halo:'radial-gradient(900px 600px at 78% 18%,'+rgba(halo||bri,.30)+',transparent 70%)',
-        montes:montes(mo,true,[1,1,1]),cidade:cidade(mo,true,[1,1,1],hx(bri)),grade:rgba(bri,.22),veu:'linear-gradient(180deg,'+rgba(f,.30)+','+rgba(f,.70)+')',vidro:rgba(vid,.40),vidro2:rgba(vid,.66),brilho:hx(bri)};
+        montes:montes(mo,true,[1,1,1]),cidade:cidade(mo,true,[1,1,1],hx(bri)),grade:rgba(bri,.22),veu:'linear-gradient(180deg,'+rgba(f,.42)+','+rgba(f,.76)+')',vidro:rgba(vid,.40),vidro2:rgba(vid,.66),brilho:hx(bri),
+        // 03/12/2026: com FOTO de fundo as superfícies ficam mais firmes (a foto aparece menos atrás do texto)
+        panelf:rgba(vid,.76),panel2f:rgba(vid,.82),navy2f:rgba(f,.72),navy3f:rgba(f2,.76)};
       // claro (19/11, Dr. Victor: "o modo claro está muito puxado para o branco; mais puxado para a cor; o que é branco no
       // escuro vai para o preto no claro e vice-versa"): céu, fundo e vidro TINGIDOS da cor (nada de branco puro) e a
       // barra de cima ESCURA na cor (top*), com o texto, o apagado e o destaque conferidos sobre o vidro tingido
       var sc=Math.min(.6,Math.max(.12,sb*1.05));if(op.satFundo!=null&&sb<.05)sc=sb;
       var cf=hsl2rgb(hf,sc,.85),cf2=hsl2rgb(hf,sc,.92),branco=[255,255,255],vtc=hsl2rgb(hf,sc,.955),vtc2=hsl2rgb(hf,sc,.925);
-      var cdest=ajustar(h,saD,.32,vtc2,4.8,false),cbri=ajustar(h,saB,.45,vtc,3,false),ctx=ajustar(hf,op.satFundo!=null?Math.min(.4,sb):.4,.14,vtc2,11,false),cmu=ajustar(hf,op.satFundo!=null?Math.min(.18,sb):.18,.34,vtc2,5.5,false);
+      var cdest=ajustar(h,saD,.32,vtc2,4.8,false),cbri=ajustar(h,saB,.45,vtc,3,false),ctx=ajustar(hf,op.satFundo!=null?Math.min(.4,sb):.4,.09,vtc2,14,false),cmu=ajustar(hf,op.satFundo!=null?Math.min(.18,sb):.18,.25,vtc2,8,false);
       while(contraste(cdest,branco)<4.5){var ht=hex2hsl(hx(cdest));cdest=hsl2rgb(ht[0],ht[1],ht[2]-.02);}
       var cmo=[hx(hsl2rgb(hf,sb,.62)),hx(hsl2rgb(hf,sb,.50)),hx(hsl2rgb(hf,sb,.38))];
       var ctop=op.satDestaque===0?hsl2rgb(0,0,.09):hsl2rgb(h,Math.min(.65,Math.max(.25,saD*.7)),.17),ctopTx=hsl2rgb(hf,Math.min(.3,sc),.96);
       var ctopDest=op.satDestaque===0?hsl2rgb(0,0,.9):ajustar(h,saB,.7,ctop,4.6,true),ctopMu=ajustar(hf,Math.min(.25,sc),.78,ctop,4.6,true),borC=hsl2rgb(hf,Math.min(.5,sc+.1),.2);
       v.c={fundo:hx(cf),navy2:rgba(cf,.55),navy3:rgba(cf2,.6),panel:rgba(vtc,.62),panel2:rgba(vtc2,.72),solid:hx(vtc),borda:rgba(borC,.2),borda2:rgba(borC,.12),texto:hx(ctx),muted:hx(cmu),gold:hx(cdest),gold2:hx(cbri),
         ceu:'linear-gradient(180deg,'+hx(hsl2rgb(hf,sc,.72))+' 0%,'+hx(cf)+' 60%,'+hx(cf2)+' 100%)',halo:'radial-gradient(900px 600px at 78% 18%,'+rgba(cbri,.34)+',transparent 70%)',
-        montes:montes(cmo,false,[.55,.7,.85]),cidade:cidade(cmo,false,[.55,.7,.85],hx(cbri)),grade:rgba(cbri,.22),veu:'linear-gradient(180deg,'+rgba(cf,.25)+','+rgba(cf,.55)+')',vidro:rgba(vtc,.55),vidro2:rgba(vtc,.78),brilho:hx(cbri),
-        top:rgba(ctop,.86),toptx:hx(ctopTx),topmu:hx(ctopMu),topdest:hx(ctopDest)};
+        montes:montes(cmo,false,[.55,.7,.85]),cidade:cidade(cmo,false,[.55,.7,.85],hx(cbri)),grade:rgba(cbri,.22),veu:'linear-gradient(180deg,'+rgba(cf,.42)+','+rgba(cf,.66)+')',vidro:rgba(vtc,.55),vidro2:rgba(vtc,.78),brilho:hx(cbri),
+        top:rgba(ctop,.86),toptx:hx(ctopTx),topmu:hx(ctopMu),topdest:hx(ctopDest),
+        panelf:rgba(vtc,.80),panel2f:rgba(vtc2,.86),navy2f:rgba(cf,.72),navy3f:rgba(cf2,.76)};
       v.amostra=[v.e.fundo,v.e.solid,v.e.gold,v.c.fundo,v.c.gold2,v.c.gold];
       return v;};
     // 17/11 (Dr. Victor, cores em dobro): a versão VIDRO das cores normais e o Vidro Ônix (preto e cinza) saem da mesma

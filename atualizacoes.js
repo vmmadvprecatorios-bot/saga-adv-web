@@ -11,6 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-03',versao:'',itens:[
+ 'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',
+ 'Com foto de fundo, os cartões e as faixas ficaram um pouco menos transparentes: a foto continua aparecendo, mas não passa por cima das letras.',
+ 'Letras pequenas (datas, números de processo, descrições, contagens e selos) ficaram um pouco mais grossas em todas as cores.',
+ 'Selos coloridos que quase sumiam no claro (telefone "Não validado", "atrasadas" e situação da tarefa) ficaram mais legíveis.'
+]},
 {d:'2026-12-02',versao:'202612021953',itens:[
  'Busca do topo muito mais rápida: por CPF e telefone ficou em menos de 1 segundo (antes podia passar de 30 s e não achar nada); por código VMM, em um quarto de segundo.',
  'Cartão de PSS que chega da Captação ao Jurídico não cria mais a tarefa "Fazer o cálculo do PSS" nem o aviso no sino; as tarefas desse tipo que estavam abertas foram concluídas.',
