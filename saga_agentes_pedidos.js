@@ -19,7 +19,7 @@
   function dataHora(d){ if(!d) return ''; var x = new Date(d); return x.toLocaleDateString('pt-BR') + ' às ' + x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
   function $(id){ return document.getElementById(id); }
   var FICHA = 'ficha_cliente_padrao_metalico_FINAL.html';
-  var PECA = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', outra: 'Outra peça' };
+  var PECA = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso ou resposta a recurso', outra: 'Outra peça' };
   var SIT_PED = { na_fila: ['Na fila', ''], em_andamento: ['A agente está fazendo', ''], entregue: ['Entregue', 'ok'], erro: ['Erro', 'vermelho'], cancelado: ['Cancelado', ''] };
   var MODELO = { nao_protocolado: 'Por que não foi protocolado', documentacao: 'Documentação e quem é quem', livre: 'Texto livre', fim_ciclo_autos: 'Fim do ciclo dos autos', manual: 'Pedido na tela' };
   var EQUIPE = null, TESES = null;
@@ -225,7 +225,7 @@
   async function abrirPedido(){
     var ts = await teses(); ESC = [];
     var corpo = '<div class="agp-form">' +
-      '<label>Para quem<select id="agpAg"><option value="luisa">Luísa (análise e levantamentos)</option><option value="renata">Renata (na rodada dela)</option></select></label>' +
+      '<label>Para quem<select id="agpAg"><option value="luisa">Luísa (análise e levantamentos)</option><option value="renata">Renata (petições)</option></select></label>' +
       (window.SagaAutos && SagaAutos.quemFazHtml ? '<div class="larga" id="agpQuem">' + SagaAutos.quemFazHtml('luisa') + '<div id="agpQuemAv"></div></div>' : '') +
       '<label>O que pedir<select id="agpTipo"><option value="nao_protocolado">Levantamento: por que não foi protocolado</option><option value="documentacao">Levantamento: documentação e quem é quem</option><option value="livre">Levantamento: texto livre</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
       '<label class="larga" id="agpTxtL">O que levantar (opcional nos modelos prontos)<textarea id="agpTxt" maxlength="4000" placeholder="Ex.: veja também quem estava em contato e se há outra tese que cabe."></textarea></label>' +
@@ -238,13 +238,13 @@
       '<label class="larga">Ou escolha os clientes (opcional; para o relatório, escolha 1)<input id="agpBusca" autocomplete="off" placeholder="Nome, código VMM ou número do processo"></label>' +
       '<div class="larga agp-res" id="agpRes" hidden></div><div class="larga agp-esc" id="agpEsc"></div>' +
       '<label>Prazo (opcional)<input type="date" id="agpPrazo"></label>' +
-      '<label class="larga" style="text-transform:none;letter-spacing:0;font-weight:400;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="agpAgora" checked style="height:auto"> Chamar a Luísa agora (gasta da cota do Claude; sem isso ela faz na varredura)</label>' +
+      '<div class="larga" id="agpAgoraBox">' + ((window.SagaAutos && SagaAutos.caixaAgora) ? SagaAutos.caixaAgora('agpAgora', 'luisa') : '') + '</div>' +
       '</div>';
     abrirJanela('Pedir à agente', 'A agente vai em cada ficha e devolve um cartão por cliente em Levantamentos (ou o relatório em Relatórios ao cliente).', corpo, 'Pedir', enviarPedido);
     var tipo = $('agpTipo');
     function ajustar(){ var rel = tipo.value === 'relatorio_cliente'; $('agpFiltro').style.display = rel ? 'none' : 'contents'; $('agpTxtL').firstChild.textContent = tipo.value === 'livre' ? 'O que levantar' : (rel ? 'Recado para a agente (opcional)' : 'O que levantar (opcional nos modelos prontos)'); }
     tipo.addEventListener('change', ajustar);
-    $('agpAg').addEventListener('change', function(){ var l = this.value === 'luisa'; $('agpAgora').disabled = !l; if(!l) $('agpAgora').checked = false; quemAviso(); });
+    $('agpAg').addEventListener('change', function(){ var b = $('agpAgoraBox'); if(b && window.SagaAutos && SagaAutos.caixaAgora) b.innerHTML = SagaAutos.caixaAgora('agpAgora', this.value); quemAviso(); });
     /* Quem faz o quê: levantamento e relatório ao cliente são da Luísa; a Renata escreve petições */
     function quemAviso(){
       var av = $('agpQuemAv'); if(!av) return;
@@ -287,11 +287,12 @@
       p_texto: $('agpTxt').value.trim() || null, p_filtro: rel ? {} : filtro, p_prazo: $('agpPrazo').value || null, p_processo: rel ? ESC[0].id : null });
     if(r.error){ aviso('Não consegui fazer o pedido: ' + erro(r.error), 'error'); return false; }
     aviso('Pedido feito: ' + r.data.titulo + '.', 'success');
-    if(ag === 'luisa' && $('agpAgora').checked) await chamar(r.data.id);
+    if($('agpAgora') && $('agpAgora').checked) await chamar(r.data.id, ag);
     if(typeof window.carregar === 'function') await window.carregar();
     return true;
   }
-  async function chamar(pedidoId){
+  async function chamar(pedidoId, ag){
+    if(window.SagaAutos && SagaAutos.chamar){ var y = await SagaAutos.chamar({ pedido_id: pedidoId }, ag || 'luisa'); return !!(y && y.ok); }
     try{
       var x = await sb().functions.invoke('agente-agora', { body: { pedido_id: pedidoId } });
       var d = x.data;
@@ -329,7 +330,7 @@
         '<div class="selos"><span class="selo ' + s[1] + '">' + esc(s[0]) + '</span>' + (ch && ch.situacao !== 'erro' ? '<span class="selo">Chamada na hora em ' + esc(dataHora(ch.em)) + '</span>' : '') +
         (p.entregue_em ? '<span class="selo ok">Entregue em ' + esc(dataHora(p.entregue_em)) + '</span>' : '') + '</div></div>' +
         '<div class="acoes" style="border-top:0;padding-top:0">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha ↗</a>' : '') +
-        (pode && aberto && p.agente === 'luisa' ? '<button class="btn" type="button" data-agp-chamar="' + esc(p.id) + '">Chamar agora</button>' : '') +
+        (pode && aberto ? '<button class="btn" type="button" data-agp-chamar="' + esc(p.id) + '" data-ag="' + esc(p.agente || 'luisa') + '">Fazer agora</button>' : '') +
         (pode && aberto ? '<button class="btn btn-perigo" type="button" data-agp-cancelar="' + esc(p.id) + '">Cancelar</button>' : '') + '</div></div>';
     }).join('') + '</section>';
   }
@@ -338,7 +339,7 @@
     document.addEventListener('click', function(e){
       var b;
       if((b = e.target.closest('[data-agp-novo]'))){ abrirPedido(); return; }
-      if((b = e.target.closest('[data-agp-chamar]'))){ b.disabled = true; chamar(b.dataset.agpChamar).then(function(){ if(typeof window.carregar === 'function') window.carregar(); }); return; }
+      if((b = e.target.closest('[data-agp-chamar]'))){ b.disabled = true; chamar(b.dataset.agpChamar, b.dataset.ag).then(function(){ if(typeof window.carregar === 'function') window.carregar(); }); return; }
       if((b = e.target.closest('[data-agp-cancelar]'))){ cancelar(b.dataset.agpCancelar); return; }
       var ent;
       if((b = e.target.closest('[data-agp-tarefa]')) && (ent = entregaDe(b.dataset.agpEnt))){ janelaTarefa(ent, +b.dataset.agpTarefa); return; }

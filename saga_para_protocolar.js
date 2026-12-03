@@ -123,11 +123,11 @@ window.SagaParaProtocolar = (function(){
   }
 
   /* janela própria (Ajustar) */
-  function janela(titulo, sub, rotulo, botao, aoOk){
+  function janela(titulo, sub, rotulo, botao, aoOk, quem){
     var mo = document.getElementById('ppJanela');
     if(!mo){
       mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'ppJanela'; mo.setAttribute('role', 'dialog'); mo.setAttribute('aria-modal', 'true'); mo.setAttribute('data-saga-movimento-proprio', '');
-      mo.innerHTML = '<div class="md"><div class="md-cab"><h2 id="ppJT"></h2><p id="ppJS"></p></div><div class="md-corpo"><label for="ppJTexto" id="ppJR"></label><textarea id="ppJTexto" maxlength="4000"></textarea></div>' +
+      mo.innerHTML = '<div class="md"><div class="md-cab"><h2 id="ppJT"></h2><p id="ppJS"></p></div><div class="md-corpo"><label for="ppJTexto" id="ppJR"></label><textarea id="ppJTexto" maxlength="4000"></textarea><div id="ppJAgora"></div></div>' +
         '<div class="md-rod"><button class="btn" type="button" data-pp-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="ppJOk"></button></div></div>';
       document.body.appendChild(mo);
       mo.addEventListener('click', function(e){ if(e.target === mo || e.target.closest('[data-pp-fechar]')) mo.classList.remove('aberto'); });
@@ -136,10 +136,12 @@ window.SagaParaProtocolar = (function(){
     document.getElementById('ppJT').textContent = titulo; document.getElementById('ppJS').textContent = sub || '';
     document.getElementById('ppJR').textContent = rotulo; var ok = document.getElementById('ppJOk'); ok.textContent = botao;
     var tx = document.getElementById('ppJTexto'); tx.value = '';
+    document.getElementById('ppJAgora').innerHTML = (quem && window.SagaAutos && SagaAutos.caixaAgora) ? SagaAutos.caixaAgora('ppAgora', quem) : '';
     ok.onclick = async function(){
       var t = tx.value.trim(); if(!t){ aviso('Escreva o que precisa ajustar.', 'error'); tx.focus(); return; }
       ok.disabled = true;
-      try{ await aoOk(t); mo.classList.remove('aberto'); } catch(e){ aviso('Não consegui gravar: ' + erroTxt(e), 'error'); } finally { ok.disabled = false; }
+      var ag = !!(document.getElementById('ppAgora') && document.getElementById('ppAgora').checked);
+      try{ await aoOk(t, ag); mo.classList.remove('aberto'); } catch(e){ aviso('Não consegui gravar: ' + erroTxt(e), 'error'); } finally { ok.disabled = false; }
     };
     mo.classList.add('aberto'); setTimeout(function(){ tx.focus(); }, 60);
   }
@@ -186,20 +188,23 @@ window.SagaParaProtocolar = (function(){
     }
     if((b = e.target.closest('[data-pp-ajustar]'))){
       var ent = b.dataset.ppAjustar;
-      janela('Ajustar a petição aprovada', b.dataset.titulo, 'O que a Renata precisa mudar (ela refaz já liberada; a versão aprovada e a pasta "Para protocolar" são apagadas do SAGA)', 'Pedir o ajuste', async function(t){
+      janela('Ajustar a petição aprovada', b.dataset.titulo, 'O que a Renata precisa mudar (ela refaz já liberada; a versão aprovada e a pasta "Para protocolar" são apagadas do SAGA)', 'Pedir o ajuste', async function(t, agora){
         var r = await rpc('agente_peca_ajustar_aprovada', { p_entrega: ent, p_texto: t });
         aviso(r.mensagem || 'Ajuste pedido.', 'success');
+        var nova = r && (r.nova_peca || r.id || r.peca_id);
+        if(agora && window.SagaAutos) { if(nova) await SagaAutos.chamar({ peca_id: nova }, 'renata'); else aviso('Ajuste gravado, mas não achei a peça nova para chamar a Renata na hora: ela faz na rodada normal.', 'error'); }
         await limpar(); await recarregar();
-      });
+      }, 'renata');
       return;
     }
     if((b = e.target.closest('[data-pp-orientar]'))){
       var peca = b.dataset.ppOrientar;
-      janela('Ajustar', b.dataset.titulo, 'O que a Renata precisa fazer diferente (vale como orientação obrigatória)', 'Mandar o ajuste', async function(t){
+      janela('Ajustar', b.dataset.titulo, 'O que a Renata precisa fazer diferente (vale como orientação obrigatória)', 'Mandar o ajuste', async function(t, agora){
         var r = await rpc('agente_peca_orientar', { p_peca: peca, p_texto: t });
         aviso(r.mensagem || 'Anotado.', 'success');
+        if(agora && window.SagaAutos) await SagaAutos.chamar({ peca_id: peca }, 'renata');
         await recarregar();
-      });
+      }, 'renata');
     }
   });
 

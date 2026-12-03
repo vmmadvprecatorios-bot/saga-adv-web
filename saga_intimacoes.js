@@ -429,7 +429,7 @@
   function corDias(n){return n==null?'var(--muted)':n<=0?'#e5484d':n<=3?'#d99a1e':'#2fae7a';}
   function vencendo(i){var t=triDe(i);return !i.concluida&&!!t&&t.dias_uteis!=null&&t.dias_uteis>=0&&t.dias_uteis<=3;}
   var ACAO_LUISA={tarefa:'criar a tarefa',concluir_intimacao:'só ciência (concluir a intimação)',nada:'nada a fazer'};
-  var PECA_LUISA={impulso:'impulso processual',manifestacao:'manifestação',inicial_pss:'inicial do PSS',outra:'petição'};
+  var PECA_LUISA={impulso:'impulso processual',manifestacao:'manifestação',inicial_pss:'inicial do PSS',cumprimento:'cumprimento de sentença',recurso:'recurso ou resposta a recurso',outra:'petição'};
   // linha discreta do cartão (sempre à vista, também no celular)
   function htmlLuisa(i){
     var t=triDe(i);if(!t||t.situacao==='sem_triagem')return '';

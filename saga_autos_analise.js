@@ -7,7 +7,7 @@
   'use strict';
   function esc(v){ return window.sagaEsc ? window.sagaEsc(v) : String(v == null ? '' : v).replace(/[&<>"'`]/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
   function dataBR(d){ if(!d) return ''; var s = String(d); if(/^\d{4}-\d{2}-\d{2}/.test(s)){ var p = s.slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; } return s; }
-  var PECA = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', outra: 'Outra peça' };
+  var PECA = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso ou resposta a recurso', outra: 'Outra peça' };
   var CAMPOS = { valor_causa: 'Valor da causa', valor_precatorio: 'Valor do precatório', valor_principal: 'Valor principal', valor_correcao_selic: 'Correção (SELIC)',
     valor_honorarios_total: 'Honorários (total)', percentual_honorarios: '% de honorários', valor_honorarios_sentenca: 'Honorários da sentença', valor_recebido: 'Valor recebido',
     data_sentenca: 'Data da sentença', data_protocolo: 'Data do protocolo', data_recebimento: 'Data do recebimento', situacao_vital: 'Situação vital',
@@ -66,7 +66,7 @@
       '<p style="font-size:11.5px;color:var(--muted);margin-top:4px">Ao aprovar, entram em "Pedidos para a Renata" esperando o seu "Pode fazer".</p>');
     if(c.pedir_depois) h += bloco('Vai precisar depois', par(typeof c.pedir_depois === 'string' ? c.pedir_depois : JSON.stringify(c.pedir_depois)));
     h += bloco('Conferir', par(c.conferir), 'saa-conf');
-    h += '<dl class="campos"><dt>Ao aprovar</dt><dd>o resumo, a estratégia e a linha do tempo vão para a ficha (Resumo do agente), os dados vazios são preenchidos, o processo ganha a etiqueta "Autos analisados" e sai de Autos para baixar' + (pc.length ? '; as peças vão para a Renata esperando o seu "Pode fazer"' : '') + '. "Mandar ajustar" chama a Luísa na hora de novo.</dd></dl>';
+    h += '<dl class="campos"><dt>Ao aprovar</dt><dd>o resumo, a estratégia e a linha do tempo vão para a ficha (Resumo do agente), os dados vazios são preenchidos, o processo ganha a etiqueta "Autos analisados" e sai de Autos para baixar' + (pc.length ? '; as peças vão para a Renata esperando o seu "Pode fazer"' : '') + '. "Mandar ajustar" com "Fazer agora" marcado chama a Luísa na hora (ou põe na fila dela).</dd></dl>';
     if(e.resultado && e.resultado.ficha && e.resultado.ficha.divergencias && e.resultado.ficha.divergencias.length)
       h += bloco('Ficou diferente do SAGA (não foi trocado)', '<ul>' + e.resultado.ficha.divergencias.map(function(d){ return '<li>' + esc(d.campo) + ': no SAGA ' + esc(d.no_saga) + ', na análise ' + esc(d.agente) + '</li>'; }).join('') + '</ul>', 'saa-conf');
     return h + '</div>';

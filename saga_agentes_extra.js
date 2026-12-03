@@ -38,8 +38,8 @@
   function n(v){return v==null?0:Number(v)||0;}
   /* CUMPRIMENTO DE SENTENÇA (22/11/2026, Dr. Victor; bloco 385): tipo de peça novo da Renata. O nome do tipo fica aqui e
      entra no NOME_PECA da tela (agentes_aprovar.html), para a etiqueta dos "Pedidos para a Renata" sair certa. */
-  var NOME_PECA_X={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',cumprimento:'Cumprimento de sentença',outra:'Outra peça'};
-  try{if(typeof NOME_PECA==='object'&&NOME_PECA&&!NOME_PECA.cumprimento)NOME_PECA.cumprimento=NOME_PECA_X.cumprimento;}catch(e){}
+  var NOME_PECA_X={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',cumprimento:'Cumprimento de sentença',recurso:'Recurso ou resposta a recurso',outra:'Outra peça'};
+  try{if(typeof NOME_PECA==='object'&&NOME_PECA){if(!NOME_PECA.cumprimento)NOME_PECA.cumprimento=NOME_PECA_X.cumprimento;if(!NOME_PECA.recurso)NOME_PECA.recurso=NOME_PECA_X.recurso;}}catch(e){}
   function cnj(x){return window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(x):(x||'');}
   function chave(a){a=String(a||'').toLowerCase();return ({triagem:'luisa',manutencao:'luisa',coordenador:'luisa',luisa:'luisa',redator:'renata',renata:'renata'})[a]||a;}
   var NOME={luisa:'Luísa',renata:'Renata'};
@@ -246,17 +246,18 @@
           '<div class="ax-ligado" id="axLigado" hidden></div>'+
           '<div class="ax-busca" id="axBuscaBloco"><input type="search" id="axBusca" autocomplete="off" placeholder="Ligar a um processo (opcional): nome, código ou número"><div class="ax-res" id="axRes"></div></div>'+
           '<textarea id="axTexto" maxlength="4000" placeholder="Escreva o recado"></textarea>'+
-          '<div class="ax-linha" style="justify-content:flex-end"><button class="btn btn-ouro" type="button" id="axEnviar">Enviar recado</button></div></div>'+
+          '<div id="axAgoraBox"></div><div class="ax-linha" style="justify-content:flex-end"><button class="btn btn-ouro" type="button" id="axEnviar">Enviar recado</button></div></div>'+
         '<div class="ax-linha"><div class="pills" role="group" aria-label="Qual agente" id="axFiltroAg"><button class="pill active" type="button" data-fag="">Todas</button><button class="pill" type="button" data-fag="luisa">Luísa</button><button class="pill" type="button" data-fag="renata">Renata</button></div>'+
           '<div class="pills" role="group" aria-label="Abertas ou arquivadas" id="axFiltroArq"><button class="pill active" type="button" data-arq="0">Conversas</button><button class="pill" type="button" data-arq="1">Arquivadas</button></div></div>'+
         '<div class="ax-erro" id="axRecErro" hidden></div>'+
         '<div id="axConversas"><div class="ax-vazio">Carregando…</div></div>'+
       '</div>'+
       '<div class="md-rod"><button class="btn" type="button" data-ax-fechar>Fechar</button></div>',true,true);
-    $('axPara').addEventListener('click',function(e){var b=e.target.closest('[data-para]');if(!b)return;R.para=b.dataset.para;this.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===b);});});
+    $('axPara').addEventListener('click',function(e){var b=e.target.closest('[data-para]');if(!b)return;R.para=b.dataset.para;this.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===b);});caixaRecado();});
     $('axFiltroAg').addEventListener('click',function(e){var b=e.target.closest('[data-fag]');if(!b||R.ag===b.dataset.fag)return;R.ag=b.dataset.fag;this.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===b);});setTimeout(carregarRecados,0);});
     $('axFiltroArq').addEventListener('click',function(e){var b=e.target.closest('[data-arq]');if(!b)return;var v=b.dataset.arq==='1';if(R.arquivadas===v)return;R.arquivadas=v;this.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===b);});setTimeout(carregarRecados,0);});
     $('axEnviar').addEventListener('click',enviarNovo);
+    caixaRecado();
     $('axBusca').addEventListener('input',buscarProcesso);
     $('axRes').addEventListener('click',function(e){var b=e.target.closest('[data-proc]');if(!b)return;ligar({proc:b.dataset.proc,rotulo:b.dataset.rot});});
     $('axLigado').addEventListener('click',function(e){if(e.target.closest('[data-desligar]'))ligar(null);});
@@ -282,6 +283,8 @@
         :'<div class="ax-nota">Nenhum processo encontrado para "'+esc(t)+'".</div>';
     }catch(e){if(k===R.buscaN)lista.innerHTML='<div class="ax-nota" style="color:var(--danger,#e5484d)">Não foi possível buscar o processo para vincular ao recado: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'</div>';}
   }
+  /* "Fazer agora" no recado (bloco 535): desmarcado = ela lê na próxima rodada */
+  function caixaRecado(){var b=$('axAgoraBox');if(b)b.innerHTML=(window.SagaAutos&&SagaAutos.caixaAgora)?SagaAutos.caixaAgora('axAgora',R.para==='renata'?'renata':'luisa'):'';}
   async function enviarNovo(){
     var t=$('axTexto').value.trim(),b=$('axEnviar');
     if(!t){aviso('Escreva o recado.','error');$('axTexto').focus();return;}
@@ -289,8 +292,10 @@
     var r=await sb().rpc('agente_recado_enviar',{p_agente:R.para,p_texto:t,p_processo:R.proc,p_entrega:R.ent,p_conversa:null});
     b.disabled=false;
     if(r.error){mostrarErroRec('Não foi possível enviar o recado.',r.error);return;}
+    var agoraR=!!($('axAgora')&&$('axAgora').checked);
     $('axTexto').value='';ligar(null);
-    aviso('Recado enviado. '+((r.data&&r.data.quando_responde)||''),'success');
+    aviso('Recado enviado. '+(agoraR?'':((r.data&&r.data.quando_responde)||'')),'success');
+    if(agoraR&&r.data&&r.data.id&&window.SagaAutos){await SagaAutos.chamar({agente:r.data.agente||R.para,motivo:'recado',ref:{recado_id:r.data.id}},r.data.agente||R.para);caixaRecado();}
     await carregarRecados();
   }
   function mostrarErroRec(tit,e){var er=$('axRecErro');er.hidden=false;er.innerHTML='<b>'+esc(tit)+'</b> Motivo: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||String(e||'erro desconhecido'));}
@@ -373,6 +378,10 @@
       '<button class="btn" type="button" id="axBtnRecados">Recados <span class="ax-badge" id="axBadge" hidden></span></button>'+
       '<button class="btn" type="button" id="axBtnRelatorio">Relatório (PDF)</button>';
     wrap.appendChild(at);
+    /* fila do "Fazer agora" (bloco 535): Luísa e Renata, o que estão fazendo, quantas na fila e as chamadas do dia */
+    var fl=document.createElement('div');fl.id='axFila';fl.style.cssText='flex-basis:100%';
+    var pai=wrap.parentNode;if(pai){var depois=wrap.closest('header,.cab,.topo')||wrap;(depois.parentNode||pai).insertBefore(fl,depois.nextSibling);}
+    if(window.SagaAutos&&SagaAutos.montarFila)SagaAutos.montarFila(fl);
     $('axBtnRecados').addEventListener('click',function(){abrirRecados();});
     $('axBtnQuem').addEventListener('click',function(){if(window.SagaAutos&&SagaAutos.abrirQuemFaz)SagaAutos.abrirQuemFaz();else aviso('Não consegui abrir o quadro: recarregue a tela (falta o saga_autos_subir.js).','error');});
     $('axBtnRelatorio').addEventListener('click',function(){abrir(montarRelatorio());});
@@ -440,7 +449,7 @@
     (function esperar(){ // espera a tela carregar (sessão e permissões) antes de contar
       if(window.P&&P.dados){
         revisaoEntregas();
-        if(!P.dados.pode_aprovar){var w=$('axBtnRecados');if(w)w.parentNode.hidden=true;return;}
+        if(!P.dados.pode_aprovar){var w=$('axBtnRecados');if(w)w.parentNode.hidden=true;var fx=$('axFila');if(fx)fx.hidden=true;return;}
         botoesEntregas();atualizarContagem();
         var q=new URLSearchParams(location.search);
         if(q.has('recados'))abrirRecados({conversa:q.get('recados')||null});
