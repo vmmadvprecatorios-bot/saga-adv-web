@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612031121"></script>
+<script src="saga_guard.js?v=202612031116"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -357,7 +357,7 @@
     .seletor-papel button{padding:4px 6px;}
   }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612031121">
+<link rel="stylesheet" href="saga_tema.css?v=202612031116">
 </head>
 <body data-theme="dark">
 
@@ -533,8 +533,8 @@
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612031121"></script>
-<script src="saga_chat_documentos.js?v=202612031121"></script>
+<script src="saga_ui.js?v=202612031116"></script>
+<script src="saga_chat_documentos.js?v=202612031116"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -1761,17 +1761,23 @@ async function criarConversaDireta(outroId) {
   await abrirConversa(rc.data.id);
 }
 
+function erroDeGrupo(erro) {
+  if (window.sagaErroBanco) return window.sagaErroBanco(erro);
+  var codigo = erro.code || erro.status;
+  return erro.message + (codigo ? ' (código ' + codigo + ')' : '');
+}
+
 async function criarConversaGrupo() {
   var nome = document.getElementById('inputNomeGrupo').value.trim();
   if (!nome) { showToast('Informe o nome do grupo.', 'aviso'); return; }
   if (!state.novaConversa.membrosGrupo.length) { showToast('Adicione pelo menos um membro.', 'aviso'); return; }
   var rc = await _sb.from('chat_conversas').insert({ tipo: 'grupo', nome_grupo: nome, criado_por_id: state.meuInternoId }).select().single();
-  if (rc.error) { showToast('Erro ao criar grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(rc.error):rc.error.message), 'erro'); return; }
+  if (rc.error) { showToast('Erro ao criar grupo: ' + erroDeGrupo(rc.error), 'erro'); return; }
   var ids = [state.meuInternoId].concat(state.novaConversa.membrosGrupo);
   var rp = await _sb.from('chat_participantes').insert(ids.map(function(uid){
     return { conversa_id: rc.data.id, usuario_id: uid, entrou_em: new Date().toISOString(), papel: uid === state.meuInternoId ? 'admin' : 'comentador' };
   }));
-  if (rp.error) { showToast('Erro ao adicionar membros: ' + (window.sagaErroBanco?window.sagaErroBanco(rp.error):rp.error.message), 'erro'); return; }
+  if (rp.error) { showToast('Erro ao adicionar membros: ' + erroDeGrupo(rp.error), 'erro'); return; }
   closeModal('modalNovaConversa');
   await carregarConversas();
   await abrirConversa(rc.data.id);
@@ -1785,7 +1791,7 @@ async function confirmarSairGrupo() {
     .delete()
     .eq('conversa_id', state.conversaAtiva.id)
     .eq('usuario_id', state.meuInternoId);
-  if (res.error) { showToast('Erro ao sair do grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Erro ao sair do grupo: ' + erroDeGrupo(res.error), 'erro'); return; }
   unsubscribeConversa();
   state.conversaAtiva = null;
   document.getElementById('estadoVazioChat').style.display = 'flex';
@@ -1854,7 +1860,7 @@ function pedirApagarGrupo() {
     var caminhos = (ra.data || []).map(function(a){ return a.caminho_storage; });
     for (var i = 0; i < caminhos.length; i += 100) await _sb.storage.from('chat-anexos').remove(caminhos.slice(i, i + 100));
     var res = await _sb.from('chat_conversas').delete().eq('id', conv.id);
-    if (res.error) { showToast('Erro ao apagar grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+    if (res.error) { showToast('Erro ao apagar grupo: ' + erroDeGrupo(res.error), 'erro'); return; }
     closeModal('modalGrupo');
     fecharJanelaConversa();
     await carregarConversas();
@@ -1867,7 +1873,7 @@ async function entrarNoGrupoComoAdmin() {
   var conv = state.conversaAtiva;
   if (!conv || !state.souAdminSistema) return;
   var res = await _sb.from('chat_participantes').insert({ conversa_id: conv.id, usuario_id: state.meuInternoId, papel: 'admin' });
-  if (res.error) { showToast('Erro ao entrar no grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Erro ao entrar no grupo: ' + erroDeGrupo(res.error), 'erro'); return; }
   await recarregarConversaAtiva();
   showToast('Você entrou no grupo como administrador.', 'sucesso');
 }
@@ -1925,7 +1931,7 @@ async function salvarNomeGrupo() {
   var nome = document.getElementById('inputRenomearGrupo').value.trim();
   if (!nome) { showToast('Informe o nome do grupo.', 'aviso'); return; }
   var res = await _sb.from('chat_conversas').update({ nome_grupo: nome }).eq('id', state.conversaAtiva.id);
-  if (res.error) { showToast('Não foi possível renomear o grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível renomear o grupo: ' + erroDeGrupo(res.error), 'erro'); return; }
   await recarregarConversaAtiva();
   renderGerenciarGrupo();
   showToast('Nome do grupo atualizado.', 'sucesso');
@@ -1935,7 +1941,7 @@ async function mudarPapel(usuarioId, papel) {
   var res = await _sb.from('chat_participantes').update({ papel: papel })
     .eq('conversa_id', state.conversaAtiva.id).eq('usuario_id', usuarioId);
   if (res.error) {
-    var msg = /pelo menos um administrador/i.test(res.error.message) ? 'O grupo precisa de pelo menos um administrador.' : (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message);
+    var msg = /pelo menos um administrador/i.test(res.error.message) ? 'O grupo precisa de pelo menos um administrador.' : 'Não foi possível mudar o papel no grupo: ' + erroDeGrupo(res.error);
     showToast(msg, 'erro');
     return;
   }
@@ -1949,7 +1955,7 @@ function pedirRemoverMembro(usuarioId) {
   pedirConfirmacao('Remover ' + nome + ' do grupo? A pessoa deixa de ver as mensagens e arquivos do grupo.', 'Remover', async function(){
     var res = await _sb.from('chat_participantes').delete()
       .eq('conversa_id', state.conversaAtiva.id).eq('usuario_id', usuarioId);
-    if (res.error) { showToast('Não foi possível remover a pessoa do grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+    if (res.error) { showToast('Não foi possível remover a pessoa do grupo: ' + erroDeGrupo(res.error), 'erro'); return; }
     await recarregarConversaAtiva();
     abrirGerenciarGrupo();
   });
@@ -1971,7 +1977,7 @@ function renderCandidatosGrupo(termo) {
 
 async function adicionarMembro(usuarioId) {
   var res = await _sb.from('chat_participantes').insert({ conversa_id: state.conversaAtiva.id, usuario_id: usuarioId, papel: 'comentador' });
-  if (res.error) { showToast('Não foi possível adicionar a pessoa ao grupo: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  if (res.error) { showToast('Não foi possível adicionar a pessoa ao grupo: ' + erroDeGrupo(res.error), 'erro'); return; }
   document.getElementById('inputAddMembro').value = '';
   document.getElementById('candidatosGrupo').style.display = 'none';
   await recarregarConversaAtiva();
