@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031701',itens:[
+{d:'2026-12-03',versao:'202612031754',itens:[
+  'Botão do tribunal (copia o número e abre a consulta) ao lado do número do processo também em Para aprovar, Pedidos do Saga IA, Autos para baixar e na janela de subir autos.',
+  'Atalhos de tarefa no Para aprovar e em Pedidos do Saga IA abrem numa aba nova, já com a janela da tarefa aberta (mesmo concluída).',
+  'Para aprovar por caso: a etapa Relatório mostra quando o relatório ao cliente já foi pedido à Luísa e está na fila ou sendo feito.',
   'Para aprovar: o botão "Já protocolei" da pasta Para protocolar voltou a funcionar dentro do caso (antes não abria a janela).',
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
@@ -41,9 +44,10 @@ window.SAGA_ATUALIZACOES=[
   'Menu lateral: o item "Meus honorários" não some mais e volta a cada troca de tela; o menu já abre com ele no lugar.',
   'Modo claro com Vidro e foto de fundo: painéis, menu lateral e barra de cima bem mais firmes, a foto fica mais suave por trás e as letras ficam escuras e legíveis em todas as cores de vidro, com qualquer foto.',
   'Com foto de perfil, as iniciais não aparecem mais brilhando por cima da foto (só a foto, limpa).',
-  'Em Configurações > Preferências > Aparência, o destaque Claro/Escuro acompanha o tema da tela, também quando ele é trocado pelo sol e pela lua.',
-  'Os números ao lado dos itens do menu (Agenda, Minhas Tarefas, Notas, Chat e outros) já aparecem no lugar ao abrir uma aba nova do SAGA, sem surgir depois.'
-]},
+  'Em Configurações > Preferências > Aparência, o destaque Claro/Escuro acompanha o tema da tela, também quando ele é trocado pelo sol e pela lua.'
+,'Textos mais claros em Minhas Tarefas, no Painel geral, em Teses e no Editor de PDF; avisos de erro dessas telas agora mostram o motivo e o código.',
+  'Os números ao lado dos itens do menu (Agenda, Minhas Tarefas, Notas, Chat e outros) já aparecem no lugar ao abrir uma aba nova do SAGA, sem surgir depois.',
+  'Na busca do topo, cada processo achado mostra o botão do tribunal ao lado do número: ele copia o número e abre a consulta do tribunal, sem abrir a ficha.']},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
  'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',

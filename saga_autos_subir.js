@@ -132,7 +132,7 @@
     if(ped.length) h += '<section class="sa-bloco"><h2>A Luísa pediu (' + ped.length + ')</h2><small>Peças que a Luísa precisa ler para completar a análise. Baixe-as no tribunal e envie por esta tela.</small>' +
       ped.map(function(p){ var f = ficha(p);
         return '<div class="sa-it"><div style="min-width:0;flex:1"><div class="sa-nome">' + (f ? '<a href="' + esc(f) + '">' + esc(p.cliente || 'Cliente') + '</a>' : esc(p.cliente || 'Cliente')) + (p.codigo ? ' · ' + esc(p.codigo) : '') + '</div>' +
-          '<div class="sa-det"><span class="num-cnj">' + esc(cnj(p.numero)) + '</span></div>' +
+          '<div class="sa-det"><span class="num-cnj">' + esc(cnj(p.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(p.numero) : '') + '</div>' +
           '<div style="font-size:12.5px;margin-top:4px"><b>' + esc(p.o_que) + '</b>' + (p.desde ? ' (desde ' + esc(dataBR(p.desde)) + (p.ate ? ' até ' + esc(dataBR(p.ate)) : '') + ')' : '') + '</div>' +
           (p.motivo ? '<div class="sa-det">Por quê: ' + esc(p.motivo) + '</div>' : '') +
           '<div class="sa-det">Pedido de ' + esc(p.agente || 'Luísa') + ' em ' + esc(dataHoraBR(p.criado_em)) + '</div></div>' +
@@ -157,7 +157,7 @@
   function htmlEnvio(x){
     var f = ficha(x);
     return '<div class="sa-it" data-sa-envio="' + esc(x.id) + '"><div style="min-width:0;flex:1"><div class="sa-nome">' + (f ? '<a href="' + esc(f) + '">' + esc(x.cliente || 'Cliente') + '</a>' : esc(x.cliente || 'Cliente')) + (x.codigo ? ' · ' + esc(x.codigo) : '') + '</div>' +
-      '<div class="sa-det"><span class="num-cnj">' + esc(cnj(x.numero)) + '</span></div>' +
+      '<div class="sa-det"><span class="num-cnj">' + esc(cnj(x.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(x.numero) : '') + '</div>' +
       '<div>' + seloEnvio(x) + (x.numero_confere === 'nao' ? '<span class="sa-selo vermelho">Número do PDF diferente (envio confirmado)</span>' : (x.numero_confere === 'nao_achado' ? '<span class="sa-selo amarelo">Número do processo não encontrado no PDF</span>' : '')) + '</div>' +
       '<div class="sa-det">' + esc(detalheEnvio(x)) + '</div>' +
       (x.situacao === 'erro' && x.erro ? '<div class="sa-erro"><b>A Luísa não conseguiu analisar este arquivo.</b> Motivo: ' + esc(x.erro) + '</div>' : '') +
@@ -296,7 +296,7 @@
         quemFazHtml(rf.agente) +
         '<div class="sa-campo"><label for="saRefTxt">O que a ' + agNome + ' deve refazer</label><textarea id="saRefTxt" maxlength="4000" placeholder="Ex.: leia a sentença de 20/11 e refaça os pedidos"></textarea></div>' +
         caixaAgora('saRefAgora', rf.agente, agoraOk) : '') +
-      '<div class="sa-sub">' + esc(alvo.cliente || 'Cliente') + (alvo.codigo ? ' · ' + esc(alvo.codigo) : '') + ' · <span class="num-cnj">' + esc(cnj(alvo.numero)) + '</span>' +
+      '<div class="sa-sub">' + esc(alvo.cliente || 'Cliente') + (alvo.codigo ? ' · ' + esc(alvo.codigo) : '') + ' · <span class="num-cnj">' + esc(cnj(alvo.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(alvo.numero) : '') + '' +
         (pedido ? '<br>A Luísa pediu: <b>' + esc(pedido.o_que) + '</b>' : '') + '</div>' +
       '<div class="sa-campo"><span>O que é este PDF?</span><div class="sa-escolha" id="saTipo"><button type="button" data-t="inteiro"' + (pedido ? '' : ' class="active"') + '>Autos inteiros</button><button type="button" data-t="peca"' + (pedido ? ' class="active"' : '') + '>Uma peça ou parte</button></div></div>' +
       '<div id="saPecaCampos"' + (pedido ? '' : ' hidden') + '><div class="sa-campo"><label for="saPecaData">Data da peça (se souber)</label><input type="date" id="saPecaData"></div>' +
