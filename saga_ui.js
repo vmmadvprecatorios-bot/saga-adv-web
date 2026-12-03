@@ -197,6 +197,12 @@
       }catch(e){global.sagaFundoFixo.erro={quando:new Date(),motivo:(global.sagaErroBanco?global.sagaErroBanco(e):(e&&e.message)||String(e))};
         try{console.warn('[SAGA] Não deu para trazer o papel de parede fixado pelo escritório: '+global.sagaFundoFixo.erro.motivo);}catch(x){}}
     }};
+  // METALIZADO POR COR (03/12, Dr. Victor): saga-metal-cores = {<id da cor>:true}; vale a cor que está na tela
+  global.sagaMetalCores=function(){try{var m=JSON.parse(localStorage.getItem('saga-metal-cores')||'null');return m&&typeof m==='object'?m:{};}catch(e){return {};}};
+  global.sagaMetalDaCor=function(cor){return !!global.sagaMetalCores()[cor||'azul'];};
+  global.sagaMetalDefinir=function(ids,on){var m=global.sagaMetalCores();(ids||[]).forEach(function(id){if(on)m[id]=true;else delete m[id];});
+    try{localStorage.setItem('saga-metal-cores',JSON.stringify(m));}catch(e){}global.sagaMetalAplicar();};
+  global.sagaMetalAplicar=function(cor){var h=document.documentElement;cor=cor||h.getAttribute('data-cor')||'azul';h.classList.toggle('saga-metal',global.sagaMetalDaCor(cor));};
   // 02/12: cor que saiu da lista -> a que a substitui (vale para o salvo no navegador, a cor fixada e a regra da equipe)
   global.sagaCorId=function(c){return c==='vidro-livre'?'vidro-azul':c;};
   global.sagaAplicarCor=function(cor,opcoes){
@@ -204,6 +210,7 @@
     if(!global.SAGA_CORES.some(function(c){return c.id===cor;}))cor='azul';
     var h=document.documentElement;
     if(cor==='azul')h.removeAttribute('data-cor');else h.setAttribute('data-cor',cor);
+    global.sagaMetalAplicar(cor);
     // 12/11 (T151b): 'saga-cor-salva' é a cor que vale (as abas abertas com código antigo só mexem em 'saga-cor' e
     // não conhecem as cores novas: punham o Azul e derrubavam a cor recém-salva nas outras abas).
     // opcoes.deOutraAba = veio de outra aba: aplica sem regravar (evita o vai e vem entre abas)
@@ -219,7 +226,7 @@
   global.addEventListener('storage',function(e){
     try{
       if(e.key&&e.key.indexOf('saga-vidro-')===0&&global.sagaVidro)global.sagaVidro.aplicar();
-      if(e.key==='saga-metal')document.documentElement.classList.toggle('saga-metal',e.newValue==='1');
+      if(e.key==='saga-metal-cores')global.sagaMetalAplicar();
       if(e.key==='saga-cor-salva'&&e.newValue&&e.newValue!==(document.documentElement.getAttribute('data-cor')||'azul')&&global.SAGA_CORES.some(function(c){return c.id===e.newValue;}))global.sagaAplicarCor(e.newValue,{deOutraAba:true});
       if(e.key==='saga-tema'&&e.newValue&&document.body&&document.body.getAttribute('data-theme')!==e.newValue){document.body.setAttribute('data-theme',e.newValue);if(global.sagaAplicarCor)global.sagaAplicarCor(document.documentElement.getAttribute('data-cor')||'azul',{deOutraAba:true});}
     }catch(x){}

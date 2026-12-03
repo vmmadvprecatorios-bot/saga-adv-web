@@ -377,6 +377,8 @@ async function rodada(navegador, base, cfg) {
   let ruim = 0;
   for (const c of casos.filter(c => !filtro || c.nome.toLowerCase().includes(filtro))) {
     FUNDO_CASO = c.fixo ? { img: 'galeria/e1.jpg', cor: null, origem: 'escritorio' } : null;
+    // 03/12: o perfil simulado traz a cor do caso (na vida real a conta tem a cor da pessoa; antes voltava ao Azul no meio da troca)
+    PERFIL.preferencias = (c.cor || process.env.COR) ? { cor: c.cor || process.env.COR } : {};
     let r;
     const rodar = async () => { try { return await rodada(navegador, base, c); } catch (e) { return { nome: c.nome, falhas: ['o teste não rodou: ' + (e.message || e).split('\n')[0]], quadros: 0 }; } };
     r = await rodar();

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612031124"></script>
+<script src="saga_guard.js?v=202612031145"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -260,7 +260,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612031124">
+<link rel="stylesheet" href="saga_tema.css?v=202612031145">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -554,8 +554,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612031124"></script>
-<script src="saga_teses.js?v=202612031124"></script>
+<script src="saga_ui.js?v=202612031145"></script>
+<script src="saga_teses.js?v=202612031145"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -918,12 +918,12 @@ function nomeCor(id){var c=coresDisponiveis().find(function(x){return x.id===id;
 function coresPermitidas(){var ids=window.sagaTemasPermitidos?sagaTemasPermitidos(state.eu):null;return coresDisponiveis().filter(function(c){return !ids||ids.indexOf(c.id)>=0;});}
 var corEscolhida=null;
 // 02/12 (Dr. Victor aprovou): acabamento METALIZADO, por cima de qualquer cor (normal ou vidro); vale na hora e acompanha a conta (saga-metal)
-function metalLigado(){try{return localStorage.getItem('saga-metal')==='1';}catch(e){return false;}}
-function chipMetal(){var on=metalLigado();return '<span class="saga-cor-metal'+(on?' active':'')+'" role="switch" tabindex="0" data-metal aria-checked="'+on+'" title="Acabamento de metal escovado na barra de cima, no menu e nos botões (vale para todas as cores)"><i></i>Metalizado</span>';}
-function trocarMetal(){var on=!metalLigado();try{if(on)localStorage.setItem('saga-metal','1');else localStorage.removeItem('saga-metal');}catch(e){}
-  document.documentElement.classList.toggle('saga-metal',on);
-  document.querySelectorAll('[data-metal]').forEach(function(m){m.classList.toggle('active',on);m.setAttribute('aria-checked',on);});
-  showToast(on?'Metalizado ligado: vale para todas as cores, neste e nos outros aparelhos.':'Metalizado desligado.','success');}
+// 03/12 (Dr. Victor): a chavinha é INDEPENDENTE POR COR (vale para a versão normal e a vidro da mesma cor); saga-metal-cores
+function metalLigado(ids){return (ids||[]).some(function(id){return window.sagaMetalDaCor&&sagaMetalDaCor(id);});}
+function chipMetal(ids){var on=metalLigado(ids);return '<span class="saga-cor-metal'+(on?' active':'')+'" role="switch" tabindex="0" data-metal="'+esc(ids.join(','))+'" aria-checked="'+on+'" title="Acabamento de metal escovado na barra de cima, no menu e nos botões (só desta cor)"><i></i>Metalizado</span>';}
+function trocarMetal(m){var ids=(m.getAttribute('data-metal')||'').split(',').filter(Boolean);if(!ids.length||!window.sagaMetalDefinir)return;var on=!metalLigado(ids);
+  sagaMetalDefinir(ids,on);m.classList.toggle('active',on);m.setAttribute('aria-checked',on);
+  showToast(on?'Metalizado ligado só nesta cor (neste e nos outros aparelhos).':'Metalizado desligado nesta cor.','success');}
 function cartaoCor(c,vers,atual,fixo){
   var temNormal=vers.some(function(x){return !x.vidro;}),temVidro=vers.some(function(x){return x.vidro;});
   var seletor=(temNormal&&temVidro)?'<span class="saga-cor-versao" role="group" aria-label="Versão da cor">'+
@@ -933,7 +933,7 @@ function cartaoCor(c,vers,atual,fixo){
   return '<button type="button" class="saga-cor-op'+(c.id===atual?' active':'')+'" data-cor="'+esc(c.id)+'" data-familia="'+esc(c.familia||c.id)+'"'+(fixo?' disabled':'')+' aria-pressed="'+(c.id===atual)+'" title="'+esc(c.descricao||'')+'">'+
     (vers.some(function(x){return x.padrao;})?'<span class="saga-cor-padrao">Padrão do sistema</span>':'')+
     (c.livre?'<span class="saga-cor-amostra livre"><i></i></span>':'<span class="saga-cor-amostra">'+amostraCor(c.id).map(function(x){return '<i style="background:'+x+'"></i>';}).join('')+'</span>')+
-    '<b>'+esc(c.livre?'Vidro: '+c.nome:c.nome)+'</b>'+seletor+chipMetal()+'</button>';
+    '<b>'+esc(c.livre?'Vidro: '+c.nome:c.nome)+'</b>'+seletor+chipMetal(vers.map(function(x){return x.id;}))+'</button>';
 }
 // troca a versão (normal/vidro) dentro do cartão, sem redesenhar a grade (o destaque continua no lugar)
 function trocarVersaoCartao(b,vidro){
@@ -961,8 +961,8 @@ function montarCores(){
       html+=cartaoCor(mostra,vers,atual,fixo);});});
   root.innerHTML=html;
   if(!root.dataset.metalLigado){root.dataset.metalLigado='1';
-    root.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('[data-metal]');if(!m)return;e.preventDefault();e.stopPropagation();trocarMetal();},true);
-    root.addEventListener('keydown',function(e){var m=e.target.closest&&e.target.closest('[data-metal]');if(!m||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();trocarMetal();},true);}
+    root.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('[data-metal]');if(!m)return;e.preventDefault();e.stopPropagation();trocarMetal(m);},true);
+    root.addEventListener('keydown',function(e){var m=e.target.closest&&e.target.closest('[data-metal]');if(!m||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();trocarMetal(m);},true);}
   var tdm=!fixo&&window.sagaTemaDoMes?sagaTemaDoMes():null;
   if(tdm)root.querySelectorAll('[data-cor]').forEach(function(b){b.disabled=true;});
   document.getElementById('prCorAjuda').textContent=fixo?'O administrador definiu a cor do seu tema. Você troca só entre claro e escuro (sol e lua).':tdm?'O Tema do mês está ligado: neste mês toda a equipe usa o '+nomeCor(tdm)+'. A sua cor escolhida volta quando o mês acabar. O claro e o escuro continuam no sol e na lua.':(lista.length<coresDisponiveis().length?'As cores liberadas pelo administrador. Clique numa cor para ver como fica e depois em "Salvar cor do tema"; o claro e o escuro continuam no sol e na lua.':'Clique numa cor para ver como fica e depois em "Salvar cor do tema": ela passa a valer em todas as telas. O claro e o escuro de cada cor continuam no botão do sol e da lua.');
@@ -1639,6 +1639,6 @@ init().catch(function(e){showToast('Não foi possível abrir as configurações.
   }).catch(function(e){el.innerHTML='Não consegui ler a versão do SAGA ('+(e&&e.message?String(e.message).replace(/[<>&]/g,''):'erro')+')'+link;});
 })();
 </script>
-<script src="saga_papeis.js?v=202612031124"></script>
+<script src="saga_papeis.js?v=202612031145"></script>
 </body>
 </html>

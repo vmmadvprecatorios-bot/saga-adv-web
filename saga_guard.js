@@ -125,6 +125,7 @@
       if(tem(/^saga-movimento$/)&&window.sagaDefinirMovimento){var red=LS.getItem('saga-movimento')==='reduzido';emSilencio(function(){window.sagaDefinirMovimento(red);});}
       if(tem(/^saga-vidro-/)){if(window.sagaVidro)window.sagaVidro.aplicar();else if(window.sagaVidroAnimar)window.sagaVidroAnimar();}
       if(tem(/^saga-menu-grupos$/)&&window.sagaMenuGruposAplicar)window.sagaMenuGruposAplicar();
+      if(tem(/^saga-metal-cores$/)&&window.sagaMetalAplicar)window.sagaMetalAplicar();
       document.dispatchEvent(new CustomEvent('saga-preferencias-chegaram',{detail:{chaves:ks}}));
     }catch(e){}
   }
@@ -225,8 +226,11 @@
   // já antes da 1ª imagem (sem piscar). O motor sagaVidroLivre continua: as cores de vidro com semente dependem dele.
   if(cor==='vidro-livre'){cor='vidro-azul';try{localStorage.setItem('saga-cor-salva',cor);localStorage.setItem('saga-cor',cor);}catch(e){}}
   if(cor&&cor!=='azul')html.setAttribute('data-cor',cor);
-  // 01/12 (protótipo): acabamento METALIZADO por cima de qualquer cor (saga-metal = '1'; acompanha a conta pelo sagaSinc)
-  try{if(localStorage.getItem('saga-metal')==='1')html.classList.add('saga-metal');}catch(e){}
+  // METALIZADO (01/12; 03/12, Dr. Victor: "independente por cor"): saga-metal-cores = {<id da cor>:true} (acompanha a conta
+  // pelo sagaSinc). A escolha antiga (saga-metal = '1', para todas) vira ligada só na cor que a pessoa usa agora.
+  try{var mcs=null;try{mcs=JSON.parse(localStorage.getItem('saga-metal-cores')||'null');}catch(e){}
+    if(!mcs||typeof mcs!=='object'){mcs={};if(localStorage.getItem('saga-metal')==='1'){mcs[cor||'azul']=true;}localStorage.setItem('saga-metal-cores',JSON.stringify(mcs));}
+    if(mcs[cor||'azul'])html.classList.add('saga-metal');}catch(e){}
   // fundo de cada cor antes da 1ª imagem ([escuro, claro]; a mesma lista do SAGA_FUNDOS no saga_ui.js)
   var FUNDOS={azul:['#172234','#BCCFEB'],grafite:['#191714','#D9D5CF'],novembro:['#0B1B2C','#BAD7EE'],rosa:['#1E1219','#EEBAD2'],natal:['#0E1D16','#C3E5D1'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
     // 17/11 (Dr. Victor): cores em dobro (versão normal das cores de vidro) e o Ônix (preto e cinza)
