@@ -127,8 +127,25 @@
     P.apoio = C.autos.filter(function(a){ return a.situacao === 'apoio' && !a.ciclo_fim_em; });
     agrupar();
     desenharCasos();
+    carregarRetornos(vez);
     try{ if(window.desenharAutonomia) window.desenharAutonomia(); }catch(e){}
     try{ var ab = $('axBadge'), nr = $('cxNRec'); if(ab && nr) nr.textContent = !ab.hidden && ab.textContent.trim() ? ab.textContent.trim() : ''; }catch(e){}
+  }
+
+  /* ---------- retorno sugerido depois do protocolo (bloco 555) ---------- */
+  async function carregarRetornos(vez){
+    var ids = Object.keys(C.casos).filter(function(k){ var c = C.casos[k]; return c.protEm && (Date.now() - new Date(c.protEm)) < 45 * 86400000; });
+    if(!ids.length) return;
+    var r = await Promise.resolve(window._sb.from('compromissos').select('processo_id,data_hora_inicio,concluido').eq('tipo', 'retorno').in('processo_id', ids));
+    if(vez !== C.vez) return;
+    if(r.error){ C.erros.push('os retornos agendados: ' + erroTxt(r.error)); desenharCasos(); return; }
+    ids.forEach(function(pid){
+      var c = C.casos[pid];
+      c.retornoMarcado = (r.data || []).filter(function(x){ return x.processo_id === pid && !x.concluido && x.data_hora_inicio > c.protEm; })[0] || null;
+      c.retornoFalta = !c.retornoMarcado;
+      etapas(c);
+    });
+    desenharCasos();
   }
 
   /* ---------- agrupar por processo ---------- */
@@ -186,7 +203,7 @@
     else txt.peticao = est.estrategia === 'a' ? 'Depois da estratégia' : '—';
     /* Protocolo */
     if(c.prot.length){ est.protocolo = 'a'; txt.protocolo = 'Pasta pronta'; }
-    else if(tem(c.dec, function(e){ return e.peca && e.peca.protocolado_em; })){ est.protocolo = 'f'; var pe = c.dec.filter(function(e){ return e.peca && e.peca.protocolado_em; })[0]; txt.protocolo = 'Protocolada em ' + dBR(pe.peca.protocolado_em); }
+    else if(tem(c.dec, function(e){ return e.peca && e.peca.protocolado_em; })){ est.protocolo = c.retornoFalta ? 'a' : 'f'; var pe = c.dec.filter(function(e){ return e.peca && e.peca.protocolado_em; })[0]; txt.protocolo = 'Protocolada em ' + dBR(pe.peca.protocolado_em) + (c.retornoFalta ? ' · falta o retorno' : (c.retornoMarcado ? ' · retorno ' + dBR(c.retornoMarcado.data_hora_inicio) : '')); }
     else txt.protocolo = '—';
     /* Relatório (opcional) */
     if(tem(c.pend, function(e){ return e.tipo === 'relatorio_cliente'; })){ est.relatorio = 'a'; txt.relatorio = 'Pronto para aprovar'; }
@@ -194,9 +211,10 @@
     else if(tem(c.dec, function(e){ return e.tipo === 'relatorio_cliente' && e.situacao !== 'reprovado'; })){ est.relatorio = 'f'; txt.relatorio = 'Aprovado'; }
     else txt.relatorio = 'Opcional';
     c.est = est; c.txt = txt;
+    c.protEm = null; c.dec.forEach(function(e){ if(e.peca && e.peca.protocolado_em && (!c.protEm || e.peca.protocolado_em > c.protEm)) c.protEm = e.peca.protocolado_em; });
     /* onde o caso fica (nível 1) e o que espera */
     var outrosPend = c.pend.filter(function(e){ return true; });
-    var espera = outrosPend.length || pecaEsp.length;
+    var espera = outrosPend.length || pecaEsp.length || c.retornoFalta;
     var comAg = tem(c.pecas, function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }) || c.aju.length || c.pedidos.length || tem(au, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; }) || tem(c.conv, function(cv){ return cv.aguardando > 0; });
     c.depois = !espera && !c.prot.length && tem(c.pecas, function(k){ return k.situacao === 'depois'; });
     c.n = espera ? 'espera' : (c.prot.length ? 'protocolar' : (comAg ? 'agentes' : (c.depois ? 'espera' : null)));
@@ -227,6 +245,7 @@
     if((e = t('relatorio_cliente'))) return { o: 'Aprovar o relatório ao cliente', q: 'Luísa · ' + dhBR(e.criado_em) };
     if(c.pend.length) return { o: c.pend[0].titulo, q: c.pend[0].agente_nome };
     if(c.prot.length) return { o: 'Pasta pronta: protocolar', q: c.prot[0].titulo };
+    if(c.retornoFalta) return { o: 'Marcar o retorno do processo', q: 'protocolado em ' + dBR(c.protEm) + '; a data sugerida está no caso' };
     if(c.depois) return { o: 'Deixado para depois', q: (c.pecas.filter(function(k){ return k.situacao === 'depois'; })[0] || {}).titulo || '' };
     var k2 = c.pecas.filter(function(k){ return PECA_AG.indexOf(k.situacao) >= 0; })[0];
     if(k2) return { o: rotPecaAg(k2), q: k2.titulo || '' };
@@ -404,10 +423,13 @@
         pend.map(function(e){ return window.htmlEntrega(e); }).join('') + pecaEsp.map(htmlPecaEsp).join('');
       if(c.prot.length){
         var dd = Object.assign({}, P.dados, { falta_protocolar: c.prot });
-        agora += '<div class="cx-prot">' + (window.SagaParaProtocolar ? SagaParaProtocolar.html(dd, FICHA, fmtCnj, dBR) : (window.htmlFaltaProtocolar ? '' : '')) + '</div>';
+        agora += '<div class="cx-prot">' + (window.SagaParaProtocolar ? SagaParaProtocolar.html(dd, FICHA, fmtCnj, dBR) : '') + '</div>' +
+          (pode ? '<div class="cx-item" style="flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center">' + c.prot.map(function(k){ return '<button class="btn" type="button" data-cx-docs="' + esc(k.peca_id) + '">+ Documentos da ficha no pacote' + (c.prot.length > 1 ? ': ' + esc(k.titulo) : '') + '</button>'; }).join('') +
+            '<span class="det" style="font-size:11.5px;color:var(--muted)">Além dos anexos que a Renata indicou: escolha os documentos da ficha que vão junto (são copiados; o original fica na pasta).</span></div>' : '');
       }
       agora += '</div></section>';
     }
+    if(c.protEm) agora = '<section class="cx-cx' + (c.retornoFalta ? ' agora' : '') + '" id="cxRetorno" data-pid="' + esc(c.pid) + '"><div class="cx-cxcab"><div><h3>Retorno do processo</h3><small>Data para dar impulso se o processo não se movimentar depois do protocolo</small></div></div><div class="cx-item">Carregando a data sugerida…</div></section>' + agora;
     var comAg = htmlComAgentes(c), aju = c.aju.map(function(e){ return window.htmlEntrega(e); }).join('');
     if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa e a Renata estão fazendo neste caso</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
     if(!agora) agora = '<section class="cx-cx"><div class="cx-vazio">Nada esperando você neste caso. Para pedir algo, escreva na conversa abaixo ou use "+ Novo caso".</div></section>';
@@ -434,6 +456,117 @@
     return h;
   }
 
+  /* quadro "Retorno do processo" no caso */
+  C.ret = {};
+  function htmlRetorno(c, R){
+    var pode = window.P.dados && window.P.dados.pode_aprovar;
+    if(!R || R.carregando) return '<div class="cx-item">Carregando a data sugerida…</div>';
+    if(R.erro) return '<div class="cx-item"><span class="d" style="color:var(--danger,#e5484d)">Não consegui ler o retorno sugerido: ' + esc(R.erro) + '</span><span><button class="btn" type="button" data-cx-ret-recarregar>Tentar de novo</button></span></div>';
+    var d = R.dados || {}, pk = d.peca || {}, rt = d.retorno;
+    var h = '<div class="cx-item">';
+    if(pk.titulo) h += '<span class="d">Protocolada em ' + esc(dBR(pk.protocolado_em)) + ': ' + esc(pk.titulo) + '</span>';
+    if(d.marcado_depois_do_protocolo && rt){
+      h += '<span class="t">✓ Retorno marcado para ' + esc(dBR(rt.data)) + '</span>' + (rt.observacao ? '<span class="d">' + esc(rt.observacao) + '</span>' : '');
+    } else if(d.sugerido){
+      h += '<span class="t">Sugestão: retorno em ' + esc(dBR(d.sugerido)) + '</span><span class="d">' + esc(d.dias) + ' dias depois do protocolo (' + esc(PECA_NOME[pk.tipo] || 'petição') + '), no próximo dia útil. Se o processo não se mexer até lá, o retorno lembra de dar impulso.</span>';
+      if(rt && !rt.concluido) h += '<span class="d">Já havia um retorno aberto para ' + esc(dBR(rt.data)) + ' (de antes do protocolo): marcar troca a data dele.</span>';
+    } else h += '<span class="d">Sem petição protocolada pela Renata neste processo.</span>';
+    if(pode && (d.sugerido || rt)){
+      var val = R.data || String(d.sugerido || (rt && rt.data) || '').slice(0, 10);
+      h += '<span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">' +
+        (d.marcado_depois_do_protocolo ? '' : '<button class="btn btn-ouro" type="button" data-cx-ret-marcar="sugerido">Marcar retorno em ' + esc(dBR(d.sugerido)) + '</button>') +
+        (R.mudando ? '<label for="cxRetData" style="font-size:12px;color:var(--muted)">Outra data</label><input type="date" id="cxRetData" value="' + esc(val) + '" min="' + esc(hojeISO()) + '"><button class="btn btn-ouro" type="button" data-cx-ret-marcar="outra">Salvar</button><button class="btn" type="button" data-cx-ret-mudar="0">Cancelar</button>'
+          : '<button class="btn" type="button" data-cx-ret-mudar="1">' + (d.marcado_depois_do_protocolo ? 'Mudar a data' : 'Escolher outra data') + '</button>') + '</span>';
+    }
+    return h + '</div>';
+  }
+  async function desenharRetorno(c, forcar){
+    var box = $('cxRetorno'); if(!box) return;
+    var R = C.ret[c.pid];
+    if(!R || forcar){
+      R = C.ret[c.pid] = { carregando: true };
+      box.innerHTML = box.firstChild.outerHTML + htmlRetorno(c, R);
+      var r = await window._sb.rpc('caso_retorno_info', { p_processo: c.pid });
+      R.carregando = false;
+      if(r.error) R.erro = erroTxt(r.error); else R.dados = r.data;
+      box = $('cxRetorno'); if(!box || box.dataset.pid !== c.pid) return;
+    }
+    box.innerHTML = box.firstChild.outerHTML + htmlRetorno(c, R);
+    if(R.mudando && window.SagaCalendario && SagaCalendario.aplicar) try{ SagaCalendario.aplicar(box); }catch(e){}
+  }
+  async function marcarRetorno(c, qual, botao){
+    var R = C.ret[c.pid] || {}, d = R.dados || {};
+    var data = qual === 'sugerido' ? d.sugerido : ($('cxRetData') && $('cxRetData').value);
+    if(!data){ window.toast('Escolha a data do retorno.', 'error'); return; }
+    if(botao) botao.disabled = true;
+    var r = await window._sb.rpc('caso_retorno_marcar', { p_processo: c.pid, p_data: data, p_observacao: null });
+    if(botao) botao.disabled = false;
+    if(r.error){ window.toast('Não consegui marcar o retorno: ' + erroTxt(r.error), 'error'); return; }
+    window.toast('Retorno marcado para ' + dBR(data) + '. Aparece na ficha ("Retorno agendado") e na agenda.', 'success');
+    R.mudando = false; c.retornoFalta = false; c.retornoMarcado = { data_hora_inicio: r.data && r.data.depois }; etapas(c);
+    await desenharRetorno(c, true);
+    desenharCasos();
+  }
+
+  /* janela "Documentos da ficha no pacote" (bloco 556) */
+  function nomeSeguro(nm){ var x = String(nm || 'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/_+/g, '_'); return x.slice(-120) || 'arquivo'; }
+  function janelaDocs(){
+    var mo = $('cxDocsJanela');
+    if(mo) return mo;
+    mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'cxDocsJanela'; mo.setAttribute('role', 'dialog'); mo.setAttribute('aria-modal', 'true'); mo.setAttribute('aria-labelledby', 'cxDocsTit'); mo.setAttribute('data-saga-movimento-proprio', '');
+    mo.innerHTML = '<div class="md" style="max-width:640px"><div class="md-cab"><h2 id="cxDocsTit">Documentos da ficha no pacote</h2><p id="cxDocsSub"></p></div><div class="md-corpo" id="cxDocsCorpo" style="max-height:min(56vh,520px);overflow:auto"></div>' +
+      '<div class="md-rod"><button class="btn" type="button" data-cx-docs-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="cxDocsOk">Pôr no pacote</button></div></div>';
+    document.body.appendChild(mo);
+    mo.addEventListener('click', function(e){ if(e.target === mo || e.target.closest('[data-cx-docs-fechar]')) mo.classList.remove('aberto'); });
+    mo.addEventListener('keydown', function(e){ if(e.key === 'Escape') mo.classList.remove('aberto'); });
+    $('cxDocsOk').addEventListener('click', juntarDocs);
+    return mo;
+  }
+  async function abrirDocs(pecaId){
+    var c = C.casos[C.caso]; if(!c) return;
+    var k = c.prot.filter(function(x){ return x.peca_id === pecaId; })[0] || {};
+    var mo = janelaDocs(); mo.dataset.peca = pecaId;
+    $('cxDocsSub').textContent = (k.titulo || 'Petição') + ' · ' + (c.cliente || '') + '. Marque o que vai junto no protocolo; o arquivo é copiado para a pasta "Para protocolar" e o original fica onde está.';
+    $('cxDocsCorpo').innerHTML = '<div class="cx-vazio">Carregando os documentos da ficha…</div>';
+    mo.classList.add('aberto');
+    var r = await window._sb.rpc('caso_documentos_da_ficha', { p_processo: c.pid });
+    if(r.error){ $('cxDocsCorpo').innerHTML = '<div class="cx-erro">Não consegui ler os documentos da ficha: ' + esc(erroTxt(r.error)) + '</div>'; return; }
+    var ja = {}; ((k.protocolo && k.protocolo.anexos) || []).forEach(function(a){ if(a && a.documento_id) ja[a.documento_id] = 1; });
+    var l = (r.data && r.data.documentos) || [];
+    if(!l.length){ $('cxDocsCorpo').innerHTML = '<div class="cx-vazio">Esta ficha não tem documentos deste processo nas pastas.</div>'; return; }
+    var grupo = null, h = '';
+    l.forEach(function(d){
+      var g = d.pasta || 'Sem pasta';
+      if(g !== grupo){ grupo = g; h += '<div class="cx-grp" style="margin-top:10px">' + esc(g) + '</div>'; }
+      h += '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 2px;font-size:13px;cursor:pointer"><input type="checkbox" data-cx-doc="' + esc(d.id) + '"' + (ja[d.id] ? ' checked disabled' : '') + ' style="margin-top:3px">' +
+        '<span style="min-width:0;overflow-wrap:anywhere">' + esc(d.nome) + (ja[d.id] ? ' <span class="selo ok">já no pacote</span>' : '') + (d.pessoal ? ' <span class="selo">pessoal</span>' : '') + '</span></label>';
+    });
+    $('cxDocsCorpo').innerHTML = h;
+  }
+  async function juntarDocs(){
+    var mo = $('cxDocsJanela'), peca = mo && mo.dataset.peca, b = $('cxDocsOk');
+    var ids = Array.prototype.slice.call(mo.querySelectorAll('[data-cx-doc]:checked:not(:disabled)')).map(function(x){ return x.dataset.cxDoc; });
+    if(!ids.length){ window.toast('Marque ao menos um documento.', 'error'); return; }
+    b.disabled = true; var tt = b.textContent; b.textContent = 'Copiando…';
+    try{
+      var j = await window._sb.rpc('agente_protocolo_juntar', { p_peca: peca, p_docs: ids });
+      if(j.error) throw j.error;
+      var arqs = [], erros = [], fontes = (j.data && j.data.fontes) || [];
+      for(var i = 0; i < fontes.length; i++){
+        var f = fontes[i], destino = j.data.prefixo + 'f-' + String(f.documento_id).slice(0, 8) + '-' + nomeSeguro(f.nome);
+        var cp = await window._sb.storage.from('documentos-clientes').copy(f.caminho, destino);
+        if(cp.error && !/exist/i.test(cp.error.message || '')){ erros.push('não consegui copiar "' + (f.nome || '?') + '": ' + erroTxt(cp.error)); continue; }
+        arqs.push({ caminho: destino, nome: f.nome || 'arquivo', tamanho: f.tamanho || null });
+      }
+      var rg = await window._sb.rpc('agente_protocolo_registrar', { p_peca: peca, p_arquivos: arqs, p_erros: erros });
+      if(rg.error) throw rg.error;
+      mo.classList.remove('aberto');
+      window.toast(erros.length ? 'Entraram ' + arqs.length + ' documento(s); ' + erros.length + ' falharam: ' + erros.join('; ') + '. Toque em "Montar de novo" para tentar outra vez.' : arqs.length + ' documento(s) da ficha no pacote de protocolo.', erros.length ? 'error' : 'success');
+      await carregarCasos();
+    }catch(e){ window.toast('Não consegui pôr os documentos no pacote: ' + erroTxt(e), 'error'); }
+    b.disabled = false; b.textContent = tt;
+  }
+
   function desenharCasos(){
     if(!C.on) return;
     estilo();
@@ -453,6 +586,7 @@
       area.innerHTML = desenharCaso(c); area.classList.add('cx-caso-tela');
       if(texto && $('cxTexto')) $('cxTexto').value = texto;
       var cv = $('cxConv'); if(cv) cv.scrollTop = cv.scrollHeight;
+      if($('cxRetorno')) desenharRetorno(c);
     } else { area.innerHTML = desenharLista(); area.classList.remove('cx-caso-tela'); }
     if(area.dataset.cxTela !== (C.caso || C.n)){ area.dataset.cxTela = C.caso || C.n; area.classList.remove('cx-entra'); void area.offsetWidth; area.classList.add('cx-entra'); }
     else window.scrollTo(0, pos);
@@ -497,6 +631,10 @@
     if((b = e.target.closest('[data-cx-para]'))){ C.para = b.dataset.cxPara; document.querySelectorAll('[data-cx-para]').forEach(function(x){ x.classList.toggle('active', x === b); }); var bx = $('cxAgoraBox'); if(bx && window.SagaAutos && SagaAutos.caixaAgora) bx.innerHTML = SagaAutos.caixaAgora('cxAgora', C.para); return; }
     if((b = e.target.closest('#cxEnviar'))){ enviarMensagem(); return; }
     if((b = e.target.closest('[data-cx-rec]'))){ if(window.SagaAgentesExtra) SagaAgentesExtra.abrirRecados({ conversa: b.dataset.cxRec }); return; }
+    if((b = e.target.closest('[data-cx-docs]'))){ abrirDocs(b.dataset.cxDocs); return; }
+    if((b = e.target.closest('[data-cx-ret-marcar]'))){ var cr = C.casos[C.caso]; if(cr) marcarRetorno(cr, b.dataset.cxRetMarcar, b); return; }
+    if((b = e.target.closest('[data-cx-ret-mudar]'))){ var cm = C.casos[C.caso]; if(cm){ (C.ret[cm.pid] = C.ret[cm.pid] || {}).mudando = b.dataset.cxRetMudar === '1'; desenharRetorno(cm); } return; }
+    if((b = e.target.closest('[data-cx-ret-recarregar]'))){ var cg = C.casos[C.caso]; if(cg) desenharRetorno(cg, true); return; }
     if((b = e.target.closest('[data-cx-anexar]'))){
       var en = window.P.lista.filter(function(x){ return x.id === b.dataset.cxAnexar; })[0], c = C.casos[C.caso];
       if(!en || !c) return;
