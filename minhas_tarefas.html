@@ -5868,8 +5868,14 @@ async function iniciarMinhasTarefas(){
   var idTarefaUrl = qsTI.get('tarefa');
   if(idTarefaUrl){
     history.replaceState(null,'',location.pathname);
+    // 03/12 (Dr. Victor): o link do Para aprovar (e de outras telas) abre ESTA tarefa, mesmo concluída ou fora dos filtros
+    if(!window.SAGA_TASKS.some(function(t){ return t.id === idTarefaUrl; })){
+      var rT = await _sb.from('tarefas').select(SELECT_TAREFA).eq('id', idTarefaUrl).maybeSingle();
+      if(rT && rT.data) window.SAGA_TASKS.push(tarefaDoBanco(rT.data));
+      else if(rT && rT.error) mostrarToast('Não consegui abrir a tarefa: ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(rT.error):rT.error.message)), 'erro');
+    }
     if(window.SAGA_TASKS.some(function(t){ return t.id === idTarefaUrl; })) abrirModalTarefa(idTarefaUrl);
-    else mostrarToast('Não foi possível abrir a tarefa. Ela pode ter sido excluída ou seu acesso pode ter mudado. Busque na lista de tarefas.', 'erro');
+    else mostrarToast('Não foi possível abrir a tarefa: ela não existe mais ou você não tem acesso a ela (só quem é responsável, quem criou, com quem foi compartilhada ou quem gerencia todas as tarefas). Busque na lista de tarefas.', 'erro');
   }
   // Veio da ficha do cliente (janela embutida): abre "Nova Tarefa" já ligada ao processo
   if(document.documentElement.classList.contains('saga-embed')){

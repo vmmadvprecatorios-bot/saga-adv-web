@@ -12,6 +12,8 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-03',versao:'202612031701',itens:[
+  'Botão do tribunal (copia o número e abre a consulta) ao lado do número do processo também em Para aprovar, Pedidos do Saga IA, Autos para baixar e na janela de subir autos.',
+  'Atalhos de tarefa no Para aprovar e em Pedidos do Saga IA abrem numa aba nova, já com a janela da tarefa aberta (mesmo concluída).',
   'Para aprovar por caso: a etapa Relatório mostra quando o relatório ao cliente já foi pedido à Luísa e está na fila ou sendo feito.',
   'Para aprovar: o botão "Já protocolei" da pasta Para protocolar voltou a funcionar dentro do caso (antes não abria a janela).',
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',

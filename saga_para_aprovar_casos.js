@@ -51,6 +51,7 @@
       '.cx-caso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:13px 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--panel);cursor:pointer;text-align:left;width:100%;height:auto}' +
       '.cx-caso:hover,.cx-caso:focus-visible{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}' +
       '.cx-nome{font-weight:600;font-size:14px}.cx-cod{font-size:11.5px;color:var(--muted);margin-left:6px;font-weight:400}' +
+      '.cx-num{font-size:11.5px;color:var(--muted);white-space:nowrap}.cx-caso:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.cx-cod .saga-trib,.cx-num .saga-trib{margin-left:4px}' +
       '.cx-espera{font-size:13px;margin-top:3px;line-height:1.45}.cx-espera b{color:var(--gold);font-weight:600}.cx-espera span{color:var(--muted);font-size:12px}' +
       '.cx-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cx-chip{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--border-soft);font-weight:500;color:color-mix(in srgb,var(--text) 82%,var(--muted))}' +
       '.cx-dir{display:flex;flex-direction:column;align-items:flex-end;gap:6px}' +
@@ -190,6 +191,8 @@
   }
   function baseAutos(a){ var p = a.processos || {}; return { cliente: p.pessoas && p.pessoas.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj, pessoa_id: p.pessoa_id || a.pessoa_id }; }
   function tem(l, f){ return l.some(f); }
+  /* 03/12 (Dr. Victor): todo número de processo com o botão do tribunal (copia o número e abre a consulta) */
+  function trib(n){ return n && window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(n) : ''; }
   function pecaEtapaInicial(k){ return k.situacao === 'aguardando_aprovacao' || k.situacao === 'depois'; }
   function etapas(c){
     var est = { autos: 'x', estrategia: 'p', peticao: 'p', protocolo: 'p', relatorio: 'x' }, txt = {};
@@ -301,10 +304,10 @@
     var novas = c.conv.reduce(function(s, cv){ return s + (cv.novas || 0); }, 0);
     if(novas) chips.push(novas + ' resposta(s) nova(s) na conversa');
     if(tem(c.pecas, function(k){ return k.situacao === 'erro'; }) || tem(c.autos, function(a){ return a.situacao === 'erro'; })) chips.push('Com erro: abra para ver o motivo');
-    return '<button type="button" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · ' + esc(fmtCnj(c.numero)) : '') + '</span></div>' +
+    return '<div role="button" tabindex="0" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · <span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '') + '</span></div>' +
       (c.oque.o ? '<div class="cx-espera"><b>' + esc(c.oque.o) + '</b>' + (c.oque.q ? ' <span>· ' + esc(c.oque.q) + '</span>' : '') + '</div>' : '') +
       (chips.length ? '<div class="cx-chips">' + chips.map(function(x){ return '<span class="cx-chip">' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="cx-dir">' + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '</div></button>';
+      '<div class="cx-dir">' + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '</div></div>';
   }
   var N1 = [['espera', 'Esperando você', 'decidir, ler ou aprovar'], ['agentes', 'Com as agentes', 'fazendo agora ou na fila'], ['protocolar', 'Para protocolar', 'pasta pronta, falta você'], ['sem', 'Sem processo', 'levantamentos e conferências']];
   function contagem(n){ if(n === 'sem') return C.sem.filter(function(x){ return x.k !== 'recado' || x.cv.aguardando || x.cv.novas; }).length; return casosDe(n).filter(function(c){ return !c.depois || n !== 'espera' ? true : true; }).length; }
@@ -381,7 +384,7 @@
   function tabela(l){
     return '<div class="cx-tab"><table><thead><tr><th>Cliente</th><th>Código</th><th>O que espera</th><th>Etapa</th><th>Com quem</th><th>Prazo</th></tr></thead><tbody>' +
       l.map(function(c){ var et = etapaAtual(c), ag = agenteDoCaso(c);
-        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0"><td><b>' + esc(c.cliente || 'Processo') + '</b></td><td>' + esc(c.codigo || '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>'; }).join('') +
+        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0"><td><b>' + esc(c.cliente || 'Processo') + '</b></td><td>' + esc(c.codigo || '') + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
   }
   /* gráfico metalizado no alto (SagaRoscas); clicar numa fatia filtra */
@@ -488,7 +491,7 @@
     var entAnexar = c.pend[0] || c.dec[0] || null;
     var h = htmlErros() + '<button class="btn cx-voltar" type="button" data-cx-voltar>← Todos os casos</button>' +
       '<div class="cx-cab"><div style="min-width:0"><h2>' + esc(c.cliente || 'Processo') + '</h2><div class="cx-sub">' + (c.codigo ? '<span>' + esc(c.codigo) + '</span>' : '') +
-      (c.numero ? '<span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(c.numero) : '') : '<span>sem número</span>') + seloPrazo(c.prazo) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + '</div></div>' +
+      (c.numero ? '<span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '<span>sem número</span>') + seloPrazo(c.prazo) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + '</div></div>' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha do cliente ↗</a>' : '') +
       (pode && entAnexar ? '<button class="btn" type="button" data-cx-anexar="' + esc(entAnexar.id) + '">Anexar autos</button>' : '<a class="lnk" href="autos_baixar.html">Autos para baixar ↗</a>') + '</div></div>';
     h += '<div class="cx-trilha" aria-label="Etapas do caso">' + ['autos', 'estrategia', 'peticao', 'protocolo', 'relatorio'].map(function(k){
@@ -531,7 +534,7 @@
         (e.conteudo && e.conteudo.juntada && e.situacao === 'executado' && pode ? '<span><button class="btn" type="button" data-separar="' + esc(e.id) + '">Separar</button></span>' : '') + '</div>'; }).join('');
     var lado = '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Neste processo</h3><small>atalhos e o que já foi decidido</small></div></div>' +
       '<div class="cx-item" style="flex-direction:row;flex-wrap:wrap;gap:4px">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha ↗</a>' : '') +
-      '<a class="lnk" href="monitoramento_multi_oab.html?processo=' + encodeURIComponent(c.pid) + '">Intimações ↗</a><a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '">Tarefas ↗</a></div>' +
+      '<a class="lnk" href="monitoramento_multi_oab.html?processo=' + encodeURIComponent(c.pid) + '">Intimações ↗</a><a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener" title="Abre as tarefas deste processo numa aba nova">Tarefas ↗</a></div>' +
       (hist || '<div class="cx-vazio">Nada decidido neste caso nos últimos 60 dias.</div>') + '</section>';
     h += '<div class="cx-grade"><div style="min-width:0">' + agora + conv + '</div><div style="min-width:0">' + lado + '</div></div>';
     return h;
@@ -553,7 +556,7 @@
       (k.pdf ? '<button class="lnk" type="button" data-word="' + esc(k.pdf.caminho) + '" data-nome="' + esc(k.pdf.nome) + '">Abrir o PDF ↓</button>' : '') +
       (f ? '<a class="lnk" href="' + esc(f) + '">Abrir a pasta na ficha ↗</a>' : '') + '</span></div>';
     h += '<div class="cx-item"><span class="t">2. Pacote para protocolar: pasta "Para protocolar" do cliente</span><span class="d">' + (c.prot.length ? 'Petição final em PDF e os anexos, prontos para baixar de uma vez (.zip), no quadro "Agora" acima.' : 'Ainda não montado: aparece em "Agora" logo depois de aprovar.') + '</span></div>';
-    h += '<div class="cx-item"><span class="t">3. Tarefa "Protocolar" para quem aprovou</span><span><a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '">Ver em Minhas Tarefas ↗</a></span></div>';
+    h += '<div class="cx-item"><span class="t">3. Tarefa "Protocolar" para quem aprovou</span><span>' + (k.tarefa_id ? '<a class="lnk" href="minhas_tarefas.html?tarefa=' + encodeURIComponent(k.tarefa_id) + '" target="_blank" rel="noopener" title="Abre a tarefa numa aba nova">Abrir a tarefa ↗</a>' : '<a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener">Ver em Minhas Tarefas ↗</a>') + '</span></div>';
     return h + '</section>';
   }
 
@@ -821,7 +824,7 @@
     };
     $('area').addEventListener('click', cliqueArea, true);
     $('area').addEventListener('input', function(e){ if(e.target.id === 'cxBusca'){ C.busca = e.target.value; desenharCasos(); } });
-    $('area').addEventListener('keydown', function(e){ if(C.on && e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-cx-caso]')){ abrirCaso(e.target.dataset.cxCaso); return; } if(e.target.id === 'cxTexto' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); enviarMensagem(); } });
+    $('area').addEventListener('keydown', function(e){ if(C.on && e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-cx-caso],div[data-cx-caso]')){ abrirCaso(e.target.dataset.cxCaso); return; } if(e.target.id === 'cxTexto' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); enviarMensagem(); } });
     var ph = document.querySelector('.page-head');
     if(ph){ var w = document.createElement('div'); w.id = 'cxTopoWrap'; ph.appendChild(w); posicionarTopo(w); w.addEventListener('click', function(e){ if(e.target.id === 'cxVoltarNovo'){ trocarModo(true); return; } cliqueTopo(e); }); if(!C.on) w.innerHTML = '<button class="btn" type="button" id="cxVoltarNovo">Ver por caso</button>'; }
     if(C.on){ estilo(); document.documentElement.classList.add('cx-on'); if(window.P.dados) carregarCasos(); else desenharCasos(); }

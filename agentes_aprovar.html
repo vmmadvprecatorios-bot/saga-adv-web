@@ -177,6 +177,7 @@ var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
 <script src="saga_ui.js?v=202612031701"></script>
+<script src="saga_tribunais.js?v=202612031701"></script>
 <script>
 /* =====================================================================
    SAGA · Para aprovar (Escritório de agentes, etapa 1; blocos 258-262; 19/11/2026, Dr. Victor)
@@ -202,6 +203,10 @@ function dataHoraBR(d){if(!d)return '';var x=new Date(d);return x.toLocaleDateSt
 function semAcento(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function linkFicha(e){return e.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(e.pessoa_id)+(e.processo_id?'&processo_id='+encodeURIComponent(e.processo_id):''):null;}
 function cnj(n){return window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(n):(n||'');}
+/* 03/12 (Dr. Victor): todo número de processo tem o botão do tribunal (copia o número e abre a consulta) */
+function trib(n){return n&&window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(n):'';}
+/* 03/12 (Dr. Victor): atalho de tarefa abre em ABA NOVA já com a janela da tarefa aberta */
+function lnkTarefa(id,rot){return id?'<a class="lnk" href="minhas_tarefas.html?tarefa='+encodeURIComponent(id)+'" target="_blank" rel="noopener" title="Abre a tarefa numa aba nova">'+esc(rot||'Abrir a tarefa')+' ↗</a>':'';}
 
 async function carregar(){
   $('resumo').textContent='Carregando…';
@@ -333,7 +338,7 @@ function desenharComRenata(){
         (par?'<span class="selo amarelo">'+esc(par)+'</span>':'')+
         '<span class="selo '+m[1]+'">'+esc(m[0])+'</span>';
       return '<div class="ped"><div class="cab-ent">'+(decide?'<input type="checkbox" data-pr-marcar="'+esc(k.id)+'"'+(PR.marc[k.id]?' checked':'')+' aria-label="Marcar '+esc(k.titulo)+'">':'')+
-        '<div style="min-width:0;flex:1"><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.origem==='calculo'?' · pedida pelo cálculo do PSS conferido':(k.origem==='luisa'?' · pedida pela Luísa':(k.origem==='refazer'?' · para REFAZER uma petição já decidida':'')))+'</div>'+
+        '<div style="min-width:0;flex:1"><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+(k.origem==='calculo'?' · pedida pelo cálculo do PSS conferido':(k.origem==='luisa'?' · pedida pela Luísa':(k.origem==='refazer'?' · para REFAZER uma petição já decidida':'')))+'</div>'+
         (k.porque?'<div class="det" style="margin-top:4px"><b>Por quê:</b> '+esc(k.porque)+'</div>':'')+
         htmlPlano(k)+
         (k.orientacao?'<div class="aviso-amarelo" style="margin-top:6px"><b>Sua orientação para a Renata:</b> '+esc(k.orientacao)+'</div>':'')+
@@ -415,7 +420,7 @@ function htmlLista(l){
   return ordem.map(function(k){var g=grupos[k];
     if(g.length<2)return htmlEntrega(g[0]);
     var e0=g[0];
-    return '<div class="grupo-proc"><div class="gp-cab"><b>'+esc(e0.cliente||'Processo')+'</b>'+(e0.codigo?' · '+esc(e0.codigo):'')+(e0.numero?' · <span class="num-cnj">'+esc(cnj(e0.numero))+'</span>':'')+' · '+g.length+' itens deste processo</div>'+g.map(htmlEntrega).join('')+'</div>';
+    return '<div class="grupo-proc"><div class="gp-cab"><b>'+esc(e0.cliente||'Processo')+'</b>'+(e0.codigo?' · '+esc(e0.codigo):'')+(e0.numero?' · <span class="num-cnj">'+esc(cnj(e0.numero))+'</span>'+trib(e0.numero):'')+' · '+g.length+' itens deste processo</div>'+g.map(htmlEntrega).join('')+'</div>';
   }).join('');
 }
 function htmlEntrega(e){
@@ -424,7 +429,7 @@ function htmlEntrega(e){
   return '<div class="ped" data-id="'+esc(e.id)+'"><div class="cab-ent">'+
     (pend?'<input type="checkbox" data-marcar="'+esc(e.id)+'" aria-label="Marcar para aprovar em lote">':'')+
     '<div style="min-width:0;flex:1"><div class="oque">'+esc(e.titulo)+'</div>'+
-    '<div class="det">'+esc(e.agente_nome)+(e.cliente?' · <b>'+esc(e.cliente)+'</b>':'')+(e.codigo?' · '+esc(e.codigo):'')+(e.numero?' · <span class="num-cnj">'+esc(cnj(e.numero))+'</span>':'')+'</div>'+
+    '<div class="det">'+esc(e.agente_nome)+(e.cliente?' · <b>'+esc(e.cliente)+'</b>':'')+(e.codigo?' · '+esc(e.codigo):'')+(e.numero?' · <span class="num-cnj">'+esc(cnj(e.numero))+'</span>'+trib(e.numero):'')+'</div>'+
     camposConteudo(e)+
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
     (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+'A agente refaz na próxima rodada, ou antes se o "Fazer agora" foi marcado (veja a fila no alto da tela).'+'</div>':'')+
@@ -436,6 +441,7 @@ function htmlEntrega(e){
     '</div></div><div class="acoes">'+
     (f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
     (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'">Intimação ↗</a>':'')+
+    lnkTarefa((e.resultado&&e.resultado.tarefa_id)||(e.peca&&e.peca.tarefa_id),(e.peca&&e.peca.tarefa_id&&!(e.resultado&&e.resultado.tarefa_id))?'Tarefa Protocolar':'Abrir a tarefa')+
     (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Já protocolei</button>':'')+
     (P.dados.pode_aprovar&&e.conteudo&&e.conteudo.juntada&&e.situacao==='executado'?'<button class="btn" type="button" data-separar="'+esc(e.id)+'" title="Desfaz: a intimação volta para a triagem da Luísa como item próprio">Separar</button>':'')+
     (P.dados.pode_aprovar&&e.processo_id&&!(e.conteudo&&e.conteudo.juntada)&&['pendente','aprovado','executado','erro'].indexOf(e.situacao)>=0?'<button class="btn" type="button" data-anexar-autos="'+esc(e.id)+'" title="Sobe os autos (ou uma peça) e manda a agente refazer com eles">Anexar autos e refazer</button>':'')+
@@ -474,7 +480,7 @@ function htmlFaltaProtocolar(){
   return '<section class="grupo"><div class="grupo-cab"><div><h2>Falta protocolar</h2><small>Petições aprovadas esperando o protocolo. Depois de protocolar, toque em "Protocolei".</small></div></div>'+
     l.map(function(k){var f=k.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(k.pessoa_id)+'&processo_id='+encodeURIComponent(k.processo_id):null;
       var d=k.prazo?Math.floor((new Date(k.prazo+'T12:00:00')-Date.now())/86400000):null;
-      return '<div class="ped"><div><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>':'')+'</div>'+
+      return '<div class="ped"><div><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+'</div>'+
         '<div class="selos">'+(k.prazo?'<span class="selo '+(d<0?'vermelho':(d<=2?'amarelo':''))+'">Protocolar até '+esc(dataBR(k.prazo))+'</span>':'<span class="selo">Sem prazo</span>')+(k.aprovada_em?'<span class="selo ok">Aprovada em '+esc(dataHoraBR(k.aprovada_em))+'</span>':'')+'</div></div>'+
         '<div class="acoes">'+(f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+(k.documento?'<button class="lnk" type="button" data-word="'+esc(k.documento.caminho)+'" data-nome="'+esc(k.documento.nome)+'">Abrir o Word ↓</button>':'')+
         (P.dados.pode_aprovar&&k.entrega_id?'<button class="btn btn-ouro" type="button" data-protocolei-f="'+esc(k.entrega_id)+'" data-titulo="'+esc(k.titulo)+'">Protocolei</button>':'')+'</div></div>';}).join('')+'</section>';
