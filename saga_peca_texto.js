@@ -84,12 +84,33 @@ window.SagaPecaTexto = (function(){
       } });
   }
 
+  /* 03/12/2026 (Dr. Victor: "preciso do documento LIMPO para protocolar"): os avisos internos da Renata/conferência
+     aparecem na tela de revisão ("Ler e corrigir"), mas NUNCA no Word/PDF FINAL. Na geração final:
+     - "TÓPICO NOVO (conferir):" sai e o título do tópico fica;
+     - valor destacado ⟦... (a conferir)⟧ (contas que esperavam a confirmação) vira texto normal, sem "(a conferir)";
+     - campo que FALTOU na ficha (⟦[Rótulo]⟧) continua destacado de propósito: é um buraco de verdade na petição. */
+  var RX_TOPICO = /T[ÓOóo]PICO\s+NOVO\s*(?:\(\s*conferir\s*\))?\s*:\s*/gi;
+  function limparTexto(t){
+    return String(t).replace(RX_TOPICO, '').replace(/⟦(?!\[)([^⟦⟧]*?)⟧/g, function(m, x){ return x.replace(/\s*\(a conferir\)/gi, ''); })
+      .replace(/\*\*\s*\*\*/g, '');
+  }
+  function limparParaFinal(v){
+    if(typeof v === 'string') return limparTexto(v);
+    if(Array.isArray(v)) return v.map(limparParaFinal);
+    if(v && typeof v === 'object'){ var o = {}; Object.keys(v).forEach(function(k){ o[k] = limparParaFinal(v[k]); }); return o; }
+    return v;
+  }
+  function faltandoNoTexto(blocos){ var m = JSON.stringify(blocos || []).match(/⟦\[[^⟧]*\]⟧/g); return m ? m.length : 0; }
+
   /* Gera o arquivo final (só depois de aprovar), guarda na pasta Petições e, se pedir, baixa. */
   async function gerarFinal(pecaId, formato, o){
     o = o || {}; formato = formato === 'pdf' ? 'pdf' : 'docx';
     var d = await ler(pecaId);
     var t = await timbrado(d.timbrado_chave);
-    var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: d.texto, formato: formato, titulo: d.titulo });
+    var blocosFinais = limparParaFinal(d.texto);
+    var g = await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: blocosFinais, formato: formato, titulo: d.titulo });
+    var faltam = faltandoNoTexto(blocosFinais);
+    if(faltam && window.showToast) showToast('Atenção: a petição final ainda tem ' + faltam + ' campo(s) que faltaram na ficha, destacados no texto. Confira antes de protocolar.', 'error');
     var nome = nomeBase(d) + ' - ' + (t.nome || '') + '.' + formato;
     if(o.soBaixar){ SagaTimbrado.baixar(g.bytes, nome, formato === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); return { ok: true, so_baixou: true }; }
     var caminho = d.processo_id + '/' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) + '_' + nome.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -105,5 +126,5 @@ window.SagaPecaTexto = (function(){
     return reg.data;
   }
 
-  return { abrir: abrir, gerarFinal: gerarFinal, ver: ver, verArquivo: verArquivo };
+  return { abrir: abrir, gerarFinal: gerarFinal, ver: ver, verArquivo: verArquivo, limparParaFinal: limparParaFinal };
 })();
