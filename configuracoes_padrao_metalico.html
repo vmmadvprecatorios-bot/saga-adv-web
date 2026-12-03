@@ -297,7 +297,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
             <button class="btn-secondary btn-sm" id="pfTrocarFoto" type="button">Trocar foto</button>
             <button class="btn-secondary btn-sm" id="pfTirarFoto" type="button" style="display:none">Remover foto</button>
           </div>
-          <div class="dica" style="font-size:10.5px;color:var(--muted);margin-top:6px">PNG, JPG ou WEBP. A imagem é ajustada para um quadrado.</div>
+          <div class="dica" style="font-size:10.5px;color:var(--muted);margin-top:6px">Use uma imagem PNG, JPG ou WebP. Ela será ajustada para o formato quadrado.</div>
           <input id="pfArquivo" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
         </div>
       </div>
@@ -342,8 +342,8 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     <div class="seg pr-abas" id="prAbas" role="tablist" aria-label="Partes das preferências"><button type="button" class="active" data-pr-ir="aparencia" role="tab">Aparência</button><button type="button" data-pr-ir="vidro" role="tab" hidden>Vidro</button><button type="button" data-pr-ir="tela" role="tab">Tela</button><button type="button" data-pr-ir="avisos" role="tab">Avisos e sons</button><button type="button" data-pr-ir="equipe" role="tab" hidden>Equipe</button></div>
     <div class="panel" data-pr="aparencia vidro tela avisos">
       <div class="panel-title" id="prPainelTit">Aparência</div>
-      <p class="s" data-pr="tela" id="prSincNota" style="margin:-4px 0 10px;color:var(--muted)">As suas escolhas (cores, claro ou escuro, fundo e foto do Vidro, efeitos, grupos do menu, blocos da ficha, visões das telas) acompanham a sua conta: entrando pelo celular ou por outro computador, aparecem iguais. Só ficam neste aparelho o menu recolhido, a largura das colunas e o modo da planilha no celular.
-        <br><button type="button" class="btn-secondary" id="prSincUsarEste" style="margin-top:8px">Usar as escolhas deste aparelho em todos</button> <span id="prSincMsg" class="s"></span></p>
+      <p class="s" data-pr="tela" id="prSincNota" style="margin:-4px 0 10px;color:var(--muted)">Suas preferências de aparência e organização acompanham sua conta no celular e em outros computadores. O menu recolhido, a largura das colunas e o modo da planilha no celular ficam neste aparelho.
+        <br><button type="button" class="btn-secondary" id="prSincUsarEste" style="margin-top:8px">Usar estas preferências em todos os aparelhos</button> <span id="prSincMsg" class="s"></span></p>
       <div data-pr="aparencia" class="linha-opcao">
         <div><div class="t">Tema</div><div class="s">Também dá para trocar no botão do sol e da lua, no alto da tela.</div></div>
         <div class="seg" id="prTema"><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Escuro</button></div>
@@ -354,7 +354,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       </div>
       <!-- 12/11 (T151): opções do Vidro tecnológico (aparecem quando uma cor de vidro está escolhida) -->
       <div data-pr="vidro" class="linha-opcao pr-vidro" id="prVidro" hidden>
-        <div><div class="t">Vidro tecnológico</div><div class="s">O fundo atrás das placas de vidro e o quanto o vidro deixa ver. Vale na hora e acompanha a sua conta: no celular ou em outro computador aparece igual (a imagem vai diminuída para um lugar privado só seu).</div></div>
+        <div><div class="t">Vidro tecnológico</div><div class="s">Escolha o fundo e o quanto o vidro deixa aparecer. A mudança vale na hora e acompanha sua conta. Se você usar uma imagem própria, ela será reduzida e guardada na sua conta.</div></div>
         <div class="pr-vidro-op">
           <div class="seg" id="prVidroFundo"><button type="button" data-v="limpo">Limpo</button><button type="button" data-v="montanhas">Montanhas à noite</button><button type="button" data-v="cidade">Cidade</button><button type="button" data-v="grade">Grade técnica</button><button type="button" data-v="imagem">Minha imagem</button></div>
           <div class="pr-vidro-linha" id="prVidroCorWrap" hidden><label class="pr-vidro-cor" title="Escolha qualquer cor: o sistema monta o claro e o escuro com leitura garantida"><input type="color" id="prVidroCor" value="#5aa9ff"><span>Escolher a cor</span></label><span class="pr-vidro-rapidas" id="prVidroRapidas"></span></div>
@@ -390,14 +390,14 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
           <div class="pr-sons-lista" id="prSonsLista">
             <div class="pr-som"><label class="switch"><input type="checkbox" data-som="chat" aria-label="Som de mensagem nova no chat"><span></span></label><span class="pr-som-nome">Mensagem nova no chat<small>Só quando a conversa não está aberta na tela</small></span><button type="button" class="btn-secondary pr-som-ouvir" data-ouvir="chat" title="Ouvir" aria-label="Ouvir o som de mensagem nova">▶</button></div>
             <div class="pr-som"><label class="switch"><input type="checkbox" data-som="mencao" aria-label="Som de marcação no chat"><span></span></label><span class="pr-som-nome">Alguém marcou você no chat<small>Três toques, um pouco mais altos</small></span><button type="button" class="btn-secondary pr-som-ouvir" data-ouvir="mencao" title="Ouvir" aria-label="Ouvir o som de marcação">▶</button></div>
-            <div class="pr-som"><label class="switch"><input type="checkbox" data-som="intimacao" aria-label="Som de intimação nova"><span></span></label><span class="pr-som-nome">Intimação nova chegou<small>Um toque grave</small></span><button type="button" class="btn-secondary pr-som-ouvir" data-ouvir="intimacao" title="Ouvir" aria-label="Ouvir o som de intimação nova">▶</button></div>
+            <div class="pr-som"><label class="switch"><input type="checkbox" data-som="intimacao" aria-label="Som de intimação nova"><span></span></label><span class="pr-som-nome">Nova intimação<small>Um toque grave</small></span><button type="button" class="btn-secondary pr-som-ouvir" data-ouvir="intimacao" title="Ouvir" aria-label="Ouvir o som de intimação nova">▶</button></div>
             <div class="pr-som"><label class="switch"><input type="checkbox" data-som="urgente" aria-label="Som de aviso urgente"><span></span></label><span class="pr-som-nome">Aviso urgente no sino<small>Prazo de tarefa e erro de robô (administrador)</small></span><button type="button" class="btn-secondary pr-som-ouvir" data-ouvir="urgente" title="Ouvir" aria-label="Ouvir o som de aviso urgente">▶</button></div>
             <div class="pr-sons-vol">Volume <div class="seg" id="prSonsVol"><button type="button" data-v="baixo">Baixo</button><button type="button" data-v="medio">Médio</button><button type="button" data-v="alto">Alto</button></div></div>
           </div>
         </div>
       </div>
       <div data-pr="aparencia" class="linha-opcao">
-        <div><div class="t">Tamanho da letra</div><div class="s">Aumenta tudo no sistema, neste e nos outros aparelhos.</div></div>
+        <div><div class="t">Tamanho da letra</div><div class="s">O tamanho escolhido vale para todo o SAGA, neste aparelho e nos demais.</div></div>
         <div class="seg" id="prLetra"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.1">Grande</button><button type="button" data-v="1.2">Maior</button></div>
       </div>
       <div data-pr="tela" class="linha-opcao">
@@ -410,24 +410,24 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="temas-regra" id="temasRegra"></div>
       <!-- 12/11 (T48): Tema do mês: a cor muda sozinha conforme o mês, para toda a equipe (menos quem tem a cor fixada) -->
       <div class="t" style="margin:16px 0 6px">Tema do mês</div>
-      <div class="s" style="margin:0 0 8px">Ligado, o SAGA troca sozinho a cor de toda a equipe no mês de cada campanha (ex.: outubro Rosa, novembro Novembro Azul, dezembro Natal). Nos meses sem cor marcada, cada um usa a própria escolha. Quem tem a cor fixada abaixo continua com ela.</div>
+      <div class="s" style="margin:0 0 8px">Ligado, o SAGA troca sozinho a cor de toda a equipe no mês de cada campanha (ex.: outubro Rosa, novembro Novembro Azul, dezembro Natal). Nos meses sem cor marcada, cada um usa a própria escolha. Quem tem uma cor fixada continua usando essa cor.</div>
       <div id="temaMes"></div>
       <!-- 01/12 (Dr. Victor; bloco 503): cores que CADA colaborador pode usar -->
       <div class="t" style="margin:16px 0 6px">Cores de um colaborador</div>
-      <div class="s" style="margin:0 0 8px">Escolha a pessoa e marque as cores que ela pode usar (o Azul fica sempre liberado). Vale mais que a regra do escritório; a cor fixada (lista abaixo) vale mais que tudo.</div>
+      <div class="s" style="margin:0 0 8px">Escolha a pessoa e marque as cores que ela pode usar (o Azul fica sempre liberado). Esta escolha tem prioridade sobre a regra do escritório. Se houver uma cor fixada para a pessoa, ela tem prioridade.</div>
       <div class="cores-pessoa" id="coresPessoa"></div>
       <div class="t" style="margin:16px 0 6px">Por colaborador</div>
       <div id="listaCoresEquipe"></div>
     </div>
     <div class="panel" data-pr="avisos">
       <div class="panel-title" id="tituloAvisos">Avisos no sino</div>
-      <div class="panel-sub">Escolha quais avisos aparecem no sino do alto da tela. Os desligados não somem do sistema: só deixam de chamar a sua atenção.</div>
+      <div class="panel-sub">Escolha quais avisos aparecem no sino do alto da tela. Este ajuste vale só para o sino.</div>
       <div id="prAvisos"></div>
     </div>
   </section>
 
   <!-- ESCRITORIO (administrador geral) -->
-  <section class="tab-pane" id="aba-areas-teses"><div class="panel"><h2>Áreas e tipos de ação</h2><p>Organize os tipos de ação por área do direito. Desativar mantém os nomes nos processos já cadastrados.</p><div id="catalogoAreasTeses"></div></div><div class="panel"><h2>Situações da ação</h2><p>Desativar retira a opção dos novos registros e preserva o histórico. Marque as situações que contam como protocoladas.</p><div id="catalogoSituacoes"></div></div></section>
+  <section class="tab-pane" id="aba-areas-teses"><div class="panel"><h2>Áreas e tipos de ação</h2><p>Organize os tipos de ação por área do direito. Ao desativar um tipo de ação, os processos já cadastrados mantêm o nome dele.</p><div id="catalogoAreasTeses"></div></div><div class="panel"><h2>Situações da ação</h2><p>Desativar retira a opção dos novos registros e preserva o histórico. Marque as situações que contam como protocoladas.</p><div id="catalogoSituacoes"></div></div></section>
   <section class="tab-pane" id="aba-escritorio">
     <div class="panel">
       <div class="panel-title">Dados do escritório</div>
@@ -460,7 +460,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="arm-topo">
         <div>
           <div class="panel-title">Armazenamento do SAGA</div>
-          <div class="panel-sub" style="margin-bottom:0">Quanto espaço o sistema usa no Supabase e quanto ainda cabe no plano. Só você vê esta aba.</div>
+          <div class="panel-sub" style="margin-bottom:0">Veja quanto espaço o SAGA usa e quanto ainda resta no plano. Só você vê esta aba.</div>
           <div class="arm-lido" id="armLido">Lendo…</div>
         </div>
         <div class="acoes"><button class="btn-secondary btn-sm" id="armAtualizar" type="button">Atualizar agora</button></div>
@@ -478,7 +478,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     <div class="panel">
       <div class="panel-title">Banco de dados</div>
       <div class="panel-sub">Fichas, processos, tarefas, registros e tudo o que o sistema grava.</div>
-      <div class="arm-num"><b id="armBancoUsado">Sem leitura</b><span id="armBancoDe"></span><em class="arm-pct" id="armBancoPct" style="font-style:normal"></em></div>
+      <div class="arm-num"><b id="armBancoUsado">Aguardando dados</b><span id="armBancoDe"></span><em class="arm-pct" id="armBancoPct" style="font-style:normal"></em></div>
       <div class="arm-barra" id="armBancoBarra" role="img" aria-label="Uso do banco de dados"></div>
       <div class="arm-leg" id="armBancoLeg"></div>
       <div class="arm-aviso" id="armBancoAviso" hidden></div>
@@ -486,11 +486,11 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     <div class="panel">
       <div class="panel-title">Arquivos</div>
       <div class="panel-sub">Documentos, fotos e vídeos enviados ao sistema.</div>
-      <div class="arm-num"><b id="armArqUsado">Sem leitura</b><span id="armArqDe"></span><em class="arm-pct" id="armArqPct" style="font-style:normal"></em></div>
+      <div class="arm-num"><b id="armArqUsado">Aguardando dados</b><span id="armArqDe"></span><em class="arm-pct" id="armArqPct" style="font-style:normal"></em></div>
       <div class="arm-barra" id="armArqBarra" role="img" aria-label="Uso dos arquivos"></div>
       <div class="arm-leg" id="armArqLeg"></div>
       <div class="arm-aviso" id="armArqAviso" hidden></div>
-      <div class="arm-sub">Por lugar</div>
+      <div class="arm-sub">Uso por local</div>
       <div class="arm-leg" id="armArqLugares"></div>
     </div>
   </section>
@@ -500,7 +500,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="arm-topo">
         <div>
           <div class="panel-title">Saúde do sistema</div>
-          <div class="panel-sub" style="margin-bottom:0">Todos os robôs, automações e agendadores do SAGA num lugar só, com os erros. O erro continua aparecendo também no lugar dele (ex.: na ficha). Só você vê esta aba.</div>
+          <div class="panel-sub" style="margin-bottom:0">Acompanhe os robôs, as automações e as rotinas agendadas do SAGA. Os erros também aparecem onde ocorreram, como na ficha. Só você vê esta aba.</div>
           <div class="arm-lido" id="sdLido">Lendo…</div>
           <div class="arm-lido" id="sdVersao" style="margin-top:6px">Versão do SAGA: lendo… · <a href="atualizacoes.html" style="color:var(--gold)">Ver as atualizações</a></div>
         </div>
@@ -521,7 +521,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div class="sd-erros" id="sdErros"></div>
     </div>
     <div class="panel">
-      <div class="panel-title">Agendadores do banco</div>
+      <div class="panel-title">Rotinas agendadas do banco</div>
       <div class="panel-sub">Rotinas automáticas do banco, com a última execução, a próxima execução e a última falha. Horários de Maceió.</div>
       <div style="overflow-x:auto"><table class="sd-tab"><thead><tr><th>Situação</th><th>Agendador</th><th>Última rodada</th><th>Próxima</th><th>24 h</th></tr></thead><tbody id="sdAgendadores"></tbody></table></div>
     </div>
@@ -536,7 +536,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
     <div class="corte-area"><canvas id="corteCanvas" width="320" height="320"></canvas></div>
     <div class="corte-zoom">
       <button class="btn-secondary btn-sm" id="corteMenos" type="button" aria-label="Diminuir">−</button>
-      <input type="range" id="corteZoom" min="20" max="400" value="100" aria-label="Zoom">
+      <input type="range" id="corteZoom" min="20" max="400" value="100" aria-label="Tamanho da imagem">
       <button class="btn-secondary btn-sm" id="corteMais" type="button" aria-label="Aumentar">+</button>
       <span id="corteZoomTxt">100%</span>
     </div>
@@ -760,7 +760,7 @@ function ligarCorte(){
 function caminhoDaUrl(url){var m=/\/avatares\/(.+)$/.exec(url||'');return m?decodeURIComponent(m[1].split('?')[0]):null;}
 async function enviarFoto(arq){
   if(!arq)return;
-  if(!/^image\//.test(arq.type)){showToast('Escolha uma imagem (PNG, JPG ou WEBP).','error');return;}
+  if(!/^image\//.test(arq.type)){showToast('Escolha uma imagem PNG, JPG ou WebP.','error');return;}
   var blob=await abrirCorte(arq,'foto');
   document.getElementById('pfArquivo').value='';
   if(!blob)return;
@@ -840,7 +840,7 @@ async function salvarPreferencias(mudancas,msg){
   if(r.error&&/minhas_preferencias_salvar|function|PGRST202/i.test(String(r.error.message||r.error.code||''))){
     var p=Object.assign({},prefs(),mudancas);
     r=await _sb.from('usuarios').update({preferencias:p}).eq('id',state.eu.id).select('id');
-    if(!r.error&&(!r.data||!r.data.length)){showToast('A preferência não foi gravada (o banco recusou). Tente de novo ou avise o administrador.','error');return false;}
+    if(!r.error&&(!r.data||!r.data.length)){showToast('O sistema não confirmou que a preferência foi salva. Tente de novo ou avise o administrador.','error');return false;}
     if(!r.error)r={data:p,error:null};
   }
   if(r.error){showToast('Não foi possível salvar a preferência. Tente escolher a opção novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return false;}
@@ -1065,7 +1065,7 @@ document.addEventListener('click',function(e){
     marcarSeg(grupo,ef.dataset.v);sagaVidro.definir(chave,ef.dataset.v);montarVidro();return;}
   var b=e.target.closest&&e.target.closest('#prVidroFundo [data-v],#prVidroFosco [data-v],#prVidroImg,#prVidroTirar');if(!b||!window.sagaVidro)return;
   if(b.id==='prVidroImg'){document.getElementById('prVidroArq').click();return;}
-  if(b.id==='prVidroTirar'){sagaVidro.definir('imagem',null);if(sagaVidro.opcoes().fundo!=='imagem'||true)sagaVidro.definir('fundo','montanhas');montarVidro();showToast('Imagem tirada. Voltou o fundo das montanhas.','success');return;}
+  if(b.id==='prVidroTirar'){sagaVidro.definir('imagem',null);if(sagaVidro.opcoes().fundo!=='imagem'||true)sagaVidro.definir('fundo','montanhas');montarVidro();showToast('Imagem removida. O fundo de montanhas foi restaurado.','success');return;}
   if(b.closest('#prVidroFundo')){if(b.disabled)return;marcarSeg('prVidroFundo',b.dataset.v);sagaVidro.definir('fundo',b.dataset.v);montarVidro();return;}
   marcarSeg('prVidroFosco',b.dataset.v);sagaVidro.definir('fosco',b.dataset.v==='1');
 });
@@ -1162,7 +1162,7 @@ function montarTemaMes(){
     if(rr.error){showToast('Não foi possível salvar o tema do mês. Confira as escolhas e tente salvar de novo. Detalhes: '+esc(erroTexto(rr.error)),'error');return;}
     window._sagaTemasRegra=rr.data;
     var agora=window.sagaTemaDoMes?sagaTemaDoMes(rr.data):null;
-    showToast(ativo?(agora?'Tema do mês ligado: neste mês a equipe usa o '+nomeCor(agora)+'.':'Tema do mês ligado. Este mês não tem cor marcada: cada um usa a própria escolha.'):'Tema do mês desligado: cada um volta a usar a própria escolha.','success');
+    showToast(ativo?(agora?'Tema do mês ligado. Neste mês, a equipe usa a cor '+window.sagaEsc(nomeCor(agora))+'.':'Tema do mês ligado. Como este mês está sem cor marcada, cada pessoa usa a que escolheu.'):'Tema do mês desligado. Cada pessoa volta a usar a cor que escolheu.','success');
     if(!state.eu.tema_cor_fixo&&window.sagaAplicarCor)trocarCorSuave(corAtual(),false);
     montarCores();
   });
@@ -1259,7 +1259,7 @@ async function salvarEscritorio(){
 }
 async function enviarLogo(arq){
   if(!arq)return;
-  if(!/^image\//.test(arq.type)){showToast('Escolha uma imagem (PNG, JPG ou WEBP).','error');return;}
+  if(!/^image\//.test(arq.type)){showToast('Escolha uma imagem PNG, JPG ou WebP.','error');return;}
   var blob=await abrirCorte(arq,'logo');
   document.getElementById('esArquivo').value='';
   if(!blob)return;
@@ -1464,10 +1464,10 @@ async function sdCarregar(){
   try{var r=await _sb.rpc('saude_painel');
     if(r.error){var q=new Date();
       fa.innerHTML='<b>Não foi possível ler a saúde do sistema</b> ('+esc(q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+esc(erroTexto(r.error))+'. O sistema tenta de novo em 1 minuto.';
-      fa.classList.add('mostrar');configRecolherAviso(fa,false);if(!sd.dados)document.getElementById('sdLido').textContent='Sem leitura: veja o erro abaixo.';return;}
+      fa.classList.add('mostrar');configRecolherAviso(fa,false);if(!sd.dados)document.getElementById('sdLido').textContent='Os dados ainda não foram carregados. Veja o erro abaixo.';return;}
     configRecolherAviso(fa,true,function(){fa.classList.remove('mostrar');fa.textContent='';});
     sdMostrar(r.data||{});
-  }catch(e){fa.innerHTML='<b>Não foi possível ler a saúde do sistema:</b> '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||String(e))+'. O sistema tenta de novo em 1 minuto.';fa.classList.add('mostrar');configRecolherAviso(fa,false);}
+  }catch(e){fa.innerHTML='<b>Não foi possível ler a saúde do sistema:</b> '+window.sagaEsc(erroTexto(e))+'. O sistema tenta de novo em 1 minuto.';fa.classList.add('mostrar');configRecolherAviso(fa,false);}
   finally{sd.lendo=false;bt.disabled=false;}
 }
 function sdLigarTimer(ligar){
@@ -1636,7 +1636,7 @@ init().catch(function(e){showToast('Não foi possível abrir as configurações.
   fetch('versao.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('erro '+r.status);return r.text();}).then(function(t){
     t=String(t).trim();if(!/^\d{12}$/.test(t))throw new Error('formato inesperado');
     el.innerHTML='Versão do SAGA no ar: <b>v'+t+'</b>'+link;
-  }).catch(function(e){el.innerHTML='Não consegui ler a versão do SAGA ('+(e&&e.message?String(e.message).replace(/[<>&]/g,''):'erro')+')'+link;});
+  }).catch(function(e){el.innerHTML='Não foi possível ler a versão do SAGA. Motivo: '+window.sagaEsc(erroTexto(e))+'. Atualize a página para tentar de novo.'+link;});
 })();
 </script>
 <script src="saga_papeis.js?v=202612031154"></script>

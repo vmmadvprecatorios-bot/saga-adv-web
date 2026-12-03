@@ -136,7 +136,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   <div class="page-head">
     <div>
       <h1>Financeiro</h1>
-      <p>Honorários de cada processo (da ficha do cliente), lançamentos avulsos e distribuição entre colaboradores.</p>
+      <p>Acompanhe os honorários dos processos, os lançamentos avulsos e os valores destinados a colaboradores e parceiros.</p>
     </div>
     <div class="head-actions">
       <button class="btn-secondary" id="btnAtualizar" type="button">Atualizar</button>
@@ -160,8 +160,8 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
     <div class="toolbar"><div class="pills" id="periodoVisao"></div></div>
     <div class="kpis" id="kpisVisao"></div>
     <div class="panel">
-      <div class="panel-title">Funil de honorários</div>
-      <div class="panel-sub">Cada processo avança da expectativa (valor da causa × percentual) para o valor da sentença e, por fim, para o valor recebido.</div>
+      <div class="panel-title">Etapas dos honorários</div>
+      <div class="panel-sub">A expectativa é o valor da causa multiplicado pelo percentual de honorários. Acompanhe também o valor definido na sentença e quanto já foi recebido.</div>
       <div class="etapas" id="etapasVisao"></div>
       <div id="avisoSemPercentual"></div>
     </div>
@@ -196,7 +196,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   <section class="tab-pane" id="aba-parcelas">
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-title">Parcelas combinadas com os clientes</div>
-      <div class="panel-sub">Vêm do bloco "Pagamentos" da ficha de cada cliente. Parcela de honorários marcada como paga entra aqui como <b>recebida</b> (e na Visão geral). Clique numa linha para abrir a ficha do cliente.</div>
+      <div class="panel-sub">As parcelas vêm do bloco "Pagamentos" da ficha do cliente. Quando uma parcela de honorários é marcada como paga, aparece como <b>recebida</b> aqui e na aba Visão geral. Clique na linha para abrir a ficha.</div>
     </div>
     <div class="kpis" id="kpisParcelas"></div>
     <div class="toolbar">
@@ -224,7 +224,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
     <div id="avisoEscritorios"></div>
     <div class="panel" style="margin-top:14px">
       <div class="panel-title">Por tipo de ação</div>
-      <div class="panel-sub" id="subTabelaEsc">Clique num quadro acima para destacar um escritório ou participante.</div>
+      <div class="panel-sub" id="subTabelaEsc">Clique em um quadro acima para destacar um escritório ou participante.</div>
       <div class="tabela-wrap"><table>
         <thead><tr><th>Tipo de ação</th><th class="num">Processos</th><th class="num">Totais</th><th class="num">VMM</th><th class="num">Sarmento</th><th class="num">ANCREF</th><th class="num">Parceiros</th><th class="num">Equipe</th></tr></thead>
         <tbody id="tbodyEscritorios"></tbody>
@@ -236,7 +236,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   <section class="tab-pane" id="aba-distribuicao">
     <div class="panel" style="margin-bottom:14px">
       <div class="panel-title">Distribuição dos honorários</div>
-      <div class="panel-sub">Quanto cabe a cada colaborador ou parceiro, somando todos os processos. O valor previsto usa o recebido; se ainda não houve recebimento, usa a sentença ou a expectativa.</div>
+      <div class="panel-sub">Veja quanto cabe a cada colaborador ou parceiro em todos os processos. A previsão usa o valor recebido, quando houver. Nos demais casos, usa o valor da sentença ou a expectativa.</div>
     </div>
     <div class="panel" id="regraDistribuicao" style="margin-bottom:14px"></div>
     <div class="dist-grid" id="gradeDistribuicao"></div>
@@ -265,7 +265,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
       <div class="campo"><label>Data do recebimento</label><input id="mpDataRecebido" type="date"></div>
     </div>
     <div class="secao">4. Distribuição entre colaboradores</div>
-    <div class="sub" style="margin:-4px 0 8px">Informe o percentual de cada um <b>sobre o valor da causa</b>. Ex.: honorários de 25% → Victor 12%, SCS 12%, ANCREF 1%. Quando entrar a sentença ou o recebido, cada parte acompanha na mesma proporção.</div>
+    <div class="sub" style="margin:-4px 0 8px">Informe o percentual de cada um <b>sobre o valor da causa</b>. Ex.: honorários de 25% → Victor 12%, SCS 12%, ANCREF 1%. Quando você informar o valor da sentença ou do recebimento, o sistema ajusta cada parte na mesma proporção.</div>
     <div id="mpRateio"></div>
     <div class="rateio-novo" id="mpRateioNovo">
       <div class="campo"><label>Beneficiário</label><select id="rnBeneficiario"></select></div>
@@ -280,7 +280,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
 
 <!-- MODAL: LANCAMENTO AVULSO -->
 <div class="modal-overlay" id="modalLancamento"><div class="modal">
-  <div class="modal-head"><div><h2 id="mlTitulo">Lançamento avulso</h2><p>Valores que entram ou saem fora do fluxo automático dos processos.</p></div><button class="modal-close" data-fechar="modalLancamento" aria-label="Fechar">✕</button></div>
+  <div class="modal-head"><div><h2 id="mlTitulo">Lançamento avulso</h2><p>Entradas e saídas registradas à parte dos lançamentos automáticos dos processos.</p></div><button class="modal-close" data-fechar="modalLancamento" aria-label="Fechar">✕</button></div>
   <div class="modal-body">
     <div class="grid2">
       <div class="campo"><label>Tipo</label><select id="mlTipo"><option value="receita">Receita (entrada)</option><option value="despesa">Despesa (saída)</option></select></div>
@@ -423,7 +423,7 @@ function dadosGraficosFinanceiro(){
     var b=state.buscaL.trim().toLowerCase();
     var lancamentos=lancAvulsos().filter(function(l){return dentroDoPeriodo(l.data_lancamento,state.periodoLanc)&&(!b||[l.descricao,l.categoria].join(' ').toLowerCase().indexOf(b)>-1);});
     grupos.push({id:'lancamentos',titulo:'Lançamentos por tipo',moeda:true,rotulo:'movimentado',
-      dica:'Valores dos lançamentos no período e busca da aba Lançamentos, incluindo previstos. Clique para filtrar o tipo.',
+      dica:'Valores dos lançamentos, inclusive os previstos, conforme o período e a busca da aba Lançamentos avulsos. Clique para filtrar por tipo.',
       itens:[{id:'receita',nome:'Entradas',cor:'var(--g2)'},{id:'despesa',nome:'Saídas',cor:'var(--g-venc)'}].map(function(x){
         return Object.assign(x,{valor:lancamentos.filter(function(l){return l.tipo===x.id;}).reduce(function(s,l){return s+Number(l.valor||0);},0),ativa:state.filtroTipo===x.id});
       }),escolher:function(item){state.filtroTipo=state.filtroTipo===item.id?'todos':item.id;trocarAba('lancamentos');renderLancamentos();}});
@@ -536,7 +536,7 @@ function renderVisao(){
     ['Honorários parcelados recebidos '+rotPer,parcelasRec,Lp.length+(Lp.length===1?' parcela paga':' parcelas pagas')+(state.temParcelas?' · a receber '+moeda(aReceberParc):''),'#1f9d74'],
     ['Lançamentos avulsos '+rotPer,receitasAv-despesasAv,'Entradas '+moeda(receitasAv)+' · Saídas '+moeda(despesasAv),'#8a6fd6'],
     ['Pago aos colaboradores '+rotPer,pago,'Total distribuído (todas as etapas): '+moeda(distribuido),'#c46a9c'],
-    ['Resultado do escritório '+rotPer,resultado,'Recebido + parcelas + avulsos − saídas − pagamentos','#13233a']
+    ['Resultado do escritório '+rotPer,resultado,'Honorários recebidos, parcelas pagas e entradas avulsas, menos despesas avulsas e pagamentos aos colaboradores','#13233a']
   ];
   document.getElementById('kpisVisao').innerHTML=cards.map(function(c){
     return '<div class="kpi-card" style="--c:'+c[3]+'"><span class="faixa"></span><div class="rotulo">'+esc(c[0])+'</div><div class="kpi-value'+(c[1]<0?' neg':'')+'">'+moeda(c[1])+'</div><div class="meta">'+esc(c[2])+'</div></div>';
@@ -617,7 +617,7 @@ function atualizarResumoModal(){
   document.getElementById('mpExpectativa').textContent=b.exp==null?'Informe o percentual para calcular a expectativa.':'Expectativa: '+moeda(b.exp);
   document.getElementById('mpResumo').innerHTML='<div><span>Expectativa</span><b>'+moeda(b.exp)+'</b></div><div><span>Sentença</span><b>'+moeda(b.sen)+'</b></div><div><span>Recebido</span><b>'+moeda(b.rec)+'</b></div>';
   var el=document.getElementById('mpRateio');
-  if(!state.rateioModal.some(function(r){return (r.origem||'manual')==='manual';})){el.innerHTML='<div class="sub" style="padding:4px 0 2px">Ninguém na distribuição ainda.</div>';return;}
+  if(!state.rateioModal.some(function(r){return (r.origem||'manual')==='manual';})){el.innerHTML='<div class="sub" style="padding:4px 0 2px">Nenhum beneficiário adicionado.</div>';return;}
   var total=0,R=state.regra,html='';
   var linhaHtml=function(r,i,v,desc,remover,recuo){
     return '<div class="rateio-linha"'+(recuo?' style="padding-left:18px;border-bottom-style:dashed"':'')+'><div><b>'+esc(nomeBeneficiario(r))+'</b><div class="sub">'+desc+'</div></div>'+
@@ -629,7 +629,7 @@ function atualizarResumoModal(){
     if((r.origem||'manual')!=='manual')return;
     var bruto=r.valor_fixo!=null?Number(r.valor_fixo):(b.pct?Math.round(b.base*Number(r.percentual||0)/b.pct*100)/100:0);
     total+=bruto;
-    var desc=r.valor_fixo!=null?'Valor fixo':(fmtPct(r.percentual)+'% da causa'+(b.pct?' · '+(Math.round(Number(r.percentual)/b.pct*1000)/10).toLocaleString('pt-BR')+'% dos honorários':' · informe os honorários (%)'));
+    var desc=r.valor_fixo!=null?'Valor fixo':(fmtPct(r.percentual)+'% da causa'+(b.pct?' · '+(Math.round(Number(r.percentual)/b.pct*1000)/10).toLocaleString('pt-BR')+'% dos honorários':' · informe o percentual de honorários'));
     var ehDono=R&&r.usuario_id&&r.usuario_id===R.dono_id&&r.valor_fixo==null&&r.percentual!=null;
     if(!ehDono){html+=linhaHtml(r,i,bruto,desc,true,false);return;}
     html+=linhaHtml(r,i,bruto,desc+' · parte bruta',true,false);
@@ -644,7 +644,7 @@ function atualizarResumoModal(){
     html+='<div class="dist-linha" style="padding-left:18px"><span>Fica com '+esc(nomeBeneficiario(r))+'</span><b>'+moeda(b.pct?Math.round(b.base*(Number(r.percentual)-prev.linhas.reduce(function(t,x){return t+x.pct;},0))/b.pct*100)/100:0)+'</b></div>';
   });
   el.innerHTML=html+'<div class="dist-linha" style="margin-top:10px"><span>Total distribuído</span><b>'+moeda(total)+'</b></div><div class="dist-linha"><span>Fica com o escritório</span><b>'+moeda(b.base-total)+'</b></div>'+
-    (R?'<div class="sub" style="margin-top:6px">As partes da equipe e do Jurídico são calculadas sozinhas e conferidas pelo banco ao salvar.</div>':'');
+    (R?'<div class="sub" style="margin-top:6px">O sistema calcula as partes da equipe e do Jurídico e confere os valores ao salvar.</div>':'');
   el.querySelectorAll('[data-pago]').forEach(function(c){c.addEventListener('change',function(){var r=state.rateioModal[+c.dataset.pago];r.pago=c.checked;r.data_pagamento=c.checked?(r.data_pagamento||hojeISO()):null;r._pagoMudou=true;});});
   el.querySelectorAll('[data-remover]').forEach(function(btn){btn.addEventListener('click',function(){var r=state.rateioModal[+btn.dataset.remover];r._remover=true;state.rateioModal.splice(+btn.dataset.remover,1);(state._removidos=state._removidos||[]).push(r);atualizarResumoModal();});});
   el.querySelectorAll('[data-jur]').forEach(function(c){c.addEventListener('change',function(){
@@ -765,7 +765,7 @@ function renderLancamentos(){
   tb.innerHTML=lista.map(function(l){
     var v=Number(l.valor)*(l.tipo==='despesa'?-1:1);if(l.situacao==='confirmado')total+=v;
     var p=state.processos.find(function(x){return x.processo_id===l.processo_id;});
-    return '<tr data-lanc="'+esc(l.id)+'"><td>'+dataBR(l.data_lancamento)+'</td><td>'+etq(l.tipo==='receita'?'Receita':'Despesa',l.tipo==='receita'?'#2fae7a':'#e5636a')+'</td>'+
+    return '<tr data-lanc="'+esc(l.id)+'"><td>'+window.sagaEsc(dataBR(l.data_lancamento))+'</td><td>'+etq(l.tipo==='receita'?'Receita':'Despesa',l.tipo==='receita'?'#2fae7a':'#e5636a')+'</td>'+
       '<td><div class="cli">'+esc(l.descricao)+'</div>'+(l.observacao?'<div class="sub">'+(window.SagaTexto?SagaTexto.html(l.observacao):esc(l.observacao))+'</div>':'')+'</td><td>'+esc(l.categoria||'Sem categoria')+'</td>'+
       '<td>'+(p?esc(p.cliente)+'<div class="sub">'+esc(p.tese||'')+'</div>':'Sem processo')+'</td><td>'+(l.situacao==='previsto'?etq('Previsto','#e0a93b'):etq('Confirmado','#4b8af5'))+'</td>'+
       '<td class="num '+(l.tipo==='receita'?'pos':'neg')+'">'+(l.tipo==='despesa'?'− ':'')+moeda(l.valor)+'</td></tr>';
@@ -815,14 +815,14 @@ function renderParcelas(){
   tb.innerHTML=lista.map(function(p){
     total+=val(p);
     var d=dias(p.vencimento),sit;
-    if(p.pago_em&&p.coberta_por_numero!=null)sit=etq('Coberta pela parcela '+p.coberta_por_numero,'#2fae7a')+'<div class="sub">pagamento a mais em '+dataBR(p.pago_em)+'</div>';
+    if(p.pago_em&&p.coberta_por_numero!=null)sit=etq('Coberta pela parcela '+p.coberta_por_numero,'#2fae7a')+'<div class="sub">pagamento a mais em '+window.sagaEsc(dataBR(p.pago_em))+'</div>';
     else if(p.pago_em)sit=etq('Paga em '+dataBR(p.pago_em),'#2fae7a')+(p.forma?'<div class="sub">'+esc(p.forma)+'</div>':'')+(Number(p.desconto||0)>0?'<div class="sub">desconto de '+moeda(p.desconto)+'</div>':'');
     else if(d<0)sit=etq('Atrasada há '+(-d)+' dia'+(d===-1?'':'s'),'#e5636a');
     else sit=etq(d===0?'Vence hoje':'Vence em '+d+' dia'+(d===1?'':'s'),d<=7?'#e0a93b':'#4b8af5');
     var proc=p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):(p.processo_id?'Sem número':'Sem processo');
-    return '<tr data-pessoa="'+esc(p.pessoa_id)+'" style="cursor:pointer" title="Abrir a ficha do cliente"><td>'+dataBR(p.vencimento)+'</td>'+
+    return '<tr data-pessoa="'+esc(p.pessoa_id)+'" style="cursor:pointer" title="Abrir a ficha do cliente"><td>'+window.sagaEsc(dataBR(p.vencimento))+'</td>'+
       '<td><div class="cli">'+esc(p.cliente||'Não informado')+'</div>'+((p.descricao||p.tipo_nome)?'<div class="sub">'+esc(p.descricao||p.tipo_nome)+(p.pagador?' · pagador: '+esc(p.pagador):'')+'</div>':'')+'</td>'+
-      '<td>'+esc(proc)+'</td><td>'+p.numero+'/'+p.n_parcelas+'</td><td>'+sit+'</td><td class="num">'+moeda(val(p))+'</td></tr>';
+      '<td>'+esc(proc)+'</td><td>'+window.sagaEsc(String(p.numero)+'/'+String(p.n_parcelas))+'</td><td>'+sit+'</td><td class="num">'+moeda(val(p))+'</td></tr>';
   }).join('')+'<tr><td colspan="5" style="text-align:right;font-weight:700">Total no filtro</td><td class="num" style="font-weight:700">'+moeda(total)+'</td></tr>';
   tb.querySelectorAll('[data-pessoa]').forEach(function(tr){tr.addEventListener('click',function(){var u='ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(tr.dataset.pessoa)+'&foco=pagamentos';if(window.sagaIrPara)sagaIrPara(u);else location.href=u;});});
 }
@@ -852,7 +852,7 @@ function abrirLancamento(id){
   var l=id?state.lancamentos.find(function(x){return x.id===id;}):null;
   if(id&&!l)return;
   state.lancEditando=l;
-  document.getElementById('mlTitulo').textContent=l?'Editar lançamento':'Novo lançamento avulso';
+  document.getElementById('mlTitulo').textContent=l?'Editar lançamento avulso':'Novo lançamento avulso';
   document.getElementById('mlProcesso').innerHTML=opcoesProcessos();
   document.getElementById('mlTipo').value=l?l.tipo:'receita';
   document.getElementById('mlSituacao').value=l?l.situacao:'confirmado';
@@ -897,7 +897,7 @@ function fmtPct(n){return Number(n||0).toLocaleString('pt-BR',{maximumFractionDi
 function renderRegraDistribuicao(){
   var el=document.getElementById('regraDistribuicao');if(!el)return;
   var R=state.regra;
-  if(!R){el.innerHTML='<div class="panel-title">Equipe e Jurídico</div><div class="sub" style="color:var(--danger,#e5484d)">A regra da equipe e do Jurídico não foi lida do banco: as partes automáticas não aparecem. Atualize a página; se continuar, avise o administrador.</div>';return;}
+  if(!R){el.innerHTML='<div class="panel-title">Equipe e Jurídico</div><div class="sub" style="color:var(--danger,#e5484d)">Não foi possível carregar a regra de distribuição da equipe e do Jurídico. As partes calculadas pelo sistema ficam indisponíveis. Clique em Atualizar. Se a falha continuar, avise o administrador.</div>';return;}
   var nEq=(state.equipeIds||[]).length,dono=R.dono_id?nomeUsuario(R.dono_id):'Dr. Victor';
   el.innerHTML='<div class="panel-title">Equipe e Jurídico (saem só da parte de '+esc(dono)+')</div>'+
     '<div class="sub" style="line-height:1.6">'+
@@ -918,7 +918,7 @@ function renderRegraDistribuicao(){
       var r=await _sb.rpc('distribuicao_config_salvar',{p_equipe_pp:e,p_juridico_pct:j});
       b.disabled=false;b.textContent='Salvar percentuais';
       if(r.error){showToast('Não foi possível salvar os percentuais da equipe e do Jurídico. Confira os valores e clique em Salvar percentuais novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
-      showToast('Percentuais salvos. As partes ainda não pagas foram refeitas.','success');await carregarTudo();
+      showToast('Percentuais salvos. O sistema recalculou as partes ainda não pagas.','success');await carregarTudo();
     });
   }
 }
@@ -981,7 +981,7 @@ function renderEscritorios(){
     '<tr class="destaque"><td><b>Total</b></td><td class="num"><b>'+tot.qtd+'</b></td>'+PARTICIPANTES.map(function(x){return cel(tot,x[0]);}).join('')+'</tr>'
     :'<tr><td colspan="8" class="vazio">Nenhum processo neste filtro.</td></tr>';
   var pe=PARTICIPANTES.filter(function(x){return x[0]===state.escPart;})[0];
-  document.getElementById('subTabelaEsc').textContent=pe?('Em destaque: '+pe[1]+' (ordenado do maior para o menor). Clique de novo no quadro para tirar.'):'Clique num quadro acima para destacar um escritório ou participante.';
+  document.getElementById('subTabelaEsc').textContent=pe?('Em destaque: '+pe[1]+'. Os valores estão do maior para o menor. Clique no quadro de novo para retirar o destaque.'):'Clique em um quadro acima para destacar um escritório ou participante.';
 }
 
 /* ------------------------- ABAS E EVENTOS ------------------------- */
