@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031225',itens:[
+{d:'2026-12-03',versao:'202612031236',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
   'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
@@ -27,7 +27,9 @@ window.SAGA_ATUALIZACOES=[
   'Metalizado agora é escolhido em cada cor: ligar a chavinha em uma cor não muda as outras. Quem já usava o Metalizado ficou com ele ligado só na cor que estava usando.',
   'O "Resumo em PDF" do Cálculo do PSS ficou mais claro, para uso interno: os números principais, a conferência, os dados usados (de onde veio cada um e se foi conferido) e a conta passo a passo. Para os autos continua a planilha do cumprimento.',
   'Petições da Renata: o Word e o PDF finais (ao aprovar, no "Baixar" e na pasta Para protocolar) saem limpos, sem os avisos internos de revisão como "TÓPICO NOVO (conferir)". Os avisos continuam aparecendo só na tela de revisão.',
-  'Relatório ao cliente (aprovado em Para aprovar) no padrão do escritório: papel timbrado, quadro com cliente, código, número do processo, juízo e assunto, e os tópicos "Do que trata o processo", "O que já foi decidido" (tabela), "Fase atual" (com os valores), "Próximos passos", data e assinatura do Dr. Victor e da Hevelyn.'
+  'Relatório ao cliente (aprovado em Para aprovar) no padrão do escritório: papel timbrado, quadro com cliente, código, número do processo, juízo e assunto, e os tópicos "Do que trata o processo", "O que já foi decidido" (tabela), "Fase atual" (com os valores), "Próximos passos", data e assinatura do Dr. Victor e da Hevelyn.',
+  'Para aprovar organizado por CASO: cada processo é um caso, com as etapas Autos, Estratégia, Petição, Protocolo e Relatório. A tela abre em "Esperando você" e tem só 4 opções (Esperando você, Com as agentes, Para protocolar, Sem processo).',
+  'Dentro do caso fica tudo do mesmo processo: o que espera a sua decisão, o que a Luísa e a Renata estão fazendo, a conversa com elas (com "Fazer agora") e o que já foi decidido. O jeito antigo, com as abas, continua em Mais > "Ver do jeito antigo".'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
