@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031202',itens:[
+{d:'2026-12-03',versao:'202612031201',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
   'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
@@ -19,7 +19,11 @@ window.SAGA_ATUALIZACOES=[
   'No Cálculo do PSS, o valor a restituir fica sempre à vista no rodapé, e o resto (beneficiário, 2º saque, isenção, textos por extenso, a conta passo a passo) fica em "Mais detalhes".',
   'O "Resumo em PDF" do Cálculo do PSS ficou mais claro, para uso interno: os números principais, a conferência, os dados usados (de onde veio cada um e se foi conferido) e a conta passo a passo. Para os autos continua a planilha do cumprimento.',
   'Petições da Renata: o Word e o PDF finais (ao aprovar, no "Baixar" e na pasta Para protocolar) saem limpos, sem os avisos internos de revisão como "TÓPICO NOVO (conferir)". Os avisos continuam aparecendo só na tela de revisão.',
-  'Relatório ao cliente (aprovado em Para aprovar) no padrão do escritório: papel timbrado, quadro com cliente, código, número do processo, juízo e assunto, e os tópicos "Do que trata o processo", "O que já foi decidido" (tabela), "Fase atual" (com os valores), "Próximos passos", data e assinatura do Dr. Victor e da Hevelyn.'
+  'Relatório ao cliente (aprovado em Para aprovar) no padrão do escritório: papel timbrado, quadro com cliente, código, número do processo, juízo e assunto, e os tópicos "Do que trata o processo", "O que já foi decidido" (tabela), "Fase atual" (com os valores), "Próximos passos", data e assinatura do Dr. Victor e da Hevelyn.',
+  'Ficha, Pastas do cliente: "Documentos pessoais" tem agora uma pasta para cada pessoa (o cliente e cada herdeiro ou parte), e "Documentos processuais" e "Documentos probatórios" uma pasta para cada tese. Em cada pasta aparece o que já tem e o que falta (em amarelo, com "+ Anexar" e "Já está na ficha"); documento ilegível ou de outra pessoa pode ser marcado como "Não serve", com o motivo.',
+  'No alto de Pastas do cliente, o quadro "Documentos do processo" mostra quantos documentos o processo já tem, quem está completo e quando foi conferido, com "Conferir agora". Toda noite o SAGA confere os processos ativos do Jurídico e os da Captação com documentação pedida ou em mãos: o responsável (ou a captadora) recebe uma tarefa com o que falta (processo sem responsável vai para a Hevelyn), e ela se conclui sozinha quando o documento chega.',
+  'Administrador: "Lista do que cada tese exige" (criar, renomear, ordenar e tirar da lista) e "Organizar documentos antigos" (prévia antes, aplicar numa ficha ou em todas à noite, e desfazer).',
+  'Textos mais claros no Financeiro, na Agenda, no Login e em Configurações; avisos de erro da Agenda e de Configurações agora mostram o motivo e o código.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',

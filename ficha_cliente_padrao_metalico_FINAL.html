@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612031202"></script>
+<script src="saga_guard.js?v=202612031201"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -457,27 +457,27 @@ span.ps-origem-btn{cursor:default}
 }
 </style>
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612031202"></script>
-<script src="saga_paginacao.js?v=202612031202"></script>
-<script src="saga_fichas.js?v=202612031202"></script>
-<script src="saga_teses.js?v=202612031202"></script>
-<script src="saga_mencoes.js?v=202612031202"></script>
-<script src="saga_texto.js?v=202612031202"></script>
-<script src="saga_partes.js?v=202612031202"></script>
-<script src="saga_etiquetas.js?v=202612031202"></script>
-<script src="saga_origem.js?v=202612031202"></script>
-<script src="saga_planilha.js?v=202612031202"></script>
-<script src="saga_recursos.js?v=202612031202"></script>
-<script src="saga_andamentos.js?v=202612031202"></script>
-<script src="saga_tribunais.js?v=202612031202"></script>
-<script src="saga_atendimentos.js?v=202612031202"></script>
-<script src="saga_pagamentos.js?v=202612031202"></script>
-<script src="saga_disparos.js?v=202612031202"></script>
-<script src="saga_relatorios.js?v=202612031202"></script>
-<script src="saga_timbrado.js?v=202612031202"></script>
-<script src="saga_peticoes.js?v=202612031202"></script>
-<script src="saga_visor.js?v=202612031202"></script>
-<link rel="stylesheet" href="saga_tema.css?v=202612031202">
+<script src="saga_ui.js?v=202612031201"></script>
+<script src="saga_paginacao.js?v=202612031201"></script>
+<script src="saga_fichas.js?v=202612031201"></script>
+<script src="saga_teses.js?v=202612031201"></script>
+<script src="saga_mencoes.js?v=202612031201"></script>
+<script src="saga_texto.js?v=202612031201"></script>
+<script src="saga_partes.js?v=202612031201"></script>
+<script src="saga_etiquetas.js?v=202612031201"></script>
+<script src="saga_origem.js?v=202612031201"></script>
+<script src="saga_planilha.js?v=202612031201"></script>
+<script src="saga_recursos.js?v=202612031201"></script>
+<script src="saga_andamentos.js?v=202612031201"></script>
+<script src="saga_tribunais.js?v=202612031201"></script>
+<script src="saga_atendimentos.js?v=202612031201"></script>
+<script src="saga_pagamentos.js?v=202612031201"></script>
+<script src="saga_disparos.js?v=202612031201"></script>
+<script src="saga_relatorios.js?v=202612031201"></script>
+<script src="saga_timbrado.js?v=202612031201"></script>
+<script src="saga_peticoes.js?v=202612031201"></script>
+<script src="saga_visor.js?v=202612031201"></script>
+<link rel="stylesheet" href="saga_tema.css?v=202612031201">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -1564,10 +1564,14 @@ async function carregarPastas(){
   /* 14/11 (Dr. Victor, bloco 221): ao abrir a ficha, garante "Pesquisa > Busca" e "Pesquisa > Espelhos do TRF" (sem duplicar; respeita nomes parecidos) */
   if(state.pastasPesquisaOk!==state.pessoaRow.id){
     state.pastasPesquisaOk=state.pessoaRow.id;
-    try{const g=await _sb.rpc('pastas_pesquisa_garantir',{p_pessoa:state.pessoaRow.id});if(g.error&&!/pastas_pesquisa_garantir/.test(g.error.message||''))console.warn('Pastas Pesquisa:',g.error.message);}catch(e){}
+    /* 03/12 (Dr. Victor; bloco 541): também "Documentos pessoais > pessoa" e "Documentos processuais/probatórios > tese" (saga_ficha_docs.js) */
+    await Promise.all([
+      (async()=>{try{const g=await _sb.rpc('pastas_pesquisa_garantir',{p_pessoa:state.pessoaRow.id});if(g.error&&!/pastas_pesquisa_garantir/.test(g.error.message||''))console.warn('Pastas Pesquisa:',g.error.message);}catch(e){}})(),
+      window.SagaFichaDocs?SagaFichaDocs.garantirPastas(state.pessoaRow.id):null
+    ]);
   }
   try{
-    const r=await _sb.from('pastas_cliente').select('id,pai_id,nome,ordem').eq('pessoa_id',state.pessoaRow.id).eq('ativo',true).order('ordem',{ascending:true}).order('nome',{ascending:true});
+    const r=await _sb.from('pastas_cliente').select('id,pai_id,nome,ordem,papel,dono_pessoa_id,processo_id').eq('pessoa_id',state.pessoaRow.id).eq('ativo',true).order('ordem',{ascending:true}).order('nome',{ascending:true});
     if(r.error)throw r.error;
     return r.data||[];
   }catch(erro){
@@ -1576,6 +1580,7 @@ async function carregarPastas(){
   }
 }
 async function recarregarPastasDocs(){
+  if(window.SagaFichaDocs)SagaFichaDocs.sujo();
   const proc=getActiveProcess();
   const r=await Promise.all([carregarPastas(),proc?carregarDocumentos(proc.id):Promise.resolve([])]);
   state.pastas=r[0];
@@ -1961,9 +1966,11 @@ function renderDocuments(){
   }
   if(botaoPasta)botaoPasta.style.display=perms.documentosCriar?'':'none';
   if(!process||!root)return;
-  const docs=docsDoProcesso(process);
+  const FD=window.SagaFichaDocs;
+  const pastas=FD?FD.filtrarPastas(state.pastas||[],process):(state.pastas||[]);
+  const docs=FD?FD.docsExtras(process,pastas,docsDoProcesso(process)):docsDoProcesso(process);
   renderDocsPessoais(process);
-  const pastas=state.pastas||[];
+  if(FD)FD.render(process);
   const ids=new Set(pastas.map(p=>p.id));
   const filhos={},docsPor={};
   pastas.forEach(p=>{const k=p.pai_id&&ids.has(p.pai_id)?p.pai_id:'';(filhos[k]=filhos[k]||[]).push(p);});
@@ -1974,10 +1981,10 @@ function renderDocuments(){
   const podeOrganizar=perms.documentosCriar;
   const htmlPasta=p=>{
     const aberta=abertas.has(p.id);
-    const dentro=(filhos[p.id]||[]).map(htmlPasta).join('')+(docsPor[p.id]||[]).map(d=>htmlDocumentoArvore(d,process)).join('');
+    const dentro=(FD?FD.htmlExtraPasta(p,process):'')+(filhos[p.id]||[]).map(htmlPasta).join('')+(docsPor[p.id]||[]).map(d=>htmlDocumentoArvore(d,process)).join('');
     return '<div class="pasta-no'+(aberta?' aberta':'')+'" data-pasta-no="'+esc(p.id)+'">'
       +'<div class="pasta-linha" role="button" tabindex="0" aria-expanded="'+aberta+'" data-pasta-toggle="'+esc(p.id)+'" data-drop-pasta="'+esc(p.id)+'"'+(podeOrganizar?' draggable="true" data-pasta-drag="'+esc(p.id)+'"':'')+'>'
-      +'<span class="pasta-seta">'+SVG_SETA+'</span><span class="pasta-icone">'+SVG_PASTA+'</span><span class="pasta-nome" title="'+esc(p.nome)+'">'+esc(p.nome)+'</span><span class="pasta-qtd" title="Documentos dentro">'+total(p.id)+'</span>'
+      +'<span class="pasta-seta">'+SVG_SETA+'</span><span class="pasta-icone">'+SVG_PASTA+'</span><span class="pasta-nome" title="'+esc(p.nome)+'">'+esc(p.nome)+'</span>'+(FD?FD.selo(p,process):'')+'<span class="pasta-qtd" title="Documentos dentro">'+total(p.id)+'</span>'
       +(podeOrganizar?'<button type="button" class="pasta-menu-btn" data-pasta-menu="'+esc(p.id)+'" aria-label="Opções da pasta" title="Opções da pasta">⋯</button>':'')
       +'</div><div class="pasta-filhos">'+(dentro||'<div class="pasta-vazia">Pasta vazia'+(podeOrganizar?': arraste documentos para cá ou use ⋯ › Anexar documento aqui.':'.')+'</div>')+'</div></div>';
   };
@@ -2097,12 +2104,12 @@ function docsDoProcesso(process){return (process.documentos||[]).filter(d=>!d.pe
 /* documentos pessoais que aparecem nesta aba: de quem é parte do processo, ou puxados para ele */
 function docsPessoaisDaAba(process){
   const partes=pessoasDoProcesso(process.id);
-  return (process.documentos||[]).filter(d=>d.pessoal&&(partes.indexOf(d.donoId)>=0||docPuxadoPara(d.id,process.id)));
+  return (process.documentos||[]).filter(d=>d.pessoal&&!(window.SagaFichaDocs&&SagaFichaDocs.naArvore(d)&&partes.indexOf(d.donoId)>=0)&&(partes.indexOf(d.donoId)>=0||docPuxadoPara(d.id,process.id)));
 }
 function renderDocsPessoais(process){
   const area=document.getElementById('docsPessoais');if(!area)return;
   const docs=docsPessoaisDaAba(process);
-  const temPessoais=(process.documentos||[]).some(d=>d.pessoal);
+  const temPessoais=(process.documentos||[]).some(d=>d.pessoal&&!(window.SagaFichaDocs&&SagaFichaDocs.naArvore(d)));
   if(!docs.length&&!(perms.documentosCriar&&temPessoais)){area.hidden=true;area.innerHTML='';return;}
   area.hidden=false;
   const partes=pessoasDoProcesso(process.id);
@@ -2788,7 +2795,7 @@ async function carregarNotasFicha(pessoaId){
   document.getElementById('btnNovaNotaFicha').onclick=()=>{const proc=getActiveProcess();const url='notas.html?nova=texto&pessoa_id='+encodeURIComponent(pessoaId)+(proc&&proc.id?'&processo_id='+encodeURIComponent(proc.id):'');if(window.sagaIrPara)sagaIrPara(url);else location.href=url;};
   box.onclick=ev=>{const a=ev.target.closest('a[data-nota-ficha]');if(!a)return;ev.preventDefault();if(window.sagaIrPara)sagaIrPara(a.getAttribute('href'));else location.href=a.getAttribute('href');};
 }
-function setupInteractions(){document.getElementById('salvarOrigemCliente').onclick=salvarOrigemProcesso;document.getElementById('salvarContatoCliente').onclick=()=>{const texto=document.getElementById('contatoTexto').value.trim();if(!texto){showToast('Descreva o contato antes de salvar.','warning');return;}salvarSituacaoAcao(document.getElementById('contatoProcessoId').value,document.getElementById('contatoSituacao').value||null,texto,document.getElementById('salvarContatoCliente'));};document.getElementById('btnVoltar').addEventListener('click',voltarTelaAnterior);document.getElementById('btnAddChecklist').addEventListener('click',event=>{event.stopPropagation();document.getElementById('dropdownModelos').classList.toggle('aberto');});document.getElementById('dropdownModelos').addEventListener('click',ev=>{const b=ev.target.closest('[data-checklist-template]');if(b){addChecklistFromTemplate(b.dataset.checklistTemplate);return;}if(ev.target.closest('[data-gerenciar-modelos]')){document.getElementById('dropdownModelos').classList.remove('aberto');abrirGerenciarModelos();}});document.getElementById('btnAnexarDocumento').addEventListener('click',()=>document.getElementById('documentInput').click());document.getElementById('btnAnexarDocumento').addEventListener('click',()=>{state.pastaAlvoUpload=null;},true);document.getElementById('documentInput').addEventListener('change',async event=>{const arquivos=Array.from(event.target.files||[]);for(const file of arquivos)await enviarDocumento(file);event.target.value='';state.pastaAlvoUpload=null;});document.getElementById('btnNovaPasta').addEventListener('click',abrirCriarPastas);document.getElementById('pcCriar').addEventListener('click',criarPastasMarcadas);document.getElementById('pcLivreNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();criarPastasMarcadas();}});document.getElementById('pcOrganizar').addEventListener('click',ev=>{state.pcOrganizar=!state.pcOrganizar;ev.currentTarget.classList.toggle('active',state.pcOrganizar);const adm=document.getElementById('pcAdmin');if(window.sagaRecolher)window.sagaRecolher(adm,!state.pcOrganizar);else adm.hidden=!state.pcOrganizar;desenharCriarPastas();});document.getElementById('pcNovaAdd').addEventListener('click',async()=>{const i=document.getElementById('pcNovaNome');const n=i.value.trim();if(!n){i.focus();return;}if(await salvarPastaSugerida(null,n,true,'"'+n+'" entrou na lista.'))i.value='';});document.getElementById('pcNovaNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('pcNovaAdd').click();}});document.getElementById('pcVerTiradas').addEventListener('click',async()=>{const box=document.getElementById('pcTiradas');const abrir=box.hidden;if(abrir)await desenharTiradasPc();document.getElementById('pcVerTiradas').textContent=abrir?'Esconder as tiradas da lista':'Ver as tiradas da lista';if(window.sagaRecolher)window.sagaRecolher(box,!abrir);else box.hidden=!abrir;});document.getElementById('pastaSalvar').addEventListener('click',salvarModalPasta);document.getElementById('pastaNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();salvarModalPasta();}});document.getElementById('btnMention').addEventListener('click',event=>{event.stopPropagation();document.getElementById('mentionMenu').classList.toggle('aberto');});document.querySelectorAll('[data-mention]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById('commentInput');input.value=(input.value+' '+button.dataset.mention+' ').replace(/^\s+/,'');input.focus();document.getElementById('mentionMenu').classList.remove('aberto');}));document.getElementById('btnEnviarComentario').addEventListener('click',submitComment);document.getElementById('btnAddTask').addEventListener('click',()=>abrirNovaTarefaCompleta());document.getElementById('btnAddTask').addEventListener('mouseenter',()=>{if(perms.tarefasCriar===true)prepararTarefaEmbutida();},{once:false});/* T161 (12/11): Ctrl+clique ou botão do meio abrem em outra aba */const irLig=(ev,url)=>{if(ev.ctrlKey||ev.metaKey||ev.button===1){window.open(url,'_blank','noopener');}else sagaIrPara(url);};['click','auxclick'].forEach(tipo=>{document.getElementById('btnVerMovimentacoes').addEventListener(tipo,ev=>{if(tipo==='auxclick'&&ev.button!==1)return;if(state.activeProcessId)irLig(ev,'monitoramento_multi_oab.html?processo_id='+encodeURIComponent(state.activeProcessId));});document.getElementById('btnVerTarefasProcesso').addEventListener(tipo,ev=>{if(tipo==='auxclick'&&ev.button!==1)return;if(state.activeProcessId)irLig(ev,'minhas_tarefas.html?processo='+encodeURIComponent(state.activeProcessId));});});document.getElementById('saveTagButton').addEventListener('click',saveTag);document.getElementById('saveChecklistItemButton').addEventListener('click',saveChecklistItem);document.getElementById('saveCustomChecklistButton').addEventListener('click',saveCustomChecklist);document.getElementById('saveReturnButton').addEventListener('click',saveReturn);document.getElementById('saveTaskButton').addEventListener('click',saveTask);document.getElementById('saveCommentEditButton').addEventListener('click',saveCommentEdit);document.getElementById('deleteCommentButton').addEventListener('click',removeComment);document.getElementById('deleteProcessButton').addEventListener('click',excluirProcessoAtivo);document.getElementById('saveNewProcessButton').addEventListener('click',createNewProcess);document.getElementById('saveNewThesisButton').addEventListener('click',saveNewThesis);document.querySelectorAll('[data-close-modal]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.closeModal==='taskModal')state.tarefaEmEdicaoId=null;closeModal(button.dataset.closeModal);}));document.querySelectorAll('.modal-overlay').forEach(overlay=>overlay.addEventListener('click',event=>{if(event.target===overlay)closeModal(overlay.id);}));}
+function setupInteractions(){document.getElementById('salvarOrigemCliente').onclick=salvarOrigemProcesso;document.getElementById('salvarContatoCliente').onclick=()=>{const texto=document.getElementById('contatoTexto').value.trim();if(!texto){showToast('Descreva o contato antes de salvar.','warning');return;}salvarSituacaoAcao(document.getElementById('contatoProcessoId').value,document.getElementById('contatoSituacao').value||null,texto,document.getElementById('salvarContatoCliente'));};document.getElementById('btnVoltar').addEventListener('click',voltarTelaAnterior);document.getElementById('btnAddChecklist').addEventListener('click',event=>{event.stopPropagation();document.getElementById('dropdownModelos').classList.toggle('aberto');});document.getElementById('dropdownModelos').addEventListener('click',ev=>{const b=ev.target.closest('[data-checklist-template]');if(b){addChecklistFromTemplate(b.dataset.checklistTemplate);return;}if(ev.target.closest('[data-gerenciar-modelos]')){document.getElementById('dropdownModelos').classList.remove('aberto');abrirGerenciarModelos();}});document.getElementById('btnAnexarDocumento').addEventListener('click',()=>document.getElementById('documentInput').click());document.getElementById('btnAnexarDocumento').addEventListener('click',()=>{state.pastaAlvoUpload=null;},true);document.getElementById('documentInput').addEventListener('change',async event=>{const arquivos=Array.from(event.target.files||[]);for(const file of arquivos)await enviarDocumento(file);event.target.value='';state.pastaAlvoUpload=null;if(window.SagaFichaDocs)SagaFichaDocs.fimEnvio();});document.getElementById('btnNovaPasta').addEventListener('click',abrirCriarPastas);document.getElementById('pcCriar').addEventListener('click',criarPastasMarcadas);document.getElementById('pcLivreNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();criarPastasMarcadas();}});document.getElementById('pcOrganizar').addEventListener('click',ev=>{state.pcOrganizar=!state.pcOrganizar;ev.currentTarget.classList.toggle('active',state.pcOrganizar);const adm=document.getElementById('pcAdmin');if(window.sagaRecolher)window.sagaRecolher(adm,!state.pcOrganizar);else adm.hidden=!state.pcOrganizar;desenharCriarPastas();});document.getElementById('pcNovaAdd').addEventListener('click',async()=>{const i=document.getElementById('pcNovaNome');const n=i.value.trim();if(!n){i.focus();return;}if(await salvarPastaSugerida(null,n,true,'"'+n+'" entrou na lista.'))i.value='';});document.getElementById('pcNovaNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('pcNovaAdd').click();}});document.getElementById('pcVerTiradas').addEventListener('click',async()=>{const box=document.getElementById('pcTiradas');const abrir=box.hidden;if(abrir)await desenharTiradasPc();document.getElementById('pcVerTiradas').textContent=abrir?'Esconder as tiradas da lista':'Ver as tiradas da lista';if(window.sagaRecolher)window.sagaRecolher(box,!abrir);else box.hidden=!abrir;});document.getElementById('pastaSalvar').addEventListener('click',salvarModalPasta);document.getElementById('pastaNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();salvarModalPasta();}});document.getElementById('btnMention').addEventListener('click',event=>{event.stopPropagation();document.getElementById('mentionMenu').classList.toggle('aberto');});document.querySelectorAll('[data-mention]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById('commentInput');input.value=(input.value+' '+button.dataset.mention+' ').replace(/^\s+/,'');input.focus();document.getElementById('mentionMenu').classList.remove('aberto');}));document.getElementById('btnEnviarComentario').addEventListener('click',submitComment);document.getElementById('btnAddTask').addEventListener('click',()=>abrirNovaTarefaCompleta());document.getElementById('btnAddTask').addEventListener('mouseenter',()=>{if(perms.tarefasCriar===true)prepararTarefaEmbutida();},{once:false});/* T161 (12/11): Ctrl+clique ou botão do meio abrem em outra aba */const irLig=(ev,url)=>{if(ev.ctrlKey||ev.metaKey||ev.button===1){window.open(url,'_blank','noopener');}else sagaIrPara(url);};['click','auxclick'].forEach(tipo=>{document.getElementById('btnVerMovimentacoes').addEventListener(tipo,ev=>{if(tipo==='auxclick'&&ev.button!==1)return;if(state.activeProcessId)irLig(ev,'monitoramento_multi_oab.html?processo_id='+encodeURIComponent(state.activeProcessId));});document.getElementById('btnVerTarefasProcesso').addEventListener(tipo,ev=>{if(tipo==='auxclick'&&ev.button!==1)return;if(state.activeProcessId)irLig(ev,'minhas_tarefas.html?processo='+encodeURIComponent(state.activeProcessId));});});document.getElementById('saveTagButton').addEventListener('click',saveTag);document.getElementById('saveChecklistItemButton').addEventListener('click',saveChecklistItem);document.getElementById('saveCustomChecklistButton').addEventListener('click',saveCustomChecklist);document.getElementById('saveReturnButton').addEventListener('click',saveReturn);document.getElementById('saveTaskButton').addEventListener('click',saveTask);document.getElementById('saveCommentEditButton').addEventListener('click',saveCommentEdit);document.getElementById('deleteCommentButton').addEventListener('click',removeComment);document.getElementById('deleteProcessButton').addEventListener('click',excluirProcessoAtivo);document.getElementById('saveNewProcessButton').addEventListener('click',createNewProcess);document.getElementById('saveNewThesisButton').addEventListener('click',saveNewThesis);document.querySelectorAll('[data-close-modal]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.closeModal==='taskModal')state.tarefaEmEdicaoId=null;closeModal(button.dataset.closeModal);}));document.querySelectorAll('.modal-overlay').forEach(overlay=>overlay.addEventListener('click',event=>{if(event.target===overlay)closeModal(overlay.id);}));}
 
 
 /* Localização, importação externa e teses globais */
@@ -4347,12 +4354,13 @@ async function enviarDocumento(file){
       pasta_id:state.pastaAlvoUpload||null,
       visivel_portal_cliente:false,
       excluido_logico:false
-    });
+    }).select('id').single();
     if(insercao.error){
       await _sb.storage.from(BUCKET_DOCUMENTOS_CLIENTES).remove([caminhoStorage]);
       throw insercao.error;
     }
     if(state.pastaAlvoUpload)abrirPastaComPais(state.pastaAlvoUpload);
+    if(window.SagaFichaDocs&&insercao.data&&insercao.data.id)await SagaFichaDocs.aoEnviar(insercao.data.id);
     await recarregarPastasDocs();
     showToast('Documento anexado'+(state.pastaAlvoUpload?' na pasta.':'.'),'success');
     return true;
@@ -5451,16 +5459,17 @@ init().catch(function(erro){showToast('Erro ao inicializar a ficha: recarregue a
 
 </script>
 
-<script src="saga_localizacao.js?v=202612031202"></script>
-<script src="saga_ficha_blocos.js?v=202612031202"></script>
-<script src="saga_ficha_modulos.js?v=202612031202"></script>
-<script src="saga_ficha_atividades.js?v=202612031202"></script>
-<script src="saga_editaveis_ficha.js?v=202612031202"></script>
-<script src="saga_linha_tempo.js?v=202612031202"></script>
+<script src="saga_localizacao.js?v=202612031201"></script>
+<script src="saga_ficha_blocos.js?v=202612031201"></script>
+<script src="saga_ficha_docs.js?v=202612031201"></script>
+<script src="saga_ficha_modulos.js?v=202612031201"></script>
+<script src="saga_ficha_atividades.js?v=202612031201"></script>
+<script src="saga_editaveis_ficha.js?v=202612031201"></script>
+<script src="saga_linha_tempo.js?v=202612031201"></script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}
 function ini(){ap(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(ap);});}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();})();</script>
-<script src="saga_busca_processos.js?v=202612031202"></script>
+<script src="saga_busca_processos.js?v=202612031201"></script>
 </body>
 </html>
