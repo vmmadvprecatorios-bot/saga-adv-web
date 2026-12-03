@@ -308,7 +308,10 @@
         ceu:'linear-gradient(180deg,'+hx(hsl2rgb(hf,sc,.72))+' 0%,'+hx(cf)+' 60%,'+hx(cf2)+' 100%)',halo:'radial-gradient(900px 600px at 78% 18%,'+rgba(cbri,.34)+',transparent 70%)',
         montes:montes(cmo,false,[.55,.7,.85]),cidade:cidade(cmo,false,[.55,.7,.85],hx(cbri)),grade:rgba(cbri,.22),veu:'linear-gradient(180deg,'+rgba(cf,.42)+','+rgba(cf,.66)+')',vidro:rgba(vtc,.55),vidro2:rgba(vtc,.78),brilho:hx(cbri),
         top:rgba(ctop,.86),toptx:hx(ctopTx),topmu:hx(ctopMu),topdest:hx(ctopDest),
-        panelf:rgba(vtc,.80),panel2f:rgba(vtc2,.86),navy2f:rgba(cf,.72),navy3f:rgba(cf2,.76)};
+        // 03/12 tarde (Dr. Victor: "esse contraste está uma merda no claro"): com FOTO de fundo, no claro, painéis, menu e
+        // barra quase sólidos (alfa >= .9), véu mais forte sobre a foto e contornos firmes
+        panelf:rgba(vtc,.92),panel2f:rgba(vtc2,.95),navy2f:rgba(cf,.90),navy3f:rgba(cf2,.92),vidrof:rgba(vtc,.92),vidro2f:rgba(vtc,.96),
+        topf:rgba(ctop,.96),bordaf:rgba(borC,.38),borda2f:rgba(borC,.24),veuf:'linear-gradient(180deg,'+rgba(cf,.72)+','+rgba(cf,.84)+')'};
       v.amostra=[v.e.fundo,v.e.solid,v.e.gold,v.c.fundo,v.c.gold2,v.c.gold];
       return v;};
     // 17/11 (Dr. Victor, cores em dobro): a versão VIDRO das cores normais e o Vidro Ônix (preto e cinza) saem da mesma
