@@ -15,7 +15,7 @@ window.SAGA_ATUALIZACOES=[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.'
 ]},
-{d:'2026-12-02',versao:'202612030237',itens:[
+{d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
  'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',
  'Com foto de fundo, os cartões e as faixas ficaram um pouco menos transparentes: a foto continua aparecendo, mas não passa por cima das letras.',
@@ -25,6 +25,7 @@ window.SAGA_ATUALIZACOES=[
  'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve todas as petições. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
  'A Renata agora faz TODAS as petições, inclusive recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando faltam os autos, ela diz exatamente o que subir.',
  'Caixinha "Fazer agora" em toda ação com a Luísa e a Renata (ajustar, pode fazer, recado, pedidos, autos). Se a agente estiver ocupada, o pedido entra na fila dela e começa assim que ela terminar; a fila e as chamadas do dia aparecem no alto de Para aprovar.',
+ 'Para aprovar: os selos coloridos (prazo, urgente, ligada) ficaram mais fáceis de ler no modo claro.',
  'Para aprovar mais organizado: cartões do mesmo processo ficam juntos, e cada cartão mostra o que há do mesmo processo em outras abas. Quando chega uma intimação sobre algo que já está em andamento, a Luísa junta a ela (selo "Intimação ligada"), sem pedir nova decisão; o botão "Separar" desfaz.',
  'Intimações por e-mail: agora chegam só pelo robô do próprio SAGA, de hora em hora. A Saúde do sistema mostra a leitura antiga como desligada, sem aviso falso.',
  'Para aprovar: botão "Anexar autos e refazer" em cada cartão com processo. Sobe os autos (ou só uma peça), diz o que refazer e chama a Luísa ou a Renata na hora; a versão nova volta para Para aprovar.',
