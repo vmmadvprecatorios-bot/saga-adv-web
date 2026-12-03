@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612030120',itens:[
+{d:'2026-12-03',versao:'202612030115',itens:[
+  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
+]},
+{d:'2026-12-02',versao:'202612030128',itens:[
  'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve as petições pelos modelos do SAGA. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
  'Ao pedir uma peça que nenhuma das duas faz (recurso, contrarrazões, memoriais), aparece um aviso.',
  'Intimações por e-mail: agora chegam só pelo robô do próprio SAGA, de hora em hora. A Saúde do sistema mostra a leitura antiga como desligada, sem aviso falso.',
