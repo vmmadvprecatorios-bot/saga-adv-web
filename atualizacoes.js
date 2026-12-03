@@ -11,6 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-03',versao:'202612030115',itens:[
+  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
+]},
 {d:'2026-12-02',versao:'202612030102',itens:[
  'Para aprovar: botão "Anexar autos e refazer" em cada cartão com processo. Sobe os autos (ou só uma peça), diz o que refazer e chama a Luísa ou a Renata na hora; a versão nova volta para Para aprovar.',
  'O cartão mostra "Autos anexados em ... aguardando a agente" e, depois, "Feita com os autos anexados".',
