@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612030128"></script>
+<script src="saga_guard.js?v=202612030201"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -105,7 +105,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 .pp-arqs li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border:1px solid var(--border-soft);border-radius:10px;font-size:12.5px;min-width:0}
 .pp-arqs li span{min-width:0;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612030128">
+<link rel="stylesheet" href="saga_tema.css?v=202612030201">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -174,7 +174,7 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612030128"></script>
+<script src="saga_ui.js?v=202612030201"></script>
 <script>
 /* =====================================================================
    SAGA · Para aprovar (Escritório de agentes, etapa 1; blocos 258-262; 19/11/2026, Dr. Victor)
@@ -206,7 +206,7 @@ async function carregar(){
   var vez=P.vez=(P.vez||0)+1;
   var r=await _sb.rpc('agente_entregas_painel',{p_situacao:P.sit,p_agente:P.ag||null,p_busca:null});
   if(vez!==P.vez)return; /* chegou depois de um pedido mais novo: ignora */
-  if(r.error){P.erro=r.error.message||String(r.error);P.lista=[];desenhar();return;}
+  if(r.error){P.erro=r.error;P.lista=[];desenhar();return;}
   P.erro=null;P.dados=r.data||{};P.lista=P.dados.entregas||[];P.marcados={};
   P.apoio=[];
   if(P.dados.pode_aprovar){try{var ap=await _sb.from('autos_envios').select('id,processo_id,enviado_em,apoio_entrega_id,arquivo_situacao').eq('situacao','apoio').eq('ativo',true).is('ciclo_fim_em',null);
@@ -462,7 +462,7 @@ function desenhar(){
   marcarAbas();contarAbas();desenharExtra();
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&P.sub==='protocolar'){area.innerHTML='';$('resumo').innerHTML='';desenharComRenata();atualizarLote();return;}
   if(!P.erro&&P.aba==='peticoes'&&P.sit==='pendentes'&&SUB_PR[P.sub]){area.innerHTML='';$('resumo').innerHTML='';atualizarLote();desenharComRenata();return;}
-  if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+esc(P.erro)+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
+  if(P.erro){area.innerHTML='<div class="erro-caixa"><b>Não consegui carregar as entregas dos agentes.</b>Motivo: '+window.sagaEsc(window.sagaErroBanco(P.erro))+'<br>Tente "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';$('resumo').textContent='';return;}
   var l=filtrados();
   if(!l.length){
     area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nada encontrado nesta busca.':({pendentes:'Nada para aprovar em '+ABA_NOME[P.aba]+'.',ajuste:'Nada voltou para ajuste em '+ABA_NOME[P.aba]+'.',decididas:'Nenhuma entrega decidida em '+ABA_NOME[P.aba]+' nos últimos 60 dias.'}[P.sit]))+'</b>'+
@@ -652,16 +652,16 @@ async function init(){
   if(ab){var copiar=function(){$('nAba_recados').textContent=!ab.hidden&&ab.textContent.trim()?ab.textContent.trim():'';};copiar();
     new MutationObserver(copiar).observe(ab,{attributes:true,childList:true,characterData:true,subtree:true});}
 }
-init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
+init().catch(function(e){P.erro=e||new Error('Erro ao abrir a tela.');desenhar();});
 </script>
-<script src="saga_agentes_extra.js?v=202612030128"></script>
-<script src="saga_autos_subir.js?v=202612030128"></script>
-<script src="saga_autos_analise.js?v=202612030128"></script>
-<script src="saga_agentes_pedidos.js?v=202612030128"></script>
-<script src="saga_timbrado.js?v=202612030128"></script>
-<script src="saga_modelos_editor.js?v=202612030128"></script>
-<script src="saga_visor.js?v=202612030128"></script>
-<script src="saga_peca_texto.js?v=202612030128"></script>
-<script src="saga_para_protocolar.js?v=202612030128"></script>
+<script src="saga_agentes_extra.js?v=202612030201"></script>
+<script src="saga_autos_subir.js?v=202612030201"></script>
+<script src="saga_autos_analise.js?v=202612030201"></script>
+<script src="saga_agentes_pedidos.js?v=202612030201"></script>
+<script src="saga_timbrado.js?v=202612030201"></script>
+<script src="saga_modelos_editor.js?v=202612030201"></script>
+<script src="saga_visor.js?v=202612030201"></script>
+<script src="saga_peca_texto.js?v=202612030201"></script>
+<script src="saga_para_protocolar.js?v=202612030201"></script>
 </body>
 </html>

@@ -14,7 +14,8 @@ window.SAGA_ATUALIZACOES=[
 {d:'2026-12-03',versao:'202612030115',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
 ]},
-{d:'2026-12-02',versao:'202612030128',itens:[
+{d:'2026-12-02',versao:'202612030201',itens:[
+ 'Minhas Tarefas (e os outros quadros) sem travar ao rolar e ao passar o mouse, sobretudo nas cores de Vidro com o fundo animado: o fundo animado agora descansa enquanto a pessoa rola ou mexe o mouse e volta logo depois.',
  'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve todas as petições. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
  'A Renata agora faz TODAS as petições, inclusive recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando faltam os autos, ela diz exatamente o que subir.',
  'Caixinha "Fazer agora" em toda ação com a Luísa e a Renata (ajustar, pode fazer, recado, pedidos, autos). Se a agente estiver ocupada, o pedido entra na fila dela e começa assim que ela terminar; a fila e as chamadas do dia aparecem no alto de Para aprovar.',
@@ -65,7 +66,7 @@ window.SAGA_ATUALIZACOES=[
  'Pedido imediato: a busca do processo ficou rápida e passou a achar pelo código VMM, pelo número do processo (inteiro ou só um pedaço, com ou sem pontos), pelo CPF e pelo nome do cliente.'
 ,
  'Revisão de textos em Ponto, Chat, Marketing e Colaboradores: palavras mais claras e mensagens de erro que dizem o que não deu certo.',
- 'Colaboradores: "Resetar senha" agora se chama "Redefinir senha".']},
+ 'Colaboradores: "Resetar senha" agora se chama "Redefinir senha".','Avisos de erro em Para aprovar, Enviar documento e anexos do Chat agora mostram o motivo e o código.']},
 {d:'2026-12-01',versao:'202612020224',itens:[
  'Revisão de textos em Intimações, Minhas Tarefas e Financeiro: singular e plural certos, nomes mais claros nos botões e avisos de erro que dizem o que falhou e o que fazer.',
  'Minhas Tarefas: o botão que mostrava "Kanban" agora se chama "Quadro".',

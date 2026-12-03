@@ -446,8 +446,15 @@
           ctx.strokeStyle=gr;ctx.lineWidth=P.raio?2.2:1.4;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x1,y1);ctx.stroke();
           ctx.fillStyle=rgba(.9*alfa);ctx.beginPath();ctx.arc(x1,y1,P.raio?2.6:1.8,0,6.2832);ctx.fill();}
         ctx.globalCompositeOperation='source-over';ctx.lineWidth=1;}}
+    // 03/12/2026 (Dr. Victor: "Minhas Tarefas trava e dá lag para rolar"): o canvas muda a cada quadro e o menu lateral e a
+    // barra de cima (desfoque) precisam refazer o desfoque por cima dele; medido: rolar caía de 57 para 24 quadros/s com
+    // o efeito ligado (e passar o mouse pelos cartões, 46 -> 27). Agora o efeito PAUSA enquanto a pessoa rola, mexe o mouse,
+    // arrasta ou usa o teclado e volta 0,6 s depois de ela parar (o quadro parado continua na tela; nada pisca).
+    var ocupadoAte=0;function ocupado(){ocupadoAte=performance.now()+600;}
+    ['wheel','touchmove','pointerdown','pointermove','keydown'].forEach(function(ev){window.addEventListener(ev,ocupado,{capture:true,passive:true});});
+    window.addEventListener('scroll',ocupado,{capture:true,passive:true});
     function laco(t){raf=0;if(!cv||document.hidden||!ativo())return;var dt=t-ult;
-      if(dt>=32){quadro(Math.min(dt,100));ult=t;}raf=requestAnimationFrame(laco);}
+      if(t<ocupadoAte){ult=t;}else if(dt>=32){quadro(Math.min(dt,100));ult=t;}raf=requestAnimationFrame(laco);}
     function parar(){if(raf)cancelAnimationFrame(raf);raf=0;}
     function seguir(){parar();if(!ativo()||document.hidden)return;if(parado()){quadro(16.67);return;}ult=performance.now();raf=requestAnimationFrame(laco);}
     window.sagaVidroAnimar=function(){cfg=ler();var lig=ativo();
@@ -1204,12 +1211,23 @@
     },true);
     function iniciar(){
       varrer(document.body);conferir();
+      // 03/12/2026 (Dr. Victor: "Minhas Tarefas dá lag para passar o mouse"): ler o estilo de cada elemento NA HORA em que ele
+      // muda (classe de passar o mouse) obrigava o navegador a recalcular a tela inteira a cada mudança (medido: 0,8 s de
+      // recálculo em 3 s de mouse). Agora quem mudou espera numa lista e é lido UMA vez por quadro, junto com o conferir().
+      var mudados=new Set(),novos=[];
       new MutationObserver(function(lista){
-        lista.forEach(function(m){if(m.type==='childList')m.addedNodes.forEach(varrer);else olhar(m.target);});
-        if(!pedido){pedido=true;requestAnimationFrame(function(){pedido=false;conferir();});}
+        lista.forEach(function(m){if(m.type==='childList')m.addedNodes.forEach(function(n){if(n.nodeType===1)novos.push(n);});else mudados.add(m.target);});
+        if(!pedido){pedido=true;requestAnimationFrame(function(){pedido=false;
+          var nv=novos;novos=[];nv.forEach(varrer);var md=mudados;mudados=new Set();md.forEach(olhar);conferir();});}
       }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','open','aria-modal']});
       // a janela que abre pela transição do CSS só fica visível no fim dela
-      ['transitionend','transitionrun','animationend'].forEach(function(t){document.addEventListener(t,function(){requestAnimationFrame(conferir);},true);});
+      // 03/12/2026: cada cartão que acende ao passar o mouse dispara transitionrun/transitionend; antes cada um pedia uma
+      // conferência inteira (medido: 0,5 s em 3 s de rolagem com 400 tarefas). Agora só a transição da própria janela
+      // (camada fixa já conhecida, <dialog> ou [role=dialog]) pede, e no máximo uma vez por quadro.
+      var pedidoT=false;
+      ['transitionend','transitionrun','animationend'].forEach(function(t){document.addEventListener(t,function(ev){
+        var el=ev.target;if(!el||el.nodeType!==1||!(cand.has(el)||el.tagName==='DIALOG'||el.getAttribute('role')==='dialog'))return;
+        if(!pedidoT){pedidoT=true;requestAnimationFrame(function(){pedidoT=false;conferir();});}},true);});
       setInterval(conferir,400);
       addEventListener('resize',conferir);
     }
@@ -1257,7 +1275,13 @@
     var QUADROS='.quadro-kanban,.kanban-wrapper,.si-quadro,.kanban,.mat-kanban,[data-arrastar-lado]';
     var NAO='[draggable="true"],[class*="card"],[class*="cartao"],button,a,input,select,textarea,label,option,[contenteditable="true"],.menu-ordenar,.sp-menu';
     var st=document.createElement('style');
-    st.textContent='.saga-pode-puxar{cursor:grab}body.saga-puxando,body.saga-puxando *{cursor:grabbing!important;user-select:none!important}';
+    // 03/12/2026 (Dr. Victor: "Minhas Tarefas dá lag para passar o mouse"): a classe ia e voltava no QUADRO a cada movimento
+    // do mouse entre um cartão e o fundo (144 vezes em 3 s), e cada troca recalculava todos os cartões (400). Agora a classe
+    // entra uma vez quando o mouse chega ao quadro (e ele rola de lado) e sai quando o mouse sai dele; cartões, botões e
+    // campos não mostram a mãozinha pela regra abaixo (sem força: o cursor próprio de cada um continua valendo).
+    st.textContent='.saga-pode-puxar{cursor:grab}.saga-pode-puxar :where([draggable="true"],[class*="card"],[class*="cartao"],button,a,input,select,textarea,label,option,[contenteditable="true"],.menu-ordenar,.sp-menu){cursor:default}'+
+      '.saga-pode-puxar :where(button,a,label,option,[draggable="true"]){cursor:pointer}.saga-pode-puxar :where(input,textarea,[contenteditable="true"]){cursor:text}'+
+      'body.saga-puxando,body.saga-puxando *{cursor:grabbing!important;user-select:none!important}';
     (document.head||document.documentElement).appendChild(st);
     function rolavel(el){
       for(var e=el;e&&e!==document.body;e=e.parentElement){
@@ -1266,12 +1290,14 @@
       }
       return null;
     }
-    var p=null;
+    var p=null,quadroAtual=null;
     document.addEventListener('mousemove',function(ev){
       if(p)return;
-      var q=ev.target.closest&&ev.target.closest(QUADROS);
-      document.querySelectorAll('.saga-pode-puxar').forEach(function(x){if(x!==q)x.classList.remove('saga-pode-puxar');});
-      if(q&&!ev.target.closest(NAO)&&rolavel(q))q.classList.add('saga-pode-puxar');else if(q)q.classList.remove('saga-pode-puxar');
+      var q=ev.target.closest?ev.target.closest(QUADROS):null;
+      if(q===quadroAtual)return; // mesmo quadro: nada muda (antes trocava a classe a cada movimento)
+      if(quadroAtual)quadroAtual.classList.remove('saga-pode-puxar');
+      quadroAtual=q;
+      if(q&&rolavel(q))q.classList.add('saga-pode-puxar');
     },{passive:true});
     document.addEventListener('mousedown',function(ev){
       if(ev.button!==0||!ev.target.closest)return;
@@ -1492,6 +1518,10 @@
   }
   function travarRolagem(ev,dy,dx){
     if(!dy&&!dx)return;
+    // 03/12/2026 (Dr. Victor: "Minhas Tarefas trava para rolar"): procurar a camada aberta varria a tela inteira a CADA giro da
+    // roda (0,4 s em 3 s de rolagem com 400 tarefas). Sem janela aberta (marca do bloco "Janela aberta" abaixo) não há o que travar.
+    // O menu do celular aberto (#sidebarSaga.open) também conta.
+    if(!html.classList.contains('saga-janela-aberta')){var sbm=document.getElementById('sidebarSaga');if(!(sbm&&sbm.classList.contains('open')))return;}
     var camada=camadaAberta();if(!camada)return;
     var t=ev.target&&ev.target.nodeType===1?ev.target:(ev.target&&ev.target.parentElement);
     // fora da janela (ex.: menu do celular aberto por cima da tela): deixa rolar o que estiver por cima da camada
