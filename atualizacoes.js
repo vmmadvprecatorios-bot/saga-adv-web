@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031144',itens:[
+{d:'2026-12-03',versao:'202612031201',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
   'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
@@ -20,7 +20,7 @@ window.SAGA_ATUALIZACOES=[
   'Ficha, Pastas do cliente: "Documentos pessoais" tem agora uma pasta para cada pessoa (o cliente e cada herdeiro ou parte), e "Documentos processuais" e "Documentos probatórios" uma pasta para cada tese. Em cada pasta aparece o que já tem e o que falta (em amarelo, com "+ Anexar" e "Já está na ficha"); documento ilegível ou de outra pessoa pode ser marcado como "Não serve", com o motivo.',
   'No alto de Pastas do cliente, o quadro "Documentos do processo" mostra quantos documentos o processo já tem, quem está completo e quando foi conferido, com "Conferir agora". Toda noite o SAGA confere os processos ativos do Jurídico e os da Captação com documentação pedida ou em mãos: o responsável (ou a captadora) recebe uma tarefa com o que falta (processo sem responsável vai para a Hevelyn), e ela se conclui sozinha quando o documento chega.',
   'Administrador: "Lista do que cada tese exige" (criar, renomear, ordenar e tirar da lista) e "Organizar documentos antigos" (prévia antes, aplicar numa ficha ou em todas à noite, e desfazer).'
-]},
+,'Textos mais claros no Financeiro, na Agenda, no Login e em Configurações; avisos de erro da Agenda e de Configurações agora mostram o motivo e o código.']},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
  'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',
