@@ -11,10 +11,15 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031145',itens:[
+{d:'2026-12-03',versao:'202612031144',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
-  'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.'
-,'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
+  'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
+  'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
+  'Cálculo do PSS da ficha com janela nova, em 3 passos: 1. Conferir com os documentos (uma tabela com cada número, o arquivo, a página, o trecho do documento e a marca "Conferi"), 2. Valores e correção (SELIC e o contrato numa linha só) e 3. Resultado (três números grandes e a lista do que conferir). As contas são as mesmas de antes.',
+  'No Cálculo do PSS, o valor a restituir fica sempre à vista no rodapé, e o resto (beneficiário, 2º saque, isenção, textos por extenso, a conta passo a passo) fica em "Mais detalhes".',
+  'Ficha, Pastas do cliente: "Documentos pessoais" tem agora uma pasta para cada pessoa (o cliente e cada herdeiro ou parte), e "Documentos processuais" e "Documentos probatórios" uma pasta para cada tese. Em cada pasta aparece o que já tem e o que falta (em amarelo, com "+ Anexar" e "Já está na ficha"); documento ilegível ou de outra pessoa pode ser marcado como "Não serve", com o motivo.',
+  'No alto de Pastas do cliente, o quadro "Documentos do processo" mostra quantos documentos o processo já tem, quem está completo e quando foi conferido, com "Conferir agora". Toda noite o SAGA confere os processos ativos do Jurídico e os da Captação com documentação pedida ou em mãos: o responsável (ou a captadora) recebe uma tarefa com o que falta, e ela se conclui sozinha quando o documento chega.',
+  'Administrador: "Lista do que cada tese exige" (criar, renomear, ordenar e tirar da lista) e "Organizar documentos antigos" (prévia antes, aplicar numa ficha ou em todas à noite, e desfazer).',
   'Papéis de parede guardados no SAGA: em Configurações > Preferências > Vidro você sobe várias imagens de uma vez (escolher, soltar ou Ctrl+V), elas ficam guardadas no SAGA e você troca com um clique, no computador e no celular. A imagem que você já usava entra sozinha na galeria.',
   'Galeria do escritório: imagens escolhidas pelo administrador que toda a equipe pode usar com um clique.',
   'O administrador pode fixar o papel de parede (e, se quiser, a cor) para toda a equipe ou para uma pessoa, em Preferências > Equipe. Quem está com o papel fixado vê o aviso e continua escolhendo entre claro e escuro.',
