@@ -202,7 +202,7 @@
     l.innerHTML = S.lista.map(function(d){
       var p = d.pessoas || null, pr = d.processos || null, onde = [];
       if(p) onde.push(esc(p.nome_completo || 'Cliente') + (p.codigo ? ' · ' + esc(p.codigo) : ''));
-      if(pr) onde.push(esc(pr.codigo || '') + (pr.numero_processo_cnj ? ' · ' + esc(cnj(pr.numero_processo_cnj)) : ''));
+      if(pr) onde.push(esc(pr.codigo || '') + (pr.numero_processo_cnj ? ' · ' + esc(cnj(pr.numero_processo_cnj)) + (window.SagaTribunais&&window.SagaTribunais.icone?window.SagaTribunais.icone(pr.numero_processo_cnj):'') : ''));
       if(!p && !pr) onde.push(d.modelo === 'modelo_planilha' ? 'Modelo para começar outras planilhas iguais' : 'Do escritório (sem cliente)');
       var url = urlEditor('doc=' + encodeURIComponent(d.id));
       return '<div class="pls-item" data-id="' + esc(d.id) + '"><span class="pls-ic">' + IC_TAB + '</span>' +

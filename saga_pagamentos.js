@@ -274,7 +274,7 @@
   }
   function htmlAcordo(a){
     var r = resumo(a), n = r.n || a.n_parcelas, pct = r.total > 0 ? Math.min(100, Math.round((r.pago + r.desconto) / r.total * 100)) : 0;
-    var proc = a.numero_processo_cnj ? 'Processo ' + esc(a.numero_processo_cnj) : (a.processo_id ? 'Processo sem número' : 'Sem processo (só do cliente)');
+    var proc = a.numero_processo_cnj ? 'Processo <span class="num-cnj">' + esc(global.sagaFmt && global.sagaFmt.cnj ? global.sagaFmt.cnj(a.numero_processo_cnj) : a.numero_processo_cnj) + '</span>' + (global.SagaTribunais&&global.SagaTribunais.icone?global.SagaTribunais.icone(a.numero_processo_cnj):'') : (a.processo_id ? 'Processo sem número' : 'Sem processo (só do cliente)');
     var sub = [proc];
     if (a.pagador) sub.push('Quem paga: ' + esc(a.pagador));
     var prox = r.abertas[0], proxHtml;
