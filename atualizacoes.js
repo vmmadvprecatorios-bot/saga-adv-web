@@ -11,8 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612030115',itens:[
-  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
+{d:'2026-12-03',versao:'202612030149',itens:[
+  'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
+  'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.'
 ]},
 {d:'2026-12-02',versao:'202612030146',itens:[
  'Minhas Tarefas (e os outros quadros) sem travar ao rolar e ao passar o mouse, sobretudo nas cores de Vidro com o fundo animado: o fundo animado agora descansa enquanto a pessoa rola ou mexe o mouse e volta logo depois.',
