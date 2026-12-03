@@ -778,7 +778,7 @@
     +'<div class="nav-item" data-tela="notas" onclick="sagaIrPara(\'notas.html\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M5 4h14a1 1 0 011 1v9l-6 6H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 20v-5a1 1 0 011-1h5M8 9h8M8 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     +'Notas<span class="nav-badge-chat nav-badge-dia" id="navBadgeNotas" style="display:none" title="Notas compartilhadas com você ainda não abertas"></span></div>'
-    +'<div class="nav-item" data-tela="minha_parte" id="navMinhaParte" hidden onclick="sagaIrPara(\'financeiro.html?minha=1\')">'
+    +'<div class="nav-item" data-tela="minha_parte" id="navMinhaParte"'+(tenhoParteGuardado()?'':' hidden')+' onclick="sagaIrPara(\'financeiro.html?minha=1\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5V8m0 8v1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
     +'Meus honorários</div>'
     +'</div><div class="nav-section" data-grupo="processos" role="button" tabindex="0" aria-expanded="true">Processos</div><div class="nav-grupo" data-grupo="processos">'
@@ -2190,7 +2190,7 @@
     // 17/11: só este navegador (scope local). O padrão (global) apagava também o login do conector do Claude.
     try{await global._sb.auth.signOut({scope:'local'});}catch(e){}
     try{localStorage.removeItem(CHAVE_ATIVIDADE);localStorage.removeItem('saga-sessao-conferida');}catch(e){}
-    try{localStorage.removeItem('saga-permissoes');sessionStorage.removeItem(CHAVE_ACESSO);}catch(e){}
+    try{localStorage.removeItem('saga-permissoes');localStorage.removeItem('saga-tenho-parte');sessionStorage.removeItem(CHAVE_ACESSO);}catch(e){}
     window.location.href='login_padrao_metalico.html'+(motivo==='inatividade'||motivo==='desligado'||motivo==='acesso'||motivo==='fim_dia'||motivo==='inatividade_fora'?'?motivo='+motivo:'');
   };
 
@@ -2436,7 +2436,9 @@
         if(!rp.error){var np=rp.data||0;bp.textContent=np>99?'99+':String(np);bp.style.display=np>0?'':'none';bp.title=np+' pedido(s) do Saga IA em aberto';}
       }
       // Meus honorários (bloco 273): o item aparece só para quem tem parte na distribuição dos honorários
-      if(mp&&res[3]){var rm=res[3];if(!rm.error)mp.hidden=rm.data!==true;}
+      // 03/12 (REGRA SUPREMA): a resposta fica guardada neste navegador (saga-tenho-parte, do mesmo login) e o menu já nasce
+      // com o item certo; só muda quando a resposta nova for diferente (antes o item sumia e voltava a cada troca de tela)
+      if(mp&&res[3]){var rm=res[3];if(!rm.error){var tem=rm.data===true;if(mp.hidden===tem)mp.hidden=!tem;try{localStorage.setItem('saga-tenho-parte',JSON.stringify({uid:idSessaoLocal(),v:tem}));}catch(e){}}}
       if(res[4])aplicarMenuContadores(res[4]);else await contarMenu();
       guardarNumerosMoldura();
     }catch(e){}
@@ -2506,6 +2508,8 @@
     return req.some(function(p){return _minhasPermissoes.indexOf(p)!==-1;});
   }
   // Usuario da sessao salva pelo Supabase neste navegador (leitura imediata, sem esperar a rede)
+  // Meus honorários (03/12): resposta guardada do distribuicao_tenho_parte, só do mesmo login
+  function tenhoParteGuardado(){try{var g=JSON.parse(localStorage.getItem('saga-tenho-parte')||'null');return !!(g&&g.v===true&&g.uid&&g.uid===idSessaoLocal());}catch(e){return false;}}
   function idSessaoLocal(){
     try{
       for(var i=0;i<localStorage.length;i++){
