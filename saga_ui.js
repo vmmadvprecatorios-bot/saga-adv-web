@@ -2190,7 +2190,7 @@
     // 17/11: só este navegador (scope local). O padrão (global) apagava também o login do conector do Claude.
     try{await global._sb.auth.signOut({scope:'local'});}catch(e){}
     try{localStorage.removeItem(CHAVE_ATIVIDADE);localStorage.removeItem('saga-sessao-conferida');}catch(e){}
-    try{localStorage.removeItem('saga-permissoes');localStorage.removeItem('saga-tenho-parte');sessionStorage.removeItem(CHAVE_ACESSO);}catch(e){}
+    try{localStorage.removeItem('saga-permissoes');localStorage.removeItem('saga-tenho-parte');localStorage.removeItem('saga-numeros');sessionStorage.removeItem(CHAVE_ACESSO);}catch(e){}
     window.location.href='login_padrao_metalico.html'+(motivo==='inatividade'||motivo==='desligado'||motivo==='acesso'||motivo==='fim_dia'||motivo==='inatividade_fora'?'?motivo='+motivo:'');
   };
 
@@ -2683,7 +2683,9 @@
   function guardarNumerosMoldura(){
     var g={};
     IDS_NUMEROS.forEach(function(id){var el=document.getElementById(id);if(el)g[id]={t:el.textContent,o:el.style.display==='none',a:el.classList.contains('atrasada')};});
-    try{sessionStorage.setItem('saga-numeros',JSON.stringify(g));}catch(e){}
+    // 03/12 (Dr. Victor: "pode colocar"): guardados NESTE NAVEGADOR (não só na aba), do mesmo login, fora da sincronização
+    // e apagados no sair: aba nova ou SAGA aberto de novo já nasce com os números (antes surgiam depois do banco)
+    try{g._uid=idSessaoLocal();localStorage.setItem('saga-numeros',JSON.stringify(g));}catch(e){}
     atualizarSomasMenu();
   }
   // Menu recolhido: o texto do item fica transparente; o número usa a cor dos ícones (que muda com cada tema)
@@ -2726,11 +2728,11 @@
     });
   }
   function restaurarNumerosMoldura(){
-    var g=null;try{g=JSON.parse(sessionStorage.getItem('saga-numeros')||'null');}catch(e){}
-    if(!g)return;
+    var g=null;try{g=JSON.parse(localStorage.getItem('saga-numeros')||'null');}catch(e){}
+    if(!g||!g._uid||g._uid!==idSessaoLocal())return;
     IDS_NUMEROS.forEach(function(id){
       var el=document.getElementById(id),v=g[id];if(!el||!v)return;
-      el.textContent=v.t;el.style.display=v.o?'none':'';if(v.a)el.classList.add('atrasada');
+      el.textContent=v.t;el.style.display=v.o?'none':'';el.classList.toggle('atrasada',!!v.a);
     });
     atualizarSomasMenu();
   }

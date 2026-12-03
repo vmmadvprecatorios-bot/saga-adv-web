@@ -41,7 +41,8 @@ window.SAGA_ATUALIZACOES=[
   'Menu lateral: o item "Meus honorários" não some mais e volta a cada troca de tela; o menu já abre com ele no lugar.',
   'Modo claro com Vidro e foto de fundo: painéis, menu lateral e barra de cima bem mais firmes, a foto fica mais suave por trás e as letras ficam escuras e legíveis em todas as cores de vidro, com qualquer foto.',
   'Com foto de perfil, as iniciais não aparecem mais brilhando por cima da foto (só a foto, limpa).',
-  'Em Configurações > Preferências > Aparência, o destaque Claro/Escuro acompanha o tema da tela, também quando ele é trocado pelo sol e pela lua.'
+  'Em Configurações > Preferências > Aparência, o destaque Claro/Escuro acompanha o tema da tela, também quando ele é trocado pelo sol e pela lua.',
+  'Os números ao lado dos itens do menu (Agenda, Minhas Tarefas, Notas, Chat e outros) já aparecem no lugar ao abrir uma aba nova do SAGA, sem surgir depois.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',

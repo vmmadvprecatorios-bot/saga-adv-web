@@ -89,6 +89,8 @@ let PARTE_CASO = false; // 03/12: quem tem parte nos honorários vê "Meus honor
 function respostaRpc(nome, corpo) {
   switch (nome) {
     case 'distribuicao_tenho_parte': return PARTE_CASO;
+    // 03/12: números do menu (Minhas Tarefas = 3) no caso "Meus honorários"
+    case 'resumo_do_dia': return PARTE_CASO ? { tarefas_hoje: 3, tarefas_atrasadas: 0, compromissos_hoje: 0 } : null;
     case 'saga_inicio': return Object.assign(PARTE_CASO ? { minha_parte: true } : {}, { fundo: FUNDO_CASO, perfil: PERFIL, permissoes: TODAS_PERMISSOES, equipe: [{ id: 'p1', nome_completo: 'Pessoa de Teste', ativo: true, tem_login: true }], cores: null, marca: null });
     case 'login_regras': return { ok: true, isento: true, fim_dia: false, agora: new Date().toISOString(), dia_util: true, ini_min: 0, fim_min: 1439 };
     case 'ponto_trava': return { travar: false };
@@ -185,6 +187,7 @@ const VIGIA = () => {
     reg.push({ abs: Date.now(), t: Math.round(performance.now() - t0), vt: !!document.activeViewTransition, classes: h.className, sb: ef(sb), tb: ef(tb),
       portao: !!(portao && parseFloat(getComputedStyle(portao).opacity) > 0.05), cobre, body: document.body ? +getComputedStyle(document.body).opacity : null,
       tema: document.body ? document.body.getAttribute('data-theme') : null, esquema: h.style.colorScheme || null, metal: h.classList.contains('saga-metal'), fundo: h.getAttribute('data-vidro-fundo'),
+      num: (() => { const b = document.getElementById('navBadgeTarefas'); return b ? (b.style.display === 'none' || b.textContent !== '3' ? 'errado:' + b.style.display + '/' + b.textContent : 'ok') : null; })(),
       parte: (() => { const m = document.getElementById('navMinhaParte'); return m ? (m.hidden || !m.offsetHeight ? 'oculto' : 'visivel') : null; })() });
     if (reg.length < 400) requestAnimationFrame(passo);
   }
@@ -215,7 +218,7 @@ function sessaoNoNavegador(opc) {
       if (foto) { localStorage.setItem('saga-vidro-fundo', 'imagem'); localStorage.setItem('saga-vidro-imagem', foto); }
       // 03/12: papel de parede FIXADO pelo escritório (cópia no aparelho); a escolha da pessoa é outra (montanhas)
       // 03/12: "Meus honorários" lembrado neste navegador (o menu nasce com o item; antes sumia e voltava a cada troca)
-      if (parte) localStorage.setItem('saga-tenho-parte', JSON.stringify({ uid: uid, v: true }));
+      if (parte) { localStorage.setItem('saga-tenho-parte', JSON.stringify({ uid: uid, v: true })); localStorage.setItem('saga-numeros', JSON.stringify({ _uid: uid, navBadgeTarefas: { t: '3', o: false, a: false } })); }
       if (fixo) { localStorage.setItem('saga-vidro-fundo', 'montanhas'); localStorage.setItem('saga-fundo-fixo', 'galeria/e1.jpg'); localStorage.setItem('saga-fundo-fixo-img', fixo); }
       // 01/12 (Dr. Victor): com o MENU LATERAL RECOLHIDO a troca de tela escurecia tudo e o menu voltava ABERTO
       localStorage.setItem('saga-sidebar-colapsada', recolhido ? 'true' : 'false');
@@ -300,6 +303,7 @@ async function rodada(navegador, base, cfg) {
     if ((cfg.metal || process.env.METAL) && !v.metal) falhas.push(`tela nova ${v.t} ms: o METALIZADO sumiu`);
     if (cfg.foto && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: a FOTO de fundo sumiu (fundo ${v.fundo})`);
     // 03/12: "Meus honorários" não pode sumir e voltar em nenhum quadro (o item nascia escondido e aparecia depois do banco)
+    if (cfg.parte && v.num && v.num !== 'ok') falhas.push(`tela nova ${v.t} ms: o NÚMERO de Minhas Tarefas no menu sumiu ou mudou (${v.num}): o número pisca`);
     if (cfg.parte && v.parte === 'oculto') falhas.push(`tela nova ${v.t} ms: o item "Meus honorários" SUMIU do menu (volta depois: o menu pisca)`);
     if (cfg.fixo && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: o PAPEL DE PAREDE FIXADO sumiu (fundo ${v.fundo})`);
   });
