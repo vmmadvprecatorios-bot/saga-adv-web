@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612030222"></script>
+<script src="saga_guard.js?v=202612030229"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -435,7 +435,7 @@
   .mef-cancelar{ border:1px solid var(--border-soft); background:color-mix(in srgb,var(--text) 3%,transparent); }
   .painel-filtros-expandido[hidden]{ display:none !important; }
   .btn-resumo-tarefas.ativo{ border-color:color-mix(in srgb,var(--gold) 55%,transparent); background:color-mix(in srgb,var(--gold) 12%,transparent); }
-  .badge-resumo-atrasadas{ margin-left:6px; padding:1px 7px; border-radius:8px; font-size:9.5px; font-weight:600; color:var(--danger); background:color-mix(in srgb,var(--danger) 12%,transparent); }
+  .badge-resumo-atrasadas{ margin-left:6px; padding:1px 7px; border-radius:8px; font-size:9.5px; font-weight:600; color:color-mix(in srgb,var(--danger) 72%,var(--text)); background:color-mix(in srgb,var(--danger) 16%,var(--panel-solid,var(--navy-1))); } /* 03/12: mais firme sobre a foto (fundo liso) */
   .bloco-resumo-tarefas{ margin-bottom:16px; }
   .bloco-resumo-tarefas .legenda-prazos{ margin-top:4px; }
   /* 17/11 (Dr. Victor): o cartão NÃO expande ao passar o mouse. O que é secundário (tipo, quem passou, compartilhada,
@@ -1798,7 +1798,7 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
   .card-tarefa .topo-card-tarefa{ justify-content:space-between; align-items:center; flex-wrap:nowrap; }
   .card-tarefa .topo-card-tarefa .badge-prioridade-pill{ flex:0 0 auto; margin-left:auto; }
   .linha-status-card{ display:flex; align-items:center; gap:6px; margin:-2px 0 8px; flex-wrap:wrap; }
-  .btn-status-tarefa{ display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 9px; border-radius:8px; border:1px solid color-mix(in srgb,var(--c-st,#8b93a8) 45%,transparent); background:color-mix(in srgb,var(--c-st,#8b93a8) 14%,transparent); color:color-mix(in srgb,var(--c-st,#8b93a8) 80%,var(--text)); font:inherit; font-size:9.5px; font-weight:700; cursor:pointer; }
+  .btn-status-tarefa{ display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 9px; border-radius:8px; border:1px solid color-mix(in srgb,var(--c-st,#8b93a8) 45%,transparent); background:color-mix(in srgb,var(--c-st,#8b93a8) 14%,transparent); color:color-mix(in srgb,var(--c-st,#8b93a8) 55%,var(--text)); font:inherit; font-size:9.5px; font-weight:700; cursor:pointer; } /* 03/12: letra mais firme (antes 80% da cor da situação) */
   .btn-status-tarefa i{ width:6px; height:6px; border-radius:50%; background:var(--c-st,#8b93a8); }
   .btn-status-tarefa:disabled{ cursor:default; opacity:.85; }
   .btn-status-tarefa:not(:disabled):hover{ border-color:var(--c-st); }
@@ -1808,7 +1808,7 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
   .btn-status-tarefa.st-pendente,.op-status-pendente i{ --c-st:#5b9bd5; }
   .btn-status-tarefa.st-em_andamento,.op-status-em_andamento i{ --c-st:#e0a93b; }
   .btn-status-tarefa.st-concluida,.op-status-concluida i{ --c-st:#3fb98a; }
-  .seta-status{ font-size:8px; opacity:.7; }
+  .seta-status{ font-size:8px; } /* 03/12: sem opacidade (a letra apagada é a cor do tema, não transparência) */
   .pill-status-tarefa.dinamico{ background:color-mix(in srgb,var(--c-st) 14%,transparent); color:color-mix(in srgb,var(--c-st) 72%,var(--text)); }
   .menu-status-tarefa .gerenciar{ margin-top:3px; border-top:1px solid var(--border-soft); border-radius:0 0 8px 8px; color:var(--muted); }
   .lista-status-ger{ display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
@@ -1895,7 +1895,7 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
 html.saga-sem-movimento .tf-mais-seta{transition:none}
 .tf-mais[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612030222">
+<link rel="stylesheet" href="saga_tema.css?v=202612030229">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */
 try{if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add('saga-embed');}}catch(e){}</script>
 <style>
@@ -2452,13 +2452,13 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612030222"></script>
-<script src="saga_paginacao.js?v=202612030222"></script>
-<script src="saga_etiquetas.js?v=202612030222"></script>
-<script src="saga_mencoes.js?v=202612030222"></script>
-<script src="saga_prazos.js?v=202612030222"></script>
-<script src="saga_texto.js?v=202612030222"></script>
-<script src="saga_tribunais.js?v=202612030222"></script>
+<script src="saga_ui.js?v=202612030229"></script>
+<script src="saga_paginacao.js?v=202612030229"></script>
+<script src="saga_etiquetas.js?v=202612030229"></script>
+<script src="saga_mencoes.js?v=202612030229"></script>
+<script src="saga_prazos.js?v=202612030229"></script>
+<script src="saga_texto.js?v=202612030229"></script>
+<script src="saga_tribunais.js?v=202612030229"></script>
 <script>
 /* =====================================================================
    SISTEMA VMMADV - MINHAS TAREFAS
