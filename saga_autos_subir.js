@@ -252,10 +252,16 @@
   }
 
   /* ---------- Subir autos ---------- */
-  function abrirSubir(alvo, pedido){
-    S.sub = { alvo: alvo, pedido: pedido || null, tipo: pedido ? 'peca' : 'inteiro', arquivo: null, leitura: null };
+  function abrirSubir(alvo, pedido, refazer){
+    S.sub = { alvo: alvo, pedido: pedido || null, refazer: refazer || null, tipo: pedido ? 'peca' : 'inteiro', arquivo: null, leitura: null };
+    var rf = refazer || null, agNome = rf ? (rf.agente === 'renata' ? 'Renata' : 'Luísa') : '';
+    var agoraOk = rf ? (rf.agente === 'renata' ? agoraRenata().ligado : agora().ligado) : false;
     abrirJanela(
-      '<h3>' + (pedido ? 'Enviar peça' : 'Enviar autos') + '</h3>' +
+      '<h3>' + (rf ? 'Anexar autos e refazer' : (pedido ? 'Enviar peça' : 'Enviar autos')) + '</h3>' +
+      (rf ? '<div class="sa-sub">Entrega: <b>' + esc(rf.titulo || '') + '</b><br>Os autos ficam só de apoio: a ' + agNome + ' lê o que precisar para refazer (não vira uma análise nova dos autos). O resultado volta para Para aprovar.</div>' +
+        '<div class="sa-campo"><label for="saRefTxt">O que a ' + agNome + ' deve refazer</label><textarea id="saRefTxt" maxlength="4000" placeholder="Ex.: leia a sentença de 20/11 e refaça os pedidos"></textarea></div>' +
+        (agoraOk ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin:-2px 0 10px"><input type="checkbox" id="saRefAgora" checked> Fazer agora: chamar a ' + agNome + ' na hora (gasta da cota do Claude)</label>'
+          : '<div class="sa-det" style="margin:-2px 0 10px">O "Fazer agora" da ' + agNome + ' não está ligado: ela refaz na próxima rodada.</div>') : '') +
       '<div class="sa-sub">' + esc(alvo.cliente || 'Cliente') + (alvo.codigo ? ' · ' + esc(alvo.codigo) : '') + ' · <span class="num-cnj">' + esc(cnj(alvo.numero)) + '</span>' +
         (pedido ? '<br>A Luísa pediu: <b>' + esc(pedido.o_que) + '</b>' : '') + '</div>' +
       '<div class="sa-campo"><span>O que é este PDF?</span><div class="sa-escolha" id="saTipo"><button type="button" data-t="inteiro"' + (pedido ? '' : ' class="active"') + '>Autos inteiros</button><button type="button" data-t="peca"' + (pedido ? ' class="active"' : '') + '>Uma peça ou parte</button></div></div>' +
@@ -265,7 +271,7 @@
       '<input type="file" id="saArqIn" accept="application/pdf,.pdf" hidden>' +
       '<div id="saProg" hidden><div class="sa-prog" id="saProgTxt">Lendo…</div><div class="sa-barra"><i id="saProgBar"></i></div></div>' +
       '<div class="sa-res" id="saRes"></div>' +
-      '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saEnviar" disabled>Salvar e enviar para análise</button></div>',
+      '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="saEnviar" disabled>' + (rf ? 'Anexar e mandar refazer' : 'Salvar e enviar para análise') + '</button></div>',
       function(f){
         f.querySelector('#saTipo').addEventListener('click', function(e){ var b = e.target.closest('[data-t]'); if(!b || S.ocupado) return;
           f.querySelectorAll('#saTipo button').forEach(function(x){ x.classList.toggle('active', x === b); }); S.sub.tipo = b.dataset.t;
@@ -316,6 +322,8 @@
     if(L.conf.confere === 'nao'){ var cx = $('saConfirmo'); confirmo = !!(cx && cx.checked); if(!confirmo){ toast('Marque que conferiu o arquivo (o número do PDF é de outro processo).', 'error'); return; } }
     var pecaData = s.tipo === 'peca' ? ($('saPecaData').value || null) : null, pecaDesc = s.tipo === 'peca' ? $('saPecaDesc').value.trim() : null;
     if(s.tipo === 'peca' && !pecaData && !pecaDesc && !s.pedido){ toast('Informe a data ou descreva a peça.', 'error'); return; }
+    var refTxt = s.refazer ? $('saRefTxt').value.trim() : '', refAgora = !!(s.refazer && $('saRefAgora') && $('saRefAgora').checked);
+    if(s.refazer && refTxt.length < 5){ toast('Escreva o que a agente deve refazer.', 'error'); $('saRefTxt').focus(); return; }
     S.ocupado = true; $('saEnviar').disabled = true;
     var caminho = null, docId = null;
     try{
@@ -346,6 +354,23 @@
         p_paginas: L.paginas.length, p_paginas_imagem: L.paginas_imagem, p_metodo: L.metodo, p_numero_lido: L.conf.lido, p_numero_confere: L.conf.confere,
         p_indice: L.indice, p_peca_data: pecaData, p_peca_descricao: pecaDesc || null, p_pedido: s.pedido ? s.pedido.id : null, p_confirmo_numero: confirmo });
       if(rg.error) throw new Error('o PDF ficou na pasta, mas não entrou na fila da Luísa: ' + erroTxt(rg.error));
+      if(s.refazer){
+        progresso('Mandando refazer…', 0.95);
+        var ax = await sb().rpc('agente_entrega_anexar_autos', { p_entrega: s.refazer.id, p_envio: rg.data.id, p_texto: refTxt });
+        if(ax.error) throw new Error('os autos foram guardados, mas o pedido de refazer não foi gravado: ' + erroTxt(ax.error) + ' (tente de novo pelo botão do cartão)');
+        var d = ax.data || {}, quem = d.agente === 'renata' ? 'Renata' : 'Luísa', ch = null;
+        progresso('Pronto.', 1); S.ocupado = false; fecharJanela();
+        if(refAgora){
+          if(d.chamar === 'renata' && d.peca_id) ch = await chamarAgente({ peca_id: d.peca_id });
+          else if(d.chamar === 'luisa_pedido' && d.pedido_id) ch = await chamarAgente({ pedido_id: d.pedido_id });
+          else if(d.chamar === 'luisa_autos' && d.envio_analise) ch = await chamarAgente({ envio_id: d.envio_analise, motivo: 'ajustar', entrega_id: d.entrega_id });
+        }
+        if(ch && ch.ok) toast('Autos anexados e a ' + quem + ' foi chamada agora. A versão nova chega em Para aprovar (avisa no sino).', 'success');
+        else if(ch) toast('Autos anexados e pedido de refazer gravado, mas a ' + quem + ' não foi chamada na hora: ' + ch.erro + '. Ela refaz na próxima rodada.', 'error');
+        else toast('Autos anexados e pedido de refazer gravado. A ' + quem + ' refaz na próxima rodada' + (d.chamar === 'rodada' ? ' (este tipo de entrega não tem chamada na hora)' : '') + '.', 'success');
+        if(s.refazer.aoTerminar) await s.refazer.aoTerminar();
+        return;
+      }
       progresso('Pronto.', 1);
       S.ocupado = false; fecharJanela();
       toast('Autos guardados na pasta do cliente e na fila da Luísa.' + (agora().ligado && agora().pode_chamar ? ' Toque em "Analisar agora" para ela começar já.' : ''), 'success');
@@ -598,6 +623,12 @@
     return false;
   }
 
-  window.SagaAutos = { carregar: carregar, htmlTopo: htmlTopo, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
+  /* "Anexar autos e refazer" no cartão de Para aprovar (bloco 513) */
+  async function anexarERefazer(alvo, entrega, aoTerminar){
+    estilo();
+    if(!S.dados) await carregar();
+    abrirSubir(alvo, null, { id: entrega.id, titulo: entrega.titulo, agente: /renata|redator/.test(String(entrega.agente || '')) ? 'renata' : 'luisa', aoTerminar: aoTerminar });
+  }
+  window.SagaAutos = { carregar: carregar, htmlTopo: htmlTopo, anexarERefazer: anexarERefazer, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
     analisarAgora: analisarAgora, envioDe: envioDe, aoMudar: null, _montarIndice: montarIndice, _conferirNumero: conferirNumero };
 })();

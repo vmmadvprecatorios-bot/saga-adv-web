@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612021953',itens:[
+{d:'2026-12-02',versao:'202612030047',itens:[
+ 'Para aprovar: botão "Anexar autos e refazer" em cada cartão com processo. Sobe os autos (ou só uma peça), diz o que refazer e chama a Luísa ou a Renata na hora; a versão nova volta para Para aprovar.',
+ 'O cartão mostra "Autos anexados em ... aguardando a agente" e, depois, "Feita com os autos anexados".',
+ 'Os autos anexados servem só de apoio para refazer e são apagados do SAGA quando o trabalho termina, como os outros autos.',
  'Busca do topo muito mais rápida: por CPF e telefone ficou em menos de 1 segundo (antes podia passar de 30 s e não achar nada); por código VMM, em um quarto de segundo.',
  'Cartão de PSS que chega da Captação ao Jurídico não cria mais a tarefa "Fazer o cálculo do PSS" nem o aviso no sino; as tarefas desse tipo que estavam abertas foram concluídas.',
  'Janela da intimação: o menu "Abrir processo no tribunal" abre logo abaixo do botão e dentro da janela, também com a letra maior e no celular.',
