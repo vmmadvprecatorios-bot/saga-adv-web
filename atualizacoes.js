@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612031315',itens:[
+{d:'2026-12-03',versao:'202612031508',itens:[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.',
   'Botões do sistema mais finos e limpos: ficam só com o nome, e o botão que você escolhe ganha um contorno fino arredondado. Todos com o mesmo tamanho e a mesma letra, e com área de toque maior no celular.',
   'Mais avisos de erro (autos anexados em Para aprovar, envio de documento e grupos do Chat) agora mostram o motivo e o código.',
@@ -32,7 +32,11 @@ window.SAGA_ATUALIZACOES=[
   'Para aprovar organizado por CASO: cada processo é um caso, com as etapas Autos, Estratégia, Petição, Protocolo e Relatório. A tela abre em "Esperando você" e tem só 4 opções (Esperando você, Com as agentes, Para protocolar, Sem processo).',
   'Dentro do caso fica tudo do mesmo processo: o que espera a sua decisão, o que a Luísa e a Renata estão fazendo, a conversa com elas (com "Fazer agora") e o que já foi decidido. O jeito antigo, com as abas, continua em Mais > "Ver do jeito antigo".',
   'Depois do protocolo, o caso sugere a data de RETORNO (para dar impulso se o processo não se mexer), pelo tipo da petição: impulso 60 dias, manifestação 45, inicial do PSS 90, cumprimento 60, recurso 120. Você marca com um clique ou escolhe outra data; ela vira o "Retorno agendado" da ficha.',
-  'No pacote para protocolo, "+ Documentos da ficha no pacote": escolha os documentos da ficha que vão junto (são copiados para a pasta Para protocolar; o original fica onde está).'
+  'No pacote para protocolo, "+ Documentos da ficha no pacote": escolha os documentos da ficha que vão junto (são copiados para a pasta Para protocolar; o original fica onde está).',
+  'Para aprovar: ao entrar num caso e ir para a ficha, a seta de voltar (e o voltar do mouse) traz de novo o caso e depois a lista, no mesmo lugar em que você estava.',
+  'Para aprovar tem agora três formas de ver (Por caso, Lista e Quadro por quem está com o caso) e um gráfico no alto: clicar numa parte do gráfico filtra os casos.',
+  'A conversa do caso não trava mais a tela ao rolar: mostra as últimas mensagens e um botão para ver as anteriores.',
+  'Depois de aprovar uma petição, o caso mostra onde ela está: Word e PDF na pasta Petições da ficha, o pacote Para protocolar e a tarefa Protocolar, com os botões para abrir.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',

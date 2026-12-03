@@ -28,8 +28,8 @@
   var PECA_NOME = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso', outra: 'Petição' };
   var PECA_AG = ['na_fila', 'em_preparo', 'em_revisao', 'revisao_ajustar', 'ajustar', 'erro'];
 
-  var C = { on: true, n: 'espera', caso: null, casos: {}, sem: [], ajuste: [], decididas: [], recados: [], autos: [], erros: [], busca: '', menu: null, carregando: false, vez: 0, para: 'luisa' };
-  try{ if(localStorage.getItem(MODO_KEY) === 'antigo') C.on = false; }catch(e){}
+  var C = { msgLim: {}, listaY: 0, visao: 'casos', graf: null, on: true, n: 'espera', caso: null, casos: {}, sem: [], ajuste: [], decididas: [], recados: [], autos: [], erros: [], busca: '', menu: null, carregando: false, vez: 0, para: 'luisa' };
+  try{ if(localStorage.getItem(MODO_KEY) === 'antigo') C.on = false; var vv = localStorage.getItem('saga-aprovar-visao'); if(vv === 'lista' || vv === 'quadro') C.visao = vv; }catch(e){}
   try{ var q = new URLSearchParams(location.search); if(q.get('caso')) C.caso = q.get('caso'); if(q.get('casos')) C.n = q.get('casos'); if(q.get('aba') || q.get('recados')) { if(!q.get('caso')) C.on = C.on && !q.get('aba'); } }catch(e){}
 
   /* ---------- estilo ---------- */
@@ -71,7 +71,21 @@
       '.cx-cx.agora{border-color:color-mix(in srgb,var(--gold) 55%,transparent)}' +
       '.cx-cxcab{padding:12px 16px;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}' +
       '.cx-cxcab h3{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600}.cx-cxcab small{font-size:11.5px;color:var(--muted)}' +
-      '.cx-conv{padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;overscroll-behavior:contain}' +
+      '.cx-conv{padding:14px 16px;display:flex;flex-direction:column;gap:10px}' +
+      '.cx-mais-msg{align-self:center;font-size:12px}' +
+      '.cx-busca{align-items:center;flex-wrap:wrap}.cx-visoes{display:inline-flex;gap:3px;flex-wrap:wrap}' +
+      '#cxGraf{margin:0 0 12px}#cxGraf[hidden]{display:none}' +
+      '.cx-filtro{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;margin:0 2px 10px;color:var(--muted)}' +
+      '.cx-tab{overflow-x:auto;border:1px solid var(--border-soft);border-radius:14px;background:var(--panel)}' +
+      '.cx-tab table{border-collapse:collapse;width:100%;min-width:720px;font-size:12.5px}' +
+      '.cx-tab th{text-align:left;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--border-soft);font-weight:600}' +
+      '.cx-tab td{padding:9px 12px;border-bottom:1px solid var(--border-soft);vertical-align:top}.cx-tab tr:last-child td{border-bottom:0}' +
+      '.cx-tab tbody tr{cursor:pointer}.cx-tab tbody tr:hover td{background:color-mix(in srgb,var(--gold) 6%,transparent)}' +
+      '.cx-quadro{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:10px;overflow-x:auto;padding-bottom:4px}' +
+      '.cx-col{border:1px solid var(--border-soft);border-radius:14px;background:color-mix(in srgb,var(--panel) 70%,transparent);min-width:0;display:flex;flex-direction:column}' +
+      '.cx-col h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;font-weight:600}' +
+      '.cx-col .cx-lista{padding:8px;gap:6px}.cx-col .cx-caso{grid-template-columns:1fr;padding:10px 12px}.cx-col .cx-dir{flex-direction:row;align-items:center;flex-wrap:wrap}' +
+      '.cx-onde a,.cx-onde button{margin-top:4px}' +
       '.cx-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}' +
       '.cx-msg .q{font-size:10.5px;color:var(--muted);margin-bottom:3px;font-weight:600;letter-spacing:.03em;white-space:normal}' +
       '.cx-msg.ag{background:color-mix(in srgb,var(--text) 6%,transparent);align-self:flex-start;border-bottom-left-radius:4px}' +
@@ -269,6 +283,7 @@
     var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n === n; });
     var b = semAc(C.busca.trim());
     if(b) l = l.filter(function(c){ return semAc([c.cliente, c.codigo, c.numero, fmtCnj(c.numero), c.oque.o, c.oque.q].join(' ')).indexOf(b) >= 0; });
+    l = l.filter(passaGraf);
     l.sort(function(a, x){
       if(a.urgente !== x.urgente) return a.urgente ? -1 : 1;
       var pa = a.prazo || '9999', px = x.prazo || '9999'; if(pa !== px) return pa < px ? -1 : 1;
@@ -322,8 +337,11 @@
       var q = o[0] === 'concluidos' ? '' : contagem(o[0]);
       return '<button type="button" role="tab" aria-selected="' + (C.n === o[0]) + '" class="' + (C.n === o[0] ? 'active' : '') + '" data-cx-n="' + o[0] + '"><span class="q">' + (C.carregando && !window.P.dados ? '…' : q) + '</span><span class="t">' + o[1] + '</span><span class="d">' + o[2] + '</span></button>';
     }).join('') + '</div>';
-    h += '<div class="cx-busca"><input type="search" id="cxBusca" autocomplete="off" placeholder="Buscar cliente, código ou número do processo" value="' + esc(C.busca) + '"></div>';
+    h += '<div class="cx-busca"><input type="search" id="cxBusca" autocomplete="off" placeholder="Buscar cliente, código ou número do processo" value="' + esc(C.busca) + '">' +
+      '<div class="pills cx-visoes" role="group" aria-label="Como ver">' + [['casos', 'Por caso'], ['lista', 'Lista'], ['quadro', 'Quadro']].map(function(v){ return '<button class="pill' + (C.visao === v[0] ? ' active' : '') + '" type="button" data-cx-visao="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
+    if(C.graf) h += '<div class="cx-filtro">Filtrado pelo gráfico: <b>' + esc(C.graf.nome) + '</b><button class="btn" type="button" data-cx-tirar-graf>Tirar o filtro</button></div>';
     if(C.carregando && !window.P.dados){ return h + '<div class="cx-vazio">Carregando os casos…</div>'; }
+    if(C.visao === 'quadro') return h + desenharQuadro();
     if(C.n === 'sem') return h + desenharSem();
     if(C.n === 'concluidos') return h + desenharConcluidos();
     var l = casosDe(C.n);
@@ -332,9 +350,70 @@
       h += '<div class="cx-vazio">' + (C.busca ? 'Nada encontrado nesta busca.' : ({ espera: 'Nada esperando você agora.', agentes: 'As agentes não estão com nenhum caso agora.', protocolar: 'Nenhuma petição esperando o protocolo.' })[C.n]) + '</div>';
       return h;
     }
-    h += '<div class="cx-lista">' + ativos.map(cartao).join('') + '</div>';
-    if(depois.length) h += '<div class="cx-grp">Deixados para depois (' + depois.length + ')</div><div class="cx-lista">' + depois.map(cartao).join('') + '</div>';
+    var vis = C.visao === 'lista' ? tabela : function(l){ return '<div class="cx-lista">' + l.map(cartao).join('') + '</div>'; };
+    if(ativos.length) h += vis(ativos);
+    if(depois.length) h += '<div class="cx-grp">Deixados para depois (' + depois.length + ')</div>' + vis(depois);
     return h;
+  }
+  /* ---------- outras formas de ver (03/12, Dr. Victor) ---------- */
+  var ORDEM_ET = ['autos', 'estrategia', 'peticao', 'protocolo', 'relatorio'];
+  function etapaAtual(c){ var k = ORDEM_ET.filter(function(x){ return c.est[x] === 'a'; })[0] || ORDEM_ET.filter(function(x){ return c.est[x] === 'g'; })[0]; return k || null; }
+  function agenteDoCaso(c){
+    if(tem(c.pecas, function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }) || tem(c.aju, function(e){ return /renata|redator/.test(e.agente || ''); }) || tem(c.pedidos, function(q){ return /renata|redator/.test(q.agente || ''); })) return 'renata';
+    if(tem(c.autos, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; }) || c.aju.length || c.pedidos.length || tem(c.conv, function(cv){ return cv.aguardando > 0; })) return 'luisa';
+    return null;
+  }
+  function colunaDoCaso(c){ if(c.n === 'espera') return 'espera'; if(c.n === 'protocolar') return 'protocolar'; if(c.n === 'agentes') return agenteDoCaso(c) || 'luisa'; return null; }
+  var COLUNAS = [['espera', 'Esperando você'], ['luisa', 'Com a Luísa'], ['renata', 'Com a Renata'], ['protocolar', 'Para protocolar']];
+  function passaGraf(c){ if(!C.graf) return true; return C.graf.g === 'etapa' ? (etapaAtual(c) || '_parado') === C.graf.v : colunaDoCaso(c) === C.graf.v; }
+  function todosAbertos(){
+    var b = semAc(C.busca.trim());
+    return Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n && (!b || semAc([c.cliente, c.codigo, c.numero, fmtCnj(c.numero), c.oque.o].join(' ')).indexOf(b) >= 0) && passaGraf(c); });
+  }
+  function desenharQuadro(){
+    var l = todosAbertos();
+    return '<div class="cx-quadro">' + COLUNAS.map(function(col){
+      var cs = l.filter(function(c){ return colunaDoCaso(c) === col[0]; }).sort(function(a, x){ return (a.prazo || '9999') < (x.prazo || '9999') ? -1 : 1; });
+      return '<section class="cx-col"><h4><span>' + col[1] + '</span><span>' + cs.length + '</span></h4><div class="cx-lista">' + (cs.length ? cs.map(cartao).join('') : '<div class="cx-vazio">Nada aqui.</div>') + '</div></section>';
+    }).join('') + '</div>';
+  }
+  function tabela(l){
+    return '<div class="cx-tab"><table><thead><tr><th>Cliente</th><th>Código</th><th>O que espera</th><th>Etapa</th><th>Com quem</th><th>Prazo</th></tr></thead><tbody>' +
+      l.map(function(c){ var et = etapaAtual(c), ag = agenteDoCaso(c);
+        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0"><td><b>' + esc(c.cliente || 'Processo') + '</b></td><td>' + esc(c.codigo || '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  /* gráfico metalizado no alto (SagaRoscas); clicar numa fatia filtra */
+  var ROSCAS = null;
+  function carregarRoscas(feito){
+    if(window.SagaRoscas) return feito();
+    if(C.roscasPedido){ C.roscasEspera = feito; return; }
+    C.roscasPedido = true; C.roscasEspera = feito;
+    var meu = document.querySelector('script[src*="saga_para_aprovar_casos.js"]'), v = meu ? (meu.getAttribute('src').split('?')[1] || '') : '';
+    var sc = document.createElement('script'); sc.src = 'saga_roscas.js' + (v ? '?' + v : '');
+    sc.onload = function(){ if(C.roscasEspera) C.roscasEspera(); };
+    sc.onerror = function(){ C.erros.push('o gráfico (saga_roscas.js não carregou)'); };
+    document.body.appendChild(sc);
+  }
+  function desenharGraficos(){
+    var root = $('cxGraf');
+    if(!root){ root = document.createElement('div'); root.id = 'cxGraf'; var ar = $('area'); if(!ar) return; ar.parentNode.insertBefore(root, ar); }
+    if(!C.on || C.caso || !window.P.dados){ root.hidden = true; return; }
+    carregarRoscas(function(){
+      if(!ROSCAS) ROSCAS = window.SagaRoscas.criar(root, { chave: 'saga-aprovar-graficos-ocultos', rotulo: 'Gráficos do Para aprovar' });
+      var b = semAc(C.busca.trim());
+      var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n && (!b || semAc([c.cliente, c.codigo, c.numero].join(' ')).indexOf(b) >= 0); });
+      var porEt = ORDEM_ET.map(function(k){ return { id: k, nome: ETAPA_NOME[k], valor: l.filter(function(c){ return etapaAtual(c) === k; }).length, ativa: !!(C.graf && C.graf.g === 'etapa' && C.graf.v === k) }; });
+      var parados = l.filter(function(c){ return !etapaAtual(c); }).length;
+      if(parados) porEt.push({ id: '_parado', nome: 'Deixado para depois', valor: parados, ativa: !!(C.graf && C.graf.g === 'etapa' && C.graf.v === '_parado') });
+      var porCol = COLUNAS.map(function(col){ return { id: col[0], nome: col[1], valor: l.filter(function(c){ return colunaDoCaso(c) === col[0]; }).length, ativa: !!(C.graf && C.graf.g === 'col' && C.graf.v === col[0]) }; });
+      function escolher(g){ return function(it){ C.graf = (C.graf && C.graf.g === g && C.graf.v === it.id) ? null : { g: g, v: it.id, nome: (g === 'etapa' ? 'etapa ' : '') + it.nome };
+        if(C.graf && g === 'col' && C.visao !== 'quadro') C.n = (it.id === 'luisa' || it.id === 'renata') ? 'agentes' : it.id;
+        marcarEndereco(); desenharCasos(); }; }
+      ROSCAS.atualizar([
+        { id: 'col', titulo: 'Com quem está', rotulo: 'casos', itens: porCol, escolher: escolher('col') },
+        { id: 'etapa', titulo: 'Em que etapa', rotulo: 'casos', itens: porEt, escolher: escolher('etapa') }]);
+    });
   }
   function desenharSem(){
     var P = window.P;
@@ -430,13 +509,14 @@
       agora += '</div></section>';
     }
     if(c.protEm) agora = '<section class="cx-cx' + (c.retornoFalta ? ' agora' : '') + '" id="cxRetorno" data-pid="' + esc(c.pid) + '"><div class="cx-cxcab"><div><h3>Retorno do processo</h3><small>Data para dar impulso se o processo não se movimentar depois do protocolo</small></div></div><div class="cx-item">Carregando a data sugerida…</div></section>' + agora;
+    agora += htmlOnde(c);
     var comAg = htmlComAgentes(c), aju = c.aju.map(function(e){ return window.htmlEntrega(e); }).join('');
     if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa e a Renata estão fazendo neste caso</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
     if(!agora) agora = '<section class="cx-cx"><div class="cx-vazio">Nada esperando você neste caso. Para pedir algo, escreva na conversa abaixo ou use "+ Novo caso".</div></section>';
     /* CONVERSA */
-    var msgs = mensagensDoCaso(c);
+    var todas = mensagensDoCaso(c), lim = C.msgLim[c.pid] || 15, msgs = todas.slice(-lim), antes = todas.length - msgs.length;
     var conv = '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Conversa do caso</h3><small>Luísa e Renata leem aqui; marque "Fazer agora" para a resposta vir na hora</small></div></div>' +
-      '<div class="cx-conv" id="cxConv">' + (msgs.length ? msgs.map(function(m){
+      '<div class="cx-conv" id="cxConv">' + (antes > 0 ? '<button class="btn cx-mais-msg" type="button" data-cx-mais-msg>Mostrar as ' + antes + ' mensagens anteriores</button>' : '') + (msgs.length ? msgs.map(function(m){
         if(m.tipo === 'sis') return '<div class="cx-msg sis">' + esc(dhBR(m.em)) + ' · ' + esc(m.texto) + '</div>';
         return '<div class="cx-msg ' + m.tipo + '"><div class="q">' + esc(m.quem) + ' · ' + esc(dhBR(m.em)) + (m.nova ? ' · nova' : '') + '</div>' + esc(m.texto) + '</div>'; }).join('') : '<div class="cx-msg sis">Ainda não há conversa neste caso. Escreva abaixo: pergunte, peça um ajuste ou diga o que quer.</div>') + '</div>' +
       (pode ? '<div class="cx-esc"><label for="cxTexto" class="sr-only" style="position:absolute;left:-9999px">Mensagem para a agente</label><textarea id="cxTexto" maxlength="4000" placeholder="Escreva para a agente: pergunte, peça um ajuste ou diga o que quer"></textarea>' +
@@ -454,6 +534,26 @@
       (hist || '<div class="cx-vazio">Nada decidido neste caso nos últimos 60 dias.</div>') + '</section>';
     h += '<div class="cx-grade"><div style="min-width:0">' + agora + conv + '</div><div style="min-width:0">' + lado + '</div></div>';
     return h;
+  }
+
+  /* 03/12 (Dr. Victor: "a petição, quando eu aprovo, vai para onde?"): mostra no caso onde ela está */
+  function htmlOnde(c){
+    var e = c.dec.filter(function(x){ return x.tipo === 'peticao' && x.peca && (x.peca.situacao === 'aprovado' || x.peca.situacao === 'protocolado'); })[0];
+    if(!e) return '';
+    var k = e.peca, f = c.pessoa_id ? FICHA + '?pessoa_id=' + encodeURIComponent(c.pessoa_id) + '&processo_id=' + encodeURIComponent(c.pid) + '&foco=documentos' : null;
+    var prot = k.situacao === 'protocolado';
+    var h = '<section class="cx-cx cx-onde"><div class="cx-cxcab"><div><h3>Onde está a petição aprovada</h3><small>' + esc(e.titulo || '') + (e.decidido_em ? ' · aprovada em ' + esc(dhBR(e.decidido_em)) + (e.decidido_por ? ' por ' + esc(e.decidido_por) : '') : '') + '</small></div></div>';
+    if(prot){
+      h += '<div class="cx-item"><span class="t">Protocolada em ' + esc(dBR(k.protocolado_em)) + '</span><span class="d">Depois do protocolo a petição e o pacote saem do SAGA (regra de 02/12); o texto fica guardado e a anotação está na ficha.</span>' + (f ? '<span><a class="lnk" href="' + esc(f.replace('&foco=documentos', '&foco=comentarios')) + '">Ver na ficha ↗</a></span>' : '') + '</div>';
+      return h + '</section>';
+    }
+    h += '<div class="cx-item"><span class="t">1. Word e PDF finais: pasta "Petições" da ficha do cliente</span><span style="display:flex;gap:4px;flex-wrap:wrap">' +
+      (e.documento ? '<button class="lnk" type="button" data-word="' + esc(e.documento.caminho) + '" data-nome="' + esc(e.documento.nome) + '">Abrir o Word ↓</button>' : (k.tem_texto ? '<button class="lnk" type="button" data-final="docx" data-peca="' + esc(k.id) + '">Gerar e baixar o Word ↓</button>' : '')) +
+      (k.pdf ? '<button class="lnk" type="button" data-word="' + esc(k.pdf.caminho) + '" data-nome="' + esc(k.pdf.nome) + '">Abrir o PDF ↓</button>' : '') +
+      (f ? '<a class="lnk" href="' + esc(f) + '">Abrir a pasta na ficha ↗</a>' : '') + '</span></div>';
+    h += '<div class="cx-item"><span class="t">2. Pacote para protocolar: pasta "Para protocolar" do cliente</span><span class="d">' + (c.prot.length ? 'Petição final em PDF e os anexos, prontos para baixar de uma vez (.zip), no quadro "Agora" acima.' : 'Ainda não montado: aparece em "Agora" logo depois de aprovar.') + '</span></div>';
+    h += '<div class="cx-item"><span class="t">3. Tarefa "Protocolar" para quem aprovou</span><span><a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '">Ver em Minhas Tarefas ↗</a></span></div>';
+    return h + '</section>';
   }
 
   /* quadro "Retorno do processo" no caso */
@@ -585,11 +685,12 @@
     } else if(c){
       area.innerHTML = desenharCaso(c); area.classList.add('cx-caso-tela');
       if(texto && $('cxTexto')) $('cxTexto').value = texto;
-      var cv = $('cxConv'); if(cv) cv.scrollTop = cv.scrollHeight;
       if($('cxRetorno')) desenharRetorno(c);
     } else { area.innerHTML = desenharLista(); area.classList.remove('cx-caso-tela'); }
-    if(area.dataset.cxTela !== (C.caso || C.n)){ area.dataset.cxTela = C.caso || C.n; area.classList.remove('cx-entra'); void area.offsetWidth; area.classList.add('cx-entra'); }
+    if(area.dataset.cxTela !== (C.caso || C.n)){ area.dataset.cxTela = C.caso || C.n; area.classList.remove('cx-entra'); void area.offsetWidth; area.classList.add('cx-entra');
+      if(!C.caso && C.voltarY == null && history.state && history.state.cxY && window.P.dados){ C.voltarY = history.state.cxY; window.scrollTo(0, C.voltarY); } }
     else window.scrollTo(0, pos);
+    desenharGraficos();
     if(foco === 'cxBusca' && $('cxBusca')){ var i = $('cxBusca'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
     try{ if(window.atualizarLote) window.atualizarLote(); }catch(e){}
   }
@@ -604,8 +705,29 @@
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     }catch(e){}
   }
-  function abrirCaso(pid){ C.caso = pid; C.menu = null; marcarEndereco(); desenharCasos(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  function voltarLista(){ C.caso = null; marcarEndereco(); desenharCasos(); }
+  function urlEstado(){ var u = new URL(location.href); if(C.caso) u.searchParams.set('caso', C.caso); else u.searchParams.delete('caso'); if(!C.caso && C.n !== 'espera') u.searchParams.set('casos', C.n); else u.searchParams.delete('casos'); return u.pathname + u.search + u.hash; }
+  function estadoHist(extra){ var st = (history.state && typeof history.state === 'object') ? Object.assign({}, history.state) : {}; delete st.sagaGuarda; return Object.assign(st, extra || {}); }
+  /* 03/12 (Dr. Victor: "vou para a ficha e, ao voltar, não volta para a lista"): abrir o caso PÕE uma entrada no histórico;
+     a seta do navegador e o voltar do mouse trazem a lista como estava (opção, busca, visão e a rolagem) */
+  function abrirCaso(pid){
+    try{ history.replaceState(estadoHist({ cxY: window.scrollY, cxN: C.n, cxCaso: null }), '', location.pathname + location.search + location.hash); }catch(e){}
+    C.listaY = window.scrollY; C.caso = pid; C.menu = null;
+    try{ history.pushState(estadoHist({ cxCaso: pid, cxY: 0 }), '', urlEstado()); C.empurrou = true; }catch(e){ marcarEndereco(); }
+    desenharCasos(); window.scrollTo(0, 0);
+  }
+  function voltarLista(){
+    if(history.state && history.state.cxCaso && C.empurrou){ history.back(); return; }
+    C.caso = null; marcarEndereco(); desenharCasos(); window.scrollTo(0, C.listaY || 0);
+  }
+  window.addEventListener('popstate', function(ev){
+    if(!C.on) return;
+    var q = new URLSearchParams(location.search), st = ev.state || {};
+    var antes = C.caso;
+    C.caso = q.get('caso') || null; C.n = q.get('casos') || st.cxN || 'espera'; C.menu = null;
+    if(antes === C.caso) return;
+    desenharCasos();
+    window.scrollTo(0, C.caso ? 0 : (st.cxY != null ? st.cxY : (C.listaY || 0)));
+  });
 
   async function enviarMensagem(){
     var c = C.casos[C.caso], ta = $('cxTexto'), b = $('cxEnviar'); if(!c || !ta) return;
@@ -631,6 +753,9 @@
     if((b = e.target.closest('[data-cx-para]'))){ C.para = b.dataset.cxPara; document.querySelectorAll('[data-cx-para]').forEach(function(x){ x.classList.toggle('active', x === b); }); var bx = $('cxAgoraBox'); if(bx && window.SagaAutos && SagaAutos.caixaAgora) bx.innerHTML = SagaAutos.caixaAgora('cxAgora', C.para); return; }
     if((b = e.target.closest('#cxEnviar'))){ enviarMensagem(); return; }
     if((b = e.target.closest('[data-cx-rec]'))){ if(window.SagaAgentesExtra) SagaAgentesExtra.abrirRecados({ conversa: b.dataset.cxRec }); return; }
+    if((b = e.target.closest('[data-cx-visao]'))){ if(C.visao !== b.dataset.cxVisao){ C.visao = b.dataset.cxVisao; try{ localStorage.setItem('saga-aprovar-visao', C.visao); }catch(x){} desenharCasos(); } return; }
+    if((b = e.target.closest('[data-cx-tirar-graf]'))){ C.graf = null; desenharCasos(); return; }
+    if((b = e.target.closest('[data-cx-mais-msg]'))){ var cmm = C.casos[C.caso]; if(cmm){ C.msgLim[cmm.pid] = (C.msgLim[cmm.pid] || 15) + 30; desenharCasos(); } return; }
     if((b = e.target.closest('[data-cx-docs]'))){ abrirDocs(b.dataset.cxDocs); return; }
     if((b = e.target.closest('[data-cx-ret-marcar]'))){ var cr = C.casos[C.caso]; if(cr) marcarRetorno(cr, b.dataset.cxRetMarcar, b); return; }
     if((b = e.target.closest('[data-cx-ret-mudar]'))){ var cm = C.casos[C.caso]; if(cm){ (C.ret[cm.pid] = C.ret[cm.pid] || {}).mudando = b.dataset.cxRetMudar === '1'; desenharRetorno(cm); } return; }
@@ -674,6 +799,7 @@
     var t = $('cxTopoWrap'); if(t) t.innerHTML = on ? htmlTopo() : '<button class="btn" type="button" id="cxVoltarNovo">Ver por caso</button>';
     var p = document.querySelector('.page-head p'); if(p && p.dataset.antigo){ if(!on){ p.textContent = p.dataset.antigo; delete p.dataset.cx; } }
     var au = $('autonomia'); if(au) au.classList.remove('cx-ver');
+    var gr = $('cxGraf'); if(gr && !on) gr.hidden = true;
     $('area').dataset.cxTela = '';
     window.carregar();
   }
@@ -685,9 +811,16 @@
     window.carregar = function(){ return C.on ? carregarCasos() : origCarregar(); };
     window.desenhar = function(){ return C.on ? desenharCasos() : origDesenhar(); };
     if(origOutras) window.outrasAbas = function(e){ return C.on ? '' : origOutras(e); };
+    var origDecidir = window.decidir;
+    if(typeof origDecidir === 'function') window.decidir = async function(id, decisao){
+      var ent = (window.P.lista || []).filter(function(x){ return x.id === id; })[0];
+      var r = await origDecidir.apply(this, arguments);
+      if(decisao === 'aprovar' && ent && ent.tipo === 'peticao') window.toast('Para onde vai a petição aprovada: Word e PDF finais na pasta "Petições" da ficha; o pacote para protocolar na pasta "Para protocolar"; e a tarefa "Protocolar" para você. Tudo aparece no caso, no quadro "Onde está a petição aprovada". Se algo falhou, o aviso em vermelho diz o quê.', 'success');
+      return r;
+    };
     $('area').addEventListener('click', cliqueArea, true);
     $('area').addEventListener('input', function(e){ if(e.target.id === 'cxBusca'){ C.busca = e.target.value; desenharCasos(); } });
-    $('area').addEventListener('keydown', function(e){ if(e.target.id === 'cxTexto' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); enviarMensagem(); } });
+    $('area').addEventListener('keydown', function(e){ if(C.on && e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-cx-caso]')){ abrirCaso(e.target.dataset.cxCaso); return; } if(e.target.id === 'cxTexto' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); enviarMensagem(); } });
     var ph = document.querySelector('.page-head');
     if(ph){ var w = document.createElement('div'); w.id = 'cxTopoWrap'; ph.appendChild(w); posicionarTopo(w); w.addEventListener('click', function(e){ if(e.target.id === 'cxVoltarNovo'){ trocarModo(true); return; } cliqueTopo(e); }); if(!C.on) w.innerHTML = '<button class="btn" type="button" id="cxVoltarNovo">Ver por caso</button>'; }
     if(C.on){ estilo(); document.documentElement.classList.add('cx-on'); if(window.P.dados) carregarCasos(); else desenharCasos(); }
