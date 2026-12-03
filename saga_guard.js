@@ -43,7 +43,7 @@
 // pôr o nome em SINC_APARELHO.
 (function(){
   if(window.sagaSinc)return;
-  var SINC_APARELHO=/^(saga-sidebar-colapsada|saga-aparelho|saga-ponto-trava|saga-ponto-mudou|saga-ultima-atividade|saga-manter-conectado|saga-manter-conectado-escolha|saga-sessao-conferida|saga-entrada-.*|saga-acesso|saga-login-regras|saga-abas.*|saga-menu-rolagem|saga-processos-posicao|saga-som-.*|saga-permissoes|saga-logo|saga-foto|saga-iniciais|saga-escritorio|saga-fotos-equipe|saga-cor|saga-cor-salva|saga-letra|saga-sons|saga-cadeado|saga-vidro-cor|saga-vidro-imagem|saga-sinc-.*|saga-planilha-larg-.*|saga-planilha-celular2-.*|saga-pastas-abertas-.*|saga-ficha-ao-lado|saga-volta.*)$/;
+  var SINC_APARELHO=/^(saga-sidebar-colapsada|saga-aparelho|saga-ponto-trava|saga-ponto-mudou|saga-ultima-atividade|saga-manter-conectado|saga-manter-conectado-escolha|saga-sessao-conferida|saga-entrada-.*|saga-acesso|saga-login-regras|saga-abas.*|saga-menu-rolagem|saga-processos-posicao|saga-som-.*|saga-permissoes|saga-logo|saga-foto|saga-iniciais|saga-escritorio|saga-fotos-equipe|saga-cor|saga-cor-salva|saga-letra|saga-sons|saga-cadeado|saga-vidro-cor|saga-vidro-imagem|saga-fundo-fixo.*|saga-sinc-.*|saga-planilha-larg-.*|saga-planilha-celular2-.*|saga-pastas-abertas-.*|saga-ficha-ao-lado|saga-volta.*)$/;
   function sincroniza(k){return typeof k==='string'&&/^saga[-_][a-z0-9_:-]{1,80}$/.test(k)&&!SINC_APARELHO.test(k);}
   var LS=null;try{LS=window.localStorage;}catch(e){}
   if(!LS||!window.Storage)return;
@@ -93,7 +93,7 @@
     try{
       var m=/^data:(image\/[a-z]+);base64,(.*)$/.exec(d);if(!m)return;
       var bin=atob(m[2]),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-      var ext=m[1]==='image/png'?'png':m[1]==='image/webp'?'webp':'jpg',cam=id+'/fundo-'+Date.now()+'.'+ext;
+      var ext=m[1]==='image/png'?'png':m[1]==='image/webp'?'webp':'jpg',cam=id+'/galeria/'+Date.now()+'.'+ext; // 03/12: toda imagem nova fica na galeria
       var r=await c.storage.from('preferencias-imagens').upload(cam,new Blob([u8],{type:m[1]}),{contentType:m[1],upsert:false});
       if(r.error)throw r.error;
       if(fotoFraca){var tt=tempos();tt['saga-vidro-imagem-conta']=fotoFraca;gravarTempos(tt);emSilencio(function(){LS.setItem('saga-vidro-imagem-conta',cam);});pend['saga-vidro-imagem-conta']={v:cam,t:fotoFraca};agendar();}
@@ -104,12 +104,14 @@
     }catch(e){window.sagaSinc.fotoErro={quando:new Date(),motivo:(e&&e.message)||String(e)};try{console.warn('[SAGA] A foto de fundo não foi para a conta: '+((e&&e.message)||e));}catch(x){}
       try{document.dispatchEvent(new CustomEvent('saga-foto-fundo-erro',{detail:window.sagaSinc.fotoErro}));}catch(x){}}
   }
-  function tirarFoto(c,cam){try{if(cam&&cam.indexOf(uid()+'/')===0)c.storage.from('preferencias-imagens').remove([cam]);}catch(e){}}
+  function tirarFoto(c,cam){try{if(cam&&cam.indexOf(uid()+'/')===0&&cam.indexOf('/galeria/')<0)c.storage.from('preferencias-imagens').remove([cam]);}catch(e){}}
   async function baixarFoto(cam){
     var c=sb();if(!c||!c.storage)return;
     if(!cam){emSilencio(function(){LS.removeItem('saga-vidro-imagem');});aplicar(['saga-vidro-imagem']);return;}
     try{
-      var r=await c.storage.from('preferencias-imagens').createSignedUrl(cam,300);if(r.error)throw r.error;
+      // 03/12 (papéis de parede): 'esc:<caminho>' = imagem da galeria do ESCRITÓRIO (lugar fundos-escritorio)
+      var esc=cam.indexOf('esc:')===0;
+      var r=await c.storage.from(esc?'fundos-escritorio':'preferencias-imagens').createSignedUrl(esc?cam.slice(4):cam,300);if(r.error)throw r.error;
       var b=await (await fetch(r.data.signedUrl,{cache:'no-store'})).blob();
       var d=await new Promise(function(ok,erro){var fr=new FileReader();fr.onload=function(){ok(fr.result);};fr.onerror=erro;fr.readAsDataURL(b);});
       emSilencio(function(){LS.setItem('saga-vidro-imagem',d);});aplicar(['saga-vidro-imagem']);
@@ -178,7 +180,14 @@
     if(d)fotoMudou(0);else{t['saga-vidro-imagem-conta']=agora;gravarTempos(t);pend['saga-vidro-imagem-conta']={v:'',t:agora};}
     return enviar();
   }
-  window.sagaSinc={usarEsteAparelho:usarEsteAparelho,receber:function(r){ultimaPuxada=Date.now();receber(r);},puxar:puxar,enviar:enviar,sincroniza:sincroniza,ultimoErro:null,fotoErro:null};
+  // 03/12 (papéis de parede): usar uma imagem que JÁ está guardada (galeria própria ou do escritório, 'esc:...'):
+  // a cópia vai para este aparelho sem subir de novo e a conta guarda só o caminho (os outros aparelhos baixam)
+  function usarImagem(cam,d){
+    try{emSilencio(function(){LS.setItem('saga-vidro-imagem',d);});}catch(e){return false;}
+    try{LS.setItem('saga-vidro-imagem-conta',cam||'');}catch(e){}
+    return true;
+  }
+  window.sagaSinc={usarImagem:usarImagem,usarEsteAparelho:usarEsteAparelho,receber:function(r){ultimaPuxada=Date.now();receber(r);},puxar:puxar,enviar:enviar,sincroniza:sincroniza,ultimoErro:null,fotoErro:null};
 })();
 // SAGA GUARD - porta de entrada das telas internas.
 // Carregado no <head>, antes de qualquer conteudo aparecer:
@@ -321,7 +330,9 @@
       return v;};
   })();
   // 12/11 (T151): Vidro tecnológico: fundo e "mais fosco" escolhidos pela pessoa, antes da 1ª imagem
-  try{var vf=localStorage.getItem('saga-vidro-fundo')||'montanhas',vi=vf==='imagem'?localStorage.getItem('saga-vidro-imagem'):null;
+  // 03/12 (blocos 525-527): papel de parede FIXADO pelo escritório (cópia neste aparelho em saga-fundo-fixo-img) vale mais que a escolha da pessoa
+  try{var vfx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;
+    var vf=vfx?'imagem':(localStorage.getItem('saga-vidro-fundo')||'montanhas'),vi=vfx||(vf==='imagem'?localStorage.getItem('saga-vidro-imagem'):null);
     if(vf==='imagem'&&!vi)vf='montanhas';if(['montanhas','cidade','grade','imagem','limpo'].indexOf(vf)<0)vf='montanhas';html.setAttribute('data-vidro-fundo',vf);
     if(localStorage.getItem('saga-vidro-fosco')==='1')html.classList.add('vidro-fosco');
     if(vi)html.style.setProperty('--vidro-img','url("'+vi+'")');}catch(e){}

@@ -165,7 +165,9 @@
   // 17/11: + fundo animado (efeito, intensidade 1..3, velocidade 1..3), desenhado pelo saga_guard.js (sagaVidroAnimar)
   global.sagaVidro={
     opcoes:function(){var o={fundo:'montanhas',fosco:false,imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:2,velocidade:2};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
-      o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.intensidade=+localStorage.getItem('saga-vidro-intensidade')||2;o.velocidade=+localStorage.getItem('saga-vidro-velocidade')||2;}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';return o;},
+      o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.intensidade=+localStorage.getItem('saga-vidro-intensidade')||2;o.velocidade=+localStorage.getItem('saga-vidro-velocidade')||2;
+      // 03/12 (blocos 525-527): papel de parede fixado pelo escritório vence a escolha da pessoa
+      var fx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;if(fx){o.fixo=true;o.fundo='imagem';o.imagemPropria=o.imagem;o.imagem=fx;}}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';return o;},
     aplicar:function(){var h=document.documentElement,o=global.sagaVidro.opcoes();h.setAttribute('data-vidro-fundo',o.fundo);h.classList.toggle('vidro-fosco',o.fosco);
       var sem=global.SAGA_VIDRO_SEMENTES&&global.SAGA_VIDRO_SEMENTES[h.getAttribute('data-cor')||''];
       var vcl=!sem&&global.SAGA_VIDRO_CLARO&&global.SAGA_VIDRO_CLARO[h.getAttribute('data-cor')||''];
@@ -175,6 +177,26 @@
       if(global.sagaVidroAnimar)global.sagaVidroAnimar();},
     definir:function(chave,valor){try{if(valor===null||valor===undefined||valor===false)localStorage.removeItem('saga-vidro-'+chave);else localStorage.setItem('saga-vidro-'+chave,valor===true?'1':String(valor));}catch(e){return false;}global.sagaVidro.aplicar();return true;}
   };
+  // 03/12 (blocos 525-527): papel de parede FIXADO pelo administrador (galeria do escritório, lugar fundos-escritorio).
+  // saga_inicio traz 'fundo' = {img, cor, origem} ou null; a cópia fica SÓ neste aparelho (saga-fundo-fixo e saga-fundo-fixo-img,
+  // fora da sincronização) para valer antes do 1º desenho (saga_guard.js). Erro fica à vista em Preferências (sagaFundoFixo.erro).
+  global.sagaFundoFixo={erro:null,atual:null,
+    receber:async function(f){
+      var LS=localStorage,ant=null;try{ant=LS.getItem('saga-fundo-fixo');}catch(e){}
+      global.sagaFundoFixo.atual=f&&f.img?f:null;var novo=f&&f.img?f.img:'';
+      try{document.dispatchEvent(new CustomEvent('saga-fundo-fixo',{detail:global.sagaFundoFixo.atual}));}catch(e){}
+      if(!novo){if(ant){try{LS.removeItem('saga-fundo-fixo');LS.removeItem('saga-fundo-fixo-img');}catch(e){}if(global.sagaVidro)global.sagaVidro.aplicar();}return;}
+      var tem=null;try{tem=LS.getItem('saga-fundo-fixo-img');}catch(e){}
+      if(ant===novo&&tem)return;
+      try{
+        var r=await global._sb.storage.from('fundos-escritorio').createSignedUrl(novo,300);if(r.error)throw r.error;
+        var b=await (await fetch(r.data.signedUrl,{cache:'no-store'})).blob();
+        var d=await new Promise(function(ok,erro){var fr=new FileReader();fr.onload=function(){ok(fr.result);};fr.onerror=erro;fr.readAsDataURL(b);});
+        LS.setItem('saga-fundo-fixo-img',d);LS.setItem('saga-fundo-fixo',novo);global.sagaFundoFixo.erro=null;
+        if(global.sagaVidro)global.sagaVidro.aplicar();
+      }catch(e){global.sagaFundoFixo.erro={quando:new Date(),motivo:(global.sagaErroBanco?global.sagaErroBanco(e):(e&&e.message)||String(e))};
+        try{console.warn('[SAGA] Não deu para trazer o papel de parede fixado pelo escritório: '+global.sagaFundoFixo.erro.motivo);}catch(x){}}
+    }};
   // 02/12: cor que saiu da lista -> a que a substitui (vale para o salvo no navegador, a cor fixada e a regra da equipe)
   global.sagaCorId=function(c){return c==='vidro-livre'?'vidro-azul':c;};
   global.sagaAplicarCor=function(cor,opcoes){
@@ -1318,8 +1340,14 @@
       // cadeado (17/11): a escolha guardada no perfil vale em qualquer computador
       try{var cdp=(r.data.preferencias||{}).cadeado;if(cdp&&typeof cdp==='object'){var cdj=JSON.stringify({modo:cdp.modo,seg:cdp.seg});if(localStorage.getItem('saga-cadeado')!==cdj&&global.sagaCadeado)global.sagaCadeado.configurar({modo:cdp.modo,seg:cdp.seg});}}catch(e){}
       try{var vlc=(r.data.preferencias||{}).vidro_cor;if(vlc&&/^#[0-9a-f]{6}$/i.test(vlc)&&localStorage.getItem('saga-vidro-cor')!==vlc)localStorage.setItem('saga-vidro-cor',vlc);}catch(e){}
+      // 03/12 (blocos 525-527): papel de parede fixado; a cor fixada junto vale como a cor fixada pelo administrador
+      var fundoFx=ini&&ini.fundo&&ini.fundo.img?ini.fundo:null;
+      try{global.sagaFundoFixo.receber(fundoFx);}catch(e){}
+      if(fundoFx&&fundoFx.cor&&!r.data.tema_cor_fixo)r.data.tema_cor_fixo=fundoFx.cor;
       var corEsc=global.sagaCorId(r.data.tema_cor_fixo||global.sagaTemaDoMes()||(r.data.preferencias||{}).cor||'azul');
       if(!r.data.tema_cor_fixo&&global.sagaTemasPermitidos(r.data).indexOf(corEsc)<0)corEsc='azul';
+      // a imagem só aparece nas cores de vidro: fixada sem cor, a pessoa passa para a versão vidro da cor dela
+      if(fundoFx&&corEsc.indexOf('vidro')!==0){var par=global.sagaCorPar&&global.sagaCorPar(corEsc);corEsc=par&&par.indexOf('vidro')===0?par:'vidro-azul';}
       global.sagaAplicarCor(corEsc);
       _avisosDesligados=((r.data.preferencias_notificacao||{}).desligados)||[];
       var nm=document.getElementById('avatarPopNome');if(nm)nm.textContent=r.data.nome_completo||'';
