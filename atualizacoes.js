@@ -24,7 +24,9 @@ window.SAGA_ATUALIZACOES=[
   'Papéis de parede guardados no SAGA: em Configurações > Preferências > Vidro você sobe várias imagens de uma vez (escolher, soltar ou Ctrl+V), elas ficam guardadas no SAGA e você troca com um clique, no computador e no celular. A imagem que você já usava entra sozinha na galeria.',
   'Galeria do escritório: imagens escolhidas pelo administrador que toda a equipe pode usar com um clique.',
   'O administrador pode fixar o papel de parede (e, se quiser, a cor) para toda a equipe ou para uma pessoa, em Preferências > Equipe. Quem está com o papel fixado vê o aviso e continua escolhendo entre claro e escuro.',
-  'Metalizado agora é escolhido em cada cor: ligar a chavinha em uma cor não muda as outras. Quem já usava o Metalizado ficou com ele ligado só na cor que estava usando.'
+  'Metalizado agora é escolhido em cada cor: ligar a chavinha em uma cor não muda as outras. Quem já usava o Metalizado ficou com ele ligado só na cor que estava usando.',
+  'O "Resumo em PDF" do Cálculo do PSS ficou mais claro, para uso interno: os números principais, a conferência, os dados usados (de onde veio cada um e se foi conferido) e a conta passo a passo. Para os autos continua a planilha do cumprimento.',
+  'Petições da Renata: o Word e o PDF finais (ao aprovar, no "Baixar" e na pasta Para protocolar) saem limpos, sem os avisos internos de revisão como "TÓPICO NOVO (conferir)". Os avisos continuam aparecendo só na tela de revisão.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
