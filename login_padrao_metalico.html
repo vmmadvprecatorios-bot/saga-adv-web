@@ -14,7 +14,7 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>VMMADV | Login</title>
+<title>VMMADV | Entrar no SAGA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -108,7 +108,7 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
   <div class="modal-recuperacao-card">
     <button class="btn-fechar-modal" id="btnFecharRecuperacao" type="button" aria-label="Fechar">&#x2715;</button>
     <h3 id="tituloRecuperacao">Redefinir a senha</h3>
-    <p>Digite o e-mail cadastrado. Mandamos um link para você criar uma senha nova.</p>
+    <p>Informe o e-mail cadastrado para receber o link de redefinição da senha.</p>
     <form id="formRecuperacao" novalidate>
       <div class="campo">
         <label for="recoveryEmail">E-mail</label>
@@ -127,7 +127,7 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
     </div>
     <div class="selo"><i></i>Conexão segura · acesso só da equipe</div>
     <h1>Entrar no SAGA</h1>
-    <p class="sub">Use o e-mail e a senha do escritório.</p>
+    <p class="sub">Use seu e-mail cadastrado no escritório e sua senha.</p>
 
     <form id="formLogin" novalidate>
       <div class="campo">
@@ -371,12 +371,12 @@ document.getElementById('formLogin').addEventListener('submit', async function (
 
   mostrarErroLogin('');
   if (!email || !senha) {
-    mostrarErroLogin('Digite o seu e-mail e a sua senha para entrar.');
+    mostrarErroLogin('Informe seu e-mail e sua senha para entrar.');
     return;
   }
 
   btn.disabled    = true;
-  btn.textContent = 'Conferindo...';
+  btn.textContent = 'Conferindo…';
 
   try {
     var r = await _sb.auth.signInWithPassword({ email: email, password: senha });
@@ -413,15 +413,15 @@ document.getElementById('formLogin').addEventListener('submit', async function (
     await gravarManterConectado();
     // Entrada no sistema (bloco 157): a 1ª tela grava este login com a hora do servidor
     try { sessionStorage.setItem('saga-login-agora', 'senha'); } catch (e) {}
-    btn.textContent = 'Entrando...';
-    showToast('Acesso autorizado. Abrindo o SAGA...', 'sucesso');
+    btn.textContent = 'Entrando…';
+    showToast('Acesso autorizado. Abrindo o SAGA…', 'sucesso');
     var destino = await telaInicial();
     setTimeout(function () {
       window.location.href = destino;
     }, 800);
 
   } catch (ex) {
-    mostrarErroLogin('Sem conexão com o servidor do SAGA. Confira a internet deste computador e tente de novo.');
+    mostrarErroLogin('Sem conexão com o SAGA. Confira sua conexão com a internet e tente de novo.');
     btn.disabled    = false;
     btn.textContent = 'Entrar';
   }
@@ -478,7 +478,7 @@ document.getElementById('formRecuperacao').addEventListener('submit', async func
   var resetUrl = window.location.href.replace(/\/[^\/]*(\?.*)?$/, '/reset_senha_padrao_metalico.html');
 
   btn.disabled    = true;
-  btn.textContent = 'Enviando...';
+  btn.textContent = 'Enviando…';
 
   try {
     var r = await _sb.auth.resetPasswordForEmail(email, { redirectTo: resetUrl });
@@ -493,7 +493,7 @@ document.getElementById('formRecuperacao').addEventListener('submit', async func
     document.getElementById('modalRecuperacao').classList.remove('aberto');
     btn.disabled    = false;
     btn.textContent = 'Enviar link';
-    showToast('Pronto. Se o e-mail estiver cadastrado, o link chega em alguns minutos (confira também o spam).', 'sucesso');
+    showToast('Se o e-mail estiver cadastrado, você receberá o link em alguns minutos. Confira também a caixa de spam.', 'sucesso');
 
   } catch (ex) {
     showToast('Sem conexão com o servidor. Tente de novo em alguns instantes.', 'erro');
