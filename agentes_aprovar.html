@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612021953"></script>
+<script src="saga_guard.js?v=202612030047"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -105,7 +105,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 .pp-arqs li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border:1px solid var(--border-soft);border-radius:10px;font-size:12.5px;min-width:0}
 .pp-arqs li span{min-width:0;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612021953">
+<link rel="stylesheet" href="saga_tema.css?v=202612030047">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -174,7 +174,7 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612021953"></script>
+<script src="saga_ui.js?v=202612030047"></script>
 <script>
 /* =====================================================================
    SAGA · Para aprovar (Escritório de agentes, etapa 1; blocos 258-262; 19/11/2026, Dr. Victor)
@@ -208,9 +208,14 @@ async function carregar(){
   if(vez!==P.vez)return; /* chegou depois de um pedido mais novo: ignora */
   if(r.error){P.erro=r.error.message||String(r.error);P.lista=[];desenhar();return;}
   P.erro=null;P.dados=r.data||{};P.lista=P.dados.entregas||[];P.marcados={};
+  P.apoio=[];
+  if(P.dados.pode_aprovar){try{var ap=await _sb.from('autos_envios').select('id,processo_id,enviado_em,apoio_entrega_id,arquivo_situacao').eq('situacao','apoio').eq('ativo',true).is('ciclo_fim_em',null);
+    if(ap.error)P.apoioErro=(window.sagaErroBanco?sagaErroBanco(ap.error):ap.error.message);else{P.apoio=ap.data||[];P.apoioErro=null;}}catch(er){P.apoioErro=er&&er.message;}}
+  if(vez!==P.vez)return;
   var c=P.dados.contagem||{};
   $('nPend').textContent=c.pendentes?String(c.pendentes):'';$('nAjuste').textContent=c.ajuste?String(c.ajuste):'';
   desenhar();desenharQualidade();desenharAutonomia();
+  if(P.apoioErro)toast('Não consegui ler os autos anexados aos cartões: '+P.apoioErro,'error');
 }
 function filtrados(){
   var b=semAcento(P.busca.trim());
@@ -393,6 +398,7 @@ function htmlEntrega(e){
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
     (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+(e.tipo==='analise_autos'?'A Luísa refaz (chamada na hora pelo "Analisar agora", ou na varredura das 21h30).':'O agente refaz na próxima rodada.')+'</div>':'')+
     (e.situacao==='reprovado'?'<div class="ajuste-ant"><b>Motivo:</b> '+esc(e.motivo_reprovacao)+'</div>':'')+
+    htmlAutosApoio(e)+
     (e.erro?'<div class="erro-caixa" style="margin-top:6px"><b>Erro ao executar</b>'+esc(e.erro)+'</div>':'')+
     '<div class="selos">'+seloSit(e)+seloPrazo(e)+(e.prioridade==='urgente'?'<span class="selo vermelho">Urgente</span>':(e.prioridade==='alta'?'<span class="selo amarelo">Prioridade alta</span>':''))+
       (e.versao>1?'<span class="selo">Versão '+esc(e.versao)+'</span>':'')+seloPeca(e)+'<span class="selo">Entregue em '+esc(dataHoraBR(e.criado_em))+'</span></div>'+
@@ -400,8 +406,17 @@ function htmlEntrega(e){
     (f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
     (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'">Intimação ↗</a>':'')+
     (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Já protocolei</button>':'')+
+    (P.dados.pode_aprovar&&e.processo_id&&['pendente','aprovado','executado','erro'].indexOf(e.situacao)>=0?'<button class="btn" type="button" data-anexar-autos="'+esc(e.id)+'" title="Sobe os autos (ou uma peça) e manda a agente refazer com eles">Anexar autos e refazer</button>':'')+
     (pend&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-aprovar="'+esc(e.id)+'">'+rotAprovar+'</button><button class="btn" type="button" data-ajustar="'+esc(e.id)+'">Mandar ajustar</button><button class="btn btn-perigo" type="button" data-reprovar="'+esc(e.id)+'">Reprovar</button>':'')+
     '</div></div>';
+}
+function htmlAutosApoio(e){
+  var l=(P.apoio||[]).filter(function(a){return a.processo_id===e.processo_id;});if(!l.length)return '';
+  var meu=l.filter(function(a){return a.apoio_entrega_id===e.id;})[0];
+  var quem=/renata|redator/.test(String(e.agente||''))?'Renata':'Luísa';
+  if(meu)return '<div class="selos"><span class="selo amarelo">Autos anexados em '+esc(dataHoraBR(meu.enviado_em))+' · aguardando a '+quem+' refazer</span></div>';
+  var antes=l.filter(function(a){return e.criado_em&&a.enviado_em<e.criado_em;})[0];
+  return antes?'<div class="selos"><span class="selo ok">Feita com os autos anexados em '+esc(dataHoraBR(antes.enviado_em))+'</span></div>':'';
 }
 function contarAbas(){
   var d=P.dados||{},ps=d.por_setor||{},pr=d.pecas_com_a_renata||[];
@@ -586,6 +601,9 @@ function ligar(){
         .catch(function(er){toast('Não consegui gerar o '+(fi.dataset.final==='pdf'?'PDF':'Word')+': '+((er&&er.message)||'erro desconhecido'),'error');fi.disabled=false;fi.textContent=tt;});
       return;}
     var w=e.target.closest('[data-word]');if(w){abrirWord(w);return;}
+    var ax=e.target.closest('[data-anexar-autos]');if(ax){var en2=P.lista.filter(function(x){return x.id===ax.dataset.anexarAutos;})[0];
+      if(!en2)return;if(!window.SagaAutos||!SagaAutos.anexarERefazer){toast('O envio dos autos não carregou nesta tela (atualize a página).','error');return;}
+      SagaAutos.anexarERefazer({processo_id:en2.processo_id,pessoa_id:en2.pessoa_id,cliente:en2.cliente,codigo:en2.codigo,numero:en2.numero},en2,carregar);return;}
     var pr=e.target.closest('[data-protocolei]');if(pr){var en=P.lista.filter(function(x){return x.id===pr.dataset.protocolei;})[0];if(en)abrirJanela(en,'protocolei');return;}
     var b=e.target.closest('[data-aprovar],[data-ajustar],[data-reprovar]');if(!b)return;
     var id=b.dataset.aprovar||b.dataset.ajustar||b.dataset.reprovar,ent=P.lista.filter(function(x){return x.id===id;})[0];if(!ent)return;
@@ -627,13 +645,14 @@ async function init(){
 }
 init().catch(function(e){P.erro=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'Erro ao abrir a tela.';desenhar();});
 </script>
-<script src="saga_agentes_extra.js?v=202612021953"></script>
-<script src="saga_autos_analise.js?v=202612021953"></script>
-<script src="saga_agentes_pedidos.js?v=202612021953"></script>
-<script src="saga_timbrado.js?v=202612021953"></script>
-<script src="saga_modelos_editor.js?v=202612021953"></script>
-<script src="saga_visor.js?v=202612021953"></script>
-<script src="saga_peca_texto.js?v=202612021953"></script>
-<script src="saga_para_protocolar.js?v=202612021953"></script>
+<script src="saga_agentes_extra.js?v=202612030047"></script>
+<script src="saga_autos_subir.js?v=202612030047"></script>
+<script src="saga_autos_analise.js?v=202612030047"></script>
+<script src="saga_agentes_pedidos.js?v=202612030047"></script>
+<script src="saga_timbrado.js?v=202612030047"></script>
+<script src="saga_modelos_editor.js?v=202612030047"></script>
+<script src="saga_visor.js?v=202612030047"></script>
+<script src="saga_peca_texto.js?v=202612030047"></script>
+<script src="saga_para_protocolar.js?v=202612030047"></script>
 </body>
 </html>
