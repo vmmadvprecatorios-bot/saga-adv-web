@@ -333,6 +333,8 @@
       if(!alvo && (k === 'selic_1' || k === 'selic_2')){ alvo = k === 'selic_1' ? 'F5' : 'F6'; aba = c; }
       if(!alvo || !o) return;
       var txt = 'Veio de: ' + (o.arquivo || 'documento') + (o.pagina ? ', pág. ' + o.pagina : '') + (o.imagem ? ' (lido da imagem: confira)' : '') + (o.trecho ? ' · “' + String(o.trecho).slice(0, 120) + '”' : '');
+      /* 03/12 (aprovado pelo Dr. Victor): diz também se o número foi conferido com o documento na janela do cálculo */
+      if((e._conferidos || {})[k]) txt += ' · conferido com o documento no Cálculo do PSS';
       var atual = aba.a.celulas[alvo] && aba.a.celulas[alvo].nota;
       aba.p(alvo, { nota: atual ? atual + ' · ' + txt : txt });
     });
@@ -354,7 +356,7 @@
     var atual = r.data && r.data.atual;
     var avisos = [];
     if(!atual) avisos.push({ tipo: 'atencao', titulo: 'Este processo ainda não tem o cálculo do PSS salvo.', texto: 'A planilha veio com os campos em branco (amarelos). O mais seguro é fazer o cálculo na ficha (Cálculo do PSS, que lê o requisitório e o espelho) e montar de novo.' });
-    else if(atual.situacao !== 'conferido') avisos.push({ tipo: 'atencao', titulo: 'O cálculo deste processo ainda é rascunho (versão ' + atual.versao + ').', texto: 'Confira e marque "Conferi" no Cálculo do PSS antes de juntar a planilha.' });
+    else if(atual.situacao !== 'conferido') avisos.push({ tipo: 'atencao', titulo: 'O cálculo deste processo ainda é rascunho (versão ' + atual.versao + ').', texto: 'Abra o Cálculo do PSS na ficha, confira os números e use "Conferi: salvar no processo" no passo 3 antes de juntar a planilha.' });
     var ficha = {}, cfg = {};
     try{ var f = await sb.rpc('peticao_dados', { p_processo_id: pid }); if(!f.error) ficha = f.data || {}; else avisos.push({ tipo: 'atencao', titulo: 'Não li os dados da ficha.', texto: 'Motivo: ' + (window.sagaErroBanco?window.sagaErroBanco(f.error):f.error.message) + '. Preencha o processo, o juízo e as partes à mão.' }); }catch(e){}
     try{ var c = await sb.rpc('calculos_config'); if(!c.error) cfg = c.data || {}; }catch(e){}

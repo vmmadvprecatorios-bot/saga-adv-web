@@ -26,7 +26,9 @@ window.SAGA_ATUALIZACOES=[
   'O administrador pode fixar o papel de parede (e, se quiser, a cor) para toda a equipe ou para uma pessoa, em Preferências > Equipe. Quem está com o papel fixado vê o aviso e continua escolhendo entre claro e escuro.',
   'Metalizado agora é escolhido em cada cor: ligar a chavinha em uma cor não muda as outras. Quem já usava o Metalizado ficou com ele ligado só na cor que estava usando.',
   'O "Resumo em PDF" do Cálculo do PSS ficou mais claro, para uso interno: os números principais, a conferência, os dados usados (de onde veio cada um e se foi conferido) e a conta passo a passo. Para os autos continua a planilha do cumprimento.',
-  'Petições da Renata: o Word e o PDF finais (ao aprovar, no "Baixar" e na pasta Para protocolar) saem limpos, sem os avisos internos de revisão como "TÓPICO NOVO (conferir)". Os avisos continuam aparecendo só na tela de revisão.'
+  'Petições da Renata: o Word e o PDF finais (ao aprovar, no "Baixar" e na pasta Para protocolar) saem limpos, sem os avisos internos de revisão como "TÓPICO NOVO (conferir)". Os avisos continuam aparecendo só na tela de revisão.',
+  'Relatório ao cliente (aprovado em Para aprovar) no padrão do escritório: papel timbrado, quadro com cliente, código, número do processo, juízo e assunto, e os tópicos "Do que trata o processo", "O que já foi decidido" (tabela), "Fase atual" (com os valores), "Próximos passos", data e assinatura do Dr. Victor e da Hevelyn.',
+  'Textos mais claros no Financeiro, na Agenda, no Login e em Configurações; avisos de erro da Agenda e de Configurações agora mostram o motivo e o código.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
