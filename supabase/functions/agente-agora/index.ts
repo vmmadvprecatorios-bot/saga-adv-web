@@ -8,6 +8,8 @@
 // Bloco 508 (02/12/2026): a mesma acao apaga a fila armazenamento_apagar (petição protocolada, pasta "Para protocolar", relatório antigo).
 // pedido_id: chama a Luísa na hora para um pedido de levantamento ou relatório (agente_pedido_chamada_registrar).
 // Bloco 512 (02/12/2026, balcão): peca_id chama a RENATA na hora para uma peça (agente_peca_chamada_registrar), pelo gatilho dela.
+// Bloco 535 (02/12/2026): FILA. Uma chamada por vez por agente; ocupada = fica na fila (texto guardado); acao "proxima" (agendador
+// agente-fila) dispara a próxima de quem ficou livre. Chamada genérica: { agente, motivo: entrega|recado|lote, ref }.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
@@ -34,16 +36,19 @@ Deno.serve(async (req) => {
   let corpo: Record<string, unknown> = {};
   try { corpo = await req.json(); } catch { return resp(req, { ok: false, erro: "Pedido sem JSON." }, 400); }
   if (corpo.acao === "limpar_autos") return await limparAutos(req);
+  if (corpo.acao === "proxima") return await proximaDaFila(req);
   const envio = corpo.envio_id ?? null, pedido = corpo.pedido_id ?? null, peca = corpo.peca_id ?? null, motivo = corpo.motivo === "ajustar" ? "ajustar" : "analisar", entrega = corpo.entrega_id ?? null;
+  const generico = typeof corpo.agente === "string" && ["entrega", "recado", "lote"].includes(String(corpo.motivo));
   if (pedido !== null && !ehUuid(pedido)) return resp(req, { ok: false, erro: "pedido_id inválido." }, 400);
   if (peca !== null && !ehUuid(peca)) return resp(req, { ok: false, erro: "peca_id inválido." }, 400);
-  const renata = peca !== null;
-  if (pedido === null && !renata && !ehUuid(envio)) return resp(req, { ok: false, erro: "Diga quais autos (envio_id) ou qual pedido (pedido_id)." }, 400);
+  if (!generico && pedido === null && peca === null && !ehUuid(envio)) return resp(req, { ok: false, erro: "Diga quais autos (envio_id), qual pedido (pedido_id) ou qual peça (peca_id)." }, 400);
   if (entrega !== null && !ehUuid(entrega)) return resp(req, { ok: false, erro: "entrega_id inválido." }, 400);
 
-  // 1. como a pessoa: o banco confere permissão, limite e repetição
+  // 1. como a pessoa: o banco confere permissão, limite e repetição (e põe na fila se a agente estiver ocupada)
   const sbPessoa = createClient(URL_SB, ANON, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } }, auth: { persistSession: false } });
-  const reg = renata
+  const reg = generico
+    ? await sbPessoa.rpc("agente_chamar", { p_agente: String(corpo.agente), p_motivo: String(corpo.motivo), p_ref: (corpo.ref && typeof corpo.ref === "object") ? corpo.ref : {} })
+    : peca !== null
     ? await sbPessoa.rpc("agente_peca_chamada_registrar", { p_peca: peca })
     : pedido !== null
     ? await sbPessoa.rpc("agente_pedido_chamada_registrar", { p_pedido: pedido })
@@ -51,24 +56,41 @@ Deno.serve(async (req) => {
   if (reg.error) return resp(req, { ok: false, erro: reg.error.message, codigo: reg.error.code || null }, 400);
   const chamada = (reg.data as { id: string; texto: string });
 
-  // 2. endereço e chave do gatilho (só a chave de serviço lê)
+  // 2. a agente está ocupada? então fica na fila (bloco 535): guarda o texto e responde
   const sbServ = createClient(URL_SB, SERVICO, { auth: { persistSession: false } });
+  const lin = await sbServ.from("agente_chamadas").select("agente,situacao,pedido_em").eq("id", chamada.id).single();
+  if (lin.error) return resp(req, { ok: false, erro: "Chamada registrada, mas não consegui ler a situação dela: " + lin.error.message }, 500);
+  const ag = (lin.data as { agente: string }).agente;
+  if ((lin.data as { situacao: string }).situacao === "fila") {
+    const g = await sbServ.rpc("agente_chamada_guardar_texto", { p_id: chamada.id, p_texto: chamada.texto });
+    if (g.error) return resp(req, { ok: false, erro: "Não consegui guardar a chamada na fila: " + g.error.message }, 500);
+    const pos = await sbServ.from("agente_chamadas").select("id", { count: "exact", head: true }).eq("agente", ag).eq("situacao", "fila")
+      .lte("pedido_em", (lin.data as { pedido_em: string }).pedido_em);
+    return resp(req, { ok: true, fila: true, agente: ag, posicao: pos.count ?? null, chamada: chamada.id });
+  }
+  const r = await disparar(sbServ, ag, chamada.id, chamada.texto);
+  return resp(req, r.ok ? { ok: true, chamada: chamada.id, sessao: r.sessao, agente: ag } : { ok: false, erro: r.erro }, r.ok ? 200 : (r.status || 502));
+});
+
+// Dispara a tarefa da agente pelo gatilho de API do Claude e anota o resultado.
+async function disparar(sbServ: ReturnType<typeof createClient>, ag: string, id: string, texto: string):
+  Promise<{ ok: boolean; sessao?: string | null; erro?: string; status?: number }> {
+  const renata = ag === "renata";
   const fim = async (ok: boolean, sessao: string | null, erro: string | null) => {
-    await sbServ.rpc("agente_chamada_resultado", { p_id: chamada.id, p_ok: ok, p_sessao: sessao, p_erro: erro });
+    await sbServ.rpc("agente_chamada_resultado", { p_id: id, p_ok: ok, p_sessao: sessao, p_erro: erro });
   };
   const seg = await sbServ.rpc(renata ? "agente_agora_segredo_renata" : "agente_agora_segredo");
   const s = (seg.data || {}) as { fire_url?: string; token?: string };
   if (seg.error || !s.fire_url || !s.token) {
-    const m = "Não achei o endereço ou a chave do gatilho no cofre" + (seg.error ? ` (${seg.error.message})` : "") + ": o administrador precisa configurar o \"Fazer agora\"" + (renata ? " da Renata." : ".");
+    const m = "Não achei o endereço ou a chave do gatilho no cofre" + (seg.error ? ` (${seg.error.message})` : "") + ": o administrador precisa configurar o \"Fazer agora\"" + (renata ? " da Renata." : " da Luísa.");
     await fim(false, null, m);
-    return resp(req, { ok: false, erro: m }, 500);
+    return { ok: false, erro: m, status: 500 };
   }
-  // 3. dispara a tarefa da agente (Luísa ou Renata)
   try {
     const r = await fetch(s.fire_url, {
       method: "POST",
       headers: { "Authorization": `Bearer ${s.token}`, "anthropic-beta": "experimental-cc-routine-2026-04-01", "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      body: JSON.stringify({ text: chamada.texto }),
+      body: JSON.stringify({ text: texto }),
       signal: AbortSignal.timeout(25000),
     });
     const txt = await r.text();
@@ -82,17 +104,28 @@ Deno.serve(async (req) => {
         : "o Claude recusou o disparo";
       const m = `Erro ${r.status}: ${motivoErro}. Detalhe: ${String(det).slice(0, 200)}`;
       await fim(false, null, m);
-      return resp(req, { ok: false, erro: m }, 502);
+      return { ok: false, erro: m, status: 502 };
     }
     const sessao = typeof j.claude_code_session_url === "string" ? j.claude_code_session_url : null;
     await fim(true, sessao, null);
-    return resp(req, { ok: true, chamada: chamada.id, sessao });
+    return { ok: true, sessao };
   } catch (e) {
     const m = "Não consegui falar com o Claude (" + (e instanceof Error ? e.message : String(e)).slice(0, 160) + "). Tente de novo em alguns minutos.";
     await fim(false, null, m);
-    return resp(req, { ok: false, erro: m }, 502);
+    return { ok: false, erro: m, status: 502 };
   }
-});
+}
+
+// Fila (bloco 535): o agendador agente-fila chama a cada minuto; o banco só devolve a próxima de quem está livre.
+async function proximaDaFila(req: Request) {
+  const sbServ = createClient(URL_SB, SERVICO, { auth: { persistSession: false } });
+  const p = await sbServ.rpc("agente_fila_proxima");
+  if (p.error) return resp(req, { ok: false, erro: "Não consegui ler a fila: " + p.error.message }, 500);
+  const lista = (p.data || []) as { id: string; agente: string; texto: string }[];
+  const feitos: unknown[] = [];
+  for (const c of lista) feitos.push({ id: c.id, agente: c.agente, ...(await disparar(sbServ, c.agente, c.id, c.texto)) });
+  return resp(req, { ok: true, disparadas: feitos });
+}
 
 // Robô do fim do ciclo dos autos: só apaga o que o banco devolve (PDF dos autos e texto lido daquele envio).
 async function limparAutos(req: Request) {

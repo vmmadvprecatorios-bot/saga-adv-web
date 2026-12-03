@@ -15,8 +15,9 @@ window.SAGA_ATUALIZACOES=[
   'Na ficha do cliente, ao lado do nome há agora o ícone de copiar: um clique copia o nome e mostra o aviso "Nome copiado". Funciona também com o cartão do cliente recolhido e no celular.'
 ]},
 {d:'2026-12-02',versao:'202612030128',itens:[
- 'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve as petições pelos modelos do SAGA. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
- 'Ao pedir uma peça que nenhuma das duas faz (recurso, contrarrazões, memoriais), aparece um aviso.',
+ 'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve todas as petições. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
+ 'A Renata agora faz TODAS as petições, inclusive recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando faltam os autos, ela diz exatamente o que subir.',
+ 'Caixinha "Fazer agora" em toda ação com a Luísa e a Renata (ajustar, pode fazer, recado, pedidos, autos). Se a agente estiver ocupada, o pedido entra na fila dela e começa assim que ela terminar; a fila e as chamadas do dia aparecem no alto de Para aprovar.',
  'Intimações por e-mail: agora chegam só pelo robô do próprio SAGA, de hora em hora. A Saúde do sistema mostra a leitura antiga como desligada, sem aviso falso.',
  'Para aprovar: botão "Anexar autos e refazer" em cada cartão com processo. Sobe os autos (ou só uma peça), diz o que refazer e chama a Luísa ou a Renata na hora; a versão nova volta para Para aprovar.',
  'O cartão mostra "Autos anexados em ... aguardando a agente" e, depois, "Feita com os autos anexados".',

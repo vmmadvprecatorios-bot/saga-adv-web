@@ -64,6 +64,7 @@
       '.sa-busca-res{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;margin-top:6px}.sa-busca-res button{text-align:left;font-size:12.5px}' +
       '.sa-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}.sa-opcoes .btn{display:block;height:auto;min-height:0;max-height:none;text-align:left;white-space:normal;line-height:1.4;padding:10px 12px}.sa-opcoes .btn .sa-det{display:block;margin-top:4px}' +
       '.sa-campo textarea{width:100%;min-height:90px;resize:vertical}' +
+      '.sa-fila{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12px;line-height:1.5;color:var(--muted);border:1px solid var(--border-soft);border-radius:12px;padding:8px 12px;margin:0 0 12px}.sa-fila b{color:var(--text)}.sa-fila-lim{margin-left:auto}.sa-fila-lim.perto{color:var(--warning,#c58b12)}' +
       '@media (max-width:700px){.sa-acoes .btn{min-height:40px}}';
     document.head.appendChild(st);
   }
@@ -124,6 +125,7 @@
     var h = '', a = agora();
     if(S.erro) h += '<div class="sa-erro" style="margin-bottom:12px"><b>Não foi possível carregar os autos enviados ao SAGA.</b> Motivo: ' + esc(S.erro) + '. Tente "Atualizar".</div>';
     if(!S.dados) return h;
+    if(S.dados.pode_subir){ h += '<div data-sa-fila>' + filaHtml() + '</div>'; if(!FILA.lido){ FILA.lido = true; setTimeout(function(){ var el = document.querySelector('[data-sa-fila]'); if(el) montarFila(el); }, 0); } }
     if(S.dados.pode_subir) h += '<div class="sa-fora"><button class="btn btn-p btn-ouro" type="button" data-sa-fora>+ Pedido imediato</button>' +
       '<span class="sa-det">Qualquer processo do sistema, da lista ou fora dela: enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa, com "Fazer agora".</span></div>';
     var ped = S.dados.pedidos || [];
@@ -293,8 +295,7 @@
       (rf ? '<div class="sa-sub">Entrega: <b>' + esc(rf.titulo || '') + '</b><br>Os autos ficam só de apoio: a ' + agNome + ' lê o que precisar para refazer (não vira uma análise nova dos autos). O resultado volta para Para aprovar.</div>' +
         quemFazHtml(rf.agente) +
         '<div class="sa-campo"><label for="saRefTxt">O que a ' + agNome + ' deve refazer</label><textarea id="saRefTxt" maxlength="4000" placeholder="Ex.: leia a sentença de 20/11 e refaça os pedidos"></textarea></div>' +
-        (agoraOk ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin:-2px 0 10px"><input type="checkbox" id="saRefAgora" checked> Fazer agora: chamar a ' + agNome + ' na hora (gasta da cota do Claude)</label>'
-          : '<div class="sa-det" style="margin:-2px 0 10px">O "Fazer agora" da ' + agNome + ' não está ligado: ela refaz na próxima rodada.</div>') : '') +
+        caixaAgora('saRefAgora', rf.agente, agoraOk) : '') +
       '<div class="sa-sub">' + esc(alvo.cliente || 'Cliente') + (alvo.codigo ? ' · ' + esc(alvo.codigo) : '') + ' · <span class="num-cnj">' + esc(cnj(alvo.numero)) + '</span>' +
         (pedido ? '<br>A Luísa pediu: <b>' + esc(pedido.o_que) + '</b>' : '') + '</div>' +
       '<div class="sa-campo"><span>O que é este PDF?</span><div class="sa-escolha" id="saTipo"><button type="button" data-t="inteiro"' + (pedido ? '' : ' class="active"') + '>Autos inteiros</button><button type="button" data-t="peca"' + (pedido ? ' class="active"' : '') + '>Uma peça ou parte</button></div></div>' +
@@ -398,8 +399,7 @@
           else if(d.chamar === 'luisa_pedido' && d.pedido_id) ch = await chamarAgente({ pedido_id: d.pedido_id });
           else if(d.chamar === 'luisa_autos' && d.envio_analise) ch = await chamarAgente({ envio_id: d.envio_analise, motivo: 'ajustar', entrega_id: d.entrega_id });
         }
-        if(ch && ch.ok) toast('Autos anexados e a ' + quem + ' foi chamada agora. A versão nova chega em Para aprovar (avisa no sino).', 'success');
-        else if(ch) toast('Autos anexados e pedido de refazer gravado, mas a ' + quem + ' não foi chamada na hora: ' + ch.erro + '. Ela refaz na próxima rodada.', 'error');
+        if(ch) avisoChamada(ch, d.agente);
         else toast('Autos anexados e pedido de refazer gravado. A ' + quem + ' refaz na próxima rodada' + (d.chamar === 'rodada' ? ' (este tipo de entrega não tem chamada na hora)' : '') + '.', 'success');
         if(s.refazer.aoTerminar) await s.refazer.aoTerminar();
         return;
@@ -434,6 +434,50 @@
     if(x.error){ d = null; try{ if(x.error.context && typeof x.error.context.json === 'function') d = await x.error.context.json(); }catch(e){} }
     if(d && d.ok) return d;
     return { ok: false, erro: (d && d.erro) || (x.error && erroTxt(x.error)) || 'resposta inesperada' };
+  }
+
+  /* ---------- "Fazer agora" com FILA (bloco 535, 02/12/2026): uma por vez por agente; ocupada = entra na fila ---------- */
+  function nomeAg(a){ return a === 'renata' ? 'Renata' : 'Luísa'; }
+  function caixaAgora(id, quem, ligado){
+    if(ligado === false) return '<div class="sa-det" style="margin-top:6px">O "Fazer agora" da ' + nomeAg(quem) + ' não está ligado: ela faz na rodada normal.</div>';
+    return '<label class="sa-det sa-agora-cx" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="' + id + '" style="height:auto;margin-top:2px">' +
+      '<span>Fazer agora: chamar a ' + nomeAg(quem) + ' na hora (gasta da cota do Claude; se ela estiver ocupada, entra na fila e começa assim que terminar). Sem marcar, ela faz na rodada normal.</span></label>';
+  }
+  function avisoChamada(x, quem){
+    var n = nomeAg((x && x.agente) || quem);
+    if(x && x.ok && x.fila) toast('A ' + n + ' está ocupada: o pedido entrou na fila dela' + (x.posicao ? ' (posição ' + x.posicao + ')' : '') + '. Ela começa assim que terminar o que está fazendo.', 'success');
+    else if(x && x.ok) toast('A ' + n + ' foi chamada agora. O resultado chega em Para aprovar (avisa no sino).', 'success');
+    else toast('Ficou gravado, mas a ' + n + ' não foi chamada na hora: ' + ((x && x.erro) || 'erro desconhecido') + '. Ela faz na rodada normal.', 'error');
+    if(window.SagaAutos && SagaAutos.atualizarFila) SagaAutos.atualizarFila();
+  }
+  async function chamar(corpo, quem){ var x = await chamarAgente(corpo); avisoChamada(x, quem); return x; }
+  var FILA = { dados: null, erro: null, lido: false };
+  var MOTIVO_FILA = { analisar: 'análise dos autos', ajustar: 'ajuste da análise', pedido: 'pedido', peca: 'petição', entrega: 'ajuste de entrega', recado: 'recado', lote: 'petições liberadas' };
+  function filaHtml(){
+    var d = FILA.dados; if(FILA.erro) return '<div class="sa-erro" style="margin:0 0 10px">Não consegui ler a fila do "Fazer agora": ' + esc(FILA.erro) + '</div>';
+    if(!d) return '';
+    function um(a){
+      var x = d[a] || {}, f = x.fazendo, fl = x.fila || [], h = '<b>' + nomeAg(a) + '</b>: ';
+      h += f ? 'fazendo agora ' + esc(MOTIVO_FILA[f.motivo] || f.motivo) + (f.codigo ? ' · ' + esc(f.codigo) : '') + ' (desde ' + esc(dataHoraBR(f.desde).slice(-5)) + ')' : 'livre';
+      if(fl.length) h += ' · <b>na fila: ' + fl.length + '</b> (' + fl.slice(0, 3).map(function(q){ return esc(MOTIVO_FILA[q.motivo] || q.motivo) + (q.codigo ? ' ' + esc(q.codigo) : ''); }).join('; ') + (fl.length > 3 ? '…' : '') + ')';
+      if(x.erro) h += ' · <span style="color:var(--danger,#d4574b)">última chamada com erro: ' + esc(x.erro.erro || '') + '</span>';
+      return '<span class="sa-fila-ag">' + h + '</span>';
+    }
+    var perto = d.limite && d.hoje >= d.limite - 3;
+    return '<div class="sa-fila" role="status">' + um('luisa') + um('renata') +
+      '<span class="sa-fila-lim' + (perto ? ' perto' : '') + '">Chamadas hoje: ' + esc(d.hoje) + ' de ' + esc(d.limite) + (perto ? (d.hoje >= d.limite ? ' (limite atingido: o resto fica para a rodada normal)' : ' (perto do limite)') : '') + '</span></div>';
+  }
+  async function atualizarFila(){
+    var r = await sb().rpc('agente_fila_situacao');
+    if(r.error){ if(r.error.code === '42501'){ FILA.dados = null; FILA.erro = null; } else { FILA.erro = erroTxt(r.error); } }
+    else { FILA.dados = r.data; FILA.erro = null; }
+    document.querySelectorAll('[data-sa-fila]').forEach(function(el){ el.innerHTML = filaHtml(); });
+  }
+  var filaTimer = null;
+  function montarFila(el){
+    estilo(); if(!el) return;
+    el.setAttribute('data-sa-fila', ''); el.innerHTML = filaHtml(); atualizarFila();
+    if(!filaTimer) filaTimer = setInterval(function(){ if(!document.hidden && document.querySelector('[data-sa-fila]')) atualizarFila(); }, 30000);
   }
 
   /* ---------- configurar (só o administrador) ---------- */
@@ -571,9 +615,8 @@
       : '') +
       '<div class="sa-campo"><label for="saFTxt">' + (op === 'peca' ? 'O que a petição deve pedir (instrução para a Renata)' : 'O que a Luísa deve fazer') + '</label><textarea id="saFTxt" maxlength="4000"></textarea></div>' +
       '<div class="sa-campo"><label for="saFPrazo">Prazo (opcional)</label><input type="date" id="saFPrazo"></div>' +
-      (op === 'livre' && agora().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Fazer agora: chamar a Luísa na hora (gasta da cota do Claude)</label>' : '') +
-      (op === 'peca' ? (agoraRenata().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Fazer agora: chamar a Renata na hora (gasta da cota do Claude)</label>'
-        : '<div class="sa-det" style="margin-top:6px">O "Fazer agora" da Renata ainda não está ligado: a peça entra na fila e ela faz na próxima rodada.</div>') : '') +
+      (op === 'livre' ? caixaAgora('saFAgora', 'luisa', agora().ligado) : '') +
+      (op === 'peca' ? caixaAgora('saFAgora', 'renata', agoraRenata().ligado) : '') +
       '<div id="saFAviso"></div><div class="sa-res" id="saFRes"></div>' +
       '<div class="sa-rod"><button class="btn btn-ouro" type="button" id="saFOk">' + (op === 'peca' ? 'Mandar para a Renata' : 'Mandar para a Luísa') + '</button></div>';
     box.querySelector('#saFOk').addEventListener('click', async function(){
@@ -589,9 +632,7 @@
           S.ocupado = false; fecharJanela();
           toast((r.data && r.data.ja_existia) ? 'Já havia um pedido aberto desta peça: a sua instrução foi juntada a ele.' : 'Pedido na fila da Renata (já liberado). A petição chega em Para aprovar.', 'success');
           if(chamarR && r.data && r.data.id){
-            var xr = await chamarAgente({ peca_id: r.data.id });
-            if(xr.ok) toast('A Renata foi chamada agora. A petição chega em Para aprovar (avisa no sino).', 'success');
-            else toast('A peça ficou na fila, mas a Renata não foi chamada na hora: ' + xr.erro + '.', 'error');
+            await chamar({ peca_id: r.data.id }, 'renata');
           }
         } else {
           var r2 = await sb().rpc('agente_pedido_criar', { p_agente: 'luisa', p_tipo: 'levantamento', p_modelo: 'livre', p_titulo: null, p_texto: txt,
@@ -601,9 +642,7 @@
           S.ocupado = false; fecharJanela();
           toast('Pedido feito à Luísa: ' + ((r2.data && r2.data.titulo) || 'pedido livre') + '. A resposta chega em Para aprovar > Levantamentos.', 'success');
           if(chamar){
-            var xl = await chamarAgente({ pedido_id: r2.data.id });
-            if(xl.ok) toast('A Luísa foi chamada agora.', 'success');
-            else toast('O pedido ficou na fila, mas a Luísa não foi chamada na hora: ' + xl.erro + '.', 'error');
+            await chamar({ pedido_id: r2.data.id }, 'luisa');
           }
         }
         if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
@@ -633,8 +672,7 @@
       b.disabled = true; var txt = b.textContent; b.textContent = 'Chamando a Luísa…';
       analisarAgora(b.dataset.saAgora, 'analisar').then(async function(r){
         b.disabled = false; b.textContent = txt;
-        if(r.ok) toast('A Luísa foi chamada. A proposta chega em Para aprovar em alguns minutos (avisa no sino).', 'success');
-        else toast('O "Analisar agora" falhou: ' + r.erro, 'error');
+        avisoChamada(r, 'luisa');
         if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
       });
       return true;
@@ -668,6 +706,6 @@
     if(!S.dados) await carregar();
     abrirSubir(alvo, null, { id: entrega.id, titulo: entrega.titulo, agente: /renata|redator/.test(String(entrega.agente || '')) ? 'renata' : 'luisa', aoTerminar: aoTerminar });
   }
-  window.SagaAutos = { quemFazHtml: quemFazHtml, quemSugerir: quemSugerir, quemAvisoTexto: quemAvisoTexto, abrirQuemFaz: abrirQuemFaz, carregar: carregar, htmlTopo: htmlTopo, anexarERefazer: anexarERefazer, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
+  window.SagaAutos = { caixaAgora: caixaAgora, chamar: chamar, avisoChamada: avisoChamada, montarFila: montarFila, atualizarFila: atualizarFila, quemFazHtml: quemFazHtml, quemSugerir: quemSugerir, quemAvisoTexto: quemAvisoTexto, abrirQuemFaz: abrirQuemFaz, carregar: carregar, htmlTopo: htmlTopo, anexarERefazer: anexarERefazer, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
     analisarAgora: analisarAgora, envioDe: envioDe, aoMudar: null, _montarIndice: montarIndice, _conferirNumero: conferirNumero };
 })();

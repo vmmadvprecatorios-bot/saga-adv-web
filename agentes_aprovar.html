@@ -162,7 +162,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 
 <div class="mo" id="janela" role="dialog" aria-modal="true" aria-labelledby="jTitulo" data-saga-movimento-proprio><div class="md">
   <div class="md-cab"><h2 id="jTitulo">Mandar ajustar</h2><p id="jSub"></p></div>
-  <div class="md-corpo"><label for="jTexto" id="jRot">O que o agente precisa ajustar</label><textarea id="jTexto" maxlength="4000"></textarea></div>
+  <div class="md-corpo"><label for="jTexto" id="jRot">O que o agente precisa ajustar</label><textarea id="jTexto" maxlength="4000"></textarea><div id="jAgoraBox"></div></div>
   <div class="md-rod"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="jOk">Mandar ajustar</button></div>
 </div></div>
 <div class="toast-wrap" id="toastWrap"></div>
@@ -361,6 +361,7 @@ function htmlPlano(k){
 }
 function abrirJanelaPeca(modo,ids){
   P.janela={modo:modo,ids:ids};
+  if(modo==='fazer')caixaAgoraJ('renata');else $('jAgoraBox').innerHTML='';
   $('jTitulo').textContent=modo==='fazer'?'Pode fazer':'Depois';
   $('jRot').textContent=modo==='fazer'?'Orientação para a Renata (opcional; vale como instrução obrigatória): o que mudar no plano, a quem endereçar, pedido a incluir, outro modelo ou timbrado':'Nota (opcional): por que fica para depois, o que esperar';
   $('jOk').textContent=modo==='fazer'?'Pode fazer':'Guardar para depois';
@@ -374,10 +375,10 @@ function atualizarLotePr(){
 }
 async function decidirPecas(ids,dec,motivo){
   var r=await _sb.rpc('agente_pecas_decidir',{p_ids:ids,p_decisao:dec,p_motivo:motivo||null});
-  if(r.error){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
+  if(r.error){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return false;}
   var er=(r.data&&r.data.erros)||[];
   toast((dec==='fazer'?'Liberado para a Renata: ela faz na próxima rodada ('+proximaRodadaRenata()+').':(dec==='depois'?'Guardado para depois.':'Encerrado: a Renata não vai fazer.'))+(er.length?' Não mudou: '+er.map(function(x){return x.titulo+' ('+x.erro+')';}).join('; '):''),er.length?'error':'success');
-  PR.marc={};await carregar();
+  PR.marc={};await carregar();return true;
 }async function abrirWord(b){
   b.disabled=true;
   try{
@@ -396,7 +397,7 @@ function htmlEntrega(e){
     '<div class="det">'+esc(e.agente_nome)+(e.cliente?' · <b>'+esc(e.cliente)+'</b>':'')+(e.codigo?' · '+esc(e.codigo):'')+(e.numero?' · <span class="num-cnj">'+esc(cnj(e.numero))+'</span>':'')+'</div>'+
     camposConteudo(e)+
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
-    (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+(e.tipo==='analise_autos'?'A Luísa refaz (chamada na hora pelo "Analisar agora", ou na varredura das 21h30).':'O agente refaz na próxima rodada.')+'</div>':'')+
+    (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+'A agente refaz na próxima rodada, ou antes se o "Fazer agora" foi marcado (veja a fila no alto da tela).'+'</div>':'')+
     (e.situacao==='reprovado'?'<div class="ajuste-ant"><b>Motivo:</b> '+esc(e.motivo_reprovacao)+'</div>':'')+
     htmlAutosApoio(e)+
     (e.erro?'<div class="erro-caixa" style="margin-top:6px"><b>Erro ao executar</b>'+esc(e.erro)+'</div>':'')+
@@ -500,18 +501,22 @@ async function gerarFinalDepois(ents){
     catch(e){toast('A petição foi aprovada, mas o Word final não foi gerado: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Toque em "Baixar em Word" em Decididas para tentar de novo.','error');}
   }
 }
-async function decidir(id,decisao,comentario){
+async function decidir(id,decisao,comentario,agora){
   var el=document.querySelector('.ped[data-id="'+id+'"]'),ent=P.lista.filter(function(x){return x.id===id;})[0],ok=false;
   var gravando=Promise.resolve(_sb.rpc('agente_entrega_decidir',{p_id:id,p_decisao:decisao,p_comentario:comentario||null})).then(function(r){if(r.error)throw r.error;return r;});
   try{
     if(el&&window.sagaRiscar&&decisao==='aprovar')await sagaRiscar(el,{texto:'.oque',esperar:gravando,recolher:true});else await gravando;
-    toast(decisao==='aprovar'?'Aprovado.':(decisao==='ajustar'?'Mandado ajustar: o agente refaz na próxima rodada.':'Reprovado.'),'success');ok=true;
+    toast(decisao==='aprovar'?'Aprovado.':(decisao==='ajustar'?(agora?'Mandado ajustar.':'Mandado ajustar: a agente refaz na próxima rodada.'):'Reprovado.'),'success');ok=true;
   }catch(e){toast('Não consegui gravar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido'),'error');}
   if(ok&&decisao==='aprovar')await gerarFinalDepois([ent]);
   if(ok&&decisao==='aprovar'&&window.SagaAgentesPedidos)await SagaAgentesPedidos.aposAprovar([ent]);
   if(ok&&decisao==='aprovar'&&window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar([ent]);
-  if(ok&&decisao==='ajustar'&&ent&&(ent.tipo==='levantamento'||ent.tipo==='relatorio_cliente')&&ent.agente==='luisa'&&ent.conteudo&&ent.conteudo.pedido_id&&window.SagaAgentesPedidos)await SagaAgentesPedidos.chamar(ent.conteudo.pedido_id);
-  if(ok&&decisao==='ajustar'&&ent&&ent.tipo==='analise_autos'&&window.SagaAutosAnalise)await SagaAutosAnalise.chamarAjuste(ent);
+  if(ok&&decisao==='ajustar'&&agora&&ent&&window.SagaAutos){
+    /* Fazer agora (bloco 535): análise dos autos e pedido usam a chamada própria; o resto (triagem, petição...) a chamada da entrega */
+    if(ent.tipo==='analise_autos'&&ent.acao&&ent.acao.envio_id)await SagaAutos.chamar({envio_id:ent.acao.envio_id,motivo:'ajustar',entrega_id:ent.id},'luisa');
+    else if((ent.tipo==='levantamento'||ent.tipo==='relatorio_cliente')&&ent.conteudo&&ent.conteudo.pedido_id)await SagaAutos.chamar({pedido_id:ent.conteudo.pedido_id},agenteDaEntrega(ent));
+    else await SagaAutos.chamar({agente:agenteDaEntrega(ent),motivo:'entrega',ref:{entrega_id:ent.id}},agenteDaEntrega(ent));
+  }
   await carregar();
   if(window.SagaUI&&SagaUI.contarDia)try{SagaUI.contarDia();}catch(e){}
 }
@@ -532,8 +537,11 @@ async function aprovarLote(){
   if(window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar(aprovadas);
   await carregar();
 }
+function agenteDaEntrega(e){return /renata|redator/.test(String((e&&e.agente)||''))?'renata':'luisa';}
+function caixaAgoraJ(quem){var b=$('jAgoraBox');if(!b)return;b.innerHTML=(window.SagaAutos&&SagaAutos.caixaAgora)?SagaAutos.caixaAgora('jAgora',quem):'';}
 function abrirJanela(e,modo){
   P.janela={id:e.id,modo:modo};
+  if(modo==='ajustar')caixaAgoraJ(agenteDaEntrega(e));else $('jAgoraBox').innerHTML='';
   $('jTitulo').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Já protocolei':'Reprovar');
   $('jRot').textContent=modo==='ajustar'?'O que o agente precisa ajustar':(modo==='protocolei'?'Observação (opcional): número do protocolo, data, o que foi junto':'Motivo da reprovação (o agente aprende com ele)');
   $('jOk').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Marcar como protocolada e apagar a petição do SAGA':'Reprovar');
@@ -541,18 +549,19 @@ function abrirJanela(e,modo){
   $('janela').classList.add('aberto');setTimeout(function(){$('jTexto').focus();},60);
 }
 function abrirJanelaNaoFazer(){
+  $('jAgoraBox').innerHTML='';
   $('jTitulo').textContent='Não fazer';$('jRot').textContent='Motivo (opcional): fica no histórico do pedido';$('jOk').textContent='Não fazer';
   $('jSub').textContent=P.janela.ids.length>1?P.janela.ids.length+' pedidos marcados':'O pedido é encerrado; nada é apagado.';$('jTexto').value='';
   $('janela').classList.add('aberto');setTimeout(function(){$('jTexto').focus();},60);
 }
 function fecharJanela(){$('janela').classList.remove('aberto');P.janela=null;}
 async function confirmarJanela(){
-  var j=P.janela;if(!j)return;var t=$('jTexto').value.trim();
+  var j=P.janela;if(!j)return;var t=$('jTexto').value.trim(),agoraJ=!!($('jAgora')&&$('jAgora').checked);
   if(j.modo==='protocolei'){fecharJanela();await protocolei(j.id,t);return;}
   if(j.modo==='naofazer'){var ids=j.ids;fecharJanela();await decidirPecas(ids,'nao_fazer',t);return;}
-  if(j.modo==='fazer'||j.modo==='depois'){var ids2=j.ids,md=j.modo;fecharJanela();await decidirPecas(ids2,md,t);return;}
+  if(j.modo==='fazer'||j.modo==='depois'){var ids2=j.ids,md=j.modo;fecharJanela();var okp=await decidirPecas(ids2,md,t);if(okp&&md==='fazer'&&agoraJ&&window.SagaAutos)await SagaAutos.chamar({agente:'renata',motivo:'lote',ref:{pecas:ids2}},'renata');return;}
   if(!t){toast(j.modo==='ajustar'?'Escreva o que precisa ajustar.':'Escreva o motivo.','error');return;}
-  fecharJanela();await decidir(j.id,j.modo==='ajustar'?'ajustar':'reprovar',t);
+  fecharJanela();await decidir(j.id,j.modo==='ajustar'?'ajustar':'reprovar',t,agoraJ);
 }
 async function protocolei(id,obs){
   var r=await _sb.rpc('agente_peca_protocolei',{p_entrega:id,p_observacao:obs||null});

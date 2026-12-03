@@ -66,7 +66,7 @@
       '<p style="font-size:11.5px;color:var(--muted);margin-top:4px">Ao aprovar, entram em "Pedidos para a Renata" esperando o seu "Pode fazer".</p>');
     if(c.pedir_depois) h += bloco('Vai precisar depois', par(typeof c.pedir_depois === 'string' ? c.pedir_depois : JSON.stringify(c.pedir_depois)));
     h += bloco('Conferir', par(c.conferir), 'saa-conf');
-    h += '<dl class="campos"><dt>Ao aprovar</dt><dd>o resumo, a estratégia e a linha do tempo vão para a ficha (Resumo do agente), os dados vazios são preenchidos, o processo ganha a etiqueta "Autos analisados" e sai de Autos para baixar' + (pc.length ? '; as peças vão para a Renata esperando o seu "Pode fazer"' : '') + '. "Mandar ajustar" chama a Luísa na hora de novo.</dd></dl>';
+    h += '<dl class="campos"><dt>Ao aprovar</dt><dd>o resumo, a estratégia e a linha do tempo vão para a ficha (Resumo do agente), os dados vazios são preenchidos, o processo ganha a etiqueta "Autos analisados" e sai de Autos para baixar' + (pc.length ? '; as peças vão para a Renata esperando o seu "Pode fazer"' : '') + '. "Mandar ajustar" com "Fazer agora" marcado chama a Luísa na hora (ou põe na fila dela).</dd></dl>';
     if(e.resultado && e.resultado.ficha && e.resultado.ficha.divergencias && e.resultado.ficha.divergencias.length)
       h += bloco('Ficou diferente do SAGA (não foi trocado)', '<ul>' + e.resultado.ficha.divergencias.map(function(d){ return '<li>' + esc(d.campo) + ': no SAGA ' + esc(d.no_saga) + ', na análise ' + esc(d.agente) + '</li>'; }).join('') + '</ul>', 'saa-conf');
     return h + '</div>';
