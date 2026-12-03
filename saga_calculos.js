@@ -3,10 +3,10 @@
    - 1ª aba ("Planilha para apuração de valor"): tem direito? PSS máximo sobre o principal (11% do principal bruto),
      PSS cobrado a mais sobre os JUROS (PSS recolhido − PSS máximo do principal), tese dos 6% até 06/1997 (5% a maior
      sobre a parcela do principal das competências até junho de 1997) e, se houver, a isenção total (valor informado).
-   - Aba de cumprimento ("Plan. Cump. de sentença - PSS"): cada valor corrigido pela SELIC da Calculadora do Cidadão
+   - Aba de cumprimento ("Plan. Cump. de sentença - PSS"): cada valor corrigido pela SELIC do Banco Central (série 11; desde 03/12/2026, antes Calculadora do Cidadão)
      desde a sua retenção (2ª parcela em linha própria) e a repartição dos honorários (contratuais e de sucumbência).
-   Regra da skill: usar só o que está nos documentos; o índice SELIC é o da Calculadora do Cidadão (o botão abre a
-   calculadora com as datas e o valor; o print vai para a pasta do processo). Só o Jurídico faz e confere (calculos.fazer).
+   Regra da skill: usar só o que está nos documentos. SELIC: desde 03/12/2026 (Dr. Victor, opção B) vale a do Banco Central, preenchida sozinha; a Calculadora do Cidadão é só conferência (o botão abre a
+   calculadora com as datas e o valor; o print na pasta é opcional). Só o Jurídico faz e confere (calculos.fazer).
    Guardado em calculos_processo (versões; nada se apaga). Os valores entram sozinhos na petição de PSS.
    Uso: SagaCalculos.abrir({sb, processoId, aoSalvar}) · SagaCalculos.calcular(entradas) · SagaCalculos.camposPeticao(r) */
 window.SagaCalculos = (function(){
@@ -139,7 +139,7 @@ window.SagaCalculos = (function(){
     { k: 'principal_requisitado', r: 'Principal requisitado na data-base', dica: 'Vazio: o SAGA calcula pelo requisitório.', f: 'reais' },
     { k: 'isencao_total', r: 'Isenção total (aposentado antes de 2004 ou sentença que define)', f: 'sim' },
     { k: 'valor_isencao', r: 'Valor da isenção total (mês a mês, 100%)', f: 'reais' },
-    { g: 'SELIC (Calculadora do Cidadão)' },
+    { g: 'SELIC (Banco Central, série 11)' },
     { k: 'data_atualizacao', r: 'Atualizar até (dia do protocolo)', f: 'data' },
     { k: 'datas_retencao', r: 'Data do desconto (por extenso)', ex: 'agosto de 2022 e maio de 2023' },
     { k: 'selic_1', r: 'SELIC acumulada desde o desconto (%)', f: 'pct', ex: '90,700238%', calc: 1 },
@@ -198,26 +198,52 @@ window.SagaCalculos = (function(){
       + '&dataFinal=' + encodeURIComponent(fim) + '&valorCorrecao=' + String(r2(valor).toFixed(2)).replace('.', ',');
   }
 
-  /* SELIC pelo serviço público do Banco Central (série 11, SELIC diária): opção AO LADO da digitação, para conferir.
-     A fonte da skill continua sendo a Calculadora do Cidadão (com o print na pasta); o Dr. Victor decide se passa a valer. */
+  /* SELIC pelo serviço público do Banco Central (série 11, SELIC diária).
+     03/12/2026 (Dr. Victor escolheu a opção B): o percentual do BANCO CENTRAL PASSA A VALER e é preenchido SOZINHO
+     assim que há a data do desconto e a data "Atualizar até"; a Calculadora do Cidadão fica só como conferência
+     opcional (o print deixa de ser obrigatório). A conta é a mesma de antes: fator = produto de (1 + taxa do dia)
+     dos dias úteis desde a data do desconto até o dia anterior à data final; percentual = fator − 1.
+     Valor digitado à mão (sem a origem do Banco Central) nunca é trocado sozinho. */
   function dataBR(s){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || '').trim()); return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null; }
-  async function selicBancoCentral(n){
-    var e = ler(), ini = n === 2 ? e.parcela2_data : (e.data_pagamento || e.data_base), fim = e.data_atualizacao, msg = document.getElementById('clMsg');
-    if(!dataBR(ini) || !dataBR(fim)){ msg.innerHTML = '<div class="cl-aviso">Preencha a data ' + (n === 2 ? 'da 2ª retenção' : 'do pagamento') + ' e a data final (dd/mm/aaaa) para buscar a SELIC.</div>'; return; }
-    msg.innerHTML = '<div class="cl-sub">Buscando a SELIC diária no Banco Central (' + esc(ini) + ' a ' + esc(fim) + ')…</div>';
+  var ORIGEM_BCB = 'Banco Central (SELIC diária, série 11)';
+  async function obterSelic(ini, fim){
+    var u = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados?formato=json&dataInicial=' + encodeURIComponent(ini) + '&dataFinal=' + encodeURIComponent(fim);
+    var r;
+    try{ r = await fetch(u, { cache: 'no-store' }); }
+    catch(x){ throw new Error('o navegador não alcançou o serviço do Banco Central (sem internet ou o serviço recusou o acesso)'); }
+    if(!r.ok) throw new Error('o Banco Central respondeu erro ' + r.status + (r.status === 429 ? ' (pedidos demais: tente de novo em 1 minuto)' : r.status >= 500 ? ' (serviço do Banco Central fora do ar)' : ''));
+    var dados = await r.json(); if(!Array.isArray(dados) || !dados.length) throw new Error('o Banco Central não devolveu taxas para esse período');
+    var d0 = dataBR(ini), d1 = dataBR(fim), fator = 1, dias = 0;
+    dados.forEach(function(x){ var d = dataBR(x.data), v = parseFloat(String(x.valor).replace(',', '.')); if(d && isFinite(v) && d >= d0 && d < d1){ fator *= 1 + v / 100; dias++; } });
+    if(!dias) throw new Error('nenhum dia com taxa entre ' + ini + ' e o dia anterior a ' + fim);
+    return { fator: fator, dias: dias, pct: fator - 1, pctTxt: ((fator - 1) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 6, maximumFractionDigits: 6 }) };
+  }
+  function selicStatus(n, html){ var b = document.getElementById('clSelicSt' + n); if(b) b.innerHTML = html || ''; }
+  /* forcar: o botão "Buscar de novo" troca também um valor digitado à mão */
+  async function selicBancoCentral(n, forcar){
+    var e = ler(), ini = n === 2 ? e.parcela2_data : (e.data_pagamento || e.data_base), fim = e.data_atualizacao;
+    var el = document.getElementById('cl_selic_' + n); if(!el) return;
+    var o = (S.origem || {})['selic_' + n], manual = el.value.trim() && !(o && o.arquivo === ORIGEM_BCB);
+    if(!dataBR(ini) || !dataBR(fim)){
+      if(forcar) selicStatus(n, '<span class="cl-digite">Preencha ' + (n === 2 ? 'a data do 2º desconto' : 'a data do pagamento') + ' e a data "Atualizar até" (dd/mm/aaaa) para buscar a SELIC.</span>');
+      return;
+    }
+    if(n === 2 && !(num(e.parcela2_valor) > 0)) return;
+    if(manual && !forcar){ selicStatus(n, '<span class="cl-digitado">Percentual digitado à mão. "Buscar no Banco Central" troca pelo oficial.</span>'); return; }
+    var chave = ini + '|' + fim; if(!forcar && o && o.arquivo === ORIGEM_BCB && o.chave === chave && el.value.trim()) return;
+    selicStatus(n, '<span class="cl-digitado">Buscando a SELIC no Banco Central (' + esc(ini) + ' a ' + esc(fim) + ')…</span>');
     try{
-      var u = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados?formato=json&dataInicial=' + encodeURIComponent(ini) + '&dataFinal=' + encodeURIComponent(fim);
-      var r = await fetch(u, { cache: 'no-store' });
-      if(!r.ok) throw new Error('o Banco Central respondeu erro ' + r.status);
-      var dados = await r.json(); if(!Array.isArray(dados) || !dados.length) throw new Error('o Banco Central não devolveu taxas para esse período');
-      var d0 = dataBR(ini), d1 = dataBR(fim), fator = 1, dias = 0;
-      dados.forEach(function(x){ var d = dataBR(x.data), v = parseFloat(String(x.valor).replace(',', '.')); if(d && isFinite(v) && d >= d0 && d < d1){ fator *= 1 + v / 100; dias++; } });
-      var pctTxt = ((fator - 1) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 6, maximumFractionDigits: 6 });
-      msg.innerHTML = '<div class="cl-aviso"><b>SELIC acumulada pelo Banco Central: ' + esc(pctTxt) + '%</b> (fator ' + fator.toFixed(8).replace('.', ',') + '; ' + dias + ' dias úteis, de ' + esc(ini) + ' até o dia anterior a ' + esc(fim) + ').'
-        + ' É uma conferência: a skill manda usar a Calculadora do Cidadão (com o print na pasta). Se os dois baterem, pode usar. <button type="button" id="clUsarBcb">Usar este percentual</button></div>';
-      document.getElementById('clUsarBcb').onclick = function(){ var el = document.getElementById('cl_selic_' + n); if(el){ el.value = pctTxt; el.dispatchEvent(new Event('change')); S.origem = S.origem || {}; S.origem['selic_' + n] = { arquivo: 'Banco Central (SELIC diária, série 11)', trecho: ini + ' a ' + fim }; mostrarOrigem('selic_' + n); } msg.innerHTML = ''; };
-    }catch(x){
-      msg.innerHTML = '<div class="cl-erro"><b>Não consegui buscar a SELIC no Banco Central:</b> ' + esc(x.message || x) + (/fetch|network|Failed/i.test(String(x.message || x)) ? ' (o navegador não alcançou o serviço do Banco Central: sem internet ou o serviço recusou o acesso).' : '') + ' Use a Calculadora do Cidadão.</div>';
+      var x = await obterSelic(ini, fim);
+      /* as datas mudaram enquanto buscava: deixa para a próxima busca */
+      var e2 = ler(); if((n === 2 ? e2.parcela2_data : (e2.data_pagamento || e2.data_base)) !== ini || e2.data_atualizacao !== fim) return;
+      el.value = x.pctTxt;
+      S.origem = S.origem || {}; S.origem['selic_' + n] = { arquivo: ORIGEM_BCB, trecho: ini + ' a ' + fim + ' · ' + x.dias + ' dias úteis · fator ' + x.fator.toFixed(8).replace('.', ','), chave: chave };
+      if(S.conf) delete S.conf['selic_' + n];
+      mostrarOrigem('selic_' + n);
+      selicStatus(n, '<span class="cl-digitado">Preenchido pelo Banco Central: ' + esc(x.pctTxt) + '% (' + x.dias + ' dias úteis). A Calculadora do Cidadão é só conferência.</span>');
+      el.dispatchEvent(new Event('change'));
+    }catch(err){
+      selicStatus(n, '<span class="cl-digite"><b>Não consegui buscar a SELIC no Banco Central:</b> ' + esc(err.message || err) + '. Toque em "Buscar no Banco Central" para tentar de novo, ou digite o percentual da Calculadora do Cidadão.</span>');
     }
   }
 
@@ -744,9 +770,9 @@ window.SagaCalculos = (function(){
       + maisHtml('clMais1', 'Mais detalhes', 'beneficiário, CPF, processo de execução, assunto, meses (RRA), cessão', '<div class="cl-campos">' + PASSO1_MAIS.map(function(k){ return campoHtml(k, ent); }).join('') + '</div>')
       + '</div>';
 
-    var selicBotoes = function(n){ return '<div class="cl-linha-botoes"><button type="button" class="btn btn-sm" data-cl-calc="' + n + '">Abrir a Calculadora do Cidadão ↗</button><button type="button" class="btn btn-sm" data-cl-bcb="' + n + '">Conferir no Banco Central</button></div>'; };
+    var selicBotoes = function(n){ return '<div id="clSelicSt' + n + '"></div><div class="cl-linha-botoes"><button type="button" class="btn btn-sm" data-cl-bcb="' + n + '">Buscar no Banco Central</button><button type="button" class="btn btn-sm" data-cl-calc="' + n + '">Conferir na Calculadora do Cidadão ↗</button></div>'; };
     var p2 = '<div class="cl-passo" data-cl-p="2" hidden><p class="cl-tit">2. Valores e correção</p>'
-      + '<p class="cl-expl">A SELIC vem da Calculadora do Cidadão (o botão abre a calculadora com as datas e o valor); guarde o print na pasta do processo. O Banco Central serve só para conferir.</p>'
+      + '<p class="cl-expl">A SELIC vale pelo Banco Central (série 11) e é preenchida sozinha com a data do desconto e a data "Atualizar até". A Calculadora do Cidadão fica só para conferir, se quiser (o print não é mais obrigatório).</p>'
       + '<div class="cl-g">Correção pela SELIC</div><div class="cl-campos">' + campoHtml('data_atualizacao', ent) + campoHtml('selic_1', ent, selicBotoes(1)) + '</div>'
       + '<div class="cl-contrato"><span id="clContratoTxt"></span><button type="button" class="btn btn-sm" data-cl-mais="clContrato" aria-expanded="false" aria-controls="clContrato">Mudar</button></div>'
       + '<div id="clContrato" hidden><div class="cl-campos tres" style="margin-top:10px">' + CONTRATO.map(function(k){ return campoHtml(k, ent); }).join('') + '</div></div>'
@@ -803,7 +829,7 @@ window.SagaCalculos = (function(){
     document.querySelectorAll('[data-cl-calc]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); var u = linkCalculadora(+a.getAttribute('data-cl-calc'));
       if(!u){ document.getElementById('clMsg').innerHTML = '<div class="cl-aviso">Para abrir a calculadora preencha a data do pagamento (ou a do 2º desconto), a data "Atualizar até" e os valores.</div>'; return; }
       window.open(u, '_blank', 'noopener'); }; });
-    document.querySelectorAll('[data-cl-bcb]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); selicBancoCentral(+a.getAttribute('data-cl-bcb')); }; });
+    document.querySelectorAll('[data-cl-bcb]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); selicBancoCentral(+a.getAttribute('data-cl-bcb'), true); }; });
     document.getElementById('clPlanilhas').onclick = function(){
       if(!S.atual){ document.getElementById('clMsg').innerHTML = '<div class="cl-aviso">Salve o cálculo (rascunho ou conferido) antes: as planilhas são montadas a partir do cálculo salvo.</div>'; return; }
       window.open('editor_planilha.html?modelo=pss&processo=' + encodeURIComponent(S.ctx.processoId) + versaoArq().replace('?', '&'), '_blank', 'noopener');
@@ -813,6 +839,13 @@ window.SagaCalculos = (function(){
     document.getElementById('clSalvar').onclick = function(){ salvar(false); };
     document.getElementById('clConferir').onclick = function(){ salvar(true); };
     var bp = document.getElementById('clPdf'); if(bp) bp.onclick = pdf;
+    /* SELIC do Banco Central sozinha (opção B, 03/12): quando mudam as datas ou o 2º saque */
+    var tSelic = null;
+    ['data_pagamento','data_base','data_atualizacao','parcela2_data','parcela2_valor'].forEach(function(k){
+      var el = document.getElementById('cl_' + k); if(!el) return;
+      el.addEventListener('change', function(){ clearTimeout(tSelic); tSelic = setTimeout(function(){ if(S.pode){ selicBancoCentral(1); selicBancoCentral(2); } }, 400); });
+      el.addEventListener('input', function(){ if(!/^\d{2}\/\d{2}\/\d{4}$/.test(el.value.trim()) && k.indexOf('data') === 0) return; clearTimeout(tSelic); tSelic = setTimeout(function(){ if(S.pode){ selicBancoCentral(1); selicBancoCentral(2); } }, 700); });
+    });
     irPasso(1, true);
   }
   /* troca de passo: só o conteúdo entra (opacidade e leve subida); respeita "Efeitos de movimento" */
@@ -830,6 +863,12 @@ window.SagaCalculos = (function(){
     document.getElementById('clConferir').hidden = n !== 3;
     var bp = document.getElementById('clPdf'); if(bp) bp.hidden = n !== 3;
     document.getElementById('clPlanilhas').hidden = n !== 3;
+    /* passo 2: "Atualizar até" começa em hoje (dia do protocolo) e a SELIC do Banco Central é buscada sozinha */
+    if(n === 2 && S.pode){
+      var da = document.getElementById('cl_data_atualizacao');
+      if(da && !da.value.trim()){ var h = new Date(); da.value = ('0' + h.getDate()).slice(-2) + '/' + ('0' + (h.getMonth() + 1)).slice(-2) + '/' + h.getFullYear(); }
+      selicBancoCentral(1); selicBancoCentral(2);
+    }
     atualizar();
   }
   function atualizar(){
@@ -884,7 +923,7 @@ window.SagaCalculos = (function(){
       + '</tbody></table>'
       + '<div class="secao">Como chegamos nesse valor</div><table class="tab"><tbody>' + contaLinhas(r).map(function(l){
           return '<tr' + (l[2] === 'total' ? ' class="total"' : '') + '><td' + (l[2] === 'sub' ? ' style="padding-left:14px"' : '') + '>' + esc(l[0]) + '</td><td class="num">' + esc(l[1]) + '</td></tr>'; }).join('') + '</tbody></table>'
-      + '<p style="margin-top:8px;color:#5f6f86;font-size:7.5pt">Fórmulas da planilha matriz do PSS. SELIC pela Calculadora do Cidadão (o print fica na pasta do processo).</p>';
+      + '<p style="margin-top:8px;color:#5f6f86;font-size:7.5pt">Fórmulas da planilha matriz do PSS. SELIC pelo Banco Central (série 11, SELIC diária acumulada).</p>';
     window.SagaPdf.imprimir({ titulo: 'Cálculo do PSS · resumo interno', subtitulo: S.ctx.titulo || '', arquivo: 'Calculo_PSS_resumo_interno', paginas: [html] });
   }
 
