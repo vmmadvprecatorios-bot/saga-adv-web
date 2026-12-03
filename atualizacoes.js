@@ -39,7 +39,9 @@ window.SAGA_ATUALIZACOES=[
   'A conversa do caso não trava mais a tela ao rolar: mostra as últimas mensagens e um botão para ver as anteriores.',
   'Depois de aprovar uma petição, o caso mostra onde ela está: Word e PDF na pasta Petições da ficha, o pacote Para protocolar e a tarefa Protocolar, com os botões para abrir.',
   'Menu lateral: o item "Meus honorários" não some mais e volta a cada troca de tela; o menu já abre com ele no lugar.',
-  'Modo claro com Vidro e foto de fundo: painéis, menu lateral e barra de cima bem mais firmes, a foto fica mais suave por trás e as letras ficam escuras e legíveis em todas as cores de vidro, com qualquer foto.'
+  'Modo claro com Vidro e foto de fundo: painéis, menu lateral e barra de cima bem mais firmes, a foto fica mais suave por trás e as letras ficam escuras e legíveis em todas as cores de vidro, com qualquer foto.',
+  'Com foto de perfil, as iniciais não aparecem mais brilhando por cima da foto (só a foto, limpa).',
+  'Em Configurações > Preferências > Aparência, o destaque Claro/Escuro acompanha o tema da tela, também quando ele é trocado pelo sol e pela lua.'
 ]},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',

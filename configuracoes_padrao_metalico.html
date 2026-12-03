@@ -1494,6 +1494,8 @@ function ligarEventos(){
   document.getElementById('sgNova').addEventListener('input',mostrarForca);
   document.getElementById('sgSalvar').addEventListener('click',trocarSenha);
   document.getElementById('sgSairTodos').addEventListener('click',sairDeTodos);
+  // 03/12 (Dr. Victor viu "Claro" destacado com a tela no escuro): o destaque acompanha o tema de verdade (sol e lua da barra, outra aba)
+  try{new MutationObserver(function(){var t=document.body.getAttribute('data-theme')||'dark';var on=document.querySelector('#prTema button.active');if(!on||on.dataset.v!==t)marcarSeg('prTema',t);}).observe(document.body,{attributes:true,attributeFilter:['data-theme']});}catch(e){}
   document.querySelectorAll('#prTema button').forEach(function(b){b.addEventListener('click',function(){
     var atual=document.body.getAttribute('data-theme');marcarSeg('prTema',b.dataset.v);
     if(atual!==b.dataset.v){var t=document.getElementById('themeToggle');if(t)t.click();else{document.body.setAttribute('data-theme',b.dataset.v);try{localStorage.setItem('saga-tema',b.dataset.v);}catch(e){}}}
