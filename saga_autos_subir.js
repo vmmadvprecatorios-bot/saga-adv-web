@@ -191,6 +191,38 @@
   }
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('saFundo') && !S.ocupado) fecharJanela(); });
 
+  /* ---------- "Quem faz o quê" (02/12/2026, Dr. Victor pelo Diário 5): Luísa lê e organiza; Renata escreve ---------- */
+  var QUEM_ESTILO = '.sa-quem{border:1px solid var(--border-soft);border-radius:12px;padding:8px 10px;margin:8px 0 10px;font-size:12px;line-height:1.5}' +
+    '.sa-quem>summary{cursor:pointer;color:var(--muted);font-size:11.5px;list-style-position:inside}.sa-quem[open]>summary{margin-bottom:6px}' +
+    '.sa-quem-ag{border-left:3px solid var(--border-soft);padding:4px 8px;margin:4px 0;border-radius:6px}' +
+    '.sa-quem-ag.sug{border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}' +
+    '.sa-quem-ag b{color:var(--text)}.sa-quem-sug{font-size:10.5px;color:var(--gold);margin-left:6px;white-space:nowrap}' +
+    '.sa-quem-nao{color:var(--muted);margin-top:4px}.sa-quem-av{margin-top:6px}';
+  function quemEstilo(){ if(document.getElementById('saQuemEst')) return; var st = document.createElement('style'); st.id = 'saQuemEst'; st.textContent = QUEM_ESTILO; document.head.appendChild(st); }
+  function quemFazHtml(sug, opc){
+    quemEstilo(); opc = opc || {};
+    function ag(k, nome, txt){ return '<div class="sa-quem-ag' + (sug === k ? ' sug' : '') + '" data-quem="' + k + '"><b>' + nome + '</b>: ' + txt +
+      '<span class="sa-quem-sug"' + (sug === k ? '' : ' hidden') + '>indicada para este pedido</span></div>'; }
+    var corpo = ag('luisa', 'LUÍSA', 'lê e organiza: triagem das intimações, análise dos autos, levantamentos, relatório ao cliente e revisão das petições da Renata.') +
+      ag('renata', 'RENATA', 'escreve: petições pelos modelos do SAGA (impulso processual, manifestação, inicial do PSS e cumprimento de sentença).') +
+      '<div class="sa-quem-nao">Nenhuma das duas faz recurso, contrarrazões nem memoriais (precisam dos autos e do advogado). Nenhuma assina, protocola ou manda nada para fora: tudo volta para Para aprovar.</div>';
+    if(opc.aberto === 'so') return '<div class="sa-quem" data-sa-quem>' + corpo + '</div>';
+    return '<details class="sa-quem" data-sa-quem' + (opc.aberto ? ' open' : '') + '><summary>Quem faz o quê</summary>' + corpo + '</details>';
+  }
+  /* destaca a agente indicada dentro de um quadro já na tela */
+  function quemSugerir(raiz, sug){
+    var q = raiz && raiz.querySelector('[data-sa-quem]'); if(!q) return;
+    q.querySelectorAll('[data-quem]').forEach(function(x){ var s = x.dataset.quem === sug; x.classList.toggle('sug', s); var m = x.querySelector('.sa-quem-sug'); if(m) m.hidden = !s; });
+  }
+  /* peça que nenhuma das duas faz: avisa (não proíbe) */
+  var RE_NAO_FAZ = /\b(recurso|apela[cç][aã]o|agravo|embargos|contrarraz|contra-raz|memoriais)/i;
+  function quemAvisoTexto(txt){ return RE_NAO_FAZ.test(String(txt || '')) ? '<div class="sa-aviso sa-quem-av">Recurso, contrarrazões e memoriais as agentes não fazem: precisam dos autos e do advogado. Se for isso, faça pela equipe; se for outra coisa, pode mandar.</div>' : ''; }
+  function abrirQuemFaz(){
+    abrirJanela('<h3>Quem faz o quê</h3><div class="sa-sub">Para quem pedir: a Luísa ou a Renata.</div>' + quemFazHtml(null, { aberto: 'so' }) +
+      '<div class="sa-det" style="margin-top:6px">Na dúvida: se é para LER (autos, intimação, ficha) ou organizar, peça à Luísa; se é para ESCREVER uma petição do SAGA, peça à Renata.</div>' +
+      '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Fechar</button></div>');
+  }
+
   /* ---------- ler o PDF ---------- */
   var TIPOS = [['SENTENCA', 'Sentença'], ['ACORDAO', 'Acórdão'], ['DECISAO', 'Decisão'], ['DESPACHO', 'Despacho'], ['ATO ORDINATORIO', 'Ato ordinatório'],
     ['CERTIDAO', 'Certidão'], ['INTIMACAO', 'Intimação'], ['PETICAO INICIAL', 'Petição inicial'], ['CONTESTACAO', 'Contestação'], ['REPLICA', 'Réplica'],
@@ -259,6 +291,7 @@
     abrirJanela(
       '<h3>' + (rf ? 'Anexar autos e refazer' : (pedido ? 'Enviar peça' : 'Enviar autos')) + '</h3>' +
       (rf ? '<div class="sa-sub">Entrega: <b>' + esc(rf.titulo || '') + '</b><br>Os autos ficam só de apoio: a ' + agNome + ' lê o que precisar para refazer (não vira uma análise nova dos autos). O resultado volta para Para aprovar.</div>' +
+        quemFazHtml(rf.agente) +
         '<div class="sa-campo"><label for="saRefTxt">O que a ' + agNome + ' deve refazer</label><textarea id="saRefTxt" maxlength="4000" placeholder="Ex.: leia a sentença de 20/11 e refaça os pedidos"></textarea></div>' +
         (agoraOk ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin:-2px 0 10px"><input type="checkbox" id="saRefAgora" checked> Fazer agora: chamar a ' + agNome + ' na hora (gasta da cota do Claude)</label>'
           : '<div class="sa-det" style="margin:-2px 0 10px">O "Fazer agora" da ' + agNome + ' não está ligado: ela refaz na próxima rodada.</div>') : '') +
@@ -516,6 +549,7 @@
     var env = envioDe(alvo.processo_id), aberto = env && ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(env.situacao) >= 0;
     f.querySelector('#saForaEsc').innerHTML = '<div class="sa-sub" style="margin-top:10px"><b>' + esc(rotulo(alvo)) + '</b>' +
       (aberto ? '<br>Este processo já tem autos com a Luísa: ' + seloEnvio(env) : '') + '</div>' +
+      quemFazHtml(null) +
       '<div class="sa-opcoes">' +
         '<button class="btn" type="button" data-op="autos"><b>Enviar autos para a Luísa analisar</b><br><span class="sa-det">Autos inteiros ou uma peça; a análise (resumo e estratégia) vai para Para aprovar.</span></button>' +
         '<button class="btn" type="button" data-op="peca"><b>Pedir uma peça à Renata</b><br><span class="sa-det">Já entra liberada (pedido seu); pode chamar a Renata na hora. A petição passa pela Luísa e vai para Para aprovar.</span></button>' +
@@ -524,6 +558,7 @@
     f.querySelector('.sa-opcoes').addEventListener('click', function(e){
       var b = e.target.closest('[data-op]'); if(!b) return;
       f.querySelectorAll('.sa-opcoes [data-op]').forEach(function(x){ x.classList.toggle('active', x === b); });
+      quemSugerir(f, b.dataset.op === 'peca' ? 'renata' : 'luisa');
       if(b.dataset.op === 'autos'){ fecharJanela(); abrirSubir(alvo); return; }
       formFora(f, alvo, b.dataset.op);
     });
@@ -539,7 +574,7 @@
       (op === 'livre' && agora().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Fazer agora: chamar a Luísa na hora (gasta da cota do Claude)</label>' : '') +
       (op === 'peca' ? (agoraRenata().ligado ? '<label class="sa-det" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="saFAgora" checked> Fazer agora: chamar a Renata na hora (gasta da cota do Claude)</label>'
         : '<div class="sa-det" style="margin-top:6px">O "Fazer agora" da Renata ainda não está ligado: a peça entra na fila e ela faz na próxima rodada.</div>') : '') +
-      '<div class="sa-res" id="saFRes"></div>' +
+      '<div id="saFAviso"></div><div class="sa-res" id="saFRes"></div>' +
       '<div class="sa-rod"><button class="btn btn-ouro" type="button" id="saFOk">' + (op === 'peca' ? 'Mandar para a Renata' : 'Mandar para a Luísa') + '</button></div>';
     box.querySelector('#saFOk').addEventListener('click', async function(){
       var ok = this, txt = box.querySelector('#saFTxt').value.trim(), prazo = box.querySelector('#saFPrazo').value || null, res = box.querySelector('#saFRes');
@@ -575,6 +610,10 @@
       }catch(er){ S.ocupado = false; ok.disabled = false; res.innerHTML = '<div class="sa-erro">Não consegui gravar: ' + esc(erroTxt(er)) + '</div>'; }
     });
     var t = box.querySelector('#saFTxt'); if(t) t.focus();
+    if(op === 'peca'){
+      var avisar = function(){ box.querySelector('#saFAviso').innerHTML = quemAvisoTexto(box.querySelector('#saFTxt').value + ' ' + box.querySelector('#saFTit').value); };
+      box.querySelector('#saFTxt').addEventListener('input', avisar); box.querySelector('#saFTit').addEventListener('input', avisar);
+    }
   }
 
   /* ---------- cliques ---------- */
@@ -629,6 +668,6 @@
     if(!S.dados) await carregar();
     abrirSubir(alvo, null, { id: entrega.id, titulo: entrega.titulo, agente: /renata|redator/.test(String(entrega.agente || '')) ? 'renata' : 'luisa', aoTerminar: aoTerminar });
   }
-  window.SagaAutos = { carregar: carregar, htmlTopo: htmlTopo, anexarERefazer: anexarERefazer, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
+  window.SagaAutos = { quemFazHtml: quemFazHtml, quemSugerir: quemSugerir, quemAvisoTexto: quemAvisoTexto, abrirQuemFaz: abrirQuemFaz, carregar: carregar, htmlTopo: htmlTopo, anexarERefazer: anexarERefazer, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
     analisarAgora: analisarAgora, envioDe: envioDe, aoMudar: null, _montarIndice: montarIndice, _conferirNumero: conferirNumero };
 })();

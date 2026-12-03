@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-02',versao:'202612030047',itens:[
+{d:'2026-12-02',versao:'202612030111',itens:[
+ 'Novo quadro "Quem faz o quê": a Luísa lê e organiza (intimações, análise dos autos, levantamentos, relatório ao cliente, revisão das petições) e a Renata escreve as petições pelos modelos do SAGA. Fica no alto de Para aprovar e nas janelas de pedido, já marcando a agente certa.',
+ 'Ao pedir uma peça que nenhuma das duas faz (recurso, contrarrazões, memoriais), aparece um aviso.',
+ 'Intimações por e-mail: agora chegam só pelo robô do próprio SAGA, de hora em hora. A Saúde do sistema mostra a leitura antiga como desligada, sem aviso falso.',
  'Para aprovar: botão "Anexar autos e refazer" em cada cartão com processo. Sobe os autos (ou só uma peça), diz o que refazer e chama a Luísa ou a Renata na hora; a versão nova volta para Para aprovar.',
  'O cartão mostra "Autos anexados em ... aguardando a agente" e, depois, "Feita com os autos anexados".',
  'Os autos anexados servem só de apoio para refazer e são apagados do SAGA quando o trabalho termina, como os outros autos.',
