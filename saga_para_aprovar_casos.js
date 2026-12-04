@@ -104,6 +104,13 @@
       '.cx-sem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}' +
       '.cx-erro{border:1px solid color-mix(in srgb,var(--danger,#e5484d) 60%,transparent);color:var(--text);background:color-mix(in srgb,var(--danger,#e5484d) 10%,transparent);border-radius:12px;padding:10px 14px;font-size:12.5px;margin-bottom:12px}' +
       'html.cx-on .cx-caso-tela .ped [data-ax-recado],html.cx-on .cx-caso-tela .ped .acoes a.lnk[href^="ficha_"]{display:none!important}' +
+      '.cx-bloco{display:flex;flex-direction:column;min-width:0}.cx-bloco.aberto>.cx-caso{border-color:color-mix(in srgb,var(--gold) 60%,transparent);border-bottom-left-radius:0;border-bottom-right-radius:0;background:color-mix(in srgb,var(--gold) 6%,var(--panel))}' +
+      '.cx-exp{border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-top:0;border-radius:0 0 14px 14px;padding:12px 12px 2px;background:color-mix(in srgb,var(--panel) 85%,transparent);min-width:0}' +
+      '.cx-exp-tr>td{padding:0 8px 10px!important;cursor:default;background:none!important}.cx-exp-tr .cx-exp{border-top:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:12px}.cx-tab tbody tr.cx-exp-tr{cursor:default}.cx-tab tbody tr.aberto td{background:color-mix(in srgb,var(--gold) 8%,transparent)}' +
+      '.cx-exp-lnk{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}' +
+      '.cx-seta{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:2px 4px 0;transition:transform .32s cubic-bezier(.22,.78,.25,1)}.cx-bloco.aberto .cx-seta{transform:rotate(225deg)}html.sem-movimento .cx-seta{transition:none}' +
+      '.cx-exp [data-ax-recado],.cx-exp .ped .acoes a.lnk[href^="ficha_"]{display:none!important}.cx-col .cx-grade,.cx-col .cx-trilha{grid-template-columns:1fr}.cx-col .cx-exp{padding:8px 6px 0}' +
+      '.cx-pausa{font-size:12px;color:color-mix(in srgb,var(--warning,#e0a93b) 62%,var(--text));margin-top:4px}' +
       '#cxTopoWrap{display:inline-flex}.cx-agora-corpo .ped{border-bottom:1px solid var(--border-soft)}.cx-agora-corpo .ped:last-child{border-bottom:0}' +
       '@media(max-width:900px){.cx-grade{grid-template-columns:1fr}.cx-n1{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-sem{grid-template-columns:1fr}}' +
       '@media(max-width:600px){.cx-trilha{display:flex;overflow-x:auto;overscroll-behavior-x:contain}.cx-et{flex:0 0 120px}.cx-caso{grid-template-columns:1fr}.cx-dir{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.cx-msg{max-width:96%}.cx-topo .btn{min-height:40px}}';
@@ -121,8 +128,10 @@
       rpc('agente_entregas_painel', { p_situacao: 'ajuste', p_agente: null, p_busca: null }),
       rpc('agente_entregas_painel', { p_situacao: 'decididas', p_agente: null, p_busca: null }),
       rpc('agente_recados_painel', { p_agente: null, p_arquivadas: false }),
+      rpc('renata_ativa', {}).catch(function(e){ return { error: e }; }),
       Promise.resolve(window._sb.from('autos_envios').select('id,processo_id,pessoa_id,tipo,peca_descricao,paginas,situacao,enviado_em,analisado_em,aprovado_em,entrega_id,erro,apoio_entrega_id,arquivo_situacao,ciclo_fim_em,processos(codigo,numero_processo_cnj,pessoa_id,pessoas(nome_completo))').eq('ativo', true).order('enviado_em', { ascending: false }).limit(400))
-    ]).catch(function(e){ return [{ error: e }, {}, {}, {}, {}]; });
+    ]).catch(function(e){ return [{ error: e }, {}, {}, {}, {}, {}]; });
+    var rAt = res.splice(4, 1)[0]; C.renataAtiva = !!(rAt && !rAt.error && rAt.data === true);
     if(vez !== C.vez) return;
     C.carregando = false;
     var pend = res[0];
@@ -306,10 +315,12 @@
     var novas = c.conv.reduce(function(s, cv){ return s + (cv.novas || 0); }, 0);
     if(novas) chips.push(novas + ' resposta(s) nova(s) na conversa');
     if(tem(c.pecas, function(k){ return k.situacao === 'erro'; }) || tem(c.autos, function(a){ return a.situacao === 'erro'; })) chips.push('Com erro: abra para ver o motivo');
-    return '<div role="button" tabindex="0" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + cpN(c.cliente) + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · <span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '') + '</span></div>' +
+    var ab = C.caso === c.pid;
+    return '<div class="cx-bloco' + (ab ? ' aberto' : '') + '" data-cx-bloco="' + esc(c.pid) + '"><div role="button" tabindex="0" aria-expanded="' + ab + '" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + cpN(c.cliente) + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · <span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '') + '</span></div>' +
       (c.oque.o ? '<div class="cx-espera"><b>' + esc(c.oque.o) + '</b>' + (c.oque.q ? ' <span>· ' + esc(c.oque.q) + '</span>' : '') + '</div>' : '') +
       (chips.length ? '<div class="cx-chips">' + chips.map(function(x){ return '<span class="cx-chip">' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="cx-dir">' + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '</div></div>';
+      '<div class="cx-dir">' + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '<span class="cx-seta" aria-hidden="true"></span></div></div>' +
+      (ab ? '<div class="cx-exp">' + corpoCaso(c) + '</div>' : '') + '</div>';
   }
   var N1 = [['espera', 'Esperando você', 'decidir, ler ou aprovar'], ['agentes', 'Com as agentes', 'fazendo agora ou na fila'], ['protocolar', 'Para protocolar', 'pasta pronta, falta você'], ['sem', 'Sem processo', 'levantamentos e conferências']];
   function contagem(n){ if(n === 'sem') return C.sem.filter(function(x){ return x.k !== 'recado' || x.cv.aguardando || x.cv.novas; }).length; return casosDe(n).filter(function(c){ return !c.depois || n !== 'espera' ? true : true; }).length; }
@@ -386,7 +397,8 @@
   function tabela(l){
     return '<div class="cx-tab"><table><thead><tr><th>Cliente</th><th>Código</th><th>O que espera</th><th>Etapa</th><th>Com quem</th><th>Prazo</th></tr></thead><tbody>' +
       l.map(function(c){ var et = etapaAtual(c), ag = agenteDoCaso(c);
-        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0"><td><b>' + esc(c.cliente || 'Processo') + '</b>' + cpN(c.cliente) + '</td><td>' + esc(c.codigo || '') + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>'; }).join('') +
+        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0" aria-expanded="' + (C.caso === c.pid) + '"' + (C.caso === c.pid ? ' class="aberto"' : '') + '><td><b>' + esc(c.cliente || 'Processo') + '</b>' + cpN(c.cliente) + '</td><td>' + esc(c.codigo || '') + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>' +
+          (C.caso === c.pid ? '<tr class="cx-exp-tr" data-cx-bloco="' + esc(c.pid) + '"><td colspan="6"><div class="cx-exp">' + corpoCaso(c) + '</div></td></tr>' : ''); }).join('') +
       '</tbody></table></div>';
   }
   /* gráfico metalizado no alto (SagaRoscas); clicar numa fatia filtra */
@@ -457,14 +469,15 @@
       (window.htmlPlano ? window.htmlPlano(k) : '') +
       (k.nota_depois ? '<div class="det"><b>Nota de "Depois":</b> ' + esc(k.nota_depois) + '</div>' : '') +
       '<div class="selos">' + seloPrazo(k.prazo) + (k.prioridade === 'urgente' ? '<span class="selo vermelho">Urgente</span>' : '') + (k.situacao === 'depois' ? '<span class="selo">Deixada para depois</span>' : '<span class="selo amarelo">Esperando o "Pode fazer"</span>') + '</div></div>' +
-      (pode ? '<div class="acoes"><button class="btn btn-ouro" type="button" data-cx-pr="fazer" data-id="' + esc(k.id) + '">Aprovar a estratégia (Pode fazer)</button>' +
-        (k.situacao !== 'depois' ? '<button class="btn" type="button" data-cx-pr="depois" data-id="' + esc(k.id) + '">Depois</button>' : '') +
+      (!C.renataAtiva ? '<div class="cx-pausa"><span class="selo amarelo">Renata pausada</span> O pedido fica parado: escolha "Não fazer" ou deixe como está.</div>' : '') +
+      (pode ? '<div class="acoes">' + (C.renataAtiva ? '<button class="btn btn-ouro" type="button" data-cx-pr="fazer" data-id="' + esc(k.id) + '">Aprovar a estratégia (Pode fazer)</button>' +
+        (k.situacao !== 'depois' ? '<button class="btn" type="button" data-cx-pr="depois" data-id="' + esc(k.id) + '">Depois</button>' : '') : '') +
         '<button class="btn btn-perigo" type="button" data-cx-pr="nao_fazer" data-id="' + esc(k.id) + '">Não fazer</button></div>' : '') + '</div>';
   }
   function htmlComAgentes(c){
     var it = [];
     c.pecas.filter(function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }).forEach(function(k){
-      it.push('<div class="cx-item"><span class="t">' + esc(rotPecaAg(k)) + ': ' + esc(k.titulo || PECA_NOME[k.peca] || '') + '</span><span class="d">' +
+      it.push('<div class="cx-item"><span class="t">' + esc(rotPecaAg(k)) + ': ' + esc(k.titulo || PECA_NOME[k.peca] || '') + (!C.renataAtiva ? ' <span class="selo amarelo">Renata pausada</span>' : '') + '</span><span class="d">' +
         (k.decidido_em ? 'Liberada por ' + esc(k.decidido_por || '') + ' em ' + esc(dhBR(k.decidido_em)) : 'Desde ' + esc(dhBR(k.desde))) + (k.orientacao ? ' · Orientação: ' + esc(k.orientacao) : '') + '</span>' +
         (k.ultimo_erro ? '<span class="d" style="color:var(--danger,#e5484d)">Erro (' + esc(k.tentativas || 1) + 'ª tentativa): ' + esc(k.ultimo_erro) + '</span>' : '') +
         (window.SagaParaProtocolar && SagaParaProtocolar.botaoOrientar ? '<span>' + SagaParaProtocolar.botaoOrientar(k, window.P.dados && window.P.dados.pode_aprovar) + '</span>' : '') + '</div>');
@@ -487,59 +500,48 @@
     m.sort(function(a, b){ return String(a.em || '').localeCompare(String(b.em || '')); });
     return m;
   }
-  function desenharCaso(c){
+  /* 04/12 (Dr. Victor: "manter o layout novo, mas quando eu clicar no cartão, em vez de abrir uma página, ele EXPANDE,
+     para eu ver qual é a proposta delas"): o conteúdo do caso entra DENTRO do cartão (um aberto por vez), sem trocar de
+     tela nem pôr entrada no histórico. A "Conversa do caso" saiu (a ida e volta com as agentes confundia); os recados
+     continuam em Mais > Todos os recados. */
+  function corpoCaso(c){
     var P = window.P, pode = P.dados && P.dados.pode_aprovar;
     var f = c.pessoa_id ? FICHA + '?pessoa_id=' + encodeURIComponent(c.pessoa_id) + '&processo_id=' + encodeURIComponent(c.pid) : null;
     var entAnexar = c.pend[0] || c.dec[0] || null;
-    var h = htmlErros() + '<button class="btn cx-voltar" type="button" data-cx-voltar>← Todos os casos</button>' +
-      '<div class="cx-cab"><div style="min-width:0"><h2>' + esc(c.cliente || 'Processo') + cpN(c.cliente) + '</h2><div class="cx-sub">' + (c.codigo ? '<span>' + esc(c.codigo) + '</span>' : '') +
-      (c.numero ? '<span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '<span>sem número</span>') + seloPrazo(c.prazo) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + '</div></div>' +
-      '<div style="display:flex;gap:4px;flex-wrap:wrap">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha do cliente ↗</a>' : '') +
-      (pode && entAnexar ? '<button class="btn" type="button" data-cx-anexar="' + esc(entAnexar.id) + '">Anexar autos</button>' : '<a class="lnk" href="autos_baixar.html">Autos para baixar ↗</a>') + '</div></div>';
+    var h = htmlErros() + '<div class="cx-exp-lnk">' + (f ? '<a class="lnk" href="' + esc(f) + '" target="_blank" rel="noopener">Ficha ↗</a>' : '') +
+      '<a class="lnk" href="monitoramento_multi_oab.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener">Intimações ↗</a>' +
+      '<a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener">Tarefas ↗</a>' +
+      (pode && entAnexar ? '<button class="btn" type="button" data-cx-anexar="' + esc(entAnexar.id) + '">Anexar autos</button>' : '<a class="lnk" href="autos_baixar.html">Autos para baixar ↗</a>') + '</div>';
     h += '<div class="cx-trilha" aria-label="Etapas do caso">' + ['autos', 'estrategia', 'peticao', 'protocolo', 'relatorio'].map(function(k){
       var e = c.est[k]; return '<div class="cx-et ' + e + '"><div class="n">' + ETAPA_NOME[k] + '</div><div class="s">' + (e === 'f' ? '✓ ' : '') + esc(c.txt[k] || '—') + '</div></div>'; }).join('') + '</div>';
-    /* AGORA: o que espera a decisão (mesmos cartões e botões de antes) */
+    /* A PROPOSTA: o que espera a decisão (os mesmos cartões e botões de antes) */
     var pecaEsp = c.pecas.filter(pecaEtapaInicial);
     var ordem = { analise_autos: 1, classificacao_intimacao: 2, classificacao_pedido: 2, peca_nao_feita: 3, peticao: 4, relatorio_cliente: 6 };
     var pend = c.pend.slice().sort(function(a, b){ return (ordem[a.tipo] || 5) - (ordem[b.tipo] || 5); });
     var agora = '';
     if(pend.length || pecaEsp.length || c.prot.length){
-      agora = '<section class="cx-cx agora"><div class="cx-cxcab"><div><h3>Agora: espera você</h3><small>' + esc(c.oque.o || '') + '</small></div><span class="selo amarelo">' + (pend.length + pecaEsp.length + c.prot.length) + ' para decidir</span></div><div class="cx-agora-corpo">' +
+      agora = '<section class="cx-cx agora"><div class="cx-cxcab"><div><h3>Para você decidir</h3><small>' + esc(c.oque.o || '') + '</small></div><span class="selo amarelo">' + (pend.length + pecaEsp.length + c.prot.length) + ' para decidir</span></div><div class="cx-agora-corpo">' +
         pend.map(function(e){ return window.htmlEntrega(e); }).join('') + pecaEsp.map(htmlPecaEsp).join('');
       if(c.prot.length){
         var dd = Object.assign({}, P.dados, { falta_protocolar: c.prot });
         agora += '<div class="cx-prot">' + (window.SagaParaProtocolar ? SagaParaProtocolar.html(dd, FICHA, fmtCnj, dBR) : '') + '</div>' +
           (pode ? '<div class="cx-item" style="flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center">' + c.prot.map(function(k){ return '<button class="btn" type="button" data-cx-docs="' + esc(k.peca_id) + '">+ Documentos da ficha no pacote' + (c.prot.length > 1 ? ': ' + esc(k.titulo) : '') + '</button>'; }).join('') +
-            '<span class="det" style="font-size:11.5px;color:var(--muted)">Além dos anexos que a Renata indicou: escolha os documentos da ficha que vão junto (são copiados; o original fica na pasta).</span></div>' : '');
+            '<span class="det" style="font-size:11.5px;color:var(--muted)">Além dos anexos indicados: escolha os documentos da ficha que vão junto (são copiados; o original fica na pasta).</span></div>' : '');
       }
       agora += '</div></section>';
     }
     if(c.protEm) agora = '<section class="cx-cx' + (c.retornoFalta ? ' agora' : '') + '" id="cxRetorno" data-pid="' + esc(c.pid) + '"><div class="cx-cxcab"><div><h3>Retorno do processo</h3><small>Data para dar impulso se o processo não se movimentar depois do protocolo</small></div></div><div class="cx-item">Carregando a data sugerida…</div></section>' + agora;
     agora += htmlOnde(c);
     var comAg = htmlComAgentes(c), aju = c.aju.map(function(e){ return window.htmlEntrega(e); }).join('');
-    if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa e a Renata estão fazendo neste caso</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
-    if(!agora) agora = '<section class="cx-cx"><div class="cx-vazio">Nada esperando você neste caso. Para pedir algo, escreva na conversa abaixo ou use "+ Novo caso".</div></section>';
-    /* CONVERSA */
-    var todas = mensagensDoCaso(c), lim = C.msgLim[c.pid] || 15, msgs = todas.slice(-lim), antes = todas.length - msgs.length;
-    var conv = '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Conversa do caso</h3><small>Luísa e Renata leem aqui; marque "Fazer agora" para a resposta vir na hora</small></div></div>' +
-      '<div class="cx-conv" id="cxConv">' + (antes > 0 ? '<button class="btn cx-mais-msg" type="button" data-cx-mais-msg>Mostrar as ' + antes + ' mensagens anteriores</button>' : '') + (msgs.length ? msgs.map(function(m){
-        if(m.tipo === 'sis') return '<div class="cx-msg sis">' + esc(dhBR(m.em)) + ' · ' + esc(m.texto) + '</div>';
-        return '<div class="cx-msg ' + m.tipo + '"><div class="q">' + esc(m.quem) + ' · ' + esc(dhBR(m.em)) + (m.nova ? ' · nova' : '') + '</div>' + esc(m.texto) + '</div>'; }).join('') : '<div class="cx-msg sis">Ainda não há conversa neste caso. Escreva abaixo: pergunte, peça um ajuste ou diga o que quer.</div>') + '</div>' +
-      (pode ? '<div class="cx-esc"><label for="cxTexto" class="sr-only" style="position:absolute;left:-9999px">Mensagem para a agente</label><textarea id="cxTexto" maxlength="4000" placeholder="Escreva para a agente: pergunte, peça um ajuste ou diga o que quer"></textarea>' +
-        '<div class="r"><div class="pills" role="group" aria-label="Para quem"><button class="pill' + (C.para === 'luisa' ? ' active' : '') + '" type="button" data-cx-para="luisa">Para a Luísa</button><button class="pill' + (C.para === 'renata' ? ' active' : '') + '" type="button" data-cx-para="renata">Para a Renata</button></div>' +
-        '<button class="btn btn-ouro" type="button" id="cxEnviar">Enviar</button></div><div id="cxAgoraBox">' + (window.SagaAutos && SagaAutos.caixaAgora ? SagaAutos.caixaAgora('cxAgora', C.para) : '') + '</div>' +
-        '<div class="det" style="font-size:11.5px;color:var(--muted)">Para mandar ajustar uma entrega, use "Mandar ajustar" no cartão (o pedido aparece aqui na conversa).</div></div>' : '') + '</section>';
-    /* NESTE PROCESSO (histórico e atalhos) */
+    if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa está fazendo neste caso' + (C.renataAtiva ? ' (e a Renata)' : '') + '</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
+    if(!agora) agora = '<section class="cx-cx"><div class="cx-vazio">Nada esperando você neste caso.</div></section>';
     var hist = c.dec.slice(0, 12).map(function(e){ return '<div class="cx-item"><span class="t">' + esc(e.titulo || '') + '</span><span class="d">' + esc(e.agente_nome || '') + ' · ' + esc(({ aprovado: 'aprovada', executado: 'aprovada e feita', reprovado: 'reprovada', erro: 'erro ao executar' })[e.situacao] || e.situacao) + (e.decidido_em ? ' em ' + esc(dhBR(e.decidido_em)) + (e.decidido_por ? ' por ' + esc(e.decidido_por) : '') : '') + '</span>' +
         (e.erro ? '<span class="d" style="color:var(--danger,#e5484d)">Erro: ' + esc(e.erro) + '</span>' : '') +
         (e.peca && e.peca.situacao === 'aprovado' && pode && !c.prot.length ? '<span><button class="btn btn-ouro" type="button" data-protocolei="' + esc(e.id) + '">Já protocolei</button></span>' : '') +
         (e.conteudo && e.conteudo.juntada && e.situacao === 'executado' && pode ? '<span><button class="btn" type="button" data-separar="' + esc(e.id) + '">Separar</button></span>' : '') + '</div>'; }).join('');
-    var lado = '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Neste processo</h3><small>atalhos e o que já foi decidido</small></div></div>' +
-      '<div class="cx-item" style="flex-direction:row;flex-wrap:wrap;gap:4px">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha ↗</a>' : '') +
-      '<a class="lnk" href="monitoramento_multi_oab.html?processo=' + encodeURIComponent(c.pid) + '">Intimações ↗</a><a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener" title="Abre as tarefas deste processo numa aba nova">Tarefas ↗</a></div>' +
+    var lado = '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Já decidido</h3><small>neste processo, nos últimos 60 dias</small></div></div>' +
       (hist || '<div class="cx-vazio">Nada decidido neste caso nos últimos 60 dias.</div>') + '</section>';
-    h += '<div class="cx-grade"><div style="min-width:0">' + agora + conv + '</div><div style="min-width:0">' + lado + '</div></div>';
-    return h;
+    return h + '<div class="cx-grade"><div style="min-width:0">' + agora + '</div><div style="min-width:0">' + lado + '</div></div>';
   }
 
   /* 03/12 (Dr. Victor: "a petição, quando eu aprovo, vai para onde?"): mostra no caso onde ela está */
@@ -682,20 +684,13 @@
     if(!topo){ topo = document.createElement('div'); topo.id = 'cxTopoWrap'; var ph = document.querySelector('.page-head'); if(ph) ph.appendChild(topo); }
     posicionarTopo(topo);
     topo.innerHTML = htmlTopo();
-    var p = document.querySelector('.page-head p'); if(p && !p.dataset.cx){ p.dataset.cx = '1'; p.dataset.antigo = p.textContent; p.textContent = 'Cada processo é um caso. Abra o caso para ver a etapa, conversar com a agente e aprovar. Nada sai do escritório sem você. Aprovam: Dr. Victor e Hevelyn.'; }
+    var p = document.querySelector('.page-head p'); if(p && !p.dataset.cx){ p.dataset.cx = '1'; p.dataset.antigo = p.textContent; p.textContent = 'Cada processo é um caso. Clique no cartão para ver a proposta das agentes e decidir ali mesmo. Nada sai do escritório sem você. Aprovam: Dr. Victor e Hevelyn.'; }
     var c = C.caso && C.casos[C.caso];
     var pos = window.scrollY, foco = document.activeElement && document.activeElement.id;
-    var texto = $('cxTexto') ? $('cxTexto').value : '';
-    if(C.caso && !c && !C.carregando && window.P.dados){
-      area.innerHTML = htmlErros() + '<button class="btn cx-voltar" type="button" data-cx-voltar>← Todos os casos</button><div class="cx-vazio">Este caso não tem nada aberto nem decidido nos últimos 60 dias.</div>';
-    } else if(c){
-      area.innerHTML = desenharCaso(c); area.classList.add('cx-caso-tela');
-      if(texto && $('cxTexto')) $('cxTexto').value = texto;
-      if($('cxRetorno')) desenharRetorno(c);
-    } else { area.innerHTML = desenharLista(); area.classList.remove('cx-caso-tela'); }
-    if(area.dataset.cxTela !== (C.caso || C.n)){ area.dataset.cxTela = C.caso || C.n; area.classList.remove('cx-entra'); void area.offsetWidth; area.classList.add('cx-entra');
-      if(!C.caso && C.voltarY == null && history.state && history.state.cxY && window.P.dados){ C.voltarY = history.state.cxY; window.scrollTo(0, C.voltarY); } }
-    else window.scrollTo(0, pos);
+    area.innerHTML = desenharLista(); area.classList.remove('cx-caso-tela');
+    if(c && $('cxRetorno')) desenharRetorno(c);
+    if(area.dataset.cxTela !== C.n){ area.dataset.cxTela = C.n; area.classList.remove('cx-entra'); void area.offsetWidth; area.classList.add('cx-entra'); }
+    window.scrollTo(0, pos);
     desenharGraficos();
     if(foco === 'cxBusca' && $('cxBusca')){ var i = $('cxBusca'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
     try{ if(window.atualizarLote) window.atualizarLote(); }catch(e){}
@@ -715,25 +710,33 @@
   function estadoHist(extra){ var st = (history.state && typeof history.state === 'object') ? Object.assign({}, history.state) : {}; delete st.sagaGuarda; return Object.assign(st, extra || {}); }
   /* 03/12 (Dr. Victor: "vou para a ficha e, ao voltar, não volta para a lista"): abrir o caso PÕE uma entrada no histórico;
      a seta do navegador e o voltar do mouse trazem a lista como estava (opção, busca, visão e a rolagem) */
+  /* 04/12: abrir o caso = EXPANDIR o cartão no lugar (um por vez), com movimento (sagaRecolher); nada vai para o histórico */
+  function blocoDe(pid){ return document.querySelector('[data-cx-bloco="' + (window.CSS && CSS.escape ? CSS.escape(pid) : pid) + '"]'); }
   function abrirCaso(pid){
-    try{ history.replaceState(estadoHist({ cxY: window.scrollY, cxN: C.n, cxCaso: null }), '', location.pathname + location.search + location.hash); }catch(e){}
-    C.listaY = window.scrollY; C.caso = pid; C.menu = null;
-    try{ history.pushState(estadoHist({ cxCaso: pid, cxY: 0 }), '', urlEstado()); C.empurrou = true; }catch(e){ marcarEndereco(); }
-    desenharCasos(); window.scrollTo(0, 0);
-  }
-  function voltarLista(){
-    if(history.state && history.state.cxCaso && C.empurrou){ history.back(); return; }
-    C.caso = null; marcarEndereco(); desenharCasos(); window.scrollTo(0, C.listaY || 0);
-  }
-  window.addEventListener('popstate', function(ev){
-    if(!C.on) return;
-    var q = new URLSearchParams(location.search), st = ev.state || {};
     var antes = C.caso;
-    C.caso = q.get('caso') || null; C.n = q.get('casos') || st.cxN || 'espera'; C.menu = null;
-    if(antes === C.caso) return;
-    desenharCasos();
-    window.scrollTo(0, C.caso ? 0 : (st.cxY != null ? st.cxY : (C.listaY || 0)));
-  });
+    if(antes){ var bA = blocoDe(antes), exA = bA && bA.querySelector('.cx-exp'), cabA = document.querySelector('[data-cx-caso="' + antes + '"]');
+      C.caso = null; marcarEndereco();
+      if(cabA) cabA.setAttribute('aria-expanded', 'false');
+      if(bA){ bA.classList.remove('aberto'); if(cabA && cabA.tagName === 'TR') cabA.classList.remove('aberto');
+        var tirar = function(){ if(bA.classList.contains('cx-exp-tr')) bA.remove(); else if(exA) exA.remove(); };
+        if(exA) window.sagaRecolher ? sagaRecolher(exA, true, tirar) : tirar(); else tirar(); }
+      if(antes === pid) return;
+    }
+    var c = C.casos[pid]; if(!c) return;
+    C.caso = pid; C.menu = null; marcarEndereco();
+    var cab = document.querySelector('[data-cx-caso="' + pid + '"]'); if(!cab){ desenharCasos(); return; }
+    cab.setAttribute('aria-expanded', 'true');
+    var ex = document.createElement('div'); ex.className = 'cx-exp'; ex.innerHTML = corpoCaso(c); ex.hidden = true;
+    if(cab.tagName === 'TR'){ cab.classList.add('aberto'); var tr = document.createElement('tr'); tr.className = 'cx-exp-tr'; tr.setAttribute('data-cx-bloco', pid); var td = document.createElement('td'); td.colSpan = 6; td.appendChild(ex); tr.appendChild(td); cab.parentNode.insertBefore(tr, cab.nextSibling); }
+    else { var bl = cab.parentNode; bl.classList.add('aberto'); bl.appendChild(ex); }
+    if(window.sagaRecolher) sagaRecolher(ex, false); else ex.hidden = false;
+    if($('cxRetorno')) desenharRetorno(c);
+    try{ if(window.atualizarLote) window.atualizarLote(); }catch(e){}
+    var r = cab.getBoundingClientRect(); if(r.top < 70 || r.top > innerHeight * 0.6) window.scrollTo({ top: window.scrollY + r.top - 80, behavior: (document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth') });
+  }
+  function voltarLista(){ if(C.caso) abrirCaso(C.caso); }
+  /* entradas antigas do histórico (do tempo em que o caso abria em outra tela) não mudam mais nada */
+  window.addEventListener('popstate', function(){});
 
   async function enviarMensagem(){
     var c = C.casos[C.caso], ta = $('cxTexto'), b = $('cxEnviar'); if(!c || !ta) return;
