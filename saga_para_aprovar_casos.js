@@ -334,7 +334,8 @@
   function htmlTopo(){
     return '<div class="cx-topo" id="cxTopo">' +
       '<button class="btn" type="button" data-cx-menu="mais" aria-haspopup="true" aria-expanded="' + (C.menu === 'mais') + '">Mais ▾</button>' +
-      '<button class="btn btn-ouro" type="button" data-cx-menu="novo" aria-haspopup="true" aria-expanded="' + (C.menu === 'novo') + '">+ Novo caso</button>' +
+      '<button class="btn btn-ouro" type="button" data-cx-acao="pedir" title="Levantamento, relatório ou documentos: escreva o que quer, escolha a Luísa ou a Renata e, se quiser, os processos">Pedir às agentes</button>' +
+      '<button class="btn" type="button" data-cx-menu="novo" aria-haspopup="true" aria-expanded="' + (C.menu === 'novo') + '">+ Novo caso</button>' +
       (C.menu === 'novo' ? '<div class="cx-menu" role="menu">' +
         '<button type="button" data-cx-acao="subir"><b>Subir autos e pedir a análise</b><span>Vai para Autos para baixar: suba o PDF e toque em "Analisar agora"</span></button>' +
         '<button type="button" data-cx-acao="pedir"><b>Pedir uma petição, relatório ou levantamento</b><span>Escolha a Luísa ou a Renata, o processo e o que quer</span></button>' +
@@ -469,7 +470,7 @@
       (window.htmlPlano ? window.htmlPlano(k) : '') +
       (k.nota_depois ? '<div class="det"><b>Nota de "Depois":</b> ' + esc(k.nota_depois) + '</div>' : '') +
       '<div class="selos">' + seloPrazo(k.prazo) + (k.prioridade === 'urgente' ? '<span class="selo vermelho">Urgente</span>' : '') + (k.situacao === 'depois' ? '<span class="selo">Deixada para depois</span>' : '<span class="selo amarelo">Esperando o "Pode fazer"</span>') + '</div></div>' +
-      (!C.renataAtiva ? '<div class="cx-pausa"><span class="selo amarelo">Renata pausada</span> O pedido fica parado: escolha "Não fazer" ou deixe como está.</div>' : '') +
+      (!C.renataAtiva ? '<div class="cx-pausa"><span class="selo amarelo">Petições da Renata pausadas</span> Este pedido de petição fica parado: escolha "Não fazer" ou deixe como está. Levantamentos, relatórios e documentos ela continua fazendo.</div>' : '') +
       (pode ? '<div class="acoes">' + (C.renataAtiva ? '<button class="btn btn-ouro" type="button" data-cx-pr="fazer" data-id="' + esc(k.id) + '">Aprovar a estratégia (Pode fazer)</button>' +
         (k.situacao !== 'depois' ? '<button class="btn" type="button" data-cx-pr="depois" data-id="' + esc(k.id) + '">Depois</button>' : '') : '') +
         '<button class="btn btn-perigo" type="button" data-cx-pr="nao_fazer" data-id="' + esc(k.id) + '">Não fazer</button></div>' : '') + '</div>';
@@ -477,7 +478,7 @@
   function htmlComAgentes(c){
     var it = [];
     c.pecas.filter(function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }).forEach(function(k){
-      it.push('<div class="cx-item"><span class="t">' + esc(rotPecaAg(k)) + ': ' + esc(k.titulo || PECA_NOME[k.peca] || '') + (!C.renataAtiva ? ' <span class="selo amarelo">Renata pausada</span>' : '') + '</span><span class="d">' +
+      it.push('<div class="cx-item"><span class="t">' + esc(rotPecaAg(k)) + ': ' + esc(k.titulo || PECA_NOME[k.peca] || '') + (!C.renataAtiva ? ' <span class="selo amarelo">Petições da Renata pausadas</span>' : '') + '</span><span class="d">' +
         (k.decidido_em ? 'Liberada por ' + esc(k.decidido_por || '') + ' em ' + esc(dhBR(k.decidido_em)) : 'Desde ' + esc(dhBR(k.desde))) + (k.orientacao ? ' · Orientação: ' + esc(k.orientacao) : '') + '</span>' +
         (k.ultimo_erro ? '<span class="d" style="color:var(--danger,#e5484d)">Erro (' + esc(k.tentativas || 1) + 'ª tentativa): ' + esc(k.ultimo_erro) + '</span>' : '') +
         (window.SagaParaProtocolar && SagaParaProtocolar.botaoOrientar ? '<span>' + SagaParaProtocolar.botaoOrientar(k, window.P.dados && window.P.dados.pode_aprovar) + '</span>' : '') + '</div>');
@@ -533,7 +534,7 @@
     if(c.protEm) agora = '<section class="cx-cx' + (c.retornoFalta ? ' agora' : '') + '" id="cxRetorno" data-pid="' + esc(c.pid) + '"><div class="cx-cxcab"><div><h3>Retorno do processo</h3><small>Data para dar impulso se o processo não se movimentar depois do protocolo</small></div></div><div class="cx-item">Carregando a data sugerida…</div></section>' + agora;
     agora += htmlOnde(c);
     var comAg = htmlComAgentes(c), aju = c.aju.map(function(e){ return window.htmlEntrega(e); }).join('');
-    if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa está fazendo neste caso' + (C.renataAtiva ? ' (e a Renata)' : '') + '</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
+    if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa e a Renata estão fazendo neste caso</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
     if(!agora) agora = '<section class="cx-cx"><div class="cx-vazio">Nada esperando você neste caso.</div></section>';
     var hist = c.dec.slice(0, 12).map(function(e){ return '<div class="cx-item"><span class="t">' + esc(e.titulo || '') + '</span><span class="d">' + esc(e.agente_nome || '') + ' · ' + esc(({ aprovado: 'aprovada', executado: 'aprovada e feita', reprovado: 'reprovada', erro: 'erro ao executar' })[e.situacao] || e.situacao) + (e.decidido_em ? ' em ' + esc(dhBR(e.decidido_em)) + (e.decidido_por ? ' por ' + esc(e.decidido_por) : '') : '') + '</span>' +
         (e.erro ? '<span class="d" style="color:var(--danger,#e5484d)">Erro: ' + esc(e.erro) + '</span>' : '') +
