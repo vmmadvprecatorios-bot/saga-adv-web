@@ -1417,6 +1417,30 @@ function sdRobos(d){
       (r.tela?'<a class="sd-link" href="'+esc(r.tela)+'">Abrir a tela ↗</a>':'')+
       '</div>'+
     '</article>';}).join('')||'<div class="sd-vazio">Nenhum robô encontrado.</div>';
+  sdCartaoUso(el);
+}
+/* Cartão "Uso das agentes" (04/12/2026, blocos 558/559): tokens de hoje e a coleta de hora em hora */
+function sdCartaoUso(el){
+  var hoje=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Maceio',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  function tk(n){n=Number(n||0);return n>=1e6?(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':n>=1e4?Math.round(n/1e3)+' mil':n.toLocaleString('pt-BR');}
+  function pinta(s,resumo,erro,acao,ult){
+    var velho=el.querySelector('[data-robo="agentes_uso"]');if(velho)velho.remove();
+    el.insertAdjacentHTML('beforeend','<article class="sd-card sd-'+s+'" data-robo="agentes_uso"><div class="sd-card-topo"><b>Uso das agentes (tokens)</b>'+sdSit(s)+'</div>'+
+      '<div class="sd-corpo" tabindex="0"><div class="sd-res">'+esc(resumo)+'</div>'+(erro?'<div class="sd-erro"><b>Erro:</b> '+esc(erro)+'</div>':'')+
+      (acao?'<div class="sd-acao"><span>O que acontece agora:</span> '+esc(acao)+'</div>':'')+
+      '<dl class="sd-tempos"><dt>Última coleta</dt><dd>'+sdQuando(ult)+'</dd><dt>Próxima</dt><dd>de hora em hora (tarefa do Diário de bordo)</dd></dl>'+
+      '<a class="sd-link" href="agentes_aprovar.html?uso=1">Abrir o painel ↗</a></div></article>');}
+  Promise.resolve(_sb.rpc('agentes_uso_painel',{p_de:hoje,p_ate:hoje})).then(function(r){
+    if(r.error){pinta('vermelho','Não consegui ler o uso das agentes.',erroTexto(r.error),'Nova leitura em 1 minuto.',null);return;}
+    var d=r.data||{},h=d.hoje||{},j=d.janela||{},ult=d.ultima_coleta,horas=ult?(Date.now()-new Date(ult).getTime())/36e5:null;
+    var res='Hoje: '+tk(h.tokens)+' tokens em '+(h.rodadas||0)+' rodadas (custo equivalente US$ '+Number(h.custo_usd||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+').';
+    if(!ult){pinta('cinza','A coleta do uso ainda não rodou nenhuma vez.','','Quando a tarefa de coleta começar, os números aparecem aqui.',null);return;}
+    if(/rejected/.test(j.status||'')){pinta('vermelho',res,'Limite da janela de 5 horas atingido na última rodada.','As rodadas das agentes param até a janela renovar.',ult);return;}
+    if(horas>12){pinta('vermelho',res,'A coleta está parada há '+Math.round(horas)+' h.','Confira a tarefa "Coleta do uso das agentes" no Diário de bordo.',ult);return;}
+    if(horas>3){pinta('amarelo',res,'A coleta não roda há '+Math.round(horas)+' h (devia ser de hora em hora).','Nova tentativa na próxima hora; se continuar, confira a tarefa no Diário de bordo.',ult);return;}
+    if(/warning/.test(j.status||'')||j.overage){pinta('amarelo',res+' Perto do limite da janela de 5 horas.','','A janela renova '+sdRel(j.renova_em)+'.',ult);return;}
+    pinta('verde',res,'','',ult);
+  },function(e){pinta('vermelho','Não consegui ler o uso das agentes.',erroTexto(e),'Nova leitura em 1 minuto.',null);});
 }
 function sdResumo(d){
   var c={verde:0,amarelo:0,vermelho:0,cinza:0};(d.robos||[]).forEach(function(r){c[SD_SIT[r.situacao]?r.situacao:'cinza']++;});
