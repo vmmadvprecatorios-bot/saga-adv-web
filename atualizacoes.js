@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-03',versao:'202612040053',itens:[
+  'Botão de copiar ao lado do número do processo, do nome do cliente e do CPF nas planilhas do Jurídico e da Captação (lista, cartões e Kanban), Para aprovar, Intimações, Minhas Tarefas, Financeiro, partes do processo na ficha e nas outras listas que mostram o número.',
   'Jurídico e Captação: clicar no nome do cliente (lista, cartões ou Kanban) abre a ficha numa aba nova do navegador; a planilha fica onde estava.',
   'Para aprovar abre direto no modelo que você escolheu (por caso ou o jeito antigo), sem mostrar antes um pedaço do outro.',
   'Para aprovar > Mais > "Uso das agentes": quanto a Luísa e a Renata usam do Claude (por dia, semana e mês), o custo equivalente em reais e dólares, o modelo de cada rotina e as rodadas mais caras, com gráficos e PDF. Também um cartão novo na Saúde do sistema.',

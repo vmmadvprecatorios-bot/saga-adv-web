@@ -929,7 +929,7 @@ function desenharVinc(){
   var box=$('edVinc'),e=S.ed;if(!box||!e)return;
   if(e.pessoa_id||e.processo_id){
     var pr=e.processo_id&&S.procs[e.processo_id];
-    box.innerHTML='<a class="chip cli grande" href="'+esc(hrefFicha(e))+'" data-ficha-ed title="Abrir a ficha do cliente">👤 '+esc(nomeCliente(e))+(pr&&pr.numero?' · '+esc(window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(pr.numero):pr.numero):'')+'</a>'+(pr&&pr.numero?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(pr.numero):''):'')+
+    box.innerHTML='<a class="chip cli grande" href="'+esc(hrefFicha(e))+'" data-ficha-ed title="Abrir a ficha do cliente">👤 '+esc(nomeCliente(e))+(pr&&pr.numero?' · '+esc(window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(pr.numero):pr.numero):'')+'</a>'+(pr&&pr.numero?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(pr.numero,{copiar:true}):''):'')+
       (e.dono?'<button type="button" class="btn vinc-tirar" data-vinc-tirar title="Tirar a ligação com o cliente">Desligar</button>':'');
     return;
   }

@@ -319,7 +319,7 @@
       var sobre=[c.cliente,c.codigo,c.numero?cnj(c.numero):null].filter(Boolean).join(' · ');
       var st=n(c.aguardando)?'<span class="selo amarelo">Aguardando a '+esc(c.agente_nome)+(c.lido_pela_agente?' · ela já leu':' · ainda não leu')+'</span>':'<span class="selo ok">Respondido</span>';
       return '<div class="ax-conv" data-conv="'+esc(c.conversa_id)+'" id="axc-'+esc(c.conversa_id)+'"><div class="ax-conv-cab"><div><b>'+esc(c.agente_nome)+'</b>'+
-        (sobre?' <span class="ax-nota">· '+esc(sobre)+(c.numero&&window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(c.numero):'')+(f?' <a href="'+esc(f)+'">ficha ↗</a>':'')+'</span>':'')+
+        (sobre?' <span class="ax-nota">· '+esc(sobre)+(c.numero&&window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(c.numero,{copiar:true}):'')+(f?' <a href="'+esc(f)+'">ficha ↗</a>':'')+'</span>':'')+
         (c.entrega_titulo?'<div class="ax-nota">Sobre a entrega: '+esc(c.entrega_titulo)+'</div>':'')+'</div>'+
         '<div class="ax-linha">'+st+'<button class="btn" type="button" style="height:28px" data-arquivar="'+(c.arquivada?'0':'1')+'">'+(c.arquivada?'Tirar do arquivo':'Arquivar')+'</button></div></div>'+
         '<div class="ax-msgs">'+(c.mensagens||[]).map(function(m){

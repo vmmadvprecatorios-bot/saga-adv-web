@@ -187,7 +187,7 @@ function desenhar(){
     var f=linkFicha(g.p);
     var tit=g.k==='sem'?'Sem processo':(g.p.cliente||'Cliente');
     // 03/12 (Dr. Victor): número sempre com pontos e traço e com o botão do tribunal
-    var subH=g.k==='sem'?esc('Pedidos sem processo vinculado'):(g.p.numero?'<span class="num-cnj">'+esc(window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(g.p.numero):g.p.numero)+'</span>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(g.p.numero):''):esc('Processo sem número'));
+    var subH=g.k==='sem'?esc('Pedidos sem processo vinculado'):(g.p.numero?'<span class="num-cnj">'+esc(window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(g.p.numero):g.p.numero)+'</span>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(g.p.numero,{copiar:true}):''):esc('Processo sem número'));
     return '<section class="grupo"><div class="grupo-cab"><div><h2>'+esc(tit)+'</h2><small>'+subH+' · '+g.itens.length+' pedido'+(g.itens.length>1?'s':'')+'</small></div>'+
       (f?'<a class="lnk" href="'+esc(f)+'">Abrir ficha ↗</a>':'')+'</div>'+g.itens.map(htmlPedido).join('')+'</section>';
   }).join('');

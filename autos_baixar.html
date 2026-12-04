@@ -192,7 +192,7 @@ function desenharTribunais(){
 }
 function htmlItem(x){
   var f=linkFicha(x),m=x.marca||null,ms=m&&m.situacao;
-  var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=SagaTribunais.icone(x.numero);}catch(e){}
+  var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=SagaTribunais.icone(x.numero,{copiar:true});}catch(e){}
   var selos='<span class="selo trib">'+esc(x.tribunal||'Tribunal não informado')+'</span><span class="selo f'+esc(x.faixa)+'">'+esc(x.motivo)+'</span>';
   if(x.situacao==='a_atualizar'&&x.resumo_em)selos+='<span class="selo amarelo">Resumo de '+esc(dataBR(x.resumo_em))+'</span>';
   if(x.ultima_intimacao&&x.faixa!==3)selos+='<span class="selo">Última intimação '+esc(dataBR(x.ultima_intimacao))+'</span>';

@@ -92,7 +92,7 @@ window.SagaParaProtocolar = (function(){
       ? '<div class="erro-caixa" style="margin-top:6px"><b>' + (pi.situacao === 'erro' ? 'A pasta foi montada com problema.' : 'A montagem da pasta não terminou.') + '</b> ' + esc(pi.erro || 'Toque em "Montar de novo".') + '</div>' : '';
     var semAnexo = !anexos.length && pi.situacao === 'pronta' ? '<div class="det" style="margin-top:4px">A Renata não indicou anexos: só a petição está na pasta. Se a peça cita documentos, junte pelo sistema do tribunal ou peça o ajuste.</div>' : '';
     return '<div class="ped" data-pp-peca="' + esc(k.peca_id) + '"><div style="min-width:0;flex:1"><div class="oque">' + esc(k.titulo) + '</div>' +
-      '<div class="det">' + (k.cliente ? '<b>' + esc(k.cliente) + '</b>' : '') + (k.codigo ? ' · ' + esc(k.codigo) : '') + (k.numero ? ' · <span class="num-cnj">' + esc(cnj(k.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(k.numero) : '') : '') + '</div>' +
+      '<div class="det">' + (k.cliente ? '<b>' + esc(k.cliente) + '</b>' : '') + (k.codigo ? ' · ' + esc(k.codigo) : '') + (k.numero ? ' · <span class="num-cnj">' + esc(cnj(k.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(k.numero,{copiar:true}) : '') : '') + '</div>' +
       '<div class="selos">' + (k.prazo ? '<span class="selo ' + (d < 0 ? 'vermelho' : (d <= 2 ? 'amarelo' : '')) + '">Protocolar até ' + esc(dataBR(k.prazo)) + '</span>' : '<span class="selo">Sem prazo</span>') +
         (k.aprovada_em ? '<span class="selo ok">Aprovada em ' + esc(dataHora(k.aprovada_em)) + '</span>' : '') + seloSituacao(pi) + '</div>' +
       problema + lista + semAnexo + '</div>' +

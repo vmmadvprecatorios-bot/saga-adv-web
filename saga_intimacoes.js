@@ -656,7 +656,7 @@
       htmlAdvogados(i)+
       '<div class="si-proc"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar o número do processo">'+ICO_COPIAR+'</button>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(i.numero_processo||cnj(i)):'')+'</div>'+
       htmlRecurso(i)+
-      '<div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+'</div>'+
+      '<div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+(cli&&window.sagaIconeCopiar?sagaIconeCopiar(cli,'Nome'):'')+'</div>'+
       '<div class="si-doc">'+esc([i.tipo_documento,i.orgao].filter(Boolean).join(' · '))+'</div>'+
       htmlLuisa(i)+
       (i.resumo&&!opc.compacto?'<div class="si-res">'+esc(i.resumo)+'</div>':'')+
@@ -896,7 +896,7 @@
       return '<tr data-int="'+esc(i.id)+'" class="'+(i.concluida?'concluida':'')+'"><td><button class="si-chk'+(i.concluida?' on':'')+'" type="button" data-chk title="'+(i.concluida?'Reabrir':'Concluir')+'">'+(i.concluida?'✓':'')+'</button></td>'+
         '<td style="white-space:nowrap">'+dataBR(i.data_disponibilizacao,'Sem data')+'</td>'+
         '<td style="white-space:nowrap"><span class="si-proc" style="margin:0"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar">'+ICO_COPIAR+'</button>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(i.numero_processo||cnj(i)):'')+'</span><div class="si-sub">'+esc(i.classe||'')+'</div></td>'+
-        '<td><div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+'</div>'+(cli?'<div class="si-sub">Cliente do SAGA</div>':'')+'</td>'+
+        '<td><div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+(cli&&window.sagaIconeCopiar?sagaIconeCopiar(cli,'Nome'):'')+'</div>'+(cli?'<div class="si-sub">Cliente do SAGA</div>':'')+'</td>'+
         '<td><b>'+esc(siglaExibida(j.sigla))+'</b><div class="si-sub">'+esc(j.rotulo)+'</div><div class="si-sub">'+esc(i.orgao||'')+'</div></td>'+
         '<td>'+esc(i.tipo_documento||i.tipo_comunicacao||'')+'</td>'+
         '<td>'+esc(advogadosDe(i).map(primeiroNome).join(' + ')||'Não informados')+'</td>'+
@@ -1186,7 +1186,7 @@
     document.getElementById('siPrazo').value=i.prazo||'';
     S.prazoTexto=null;S.sugestao=null;if(S.provSug&&S.provSug.id!==i.id)S.provSug=null;document.getElementById('siSugPrazo').replaceChildren();ligarPrazos();
     definirEtiqueta(i.etiqueta||'',i.etiqueta_cor||(i.etiqueta?corEtiqueta(i.etiqueta):'#e5484d'));
-    var partes=(i.partes||[]).map(function(p){return '<span class="si-cli">'+esc(p.nome)+'</span>'+(p.polo?' <span class="si-sub" style="display:inline">('+(p.polo==='A'?'polo ativo':p.polo==='P'?'polo passivo':esc(p.polo))+')</span>':'');}).join('<br>');
+    var partes=(i.partes||[]).map(function(p){return '<span class="si-cli">'+esc(p.nome)+'</span>'+(p.nome&&window.sagaIconeCopiar?sagaIconeCopiar(p.nome,'Nome'):'')+(p.polo?' <span class="si-sub" style="display:inline">('+(p.polo==='A'?'polo ativo':p.polo==='P'?'polo passivo':esc(p.polo))+')</span>':'');}).join('<br>');
     var advs=(i.advogados||[]).map(function(a){return esc(a.nome)+' (OAB '+esc(a.numero_oab)+'/'+esc(a.uf_oab)+')';}).join('<br>');
     var dados=[['Justiça',esc(siglaExibida(j.sigla)+' · '+j.rotulo)],['Classe',esc(i.classe||'Não informada')],['Partes intimadas',partes||'Não informadas'],['Advogados',advs||'Não informados'],['Do escritório',esc(advogadosDe(i).map(nomeUsuario).join(', ')||'Nenhum advogado do escritório identificado')],['Origem',i.fonte==='email'?'E-mail (radar)':'CNJ · Diário de Justiça Eletrônico Nacional']];
     var reps=(S.repetidas&&S.repetidas[i.id])||[];

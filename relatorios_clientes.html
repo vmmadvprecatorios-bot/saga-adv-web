@@ -204,7 +204,7 @@ function htmlNome(x){
 }
 function htmlNumero(x){
   if(!x.numero)return '<span class="mini">Sem número</span>';
-  var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=' '+SagaTribunais.icone(x.numero);}catch(e){}
+  var ic='';try{if(window.SagaTribunais&&SagaTribunais.icone)ic=' '+SagaTribunais.icone(x.numero,{copiar:true});}catch(e){}
   return '<span class="num-cnj">'+esc(SagaRelatorios.cnj(x.numero))+'</span>'+ic;
 }
 // 24/11 (Dr. Victor): paginação comum (saga_paginacao.js) na Lista e nos Cartões; R.pag continua contando de 0

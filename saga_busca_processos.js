@@ -29,7 +29,7 @@
   function dataHora(t){ if(!t) return '—'; var d = new Date(t); if(isNaN(d)) return '—'; return d.toLocaleString('pt-BR', { timeZone: 'America/Maceio', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ''); }
   function dataBR(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function fichaUrl(a){ return FICHA + '?pessoa_id=' + encodeURIComponent(a.pessoa_id || '') + (a.processo_id ? '&processo_id=' + encodeURIComponent(a.processo_id) : ''); }
-  function trib(num){ try{ return window.SagaTribunais ? window.SagaTribunais.icone(num) : ''; }catch(e){ return ''; } }
+  function trib(num){ try{ return window.SagaTribunais ? window.SagaTribunais.icone(num,{copiar:true}) : ''; }catch(e){ return ''; } }
   var FONTE = { djen: 'DJEN (CNJ)', trf5_prc: 'Precatórios TRF5', trf5_rpv: 'RPV TRF5' };
   var SIT = { na_fila: 'na fila', buscando: 'buscando agora', feito: 'buscado', erro: 'com erro', tem_numero: 'já tem número' };
 
