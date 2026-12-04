@@ -1073,3 +1073,9 @@ html body :is(.filter-pill:is(.active,.ativo,.ativa,[aria-pressed=true],[aria-se
 html body :is(.btn-gen-excluir,.btn-danger-solid,.btn-perigo,.btn-danger,.btn-excluir,.perigo,.danger):not(#_a):not(#_b):not(#_c){background:transparent!important;border:1px solid transparent!important;color:color-mix(in srgb,var(--danger) 78%,var(--text))!important}
 html body :is(.btn-gen-excluir,.btn-danger-solid,.btn-perigo,.btn-danger,.btn-excluir,.perigo,.danger):not(#_a):not(#_b):not(#_c):hover{background:color-mix(in srgb,var(--danger) 12%,transparent)!important}
 /* ===== fim dos BOTÕES, OPÇÃO E ===== */
+
+/* ===== TEXTO DAS AGENTES EM PARÁGRAFOS (03/12/2026, Dr. Victor: "quero parágrafos, a linha não pode ficar muito grande") =====
+   As quebras de linha que a Luísa e a Renata escrevem (comentários, o que é / o que fazer / conferir em Para aprovar) aparecem
+   como parágrafos, e a linha do texto corrido não passa de ~80 letras. */
+dl.campos dd{white-space:pre-line;max-width:80ch}
+.saga-texto>p,.saga-texto>ul,.saga-texto>ol{max-width:80ch}
