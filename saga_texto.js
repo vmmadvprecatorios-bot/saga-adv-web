@@ -71,8 +71,17 @@
   function textoDoHtml(html){var d=document.createElement('div');d.innerHTML=html;return (d.textContent||'').replace(/ /g,' ').trim();}
   function ehFormatado(s){return /^\s*<(p|ul|ol)[\s>]/i.test(String(s||''));}
   // texto simples (comentários antigos): cada linha vira um parágrafo; o espaço entre parágrafos vem do estilo
+  // 03/12 (Dr. Victor: "quero parágrafos"): linhas seguidas começando com "- " viram uma lista (sem espaço grande entre os itens)
   function deTextoSimples(s){
-    return String(s==null?'':s).replace(/\r\n?/g,'\n').split('\n').filter(function(l){return l.trim()!=='';}).map(function(l){return '<p>'+esc(l)+'</p>';}).join('');
+    var linhas=String(s==null?'':s).replace(/\r\n?/g,'\n').split('\n').filter(function(l){return l.trim()!=='';}),out='',lista=false;
+    linhas.forEach(function(l){
+      var m=l.match(/^\s*[-•]\s+(.*)$/);
+      if(m){if(!lista){out+='<ul>';lista=true;}out+='<li>'+esc(m[1])+'</li>';return;}
+      if(lista){out+='</ul>';lista=false;}
+      out+='<p>'+esc(l)+'</p>';
+    });
+    if(lista)out+='</ul>';
+    return out;
   }
   function paraHtml(conteudo){return ehFormatado(conteudo)?limpar(conteudo):deTextoSimples(conteudo);}
   // destaca @menções dentro do texto já limpo
