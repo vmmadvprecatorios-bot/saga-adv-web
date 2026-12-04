@@ -18,7 +18,15 @@ var CORES_TEXTO={preto:[0,0,0],azul:[0.07,0.16,0.36],vermelho:[0.75,0.1,0.1]};
 var E={docs:[],paginas:[],sel:new Set(),numeracao:null,historico:[],seq:0,origem:null,nomeTocado:false,trabalhando:false,pendente:false,tela:'inicio',ferr:null,resultado:null};
 
 function $(id){return document.getElementById(id);}
-function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function esc(v){if(window.sagaEsc)return window.sagaEsc(v);var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');}
+function motivoErroEditor(erro){
+  if(!erro)return 'O sistema não informou o motivo';
+  var codigo=erro.code||erro.statusCode||erro.status;
+  if(!erro.code&&erro.statusCode)erro=Object.assign({},erro,{message:erro.message,code:erro.statusCode});
+  if(window.sagaErroBanco)return window.sagaErroBanco(erro);
+  var mensagem=String(erro.message||erro.error_description||erro.details||erro).replace(/[.\s]+$/,'');
+  return mensagem+(codigo?' (código '+codigo+')':'');
+}
 function semMovimento(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
 function toast(msg,tipo){var w=$('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.textContent=msg;w.appendChild(t);setTimeout(function(){t.remove();},5200);}
 function tamanhoTxt(b){if(b==null)return '';if(b<1024)return b+' B';if(b<1024*1024)return (b/1024).toFixed(0)+' KB';return (b/1024/1024).toFixed(b<10*1024*1024?2:1).replace('.',',')+' MB';}
@@ -53,10 +61,10 @@ function aviso(tipo,titulo,texto,acoes){
 function tirarAviso(el){if(window.sagaRecolher)window.sagaRecolher(el,true,function(){el.remove();});else el.remove();}
 function motivoPdfjs(e){
   var n=(e&&e.name)||'',m=(e&&e.message)||String(e||'');
-  if(n==='InvalidPDFException')return 'o arquivo não é um PDF válido ou está corrompido (estrutura do PDF não encontrada). Peça uma cópia nova a quem enviou ou baixe de novo do tribunal.';
-  if(n==='MissingPDFException')return 'o arquivo está vazio ou não foi encontrado.';
+  if(n==='InvalidPDFException')return 'O leitor não encontrou a estrutura de um PDF válido. O arquivo pode estar corrompido. Peça uma nova cópia a quem enviou ou baixe o documento de novo do tribunal.';
+  if(n==='MissingPDFException')return 'O arquivo está vazio ou não foi encontrado.';
   if(n==='UnexpectedResponseException')return 'o arquivo não pôde ser lido ('+m+').';
-  return 'erro ao ler o PDF: '+m;
+  return 'O leitor não conseguiu abrir o PDF: '+m;
 }
 
 /* ---------- abrir arquivos ---------- */
@@ -66,18 +74,18 @@ async function abrirArquivos(lista){
   for(var i=0;i<arqs.length;i++){
     var f=arqs[i];
     if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){
-      aviso('erro','"'+f.name+'" não foi aberto.','Motivo: não é um arquivo PDF (o editor só abre .pdf). Para imagem ou Word, gere o PDF antes.');continue;
+      aviso('erro','"'+f.name+'" não foi aberto.','Motivo: O arquivo não está no formato PDF. Se for uma imagem ou um documento do Word, converta-o em PDF antes.');continue;
     }
     var bytes;
-    try{bytes=new Uint8Array(await f.arrayBuffer());}catch(e){aviso('erro','"'+f.name+'" não foi aberto.','Motivo: o navegador não conseguiu ler o arquivo do computador ('+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+').');continue;}
+    try{bytes=new Uint8Array(await f.arrayBuffer());}catch(e){aviso('erro','"'+f.name+'" não foi aberto.','Motivo: o navegador não conseguiu ler o arquivo do computador ('+motivoErroEditor(e)+').');continue;}
     await abrirBytes(bytes,f.name,null);
   }
 }
 async function abrirBytes(bytes,nome,senha,origem){
   var pdfjs;
-  try{pdfjs=await carregarPdfjs();}catch(e){aviso('erro','O leitor de PDF não carregou.','Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Atualize a página (F5); se continuar, avise o administrador.');return false;}
+  try{pdfjs=await carregarPdfjs();}catch(e){aviso('erro','O leitor de PDF não carregou.','Motivo: '+motivoErroEditor(e)+'. Atualize a página (F5). Se a falha continuar, avise o administrador.');return false;}
   if(bytes.length<5||String.fromCharCode.apply(null,bytes.subarray(0,1024).filter(function(c){return c<128;})).indexOf('%PDF')<0){
-    aviso('erro','"'+nome+'" não foi aberto.','Motivo: o arquivo não começa como um PDF (pode estar corrompido, ser outro formato com a extensão .pdf ou ter vindo pela metade). Baixe de novo.');return false;
+    aviso('erro','"'+nome+'" não foi aberto.','Motivo: O arquivo está incompleto, corrompido ou tem a extensão .pdf, mas está em outro formato. Baixe de novo.');return false;
   }
   var pdf;
   try{pdf=await pdfjs.getDocument({data:bytes.slice(),password:senha||undefined,isEvalSupported:false}).promise;}
@@ -93,10 +101,10 @@ async function abrirBytes(bytes,nome,senha,origem){
       var m=(e&&e.message)||'';
       if(/encrypt/i.test(m)){
         motivoImg='tem trava de edição do autor';
-        aviso('atencao','"'+nome+'" tem trava de edição colocada por quem gerou o PDF.','Dá para ler, mas não para copiar as páginas como estão. O editor vai usar as páginas como imagem no PDF novo (o texto delas deixa de ser selecionável). Se precisar do texto, peça o arquivo sem a trava.');
+        aviso('atencao','"'+nome+'" tem uma restrição de edição.','Você pode ler o arquivo. As páginas serão usadas como imagens no novo PDF, e o texto não poderá ser selecionado. Se precisar selecionar o texto, peça um arquivo sem a restrição.');
       }else{
         motivoImg='estrutura com defeito';
-        aviso('atencao','"'+nome+'" tem defeito na estrutura do PDF.','O leitor conseguiu mostrar as páginas, mas a montagem do PDF novo não (motivo técnico: '+m+'). As páginas vão como imagem no PDF novo.');
+        aviso('atencao','"'+nome+'" tem defeito na estrutura do PDF.','O leitor conseguiu mostrar as páginas, mas não conseguiu copiá-las para o novo PDF. Motivo: '+m+'. As páginas serão usadas como imagens no novo PDF.');
       }
     }
   }
@@ -105,7 +113,7 @@ async function abrirBytes(bytes,nome,senha,origem){
   var pend=E.pendente;guardarHistorico();E.pendente=pend||E.docs.length>1;
   for(var i=1;i<=pdf.numPages;i++){
     var pg;
-    try{pg=await pdf.getPage(i);}catch(e){aviso('erro','Página '+i+' de "'+nome+'" não abriu.','Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'. As outras páginas foram abertas.');continue;}
+    try{pg=await pdf.getPage(i);}catch(e){aviso('erro','Página '+i+' de "'+nome+'" não abriu.','Motivo: '+motivoErroEditor(e)+'. As outras páginas foram abertas.');continue;}
     var v=pg.view;
     E.paginas.push({id:novoId(),doc:doc,idx:i-1,rotIntr:((pg.rotate||0)%360+360)%360,rotUser:0,x1:v[0],y1:v[1],w:v[2]-v[0],h:v[3]-v[1],anot:[],definitiva:true});
   }
@@ -123,8 +131,8 @@ function nomeSugerido(){
 var _senhaPend=null;
 function pedirSenha(bytes,nome,errada,origem){
   _senhaPend={bytes:bytes,nome:nome,origem:origem};
-  $('jSenhaSub').textContent='"'+nome+'" pede uma senha para abrir. Sem ela não dá para ver as páginas.';
-  $('senhaErro').textContent=errada?'Senha errada. Confira maiúsculas e minúsculas e tente de novo.':'';
+  $('jSenhaSub').textContent='"'+nome+'" exige uma senha para abrir. Digite a senha do PDF para ver as páginas.';
+  $('senhaErro').textContent=errada?'Senha incorreta. Confira as maiúsculas e minúsculas e tente de novo.':'';
   $('senhaCampo').value='';
   abrirJanela('jSenha');setTimeout(function(){$('senhaCampo').focus();},60);
 }
@@ -135,7 +143,7 @@ async function confirmarSenha(){
   await abrirBytes(p.bytes,p.nome,s,p.origem);
 }
 function cancelarSenha(){
-  if(_senhaPend){aviso('erro','"'+_senhaPend.nome+'" não foi aberto.','Motivo: o PDF é protegido por senha e a senha não foi digitada.');_senhaPend=null;}
+  if(_senhaPend){aviso('erro','"'+_senhaPend.nome+'" não foi aberto.','Motivo: o PDF é protegido por senha, e a senha não foi informada.');_senhaPend=null;}
 }
 
 /* ---------- histórico (desfazer) ---------- */
@@ -189,7 +197,7 @@ function criarCartao(p){
     +'<div class="acoes-pg">'
     +'<button type="button" data-a="girarD" title="Girar para a direita"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 9a8 8 0 10-2 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     +'<button type="button" data-a="editar" title="Escrever texto ou tapar área"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>'
-    +'<button type="button" data-a="tirar" title="Tirar esta página"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+    +'<button type="button" data-a="tirar" title="Remover esta página"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     +'</div>'
     +'<div class="folha"><span class="carregando">Abrindo…</span></div>'
     +'<span class="editada" hidden>✎ editada</span>'
@@ -228,7 +236,7 @@ async function renderMini(el,p){
     if(chaveMini(p)!==chave)return;
     var folha=el.querySelector('.folha');folha.innerHTML='';folha.appendChild(novo);
   }catch(e){
-    var f=el.querySelector('.folha');f.innerHTML='<span class="carregando" style="color:var(--danger,#e5484d);padding:8px;text-align:center">Não consegui mostrar esta página: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'</span>';
+    var f=el.querySelector('.folha');f.innerHTML='<span class="carregando" style="color:var(--danger,#e5484d);padding:8px;text-align:center">Não foi possível mostrar esta página. Motivo: '+esc(motivoErroEditor(e))+'</span>';
   }
 }
 function desenharResumo(){
@@ -243,7 +251,7 @@ function desenharResumo(){
     var np=E.paginas.filter(function(p){return p.doc===d;}).length;
     return '<span class="arq"><span class="letra">'+esc(d.letra)+'</span><span class="nm" title="'+esc(d.nome)+'">'+esc(d.nome)+'</span><small>'+np+' pág. · '+tamanhoTxt(d.tamanho)+'</small>'
       +(d.rasterizar?'<span class="selo-img" title="As páginas deste arquivo entram como imagem: '+esc(d.motivoImg)+'">vai como imagem</span>':'')
-      +'<button type="button" data-tirar-doc="'+esc(d.id)+'" title="Tirar este arquivo" aria-label="Tirar este arquivo">×</button></span>';
+      +'<button type="button" data-tirar-doc="'+esc(d.id)+'" title="Remover este arquivo" aria-label="Remover este arquivo">×</button></span>';
   }).join('');
   $('tMarcarTodas').textContent=m&&m===n?'Desmarcar':'Marcar todas';
   $('bTirar').disabled=!m;$('bExtrair').disabled=!m;
@@ -272,7 +280,7 @@ function tirar(lista){
   var feito=function(){E.paginas=E.paginas.filter(function(p){return !ids.has(p.id);});ids.forEach(function(id){E.sel.delete(id);});desenhar(true);};
   if(semMovimento()||!els.length){feito();}
   else{els.forEach(function(el){el.style.transition='opacity 240ms ease,transform 260ms '+CURVA;el.style.opacity='0';el.style.transform='scale(.86)';});setTimeout(feito,250);}
-  toast(lista.length===1?'Página tirada. "Desfazer" traz de volta.':lista.length+' páginas tiradas. "Desfazer" traz de volta.');
+  toast(lista.length===1?'Página removida. Use "Desfazer" para restaurá-la.':lista.length+' páginas removidas. Use "Desfazer" para restaurá-las.');
 }
 function moverPara(p,novoIdx){
   var i=E.paginas.indexOf(p);if(i<0)return;
@@ -521,8 +529,8 @@ function baixarBytes(bytes,nome,tipo){
   setTimeout(function(){URL.revokeObjectURL(url);},4000);
 }
 function falhaMontar(e,oque){
-  var m=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||String(e||'erro desconhecido');
-  aviso('erro','Não consegui '+oque+'.','Motivo: '+m+'. Nada foi baixado. Tente de novo; se o erro continuar, avise o administrador com esta mensagem.');
+  var m=motivoErroEditor(e);
+  aviso('erro','Não foi possível '+oque+'.','Motivo: '+m+'. O arquivo não foi baixado. Tente de novo. Se a falha continuar, avise o administrador e mostre esta mensagem.');
 }
 async function trabalhar(botao,fn){
   if(E.trabalhando)return;E.trabalhando=true;
@@ -561,11 +569,11 @@ function lerIntervalos(txt,total){
   if(!partes.length)throw new Error('Escreva pelo menos um intervalo. Ex.: 1-3, 5');
   return partes.map(function(s){
     var m=s.match(/^(\d+)\s*(?:-|a|até)\s*(\d+)$/i)||s.match(/^(\d+)$/);
-    if(!m)throw new Error('"'+s+'" não é um intervalo. Use números e traço, ex.: 1-3');
+    if(!m)throw new Error('"'+s+'" não é um intervalo válido. Use números separados por hífen, como 1-3.');
     var a=parseInt(m[1],10),b=m[2]?parseInt(m[2],10):a;
     if(a<1||b<1)throw new Error('"'+s+'": as páginas começam em 1.');
-    if(a>total||b>total)throw new Error('"'+s+'": o documento tem só '+total+' páginas.');
-    if(b<a)throw new Error('"'+s+'": o começo é maior que o fim.');
+    if(a>total||b>total)throw new Error('"'+s+'": o documento tem apenas '+total+' páginas.');
+    if(b<a)throw new Error('"'+s+'": a página inicial vem depois da página final.');
     return [a,b];
   });
 }
@@ -573,7 +581,7 @@ function gruposSeparar(){
   var tipo=document.querySelector('input[name="sep"]:checked').value,n=E.paginas.length;
   if(tipo==='cada')return E.paginas.map(function(p,i){return {nome:'pagina '+(i+1),pags:[p]};});
   if(tipo==='blocos'){
-    var k=parseInt($('sepBlocos').value,10);if(!(k>=1))throw new Error('Diga de quantas em quantas páginas (1 ou mais).');
+    var k=parseInt($('sepBlocos').value,10);if(!(k>=1))throw new Error('Informe quantas páginas devem ficar em cada arquivo (pelo menos 1).');
     var g=[];for(var i=0;i<n;i+=k){var fim=Math.min(n,i+k);g.push({nome:'paginas '+(i+1)+(fim>i+1?'-'+fim:''),pags:E.paginas.slice(i,fim)});}return g;
   }
   return lerIntervalos($('sepIntervalos').value,n).map(function(r){return {nome:'paginas '+r[0]+(r[1]>r[0]?'-'+r[1]:''),pags:E.paginas.slice(r[0]-1,r[1])};});
@@ -596,8 +604,8 @@ async function separar(){
     }
     progresso(prog,1,1,'Pronto.');
     fecharJanela('jSeparar');
-    mostrarResultado({titulo:'PDF separado',detalhe:arquivos.length+' arquivo'+(arquivos.length>1?'s':'')+'. "Baixar" traz todos juntos num .zip; cada um também tem o seu botão.',zip:base+' (separado).zip',arquivos:arquivos.map(function(a,i){return {nome:a.nome,bytes:a.bytes,tipo:'application/pdf',paginas:g[i].pags.length};})});
-  }catch(e){$('sepErro').textContent='Não consegui separar. Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Nada foi baixado.';}
+    mostrarResultado({titulo:'PDF separado',detalhe:arquivos.length+' arquivo'+(arquivos.length>1?'s':'')+'. Use "Baixar" para obter todos os arquivos em um ZIP, ou baixe cada um separadamente.',zip:base+' (separado).zip',arquivos:arquivos.map(function(a,i){return {nome:a.nome,bytes:a.bytes,tipo:'application/pdf',paginas:g[i].pags.length};})});
+  }catch(e){$('sepErro').textContent='Não foi possível separar o PDF. Motivo: '+motivoErroEditor(e)+'. Nada foi baixado.';}
   finally{prog.classList.remove('ativo');$('sepOk').disabled=false;}
 }
 function progresso(el,i,n,txt){el.querySelector('i').style.width=(n?Math.round(i/n*100):0)+'%';el.querySelector('small').textContent=txt||'';}
@@ -645,7 +653,7 @@ function salvarNumerar(){
   guardarHistorico();
   E.numeracao={formato:valorPill('numFormato')||'n',pos:valorPill('numPos')||'centro',inicio:Math.max(0,parseInt($('numInicio').value,10)||1),tam:Math.max(6,Math.min(24,parseInt($('numTam').value,10)||10)),capa:$('numCapa').checked};
   fecharJanela('jNumerar');desenharResumo();
-  if(E.ferr==='numerar')gerarTudo();else toast('Numeração ligada: entra no PDF ao gerar ("Gerar o PDF").');
+  if(E.ferr==='numerar')gerarTudo();else toast('Numeração definida. Ela será aplicada ao gerar o PDF.');
 }
 
 /* ---------- comprimir (16/11: refeito) ----------
@@ -803,7 +811,7 @@ async function calcularComp(){
         :'<b style="color:var(--warning,#d97706)">Este arquivo já está otimizado: comprimir não reduz.</b> O melhor resultado foi '+tamanhoTxt(melhor.bytes.length)+'. '+(orig?'Vamos manter o ORIGINAL, sem mudança.':'Vamos usar o PDF sem compressão.')+(nivel!=='forte'&&nivel!=='imagem'?' Se quiser tentar mais forte, escolha "Forte" e calcule de novo.':''))+'</div>';
     $('compResultado').hidden=false;$('compBaixar').disabled=false;
     $('compBaixar').textContent=ganhou?'Usar o comprimido':'Continuar com o original';
-  }catch(e){$('compErro').textContent='Não consegui comprimir. Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Nada mudou.';}
+  }catch(e){$('compErro').textContent='Não foi possível comprimir o PDF. Motivo: '+motivoErroEditor(e)+'. Nada mudou.';}
   finally{prog.classList.remove('ativo');$('compCalc').disabled=false;}
 }
 function baixarComp(){
@@ -844,7 +852,7 @@ async function desenharPalco(){
     cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
     cv.style.width=Math.round(vp.width/dpr)+'px';cv.style.height=Math.round(vp.height/dpr)+'px';
     await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-  }catch(e){toast('Não consegui mostrar a página: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro'),'error');}
+  }catch(e){toast('Não foi possível mostrar a página. Motivo: '+motivoErroEditor(e),'error');}
   desenharCamada();
 }
 function desenharCamada(){
@@ -866,7 +874,7 @@ function desenharCamada(){
   cam.classList.toggle('modo-mover',ED.ferr==='mover');
   var s=ED.sel;
   $('edTirarSel').disabled=!s;
-  $('edSelInfo').textContent=s?(s.tipo==='tarja'?'Tarja '+(s.cor==='preto'?'preta':'branca')+'. Arraste para mudar de lugar.':'Texto: "'+(s.texto.length>40?s.texto.slice(0,40)+'…':s.texto)+'". Mude o texto, o tamanho e a cor ao lado; arraste para mudar de lugar.'):'Nada escolhido. Use "Mover" e clique num texto ou tarja.';
+  $('edSelInfo').textContent=s?(s.tipo==='tarja'?'Tarja '+(s.cor==='preto'?'preta':'branca')+'. Arraste para mudar de lugar.':'Texto: "'+(s.texto.length>40?s.texto.slice(0,40)+'…':s.texto)+'". Mude o texto, o tamanho e a cor ao lado; arraste para mudar de lugar.'):'Nenhum item selecionado. Use "Mover" e clique em um texto ou em uma tarja.';
 }
 function escolherFerr(v){
   ED.ferr=v;escolherPill('edFerr',v);
@@ -955,7 +963,7 @@ async function abrirDaFicha(docId){
     var u=await _sb.storage.from(BUCKET).createSignedUrl(d.caminho_storage,300);
     if(u.error||!u.data)throw (u.error||new Error('não foi possível abrir o arquivo no armazenamento'));
     var resp=await fetch(u.data.signedUrl,{cache:'no-store'});
-    if(!resp.ok)throw new Error('o armazenamento respondeu erro '+resp.status);
+    if(!resp.ok)throw new Error('Não foi possível baixar o arquivo do armazenamento (código '+resp.status+')');
     var bytes=new Uint8Array(await resp.arrayBuffer());
     tirarAviso(av);
     E.origem=d;
@@ -967,7 +975,7 @@ async function abrirDaFicha(docId){
     }
   }catch(e){
     tirarAviso(av);
-    aviso('erro','Não consegui abrir o documento da ficha.','Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Baixe o documento na ficha e arraste para cá.');
+    aviso('erro','Não foi possível abrir o documento da ficha.','Motivo: '+motivoErroEditor(e)+'. Baixe o documento na ficha e arraste para cá.');
   }
 }
 /* =====================================================================
@@ -994,10 +1002,10 @@ var FERR=[
   {k:'juntar',g:'Organizar',nome:'Juntar PDFs',desc:'Vários PDFs num só, na ordem que você escolher.',aceita:'pdf',botao:'Juntar e gerar o PDF',pronto:'PDFs juntados',dica:'Use "Mais PDFs" para acrescentar e arraste as páginas para a ordem certa.'},
   {k:'separar',g:'Organizar',nome:'Separar PDF',desc:'Cada página, intervalos (1-3, 5) ou de tantas em tantas.',aceita:'pdf',botao:'Separar…',abre:'separar',dica:'Escolha como separar. Vários arquivos vêm juntos num .zip.'},
   {k:'extrair',g:'Organizar',nome:'Extrair páginas',desc:'Um PDF novo só com as páginas que você marcar.',aceita:'pdf',botao:'Extrair as marcadas',pronto:'Páginas extraídas',dica:'Clique nas páginas que quer levar (ficam marcadas) e depois em "Extrair as marcadas".'},
-  {k:'tirar',g:'Organizar',nome:'Tirar páginas',desc:'Apagar do PDF as páginas que não servem.',aceita:'pdf',botao:'Gerar o PDF sem elas',pronto:'Páginas tiradas',dica:'Marque as páginas e clique em "Tirar marcadas" (ou na lixeira de cada página).'},
+  {k:'tirar',g:'Organizar',nome:'Remover páginas',desc:'Retire do PDF as páginas que você não precisa.',aceita:'pdf',botao:'Gerar o PDF sem elas',pronto:'Páginas removidas',dica:'Marque as páginas e clique em "Remover marcadas". Você também pode usar a lixeira de cada página.'},
   {k:'girar',g:'Organizar',nome:'Girar páginas',desc:'Pôr em pé a página escaneada de lado.',aceita:'pdf',botao:'Gerar o PDF',pronto:'Páginas giradas',dica:'Use a seta de cada página, ou marque várias e use "Girar à esq./dir.".'},
   {k:'organizar',g:'Organizar',nome:'Reordenar páginas',desc:'Arrastar as páginas para a ordem certa.',aceita:'pdf',botao:'Gerar o PDF',pronto:'PDF reorganizado',dica:'Arraste as páginas (no celular, segure e arraste, ou use as setinhas ‹ ›).'},
-  {k:'numerar',g:'Editar',nome:'Numerar páginas',desc:'1, 1 / 10, Página 1 de 10 ou Fls. 1; capa sem número.',aceita:'pdf',botao:'Gerar o PDF numerado',pronto:'PDF numerado',abre:'numerar',dica:'Escolha o formato do número; depois clique em "Gerar o PDF numerado".'},
+  {k:'numerar',g:'Editar',nome:'Numerar páginas',desc:'1, 1 / 10, Página 1 de 10 ou Fls. 1; capa sem número.',aceita:'pdf',botao:'Gerar o PDF numerado',pronto:'PDF numerado',abre:'numerar',dica:'Escolha o formato e a posição do número. Depois, clique em "Gerar o PDF numerado".'},
   {k:'escrever',g:'Editar',nome:'Escrever ou tapar',desc:'Pôr um texto, ou cobrir assinatura, CPF ou dado sigiloso.',aceita:'pdf',botao:'Gerar o PDF',pronto:'PDF editado',dica:'Clique no lápis da página para escrever ou tapar uma área.'},
   {k:'comprimir',g:'Otimizar',nome:'Comprimir PDF',desc:'Reduzir o tamanho, mantendo o texto. Se não diminuir, avisa.',aceita:'pdf',botao:'Comprimir…',abre:'comprimir',dica:'Escolha o nível e clique em "Calcular".'},
   {k:'word',g:'Converter',nome:'Word para PDF',desc:'Arquivo .docx vira PDF aqui mesmo, sem ir para site nenhum.',aceita:'docx'},
@@ -1051,7 +1059,7 @@ async function receberArquivos(lista){
   if(imgs.length){abrirImagens(imgs);}
   if(pdfs.length){
     var antes=E.paginas.length;
-    for(var j=0;j<pdfs.length;j++){var by;try{by=new Uint8Array(await pdfs[j].arrayBuffer());}catch(e){aviso('erro','"'+pdfs[j].name+'" não foi aberto.','Motivo: o navegador não conseguiu ler o arquivo ('+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+').');continue;}await abrirBytes(by,pdfs[j].name,null);}
+    for(var j=0;j<pdfs.length;j++){var by;try{by=new Uint8Array(await pdfs[j].arrayBuffer());}catch(e){aviso('erro','"'+pdfs[j].name+'" não foi aberto.','Motivo: o navegador não conseguiu ler o arquivo ('+motivoErroEditor(e)+').');continue;}await abrirBytes(by,pdfs[j].name,null);}
     if(E.paginas.length>antes){
       if(E.tela!=='trabalho'||k)entrarTrabalho(k||(E.docs.length>1?'juntar':(E.ferr||'organizar')));
     }
@@ -1089,7 +1097,7 @@ function limparTrabalho(){
 /* ---------- Word → PDF ---------- */
 async function converterWord(file){
   if(!window.SagaWordPdf){aviso('erro','O conversor de Word não carregou.','Atualize a página (F5). Se continuar, avise o administrador.');return;}
-  var prog=$('cvProg');$('jConverterSub').textContent='"'+file.name+'" · tudo neste computador: o arquivo não vai para nenhum site.';
+  var prog=$('cvProg');$('jConverterSub').textContent='"'+file.name+'". A conversão acontece no navegador, neste aparelho.';
   progresso(prog,0,1,'Lendo o arquivo…');abrirJanela('jConverter');
   try{
     var bytes=new Uint8Array(await file.arrayBuffer());
@@ -1102,7 +1110,7 @@ async function converterWord(file){
       arquivos:[{nome:nome,bytes:r.bytes,tipo:'application/pdf',paginas:r.paginas}]});
   }catch(e){
     fecharJanela('jConverter');
-    aviso('erro','"'+file.name+'" não foi convertido.','Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Alternativa: abra no Word e use Arquivo > Salvar como > PDF; depois traga o PDF para cá.');
+    aviso('erro','"'+file.name+'" não foi convertido.','Motivo: '+motivoErroEditor(e)+'. Alternativa: abra no Word e use Arquivo > Salvar como > PDF; depois traga o PDF para cá.');
   }
 }
 
@@ -1136,7 +1144,7 @@ async function imagensParaPdf(lista,op){
     var f=lista[i];if(op.progresso)op.progresso(i,lista.length,f.name);
     var bmp;
     try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'});}
-    catch(e){falhas.push({nome:f.name,motivo:/\.hei[cf]$/i.test(f.name)||/heic|heif/.test(f.type||'')?'foto no formato HEIC do iPhone, que este navegador não abre. No iPhone: Ajustes > Câmera > Formatos > "Mais Compatível" (as próximas fotos saem em JPG), ou mande a foto pelo próprio iPhone (o Safari já converte)':'o navegador não conseguiu abrir esta imagem (arquivo corrompido ou formato desconhecido)'});continue;}
+    catch(e){falhas.push({nome:f.name,motivo:/\.hei[cf]$/i.test(f.name)||/heic|heif/.test(f.type||'')?'foto no formato HEIC do iPhone, que este navegador não abre. No iPhone: Ajustes > Câmera > Formatos > "Mais Compatível" (as próximas fotos saem em JPG), ou mande a foto pelo próprio iPhone (o Safari já converte)':'O navegador não abriu a imagem. O arquivo pode estar corrompido ou em um formato desconhecido. Tente abrir a imagem em outro aplicativo e salve-a como JPG ou PNG'});continue;}
     var w=bmp.width,h=bmp.height,s=1;
     if(op.qualidade!=='orig'){s=Math.min(1,2200/Math.max(w,h));}
     var cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s));
@@ -1179,7 +1187,7 @@ async function gerarImagensPdf(){
     mostrarResultado({titulo:'Imagens convertidas em PDF',detalhe:r.paginas+' página'+(r.paginas!==1?'s':'')+' · '+tamanhoTxt(r.bytes.length)+'.',alerta:r.falhas.length>0,
       avisos:r.falhas.map(function(f){return '"'+f.nome+'" ficou de fora: '+f.motivo+'.';}),
       arquivos:[{nome:nome,bytes:r.bytes,tipo:'application/pdf',paginas:r.paginas}]});
-  }catch(e){$('imgErro').textContent='Não consegui gerar o PDF. Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'.';}
+  }catch(e){$('imgErro').textContent='Não foi possível gerar o PDF. Motivo: '+motivoErroEditor(e)+'.';}
   finally{prog.classList.remove('ativo');$('imgOk').disabled=!IMG.lista.length;}
 }
 
@@ -1206,7 +1214,7 @@ async function converterParaImagem(){
     }
     fecharJanela('jParaImagem');
     mostrarResultado({titulo:'PDF convertido em imagem',detalhe:arqs.length+(arqs.length>1?' imagens ':' imagem ')+fmt.toUpperCase()+' ('+dpi+' dpi)'+(arqs.length>1?'. "Baixar" traz todas juntas num .zip.':'.'),zip:base+' (imagens).zip',arquivos:arqs});
-  }catch(e){$('piErro').textContent='Não consegui converter. Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'.';}
+  }catch(e){$('piErro').textContent='Não foi possível converter o PDF em imagens. Motivo: '+motivoErroEditor(e)+'.';}
   finally{prog.classList.remove('ativo');$('piOk').disabled=false;}
 }
 
@@ -1298,10 +1306,11 @@ async function buscarCliente(){
     var h=pes.map(function(p){return '<button type="button" data-pes="'+esc(p.id)+'" data-nome="'+esc(p.nome_completo||'')+'"><span>'+esc(p.nome_completo||'(sem nome)')+'</span><small>'+esc(p.codigo||'')+'</small></button>';}).join('')
       +pro.filter(function(p){return p.pessoa_id||p.pessoa;}).map(function(p){return '<button type="button" data-proc="'+esc(p.id)+'"><span>'+esc((p.pessoa&&p.pessoa.nome_completo)||'Processo')+'</span><small>'+esc(p.codigo||p.numero_processo_cnj||'')+'</small></button>';}).join('');
     lista.innerHTML=h||'<div class="vazio">Nada encontrado para "'+esc(t)+'". Confira o nome, o CPF ou o código.</div>';
-  }catch(e){if(n===G.busca)lista.innerHTML='<div class="vazio" style="color:var(--danger,#e5484d)">A busca falhou: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'</div>';}
+  }catch(e){if(n===G.busca)lista.innerHTML='<div class="vazio" style="color:var(--danger,#e5484d)">Não foi possível buscar clientes ou processos. Digite novamente para tentar de novo. Motivo: '+esc(motivoErroEditor(e))+'</div>';}
 }
 async function escolherPessoa(p,procId,pastaId){
   G.pessoa=p;$('gBuscaBloco').hidden=true;$('gLista').innerHTML='';
+  $('guardarErro').textContent='';
   var ch=$('gEscolhido');ch.hidden=false;ch.innerHTML='<b>'+esc(p.nome_completo)+(p.codigo?' · '+esc(p.codigo):'')+'</b><button class="btn" type="button" id="gTrocar">Trocar</button>';
   $('gTrocar').addEventListener('click',function(){mostrarBusca();$('gBusca').focus();});
   $('gProcesso').innerHTML='<option value="">Carregando…</option>';$('gProcesso').disabled=true;$('gPasta').disabled=true;
@@ -1321,7 +1330,7 @@ async function escolherPessoa(p,procId,pastaId){
     G.pastas=(r2.data||[]).map(function(x){return {id:x.id,nome:cam(x)};}).sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR');});
     $('gPasta').innerHTML='<option value="">Documentos (sem pasta)</option>'+G.pastas.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.nome)+'</option>';}).join('');
     if(pastaId)$('gPasta').value=pastaId;$('gPasta').disabled=false;
-  }catch(e){$('guardarErro').textContent='Não consegui ler os processos e as pastas deste cliente. Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'.';}
+  }catch(e){$('guardarErro').textContent='Não foi possível carregar os processos e as pastas deste cliente. Motivo: '+motivoErroEditor(e)+'. Clique em Trocar e selecione o cliente de novo.';}
   conferirGuardar();
 }
 function sagaCnj(n){try{return window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(n):n;}catch(e){return n;}}
@@ -1332,9 +1341,9 @@ async function guardar(){
   var prog=$('guardarProg');prog.classList.add('ativo');$('guardarOk').disabled=true;$('guardarErro').textContent='';
   try{
     var s=await _sb.auth.getSession();var uid=s.data&&s.data.session&&s.data.session.user&&s.data.session.user.id;
-    if(!uid)throw new Error('sua sessão expirou; entre de novo no SAGA');
+    if(!uid)throw new Error(s.error?'Não foi possível verificar a sessão: '+motivoErroEditor(s.error):'Sua sessão expirou. Entre de novo no SAGA');
     var us=await _sb.from('usuarios').select('id').eq('auth_user_id',uid).maybeSingle();
-    if(us.error||!us.data)throw new Error('não achei o seu cadastro de usuário ('+((us.error&&(window.sagaErroBanco?window.sagaErroBanco(us.error):us.error.message))||'sem cadastro')+')');
+    if(us.error||!us.data)throw new Error('Não foi possível confirmar seu cadastro. '+(us.error?motivoErroEditor(us.error):'Seu cadastro não foi encontrado'));
     var proc=G.processos.find(function(x){return x.id===procId;})||{};
     var pasta=G.pastas.find(function(x){return x.id===pastaId;});
     var onde=G.pessoa.nome_completo+' › '+(proc.codigo||'processo')+' › '+(pasta?pasta.nome:'Documentos');
@@ -1345,9 +1354,12 @@ async function guardar(){
       progresso(prog,i,r.arquivos.length,'Enviando '+(i+1)+' de '+r.arquivos.length+': '+nome);
       var caminho=procId+'/'+crypto.randomUUID()+'_'+nome.replace(/[^a-zA-Z0-9._-]/g,'_');
       var up=await _sb.storage.from(BUCKET).upload(caminho,new Blob([a.bytes],{type:a.tipo}),{contentType:a.tipo});
-      if(up.error)throw up.error;
+      if(up.error)throw new Error('Não foi possível enviar o arquivo: '+motivoErroEditor(up.error));
       var ins=await _sb.from('documentos').insert({processo_id:procId,pessoa_id:G.pessoa.id,usuario_id:us.data.id,nome_arquivo:nome,caminho_storage:caminho,tipo_documento:ehPdf(a)?'pdf':'imagem',tamanho_bytes:a.bytes.length,pasta_id:pastaId,visivel_portal_cliente:false,excluido_logico:false}).select('id').single();
-      if(ins.error){var rm=await _sb.storage.from(BUCKET).remove([caminho]);throw new Error(((window.sagaErroBanco?window.sagaErroBanco(ins.error):ins.error.message)||'o registro do documento foi recusado')+(rm.error?' (e o arquivo enviado ficou solto: avise o administrador)':''));}
+      if(ins.error){
+        var rm=await _sb.storage.from(BUCKET).remove([caminho]);
+        throw new Error('Não foi possível registrar o documento na ficha: '+motivoErroEditor(ins.error)+(rm.error?'. Também não foi possível remover o arquivo enviado: '+motivoErroEditor(rm.error)+'. Avise o administrador':''));
+      }
       a.nome=nome;a.guardado={onde:onde,caminho:caminho,docId:ins.data.id,doc:{id:ins.data.id,processo_id:procId,pessoa_id:G.pessoa.id,pasta_id:pastaId,nome_arquivo:nome,caminho_storage:caminho,cliente_nome:G.pessoa.nome_completo}};
     }
     progresso(prog,1,1,'Pronto.');
@@ -1358,9 +1370,9 @@ async function guardar(){
     toast('Guardado na pasta do cliente.','success');
     if(E._depoisGuardar){var f=E._depoisGuardar;E._depoisGuardar=null;f();}
   }catch(e){
-    var m=(window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||String(e||'erro desconhecido');
+    var m=motivoErroEditor(e);
     if(/row-level security|permission|not allowed|unauthorized|violates/i.test(m))m='você não tem permissão para guardar documentos neste cliente ('+m+')';
-    $('guardarErro').textContent='Não guardei. Motivo: '+m+'. O arquivo continua aqui; você pode baixar.';
+    $('guardarErro').textContent='Não foi possível guardar na pasta do cliente. Motivo: '+m+'. O arquivo continua no editor e pode ser baixado.';
   }finally{prog.classList.remove('ativo');conferirGuardar();}
 }
 
@@ -1383,7 +1395,7 @@ function abrirCompartilhar(){
 async function enviarArquivo(){
   var r=E.resultado;var files=r.arquivos.map(function(x,i){return new File([x.bytes],r.arquivos.length===1?nomeResultado(0):x.nome,{type:x.tipo});});
   try{await navigator.share({files:files,title:files[0].name});r.salvo=true;}
-  catch(e){if(e&&e.name==='AbortError')return;$('cpErro').textContent='O aparelho não conseguiu enviar: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'. Baixe e anexe.';}
+  catch(e){if(e&&e.name==='AbortError')return;$('cpErro').textContent='O aparelho não conseguiu enviar: '+motivoErroEditor(e)+'. Baixe e anexe.';}
 }
 async function gerarLink(){
   var r=E.resultado;var a=r&&r.arquivos[0];if(!a)return;
@@ -1393,7 +1405,7 @@ async function gerarLink(){
     var u=await _sb.storage.from(BUCKET).createSignedUrl(a.guardado.caminho,horas*3600,{download:a.nome});
     if(u.error||!u.data)throw (u.error||new Error('o armazenamento não devolveu o link'));
     var reg=await _sb.rpc('documento_link_registrar',{p_documento:a.guardado.docId,p_horas:horas,p_meio:'Editor de PDF'});
-    if(reg.error)throw new Error('o link foi criado, mas o registro dele falhou ('+(window.sagaErroBanco?window.sagaErroBanco(reg.error):reg.error.message)+'); por segurança, não use este link e avise o administrador');
+    if(reg.error)throw new Error('O link foi criado, mas não foi registrado no Registro de atividades: '+motivoErroEditor(reg.error)+'. O link não será exibido. Avise o administrador');
     var ate=new Date(Date.now()+horas*3600*1000);
     var quando=ate.toLocaleDateString('pt-BR')+' às '+ate.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     $('cpLink').value=u.data.signedUrl;$('cpValidade').textContent='Vale até '+quando+'. Depois disso o link para de funcionar.';
@@ -1401,7 +1413,7 @@ async function gerarLink(){
     $('cpWhats').href='https://wa.me/?text='+encodeURIComponent(msg);
     $('cpEmail').href='mailto:?subject='+encodeURIComponent(a.nome)+'&body='+encodeURIComponent(msg);
     $('cpLinkBloco').hidden=false;if(window.sagaRecolher){$('cpLinkBloco').hidden=true;window.sagaRecolher($('cpLinkBloco'),false);}
-  }catch(e){$('cpErro').textContent='Não gerei o link. Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'.';$('cpLinkBloco').hidden=true;}
+  }catch(e){$('cpErro').textContent='Não foi possível disponibilizar o link com prazo. Motivo: '+motivoErroEditor(e)+'.';$('cpLinkBloco').hidden=true;}
   finally{$('cpGerar').disabled=false;}
 }
 
@@ -1441,7 +1453,12 @@ function ligarTelas(){
   $('gLista').addEventListener('click',async function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.pes)escolherPessoa({id:b.dataset.pes,nome_completo:b.dataset.nome});
-    else if(b.dataset.proc){var r=await _sb.from('processos').select('id,pessoa_id').eq('id',b.dataset.proc).maybeSingle();if(r.data&&r.data.pessoa_id)escolherPessoa({id:r.data.pessoa_id,nome_completo:'Cliente do documento aberto'},r.data.id);}
+    else if(b.dataset.proc){
+      $('guardarErro').textContent='';
+      var r=await _sb.from('processos').select('id,pessoa_id').eq('id',b.dataset.proc).maybeSingle();
+      if(r.data&&r.data.pessoa_id)escolherPessoa({id:r.data.pessoa_id,nome_completo:'Cliente do documento aberto'},r.data.id);
+      else $('guardarErro').textContent='Não foi possível selecionar o processo. Motivo: '+(r.error?motivoErroEditor(r.error):'O processo ou o cliente vinculado não foi encontrado')+'. Confira a busca e tente de novo.';
+    }
   });
   $('gProcesso').addEventListener('change',conferirGuardar);
   $('guardarOk').addEventListener('click',guardar);
@@ -1533,7 +1550,7 @@ function ligar(){
   $('sepOk').addEventListener('click',separar);
   ['numFormato','numPos'].forEach(function(g){$(g).addEventListener('click',function(e){var b=e.target.closest('.pill');if(b)escolherPill(g,b.dataset.v);});});
   $('numOk').addEventListener('click',salvarNumerar);
-  $('numTirar').addEventListener('click',function(){guardarHistorico();E.numeracao=null;fecharJanela('jNumerar');desenharResumo();toast('Numeração tirada.');});
+  $('numTirar').addEventListener('click',function(){guardarHistorico();E.numeracao=null;fecharJanela('jNumerar');desenharResumo();toast('Numeração removida.');});
   $('compCalc').addEventListener('click',calcularComp);$('compBaixar').addEventListener('click',baixarComp);
   $('senhaOk').addEventListener('click',confirmarSenha);
   $('senhaCampo').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();confirmarSenha();}});
@@ -1552,5 +1569,5 @@ async function init(){
   else{var f0=new URLSearchParams(location.search).get('ferramenta');if(f0&&ferrPorK(f0))escolherFerramenta(f0);}
 }
 window.SagaEditorPdf={montarPdf:montarPdf,estado:E,abrirBytes:abrirBytes,lerIntervalos:lerIntervalos,zipar:zipar,otimizarPdf:otimizarPdf,imagensParaPdf:imagensParaPdf,mostrarResultado:mostrarResultado,escolherFerramenta:escolherFerramenta};
-init().catch(function(e){aviso('erro','A tela do Editor de PDF não abriu direito.','Motivo: '+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro desconhecido')+'. Atualize a página (F5).');});
+init().catch(function(e){aviso('erro','Não foi possível abrir o Editor de PDF.','Motivo: '+motivoErroEditor(e)+'. Atualize a página (F5).');});
 })();
