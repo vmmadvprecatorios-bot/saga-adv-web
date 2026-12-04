@@ -2185,12 +2185,12 @@ function restaurarRolagem(pos){
   },120);
 }
 window.addEventListener('pagehide',guardarPosicao);
-// Abrir a ficha (09/11, Dr. Victor): o clique abre a ficha na tela inteira, como antes (a "ficha ao lado" saiu).
-// Ctrl+clique (ou Cmd no Mac) abre a ficha numa aba nova e a lista fica onde estava.
+// Abrir a ficha (04/12, Dr. Victor; troca a regra de 09/11): da planilha do Jurídico e da Captação (lista, cartões,
+// Kanban, painel), a ficha abre SEMPRE numa ABA NOVA do navegador e a planilha fica onde estava.
 function verFicha(id){
-  var url='ficha_cliente_padrao_metalico_FINAL.html?processo_id='+id,ev=window.event;
-  if(ev&&(ev.ctrlKey||ev.metaKey)){window.open(url,'_blank');return;}
-  guardarPosicao();window.location.href=url;
+  var url='ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(id);
+  var w=window.open(url,'_blank');if(w){try{w.opener=null;}catch(e){}}
+  else{guardarPosicao();window.location.href=url;} // navegador bloqueou a aba nova: abre aqui mesmo
 }
 // Recarrega a lista sem o "carregando" (ao fechar a ficha ao lado: o que foi mudado lá aparece aqui)
 async function recarregarEmSilencio(){
