@@ -192,7 +192,9 @@
   function baseAutos(a){ var p = a.processos || {}; return { cliente: p.pessoas && p.pessoas.nome_completo, codigo: p.codigo, numero: p.numero_processo_cnj, pessoa_id: p.pessoa_id || a.pessoa_id }; }
   function tem(l, f){ return l.some(f); }
   /* 03/12 (Dr. Victor): todo número de processo com o botão do tribunal (copia o número e abre a consulta) */
-  function trib(n){ return n && window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(n) : ''; }
+  // 04/12 (Dr. Victor): número do processo sempre com copiar + atalho do tribunal; nome do cliente com copiar
+  function trib(n){ return n ? (window.sagaIconeCopiar ? sagaIconeCopiar(fmtCnj(n), 'Número do processo') : '') + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(n) : '') : ''; }
+  function cpN(t){ return t && window.sagaIconeCopiar ? sagaIconeCopiar(t, 'Nome') : ''; }
   function pecaEtapaInicial(k){ return k.situacao === 'aguardando_aprovacao' || k.situacao === 'depois'; }
   function etapas(c){
     var est = { autos: 'x', estrategia: 'p', peticao: 'p', protocolo: 'p', relatorio: 'x' }, txt = {};
@@ -304,7 +306,7 @@
     var novas = c.conv.reduce(function(s, cv){ return s + (cv.novas || 0); }, 0);
     if(novas) chips.push(novas + ' resposta(s) nova(s) na conversa');
     if(tem(c.pecas, function(k){ return k.situacao === 'erro'; }) || tem(c.autos, function(a){ return a.situacao === 'erro'; })) chips.push('Com erro: abra para ver o motivo');
-    return '<div role="button" tabindex="0" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · <span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '') + '</span></div>' +
+    return '<div role="button" tabindex="0" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + cpN(c.cliente) + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · <span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '') + '</span></div>' +
       (c.oque.o ? '<div class="cx-espera"><b>' + esc(c.oque.o) + '</b>' + (c.oque.q ? ' <span>· ' + esc(c.oque.q) + '</span>' : '') + '</div>' : '') +
       (chips.length ? '<div class="cx-chips">' + chips.map(function(x){ return '<span class="cx-chip">' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="cx-dir">' + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '</div></div>';
@@ -384,7 +386,7 @@
   function tabela(l){
     return '<div class="cx-tab"><table><thead><tr><th>Cliente</th><th>Código</th><th>O que espera</th><th>Etapa</th><th>Com quem</th><th>Prazo</th></tr></thead><tbody>' +
       l.map(function(c){ var et = etapaAtual(c), ag = agenteDoCaso(c);
-        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0"><td><b>' + esc(c.cliente || 'Processo') + '</b></td><td>' + esc(c.codigo || '') + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>'; }).join('') +
+        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0"><td><b>' + esc(c.cliente || 'Processo') + '</b>' + cpN(c.cliente) + '</td><td>' + esc(c.codigo || '') + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
   }
   /* gráfico metalizado no alto (SagaRoscas); clicar numa fatia filtra */
@@ -490,7 +492,7 @@
     var f = c.pessoa_id ? FICHA + '?pessoa_id=' + encodeURIComponent(c.pessoa_id) + '&processo_id=' + encodeURIComponent(c.pid) : null;
     var entAnexar = c.pend[0] || c.dec[0] || null;
     var h = htmlErros() + '<button class="btn cx-voltar" type="button" data-cx-voltar>← Todos os casos</button>' +
-      '<div class="cx-cab"><div style="min-width:0"><h2>' + esc(c.cliente || 'Processo') + '</h2><div class="cx-sub">' + (c.codigo ? '<span>' + esc(c.codigo) + '</span>' : '') +
+      '<div class="cx-cab"><div style="min-width:0"><h2>' + esc(c.cliente || 'Processo') + cpN(c.cliente) + '</h2><div class="cx-sub">' + (c.codigo ? '<span>' + esc(c.codigo) + '</span>' : '') +
       (c.numero ? '<span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '<span>sem número</span>') + seloPrazo(c.prazo) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + '</div></div>' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha do cliente ↗</a>' : '') +
       (pode && entAnexar ? '<button class="btn" type="button" data-cx-anexar="' + esc(entAnexar.id) + '">Anexar autos</button>' : '<a class="lnk" href="autos_baixar.html">Autos para baixar ↗</a>') + '</div></div>';

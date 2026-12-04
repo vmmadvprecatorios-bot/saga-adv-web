@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612040027"></script>
+<script src="saga_guard.js?v=202612040041"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -125,7 +125,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
   .tabs{max-width:100%}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612040027">
+<link rel="stylesheet" href="saga_tema.css?v=202612040041">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -309,11 +309,11 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612040027"></script>
-<script src="saga_tribunais.js?v=202612040027"></script>
-<script src="saga_texto.js?v=202612040027"></script>
-<script src="saga_roscas.js?v=202612040027"></script>
-<script src="saga_etiquetas.js?v=202612040027"></script>
+<script src="saga_ui.js?v=202612040041"></script>
+<script src="saga_tribunais.js?v=202612040041"></script>
+<script src="saga_texto.js?v=202612040041"></script>
+<script src="saga_roscas.js?v=202612040041"></script>
+<script src="saga_etiquetas.js?v=202612040041"></script>
 <script>
 /* =====================================================================
    FINANCEIRO (dados reais do banco)
@@ -567,8 +567,8 @@ function renderProcessos(){
   tb.innerHTML=lista.map(function(p){
     var E=ETAPAS[p.etapa]||ETAPAS.sem_percentual;
     return '<tr data-proc="'+esc(p.processo_id)+'">'+
-      '<td><div class="cli">'+esc(p.cliente)+'</div><div class="sub">'+esc(mascaraCpf(p.cpf))+'</div></td>'+
-      '<td>'+(p.tese?etq(p.tese,p.tese_cor):'')+'<div class="sub">'+esc(p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):'Sem número')+(p.numero_processo_cnj?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(p.numero_processo_cnj):''):'')+'</div></td>'+
+      '<td><div class="cli">'+esc(p.cliente)+(p.cliente&&window.sagaIconeCopiar?sagaIconeCopiar(p.cliente,'Nome'):'')+'</div><div class="sub">'+esc(mascaraCpf(p.cpf))+(p.cpf&&window.sagaIconeCopiar?sagaIconeCopiar(mascaraCpf(p.cpf),'CPF'):'')+'</div></td>'+
+      '<td>'+(p.tese?etq(p.tese,p.tese_cor):'')+'<div class="sub">'+esc(p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):'Sem número')+(p.numero_processo_cnj?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(p.numero_processo_cnj,{copiar:true}):''):'')+'</div></td>'+
       '<td class="num">'+moeda(p.valor_causa)+'</td>'+
       '<td class="num">'+(p.percentual_honorarios==null?'Sem percentual':Number(p.percentual_honorarios).toLocaleString('pt-BR')+'%')+'</td>'+
       '<td class="num">'+moeda(p.valor_expectativa)+'</td>'+
@@ -592,7 +592,7 @@ function abrirProcesso(id){
     if(state.procAberto&&state.procAberto.processo_id===id&&rj.data&&!state.jurMudou){state.jurIds=rj.data.juridico_ids;atualizarResumoModal();}
   });
   document.getElementById('mpTitulo').textContent=p.cliente;
-  document.getElementById('mpSub').innerHTML=esc((p.tese||'Sem tipo de ação')+' · '+(p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):'Sem número'))+(p.numero_processo_cnj&&window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(p.numero_processo_cnj):'')+esc(p.status?' · '+p.status:'');
+  document.getElementById('mpSub').innerHTML=esc((p.tese||'Sem tipo de ação')+' · '+(p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):'Sem número'))+(p.numero_processo_cnj&&window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(p.numero_processo_cnj,{copiar:true}):'')+esc(p.status?' · '+p.status:'');
   document.getElementById('mpValorCausa').value=p.valor_causa==null?'Não informado':moeda(p.valor_causa);
   document.getElementById('mpPercentual').value=p.percentual_honorarios==null?'':String(p.percentual_honorarios).replace('.',',');
   document.getElementById('mpSentenca').value=numeroParaMoedaCampo(p.valor_honorarios_sentenca);
@@ -768,7 +768,7 @@ function renderLancamentos(){
     var p=state.processos.find(function(x){return x.processo_id===l.processo_id;});
     return '<tr data-lanc="'+esc(l.id)+'"><td>'+window.sagaEsc(dataBR(l.data_lancamento))+'</td><td>'+etq(l.tipo==='receita'?'Receita':'Despesa',l.tipo==='receita'?'#2fae7a':'#e5636a')+'</td>'+
       '<td><div class="cli">'+esc(l.descricao)+'</div>'+(l.observacao?'<div class="sub">'+(window.SagaTexto?SagaTexto.html(l.observacao):esc(l.observacao))+'</div>':'')+'</td><td>'+esc(l.categoria||'Sem categoria')+'</td>'+
-      '<td>'+(p?esc(p.cliente)+'<div class="sub">'+esc(p.tese||'')+'</div>':'Sem processo')+'</td><td>'+(l.situacao==='previsto'?etq('Previsto','#e0a93b'):etq('Confirmado','#4b8af5'))+'</td>'+
+      '<td>'+(p?esc(p.cliente)+(p.cliente&&window.sagaIconeCopiar?sagaIconeCopiar(p.cliente,'Nome'):'')+'<div class="sub">'+esc(p.tese||'')+'</div>':'Sem processo')+'</td><td>'+(l.situacao==='previsto'?etq('Previsto','#e0a93b'):etq('Confirmado','#4b8af5'))+'</td>'+
       '<td class="num '+(l.tipo==='receita'?'pos':'neg')+'">'+(l.tipo==='despesa'?'− ':'')+moeda(l.valor)+'</td></tr>';
   }).join('')+'<tr><td colspan="6" style="text-align:right;font-weight:700">Saldo confirmado no filtro</td><td class="num '+(total<0?'neg':'pos')+'" style="font-weight:700">'+moeda(total)+'</td></tr>';
   tb.querySelectorAll('[data-lanc]').forEach(function(tr){tr.addEventListener('click',function(){abrirLancamento(tr.dataset.lanc);});});
@@ -822,8 +822,8 @@ function renderParcelas(){
     else sit=etq(d===0?'Vence hoje':'Vence em '+d+' dia'+(d===1?'':'s'),d<=7?'#e0a93b':'#4b8af5');
     var proc=p.numero_processo_cnj?(window.sagaFmt?sagaFmt.cnj(p.numero_processo_cnj):p.numero_processo_cnj):(p.processo_id?'Sem número':'Sem processo');
     return '<tr data-pessoa="'+esc(p.pessoa_id)+'" style="cursor:pointer" title="Abrir a ficha do cliente"><td>'+window.sagaEsc(dataBR(p.vencimento))+'</td>'+
-      '<td><div class="cli">'+esc(p.cliente||'Não informado')+'</div>'+((p.descricao||p.tipo_nome)?'<div class="sub">'+esc(p.descricao||p.tipo_nome)+(p.pagador?' · pagador: '+esc(p.pagador):'')+'</div>':'')+'</td>'+
-      '<td>'+esc(proc)+(p.numero_processo_cnj?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(p.numero_processo_cnj):''):'')+'</td><td>'+window.sagaEsc(String(p.numero)+'/'+String(p.n_parcelas))+'</td><td>'+sit+'</td><td class="num">'+moeda(val(p))+'</td></tr>';
+      '<td><div class="cli">'+esc(p.cliente||'Não informado')+(p.cliente&&window.sagaIconeCopiar?sagaIconeCopiar(p.cliente,'Nome'):'')+'</div>'+((p.descricao||p.tipo_nome)?'<div class="sub">'+esc(p.descricao||p.tipo_nome)+(p.pagador?' · pagador: '+esc(p.pagador):'')+'</div>':'')+'</td>'+
+      '<td>'+esc(proc)+(p.numero_processo_cnj?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(p.numero_processo_cnj,{copiar:true}):''):'')+'</td><td>'+window.sagaEsc(String(p.numero)+'/'+String(p.n_parcelas))+'</td><td>'+sit+'</td><td class="num">'+moeda(val(p))+'</td></tr>';
   }).join('')+'<tr><td colspan="5" style="text-align:right;font-weight:700">Total no filtro</td><td class="num" style="font-weight:700">'+moeda(total)+'</td></tr>';
   tb.querySelectorAll('[data-pessoa]').forEach(function(tr){tr.addEventListener('click',function(){var u='ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(tr.dataset.pessoa)+'&foco=pagamentos';if(window.sagaIrPara)sagaIrPara(u);else location.href=u;});});
 }
@@ -1078,6 +1078,6 @@ async function mostrarMinhaParte(veFinanceiro){
 init().catch(function(e){showToast('Não foi possível abrir o Financeiro. Use Atualizar no alto da tela. '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'O sistema não informou o motivo.'),'error');});
 </script>
 <!-- 22/11 (bloco 390): Ler extrato dos honorários -->
-<script src="saga_extrato_honorarios.js?v=202612040027"></script>
+<script src="saga_extrato_honorarios.js?v=202612040041"></script>
 </body>
 </html>

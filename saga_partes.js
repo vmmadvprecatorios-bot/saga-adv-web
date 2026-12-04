@@ -55,9 +55,11 @@
       var pes=S.pessoas[p.pessoa_id]||{};if(pes.cpf)subs.push(cpfFmt(pes.cpf));
       var atual=c.pessoaAtualId&&c.pessoaAtualId===p.pessoa_id;
       var nome=atual?'<span class="pt-nome">'+esc(nomeDe(p.pessoa_id))+' (esta ficha)</span>':'<a class="pt-nome" href="ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(p.pessoa_id)+'&processo_id='+encodeURIComponent(c.processoId)+'">'+esc(nomeDe(p.pessoa_id))+'</a>';
+      // 04/12 (Dr. Victor): copiar o nome e o CPF de cada parte
+      if(window.sagaIconeCopiar&&nomeDe(p.pessoa_id))nome+=sagaIconeCopiar(nomeDe(p.pessoa_id),'Nome');
       return '<div class="pt-linha" data-parte="'+esc(p.id)+'"><div class="pt-corpo">'+nome+(pap?'<span class="pt-papel" style="--c:'+esc(pap.cor||'#6fa3d8')+'">'+esc(pap.nome)+'</span>':'')+
         (p.principal?'<span class="pt-papel" style="--c:#8b93a8">principal</span>':'')+
-        (subs.length?'<span class="pt-sub">'+esc(subs.join(' · '))+'</span>':'')+(p.observacao?'<span class="pt-sub">'+esc(p.observacao)+'</span>':'')+'</div>'+
+        (subs.length?'<span class="pt-sub">'+esc(subs.join(' · '))+(pes.cpf&&window.sagaIconeCopiar?sagaIconeCopiar(cpfFmt(pes.cpf),'CPF'):'')+'</span>':'')+(p.observacao?'<span class="pt-sub">'+esc(p.observacao)+'</span>':'')+'</div>'+
         (c.podeEditar?'<div class="pt-acoes"><button type="button" data-ed="'+esc(p.id)+'" title="Editar" aria-label="Editar parte">✎</button>'+(p.principal?'':'<button type="button" data-rm="'+esc(p.id)+'" title="Retirar do processo" aria-label="Retirar do processo">✕</button>')+'</div>':'')+'</div>';
     }).join('');
     c.raiz.innerHTML='<div class="secao-titulo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="9" r="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 15c3 0 6 1.7 6 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Partes do processo ('+S.partes.length+')</div>'+

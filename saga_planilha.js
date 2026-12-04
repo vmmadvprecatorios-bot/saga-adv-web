@@ -370,6 +370,12 @@ window.SagaPlanilha=(function(){
         // 10/11 (bloco 142): selo curto do recurso (AI, AP...) antes do número; os detalhes aparecem ao passar o mouse
         if(c.campo_sistema==='processo.numero'&&!sig&&t&&FASE_FIXA==='juridico'&&!cnjValido(v))conteudo+='<span class="sp-sem-resumo sp-num-invalido" title="Este número não é um número CNJ válido (precisa de 20 dígitos e o dígito verificador certo). Confira e corrija na própria célula.">número inválido</span>';
         if(c.campo_sistema==='processo.numero'&&!sig&&window.SagaRecursos)conteudo='<span class="rec-pl" data-rec-proc="'+h(p.id)+'"></span>'+conteudo;
+        // 04/12 (Dr. Victor: "todas as vezes que tiver o número do processo, o atalho do tribunal com o número copiado"; copiar número, nome e CPF)
+        if(!sig&&t&&window.sagaIconeCopiar){
+          if(c.campo_sistema==='processo.numero')conteudo+='<span class="sp-atalhos">'+sagaIconeCopiar(t,'Número do processo')+(window.SagaTribunais?SagaTribunais.icone(v||t):'')+'</span>';
+          else if(c.campo_sistema==='pessoa.nome')conteudo+=sagaIconeCopiar(t,'Nome');
+          else if(c.campo_sistema==='pessoa.cpf')conteudo+=sagaIconeCopiar(t,'CPF');
+        }
         return '<td data-sp-cel="'+h(c.id)+'" class="'+(editavel(p,c)?'sp-editavel':'')+(c.campo_sistema==='processo.numero'?' sp-td-num':'')+'" title="'+h(t)+'">'+conteudo+'</td>';
       }).join('')+'<td>'+acoesBtns(p)+'</td></tr>';
     }).join('');
@@ -680,11 +686,12 @@ window.SagaPlanilha=(function(){
         else if(c.chave==='captacao.data_retorno'&&!sig){var iso=String(v).slice(0,10),cl=statusDe(p).etapa==='Sem sucesso'?'':iso<hoje?'atrasado':iso===hoje?'hoje':'';conteudo='<span class="sp-ret '+cl+'">'+h(t)+(cl==='atrasado'?' · atrasado':cl==='hoje'?' · hoje':'')+'</span>';}
         else if(cor)conteudo='<span class="sp-selo"><i style="background:'+h(cor)+'"></i>'+h(t)+'</span>';
         else conteudo=h(t);
+        if(t&&!sig&&window.sagaIconeCopiar){if(c.campo_sistema==='processo.numero')conteudo+='<span class="sp-atalhos">'+sagaIconeCopiar(t,'Número do processo')+(window.SagaTribunais?SagaTribunais.icone(v||t):'')+'</span>';else if(c.campo_sistema==='pessoa.cpf')conteudo+=sagaIconeCopiar(t,'CPF');}
         return '<div class="sp-cc-campo'+(c.campo_sistema==='processo.numero'?' sp-cc-num':'')+'"><span class="sp-cc-rot">'+h(nomeCol(c))+'</span><span class="sp-cc-val">'+conteudo+'</span></div>';
       }).filter(Boolean).slice(0,6);
       var nome=cNome?texto(p,cNome):pe.nome_completo;
       return '<div class="cartao-cliente sp-cc" data-sp-proc="'+h(p.id)+'" onclick="verFicha(\''+h(p.id)+'\')">'+
-        '<div class="sp-cc-topo"><div class="cartao-nome">'+h(nome||'N/D')+'</div>'+(st?'<span class="sp-cc-status" style="--c:'+h(stCor||'#8a94a8')+'"><i></i>'+h(st)+'</span>':'')+'</div>'+
+        '<div class="sp-cc-topo"><div class="cartao-nome">'+h(nome||'N/D')+(nome?(window.sagaIconeCopiar?sagaIconeCopiar(nome,'Nome'):''):'')+'</div>'+(st?'<span class="sp-cc-status" style="--c:'+h(stCor||'#8a94a8')+'"><i></i>'+h(st)+'</span>':'')+'</div>'+
         (campos.length?'<div class="sp-cc-campos">'+campos.join('')+'</div>':'')+
         (typeof providenciaHtml==='function'?providenciaHtml(p):'')+
         '<div class="cartao-rodape" onclick="event.stopPropagation()">'+(typeof acoesBtns==='function'?acoesBtns(p):'')+'</div></div>';
@@ -1276,7 +1283,7 @@ window.SagaPlanilha=(function(){
       // 21/11 (regra de 14/11: número do processo SEMPRE inteiro): a coluna do número nunca corta com reticências
       '.sp-tabela td.sp-td-num{max-width:none!important;min-width:max-content!important;white-space:nowrap;text-overflow:clip;overflow:visible}.sp-cc-num{grid-column:1/-1}.sp-cc-num .sp-cc-val{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}'+
       '.sp-tabela td{max-width:260px;overflow:hidden;text-overflow:ellipsis}.sp-tabela td.sp-editavel{cursor:cell}.sp-tabela td.sp-editavel:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}'+
-      '.sp-tabela td.sp-salvando{opacity:.5}.sp-vazio{color:var(--muted)}.sp-codigo{font-family:\'JetBrains Mono\',ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.2px;color:var(--gold-light)}.sp-tabela td .saga-copiar{width:20px;height:20px}.sp-link{color:var(--gold-light);text-decoration:underline}.sp-link-ficha{cursor:pointer;color:inherit;text-decoration:none}.sp-link-ficha:hover{text-decoration:underline}'+
+      '.sp-tabela td.sp-salvando{opacity:.5}.sp-vazio{color:var(--muted)}.sp-codigo{font-family:\'JetBrains Mono\',ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.2px;color:var(--gold-light)}.sp-tabela td .saga-copiar{width:20px;height:20px}.sp-atalhos{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}.sp-link{color:var(--gold-light);text-decoration:underline}.sp-link-ficha{cursor:pointer;color:inherit;text-decoration:none}.sp-link-ficha:hover{text-decoration:underline}'+
       '.sp-hon{display:flex;align-items:center;gap:4px;min-width:170px}.sp-hon .sp-editor{min-width:0;flex:1}.sp-hon-modo{flex:0 0 auto;height:28px;min-width:34px;padding:0 6px;border-radius:7px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--border-soft));background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--text);font:inherit;font-size:11px;font-weight:600;cursor:pointer}.sp-hon-modo:hover{border-color:var(--gold)}.sp-hon-dica{flex:0 0 auto;font-size:10px;color:var(--muted);white-space:nowrap}'+
       '.sp-editor{width:100%;min-width:140px;background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:7px;padding:6px 8px;font:inherit;font-size:12px}'+
       '.sp-menu{position:fixed;z-index:3000;background:var(--panel-solid,var(--panel));border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:10px;max-height:min(480px,80vh);display:flex;flex-direction:column;gap:4px;backdrop-filter:blur(16px)}'+
@@ -1416,7 +1423,7 @@ window.SagaPlanilha=(function(){
       if(e.target.closest('.sp-editor,a,button,input'))return;
       var tr=e.target.closest('tr[data-sp-proc]');if(!tr)return;
     });
-    tabela.addEventListener('dblclick',function(e){var td=e.target.closest('td[data-sp-cel]');if(td&&!e.target.closest('a'))editar(td);});
+    tabela.addEventListener('dblclick',function(e){var td=e.target.closest('td[data-sp-cel]');if(td&&!e.target.closest('a,button'))editar(td);});
     ligarRedimensionar(tabela);ligarTeclado(tabela);
     var sc=tabela.closest('.tabela-scroll');if(sc)sc.addEventListener('scroll',function(){sc.classList.toggle('sp-rolado',sc.scrollLeft>2);},{passive:true});
     document.addEventListener('mousedown',function(e){if(menuAberto&&!menuAberto.contains(e.target)&&!e.target.closest('[data-sp-menu]'))fecharMenu();});
@@ -1752,7 +1759,7 @@ window.SagaPlanilha=(function(){
       var tipo=cTipo?texto(p,cTipo):'',trf=cTrf?texto(p,cTrf):'',cap=nomeUsuario(p.captador_id);
       var classeRet=!r||st.etapa==='Sem sucesso'?'':r<hoje?'atrasado':r===hoje?'hoje':'';
       return '<div class="card-kanban sp-card" data-processo-id="'+h(p.id)+'" draggable="'+(pode?'true':'false')+'" onclick="verFicha(\''+h(p.id)+'\')">'+
-        '<div class="card-nome">'+h(sig?'••••':(pe.nome_completo||'N/D'))+'</div>'+
+        '<div class="card-nome">'+h(sig?'••••':(pe.nome_completo||'N/D'))+(!sig&&pe.nome_completo?(window.sagaIconeCopiar?sagaIconeCopiar(pe.nome_completo,'Nome'):''):'')+'</div>'+
         '<div class="sp-card-status"><i style="background:'+h(st.cor||'#8a94a8')+'"></i>'+h(st.nome||'')+'</div>'+
         ((tipo||trf)?'<div class="sp-card-linha">'+h([tipo,trf].filter(Boolean).join(' · '))+'</div>':'')+
         '<div class="sp-card-linha">'+(r?'<span class="sp-ret '+classeRet+'">Retorno '+h(r.split('-').reverse().join('/'))+(classeRet==='atrasado'?' · atrasado':classeRet==='hoje'?' · hoje':'')+'</span>':'<span class="sp-vazio">Sem data de retorno</span>')+'</div>'+
@@ -1866,7 +1873,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     var cPet=cols.find(function(x){return /status da peti/i.test(norm(x.nome))&&!x.campo_sistema;});var pet=cPet&&c.id!==cPet.id?texto(p,cPet):'';
     var valor=p.valor_precatorio_origem||p.valor_causa;
     return '<div class="card-kanban sp-card" data-processo-id="'+h(p.id)+'" draggable="'+(state.permissoes.editar===true&&podeSoltar(c)?'true':'false')+'" onclick="verFicha(\''+h(p.id)+'\')">'+
-      '<div class="card-nome">'+h(sig?'••••':(pe.nome_completo||'N/D'))+(semResumoAgente(p)?SELO_SEM_RESUMO:'')+'</div>'+
+      '<div class="card-nome">'+h(sig?'••••':(pe.nome_completo||'N/D'))+(!sig&&pe.nome_completo?(window.sagaIconeCopiar?sagaIconeCopiar(pe.nome_completo,'Nome'):''):'')+(semResumoAgente(p)?SELO_SEM_RESUMO:'')+'</div>'+
       (c.campo_sistema!=='processo.status'?'<div class="sp-card-status"><i style="background:'+h(st.cor||'#8a94a8')+'"></i>'+h(st.nome||'')+'</div>':'')+
       ((tipo&&c.campo_sistema!=='processo.tese')||pet?'<div class="sp-card-linha">'+h([c.campo_sistema!=='processo.tese'?tipo:'',pet].filter(Boolean).join(' · '))+'</div>':'')+
       (valor&&!sig?'<div class="sp-card-valor">'+h(new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(valor)))+'</div>':'')+
