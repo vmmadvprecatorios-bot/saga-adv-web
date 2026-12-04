@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612040152',itens:[
+{d:'2026-12-03',versao:'202612040203',itens:[
   'Para aprovar: clicar no cartão do caso agora EXPANDE ali mesmo e mostra a proposta das agentes com os botões de aprovar, mandar ajustar e reprovar, sem trocar de tela. A conversa do caso saiu; os recados continuam em Mais.',
   'Busca do topo: botão de copiar ao lado do nome do cliente e do número do processo nos resultados (copiar não abre a ficha). No celular, os botões de copiar ficaram mais fáceis de tocar.',
   'Intimações: o botão do tribunal agora avisa quando o link daquele tribunal ainda não está cadastrado (antes não acontecia nada ao clicar) e o número fica copiado.',
