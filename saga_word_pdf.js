@@ -37,17 +37,17 @@ function familiaDe(nome){
 }
 var _scripts={};
 function script(src){
-  if(!_scripts[src])_scripts[src]=new Promise(function(ok,falha){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){delete _scripts[src];falha(new Error('não carregou '+src+' (atualize a página com F5)'));};document.head.appendChild(s);});
+  if(!_scripts[src])_scripts[src]=new Promise(function(ok,falha){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){delete _scripts[src];falha(new Error('Não foi possível carregar um componente do conversor de Word ('+src+'). Atualize a página (F5)'));};document.head.appendChild(s);});
   return _scripts[src];
 }
 var _fontes={};
 function bytesFonte(nome){
-  if(!_fontes[nome])_fontes[nome]=fetch(BASE_FONTES+nome).then(function(r){if(!r.ok)throw new Error('a fonte '+nome+' não carregou (erro '+r.status+')');return r.arrayBuffer();}).catch(function(e){delete _fontes[nome];throw e;});
+  if(!_fontes[nome])_fontes[nome]=fetch(BASE_FONTES+nome).then(function(r){if(!r.ok)throw new Error('Não foi possível carregar a fonte '+nome+' (código '+r.status+')');return r.arrayBuffer();}).catch(function(e){delete _fontes[nome];throw e;});
   return _fontes[nome];
 }
 
 /* ---------- XML ---------- */
-function xml(txt){var d=new DOMParser().parseFromString(txt,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('o Word tem uma parte com defeito (XML inválido)');return d;}
+function xml(txt){var d=new DOMParser().parseFromString(txt,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('O documento do Word tem uma parte danificada (XML inválido)');return d;}
 function filhos(el,nome){var r=[];if(!el)return r;for(var c=el.firstChild;c;c=c.nextSibling)if(c.nodeType===1&&(!nome||c.localName===nome))r.push(c);return r;}
 function filho(el,nome){if(!el)return null;for(var c=el.firstChild;c;c=c.nextSibling)if(c.nodeType===1&&c.localName===nome)return c;return null;}
 function at(el,nome){if(!el)return null;var v=el.getAttributeNS(W_NS,nome);if(v===''||v==null)v=el.getAttribute('w:'+nome);return v===''?null:v;}
@@ -209,7 +209,7 @@ function lerPar(L,p){
         percorrer(c,rEstilo);
       }
       else if(n==='sdt'){var sc=filho(c,'sdtContent');if(sc)percorrer(sc,rEstilo);}
-      else if(n==='del'||n==='moveFrom'){avisar(L,'O Word tinha alterações controladas: o PDF mostra o texto como está aceito (o que foi apagado não aparece).');}
+      else if(n==='del'||n==='moveFrom'){avisar(L,'O documento do Word tem alterações controladas. O PDF mostra o texto com essas alterações aceitas.');}
       else if(n==='oMath'||n==='oMathPara'){avisar(L,'Equações do Word não são convertidas.');}
     });
   }
@@ -247,7 +247,7 @@ function lerPar(L,p){
       if(desc(el,'txbx').length||desc(el,'wsp').length){
         // caixa de texto: o texto vai como parágrafos normais logo abaixo (melhor que sumir)
         desc(el,'txbxContent').forEach(function(tx){par.extraBlocos=(par.extraBlocos||[]).concat(lerBlocos(L,tx));});
-        avisar(L,'Caixas de texto e formas: o texto delas foi posto no corpo do documento, sem o desenho da caixa.');
+        avisar(L,'O texto das caixas e formas foi incluído no corpo do PDF. O contorno das caixas ficou de fora.');
       }else avisar(L,'Gráficos, SmartArt e formas do Word não são convertidos.');
       return;
     }
@@ -318,12 +318,12 @@ async function converter(entrada,op){
   if(!window.fontkit)await script('vendor/pdf-lib-fontkit-1.1.1/fontkit.umd.min.js');
   var PDFLib=window.PDFLib;
   var bytes=entrada instanceof Uint8Array?entrada:new Uint8Array(entrada);
-  if(bytes[0]===0xD0&&bytes[1]===0xCF)throw new Error('este é um Word antigo (.doc). Abra no Word e use Arquivo > Salvar como > "Documento do Word (.docx)" ou direto "PDF"');
-  if(!(bytes[0]===0x50&&bytes[1]===0x4B))throw new Error('o arquivo não é um Word .docx (pode estar corrompido ou ser outro formato com a extensão trocada)');
-  var zip;try{zip=new window.PizZip(bytes);}catch(e){throw new Error('o .docx está corrompido ('+((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'não abriu')+')');}
+  if(bytes[0]===0xD0&&bytes[1]===0xCF)throw new Error('Este documento está no formato antigo do Word (.doc). Abra-o no Word e use Arquivo > Salvar como. Escolha "Documento do Word (.docx)" ou "PDF"');
+  if(!(bytes[0]===0x50&&bytes[1]===0x4B))throw new Error('O arquivo está corrompido ou tem a extensão .docx, mas está em outro formato');
+  var zip;try{zip=new window.PizZip(bytes);}catch(e){throw new Error('O arquivo .docx está corrompido. Não foi possível ler o conteúdo ('+((e&&e.message)||'o leitor não informou o motivo')+')');}
   if(zip.file('word/document.xml')==null){
-    if(zip.file('EncryptedPackage')||zip.file('EncryptionInfo'))throw new Error('o Word está protegido por senha. Abra no Word, tire a senha e tente de novo');
-    throw new Error('não achei o texto dentro do .docx (arquivo incompleto ou de outro programa)');
+    if(zip.file('EncryptedPackage')||zip.file('EncryptionInfo'))throw new Error('O documento do Word está protegido por senha. Abra-o no Word, remova a senha e tente de novo');
+    throw new Error('O texto do documento não foi encontrado. O arquivo pode estar incompleto ou ter sido criado em outro programa');
   }
   var avisos=[];
   prog(0.05,'Lendo o Word…');
@@ -370,7 +370,7 @@ async function converter(entrada,op){
     var cam=caminhoRel(rel.alvo);
     if(imgsCache[cam]!==undefined)return imgsCache[cam];
     imgsCache[cam]=null;
-    var f=zip.file(cam);if(!f){avisar(L,'Uma imagem do Word não foi encontrada dentro do arquivo.');return null;}
+    var f=zip.file(cam);if(!f){avisar(L,'Uma imagem não foi encontrada no arquivo do Word e ficou de fora do PDF.');return null;}
     var b=f.asUint8Array(),ext=(cam.split('.').pop()||'').toLowerCase();
     try{
       if(b[0]===0xFF&&b[1]===0xD8)imgsCache[cam]=await pdf.embedJpg(b);
@@ -380,7 +380,7 @@ async function converter(entrada,op){
         var bmp=await createImageBitmap(new Blob([b]));var cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;cv.getContext('2d').drawImage(bmp,0,0);
         var bl=await new Promise(function(ok){cv.toBlob(ok,'image/png');});imgsCache[cam]=await pdf.embedPng(new Uint8Array(await bl.arrayBuffer()));
       }
-    }catch(e){avisar(L,'Uma imagem do Word não pôde ser lida ('+((e&&e.message)||ext)+').');}
+    }catch(e){avisar(L,'Uma imagem do Word ficou de fora do PDF. Motivo: '+((e&&e.message)||'o navegador não conseguiu ler o formato '+ext)+'.');}
     return imgsCache[cam];
   }
 
@@ -628,7 +628,7 @@ async function converter(entrada,op){
   var C={cmds:function(){return pagina.cmds;},x0:sec.left,larg:larguraCorpo,y:topoCorpo,paginada:true,depoisAnterior:0,topo:topoCorpo,base:baseCorpo,
     nova:function(){novaPagina();C.y=topoCorpo;C.depoisAnterior=0;},paginaN:function(){return paginas.length;}};
   for(var bi=0;bi<blocos.length;bi++){
-    if(bi%15===0)prog(0.25+0.55*bi/blocos.length,'Diagramando: '+Math.round(100*bi/blocos.length)+'%');
+    if(bi%15===0)prog(0.25+0.55*bi/blocos.length,'Organizando as páginas: '+Math.round(100*bi/blocos.length)+'%');
     var bl=blocos[bi];
     if(bl.tipo==='p')await diagramarPar(bl,C);else await diagramarTabela(bl,C,false);
   }
@@ -646,7 +646,7 @@ async function converter(entrada,op){
     var todos=cmds.filter(function(c){return c.tipo==='img';}).concat(paginas[pi].cmds,cmds.filter(function(c){return c.tipo!=='img';}));
     desenharCmds(pg,todos,sec.h,pi+1,total,PDFLib);
   }
-  prog(0.95,'Gravando…');
+  prog(0.95,'Salvando o PDF…');
   var saida=await pdf.save({useObjectStreams:true});
   prog(1,'Pronto.');
   return {bytes:saida,paginas:total,avisos:avisos};
