@@ -4,7 +4,7 @@
    Intimações > Links dos tribunais (tabela tribunais_links: tribunal_chave, nome, sistema, link, ordem).
    O tribunal sai do próprio número CNJ (J.TR). Mais de um link para o mesmo tribunal: abre um menu para escolher
    (processo do próprio tribunal, origem 0000, mostra primeiro o link de 2º grau, quando houver).
-   Uso: SagaTribunais.icone(numero) (ícone) ou SagaTribunais.icone(numero,{rotulo:true}) (ícone + sigla).
+   Uso: SagaTribunais.icone(numero) (ícone) ou SagaTribunais.icone(numero,{rotulo:true}) (ícone + sigla). {copiar:true}: botão de copiar o número antes do ícone.
    11/11 (Dr. Victor, T149): processo da Justiça Federal de 1º grau também sabe a SEÇÃO (estado), pela origem do número
    (ex.: 4.02.51xx = Rio de Janeiro, 4.02.50xx = Espírito Santo). No e-Proc cada seção tem o seu endereço, então o link da
    seção (tribunal_chave JFRJ, JFES...) vem primeiro; o do TRF (2º grau) vem depois. Link ainda "(configurar)" fica por último.
@@ -93,11 +93,14 @@
   }
 
   // HTML do botãozinho. o: {rotulo:true|'texto'} mostra a sigla ao lado do ícone; {botao:true} vira botão "Ver no TJ-DFT"; {classe:'...'}
+  // 04/12 (Dr. Victor: "todas as vezes que tiver o número do processo"): {copiar:true} põe antes o botão de COPIAR o número
+  // (window.sagaIconeCopiar, do saga_ui.js), mesmo quando o tribunal não é reconhecido
   function icone(numero,o){
-    o=o||{};var info=tribunal(numero);if(!info)return '';
+    o=o||{};var cp=o.copiar&&typeof global.sagaIconeCopiar==='function'&&dig(numero).length>=7?global.sagaIconeCopiar(cnj(numero),'Número do processo'):'';
+    var info=tribunal(numero);if(!info)return cp;
     estilos();carregar();
     var texto=o.botao?'Ver no '+info.sigla:(o.rotulo?(typeof o.rotulo==='string'?o.rotulo:info.sigla):'');
-    return '<a href="#" class="saga-trib'+(o.botao?' botao':texto?' com-rotulo':'')+(o.classe?' '+e(o.classe):'')+'" data-trib-num="'+dig(numero)+'"'
+    return cp+'<a href="#" class="saga-trib'+(o.botao?' botao':texto?' com-rotulo':'')+(o.classe?' '+e(o.classe):'')+'" data-trib-num="'+dig(numero)+'"'
       +' title="Abrir no site do '+e(info.sigla)+' (o número do processo é copiado para colar na consulta)" aria-label="Abrir o processo no site do '+e(info.sigla)+'">'
       +ICO+(texto?'<span>'+e(texto)+'</span>':'')+'</a>';
   }

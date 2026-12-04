@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612040038"></script>
+<script src="saga_guard.js?v=202612040050"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -70,7 +70,7 @@ html[data-cor="grafite"] body[data-theme="dark"] .btn-ouro,html[data-cor="grafit
 @media(max-width:760px){.dv-tab thead{display:none}.dv-tab tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--border-soft)}.dv-tab td{border:0;padding:2px 0;background:transparent!important}.dv-tab tr{border-radius:10px}.dv-tab td.dv-campo,.dv-tab td.dv-acoes-td{grid-column:1/-1}.dv-tab td[data-r]::before{content:attr(data-r);display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.dv-tab .dv-acoes{justify-content:flex-start}}
 @media(max-width:760px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.it-topo{grid-template-columns:minmax(0,1fr)}.it-acoes{justify-content:flex-start}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612040038">
+<link rel="stylesheet" href="saga_tema.css?v=202612040050">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -106,8 +106,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612040038"></script>
-<script src="saga_tribunais.js?v=202612040038"></script>
+<script src="saga_ui.js?v=202612040050"></script>
+<script src="saga_tribunais.js?v=202612040050"></script>
 <script>
 /* =====================================================================
    SAGA · Fichas do agente (T122): lê ponte_obsidian_entradas (bloco 123); só o administrador geral
@@ -199,7 +199,7 @@ function desenhar(){
     var acoes='<button class="btn" type="button" data-ver="'+l.id+'" aria-expanded="'+(!!P.abertos[l.id])+'">'+(P.abertos[l.id]?'Ocultar detalhes':'Ver detalhes')+'</button>';
     if(l.situacao==='pendente')acoes+='<button class="btn" type="button" data-ligar="'+l.id+'">Vincular a um processo</button><button class="btn" type="button" data-descartar="'+l.id+'">Descartar</button>';
     if(pr)acoes+='<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>';
-    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(l.cliente||'(sem nome)')+'</div><div class="it-sub">'+esc(sub)+(subNum?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(subNum):''):'')+'</div><span class="it-motivo" style="--c:'+CORES[l.situacao]+'">'+esc(motivo)+'</span></div><div class="it-acoes">'+acoes+'</div></div>'+
+    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(l.cliente||'(sem nome)')+'</div><div class="it-sub">'+esc(sub)+(subNum?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(subNum,{copiar:true}):''):'')+'</div><span class="it-motivo" style="--c:'+CORES[l.situacao]+'">'+esc(motivo)+'</span></div><div class="it-acoes">'+acoes+'</div></div>'+
       '<div class="it-detalhe" id="det-'+l.id+'"'+(P.abertos[l.id]?'':' hidden')+'>'+detalhe(l.dados)+'</div>'+
       '<div class="ligar" id="lig-'+l.id+'" hidden><input class="busca" type="search" placeholder="Digite o número do processo ou o nome do cliente..." data-busca-proc="'+l.id+'"><div class="res-proc" id="res-'+l.id+'"></div></div></div>';
   }).join('')+'</div>';
@@ -217,7 +217,7 @@ function desenharDiv(){
       return '<tr data-dv="'+esc(k)+'"><td class="dv-campo">'+esc(nomeDiv(d.campo))+'</td><td data-r="No SAGA">'+esc(valorDiv(d.campo,d.no_saga))+'</td><td data-r="O agente mandou" class="dv-novo">'+esc(valorDiv(d.campo,d.agente))+'</td>'+
         '<td class="dv-acoes-td"><div class="dv-acoes"><button class="btn" type="button" data-dv-escolha="saga" data-dv-k="'+esc(k)+'">Manter o valor do SAGA</button><button class="btn" type="button" data-dv-escolha="agente" data-dv-k="'+esc(k)+'">Usar o valor do agente</button></div></td></tr>';
     }).join('');
-    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(nome)+'</div><div class="it-sub">'+esc(sub)+(subNum?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(subNum):''):'')+'</div><span class="it-motivo" style="--c:#d97706">'+l.abertas.length+' dado'+(l.abertas.length===1?'':'s')+' para decidir</span></div><div class="it-acoes">'+(pr?'<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>':'')+'</div></div>'+
+    return '<div class="it" id="it-'+l.id+'"><div class="it-topo"><div><div class="it-nome">'+esc(nome)+'</div><div class="it-sub">'+esc(sub)+(subNum?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(subNum,{copiar:true}):''):'')+'</div><span class="it-motivo" style="--c:#d97706">'+l.abertas.length+' dado'+(l.abertas.length===1?'':'s')+' para decidir</span></div><div class="it-acoes">'+(pr?'<button class="btn" type="button" data-ficha="'+pr.pessoa_id+'|'+pr.id+'">Abrir ficha</button>':'')+'</div></div>'+
       '<table class="dv-tab"><thead><tr><th>Campo</th><th>No SAGA</th><th>O agente mandou</th><th></th></tr></thead><tbody>'+linhas+'</tbody></table></div>';
   }).join('')+'</div>';
   var tot=P.linhas.reduce(function(a,l){return a+l.abertas.length;},0);

@@ -1224,7 +1224,7 @@
     var d = S.doc || {}, info = $('plInfo');
     var partes = [];
     if(S.ctx.pessoa) partes.push('<a class="pl-chip" href="' + FICHA + '?pessoa_id=' + encodeURIComponent(S.ctx.pessoa.id) + (d.processo_id ? '&processo_id=' + encodeURIComponent(d.processo_id) : '') + '" target="_blank" rel="noopener">' + esc(S.ctx.pessoa.nome_completo || 'Cliente') + (S.ctx.pessoa.codigo ? ' · ' + esc(S.ctx.pessoa.codigo) : '') + ' ↗</a>');
-    if(S.ctx.processo) partes.push('<span class="pl-chip">' + esc(S.ctx.processo.codigo || 'Processo') + (S.ctx.processo.numero_processo_cnj ? ' · ' + esc(fmtCnj(S.ctx.processo.numero_processo_cnj)) + (window.SagaTribunais&&window.SagaTribunais.icone?window.SagaTribunais.icone(S.ctx.processo.numero_processo_cnj):'') : '') + '</span>');
+    if(S.ctx.processo) partes.push('<span class="pl-chip">' + esc(S.ctx.processo.codigo || 'Processo') + (S.ctx.processo.numero_processo_cnj ? ' · ' + esc(fmtCnj(S.ctx.processo.numero_processo_cnj)) + (window.SagaTribunais&&window.SagaTribunais.icone?window.SagaTribunais.icone(S.ctx.processo.numero_processo_cnj,{copiar:true}):'') : '') + '</span>');
     partes.push('<span class="pl-chip ' + (S.pendente ? 'pendente' : 'salvo') + '">' + (S.pendente ? 'Alterações não salvas' : (d.id ? 'Salvo · versão ' + d.versao : 'Ainda não salvo')) + '</span>');
     if(!S.ctx.pessoa && !S.ctx.processo) partes.unshift('<span class="pl-chip">' + (d.modelo === 'modelo_planilha' ? 'Modelo de planilha' : 'Do escritório (sem cliente)') + '</span>');
     if(!S.pode.criar) partes.push('<span class="pl-chip">Só leitura</span>');

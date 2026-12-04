@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612040038"></script>
+<script src="saga_guard.js?v=202612040050"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -112,7 +112,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 .pp-arqs li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border:1px solid var(--border-soft);border-radius:10px;font-size:12.5px;min-width:0}
 .pp-arqs li span{min-width:0;overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612040038">
+<link rel="stylesheet" href="saga_tema.css?v=202612040050">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -181,8 +181,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612040038"></script>
-<script src="saga_tribunais.js?v=202612040038"></script>
+<script src="saga_ui.js?v=202612040050"></script>
+<script src="saga_tribunais.js?v=202612040050"></script>
 <script>
 /* =====================================================================
    SAGA · Para aprovar (Escritório de agentes, etapa 1; blocos 258-262; 19/11/2026, Dr. Victor)
@@ -209,7 +209,9 @@ function semAcento(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u0
 function linkFicha(e){return e.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(e.pessoa_id)+(e.processo_id?'&processo_id='+encodeURIComponent(e.processo_id):''):null;}
 function cnj(n){return window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(n):(n||'');}
 /* 03/12 (Dr. Victor): todo número de processo tem o botão do tribunal (copia o número e abre a consulta) */
-function trib(n){return n&&window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(n):'';}
+// 04/12 (Dr. Victor): número do processo sempre com copiar + atalho do tribunal; nome do cliente com copiar
+function trib(n){return n?(window.sagaIconeCopiar?sagaIconeCopiar(cnj(n),'Número do processo'):'')+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(n):''):'';}
+function cpN(t){return t&&window.sagaIconeCopiar?sagaIconeCopiar(t,'Nome'):'';}
 /* 03/12 (Dr. Victor): atalho de tarefa abre em ABA NOVA já com a janela da tarefa aberta */
 function lnkTarefa(id,rot){return id?'<a class="lnk" href="minhas_tarefas.html?tarefa='+encodeURIComponent(id)+'" target="_blank" rel="noopener" title="Abre a tarefa numa aba nova">'+esc(rot||'Abrir a tarefa')+' ↗</a>':'';}
 
@@ -343,7 +345,7 @@ function desenharComRenata(){
         (par?'<span class="selo amarelo">'+esc(par)+'</span>':'')+
         '<span class="selo '+m[1]+'">'+esc(m[0])+'</span>';
       return '<div class="ped"><div class="cab-ent">'+(decide?'<input type="checkbox" data-pr-marcar="'+esc(k.id)+'"'+(PR.marc[k.id]?' checked':'')+' aria-label="Marcar '+esc(k.titulo)+'">':'')+
-        '<div style="min-width:0;flex:1"><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+(k.origem==='calculo'?' · pedida pelo cálculo do PSS conferido':(k.origem==='luisa'?' · pedida pela Luísa':(k.origem==='refazer'?' · para REFAZER uma petição já decidida':'')))+'</div>'+
+        '<div style="min-width:0;flex:1"><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>'+cpN(k.cliente):'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+(k.origem==='calculo'?' · pedida pelo cálculo do PSS conferido':(k.origem==='luisa'?' · pedida pela Luísa':(k.origem==='refazer'?' · para REFAZER uma petição já decidida':'')))+'</div>'+
         (k.porque?'<div class="det" style="margin-top:4px"><b>Por quê:</b> '+esc(k.porque)+'</div>':'')+
         htmlPlano(k)+
         (k.orientacao?'<div class="aviso-amarelo" style="margin-top:6px"><b>Sua orientação para a Renata:</b> '+esc(k.orientacao)+'</div>':'')+
@@ -425,7 +427,7 @@ function htmlLista(l){
   return ordem.map(function(k){var g=grupos[k];
     if(g.length<2)return htmlEntrega(g[0]);
     var e0=g[0];
-    return '<div class="grupo-proc"><div class="gp-cab"><b>'+esc(e0.cliente||'Processo')+'</b>'+(e0.codigo?' · '+esc(e0.codigo):'')+(e0.numero?' · <span class="num-cnj">'+esc(cnj(e0.numero))+'</span>'+trib(e0.numero):'')+' · '+g.length+' itens deste processo</div>'+g.map(htmlEntrega).join('')+'</div>';
+    return '<div class="grupo-proc"><div class="gp-cab"><b>'+esc(e0.cliente||'Processo')+'</b>'+cpN(e0.cliente)+(e0.codigo?' · '+esc(e0.codigo):'')+(e0.numero?' · <span class="num-cnj">'+esc(cnj(e0.numero))+'</span>'+trib(e0.numero):'')+' · '+g.length+' itens deste processo</div>'+g.map(htmlEntrega).join('')+'</div>';
   }).join('');
 }
 function htmlEntrega(e){
@@ -434,7 +436,7 @@ function htmlEntrega(e){
   return '<div class="ped" data-id="'+esc(e.id)+'"><div class="cab-ent">'+
     (pend?'<input type="checkbox" data-marcar="'+esc(e.id)+'" aria-label="Marcar para aprovar em lote">':'')+
     '<div style="min-width:0;flex:1"><div class="oque">'+esc(e.titulo)+'</div>'+
-    '<div class="det">'+esc(e.agente_nome)+(e.cliente?' · <b>'+esc(e.cliente)+'</b>':'')+(e.codigo?' · '+esc(e.codigo):'')+(e.numero?' · <span class="num-cnj">'+esc(cnj(e.numero))+'</span>'+trib(e.numero):'')+'</div>'+
+    '<div class="det">'+esc(e.agente_nome)+(e.cliente?' · <b>'+esc(e.cliente)+'</b>'+cpN(e.cliente):'')+(e.codigo?' · '+esc(e.codigo):'')+(e.numero?' · <span class="num-cnj">'+esc(cnj(e.numero))+'</span>'+trib(e.numero):'')+'</div>'+
     camposConteudo(e)+
     (e.versao>1&&e.anterior&&e.anterior.comentario_ajuste?'<div class="ajuste-ant"><b>Versão '+esc(e.versao)+'.</b> Pedido de ajuste anterior: '+esc(e.anterior.comentario_ajuste)+'</div>':'')+
     (e.situacao==='ajustar'?'<div class="ajuste-ant"><b>Ajuste pedido:</b> '+esc(e.comentario_ajuste)+'<br>'+'A agente refaz na próxima rodada, ou antes se o "Fazer agora" foi marcado (veja a fila no alto da tela).'+'</div>':'')+
@@ -485,7 +487,7 @@ function htmlFaltaProtocolar(){
   return '<section class="grupo"><div class="grupo-cab"><div><h2>Falta protocolar</h2><small>Petições aprovadas esperando o protocolo. Depois de protocolar, toque em "Protocolei".</small></div></div>'+
     l.map(function(k){var f=k.pessoa_id?FICHA+'?pessoa_id='+encodeURIComponent(k.pessoa_id)+'&processo_id='+encodeURIComponent(k.processo_id):null;
       var d=k.prazo?Math.floor((new Date(k.prazo+'T12:00:00')-Date.now())/86400000):null;
-      return '<div class="ped"><div><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>':'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+'</div>'+
+      return '<div class="ped"><div><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>'+cpN(k.cliente):'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+'</div>'+
         '<div class="selos">'+(k.prazo?'<span class="selo '+(d<0?'vermelho':(d<=2?'amarelo':''))+'">Protocolar até '+esc(dataBR(k.prazo))+'</span>':'<span class="selo">Sem prazo</span>')+(k.aprovada_em?'<span class="selo ok">Aprovada em '+esc(dataHoraBR(k.aprovada_em))+'</span>':'')+'</div></div>'+
         '<div class="acoes">'+(f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+(k.documento?'<button class="lnk" type="button" data-word="'+esc(k.documento.caminho)+'" data-nome="'+esc(k.documento.nome)+'">Abrir o Word ↓</button>':'')+
         (P.dados.pode_aprovar&&k.entrega_id?'<button class="btn btn-ouro" type="button" data-protocolei-f="'+esc(k.entrega_id)+'" data-titulo="'+esc(k.titulo)+'">Protocolei</button>':'')+'</div></div>';}).join('')+'</section>';
@@ -707,15 +709,15 @@ async function init(){
 }
 init().catch(function(e){P.erro=e||new Error('Erro ao abrir a tela.');desenhar();});
 </script>
-<script src="saga_agentes_extra.js?v=202612040038"></script>
-<script src="saga_autos_subir.js?v=202612040038"></script>
-<script src="saga_autos_analise.js?v=202612040038"></script>
-<script src="saga_agentes_pedidos.js?v=202612040038"></script>
-<script src="saga_timbrado.js?v=202612040038"></script>
-<script src="saga_modelos_editor.js?v=202612040038"></script>
-<script src="saga_visor.js?v=202612040038"></script>
-<script src="saga_peca_texto.js?v=202612040038"></script>
-<script src="saga_para_protocolar.js?v=202612040038"></script>
-<script src="saga_para_aprovar_casos.js?v=202612040038"></script>
+<script src="saga_agentes_extra.js?v=202612040050"></script>
+<script src="saga_autos_subir.js?v=202612040050"></script>
+<script src="saga_autos_analise.js?v=202612040050"></script>
+<script src="saga_agentes_pedidos.js?v=202612040050"></script>
+<script src="saga_timbrado.js?v=202612040050"></script>
+<script src="saga_modelos_editor.js?v=202612040050"></script>
+<script src="saga_visor.js?v=202612040050"></script>
+<script src="saga_peca_texto.js?v=202612040050"></script>
+<script src="saga_para_protocolar.js?v=202612040050"></script>
+<script src="saga_para_aprovar_casos.js?v=202612040050"></script>
 </body>
 </html>

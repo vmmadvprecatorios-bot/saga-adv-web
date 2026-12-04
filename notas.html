@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612040038"></script>
+<script src="saga_guard.js?v=202612040050"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -205,7 +205,7 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
 .vinc-nada{padding:8px 10px;font-size:12px;color:var(--muted)}
 @keyframes vincAbre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612040038">
+<link rel="stylesheet" href="saga_tema.css?v=202612040050">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -273,9 +273,9 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612040038"></script>
-<script src="saga_tribunais.js?v=202612040038"></script>
-<script src="saga_texto.js?v=202612040038"></script>
+<script src="saga_ui.js?v=202612040050"></script>
+<script src="saga_tribunais.js?v=202612040050"></script>
+<script src="saga_texto.js?v=202612040050"></script>
 <script>
 /* =====================================================================
    NOTAS (T105) · pessoais, com cores, fixar, arquivar, etiquetas, compartilhar com colegas
@@ -929,7 +929,7 @@ function desenharVinc(){
   var box=$('edVinc'),e=S.ed;if(!box||!e)return;
   if(e.pessoa_id||e.processo_id){
     var pr=e.processo_id&&S.procs[e.processo_id];
-    box.innerHTML='<a class="chip cli grande" href="'+esc(hrefFicha(e))+'" data-ficha-ed title="Abrir a ficha do cliente">👤 '+esc(nomeCliente(e))+(pr&&pr.numero?' · '+esc(window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(pr.numero):pr.numero):'')+'</a>'+(pr&&pr.numero?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(pr.numero):''):'')+
+    box.innerHTML='<a class="chip cli grande" href="'+esc(hrefFicha(e))+'" data-ficha-ed title="Abrir a ficha do cliente">👤 '+esc(nomeCliente(e))+(pr&&pr.numero?' · '+esc(window.sagaFmt&&sagaFmt.cnj?sagaFmt.cnj(pr.numero):pr.numero):'')+'</a>'+(pr&&pr.numero?(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(pr.numero,{copiar:true}):''):'')+
       (e.dono?'<button type="button" class="btn vinc-tirar" data-vinc-tirar title="Tirar a ligação com o cliente">Desligar</button>':'');
     return;
   }
