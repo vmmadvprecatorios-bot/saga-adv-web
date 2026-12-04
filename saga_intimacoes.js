@@ -659,7 +659,7 @@
       '<div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+(cli&&window.sagaIconeCopiar?sagaIconeCopiar(cli,'Nome'):'')+'</div>'+
       '<div class="si-doc">'+esc([i.tipo_documento,i.orgao].filter(Boolean).join(' · '))+'</div>'+
       htmlLuisa(i)+
-      (i.resumo&&!opc.compacto?'<div class="si-res">'+esc(i.resumo)+'</div>':'')+
+      (i.resumo&&!opc.compacto?'<div class="si-res">'+esc(resumoCurto(i.resumo))+'</div>':'')+
       '<div class="si-rod">'+etiquetaSituacao(i)+
         (i.triagem==='tarefa'?'<span class="si-tag" style="--c:#4b8af5">Virou tarefa</span>':i.triagem==='vista'?'<span class="si-tag" style="--c:#8a94a8">Vista</span>':'')+
         (i.etiqueta?'<span class="si-tag" style="--c:'+esc(i.etiqueta_cor||corEtiqueta(i.etiqueta))+'">'+esc(i.etiqueta)+'</span>':'')+
@@ -1144,8 +1144,21 @@
     };
     function fechar(){var caixa=w.firstElementChild;if(!caixa)return;if(window.sagaRecolher)window.sagaRecolher(caixa,true,function(){w.replaceChildren();});else w.replaceChildren();}
   }
-  function destacar(t){
-    return esc(t).replace(/(prazo (?:comum )?(?:de|em) \d+\s*(?:\([^)]{1,30}\))?\s*(?:dias(?: úteis)?|horas))/gi,'<mark>$1</mark>')
+  // 04/12 (Dr. Victor): o texto do tribunal organizado (cabeçalho, título, itens em parágrafos, fecho) pelo
+  // saga_texto_intimacao.js; só na exibição. As palavras destacadas continuam (marcarHtml no texto já escapado).
+  // cartão: o ato sem o cabeçalho do tribunal ("DESPACHO · 1- Intime-se..."), guardado por texto
+  var _curtos={};
+  function resumoCurto(r){
+    if(!window.SagaTextoIntimacao)return r;
+    if(!(r in _curtos)){try{_curtos[r]=SagaTextoIntimacao.curto(r)||r;}catch(e){_curtos[r]=r;}}
+    return _curtos[r];
+  }
+  function textoOrganizado(t){
+    return window.SagaTextoIntimacao?SagaTextoIntimacao.html(t,{marcar:marcarHtml}):destacar(t);
+  }
+  function destacar(t){return marcarHtml(esc(t));}
+  function marcarHtml(h){
+    return h.replace(/(prazo (?:comum )?(?:de|em) \d+\s*(?:\([^)]{1,30}\))?\s*(?:dias(?: úteis)?|horas))/gi,'<mark>$1</mark>')
       .replace(/(\b(?:intime-se|intimem-se|cite-se|manifeste-se|manifestar-se)\b)/gi,'<mark>$1</mark>');
   }
   async function abrir(id){
@@ -1157,7 +1170,7 @@
     document.getElementById('siJanela').classList.add('open');
     var t=document.getElementById('siTexto');t.textContent='Carregando o texto...';
     var r2=await S.sb.from('intimacoes').select('texto').eq('id',i.id).maybeSingle();
-    if(S.aberta===i.id)t.innerHTML=r2.data&&r2.data.texto?destacar(r2.data.texto):'<span class="si-sub">Sem texto.</span>';
+    if(S.aberta===i.id)t.innerHTML=r2.data&&r2.data.texto?textoOrganizado(r2.data.texto):'<span class="si-sub">Sem texto.</span>';
     if(S.aberta===i.id&&window.SagaPrazos){
       var txt=(r2.data&&r2.data.texto)||i.resumo||'';
       S.prazoTexto=SagaPrazos.prazoDoTexto(r2.data&&r2.data.texto);ligarPrazos();

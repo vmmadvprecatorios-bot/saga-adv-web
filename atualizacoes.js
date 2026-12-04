@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-04',versao:'202612041116',itens:[
+{d:'2026-12-04',versao:'202612041536',itens:[
+  'Intimações: o texto do tribunal agora aparece organizado: cabeçalho com cada informação em sua linha (processo, classe, autor, réu...), o tipo do ato (Despacho, Sentença...) em destaque, cada item numerado em parágrafo próprio, texto justificado e a data e a assinatura no fim. Vale na janela da intimação e na ficha; o cartão mostra o ato sem o cabeçalho. O texto guardado não muda.',
   'Textos da Luísa e da Renata (comentários na ficha e Para aprovar): agora ocupam a largura inteira do cartão e cada frase fica num parágrafo, mais fácil de ler. Vale também para os textos antigos.',
   'Autos para baixar: a busca agora acha o processo pelo número (com ou sem pontos, inteiro ou só um pedaço), pelo código (VMM-01234, VMM01234 ou só 01234), pelo nome (mesmo pulando o "da", "de") e pelo CPF (com ou sem pontos). Com a busca, os grupos recolhidos abrem sozinhos para mostrar o que foi achado.',
   'Para aprovar: botão "Pedir às agentes" no alto. Escreva o que quer (ex.: "me tragam 5 processos do Jurídico não protocolados e vejam se a documentação está completa"), escolha a Luísa ou a Renata e, se quiser, os processos.',
