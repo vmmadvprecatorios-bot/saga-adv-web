@@ -1264,7 +1264,7 @@
   var _tribPedido=false;
   function tribunaisNaBusca(){
     var trib=global.SagaTribunais;
-    if(trib){document.querySelectorAll('.sg-trib-ph[data-cnj]').forEach(function(el){var h='';try{h=trib.icone(el.getAttribute('data-cnj'))||'';}catch(e){}if(h)el.outerHTML=h;else el.remove();});return;}
+    if(trib){document.querySelectorAll('.sg-trib-ph[data-cnj]').forEach(function(el){var h='';try{h=trib.icone(el.getAttribute('data-cnj'),{copiar:true})||'';}catch(e){}if(h)el.outerHTML=h;else el.remove();});return;}
     if(_tribPedido)return;_tribPedido=true;
     var sc=document.createElement('script');sc.src=_tribSrc;sc.onload=tribunaisNaBusca;
     sc.onerror=function(){try{console.warn('[SAGA] o botão do tribunal (saga_tribunais.js) não carregou na busca do topo');}catch(e){}};
@@ -2106,22 +2106,24 @@
         pessoas=(res[0].data||[]);processos=(res[1].data||[]);colaboradores=(res[2].data||[]);
       }
       var html='';
+      // 04/12 (Diário 5): copiar o nome e o número direto do resultado (o clique no botão não abre a ficha)
+      var cpNome=function(t){return typeof global.sagaIconeCopiar==='function'?global.sagaIconeCopiar(t,'Nome'):'';};
       // (10/11, bloco 145) telefone, e-mail ou endereço achado nos contatos, na Localização, no histórico ou nos comentários
       if(contatos.length){
         var corDe={dados:'var(--gold)',localizacao:'#2fae7a',comentarios:'#4b8af5'};
         html+='<div class="pop-title">Achado em contatos e anotações</div>';
         html+=contatos.map(function(c){
           var url='ficha_cliente_padrao_metalico_FINAL.html?'+(c.aba==='comentarios'&&c.processo_id?'processo_id='+encodeURIComponent(c.processo_id):'pessoa_id='+encodeURIComponent(c.pessoa_id)+(c.aba==='localizacao'?'&aba=localizacao':''));
-          return '<div class="pop-row" onclick="sagaIrPara(\''+esc(url)+'\')" title="'+esc((c.onde||'')+': '+(c.valor||''))+'"><span class="online-dot" style="background:'+(corDe[c.aba]||'var(--gold)')+'"></span><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600">'+esc(c.nome_completo||'Cliente')+'</div><div style="font-size:9px;color:var(--muted)">'+esc(c.onde||'')+'</div>'+(c.valor?'<div style="font-size:9.5px;color:var(--text);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.valor)+'</div>':'')+'</div></div>';
+          return '<div class="pop-row" onclick="sagaIrPara(\''+esc(url)+'\')" title="'+esc((c.onde||'')+': '+(c.valor||''))+'"><span class="online-dot" style="background:'+(corDe[c.aba]||'var(--gold)')+'"></span><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600">'+esc(c.nome_completo||'Cliente')+(c.nome_completo?cpNome(c.nome_completo):'')+'</div><div style="font-size:9px;color:var(--muted)">'+esc(c.onde||'')+'</div>'+(c.valor?'<div style="font-size:9.5px;color:var(--text);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.valor)+'</div>':'')+'</div></div>';
         }).join('');
       }
       if(pessoas.length){
         html+='<div class="pop-title">Pessoas</div>';
-        html+=pessoas.map(function(p){return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+esc(p.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(p.nome_completo)+(p.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(p.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(p.cpf?(String(p.cpf).replace(/\D/g,'').length===14?'CNPJ ':'CPF ')+esc(global.sagaFmt.cpf(p.cpf)):'Sem CPF')+'</div></div></div>';}).join('');
+        html+=pessoas.map(function(p){return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+esc(p.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(p.nome_completo)+cpNome(p.nome_completo)+(p.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(p.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(p.cpf?(String(p.cpf).replace(/\D/g,'').length===14?'CNPJ ':'CPF ')+esc(global.sagaFmt.cpf(p.cpf)):'Sem CPF')+'</div></div></div>';}).join('');
       }
       if(processos.length){
         html+='<div class="pop-title">Processos</div>';
-        html+=processos.map(function(pr){var pn=pr.pessoa&&pr.pessoa.nome_completo?pr.pessoa.nome_completo:'Sem cliente';return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(pr.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(pn)+(pr.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(pr.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(pr.numero_processo_cnj?esc(global.sagaFmt.cnj(pr.numero_processo_cnj))+' <span class="sg-trib-ph" data-cnj="'+esc(String(pr.numero_processo_cnj).replace(/\D/g,''))+'"></span>':'Sem número do processo')+'</div></div></div>';}).join('');
+        html+=processos.map(function(pr){var pn=pr.pessoa&&pr.pessoa.nome_completo?pr.pessoa.nome_completo:'Sem cliente';return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(pr.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(pn)+(pr.pessoa&&pr.pessoa.nome_completo?cpNome(pn):'')+(pr.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(pr.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(pr.numero_processo_cnj?esc(global.sagaFmt.cnj(pr.numero_processo_cnj))+' <span class="sg-trib-ph" data-cnj="'+esc(String(pr.numero_processo_cnj).replace(/\D/g,''))+'"></span>':'Sem número do processo')+'</div></div></div>';}).join('');
       }
       if(colaboradores.length){
         html+='<div class="pop-title">Colaboradores</div>';
@@ -3266,7 +3268,7 @@
     return '<button type="button" class="saga-copiar" data-copiar="'+esc(texto)+'" data-copiar-rotulo="'+esc(rotulo||'Texto')+'" title="Copiar '+esc((rotulo||'').toLowerCase())+'" aria-label="Copiar '+esc(rotulo||'')+'">'+ICONE+'</button>';
   };
   if(!document.getElementById('sagaCopiarCss')){var st=document.createElement('style');st.id='sagaCopiarCss';
-    st.textContent='.saga-copiar{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:5px;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted,#8a94a8);cursor:pointer;vertical-align:middle;flex:0 0 auto;transition:color .2s,background .2s,border-color .2s,transform .2s cubic-bezier(.22,.78,.25,1)}.saga-copiar:hover,.saga-copiar:focus-visible{color:var(--gold-light,#7fa6e6);border-color:var(--border-soft,#2f3d55);background:color-mix(in srgb,var(--gold,#4b8af5) 10%,transparent);outline:0}.saga-copiar:active{transform:scale(.88)}.saga-copiar.copiado{color:var(--success,#3fb98a)}';
+    st.textContent='.saga-copiar{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:5px;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--muted,#8a94a8);cursor:pointer;vertical-align:middle;flex:0 0 auto;transition:color .2s,background .2s,border-color .2s,transform .2s cubic-bezier(.22,.78,.25,1)}.saga-copiar:hover,.saga-copiar:focus-visible{color:var(--gold-light,#7fa6e6);border-color:var(--border-soft,#2f3d55);background:color-mix(in srgb,var(--gold,#4b8af5) 10%,transparent);outline:0}.saga-copiar:active{transform:scale(.88)}.saga-copiar.copiado{color:var(--success,#3fb98a)}@media(pointer:coarse){.saga-copiar{position:relative}.saga-copiar::after{content:\'\';position:absolute;inset:-9px}}';
     (document.head||document.documentElement).appendChild(st);}
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-copiar]');if(!b)return;
