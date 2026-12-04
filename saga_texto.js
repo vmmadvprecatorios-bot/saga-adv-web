@@ -72,13 +72,32 @@
   function ehFormatado(s){return /^\s*<(p|ul|ol)[\s>]/i.test(String(s||''));}
   // texto simples (comentários antigos): cada linha vira um parágrafo; o espaço entre parágrafos vem do estilo
   // 03/12 (Dr. Victor: "quero parágrafos"): linhas seguidas começando com "- " viram uma lista (sem espaço grande entre os itens)
-  function deTextoSimples(s){
+  // 04/12 (Dr. Victor: "onde tiver um ponto, pula uma linha e continua em outro parágrafo"): na EXIBIÇÃO, cada frase
+  // vira um parágrafo. Quebra depois de "." seguido de maiúscula, ou de "?"/"!"; nunca depois de abreviação
+  // (Dr., Sr., fl., art., nº...), inicial ("J."), sigla com ponto ("S.A.") ou número (1.150, R$ 1.234,56, nº do processo).
+  var ABREV=/^(dr|dra|drs|dras|sr|sra|srs|sras|srta|exmo|exma|exmos|ilmo|ilma|fl|fls|art|arts|n|nº|no|nos|num|inc|incs|al|p|pp|pg|pág|págs|cf|ex|obs|tel|av|prof|profa|adv|des|min|rel|proc|doc|docs|cap|vol|ed|id|res|ref|aprox|séc|v|vs|s|ss|c)$/i;
+  function frases(linha){
+    var partes=[],ini=0,re=/([.!?…]+["”’')\]]*)(\s+)(?=\S)/g,m;
+    while((m=re.exec(linha))){
+      var fim=m.index+m[1].length,depois=linha.charAt(re.lastIndex),antes=linha.slice(ini,m.index),tok=(antes.match(/(\S+)$/)||['',''])[1];
+      var pt=m[1].charAt(0)==='.';
+      if(pt){
+        if(!/[A-ZÀ-ÖØ-Þ"“(«]/.test(depois))continue;               // "." só quebra antes de maiúscula
+        var limpo=tok.replace(/^[("“«]+/,'');
+        if(ABREV.test(limpo)||/^[A-Za-zÀ-ÿ]$/.test(limpo)||/^([A-Za-zÀ-ÿ]\.)+[A-Za-zÀ-ÿ]$/.test(limpo))continue;
+      }
+      partes.push(linha.slice(ini,fim).trim());ini=re.lastIndex;
+    }
+    var resto=linha.slice(ini).trim();if(resto)partes.push(resto);
+    return partes.length?partes:[linha];
+  }
+  function deTextoSimples(s,porFrase){
     var linhas=String(s==null?'':s).replace(/\r\n?/g,'\n').split('\n').filter(function(l){return l.trim()!=='';}),out='',lista=false;
     linhas.forEach(function(l){
       var m=l.match(/^\s*[-•]\s+(.*)$/);
       if(m){if(!lista){out+='<ul>';lista=true;}out+='<li>'+esc(m[1])+'</li>';return;}
       if(lista){out+='</ul>';lista=false;}
-      out+='<p>'+esc(l)+'</p>';
+      (porFrase?frases(l):[l]).forEach(function(f){out+='<p>'+esc(f)+'</p>';});
     });
     if(lista)out+='</ul>';
     return out;
@@ -97,7 +116,7 @@
     });
     return d.innerHTML;
   }
-  function mostrar(conteudo){return '<div class="saga-texto">'+comMencoes(paraHtml(conteudo))+'</div>';}
+  function mostrar(conteudo){return '<div class="saga-texto">'+comMencoes(ehFormatado(conteudo)?limpar(conteudo):deTextoSimples(conteudo,true))+'</div>';}
 
   // ---------- estilo (uma vez só) ----------
   function estilos(){
@@ -254,5 +273,5 @@
   }
   function ligarTodos(raiz){(raiz||document).querySelectorAll('textarea[data-saga-texto]').forEach(ligar);}
 
-  global.SagaTexto={ligar:ligar,ligarTodos:ligarTodos,html:mostrar,limpar:limpar,puro:function(v){return textoDoHtml(paraHtml(v));},vazio:function(v){return !textoDoHtml(paraHtml(v));}};
+  global.SagaTexto={ligar:ligar,ligarTodos:ligarTodos,html:mostrar,frases:frases,limpar:limpar,puro:function(v){return textoDoHtml(paraHtml(v));},vazio:function(v){return !textoDoHtml(paraHtml(v));}};
 })(window);

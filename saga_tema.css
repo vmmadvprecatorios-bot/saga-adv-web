@@ -1076,6 +1076,7 @@ html body :is(.btn-gen-excluir,.btn-danger-solid,.btn-perigo,.btn-danger,.btn-ex
 
 /* ===== TEXTO DAS AGENTES EM PARÁGRAFOS (03/12/2026, Dr. Victor: "quero parágrafos, a linha não pode ficar muito grande") =====
    As quebras de linha que a Luísa e a Renata escrevem (comentários, o que é / o que fazer / conferir em Para aprovar) aparecem
-   como parágrafos, e a linha do texto corrido não passa de ~80 letras. */
-dl.campos dd{white-space:pre-line;max-width:80ch}
-.saga-texto>p,.saga-texto>ul,.saga-texto>ol{max-width:80ch}
+   como parágrafos. 04/12 (Dr. Victor): o texto usa a LARGURA INTEIRA do cartão (sem limite de letras por linha) e cada frase
+   vira um parágrafo (SagaTexto.html; em Para aprovar pelo saga_ui.js, frasesNosCampos). */
+dl.campos dd{white-space:pre-line;max-width:none}
+.saga-texto>p,.saga-texto>ul,.saga-texto>ol{max-width:none}

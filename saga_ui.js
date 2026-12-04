@@ -1262,6 +1262,20 @@
   // saga_tribunais.js (mesma versão deste arquivo) é carregado só quando precisa e só se a tela não o tiver
   var _tribSrc=(function(){try{var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';return base+'saga_tribunais.js'+(vm?'?v='+vm[1]:'');}catch(e){return 'saga_tribunais.js';}})();
   var _tribPedido=false;
+  // 04/12 (Dr. Victor: "onde tiver um ponto, pula uma linha"): em Para aprovar, o texto das agentes nos campos
+  // (dl.campos dd: o que é, o que fazer, conferir) aparece uma frase por parágrafo pelo SagaTexto (saga_texto.js, carregado
+  // aqui só quando a tela tem esses campos). Só mexe em dd que tem SÓ texto (o que tiver botão, link ou outro HTML fica igual).
+  var _txtPedido=false,_txtVez=0;
+  function frasesNosCampos(){
+    var dds=document.querySelectorAll('dl.campos dd:not([data-frases])');if(!dds.length)return;
+    if(!global.SagaTexto){if(_txtPedido)return;_txtPedido=true;var sc=document.createElement('script');sc.src=_tribSrc.replace('saga_tribunais.js','saga_texto.js');sc.onload=frasesNosCampos;document.head.appendChild(sc);return;}
+    dds.forEach(function(dd){dd.setAttribute('data-frases','');if(dd.children.length)return;var t=dd.textContent||'';if(!/[.!?]\s+\S/.test(t)&&t.indexOf('\n')<0)return;try{dd.innerHTML=global.SagaTexto.html(t);}catch(e){}});
+  }
+  if(/agentes_aprovar\.html/.test(location.pathname)){
+    var _obsTxt=new MutationObserver(function(){if(_txtVez)return;_txtVez=requestAnimationFrame(function(){_txtVez=0;frasesNosCampos();});});
+    var _ligTxt=function(){_obsTxt.observe(document.body,{childList:true,subtree:true});frasesNosCampos();};
+    if(document.body)_ligTxt();else document.addEventListener('DOMContentLoaded',_ligTxt);
+  }
   function tribunaisNaBusca(){
     var trib=global.SagaTribunais;
     if(trib){document.querySelectorAll('.sg-trib-ph[data-cnj]').forEach(function(el){var h='';try{h=trib.icone(el.getAttribute('data-cnj'),{copiar:true})||'';}catch(e){}if(h)el.outerHTML=h;else el.remove();});return;}
