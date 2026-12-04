@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612040038',itens:[
+{d:'2026-12-03',versao:'202612040050',itens:[
   'Botão de copiar ao lado do número do processo, do nome do cliente e do CPF nas planilhas do Jurídico e da Captação (lista, cartões e Kanban), Para aprovar, Intimações, Minhas Tarefas, Financeiro, partes do processo na ficha e nas outras listas que mostram o número.',
   'Jurídico e Captação: clicar no nome do cliente (lista, cartões ou Kanban) abre a ficha numa aba nova do navegador; a planilha fica onde estava.',
   'Para aprovar abre direto no modelo que você escolheu (por caso ou o jeito antigo), sem mostrar antes um pedaço do outro.',
