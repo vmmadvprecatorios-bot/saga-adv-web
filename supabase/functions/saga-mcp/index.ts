@@ -1326,7 +1326,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.17" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.18" },
         instructions: INSTRUCOES,
       });
     }
