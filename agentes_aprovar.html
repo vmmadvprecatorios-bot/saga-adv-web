@@ -6,6 +6,11 @@
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 04/12 (Dr. Victor: "abre primeiro o modelo antigo e depois troca"): o modelo (por caso × abas) é decidido AQUI,
+     antes do 1º desenho, com a mesma regra do saga_para_aprovar_casos.js; no modelo por caso nada do antigo aparece. -->
+<script>(function(){var on=true;try{if(localStorage.getItem('saga-aprovar-modo')==='antigo')on=false;var q=new URLSearchParams(location.search);if(q.get('aba')&&!q.get('caso'))on=false;}catch(e){}
+if(on){document.documentElement.classList.add('cx-on');window.addEventListener('load',function(){if(!window.SagaCasos)document.documentElement.classList.remove('cx-on');});}})();</script>
+<style>html.cx-on .abas-setor,html.cx-on #subPet,html.cx-on .barra,html.cx-on #resumo,html.cx-on #comRenata,html.cx-on #qualidade,html.cx-on #autonomia:not(.cx-ver),html.cx-on #extraAba,html.cx-on #axBtnQuem,html.cx-on #axBtnRecados,html.cx-on #axBtnRelatorio{display:none!important}html.cx-on .page-head p:not([data-cx]){visibility:hidden}</style>
 <title>VMMADV | Para aprovar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">

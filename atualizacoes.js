@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612040019',itens:[
+{d:'2026-12-03',versao:'202612040015',itens:[
+  'Para aprovar abre direto no modelo que você escolheu (por caso ou o jeito antigo), sem mostrar antes um pedaço do outro.',
   'Botão do tribunal também nos cartões e na lista das Intimações, no Financeiro, em Notas, Fichas do agente, Normas e prêmio, Planilhas, Pagamentos da ficha, Base única e na janela "Essa pessoa já tem ficha?".',
   'Botão do tribunal (copia o número e abre a consulta) ao lado do número do processo também em Para aprovar, Pedidos do Saga IA, Autos para baixar e na janela de subir autos.',
   'Atalhos de tarefa no Para aprovar e em Pedidos do Saga IA abrem numa aba nova, já com a janela da tarefa aberta (mesmo concluída).',
