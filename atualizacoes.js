@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612040108',itens:[
+{d:'2026-12-03',versao:'202612040102',itens:[
+  'Busca do topo: botão de copiar ao lado do nome do cliente e do número do processo nos resultados (copiar não abre a ficha). No celular, os botões de copiar ficaram mais fáceis de tocar.',
   'Intimações: o botão do tribunal agora avisa quando o link daquele tribunal ainda não está cadastrado (antes não acontecia nada ao clicar) e o número fica copiado.',
   'Botão de copiar ao lado do número do processo, do nome do cliente e do CPF nas planilhas do Jurídico e da Captação (lista, cartões e Kanban), Para aprovar, Intimações, Minhas Tarefas, Financeiro, partes do processo na ficha e nas outras listas que mostram o número.',
   'Jurídico e Captação: clicar no nome do cliente (lista, cartões ou Kanban) abre a ficha numa aba nova do navegador; a planilha fica onde estava.',
