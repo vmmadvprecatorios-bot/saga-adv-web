@@ -363,7 +363,7 @@ window.SagaPlanilha=(function(){
         var conteudo;
         // 13/11 (T176): código do processo (VMM-01234-PSS) com copiar; o código não revela dado, aparece mesmo em sigilo
         if(c.campo_sistema==='processo.codigo'&&t)return '<td data-sp-cel="'+h(c.id)+'" title="'+h(t)+'"><span class="sp-codigo">'+h(t)+'</span>'+(window.sagaIconeCopiar?sagaIconeCopiar(t,'Código do processo'):'')+'</td>';
-        if(c.campo_sistema==='pessoa.nome')conteudo='<a class="nome-cliente sp-link-ficha" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+h(p.id)+'">'+h(t||'N/D')+'</a>'+(semResumoAgente(p)?SELO_SEM_RESUMO:'');
+        if(c.campo_sistema==='pessoa.nome')conteudo='<a class="nome-cliente sp-link-ficha" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+h(p.id)+'" target="_blank" rel="noopener">'+h(t||'N/D')+'</a>'+(semResumoAgente(p)?SELO_SEM_RESUMO:'');
         else if(c.tipo==='link'&&!sig&&Array.isArray(v))conteudo=v.map(function(l){var u=/^https?:\/\//i.test(l.url||'')?l.url:'';return u?'<a href="'+h(u)+'" target="_blank" rel="noopener noreferrer" class="sp-link" onclick="event.stopPropagation()">'+h(l.texto||l.url)+'</a>':'';}).join(' · ');
         else if(cor&&t)conteudo='<span class="sp-selo"><i style="background:'+h(cor)+'"></i>'+h(t)+'</span>';
         else conteudo=h(t)||'<span class="sp-vazio">Não informado</span>';
@@ -1412,7 +1412,7 @@ window.SagaPlanilha=(function(){
       var th=e.target.closest('[data-sp-menu]');if(th){e.stopPropagation();var c=cols.find(function(x){return x.id===th.dataset.spMenu;});if(c)abrirMenu(c,th);return;}
       // nome do cliente: link de verdade; clique normal abre a ficha na tela inteira, Ctrl/Cmd/Shift+clique fica com o navegador (aba nova)
       var lk=e.target.closest('.sp-link-ficha');
-      if(lk){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();var trl=lk.closest('tr[data-sp-proc]');if(trl)verFicha(trl.dataset.spProc);return;}
+      if(lk)return; // 04/12 (Dr. Victor): o nome do cliente abre a ficha numa ABA NOVA (o link já tem target _blank)
       if(e.target.closest('.sp-editor,a,button,input'))return;
       var tr=e.target.closest('tr[data-sp-proc]');if(!tr)return;
     });
