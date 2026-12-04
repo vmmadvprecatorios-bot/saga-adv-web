@@ -236,7 +236,7 @@ async function renderMini(el,p){
     if(chaveMini(p)!==chave)return;
     var folha=el.querySelector('.folha');folha.innerHTML='';folha.appendChild(novo);
   }catch(e){
-    var f=el.querySelector('.folha');f.innerHTML='<span class="carregando" style="color:var(--danger,#e5484d);padding:8px;text-align:center">Não foi possível mostrar esta página. Motivo: '+escmotivoErroEditor(e)+'</span>';
+    var f=el.querySelector('.folha');f.innerHTML='<span class="carregando" style="color:var(--danger,#e5484d);padding:8px;text-align:center">Não foi possível mostrar esta página. Motivo: '+esc(motivoErroEditor(e))+'</span>';
   }
 }
 function desenharResumo(){

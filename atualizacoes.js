@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612040102',itens:[
+{d:'2026-12-03',versao:'202612040116',itens:[
   'Busca do topo: botão de copiar ao lado do nome do cliente e do número do processo nos resultados (copiar não abre a ficha). No celular, os botões de copiar ficaram mais fáceis de tocar.',
   'Botão de copiar ao lado do número do processo, do nome do cliente e do CPF nas planilhas do Jurídico e da Captação (lista, cartões e Kanban), Para aprovar, Intimações, Minhas Tarefas, Financeiro, partes do processo na ficha e nas outras listas que mostram o número.',
   'Jurídico e Captação: clicar no nome do cliente (lista, cartões ou Kanban) abre a ficha numa aba nova do navegador; a planilha fica onde estava.',
@@ -55,7 +55,7 @@ window.SAGA_ATUALIZACOES=[
   'Na busca do topo, cada processo achado mostra o botão do tribunal ao lado do número: ele copia o número e abre a consulta do tribunal, sem abrir a ficha.',
   'Ficha: as etiquetas do processo (ex.: Embargos de Declaração) ficaram legíveis em todas as cores, com a letra mais firme.',
   'A Luísa e a Renata passam a cumprir o que quem aprova pede por escrito na conversa do caso (mudar situação, atualizar a ficha, tarefas, agenda), sempre com as permissões de quem pediu; excluir, enviar para fora e lançar dinheiro continuam só com as pessoas.',
-  'Os comentários e avisos da Luísa e da Renata agora vêm em parágrafos curtos, com títulos como "Motivo:" e "Próximo passo:" e listas, em vez de um bloco único de texto.']},
+  'Os comentários e avisos da Luísa e da Renata agora vêm em parágrafos curtos, com títulos como "Motivo:" e "Próximo passo:" e listas, em vez de um bloco único de texto.','Editor de PDF: avisos de erro mais claros, com o motivo e o código, e textos revisados.']},
 {d:'2026-12-02',versao:'202612030248',itens:[
  'Botões que tinham ficado no visual antigo (Busca de processos, Modelos, Relatórios, Tarefas, Agenda, Chat, Localização, Colaboradores, Permissões e outros) passaram para o estilo novo: só o nome, e o escolhido em pílula fina.',
  'Letras mais fáceis de ler nas cores de Vidro, sobretudo com foto de fundo: cada letra ganhou um contorno fino (letra escura com contorno claro, letra clara com contorno escuro) e o texto e o texto apagado ficaram mais firmes, no claro e no escuro.',
