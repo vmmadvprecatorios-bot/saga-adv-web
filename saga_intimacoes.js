@@ -1176,7 +1176,8 @@
     document.getElementById('siSub').textContent=[siglaExibida(j.sigla)+' · '+j.rotulo,i.orgao,i.data_disponibilizacao?'disponibilizada em '+dataBR(i.data_disponibilizacao):'data de disponibilização não informada'].filter(Boolean).join(' · ');
     var lk=document.getElementById('siDoc');var lkU=(window.sagaUrlSegura?sagaUrlSegura(i.link,{http:true}):(/^https?:\/\//i.test(String(i.link||''))?i.link:''));if(lkU){lk.href=lkU;lk.style.display='inline-flex';}else lk.style.display='none';
     var bt=document.getElementById('siTribunal'),l=linksDaIntimacao(i);
-    bt.disabled=!l.length;bt.textContent=l.length>1?'Abrir processo no tribunal ▾':'Abrir processo no tribunal';
+    // 04/12: o botão não fica mais apagado sem explicação: sem link, o clique diz o motivo e onde cadastrar
+    bt.disabled=false;bt.classList.toggle('si-sem-link',!l.length);bt.textContent=l.length>1?'Abrir processo no tribunal ▾':'Abrir processo no tribunal';
     bt.title=j.sigla==='—'?siglaExibida(j.sigla):(l.length?'Copia o número e abre a consulta do '+j.sigla:'Link do '+j.sigla+' ainda não cadastrado ('+(S.pode.gerenciar?'cadastre em "Links dos tribunais"':'peça ao administrador')+')');
     document.getElementById('siConcluir').textContent=i.concluida?'Reabrir':'Concluir';
     document.getElementById('siConcluir').className='si-btn sm';
@@ -1665,7 +1666,8 @@
 
   /* ---------- links da consulta de cada tribunal (T53) ---------- */
   function abrirNoTribunal(btn){
-    var i=aberta();if(!i)return;var l=linksDaIntimacao(i);if(!l.length)return;
+    var i=aberta();if(!i)return;var l=linksDaIntimacao(i);
+    if(!l.length){var jx=justicaDe(i);copiar(cnj(i));toast('O número foi copiado, mas '+(jx.sigla==='—'?'não deu para saber o tribunal deste número':'o link do '+esc(siglaExibida(jx.sigla))+' ainda não está cadastrado')+'. '+(S.pode.gerenciar?'Cadastre em Intimações &gt; Links dos tribunais.':'Peça ao administrador para cadastrar em Links dos tribunais.'),'error');return;}
     if(l.length===1){copiar(cnj(i));var u0=(window.sagaUrlSegura?sagaUrlSegura(l[0].link,{http:true}):(/^https?:\/\//i.test(String(l[0].link||''))?l[0].link:''));if(u0)window.open(u0,'_blank','noopener');return;}
     fecharMenus();var m=document.createElement('div');m.className='si-menu';
     var jj=justicaDe(i),misto=l.some(function(x){return x._secao;})&&l.some(function(x){return !x._secao;});
