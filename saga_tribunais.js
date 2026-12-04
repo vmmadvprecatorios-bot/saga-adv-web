@@ -31,7 +31,15 @@
   // mesma apresentação da tela de Intimações: TRF-5, TJ-DFT, TRT-19
   function siglaBonita(k){var m=/^([A-Z]+)(\d+)$/.exec(k);if(m)return m[1]+'-'+m[2];if(/^TJ[A-Z]{2,3}$/.test(k))return 'TJ-'+k.slice(2);return k;}
   function reduzido(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(x){return false;}}
-  function aviso(msg,tipo){if(typeof global.showToast==='function'){try{global.showToast(e(msg),tipo||'info');}catch(x){}}}
+  // 04/12 (Dr. Victor: "clico no tribunal nas Intimações e nada acontece"): lá não existe showToast (só toast); o aviso
+  // "ainda não há link" sumia em silêncio. Agora usa o aviso que a tela tiver e, sem nenhum, mostra um aviso próprio.
+  function aviso(msg,tipo){
+    try{if(typeof global.showToast==='function'){global.showToast(e(msg),tipo||'info');return;}}catch(x){}
+    try{if(typeof global.toast==='function'){global.toast(e(msg),tipo==='warning'?'erro':(tipo||'info'));return;}}catch(x){}
+    try{var d=document.createElement('div');d.setAttribute('role','status');d.setAttribute('data-saga-sem-trava','');d.textContent=msg;
+      d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:7000;max-width:min(520px,calc(100vw - 32px));padding:11px 16px;border-radius:12px;border:1px solid var(--border,rgba(127,127,127,.3));background:var(--panel-solid,var(--panel,#1c2638));color:var(--text,#e8edf5);box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:13px';
+      document.body.appendChild(d);setTimeout(function(){d.remove();},6000);}catch(x){}
+  }
   function cliente(){if(L.sb)return L.sb;try{if(typeof _sb!=='undefined'&&_sb)return _sb;}catch(x){}return global._sb||null;}
 
   // tribunal a partir do número CNJ: {chave:'TJDFT', sigla:'TJ-DFT', segundoGrau:true|false}

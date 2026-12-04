@@ -11,9 +11,16 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-03',versao:'202612040139',itens:[
+{d:'2026-12-04',versao:'202612041036',itens:[
   'Textos da Luísa e da Renata (comentários na ficha e Para aprovar): agora ocupam a largura inteira do cartão e cada frase fica num parágrafo, mais fácil de ler. Vale também para os textos antigos.',
+  'Autos para baixar: a busca agora acha o processo pelo número (com ou sem pontos, inteiro ou só um pedaço), pelo código (VMM-01234, VMM01234 ou só 01234), pelo nome (mesmo pulando o "da", "de") e pelo CPF (com ou sem pontos). Com a busca, os grupos recolhidos abrem sozinhos para mostrar o que foi achado.',
+  'Para aprovar: botão "Pedir às agentes" no alto. Escreva o que quer (ex.: "me tragam 5 processos do Jurídico não protocolados e vejam se a documentação está completa"), escolha a Luísa ou a Renata e, se quiser, os processos.',
+  'Renata: o selo agora diz "Petições da Renata pausadas". Levantamentos, relatórios e documentos ela continua fazendo.'
+]},
+{d:'2026-12-03',versao:'202612040203',itens:[
+  'Para aprovar: clicar no cartão do caso agora EXPANDE ali mesmo e mostra a proposta das agentes com os botões de aprovar, mandar ajustar e reprovar, sem trocar de tela. A conversa do caso saiu; os recados continuam em Mais.',
   'Busca do topo: botão de copiar ao lado do nome do cliente e do número do processo nos resultados (copiar não abre a ficha). No celular, os botões de copiar ficaram mais fáceis de tocar.',
+  'Intimações: o botão do tribunal agora avisa quando o link daquele tribunal ainda não está cadastrado (antes não acontecia nada ao clicar) e o número fica copiado.',
   'Botão de copiar ao lado do número do processo, do nome do cliente e do CPF nas planilhas do Jurídico e da Captação (lista, cartões e Kanban), Para aprovar, Intimações, Minhas Tarefas, Financeiro, partes do processo na ficha e nas outras listas que mostram o número.',
   'Jurídico e Captação: clicar no nome do cliente (lista, cartões ou Kanban) abre a ficha numa aba nova do navegador; a planilha fica onde estava.',
   'Para aprovar abre direto no modelo que você escolheu (por caso ou o jeito antigo), sem mostrar antes um pedaço do outro.',

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612040139"></script>
+<script src="saga_guard.js?v=202612041036"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -88,7 +88,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md,html.sem-movimento .seta{trans
   .ent{min-width:0;width:100%;flex-basis:100%}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612040139">
+<link rel="stylesheet" href="saga_tema.css?v=202612041036">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -110,7 +110,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md,html.sem-movimento .seta{trans
   <div class="numeros" id="numeros"></div>
   <div class="barra">
     <div class="pills" role="group" aria-label="Tribunal" id="pTrib"></div>
-    <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, código ou número do processo">
+    <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por número do processo, código, nome ou CPF">
   </div>
   <div id="area"></div>
 </main>
@@ -130,10 +130,10 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612040139"></script>
-<script src="saga_tribunais.js?v=202612040139"></script>
-<script src="saga_leitor_docs.js?v=202612040139"></script>
-<script src="saga_autos_subir.js?v=202612040139"></script>
+<script src="saga_ui.js?v=202612041036"></script>
+<script src="saga_tribunais.js?v=202612041036"></script>
+<script src="saga_leitor_docs.js?v=202612041036"></script>
+<script src="saga_autos_subir.js?v=202612041036"></script>
 <script>
 /* =====================================================================
    SAGA · Autos para baixar (blocos 290-292; 20/11/2026, pedido do Dr. Victor)
@@ -160,17 +160,47 @@ async function carregar(){
   var r=await _sb.rpc('autos_fila_painel',{p_tribunal:null});
   if(ra)await ra;
   if(r.error){A.erro=r.error.message||String(r.error);desenhar();return;}
-  A.erro=null;A.dados=r.data||{};
+  A.erro=null;A.dados=r.data||{};A.cpfsPedido=false;A.cpfs=null;
   if(A.trib&&!(A.dados.por_tribunal||[]).some(function(t){return t.tribunal===A.trib;}))A.trib='';
   desenhar();
 }
 function itens(){return (A.dados&&A.dados.itens)||[];}
+function soDig(v){return String(v||'').replace(/\D/g,'');}
+function compacto(v){return semAcento(v).replace(/[^a-z0-9]/g,'');}
+// Busca: nome, código (VMM-01234, VMM01234, 01234), número do processo (com ou sem pontos, inteiro ou um pedaço) e CPF (com ou sem pontos; o CPF não aparece na tela, só serve para achar)
+function bate(x,b,bd,bc){
+  var t=semAcento([x.cliente,x.codigo,x.numero,x.motivo,x.tribunal].join(' '));
+  if(t.indexOf(b)>=0)return true;
+  var pal=b.split(/\s+/).filter(function(w){return w&&['da','de','do','das','dos','e'].indexOf(w)<0;});
+  if(pal.length>1&&pal.every(function(w){return t.indexOf(w)>=0;}))return true;
+  if(bc.length>=3&&compacto(x.codigo).indexOf(bc)>=0)return true;
+  if(bd.length>=3&&bd.length===bc.length){
+    if(soDig(x.numero).indexOf(bd)>=0)return true;
+    if(soDig(x.codigo).indexOf(bd)>=0)return true;
+    if(bd.length>=6&&x.pessoa_id&&A.cpfs&&A.cpfs[x.pessoa_id]&&A.cpfs[x.pessoa_id].indexOf(bd)>=0)return true;
+  }
+  return false;
+}
 function filtrados(){
-  var b=semAcento(A.busca.trim());
+  var b=semAcento(A.busca.trim()),bd=soDig(b),bc=compacto(b);
+  if(bd.length>=6&&bd.length===bc.length)garantirCpfs();
   return itens().filter(function(x){
     if(A.trib&&x.tribunal!==A.trib)return false;
-    if(b&&semAcento([x.cliente,x.codigo,x.numero,String(x.numero||'').replace(/\D/g,''),x.motivo].join(' ')).indexOf(b)<0)return false;
+    if(b&&!bate(x,b,bd,bc))return false;
     return true;
+  });
+}
+// CPFs das pessoas da fila, lidos uma vez só quando a busca tem cara de CPF (ficam só na memória desta tela)
+function garantirCpfs(){
+  if(A.cpfsPedido)return;A.cpfsPedido=true;
+  var ids=[];itens().forEach(function(x){if(x.pessoa_id&&ids.indexOf(x.pessoa_id)<0)ids.push(x.pessoa_id);});
+  if(!ids.length){A.cpfs={};return;}
+  var lotes=[];for(var i=0;i<ids.length;i+=150)lotes.push(ids.slice(i,i+150));
+  Promise.all(lotes.map(function(l){return _sb.from('pessoas').select('id,cpf').in('id',l);})).then(function(rs){
+    var m={},erro=null;
+    rs.forEach(function(r){if(r.error){erro=r.error;return;}(r.data||[]).forEach(function(p){var d=soDig(p.cpf);if(d)m[p.id]=d;});});
+    A.cpfs=m;if(erro)toast('A busca por CPF não funcionou: '+((window.sagaErroBanco?window.sagaErroBanco(erro):erro.message)||'erro desconhecido'),'error');
+    desenhar();
   });
 }
 function desenharNumeros(){
@@ -213,7 +243,7 @@ function htmlItem(x){
 }
 function grupo(chave,titulo,sub,lista,copiar,fechadoPadrao){
   if(!lista.length)return '';
-  var fechado=chave in A.fechados?A.fechados[chave]:!!fechadoPadrao;
+  var fechado=A.busca.trim()?false:(chave in A.fechados?A.fechados[chave]:!!fechadoPadrao);
   return '<section class="grupo'+(fechado?' fechado':'')+'" data-grupo="'+esc(chave)+'"><div class="grupo-cab"><div class="tit" data-recolher="'+esc(chave)+'"><span class="seta" aria-hidden="true">⌄</span><div><h2>'+esc(titulo)+'</h2><small>'+esc(sub)+'</small></div></div>'+
     (copiar?'<button class="btn btn-p" type="button" data-copiar-grupo="'+esc(chave)+'">Copiar números ('+lista.length+')</button>':'')+
     '</div><div class="grupo-corpo"'+(fechado?' hidden':'')+'>'+lista.map(htmlItem).join('')+'</div></section>';

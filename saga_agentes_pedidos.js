@@ -301,10 +301,11 @@
   async function abrirPedido(){
     var ts = await teses(); ESC = [];
     var corpo = '<div class="agp-form">' +
-      '<label>Para quem<select id="agpAg"><option value="luisa">Luísa (análise e levantamentos)</option><option value="renata">Renata (petições)</option></select></label>' +
+      '<label>Para quem<select id="agpAg"><option value="luisa">Luísa (análise, levantamentos e relatórios)</option><option value="renata">Renata (levantamentos, relatórios e documentos)</option></select></label>' +
       (window.SagaAutos && SagaAutos.quemFazHtml ? '<div class="larga" id="agpQuem">' + SagaAutos.quemFazHtml('luisa') + '<div id="agpQuemAv"></div></div>' : '') +
-      '<label>O que pedir<select id="agpTipo"><option value="nao_protocolado">Levantamento: por que não foi protocolado</option><option value="documentacao">Levantamento: documentação e quem é quem</option><option value="livre">Levantamento: texto livre</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
-      '<label class="larga" id="agpTxtL">O que levantar (opcional nos modelos prontos)<textarea id="agpTxt" maxlength="4000" placeholder="Ex.: veja também quem estava em contato e se há outra tese que cabe."></textarea></label>' +
+      '<label>O que pedir<select id="agpTipo"><option value="livre">Pedido livre (escreva o que quer)</option><option value="nao_protocolado">Modelo pronto: por que não foi protocolado</option><option value="documentacao">Modelo pronto: documentação e quem é quem</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
+      '<label class="larga" id="agpTxtL">O que levantar<textarea id="agpTxt" maxlength="4000" placeholder="Ex.: me tragam 5 processos do Jurídico não protocolados e vejam se a documentação está completa."></textarea></label>' +
+      '<div class="larga det" id="agpFiltroT" style="margin:2px 0 -4px">Se você não escolher os clientes lá embaixo, a agente pega os processos por este filtro:</div>' +
       '<div class="larga" id="agpFiltro" style="display:contents">' +
         '<label>Fase<select id="agpFase"><option value="juridico">Jurídico</option><option value="captacao">Captação</option><option value="">Todas</option></select></label>' +
         '<label>Tese<select id="agpTese"><option value="">Todas</option>' + ts.map(function(t){ return '<option value="' + esc(t.id) + '"' + (t.sigla === 'PSS' ? ' selected' : '') + '>' + esc(t.nome) + (t.sigla ? ' (' + esc(t.sigla) + ')' : '') + '</option>'; }).join('') + '</select></label>' +
@@ -316,15 +317,15 @@
       '<label>Prazo (opcional)<input type="date" id="agpPrazo"></label>' +
       '<div class="larga" id="agpAgoraBox">' + ((window.SagaAutos && SagaAutos.caixaAgora) ? SagaAutos.caixaAgora('agpAgora', 'luisa') : '') + '</div>' +
       '</div>';
-    abrirJanela('Pedir à agente', 'A agente vai em cada ficha e devolve um cartão por cliente em Levantamentos (ou o relatório em Relatórios ao cliente).', corpo, 'Pedir', enviarPedido);
+    abrirJanela('Pedir às agentes', 'A agente vai em cada ficha e devolve um cartão por cliente em Levantamentos (ou o relatório em Relatórios ao cliente).', corpo, 'Pedir', enviarPedido);
     var tipo = $('agpTipo');
-    function ajustar(){ var rel = tipo.value === 'relatorio_cliente'; $('agpFiltro').style.display = rel ? 'none' : 'contents'; $('agpTxtL').firstChild.textContent = tipo.value === 'livre' ? 'O que levantar' : (rel ? 'Recado para a agente (opcional)' : 'O que levantar (opcional nos modelos prontos)'); }
+    function ajustar(){ var rel = tipo.value === 'relatorio_cliente'; $('agpFiltro').style.display = rel ? 'none' : 'contents'; $('agpFiltroT').style.display = rel ? 'none' : ''; $('agpTxtL').firstChild.textContent = tipo.value === 'livre' ? 'O que levantar' : (rel ? 'Recado para a agente (opcional)' : 'O que levantar (opcional nos modelos prontos)'); }
     tipo.addEventListener('change', ajustar);
     $('agpAg').addEventListener('change', function(){ var b = $('agpAgoraBox'); if(b && window.SagaAutos && SagaAutos.caixaAgora) b.innerHTML = SagaAutos.caixaAgora('agpAgora', this.value); quemAviso(); });
     /* Quem faz o quê: levantamento e relatório ao cliente são da Luísa; a Renata escreve petições */
     function quemAviso(){
       var av = $('agpQuemAv'); if(!av) return;
-      av.innerHTML = $('agpAg').value === 'renata' ? '<div class="aviso-amarelo" style="margin-top:6px">Levantamento e relatório ao cliente são trabalho da Luísa (ela lê e organiza). A Renata escreve petições: para pedir uma petição, use "Pedido imediato" em Autos para baixar ou o "Pedir agora" do processo.</div>' : '';
+      av.innerHTML = $('agpAg').value === 'renata' ? '<div class="aviso-amarelo" style="margin-top:6px">A Renata faz levantamentos, relatórios e documentos. As petições dela estão pausadas por enquanto.</div>' : '';
     }
     tipo.addEventListener('change', quemAviso);
     var tmr; $('agpBusca').addEventListener('input', function(){ clearTimeout(tmr); var q = this.value.trim(); tmr = setTimeout(function(){ buscar(q); }, 300); });
@@ -393,7 +394,7 @@
     var pode = d.pode_aprovar;
     var h = '<section class="grupo" id="agpPedidos"><div class="grupo-cab"><div><h2>' + (tipos[0] === 'levantamento' ? 'Pedidos de levantamento' : 'Pedidos de relatório') + '</h2>' +
       '<small>O que vocês pediram às agentes. A entrega aparece aqui embaixo, em Para aprovar.</small></div>' +
-      (pode ? '<button class="btn btn-ouro" type="button" data-agp-novo>+ Pedir à Luísa / Renata</button>' : '') + '</div>';
+      (pode ? '<button class="btn btn-ouro" type="button" data-agp-novo>Pedir às agentes</button>' : '') + '</div>';
     if(!l.length) return h + '<div class="vazio" style="padding:16px;border:0"><b>Nenhum pedido nos últimos 30 dias.</b>' + (pode ? 'Use "+ Pedir à Luísa / Renata".' : '') + '</div></section>';
     return h + l.map(function(p){
       var s = SIT_PED[p.situacao] || [p.situacao, ''], ch = p.ultima_chamada, f = p.pessoa_id && p.processo_id ? FICHA + '?pessoa_id=' + encodeURIComponent(p.pessoa_id) + '&processo_id=' + encodeURIComponent(p.processo_id) : null;
