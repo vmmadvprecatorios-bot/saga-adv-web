@@ -886,6 +886,33 @@ const FERRAMENTAS: Ferramenta[] = [
         p_custo: null, p_mensagem: texto(a.mensagem, 2000), p_sessao: texto(a.sessao, 300) };
     },
   },
+  // Uso das agentes (04/12/2026, blocos 558-559): a tarefa de coleta grava os tokens de cada rodada da Luísa e da Renata
+  {
+    name: "agentes_uso_registrar", title: "Uso das agentes: gravar os tokens das rodadas", muda: true,
+    description: "SÓ PARA A TAREFA DE COLETA DO USO DAS AGENTES (login do administrador). Grava, por rodada (sessão do Claude), os NÚMEROS de uso da Luísa e da Renata, para o painel 'Uso das agentes' (Para aprovar) e a Saúde do sistema. Mande rodadas = lista (até 200) com: session_id (o 'session_...' ou o 'cse_...' do last_run; o mesmo número), trigger_id da rotina, agente (luisa|renata, opcional se o trigger_id é conhecido), rotina (triagem|autos|renata|fazer_agora), inicio e fim (ISO), modelo (last_served_model), input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, context_tokens (context_usage.used_tokens), situacao e rate_limit (o rate_limit_info como veio). NUNCA mande texto da conversa nem dado de cliente: só os números. A mesma sessão não se repete (só é atualizada se cresceu). Devolve novas, atualizadas e os erros com o motivo.",
+    inputSchema: { type: "object", properties: { rodadas: { type: "array", maxItems: 200, items: { type: "object", properties: {
+      session_id: { type: "string" }, trigger_id: { type: "string" }, agente: { type: "string", enum: ["luisa", "renata"] }, rotina: { type: "string" },
+      inicio: { type: "string" }, fim: { type: "string" }, modelo: { type: "string" },
+      input_tokens: { type: "number" }, output_tokens: { type: "number" }, cache_read_tokens: { type: "number" }, cache_write_tokens: { type: "number" },
+      cost_usd: { type: "number" }, context_tokens: { type: "number" }, situacao: { type: "string" },
+      rate_limit: { type: "object", properties: { rateLimitType: { type: "string" }, status: { type: "string" }, isUsingOverage: { type: "boolean" }, resetsAt: { type: "number" } } } },
+      required: ["session_id"] } } }, required: ["rodadas"], additionalProperties: false },
+    rpc: "conector_agentes_uso_registrar", args: (a) => {
+      if (!Array.isArray(a.rodadas) || !a.rodadas.length) throw new ErroArgs("rodadas deve ser uma lista com pelo menos uma rodada.");
+      if (a.rodadas.length > 200) throw new ErroArgs("No máximo 200 rodadas por chamada.");
+      const n = (v: unknown) => (v == null || v === "" || !isFinite(Number(v))) ? null : Math.max(0, Number(v));
+      const t = (v: unknown, m: number) => v == null ? null : String(v).slice(0, m);
+      const lote = a.rodadas.map((r: Record<string, unknown>) => {
+        const rl = (r.rate_limit && typeof r.rate_limit === "object") ? r.rate_limit as Record<string, unknown> : null;
+        return { session_id: t(r.session_id, 120), trigger_id: t(r.trigger_id, 60), agente: t(r.agente, 20), rotina: t(r.rotina, 30),
+          inicio: t(r.inicio, 40), fim: t(r.fim, 40), modelo: t(r.modelo, 60),
+          input_tokens: n(r.input_tokens), output_tokens: n(r.output_tokens), cache_read_tokens: n(r.cache_read_tokens), cache_write_tokens: n(r.cache_write_tokens),
+          cost_usd: n(r.cost_usd), context_tokens: n(r.context_tokens), situacao: t(r.situacao, 30),
+          rate_limit: rl ? { rateLimitType: t(rl.rateLimitType, 30), status: t(rl.status, 30), isUsingOverage: rl.isUsingOverage === true, resetsAt: n(rl.resetsAt) } : null };
+      });
+      return { p_lote: lote };
+    },
+  },
   // Renata (etapa 2, blocos 274-276): petições pelos modelos do SAGA
   {
     name: "pecas_pendentes", title: "Renata: fila de petições",
@@ -1309,7 +1336,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.18" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.19" },
         instructions: INSTRUCOES,
       });
     }
