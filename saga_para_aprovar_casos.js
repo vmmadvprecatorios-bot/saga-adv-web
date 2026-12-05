@@ -475,19 +475,36 @@
         (k.situacao !== 'depois' ? '<button class="btn" type="button" data-cx-pr="depois" data-id="' + esc(k.id) + '">Depois</button>' : '') : '') +
         '<button class="btn btn-perigo" type="button" data-cx-pr="nao_fazer" data-id="' + esc(k.id) + '">Não fazer</button></div>' : '') + '</div>';
   }
+  /* 05/12 (Dr. Victor: "o caso aparece 'com agente' e não tem nenhum botão"): todo item com as agentes parado há mais
+     de 24 h ganha "Descartar" para quem aprova (não apaga: cancela ou arquiva com o motivo). O recado esperando resposta
+     também aparece aqui (a conversa do caso saiu em 04/12 e o recado prendia o caso sem botão nenhum). */
+  var DIA = 24 * 3600000;
+  function parado(q){ var t = 0; q.forEach(function(x){ var v = x ? new Date(x).getTime() : 0; if(v > t) t = v; }); return !t || (Date.now() - t) > DIA; }
+  function btnDescartar(tipo, id, extra){
+    if(!(window.P && window.P.dados && window.P.dados.pode_aprovar)) return '';
+    return '<span class="acoes" style="margin-top:6px"><button class="btn btn-perigo" type="button" data-cx-descartar="' + esc(tipo) + '" data-id="' + esc(id) + '"' + (extra ? ' data-sit="' + esc(extra) + '"' : '') + ' title="Parado há mais de 24 horas. Não apaga: cancela (ou arquiva o recado) e guarda o motivo.">Descartar</button></span>';
+  }
   function htmlComAgentes(c){
     var it = [];
     c.pecas.filter(function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }).forEach(function(k){
       it.push('<div class="cx-item"><span class="t">' + esc(rotPecaAg(k)) + ': ' + esc(k.titulo || PECA_NOME[k.peca] || '') + (!C.renataAtiva ? ' <span class="selo amarelo">Petições da Renata pausadas</span>' : '') + '</span><span class="d">' +
         (k.decidido_em ? 'Liberada por ' + esc(k.decidido_por || '') + ' em ' + esc(dhBR(k.decidido_em)) : 'Desde ' + esc(dhBR(k.desde))) + (k.orientacao ? ' · Orientação: ' + esc(k.orientacao) : '') + '</span>' +
         (k.ultimo_erro ? '<span class="d" style="color:var(--danger,#e5484d)">Erro (' + esc(k.tentativas || 1) + 'ª tentativa): ' + esc(k.ultimo_erro) + '</span>' : '') +
-        (window.SagaParaProtocolar && SagaParaProtocolar.botaoOrientar ? '<span>' + SagaParaProtocolar.botaoOrientar(k, window.P.dados && window.P.dados.pode_aprovar) + '</span>' : '') + '</div>');
+        (window.SagaParaProtocolar && SagaParaProtocolar.botaoOrientar ? '<span>' + SagaParaProtocolar.botaoOrientar(k, window.P.dados && window.P.dados.pode_aprovar) + '</span>' : '') +
+        (parado([k.atualizado_em, k.decidido_em, k.liberado_em, k.desde]) ? btnDescartar('peca', k.id, k.situacao) : '') + '</div>');
     });
     c.autos.filter(function(a){ return ['na_fila', 'analisando', 'erro'].indexOf(a.situacao) >= 0; }).forEach(function(a){
       it.push('<div class="cx-item"><span class="t">' + esc(a.situacao === 'analisando' ? 'Luísa analisando os autos' : (a.situacao === 'erro' ? 'Erro na análise dos autos' : 'Autos na fila da Luísa')) + '</span><span class="d">' + (a.paginas ? esc(a.paginas) + ' páginas · ' : '') + 'subidos ' + esc(dhBR(a.enviado_em)) + '</span>' +
-        (a.erro ? '<span class="d" style="color:var(--danger,#e5484d)">Motivo: ' + esc(a.erro) + '</span>' : '') + '</div>');
+        (a.erro ? '<span class="d" style="color:var(--danger,#e5484d)">Motivo: ' + esc(a.erro) + '</span>' : '') +
+        (parado([a.analisado_em, a.enviado_em]) ? btnDescartar('autos', a.id) : '') + '</div>');
     });
-    c.pedidos.forEach(function(q){ it.push('<div class="cx-item"><span class="t">Pedido com a ' + esc(q.agente_nome || 'agente') + ': ' + esc(q.titulo || '') + '</span><span class="d">' + esc(({ na_fila: 'Na fila', em_andamento: 'Fazendo agora', erro: 'Erro' })[q.situacao] || q.situacao) + (q.erro ? ': ' + esc(q.erro) : '') + '</span></div>'); });
+    c.pedidos.forEach(function(q){ it.push('<div class="cx-item"><span class="t">Pedido com a ' + esc(q.agente_nome || 'agente') + ': ' + esc(q.titulo || '') + '</span><span class="d">' + esc(({ na_fila: 'Na fila', em_andamento: 'Fazendo agora', erro: 'Erro' })[q.situacao] || q.situacao) + (q.erro ? ': ' + esc(q.erro) : '') + '</span>' + (parado([q.atualizado_em, q.criado_em]) ? btnDescartar('pedido', q.id) : '') + '</div>'); });
+    c.conv.filter(function(cv){ return cv.aguardando > 0; }).forEach(function(cv){
+      var ms = cv.mensagens || [], ult = ms.length ? ms[ms.length - 1] : null, quando = ms.map(function(x){ return x.criado_em; });
+      it.push('<div class="cx-item"><span class="t">Recado para a ' + esc(cv.agente_nome || 'agente') + ' esperando resposta</span><span class="d">' +
+        (ult ? 'Desde ' + esc(dhBR(ult.criado_em)) + (ult.texto ? ' · "' + esc(String(ult.texto).slice(0, 140)) + (String(ult.texto).length > 140 ? '…' : '') + '"' : '') : '') + '</span>' +
+        (parado(quando) ? btnDescartar('recado', cv.conversa_id) : '') + '</div>');
+    });
     return it.join('');
   }
   function mensagensDoCaso(c){
@@ -776,12 +793,41 @@
       if(!window.SagaAutos || !SagaAutos.anexarERefazer){ window.toast('O envio dos autos não carregou nesta tela (atualize a página).', 'error'); return; }
       SagaAutos.anexarERefazer({ processo_id: c.pid, pessoa_id: c.pessoa_id, cliente: c.cliente, codigo: c.codigo, numero: c.numero }, en, carregarCasos); return;
     }
+    if((b = e.target.closest('[data-cx-descartar]'))){ e.stopPropagation(); descartar(b); return; }
     if((b = e.target.closest('[data-cx-pr]'))){
       var dec = b.dataset.cxPr, id = b.dataset.id;
       if(dec === 'nao_fazer'){ window.P.janela = { id: id, modo: 'naofazer', ids: [id] }; if(window.abrirJanelaNaoFazer) window.abrirJanelaNaoFazer(); }
       else if(window.abrirJanelaPeca) window.abrirJanelaPeca(dec, [id]);
       e.stopPropagation(); return;
     }
+  }
+  async function descartar(b){
+    var tipo = b.dataset.cxDescartar, id = b.dataset.id, sit = b.dataset.sit || '';
+    var oque = { peca: 'esta petição da Renata', autos: 'a análise destes autos', pedido: 'este pedido à agente', recado: 'este recado (fica arquivado)' }[tipo] || 'este item';
+    var motivo = 'Item antigo travado, descartado a pedido do Dr. Victor em ' + new Date().toLocaleDateString('pt-BR');
+    var ok = window.sagaConfirmar ? await window.sagaConfirmar('Descartar?', 'Descartar ' + oque + '? Nada é apagado: fica cancelado (ou arquivado), com o motivo "' + motivo + '" no histórico.', 'Descartar', true) : true;
+    if(!ok) return;
+    b.disabled = true;
+    var r;
+    try{
+      if(tipo === 'recado') r = await window._sb.rpc('agente_recados_arquivar', { p_conversa: id, p_arquivar: true });
+      else if(tipo === 'pedido') r = await window._sb.rpc('agente_pedido_cancelar', { p_id: id, p_motivo: motivo });
+      else if(tipo === 'autos') r = await window._sb.rpc('autos_envio_cancelar', { p_envio: id, p_motivo: motivo });
+      else if(tipo === 'peca'){
+        if(sit === 'na_fila' || sit === 'depois' || sit === 'aguardando_aprovacao') r = await window._sb.rpc('agente_pecas_decidir', { p_ids: [id], p_decisao: 'nao_fazer', p_motivo: motivo });
+        else r = await window._sb.rpc('agente_peca_descartar', { p_peca: id, p_motivo: motivo });
+      }
+    }catch(x){ r = { error: x }; }
+    var er = r && r.error;
+    if(!er && r && r.data && r.data.erros && r.data.erros.length) er = { message: r.data.erros.map(function(x){ return x.erro; }).join('; ') };
+    if(er){
+      b.disabled = false;
+      var falta = er.code === 'PGRST202' || /could not find the function/i.test(er.message || '');
+      window.toast(falta ? 'Ainda não dá para descartar uma petição nesta situação: a função do banco ainda não foi aplicada (avise o Operador).' : 'Não consegui descartar: ' + erroTxt(er), 'error');
+      return;
+    }
+    window.toast('Descartado. O motivo ficou no histórico.', 'success');
+    await carregarCasos();
   }
   function cliqueTopo(e){
     e.cxTopo = true;

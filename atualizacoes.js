@@ -11,6 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-05',versao:'202612051637',itens:[
+  'Para aprovar: a tela não mostra mais, por um instante, o modelo antigo antes do novo ao abrir pelo menu. O teste automático do sistema passou a reprovar se isso voltar.',
+  'Para aprovar: todo item que está "com as agentes" e ficou parado mais de 24 horas ganha o botão "Descartar" para quem aprova. Nada é apagado: fica cancelado (ou o recado arquivado), com o motivo no histórico.',
+  'Para aprovar: recado esperando resposta da agente agora aparece no caso, em "Com as agentes" (antes prendia o caso sem nenhum botão).'
+]},
 {d:'2026-12-04',versao:'202612041536',itens:[
   'Intimações: o texto do tribunal agora aparece organizado: cabeçalho com cada informação em sua linha (processo, classe, autor, réu...), o tipo do ato (Despacho, Sentença...) em destaque, cada item numerado em parágrafo próprio, texto justificado e a data e a assinatura no fim. Vale na janela da intimação e na ficha; o cartão mostra o ato sem o cabeçalho. O texto guardado não muda.',
   'Textos da Luísa e da Renata (comentários na ficha e Para aprovar): agora ocupam a largura inteira do cartão e cada frase fica num parágrafo, mais fácil de ler. Vale também para os textos antigos.',
