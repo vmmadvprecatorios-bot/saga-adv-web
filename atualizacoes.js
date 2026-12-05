@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-05',versao:'202612051807',itens:[
+{d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
   'Vidro: a opção "Vidro mais fosco" voltou a funcionar, também no modo claro com foto: ela desfoca o fundo atrás dos painéis, sem mudar as letras.',
   'Vidro: o fundo animado agora começa na intensidade Leve e na velocidade Lenta para quem ainda não escolheu (fica mais leve para o computador).',
