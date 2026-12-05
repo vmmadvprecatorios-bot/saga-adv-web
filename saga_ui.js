@@ -164,8 +164,8 @@
   // própria, guardada só aqui, diminuída) e "Vidro mais fosco". O saga_guard.js aplica antes da 1ª imagem da tela.
   // 17/11: + fundo animado (efeito, intensidade 1..3, velocidade 1..3), desenhado pelo saga_guard.js (sagaVidroAnimar)
   global.sagaVidro={
-    opcoes:function(){var o={fundo:'montanhas',fosco:false,imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:2,velocidade:2};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
-      o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.intensidade=+localStorage.getItem('saga-vidro-intensidade')||2;o.velocidade=+localStorage.getItem('saga-vidro-velocidade')||2;
+    opcoes:function(){var o={fundo:'montanhas',fosco:false,imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:1,velocidade:1};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
+      o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.intensidade=+localStorage.getItem('saga-vidro-intensidade')||1;o.velocidade=+localStorage.getItem('saga-vidro-velocidade')||1;
       // 03/12 (blocos 525-527): papel de parede fixado pelo escritório vence a escolha da pessoa
       var fx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;if(fx){o.fixo=true;o.fundo='imagem';o.imagemPropria=o.imagem;o.imagem=fx;}}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';return o;},
     aplicar:function(){var h=document.documentElement,o=global.sagaVidro.opcoes();h.setAttribute('data-vidro-fundo',o.fundo);h.classList.toggle('vidro-fosco',o.fosco);

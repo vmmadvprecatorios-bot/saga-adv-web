@@ -13,6 +13,8 @@
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-05',versao:'202612051637',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
+  'Vidro: a opção "Vidro mais fosco" voltou a funcionar, também no modo claro com foto: ela desfoca o fundo atrás dos painéis, sem mudar as letras.',
+  'Vidro: o fundo animado agora começa na intensidade Leve e na velocidade Lenta para quem ainda não escolheu (fica mais leve para o computador).',
   'Marketing > Painel > Robô do Meta: o passo a passo para gerar a chave de leitura foi atualizado com o jeito que o Meta pede hoje.',
   'Para aprovar: a tela não mostra mais, por um instante, o modelo antigo antes do novo ao abrir pelo menu. O teste automático do sistema passou a reprovar se isso voltar.',
   'Para aprovar: todo item que está "com as agentes" e ficou parado mais de 24 horas ganha o botão "Descartar" para quem aprova. Nada é apagado: fica cancelado (ou o recado arquivado), com o motivo no histórico.',

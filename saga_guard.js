@@ -360,7 +360,7 @@
   (function(){
     var cv=null,ctx=null,raf=0,ult=0,itens=[],cfg=null,W=0,H=0,dpr=1,cor=[90,169,255],claro=false,t0=0,pulsos=[];
     var INT=[0,.55,1,1.6],VEL=[0,.55,1,1.7],TAU=6.2832,NOVOS={},S=null,EFEITOS_OK=['nenhum','brasas','rede','circuito','chuva','estrelas','galaxia','constelacao'];
-    function ler(){var o={efeito:'nenhum',int:2,vel:2};try{o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.int=+localStorage.getItem('saga-vidro-intensidade')||2;o.vel=+localStorage.getItem('saga-vidro-velocidade')||2;}catch(e){}
+    function ler(){var o={efeito:'nenhum',int:1,vel:1};try{o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.int=+localStorage.getItem('saga-vidro-intensidade')||1;o.vel=+localStorage.getItem('saga-vidro-velocidade')||1;}catch(e){}
       if(EFEITOS_OK.indexOf(o.efeito)<0){o.efeito='nenhum';try{localStorage.setItem('saga-vidro-efeito','nenhum');}catch(e){}}
       o.int=Math.max(1,Math.min(3,o.int));o.vel=Math.max(1,Math.min(3,o.vel));return o;}
     function parado(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
