@@ -620,6 +620,11 @@ html[data-cor^="vidro"][data-vidro-fundo="limpo"] body[data-theme]::before{backg
 html[data-cor^="vidro"][data-vidro-fundo="imagem"] body[data-theme]::before{background:var(--vd-veu),var(--vidro-img,none) center/cover no-repeat,var(--vd-ceu)}
 html[data-cor^="vidro"][data-vidro-fundo="grade"] body[data-theme]::after{content:""!important;display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--vd-grade) 1px,transparent 1px),linear-gradient(90deg,var(--vd-grade) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 78%)}
 html.saga-embed[data-cor^="vidro"] body[data-theme]::before,html.saga-embed[data-cor^="vidro"][data-vidro-fundo] body[data-theme]::after{display:none!important}
+/* 05/12/2026 (Dr. Victor: "o vidro mais fosco não está funcionando"): no claro com foto a regra de contraste de 03/12
+   (painéis quase opacos) vencia a do fosco e nada mudava. Agora o "Mais fosco" age no FUNDO: a foto/paisagem atrás dos
+   painéis fica desfocada (a letra e os painéis não mudam, então o contraste continua o mesmo). Vale no claro e no escuro.
+   A camada cresce 6% para a borda borrada não aparecer; desenhada uma vez (camada fixa), sem custo ao rolar. */
+html[data-cor^="vidro"].vidro-fosco body[data-theme]::before{filter:blur(14px) saturate(115%);transform:scale(1.06)}
 /* barra de cima e menu lateral: vidro com desfoque */
 html[data-cor^="vidro"] body #topbarSaga{background:var(--vd-vidro)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--border)!important;box-shadow:none!important}
 html[data-cor^="vidro"] body #sidebarSaga{background:var(--vd-vidro)!important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-right:1px solid var(--border)!important}
