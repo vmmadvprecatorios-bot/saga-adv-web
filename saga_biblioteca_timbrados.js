@@ -136,6 +136,8 @@
     '#painelTimbrados:not([data-vista=busca]) #tbBuscaArq{display:none}',
     /* 23/11 (Dr. Victor): pasta Planilhas (saga_planilhas_lista.js) */
     '#painelTimbrados:not([data-vista=planilhas]) #plSecao,#painelTimbrados[data-vista=planilhas] #tbSecModelos,#painelTimbrados[data-vista=planilhas] #ctSecao,#painelTimbrados[data-vista=planilhas] #tbSecTimbrados{display:none!important}',
+    /* 05/12/2026 (Dr. Victor): pasta Cálculos (saga_calculos_lista.js) */
+    '#painelTimbrados:not([data-vista=calculos]) #ccSecao,#painelTimbrados[data-vista=calculos] #tbSecModelos,#painelTimbrados[data-vista=calculos] #ctSecao,#painelTimbrados[data-vista=calculos] #tbSecTimbrados,#painelTimbrados[data-vista=calculos] #plSecao{display:none!important}',
     '#painelTimbrados[data-vista=modelos] #tbMigalhas{display:none}',
     '#tbMigalhas{margin:0 0 14px}',
     '.tb-caminho .tb-sep{opacity:.6}',
@@ -194,9 +196,10 @@
     window.addEventListener('popstate', function(e){
       var aba = e.state && e.state.bibliotecaAba;
       if(aba === 'planilhas'){ if(!S.aberto) abrir('historico'); irNo('pl'); return; }
+      if(aba === 'calculos'){ if(!S.aberto) abrir('historico'); irNo('cc'); return; }
       if(aba === 'timbrados' && !S.aberto) abrir('historico');
       else if(aba !== 'timbrados' && S.aberto) fechar('historico');
-      if(aba === 'timbrados' && U.vista === 'planilhas'){ vista('modelos'); marcarNo(); }
+      if(aba === 'timbrados' && (U.vista === 'planilhas' || U.vista === 'calculos')){ vista('modelos'); marcarNo(); }
     });
 
     var painel = document.createElement('div');
@@ -229,6 +232,7 @@
       var qa = new URLSearchParams(location.search).get('aba');
       var naPasta = history.state && history.state.bibliotecaPastas && (history.state.bibliotecaPastas.caminho || []).length > 1;
       if(qa === 'planilhas') setTimeout(function(){ abrir('inicio'); irNo('pl'); }, 50);
+      else if(qa === 'calculos') setTimeout(function(){ abrir('inicio'); irNo('cc'); }, 50);
       else if(qa === 'timbrados' || (qa !== 'arquivos' && !naPasta)) setTimeout(function(){ abrir('inicio'); }, 50);
       else { marcarAba('arquivos', false); setTimeout(function(){ if(!S.carregado) carregar(); }, 50); }
     }catch(e){ setTimeout(function(){ abrir('inicio'); }, 50); }
@@ -829,6 +833,13 @@
       { k:'pl:escritorio', nome:'Do escritório', n:null, ico:ICO.pasta, filhos:[] },
       { k:'pl:modelos', nome:'Modelos de planilha', n:null, ico:ICO.pasta, filhos:[] }
     ].concat(antigasPlan) });
+    /* 05/12/2026 (Dr. Victor): Cálculos (só para quem faz cálculos) */
+    var rc = window.SagaCalculosLista && SagaCalculosLista.resumo ? SagaCalculosLista.resumo() : { pode: false };
+    if(rc.pode) filhos.push({ k:'cc', nome:'Cálculos', n:rc.total, ico:ICO.tabela, filhos:[
+      { k:'cc:vinculados', nome:'Vinculados', n:null, ico:ICO.pasta, filhos:[] },
+      { k:'cc:sem_ficha', nome:'Sem ficha', n:null, ico:ICO.pasta, filhos:[] },
+      { k:'cc:descartados', nome:'Descartados', n:null, ico:ICO.pasta, filhos:[] }
+    ] });
     raizesBib.forEach(function(c){ if(!usadas[c.id]) filhos.push(noBib(c)); });
     return { k:'raiz', nome:'Arquivos', n:null, ico:ICO.raiz, filhos:filhos };
   }
@@ -837,6 +848,7 @@
       if(U.vista === 'busca') return null;
       if(U.vista === 'contestacoes') return U.ctSigla ? 'ct:' + U.ctSigla : 'ct';
       if(U.vista === 'timbrados') return 'pt';
+      if(U.vista === 'calculos'){ var tc = window.SagaCalculosLista ? SagaCalculosLista.tipo() : 'todos'; return tc === 'todos' ? 'cc' : 'cc:' + tc; }
       if(U.vista === 'planilhas'){ var tp = window.SagaPlanilhasLista && SagaPlanilhasLista.tipo ? SagaPlanilhasLista.tipo() : 'todas'; return /^(clientes|escritorio|modelos)$/.test(tp) ? 'pl:' + tp : 'pl'; }
       if(S.pasta === 'sem') return 'm:sem';
       return 'm:' + (S.pasta || (raizPasta() || {}).id || '');
@@ -908,7 +920,7 @@
     U.vista = v;
     var pn = document.getElementById('painelTimbrados'); if(pn) pn.setAttribute('data-vista', v);
     /* o endereço acompanha (?aba=planilhas abre direto; voltar do editor cai aqui) */
-    try{ var qa = new URLSearchParams(location.search).get('aba'); if((v === 'planilhas') !== (qa === 'planilhas')) marcarAba(v === 'planilhas' ? 'planilhas' : 'timbrados', false); }catch(e){}
+    try{ var qa = new URLSearchParams(location.search).get('aba'), quer = (v === 'planilhas' || v === 'calculos') ? v : 'timbrados'; if((qa === 'planilhas' || qa === 'calculos' || v === 'planilhas' || v === 'calculos') && qa !== quer) marcarAba(quer, false); }catch(e){}
     desenharMigalhas();
   }
   function desenharMigalhas(){
@@ -921,6 +933,7 @@
       if(t) partes.push('<b>' + esc(t.nome) + '</b>');
     }else if(U.vista === 'timbrados') partes.push('<b>Papéis timbrados</b>');
     else if(U.vista === 'planilhas') partes.push('<b>Planilhas</b>');
+    else if(U.vista === 'calculos') partes.push('<b>Cálculos</b>');
     else if(U.vista === 'busca') partes.push('<b>Busca em todos os modelos e arquivos: “' + esc(U.buscaQ) + '”</b>');
     m.innerHTML = partes.join(' <span class="tb-sep">›</span> ');
     m.querySelectorAll('[data-ba-ir]').forEach(function(x){ x.addEventListener('click', function(){ irNo(x.getAttribute('data-ba-ir')); }); });
@@ -950,6 +963,12 @@
       if(!S.aberto) abrir('clique');
       vista('planilhas');
       if(window.SagaPlanilhasLista) SagaPlanilhasLista.filtrar(k === 'pl' ? 'todas' : k.slice(3));
+      marcarNo();
+    }
+    else if(k === 'cc' || k.indexOf('cc:') === 0){
+      if(!S.aberto) abrir('clique');
+      vista('calculos');
+      if(window.SagaCalculosLista) SagaCalculosLista.filtrar(k === 'cc' ? 'todos' : k.slice(3));
       marcarNo();
     }
     fecharMenuCelular();
@@ -1115,6 +1134,7 @@
       window.renderizarGrid._ba = true;
     }
     if(window.SagaContestacoes && SagaContestacoes.aoMudar) SagaContestacoes.aoMudar(function(){ desenharArvoreUnica(); if(U.vista === 'contestacoes') desenharMigalhas(); });
+    var tcc = 0; (function espCc(){ if(window.SagaCalculosLista && SagaCalculosLista.aoMudar){ SagaCalculosLista.aoMudar(function(){ desenharArvoreUnica(); }); desenharArvoreUnica(); } else if(tcc++ < 50) setTimeout(espCc, 100); })();
     var tpl = 0; (function espPl(){ if(window.SagaPlanilhasLista && SagaPlanilhasLista.aoMudar){ SagaPlanilhasLista.aoMudar(function(){ desenharArvoreUnica(); }); desenharArvoreUnica(); } else if(tpl++ < 50) setTimeout(espPl, 100); })();
     if(window.SagaContestacoes && SagaContestacoes.aoMudar){} else { var tc = 0; (function esp(){ if(window.SagaContestacoes && SagaContestacoes.aoMudar){ SagaContestacoes.aoMudar(function(){ desenharArvoreUnica(); }); desenharArvoreUnica(); } else if(tc++ < 50) setTimeout(esp, 100); })(); }
     var tb = 0; (function espSb(){ if(sb()) contarArquivos(); else if(tb++ < 100) setTimeout(espSb, 100); })();

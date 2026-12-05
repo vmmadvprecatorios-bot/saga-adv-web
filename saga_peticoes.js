@@ -153,11 +153,35 @@ window.SagaPeticoes = (function(){
     if(S.pode === null){ podeFazer().then(function(ok){ if(ok && typeof window.renderProcessHeader === 'function'){ try{ window.renderProcessHeader(); }catch(e){} } }); return ''; }
     if(!S.pode) return '';
     return '<div class="ps-origem"><button type="button" class="ps-origem-btn" data-fazer-peticao title="Fazer uma petição deste processo com os dados da ficha (só os modelos desta tese)">'
-      + '<span class="ps-origem-rot">Petição:</span><span class="ps-origem-acao">Fazer petição</span></button></div>';
+      + '<span class="ps-origem-rot">Petição:</span><span class="ps-origem-acao">Fazer petição</span></button></div>'
+      + (ehPssProc(p) ? '<div class="ps-origem"><button type="button" class="ps-origem-btn" data-calculo-pss title="Cálculo do PSS deste processo (lê o requisitório e o espelho; mesmas contas da planilha matriz)">'
+        + '<span class="ps-origem-rot">Cálculo:</span><span class="ps-origem-acao">Cálculo do PSS</span><span class="ps-calc-selo" data-calc-selo></span></button></div>' : '');
+  }
+  /* 05/12/2026 (Dr. Victor): o cálculo do PSS direto no cartão do processo, com a situação e o valor (antes só dentro de "Fazer petição") */
+  function ehPssProc(p){ return /-PSS\d*$/i.test(p.codigo || '') || /\bPSS\b/i.test(p.tese || ''); }
+  function reaisCurto(v){ var n = Number(v); return isFinite(n) ? 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''; }
+  async function pintarSeloCalculo(raiz, ctx){
+    var sel = raiz.querySelector('[data-calc-selo]'); if(!sel) return;
+    try{
+      var r = await ctx.sb.rpc('calculo_do_processo', { p_processo_id: ctx.processoId }); if(r.error) throw r.error;
+      var a = r.data && r.data.atual;
+      sel.innerHTML = a ? '<span class="ps-calc-sit' + (a.situacao === 'conferido' ? ' ok' : '') + '">' + (a.situacao === 'conferido' ? 'Conferido' : 'Rascunho') + ' · v' + esc(String(a.versao)) + '</span> <b>' + esc(reaisCurto(a.total_restituir)) + '</b>' : '<i>ainda não feito</i>';
+    }catch(e){ sel.innerHTML = '<i style="color:var(--danger)">erro ao ler: ' + esc((window.sagaErroBanco ? window.sagaErroBanco(e) : e.message) || e) + '</i>'; }
   }
   function ligar(raiz, ctx){
     if(!raiz) return;
+    if(raiz.querySelector('[data-calculo-pss]')) css();
     raiz.querySelectorAll('[data-fazer-peticao]').forEach(function(b){ b.onclick = function(){ abrir(ctx); }; });
+    var bc = raiz.querySelector('[data-calculo-pss]');
+    if(bc){
+      pintarSeloCalculo(raiz, ctx);
+      bc.onclick = function(){
+        garantirCalculos().then(function(){
+          var cod = (raiz.querySelector('.ps-codigo span') || {}).textContent || '';
+          window.SagaCalculos.abrir({ sb: ctx.sb, processoId: ctx.processoId, titulo: cod, aoSalvar: function(){ pintarSeloCalculo(raiz, ctx); } });
+        }).catch(function(e){ if(window.showToast) showToast('Não abriu o cálculo: ' + ((window.sagaErroBanco ? window.sagaErroBanco(e) : e.message) || e), 'error'); });
+      };
+    }
   }
 
   function css(){
@@ -166,6 +190,7 @@ window.SagaPeticoes = (function(){
     s.textContent = [
       '#peticaoModal{position:fixed;inset:0;z-index:1200;display:flex;align-items:safe center;justify-content:center;padding:24px 16px;overscroll-behavior:contain;background:color-mix(in srgb,#000 55%,transparent);opacity:0;visibility:hidden;transition:opacity .3s cubic-bezier(.22,.78,.25,1),visibility .3s}',
       '#peticaoModal.aberto{opacity:1;visibility:visible}',
+      '.ps-calc-selo{display:inline-flex;gap:6px;align-items:center}.ps-calc-selo i{color:var(--muted);font-style:normal}.ps-calc-sit{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--warning) 50%,transparent);color:color-mix(in srgb,var(--warning) 62%,var(--text))}.ps-calc-sit.ok{border-color:color-mix(in srgb,var(--success) 45%,transparent);color:color-mix(in srgb,var(--success) 70%,var(--text))}',
       '#peticaoModal.sem-movimento{transition:none}',
       /* 19/11 (Dr. Victor): janela SEM transparência, também nas cores de vidro (--panel-solid é a cor sólida do tema) */
       '#peticaoModal .pt-caixa{background:var(--panel-solid,var(--panel));backdrop-filter:none;-webkit-backdrop-filter:none;overscroll-behavior:contain;color:var(--text);border:1px solid var(--border);border-radius:16px;width:min(880px,100%);box-sizing:border-box;max-height:100%;min-height:min(520px,100%);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translateY(10px);transition:transform .32s cubic-bezier(.22,.78,.25,1)}',

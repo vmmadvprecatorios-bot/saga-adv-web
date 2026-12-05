@@ -1614,10 +1614,11 @@
         S.doc = { processo_id: proc || null, pessoa_id: (S.ctx.pessoa && S.ctx.pessoa.id) || pes || null, pasta_id: q.get('pasta') || null, versao: 0 };
         if(modelo){
           if(!window.SagaCalculosPlanilhas) throw new Error('os modelos de cálculo não carregaram');
-          var ex = await _sb.from('documentos_editaveis').select('id').eq('processo_id', proc).eq('modelo', modelo).eq('ativo', true).order('atualizado_em', { ascending: false }).limit(1);
+          var avs = q.get('calculo_avulso');
+          var ex = avs ? { data: [] } : await _sb.from('documentos_editaveis').select('id').eq('processo_id', proc).eq('modelo', modelo).eq('ativo', true).order('atualizado_em', { ascending: false }).limit(1);
           if(!ex.error && ex.data && ex.data.length){ location.replace('editor_planilha.html?doc=' + ex.data[0].id + '&v=' + encodeURIComponent(q.get('v') || '') + (q.get('voltar') ? '&voltar=' + encodeURIComponent(q.get('voltar')) : '')); return; }
-          var mo = await SagaCalculosPlanilhas.montar({ sb: _sb, processoId: proc, modelo: modelo });
-          S.pasta = mo.pasta; S.doc.modelo = modelo; S.doc.calculo_id = mo.calculo_id || null; S.doc.titulo = mo.titulo; S.pendente = false; /* montada agora: 'Ainda não salvo' (nada foi mudado à mão) */
+          var mo = await SagaCalculosPlanilhas.montar({ sb: _sb, processoId: proc, modelo: modelo, calculoAvulsoId: avs || null });
+          S.pasta = mo.pasta; S.doc.modelo = avs ? null : modelo; S.doc.calculo_id = mo.calculo_id || null; S.doc.titulo = mo.titulo; S.pendente = false; /* montada agora: 'Ainda não salvo' (nada foi mudado à mão) */
           (mo.avisosTela || []).forEach(function(a){ S.avisosTela.push(a); });
         } else if(q.get('modelo_planilha')){
           /* começar de um MODELO DE PLANILHA (Modelos > Planilhas): o conteúdo do modelo vira uma planilha nova */

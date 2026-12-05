@@ -11,6 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+<<<<<<< HEAD
 {d:'2026-12-05',versao:'202612051807',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
   'Vidro: a opção "Vidro mais fosco" voltou a funcionar, também no modo claro com foto: ela desfoca o fundo atrás dos painéis, sem mudar as letras.',
@@ -19,6 +20,15 @@ window.SAGA_ATUALIZACOES=[
   'Para aprovar: a tela não mostra mais, por um instante, o modelo antigo antes do novo ao abrir pelo menu. O teste automático do sistema passou a reprovar se isso voltar.',
   'Para aprovar: todo item que está "com as agentes" e ficou parado mais de 24 horas ganha o botão "Descartar" para quem aprova. Nada é apagado: fica cancelado (ou o recado arquivado), com o motivo no histórico.',
   'Para aprovar: recado esperando resposta da agente agora aparece no caso, em "Com as agentes" (antes prendia o caso sem nenhum botão).'
+=======
+{d:'2026-12-05',versao:'',itens:[
+  'Cálculo do PSS direto no cartão do processo da ficha: botão "Cálculo do PSS" ao lado de "Fazer petição", mostrando se é rascunho ou conferido, a versão e o valor a restituir.',
+  'Modelos > Cálculos (pasta nova, só para quem faz cálculos): a lista de todos os cálculos do PSS, os dos processos e os feitos sem ficha, com Todos, Vinculados, Sem ficha e Descartados e busca por nome, código ou número.',
+  '"+ Novo cálculo" em Modelos: faça o cálculo lendo o requisitório e o espelho sem precisar de ficha; os documentos ficam guardados com o cálculo.',
+  'Vincular a uma ficha: o cálculo feito em Modelos vira a próxima versão do cálculo do processo (como rascunho; o "Conferi" continua no processo) e os documentos vão para a pasta Documentos probatórios do cliente.',
+  'Descartar só tira o cálculo da lista: dá para recuperar em "Descartados". Apagar de vez continua só com o administrador.',
+  'Baixar: o cálculo sem ficha também monta as planilhas do cálculo (Excel e PDF) e o resumo interno em PDF.'
+>>>>>>> f0a0f55 (Cálculos do PSS: botão no cartão do processo da ficha e Modelos > Cálculos (cálculo sem ficha, vincular, baixar, descartar; bloco 565))
 ]},
 {d:'2026-12-04',versao:'202612041536',itens:[
   'Intimações: o texto do tribunal agora aparece organizado: cabeçalho com cada informação em sua linha (processo, classe, autor, réu...), o tipo do ato (Despacho, Sentença...) em destaque, cada item numerado em parágrafo próprio, texto justificado e a data e a assinatura no fim. Vale na janela da intimação e na ficha; o cartão mostra o ato sem o cabeçalho. O texto guardado não muda.',

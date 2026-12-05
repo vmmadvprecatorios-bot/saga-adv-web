@@ -351,6 +351,15 @@
   }
   async function montar(o){
     var sb = o.sb, pid = o.processoId;
+    /* 05/12/2026 (bloco 565): cálculo SEM FICHA (Modelos > Cálculos): monta das entradas do cálculo avulso, sem dados da ficha */
+    if(o.calculoAvulsoId){
+      var ra = await sb.from('calculos_avulsos').select('titulo,cliente_nome,entradas,versao,situacao').eq('id', o.calculoAvulsoId).maybeSingle();
+      if(ra.error) throw ra.error; if(!ra.data) throw new Error('cálculo sem ficha não encontrado (ou é de outra pessoa)');
+      var cfgA = {}; try{ var ca = await sb.rpc('calculos_config'); if(!ca.error) cfgA = ca.data || {}; }catch(e){}
+      var pastaA = construir(ra.data.entradas || {}, { pessoa: { nome: ra.data.cliente_nome || '' } }, cfgA);
+      return { titulo: 'Cálculo do PSS · ' + (ra.data.cliente_nome || ra.data.titulo || 'sem ficha') + ' (sem ficha)', pasta: pastaA, calculo_id: null,
+        avisosTela: [{ tipo: 'atencao', titulo: 'Cálculo sem ficha (versão ' + ra.data.versao + ').', texto: 'Processo, juízo e partes ficam em branco: vincule o cálculo a uma ficha em Modelos > Cálculos para a planilha sair completa. Salvar aqui guarda a planilha como "do escritório".' }] };
+    }
     if(!pid) throw new Error('abra pelo processo (falta o processo)');
     var r = await sb.rpc('calculo_do_processo', { p_processo_id: pid }); if(r.error) throw r.error;
     var atual = r.data && r.data.atual;

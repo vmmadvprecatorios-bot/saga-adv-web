@@ -8,6 +8,9 @@
    Regra da skill: usar só o que está nos documentos. SELIC: desde 03/12/2026 (Dr. Victor, opção B) vale a do Banco Central, preenchida sozinha; a Calculadora do Cidadão é só conferência (o botão abre a
    calculadora com as datas e o valor; o print na pasta é opcional). Só o Jurídico faz e confere (calculos.fazer).
    Guardado em calculos_processo (versões; nada se apaga). Os valores entram sozinhos na petição de PSS.
+   05/12/2026 (Dr. Victor; bloco 565): também SEM FICHA (Modelos > Cálculos): SagaCalculos.abrir({sb, avulso:{id}|{}, aoMudar})
+     grava em calculos_avulsos (calculo_avulso_salvar), guarda os documentos lidos em calculos-avulsos/<id>/, e tem
+     Descartar e Vincular a uma ficha (calculo_avulso_vincular: vira a próxima versão do cálculo do processo).
    Uso: SagaCalculos.abrir({sb, processoId, aoSalvar}) · SagaCalculos.calcular(entradas) · SagaCalculos.camposPeticao(r) */
 window.SagaCalculos = (function(){
   'use strict';
@@ -393,6 +396,7 @@ window.SagaCalculos = (function(){
     var L; try{ L = await leitor(); }catch(e){ box.innerHTML = '<div class="cl-erro"><b>Não consegui ler:</b> ' + esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e) + '</div>'; return; }
     for(var i = 0; i < lista.length; i++){
       var f = lista[i]; nomes.push(f.name);
+      if(S.av && S.arquivos.indexOf(f) < 0) S.arquivos.push(f);
       try{
         var r = await L.lerArquivo(f, { progresso: function(m){ var p = document.getElementById('clProg'); if(p) p.textContent = 'Lendo "' + f.name + '": ' + m; } });
         if(r.texto.replace(/\s/g, '').length < 30){ semTexto.push(f.name); continue; }
@@ -465,7 +469,7 @@ window.SagaCalculos = (function(){
     zona.addEventListener('dragleave', function(){ zona.classList.remove('arrastando'); });
     zona.addEventListener('drop', function(e){ e.preventDefault(); zona.classList.remove('arrastando'); lerArquivos(Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])); });
     document.getElementById('clColarAbrir').onclick = function(){ var c = document.getElementById('clColar'); if(window.sagaRecolher){ try{ window.sagaRecolher(c, !c.hidden ? false : true); return; }catch(x){} } c.hidden = !c.hidden; };
-    document.getElementById('clDaPasta').onclick = lerDaPasta;
+    var bdp = document.getElementById('clDaPasta'); if(bdp) bdp.onclick = lerDaPasta;
     document.getElementById('clLerTexto').onclick = function(){ var t = document.getElementById('clTexto').value, a = lerTexto(t); Object.keys(a).forEach(function(k){ a[k].origem = { arquivo: 'texto colado' }; }); mostrarLidos(a, 'o texto colado'); };
   }
 
@@ -568,6 +572,23 @@ window.SagaCalculos = (function(){
       '#calcModal table.cl-conta{width:100%;border-collapse:collapse;font-size:12.5px}#calcModal table.cl-conta td{padding:5px 0;border-bottom:1px solid var(--border-soft,var(--border));background:none}',
       '#calcModal table.cl-conta td:last-child{text-align:right;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;padding-left:10px}',
       '#calcModal table.cl-conta tr.cl-total td{font-weight:600;border-bottom:0;padding-top:9px}',
+      /* cálculo sem ficha (05/12/2026, bloco 565) */
+      '#calcModal .cl-av-faixa{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12.5px;padding:9px 12px;margin:0 0 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warning) 45%,transparent);background:color-mix(in srgb,var(--warning) 8%,transparent)}',
+      '#calcModal .cl-av-faixa span,#calcVinc .cl-av-faixa span{color:var(--muted)}#calcModal .cl-av-faixa.ok{border-color:color-mix(in srgb,var(--success) 45%,transparent);background:color-mix(in srgb,var(--success) 8%,transparent)}',
+      '#calcModal .cl-av-campos{margin-bottom:10px}#calcModal button.cl-doc{border:0;color:var(--text);font:inherit;font-size:12px;cursor:pointer}',
+      '#calcModal .cl-perigo,#calcModal .cl-acoes .cl-perigo{color:var(--danger)!important}#calcModal .cl-confirma input{flex:1 1 200px;min-width:0}',
+      '#calcVinc{position:fixed;inset:0;z-index:1260;display:flex;align-items:safe center;justify-content:center;padding:24px 16px;background:color-mix(in srgb,#000 50%,transparent);opacity:0;visibility:hidden;transition:opacity .28s cubic-bezier(.22,.78,.25,1),visibility .28s}',
+      '#calcVinc.aberto{opacity:1;visibility:visible}#calcVinc.sem-movimento{transition:none}',
+      '#calcVinc .cv-caixa{background:var(--panel-solid,var(--panel));color:var(--text);border:1px solid var(--border);border-radius:16px;width:min(620px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:18px 20px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.35)}',
+      '#calcVinc h3{margin:0 0 2px;font-size:17px}#calcVinc .cl-sub{color:var(--muted);font-size:12.5px}#calcVinc .cv-rot{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}',
+      '#calcVinc #cvBusca{width:100%;box-sizing:border-box;height:38px;font-size:16px}',
+      '#calcVinc .cv-res{display:flex;flex-direction:column;gap:6px;margin-top:10px}',
+      '#calcVinc .cv-op{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--border-soft,var(--border));background:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s cubic-bezier(.22,.78,.25,1),background .2s}',
+      '#calcVinc .cv-op.active{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}',
+      '#calcVinc .cl-av-faixa{font-size:12.5px;padding:9px 12px;margin-top:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 7%,transparent)}#calcVinc .cl-av-faixa ul{margin:4px 0 0;padding-left:18px}',
+      '#calcVinc .cl-aviso{font-size:12px;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warning) 50%,transparent);background:color-mix(in srgb,var(--warning) 9%,transparent)}',
+      '#calcVinc .cl-erro{color:var(--danger);font-size:12.5px;margin-top:8px}#calcVinc .cl-ok{color:var(--gold);margin-top:8px}',
+      '#calcVinc .cv-pe{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}',
       '#calcModal .cl-aviso{font-size:12px;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warning) 50%,transparent);background:color-mix(in srgb,var(--warning) 9%,transparent)}',
       '#calcModal .cl-erro{color:var(--danger);font-size:12.5px;margin-top:8px}#calcModal .cl-ok{color:var(--gold);font-size:12.5px;margin-top:8px}',
       '#calcModal .cl-acoes button[disabled]{opacity:.55;cursor:not-allowed}',
@@ -655,7 +676,7 @@ window.SagaCalculos = (function(){
     var box = document.getElementById('clDocs'); if(!box) return;
     var arqs = arquivosLidos();
     box.innerHTML = arqs.length ? '<b style="font-weight:500">Documentos lidos:</b>' + arqs.map(function(a){ return '<span class="cl-doc">' + esc(a) + '</span>'; }).join('')
-      : '<span class="cl-digitado">Nenhum documento lido ainda. Solte aqui o requisitório, o espelho do tribunal e o demonstrativo (PDF, foto ou print), ou leia da pasta do cliente. Tudo é lido neste computador.</span>';
+      : '<span class="cl-digitado">Nenhum documento lido ainda. Solte aqui o requisitório, o espelho do tribunal e o demonstrativo (PDF, foto ou print)' + (S.av ? '' : ', ou leia da pasta do cliente') + '. Tudo é lido neste computador.</span>';
     var f = document.getElementById('clFiltro'); if(!f) return;
     var cont = function(fn){ return PASSO1.filter(fn).length; };
     var vazio = function(k){ var el = document.getElementById('cl_' + k); return !el || !el.value.trim(); };
@@ -746,22 +767,34 @@ window.SagaCalculos = (function(){
     m.classList.toggle('sem-movimento', reduzido());
     requestAnimationFrame(function(){ m.classList.add('aberto'); });
     var info = null, erro = null;
+    S.av = !!S.ctx.avulso; S.avRow = null; S.arquivos = [];
+    if(S.av){
+      try{
+        if(S.ctx.avulso.id){ var ra = await sb().from('calculos_avulsos').select('*').eq('id', S.ctx.avulso.id).maybeSingle(); if(ra.error) throw ra.error; if(!ra.data) throw new Error('cálculo não encontrado (ou é de outra pessoa)'); S.avRow = ra.data; }
+        info = { pode: !S.avRow || S.avRow.situacao === 'rascunho', atual: S.avRow };
+      }catch(x){ erro = (window.sagaErroBanco ? window.sagaErroBanco(x) : x.message) || String(x); info = { pode: false }; }
+    } else {
     try{ var r0 = await sb().rpc('calculo_do_processo', { p_processo_id: S.ctx.processoId }); if(r0.error) throw r0.error; info = r0.data || {}; }
     catch(x){ erro = (window.sagaErroBanco ? window.sagaErroBanco(x) : x.message) || String(x); }
+    }
     S.pode = !!(info && info.pode); S.atual = info && info.atual;
+    if(S.av && S.avRow && !S.ctx.titulo) S.ctx.titulo = S.avRow.titulo || S.avRow.cliente_nome || '';
     var ent = (S.atual && S.atual.entradas) || S.ctx.entradas || {};
     S.origem = Object.assign({}, ent._origem || {});
     S.conf = Object.assign({}, ent._conferidos || {});
     S.filtro = ''; S.passo = 1;
     var sit = S.atual ? (S.atual.situacao === 'conferido' ? 'Conferido · versão ' + S.atual.versao : 'Rascunho · versão ' + S.atual.versao) : 'Novo';
-    var sitLonga = S.atual ? (S.atual.situacao === 'conferido' ? 'conferido por ' + (S.atual.conferido_por_nome || '') + ' em ' + new Date(S.atual.conferido_em).toLocaleDateString('pt-BR') : 'rascunho de ' + (S.atual.criado_por_nome || '')) : 'ainda não há cálculo salvo neste processo';
+    if(S.av){ var sa = S.avRow ? S.avRow.situacao : 'rascunho'; sit = sa === 'vinculado' ? 'Vinculado a um processo' : sa === 'descartado' ? 'Descartado' : 'Sem ficha · ' + (S.avRow ? 'rascunho · versão ' + S.avRow.versao : 'novo'); }
+    var sitLonga = S.av ? 'feito em Modelos › Cálculos; as contas são as mesmas da ficha' : S.atual ? (S.atual.situacao === 'conferido' ? 'conferido por ' + (S.atual.conferido_por_nome || '') + ' em ' + new Date(S.atual.conferido_em).toLocaleDateString('pt-BR') : 'rascunho de ' + (S.atual.criado_por_nome || '')) : 'ainda não há cálculo salvo neste processo';
 
     var passos = '<div class="cl-passos" role="tablist">' + NOMES_PASSO.map(function(n, i){ return '<button type="button" class="segment" role="tab" data-cl-passo="' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="longo">' + esc(n[0]) + '</span><span class="curto">' + esc(n[1]) + '</span></button>'; }).join('') + '</div>';
 
     var p1 = '<div class="cl-passo" data-cl-p="1"><p class="cl-tit">1. Conferir com os documentos</p>'
+      + (S.av ? faixaAvulso() : '')
       + '<p class="cl-expl">Uma linha por dado: o valor, o arquivo e a página de onde ele saiu, o trecho escrito do documento e a marca "Conferi". Confira cada número com o documento e digite o que faltar.</p>'
       + (S.pode ? '<div class="cl-leitor" id="clLeitor"><div class="cl-docs" id="clDocs"></div><div class="cl-leitor-acoes"><label class="btn cl-arq">Ler outro documento<input type="file" id="clArquivos" accept="application/pdf,.pdf,.txt,image/*" multiple hidden></label>'
-        + '<button type="button" class="btn" id="clDaPasta">Ler da pasta do cliente</button><button type="button" class="btn" id="clColarAbrir">Colar o texto</button></div>'
+        + (S.av ? '' : '<button type="button" class="btn" id="clDaPasta">Ler da pasta do cliente</button>')
+        + '<button type="button" class="btn" id="clColarAbrir">Colar o texto</button></div>'
         + '<div id="clColar" hidden><textarea id="clTexto" rows="4" placeholder="Cole aqui o texto copiado do requisitório ou do espelho"></textarea><div class="cl-leitor-acoes"><button type="button" class="btn" id="clLerTexto">Ler o texto colado</button></div></div>'
         + '<div id="clLidos"></div></div>' : '<div class="cl-docs" id="clDocs" style="margin-bottom:10px"></div>')
       + '<div class="cl-filtro" id="clFiltro"></div>'
@@ -786,7 +819,7 @@ window.SagaCalculos = (function(){
       + maisHtml('clMais3', 'Como chegamos nesse valor', 'a conta passo a passo, como na planilha matriz', '<div id="clConta"></div>') + '</div>';
 
     document.getElementById('clConteudo').innerHTML =
-        '<div class="cl-cab"><h3 id="clTitulo">Cálculo do PSS <span class="cl-selo' + (S.atual && S.atual.situacao === 'conferido' ? ' ok' : '') + '">' + esc(sit) + '</span></h3>'
+        '<div class="cl-cab"><h3 id="clTitulo">Cálculo do PSS <span class="cl-selo' + (S.av ? ' nao' : S.atual && S.atual.situacao === 'conferido' ? ' ok' : '') + '">' + esc(sit) + '</span></h3>'
       + '<div class="cl-sub">' + esc(S.ctx.titulo || '') + (S.ctx.titulo ? ' · ' : '') + esc(sitLonga) + '<span class="cl-so-pc">. Fórmulas da planilha matriz do PSS; use só o que está nos documentos</span>.</div>' + passos + '</div>'
       + '<div class="cl-corpo" id="clCorpo">'
       + (erro ? '<div class="cl-erro"><b>Não deu para ler o cálculo salvo:</b> ' + esc(erro) + '</div>' : '')
@@ -796,8 +829,10 @@ window.SagaCalculos = (function(){
       + '<button type="button" class="btn" id="clVoltar">Fechar</button>'
       + (window.SagaPdf ? '<button type="button" class="btn" id="clPdf" hidden>Resumo em PDF</button>' : '')
       + '<button type="button" class="btn" id="clPlanilhas" hidden title="Abre as planilhas do cálculo (apuração, cumprimento, individualizada, herdeiros e IR-RRA); precisa do cálculo salvo">Planilhas do cálculo ↗</button>'
+      + (S.av && S.pode && S.avRow ? '<button type="button" class="btn btn-perigo cl-perigo" style="color:color-mix(in srgb,var(--danger) 78%,var(--text))!important" id="clDescartar">Descartar</button>' : '')
       + '<button type="button" class="btn" id="clSalvar"' + (S.pode ? '' : ' disabled') + '>Salvar rascunho</button>'
       + '<button type="button" class="btn-primary" id="clAvancar">Avançar</button>'
+      + (S.av ? '<button type="button" class="btn-primary" id="clVincular" hidden' + (S.pode ? '' : ' disabled') + '>Vincular a uma ficha</button>' : '')
       + '<button type="button" class="btn-primary" id="clConferir" hidden' + (S.pode ? '' : ' disabled') + '>Conferi: salvar no processo</button>'
       + '</div></div>';
 
@@ -824,7 +859,8 @@ window.SagaCalculos = (function(){
     document.querySelectorAll('#calcModal [data-cl-passo]').forEach(function(b){ b.onclick = function(){ irPasso(+b.getAttribute('data-cl-passo')); }; });
     if(S.pode) ligarLeitor();
     /* sem cálculo salvo: já procura e lê sozinho os documentos da pasta (ele só confere) */
-    if(S.pode && !S.atual) lerDaPasta();
+    if(S.pode && !S.atual && !S.av) lerDaPasta();
+    if(S.av) ligarAvulso();
     document.querySelectorAll('#calcModal .cl-corpo input').forEach(function(i){ i.addEventListener('input', atualizar); i.addEventListener('change', atualizar); });
     document.querySelectorAll('[data-cl-calc]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); var u = linkCalculadora(+a.getAttribute('data-cl-calc'));
       if(!u){ document.getElementById('clMsg').innerHTML = '<div class="cl-aviso">Para abrir a calculadora preencha a data do pagamento (ou a do 2º desconto), a data "Atualizar até" e os valores.</div>'; return; }
@@ -832,6 +868,7 @@ window.SagaCalculos = (function(){
     document.querySelectorAll('[data-cl-bcb]').forEach(function(a){ a.onclick = function(ev){ ev.preventDefault(); selicBancoCentral(+a.getAttribute('data-cl-bcb'), true); }; });
     document.getElementById('clPlanilhas').onclick = function(){
       if(!S.atual){ document.getElementById('clMsg').innerHTML = '<div class="cl-aviso">Salve o cálculo (rascunho ou conferido) antes: as planilhas são montadas a partir do cálculo salvo.</div>'; return; }
+      if(S.av){ window.open('editor_planilha.html?modelo=pss&calculo_avulso=' + encodeURIComponent(S.avRow.id) + versaoArq().replace('?', '&'), '_blank', 'noopener'); return; }
       window.open('editor_planilha.html?modelo=pss&processo=' + encodeURIComponent(S.ctx.processoId) + versaoArq().replace('?', '&'), '_blank', 'noopener');
     };
     document.getElementById('clVoltar').onclick = function(){ if(S.passo > 1) irPasso(S.passo - 1); else fechar(); };
@@ -860,7 +897,8 @@ window.SagaCalculos = (function(){
     if(!primeira && antes !== n){ var mg = document.getElementById('clMsg'); if(mg && !mg.querySelector('.cl-erro')) mg.innerHTML = ''; }
     document.getElementById('clVoltar').textContent = n > 1 ? 'Voltar' : 'Fechar';
     document.getElementById('clAvancar').hidden = n === 3;
-    document.getElementById('clConferir').hidden = n !== 3;
+    document.getElementById('clConferir').hidden = n !== 3 || S.av;
+    var bvn = document.getElementById('clVincular'); if(bvn) bvn.hidden = n !== 3;
     var bp = document.getElementById('clPdf'); if(bp) bp.hidden = n !== 3;
     document.getElementById('clPlanilhas').hidden = n !== 3;
     /* passo 2: "Atualizar até" começa em hoje (dia do protocolo) e a SELIC do Banco Central é buscada sozinha */
@@ -888,6 +926,7 @@ window.SagaCalculos = (function(){
   }
 
   async function salvar(conferir){
+    if(S.av) return salvarAvulso();
     var e = ler(), r = calcular(e), msg = document.getElementById('clMsg');
     if(conferir && r.faltando.length){ msg.innerHTML = '<div class="cl-erro"><b>Não dá para marcar como conferido:</b> falta ' + r.faltando.map(esc).join('; ') + '.</div>'; return; }
     var b1 = document.getElementById('clSalvar'), b2 = document.getElementById('clConferir'); b1.disabled = b2.disabled = true;
@@ -900,6 +939,193 @@ window.SagaCalculos = (function(){
       if(typeof S.ctx.aoSalvar === 'function'){ try{ S.ctx.aoSalvar({ entradas: e, resultado: r }); }catch(z){} }
     }catch(z){ msg.innerHTML = '<div class="cl-erro"><b>Não salvou:</b> ' + esc(z.message || z) + '</div>'; }
     finally{ b1.disabled = b2.disabled = !S.pode; }
+  }
+
+  /* ---------------- cálculo SEM FICHA (05/12/2026, Dr. Victor; bloco 565; Modelos > Cálculos) ---------------- */
+  var FICHA_ARQ = 'ficha_cliente_padrao_metalico_FINAL.html';
+  function cnjFmt(n){ try{ return window.sagaFmt && sagaFmt.cnj ? sagaFmt.cnj(n) : n; }catch(e){ return n; } }
+  function erroTxt(x){ return (window.sagaErroBanco ? window.sagaErroBanco(x) : (x && x.message)) || String(x); }
+  function faixaAvulso(){
+    var a = S.avRow || {}, sa = a.situacao || 'rascunho', dis = S.pode ? '' : ' disabled';
+    var h = sa === 'vinculado'
+      ? '<div class="cl-av-faixa ok"><div><b>Este cálculo já foi vinculado a um processo.</b> <span>Ele virou uma versão do cálculo do processo: para mudar, abra pela ficha.</span></div>'
+        + (a.processo_id ? '<a class="btn btn-sm" href="' + FICHA_ARQ + '?processo_id=' + encodeURIComponent(a.processo_id) + '" target="_blank" rel="noopener">Abrir a ficha ↗</a>' : '') + '</div>'
+      : sa === 'descartado'
+      ? '<div class="cl-av-faixa"><div><b>Cálculo descartado</b>' + (a.descarte_motivo ? ': ' + esc(a.descarte_motivo) : '') + '. <span>Para mudar ou vincular, recupere em Modelos › Cálculos › Descartados.</span></div></div>'
+      : '<div class="cl-av-faixa"><div><b>Este cálculo ainda não está numa ficha.</b> <span>Ele fica em Modelos › Cálculos até você vincular, baixar ou descartar.</span></div>'
+        + '<button type="button" class="btn btn-sm" data-cl-vincular' + dis + '>Vincular a uma ficha</button></div>';
+    h += '<div class="cl-campos tres cl-av-campos">'
+      + '<div class="cl-campo"><label for="clAvTit">Título do cálculo</label><input type="text" id="clAvTit" maxlength="160" value="' + esc(a.titulo || '') + '" placeholder="Ex.: Fulano · PSS"' + dis + '></div>'
+      + '<div class="cl-campo"><label for="clAvNome">Nome do cliente (sem CPF)</label><input type="text" id="clAvNome" maxlength="160" value="' + esc(a.cliente_nome || '') + '"' + dis + '></div>'
+      + '<div class="cl-campo"><label for="clAvObs">Observação</label><input type="text" id="clAvObs" maxlength="500" value="' + esc(a.observacao || '') + '"' + dis + '></div></div>'
+      + '<div id="clAvDocs" class="cl-docs" style="margin:0 0 10px"></div>';
+    return h;
+  }
+  function pintarDocsAvulso(){
+    var box = document.getElementById('clAvDocs'); if(!box) return;
+    var d = (S.avRow && S.avRow.documentos) || [], novos = S.arquivos || [];
+    if(!d.length && !novos.length){ box.innerHTML = ''; return; }
+    box.innerHTML = '<b style="font-weight:500">Documentos guardados com o cálculo:</b>'
+      + d.map(function(x, i){ return '<button type="button" class="cl-doc" data-cl-avdoc="' + i + '" title="Abrir o documento">' + esc(x.nome || 'documento') + ' ↗</button>'; }).join('')
+      + novos.map(function(f){ return '<span class="cl-doc" title="Vai ser guardado ao salvar">' + esc(f.name) + ' · ao salvar</span>'; }).join('');
+    box.querySelectorAll('[data-cl-avdoc]').forEach(function(b){ b.onclick = async function(){
+      var x = d[+b.getAttribute('data-cl-avdoc')]; if(!x) return;
+      var u = await sb().storage.from('calculos-avulsos').createSignedUrl(x.caminho, 300);
+      if(u.error){ document.getElementById('clMsg').innerHTML = '<div class="cl-erro"><b>Não abriu o documento:</b> ' + esc(erroTxt(u.error)) + '</div>'; return; }
+      window.open(u.data.signedUrl, '_blank', 'noopener');
+    }; });
+  }
+  function ligarAvulso(){
+    document.querySelectorAll('#calcModal [data-cl-vincular]').forEach(function(b){ b.onclick = vincular; });
+    var bv = document.getElementById('clVincular'); if(bv) bv.onclick = vincular;
+    var bd = document.getElementById('clDescartar'); if(bd) bd.onclick = descartar;
+    pintarDocsAvulso();
+    var t = document.getElementById('clAvTit'), n = document.getElementById('clAvNome');
+    if(t && n && !S.avRow){ n.addEventListener('input', function(){ if(!t.dataset.mexeu) t.value = n.value; }); t.addEventListener('input', function(){ t.dataset.mexeu = '1'; }); }
+  }
+  function valorDe(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function nomeSeguro(n){ return String(n || 'documento').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-90); }
+  function uid(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
+  async function salvarAvulso(silencioso){
+    var e = ler(), r = calcular(e), msg = document.getElementById('clMsg');
+    var tit = valorDe('clAvTit'), nome = valorDe('clAvNome'), obs = valorDe('clAvObs');
+    if(!tit && !nome){ msg.innerHTML = '<div class="cl-aviso">Escreva o título ou o nome do cliente (no alto do passo 1) antes de salvar.</div>'; irPasso(1); return false; }
+    var b1 = document.getElementById('clSalvar'); b1.disabled = true;
+    try{
+      r.campos_peticao = camposPeticao(e, r);
+      var id = S.avRow && S.avRow.id;
+      var x = await sb().rpc('calculo_avulso_salvar', { p_id: id || null, p_titulo: tit, p_cliente_nome: nome, p_observacao: obs, p_entradas: e, p_resultado: r,
+        p_valido: !!r.valido, p_total: r.total_restituir || 0, p_documentos: null, p_versao_base: S.avRow ? S.avRow.versao : null });
+      if(x.error) throw x.error;
+      id = x.data.id; var ver = x.data.versao;
+      var docs = ((S.avRow && S.avRow.documentos) || []).slice(), falhas = [], subiu = 0, ficam = [];
+      for(var i = 0; i < S.arquivos.length; i++){
+        var f = S.arquivos[i], cam = id + '/' + uid() + '_' + nomeSeguro(f.name);
+        var up = await sb().storage.from('calculos-avulsos').upload(cam, f, { contentType: f.type || 'application/octet-stream' });
+        if(up.error){ falhas.push(f.name + ' (' + erroTxt(up.error) + ')'); ficam.push(f); continue; }
+        docs.push({ caminho: cam, nome: f.name, tamanho: f.size, tipo: f.type || '' }); subiu++;
+      }
+      S.arquivos = ficam;
+      if(subiu){ var x2 = await sb().rpc('calculo_avulso_salvar', { p_id: id, p_titulo: tit, p_cliente_nome: nome, p_observacao: obs, p_entradas: e, p_resultado: r,
+        p_valido: !!r.valido, p_total: r.total_restituir || 0, p_documentos: docs, p_versao_base: ver }); if(x2.error) throw x2.error; ver = x2.data.versao; }
+      var rl = await sb().from('calculos_avulsos').select('*').eq('id', id).maybeSingle();
+      S.avRow = (!rl.error && rl.data) || Object.assign({}, S.avRow || {}, { id: id, versao: ver, documentos: docs, situacao: 'rascunho' });
+      S.atual = S.avRow;
+      var selo = document.querySelector('#clTitulo .cl-selo'); if(selo) selo.textContent = 'Sem ficha · rascunho · versão ' + S.avRow.versao;
+      if(!document.getElementById('clDescartar')){ var bs = document.getElementById('clSalvar'); if(bs){ bs.insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-perigo cl-perigo" style="color:color-mix(in srgb,var(--danger) 78%,var(--text))!important" id="clDescartar">Descartar</button>'); document.getElementById('clDescartar').onclick = descartar; } }
+      pintarDocsAvulso();
+      if(!silencioso) msg.innerHTML = '<div class="cl-ok">Rascunho salvo em Modelos › Cálculos (versão ' + S.avRow.versao + ').' + (subiu ? ' ' + subiu + ' documento(s) guardado(s) com o cálculo.' : '') + '</div>'
+        + (falhas.length ? '<div class="cl-erro"><b>Não guardei:</b> ' + esc(falhas.join('; ')) + '. Eles ficam na lista e vão de novo no próximo salvar.</div>' : '');
+      if(typeof S.ctx.aoMudar === 'function'){ try{ S.ctx.aoMudar(); }catch(z){} }
+      return true;
+    }catch(z){ msg.innerHTML = '<div class="cl-erro"><b>Não salvou:</b> ' + esc(erroTxt(z)) + '</div>'; return false; }
+    finally{ b1.disabled = !S.pode; }
+  }
+  function descartar(){
+    var msg = document.getElementById('clMsg');
+    if(!S.avRow){ fechar(); return; }
+    msg.innerHTML = '<div class="cl-aviso cl-confirma"><b>Descartar este cálculo?</b> Ele sai da lista e dá para recuperar em "Descartados". Só o administrador apaga de vez.'
+      + '<div class="cl-linha-botoes"><input type="text" id="clDescMotivo" maxlength="300" placeholder="Motivo (opcional)"><button type="button" class="btn btn-perigo cl-perigo" style="color:color-mix(in srgb,var(--danger) 78%,var(--text))!important" id="clDescSim">Descartar</button><button type="button" class="btn" id="clDescNao">Cancelar</button></div></div>';
+    document.getElementById('clDescNao').onclick = function(){ msg.innerHTML = ''; };
+    document.getElementById('clDescSim').onclick = async function(){
+      this.disabled = true;
+      var x = await sb().rpc('calculo_avulso_situacao', { p_id: S.avRow.id, p_acao: 'descartar', p_motivo: valorDe('clDescMotivo') });
+      if(x.error){ msg.innerHTML = '<div class="cl-erro"><b>Não descartou:</b> ' + esc(erroTxt(x.error)) + '</div>'; return; }
+      if(window.showToast) try{ showToast('Cálculo descartado. Dá para recuperar em Modelos › Cálculos › Descartados.', 'info'); }catch(z){}
+      fechar(); if(typeof S.ctx.aoMudar === 'function'){ try{ S.ctx.aoMudar(); }catch(z){} }
+    };
+  }
+  async function meuId(){
+    if(S.eu) return S.eu;
+    try{ if(window.sagaPerfil){ var p = await window.sagaPerfil(); if(p && p.id) return (S.eu = p.id); } }catch(e){}
+    var s = await sb().auth.getSession(), u = s && s.data && s.data.session && s.data.session.user;
+    var r = await sb().from('usuarios').select('id').eq('auth_user_id', u && u.id).maybeSingle();
+    if(r.error || !r.data) throw new Error('não achei o seu cadastro de usuário'); return (S.eu = r.data.id);
+  }
+  /* copia os documentos guardados com o cálculo para a pasta "Documentos probatórios > tese" do processo (o original fica) */
+  async function copiarDocs(res){
+    var docs = res.documentos || [], ok = 0, falhas = [];
+    if(!docs.length) return { ok: 0, falhas: [] };
+    var eu = await meuId();
+    for(var i = 0; i < docs.length; i++){
+      var d = docs[i];
+      try{
+        var dl = await sb().storage.from('calculos-avulsos').download(d.caminho); if(dl.error) throw dl.error;
+        var cam = res.processo_id + '/' + uid() + '_' + nomeSeguro(d.nome);
+        var up = await sb().storage.from('documentos-clientes').upload(cam, dl.data, { contentType: d.tipo || 'application/octet-stream' }); if(up.error) throw up.error;
+        var ext = ((d.nome || '').match(/\.([a-z0-9]+)$/i) || [])[1];
+        var ins = await sb().from('documentos').insert({ processo_id: res.processo_id, pessoa_id: res.pessoa_id, usuario_id: eu, nome_arquivo: d.nome || 'documento', caminho_storage: cam,
+          tipo_documento: ext ? ext.toLowerCase() : null, tamanho_bytes: d.tamanho || null, pasta_id: res.pasta_id || null, visivel_portal_cliente: false, excluido_logico: false });
+        if(ins.error){ await sb().storage.from('documentos-clientes').remove([cam]); throw ins.error; }
+        ok++;
+      }catch(e){ falhas.push((d.nome || 'documento') + ' (' + erroTxt(e) + ')'); }
+    }
+    return { ok: ok, falhas: falhas };
+  }
+  function vincular(){
+    if(!S.pode) return;
+    var fundo = document.getElementById('calcVinc');
+    if(!fundo){ fundo = document.createElement('div'); fundo.id = 'calcVinc'; document.body.appendChild(fundo); }
+    var e = ler(), r = calcular(e), tot = reais(r.cumprimento.total) || 'R$ 0,00';
+    fundo.innerHTML = '<div class="cv-caixa" role="dialog" aria-modal="true" aria-labelledby="cvTit"><h3 id="cvTit">Vincular a uma ficha</h3>'
+      + '<div class="cl-sub">' + esc(valorDe('clAvTit') || valorDe('clAvNome') || 'Cálculo sem ficha') + ' · ' + esc(tot) + ' (rascunho)</div>'
+      + '<label for="cvBusca" class="cv-rot">Nome, CPF (com ou sem pontos), código VMM ou número do processo</label><input type="text" id="cvBusca" autocomplete="off" placeholder="Digite pelo menos 3 letras">'
+      + '<div id="cvRes" class="cv-res"></div><div id="cvInfo"></div>'
+      + '<div class="cv-pe"><button type="button" class="btn" id="cvCancelar">Cancelar</button><button type="button" class="btn-primary" id="cvOk" disabled>Vincular</button></div></div>';
+    fundo.classList.toggle('sem-movimento', reduzido());
+    requestAnimationFrame(function(){ fundo.classList.add('aberto'); });
+    var inp = document.getElementById('cvBusca'), res = document.getElementById('cvRes'), info = document.getElementById('cvInfo'), ok = document.getElementById('cvOk'), esc1 = null, tm = null, vez = 0;
+    function sair(){ fundo.classList.remove('aberto'); }
+    document.getElementById('cvCancelar').onclick = sair;
+    inp.addEventListener('input', function(){
+      clearTimeout(tm); var termo = inp.value.trim(); esc1 = null; ok.disabled = true; info.innerHTML = '';
+      if(termo.length < 3){ res.innerHTML = ''; return; }
+      tm = setTimeout(async function(){
+        var minha = ++vez; res.innerHTML = '<div class="cl-sub">Procurando…</div>';
+        var q = await sb().rpc('peticao_clientes_juridico', { p_busca: termo }); if(minha !== vez) return;
+        if(q.error){ res.innerHTML = '<div class="cl-erro"><b>Não deu para buscar:</b> ' + esc(erroTxt(q.error)) + '</div>'; return; }
+        var l = q.data || [];
+        if(!l.length){ res.innerHTML = '<div class="cl-sub">Nenhum cliente do Jurídico com esse termo.</div>'; return; }
+        res.innerHTML = l.map(function(c){ return (c.processos || []).map(function(p){
+          return '<button type="button" class="cv-op" data-cv-proc="' + esc(p.id) + '" data-cv-cod="' + esc(p.codigo || '') + '"><b>' + esc(c.nome) + '</b>' + (c.codigo ? ' <span class="cl-sub">' + esc(c.codigo) + '</span>' : '')
+            + '<span class="cl-sub">' + esc(p.codigo || 'sem código') + ' · ' + esc(p.tese || 'sem tese') + ' · ' + (p.numero ? esc(cnjFmt(p.numero)) : 'sem número') + '</span></button>'; }).join(''); }).join('');
+        res.querySelectorAll('[data-cv-proc]').forEach(function(b){ b.onclick = async function(){
+          res.querySelectorAll('.cv-op').forEach(function(x){ x.classList.toggle('active', x === b); });
+          esc1 = { id: b.getAttribute('data-cv-proc'), codigo: b.getAttribute('data-cv-cod') }; ok.disabled = true;
+          info.innerHTML = '<div class="cl-sub">Conferindo o cálculo deste processo…</div>';
+          var c = await sb().rpc('calculo_do_processo', { p_processo_id: esc1.id });
+          if(c.error){ info.innerHTML = '<div class="cl-erro"><b>Não consegui ler o cálculo deste processo:</b> ' + esc(erroTxt(c.error)) + '</div>'; return; }
+          var at = c.data && c.data.atual, prox = ((c.data && c.data.versoes) || 0) + 1, cod = esc1.codigo || 'processo';
+          var dif = at ? Number(r.cumprimento.total || 0) - Number(at.total_restituir || 0) : 0;
+          var nd = ((S.avRow && S.avRow.documentos) || []).length + (S.arquivos || []).length;
+          info.innerHTML = '<div class="cl-av-faixa az"><div><b>O que vai acontecer</b><ul>'
+            + '<li>O cálculo vira a <b>versão ' + prox + '</b> do cálculo do ' + esc(cod) + (at ? ' (a versão ' + at.versao + ' continua guardada)' : '') + '.</li>'
+            + '<li>Entra como <b>rascunho</b>: o "Conferi" continua sendo feito no processo.</li>'
+            + (nd ? '<li>' + nd + ' documento(s) vão para a pasta do cliente <b>Documentos probatórios</b> deste processo.</li>' : '')
+            + '<li>Em Modelos › Cálculos ele passa para "Vinculados".</li></ul></div></div>'
+            + (at ? '<div class="cl-aviso">O cálculo atual do processo (versão ' + at.versao + ', ' + (at.situacao === 'conferido' ? 'conferido' : 'rascunho') + ') dá <b>' + esc(reais(at.total_restituir) || 'R$ 0,00') + '</b>'
+              + (Math.abs(dif) >= 0.01 ? ' (diferença de ' + esc(reais(Math.abs(dif))) + ')' : ' (mesmo valor)') + '. Vincular não apaga nada.</div>' : '');
+          ok.disabled = false; ok.textContent = 'Vincular ao ' + cod;
+        }; });
+      }, 350);
+    });
+    ok.onclick = async function(){
+      if(!esc1) return; ok.disabled = true; ok.textContent = 'Vinculando…';
+      try{
+        if(!(await salvarAvulso(true))) throw new Error(document.getElementById('clMsg').textContent || 'não salvou o cálculo antes de vincular');
+        var x = await sb().rpc('calculo_avulso_vincular', { p_id: S.avRow.id, p_processo_id: esc1.id }); if(x.error) throw x.error;
+        var cp = await copiarDocs(x.data);
+        S.avRow.situacao = 'vinculado'; S.avRow.processo_id = esc1.id; S.pode = false;
+        fundo.querySelector('.cv-caixa').innerHTML = '<h3>Vinculado</h3><div class="cl-ok" style="font-size:13.5px">O cálculo agora é a versão ' + esc(String(x.data.versao)) + ' do cálculo do ' + esc(x.data.codigo || 'processo') + ' (rascunho).'
+          + (cp.ok ? ' ' + cp.ok + ' documento(s) copiado(s) para Documentos probatórios.' : '') + '</div>'
+          + (cp.falhas.length ? '<div class="cl-erro"><b>Documento que não foi para a pasta:</b> ' + esc(cp.falhas.join('; ')) + '. O cálculo foi vinculado; o documento continua guardado em Modelos › Cálculos: abra ele lá e guarde na ficha à mão.</div>' : '')
+          + (x.data.pasta_id ? '' : (cp.ok ? '<div class="cl-aviso">Não achei a pasta "Documentos probatórios" deste processo: os documentos ficaram soltos na ficha.</div>' : ''))
+          + '<div class="cv-pe"><button type="button" class="btn" id="cvFechar">Fechar</button><a class="btn-primary" href="' + FICHA_ARQ + '?processo_id=' + encodeURIComponent(x.data.processo_id) + '" target="_blank" rel="noopener">Abrir a ficha ↗</a></div>';
+        document.getElementById('cvFechar').onclick = function(){ sair(); fechar(); };
+        if(typeof S.ctx.aoMudar === 'function'){ try{ S.ctx.aoMudar(); }catch(z){} }
+      }catch(z){ info.insertAdjacentHTML('beforeend', '<div class="cl-erro"><b>Não vinculou:</b> ' + esc(erroTxt(z)) + '</div>'); ok.disabled = false; ok.textContent = 'Tentar de novo'; }
+    };
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 80);
   }
 
   /* Resumo em PDF: SÓ PARA USO INTERNO (Dr. Victor, 03/12/2026). O que vai para os autos é a planilha do cumprimento
@@ -927,5 +1153,5 @@ window.SagaCalculos = (function(){
     window.SagaPdf.imprimir({ titulo: 'Cálculo do PSS · resumo interno', subtitulo: S.ctx.titulo || '', arquivo: 'Calculo_PSS_resumo_interno', paginas: [html] });
   }
 
-  return { abrir: abrir, calcular: calcular, camposPeticao: camposPeticao, lerTexto: lerTexto };
+  return { abrir: abrir, calcular: calcular, camposPeticao: camposPeticao, lerTexto: lerTexto, vincular: function(){ if(S.av && S.avRow && S.pode) vincular(); } };
 })();
