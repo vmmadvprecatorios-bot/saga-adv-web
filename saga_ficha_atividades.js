@@ -100,7 +100,7 @@
     const corpo='<div class="fa-chips">'+chips+'</div>'
       +'<div class="fa-sub">'+e([i.tribunal,i.orgao,i.classe].filter(Boolean).join(' · '))+(i.numero_processo_mascara?'<br>Processo '+e(i.numero_processo_mascara):'')+'</div>'
       +(i.triagem_nota?'<div class="fa-rotulo">Anotação da triagem</div><div class="fa-texto">'+e(i.triagem_nota)+'</div>':'')
-      +(texto?'<div class="fa-rotulo">Texto da intimação</div><div class="fa-texto fa-teor">'+e(texto)+'</div>':'')
+      +(texto?'<div class="fa-rotulo">Texto da intimação</div><div class="fa-texto fa-teor">'+(window.SagaTextoIntimacao?SagaTextoIntimacao.html(texto):e(texto))+'</div>':'')
       +(i.tarefa_id?'<button type="button" class="fa-link" data-fa-tarefa="'+e(i.tarefa_id)+'">Ver a tarefa criada desta intimação ›</button>':'')
       +'<div class="fa-rotulo">Comentários e histórico ('+coms.length+')</div><div class="fa-coms" id="faComs">'+htmlComentarios(coms,'Nenhum comentário ainda.')+'</div>'+caixaComentar();
     // 12/11 (Dr. Victor; T160): concluir (ou reabrir) a intimação pela própria ficha
