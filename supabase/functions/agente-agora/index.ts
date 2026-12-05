@@ -21,7 +21,7 @@ function cors(req: Request) {
   const o = req.headers.get("origin") || "";
   return {
     "Access-Control-Allow-Origin": ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o) ? o : ORIGENS[0],
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-saga-chave",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -35,8 +35,12 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return resp(req, { ok: false, erro: "Use POST." }, 405);
   let corpo: Record<string, unknown> = {};
   try { corpo = await req.json(); } catch { return resp(req, { ok: false, erro: "Pedido sem JSON." }, 400); }
-  if (corpo.acao === "limpar_autos") return await limparAutos(req);
-  if (corpo.acao === "proxima") return await proximaDaFila(req);
+  // 05/12/2026 (auditoria de segurança 1): as ações dos agendadores usam a chave de serviço; só valem com a chave das
+  // rotinas (cabeçalho x-saga-chave = saga_chave_rotina(), que só o banco tem). A chave pública (anon) não basta.
+  if (corpo.acao === "limpar_autos" || corpo.acao === "proxima") {
+    if (!(await rotinaAutorizada(req))) return resp(req, { ok: false, erro: "Sem autorização: esta ação é só do agendador do SAGA (código 401)." }, 401);
+    return corpo.acao === "limpar_autos" ? await limparAutos(req) : await proximaDaFila(req);
+  }
   const envio = corpo.envio_id ?? null, pedido = corpo.pedido_id ?? null, peca = corpo.peca_id ?? null, motivo = corpo.motivo === "ajustar" ? "ajustar" : "analisar", entrega = corpo.entrega_id ?? null;
   const generico = typeof corpo.agente === "string" && ["entrega", "recado", "lote"].includes(String(corpo.motivo));
   if (pedido !== null && !ehUuid(pedido)) return resp(req, { ok: false, erro: "pedido_id inválido." }, 400);
@@ -114,6 +118,19 @@ async function disparar(sbServ: ReturnType<typeof createClient>, ag: string, id:
     await fim(false, null, m);
     return { ok: false, erro: m, status: 502 };
   }
+}
+
+// Confere a chave das rotinas (a mesma dos outros robôs do SAGA) sem nunca devolvê-la.
+async function rotinaAutorizada(req: Request): Promise<boolean> {
+  const veio = req.headers.get("x-saga-chave") || "";
+  if (veio.length < 16) return false;
+  const sb = createClient(URL_SB, SERVICO, { auth: { persistSession: false } });
+  const ch = await sb.rpc("saga_chave_rotina");
+  const certa = typeof ch.data === "string" ? ch.data : "";
+  if (!certa || certa.length !== veio.length) return false;
+  let dif = 0;
+  for (let i = 0; i < certa.length; i++) dif |= certa.charCodeAt(i) ^ veio.charCodeAt(i);
+  return dif === 0;
 }
 
 // Fila (bloco 535): o agendador agente-fila chama a cada minuto; o banco só devolve a próxima de quem está livre.
