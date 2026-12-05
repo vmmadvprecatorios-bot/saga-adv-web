@@ -473,11 +473,14 @@
     // barra de cima (desfoque) precisam refazer o desfoque por cima dele; medido: rolar caía de 57 para 24 quadros/s com
     // o efeito ligado (e passar o mouse pelos cartões, 46 -> 27). Agora o efeito PAUSA enquanto a pessoa rola, mexe o mouse,
     // arrasta ou usa o teclado e volta 0,6 s depois de ela parar (o quadro parado continua na tela; nada pisca).
+    // 05/12/2026 (Dr. Victor: "as animações de movimento estão travadas"): quem mexe o mouse o tempo todo via o fundo
+    // sempre parado. Agora, durante o movimento, o efeito NÃO para: anda mais devagar (~15 quadros/s, um a cada 66 ms);
+    // parado, volta aos 30. Só para de vez com a aba escondida ou com "Efeitos de movimento" desligado.
     var ocupadoAte=0;function ocupado(){ocupadoAte=performance.now()+600;}
     ['wheel','touchmove','pointerdown','pointermove','keydown'].forEach(function(ev){window.addEventListener(ev,ocupado,{capture:true,passive:true});});
     window.addEventListener('scroll',ocupado,{capture:true,passive:true});
     function laco(t){raf=0;if(!cv||document.hidden||!ativo())return;var dt=t-ult;
-      if(t<ocupadoAte){ult=t;}else if(dt>=32){quadro(Math.min(dt,100));ult=t;}raf=requestAnimationFrame(laco);}
+      if(dt>=(t<ocupadoAte?66:32)){quadro(Math.min(dt,100));ult=t;}raf=requestAnimationFrame(laco);}
     function parar(){if(raf)cancelAnimationFrame(raf);raf=0;}
     function seguir(){parar();if(!ativo()||document.hidden)return;if(parado()){quadro(16.67);return;}ult=performance.now();raf=requestAnimationFrame(laco);}
     window.sagaVidroAnimar=function(){cfg=ler();var lig=ativo();
