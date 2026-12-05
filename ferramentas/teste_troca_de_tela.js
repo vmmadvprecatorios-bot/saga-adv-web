@@ -188,7 +188,14 @@ const VIGIA = () => {
       portao: !!(portao && parseFloat(getComputedStyle(portao).opacity) > 0.05), cobre, body: document.body ? +getComputedStyle(document.body).opacity : null,
       tema: document.body ? document.body.getAttribute('data-theme') : null, esquema: h.style.colorScheme || null, metal: h.classList.contains('saga-metal'), fundo: h.getAttribute('data-vidro-fundo'),
       num: (() => { const b = document.getElementById('navBadgeTarefas'); return b ? (b.style.display === 'none' || b.textContent !== '3' ? 'errado:' + b.style.display + '/' + b.textContent : 'ok') : null; })(),
-      parte: (() => { const m = document.getElementById('navMinhaParte'); return m ? (m.hidden || !m.offsetHeight ? 'oculto' : 'visivel') : null; })() });
+      parte: (() => { const m = document.getElementById('navMinhaParte'); return m ? (m.hidden || !m.offsetHeight ? 'oculto' : 'visivel') : null; })(),
+      // 05/12 (Dr. Victor: "aparece rápido o layout antigo do Para aprovar e depois troca para o novo"): no Para aprovar
+      // (modelo por caso), nenhum elemento do modelo antigo (abas, barra de filtros, resumo, lista antiga) pode aparecer
+      aprovAntigo: (() => { if (!/agentes_aprovar/.test(location.pathname)) return null; try { if (localStorage.getItem('saga-aprovar-modo') === 'antigo') return null; } catch (e) {}
+        const vis = el => { if (!el || !el.getClientRects().length) return false; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.02) return false; } return true; };
+        const a = ['.abas-setor', '#subPet', '.barra', '#resumo', '#comRenata', '#extraAba', '#qualidade'].filter(s => { const e = document.querySelector(s); return vis(e) && (e.textContent || '').trim(); });
+        if ([...document.querySelectorAll('#area > section.grupo')].some(vis)) a.push('lista antiga');
+        return a.length ? a.join(' ') : 'ok'; })() });
     if (reg.length < 400) requestAnimationFrame(passo);
   }
   requestAnimationFrame(passo);
@@ -305,6 +312,7 @@ async function rodada(navegador, base, cfg) {
     // 03/12: "Meus honorários" não pode sumir e voltar em nenhum quadro (o item nascia escondido e aparecia depois do banco)
     if (cfg.parte && v.num && v.num !== 'ok') falhas.push(`tela nova ${v.t} ms: o NÚMERO de Minhas Tarefas no menu sumiu ou mudou (${v.num}): o número pisca`);
     if (cfg.parte && v.parte === 'oculto') falhas.push(`tela nova ${v.t} ms: o item "Meus honorários" SUMIU do menu (volta depois: o menu pisca)`);
+    if (v.aprovAntigo && v.aprovAntigo !== 'ok') falhas.push(`tela nova ${v.t} ms: o Para aprovar mostrou o MODELO ANTIGO (${v.aprovAntigo}) antes do novo`);
     if (cfg.fixo && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: o PAPEL DE PAREDE FIXADO sumiu (fundo ${v.fundo})`);
   });
   vigia.forEach(v => {
@@ -350,7 +358,7 @@ async function rodada(navegador, base, cfg) {
     ['Minhas Tarefas -> ficha', TAREFAS, FICHA1, 'link', false],
     ['Agenda -> ficha', AGENDA, FICHA1, 'link', false],
     ['Minhas Tarefas -> Atualizações', TAREFAS, ATUALIZ, 'busca', true],
-    ['Atualizações -> Para aprovar', ATUALIZ, APROVAR, 'busca', false],
+    ['Atualizações -> Para aprovar', ATUALIZ, APROVAR, 'busca', true],
     ['Para aprovar -> Autos para baixar', APROVAR, AUTOS, 'busca', true],
     ['Autos para baixar -> Saúde do sistema', AUTOS, SAUDE, 'busca', false],
     ['Saúde do sistema -> ficha', SAUDE, FICHA1, 'link', false],
