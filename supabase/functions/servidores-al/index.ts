@@ -248,8 +248,10 @@ async function espiarZip(arquivo: string) {
   const cab = linhas[0] || "";
   const sep = cab.includes("|") ? "|" : cab.includes(";") ? ";" : ",";
   const cols = cab.split(sep).map((c) => c.trim());
-  const iApagar = cols.map((c, i) => (/nome|cpf|matr|servidor/i.test(c) ? i : -1)).filter((i) => i >= 0);
-  const exemplos = linhas.slice(1).map((l) => l.split(sep).map((v, i) => (iApagar.includes(i) ? "[apagado]" : v.trim())));
+  // 05/12/2026 (auditoria de segurança 1): lista do que PODE sair (antes era uma lista do que apagar; coluna nova com
+  // dado pessoal escapava). Só mostra exemplo de colunas de órgão, cargo, situação, datas e valores; o resto sai oculto.
+  const PODE = /^(ano|m[eê]s|compet|per[ií]odo|data|[oó]rg[aã]o|secretaria|unidade|lota|cargo|fun[cç]|situa|v[ií]nculo|regime|carreira|classe|n[ií]vel|refer|esfera|tipo|valor|bruto|l[ií]quido|desconto|remun|venc|provent|gratific|irrf|ir$|pss|previd|abate)/i;
+  const exemplos = linhas.slice(1).map((l) => l.split(sep).map((v, i) => (PODE.test(cols[i] || "") && !/nome|cpf|matr|servidor/i.test(cols[i] || "") ? v.trim() : "[oculto]")));
   return { ok: true, arquivo, tamanho, arquivos_no_zip: nomes.slice(0, 5), separador: sep, colunas: cols, exemplos };
 }
 

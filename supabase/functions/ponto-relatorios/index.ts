@@ -540,7 +540,7 @@ Deno.serve(async (req) => {
       await enviar(b, para, "[SAGA] Ponto · E-mail de teste", moldeEmail(b, "Teste", "E-mail de teste do Ponto", br(hoje),
         `<p style="font-family:${FONTE};font-size:14px;color:${TINTA}">Se você recebeu este e-mail, o envio automático do Ponto do SAGA está funcionando.</p>` +
         `<p style="font-family:${FONTE};font-size:13px;color:${SUAVE}">Relatório diário às ${esc(b.cfg.hora_relatorio ?? 19)}h nos dias úteis, semanal e fechamento no dia ${esc(b.cfg.dia_fechamento ?? 25)}.</p>`));
-      return json({ ok: true, mensagem: `E-mail de teste enviado para ${para.join(", ")}.` });
+      return json({ ok: true, mensagem: `E-mail de teste enviado para ${para.length} endereço(s) do gestor (os cadastrados em Ponto > Configurações).` });
     }
     if (acao === "diario") return json({ ok: true, ...(await relatorioDiario(b, corpo.data || hoje, hoje, corpo.previa === true)) });
     if (acao === "semanal") return json({ ok: true, ...(await relatorioSemanal(b, corpo.data || hoje, hoje, corpo.previa === true)) });

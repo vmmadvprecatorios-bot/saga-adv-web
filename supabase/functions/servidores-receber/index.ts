@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   const chave = req.headers.get("x-siape-chave") || "";
   if (chave.length < 40) return json({ ok: false, erro: "Chave ausente." }, 403);
   const conf = await admin.rpc("siape_carga_chave_ok", { p_hash: await sha256hex(chave) });
-  if (conf.error) return json({ ok: false, erro: "Erro ao conferir a chave: " + conf.error.message }, 500);
+  if (conf.error) return json({ ok: false, erro: "Erro ao conferir a chave no banco (código " + (conf.error.code || "sem código") + "). Tente de novo em alguns minutos." }, 500);
   if (conf.data !== true) return json({ ok: false, erro: "Chave inválida ou vencida." }, 403);
   if (Number(req.headers.get("content-length") || 0) > 8_000_000) {
     return json({ ok: false, erro: "Lote grande demais (máx. 8 MB)." }, 413);
