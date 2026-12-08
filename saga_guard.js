@@ -234,7 +234,7 @@
   // fundo de cada cor antes da 1ª imagem ([escuro, claro]; a mesma lista do SAGA_FUNDOS no saga_ui.js)
   var FUNDOS={azul:['#172234','#BCCFEB'],grafite:['#191714','#D9D5CF'],novembro:['#0B1B2C','#BAD7EE'],rosa:['#1E1219','#EEBAD2'],natal:['#0E1D16','#C3E5D1'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
     // 17/11 (Dr. Victor): cores em dobro (versão normal das cores de vidro) e o Ônix (preto e cinza)
-    profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],
+    profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],pb:['#070707','#D4D4D4'],
     rubi:['#2B0505','#F9BDC0'],bordo:['#1F080F','#E5A6B6'],ouro:['#261A00','#FFED8F'],lima:['#0E1F08','#CCF19D'],aco:['#06141B','#BAC2C2'],marsala:['#331015','#DCCCB8'],cafe:['#241A13','#F9F1E6'],mel:['#221C05','#FBE9BC'],cereja:['#2B010B','#FFBAC2'],glacial:['#091B3C','#D8EDFF'],pistache:['#0F200E','#E3F5CF'],lavanda:['#21143A','#ECE6FF'],agua:['#002121','#D0FBF5'],carmim:['#3C070D','#FFCFD5'],areia:['#261A13','#FBECD6'],eletrico:['#001F2E','#BFF7FF'],oliva:['#161E05','#EBF5CB'],pessego:['#32130C','#FFE9DF'],esmeralda:['#071D16','#ABE2CB'],rosaantigo:['#2C141F','#F1CFD8'],champanhe:['#2A1805','#FAEACB'],cobre:['#2C170B','#F5CFAF']};
   html.style.background=(FUNDOS[cor]||FUNDOS.azul)[tema==='light'?1:0];
   html.style.colorScheme=tema==='light'?'light':'dark';
@@ -325,6 +325,7 @@
       'vidro-natal':{cor:'#E0454E',matizFundo:150,satFundo:.40},
       // 19/11 (Dr. Victor): Ônix = preto e cinza NEUTROS (sem o brilho amarelado), fundo bem preto, brilho prata
       'vidro-onix':{cor:'#E8E8E8',satFundo:.0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.045},
+      'vidro-pb':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#CCCCCC',luzFundo:.045},
       // 19/11: paletas do Dr. Victor em vidro
       'vidro-rubi':{cor:'#C71F24'},'vidro-bordo':{cor:'#991D3C'},'vidro-ouro':{cor:'#D4A200'},'vidro-lima':{cor:'#76C52C'},'vidro-aco':{cor:'#4A5C6A',satFundo:.35},'vidro-marsala':{cor:'#6D2932',matizFundo:33,satFundo:.3},'vidro-cafe':{cor:'#B08968',satFundo:.35},'vidro-mel':{cor:'#CC961F'},
       // 01/12: as 14 paletas novas em vidro

@@ -125,7 +125,9 @@ html[data-cor^="vidro"] ${B} :is(#topbarSaga .avatar,#avatarTop,#topbarSaga .the
 `;
 const INI='/* ===== MODO CLARO COM A COR (19/11/2026, Dr. Victor) — gerado por ferramentas/gerar_claros.js: não editar à mão ===== */';
 const FIM='/* ===== fim do MODO CLARO COM A COR ===== */';
-const bloco=INI+'\n'+out.join('\n')+'\n'+regras.trim()+'\n'+VIDRO.trim()+'\n'+FIM;
+const bloco=(INI+'\n'+out.join('\n')+'\n'+regras.trim()+'\n'+VIDRO.trim()+'\n'+FIM)
+  // 08/12: Preto e branco (pb) usa a mesma base do Ônix
+  .split('[data-cor="onix"]').join(':is([data-cor="onix"],[data-cor="pb"])').split('[data-cor="vidro-onix"]').join(':is([data-cor="vidro-onix"],[data-cor="vidro-pb"])');
 console.log(rel.join('\n'));
 // valores para copiar (fundo antes da 1ª imagem e as amostras de Preferências): SAGA_FUNDOS/FUNDOS = 2º valor; AMOSTRAS = posições 4 a 6
 console.log('\nFUNDOS_CLARO: '+JSON.stringify(Object.fromEntries(CORES.map(c=>[c.id,c.res.fundoClaro]))));

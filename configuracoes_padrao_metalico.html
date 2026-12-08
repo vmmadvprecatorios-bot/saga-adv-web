@@ -908,7 +908,7 @@ var AMOSTRAS={rubi:['#2B0505','#670C0C','#F26A6D','#F8ABAE','#FCE2E4','#90161A']
   'vidro-ambar':['#120D08','#3A2618','#FF8A3D','#F6ECDD','#FFB547','#8A4E0C'],'vidro-aurora':['#0E0A1F','#2E2459','#8F7BFF','#ECE8FA','#B39BFF','#5233B5'],
   novembro:['#0B1B2C','#1C5C93','#3A9DE6','#A9CEEA','#D6E8F5','#0F5285'],rosa:['#1E1219','#8A2E5A','#E85A93','#EAA9C7','#F5D6E4','#861848'],natal:['#0E1D16','#1E5A3C','#DB444C','#B4DEC7','#DBF0E4','#A72027'],
   // 17/11: versões normais das cores de vidro e o Ônix (as versões vidro das cores normais vêm da semente: amostraCor)
-  profundo:['#0A1522','#213C5A','#4C9BF0','#A9C7EA','#D6E4F5','#0C4D92'],ciano:['#091D23','#21525A','#4CDBF0','#A9DFEA','#D6F0F5','#095F6D'],ambar:['#1D150E','#5D371D','#FA8C42','#E9C9AA','#F5E6D6','#893F06'],aurora:['#0F0C1F','#281F5B','#8B77F8','#B8ADE6','#DDD7F4','#3819B3'],onix:['#0E0E0E','#2B2B2B','#D9D9D9','#C9C9C9','#E6E6E6','#2E2E2E']};
+  profundo:['#0A1522','#213C5A','#4C9BF0','#A9C7EA','#D6E4F5','#0C4D92'],ciano:['#091D23','#21525A','#4CDBF0','#A9DFEA','#D6F0F5','#095F6D'],ambar:['#1D150E','#5D371D','#FA8C42','#E9C9AA','#F5E6D6','#893F06'],aurora:['#0F0C1F','#281F5B','#8B77F8','#B8ADE6','#DDD7F4','#3819B3'],onix:['#0E0E0E','#2B2B2B','#D9D9D9','#C9C9C9','#E6E6E6','#2E2E2E'],pb:['#0E0E0E','#2B2B2B','#D9D9D9','#C9C9C9','#E6E6E6','#2E2E2E']};
 function amostraCor(id){var sem=window.SAGA_VIDRO_SEMENTES&&SAGA_VIDRO_SEMENTES[id];if(sem&&window.sagaVidroLivre){try{return sagaVidroLivre(sem.cor,sem).amostra;}catch(e){}}return AMOSTRAS[id]||AMOSTRAS.azul;}
 // 02/12: cor com oculto:true (parecida demais com outra) sai das listas, mas continua valendo para quem já usa
 function corNaLista(c,manter){return !c.oculto||(manter&&manter.indexOf(c.id)>=0);}
