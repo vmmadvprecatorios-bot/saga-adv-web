@@ -12,7 +12,7 @@
    PARTE 2 (08/12/2026, Dr. Victor pelo Diário 6; bloco 586): SETINHA ▾ dentro de cada mensagem (como no WhatsApp;
    no computador aparece ao passar o mouse ou com o foco do teclado, no celular fica sempre à vista) abre o mesmo menu;
    FAVORITAR (estrela; cada pessoa as suas: chat_favoritar/chat_favoritas; botão "Favoritas" no alto da conversa mostra
-   só as marcadas) e ENCAMINHAR o texto para outra conversa do SAGA (chat_mensagens.encaminhada_de; selo "Encaminhada").
+   só as marcadas) e ENCAMINHAR o texto e os arquivos (cópia) para outra conversa do SAGA (chat_mensagens.encaminhada_de; selo "Encaminhada").
    Sem o bloco 586 no banco, Favoritar e Encaminhar somem sozinhos e o resto continua. */
 (function () {
   'use strict';
@@ -311,7 +311,7 @@
     if (escrevo) itens.push(['responder', 'Responder', IC.responder]);
     if (textoPuro(m)) itens.push(['copiar', 'Copiar texto', IC.copiar]);
     if (S.favOk) itens.push(['favoritar', S.favs[mid] ? 'Tirar a estrela' : 'Favoritar', IC.estrela]);
-    if (S.encOk && textoPuro(m) && outrasConversas().length) itens.push(['encaminhar', 'Encaminhar', IC.encaminhar]);
+    if (S.encOk && (textoPuro(m) || (m.anexos || []).length) && outrasConversas().length) itens.push(['encaminhar', 'Encaminhar', IC.encaminhar]);
     if (minha && m.conteudo) itens.push(['editar', 'Editar', IC.editar]);
     if (window.sagaPodeApagar && sagaPodeApagar()) itens.push(['excluir', 'Excluir', IC.excluir, 'cc-perigo']);
     var html = (escrevo ? htmlEmojis(mid) : '') + (soEmojis ? '' : itens.map(function (i) {
@@ -453,14 +453,32 @@
       var b = ev.target.closest('[data-cc-para]'); if (!b) return;
       var destino = b.getAttribute('data-cc-para'), c = lista.find(function (x) { return x.id === destino; });
       b.disabled = true;
-      var res = await _sb.from('chat_mensagens').insert({ conversa_id: destino, autor_id: eu(), conteudo: m.conteudo, encaminhada_de: m.id });
+      var res = await _sb.from('chat_mensagens').insert({ conversa_id: destino, autor_id: eu(), conteudo: m.conteudo || '', encaminhada_de: m.id }).select('id').single();
       fecharMenu();
       if (res.error) {
         if (erroSemBloco(res.error, 'encaminhada_de')) { S.encOk = false; toast('Encaminhar ainda não está disponível: falta o bloco 586 no banco.', 'erro'); return; }
         toast('Não foi possível encaminhar: ' + erroTxt(res.error), 'erro'); return;
       }
-      var arq = (m.anexos || []).length;
-      toast('Mensagem encaminhada para "' + nomeConv(c) + '".' + (arq ? ' Os arquivos não vão junto: anexe de novo na outra conversa.' : ''), 'sucesso');
+      if ((m.anexos || []).some(function (x) { return x && x.caminho_storage; }) && (!res.data || !res.data.id)) { toast('A mensagem foi encaminhada para "' + nomeConv(c) + '", mas o banco não devolveu o número dela: os arquivos não foram junto. Tente de novo.', 'erro'); return; }
+      // arquivos: cópia no lugar da outra conversa (o original fica onde estava)
+      var anexos = (m.anexos || []).filter(function (a) { return a && a.caminho_storage; }), falhas = [];
+      if (anexos.length) toast('Encaminhando ' + anexos.length + (anexos.length === 1 ? ' arquivo…' : ' arquivos…'), 'info');
+      for (var i = 0; i < anexos.length; i++) {
+        var a = anexos[i], nome = a.nome_arquivo || 'arquivo';
+        try {
+          var d = await _sb.storage.from('chat-anexos').download(a.caminho_storage);
+          if (d.error) throw d.error;
+          var caminho = destino + '/' + res.data.id + '/' + Date.now() + '_' + (window.nomeSeguro ? nomeSeguro(nome) : String(nome).replace(/[^\w.\-]+/g, '_'));
+          var up = await _sb.storage.from('chat-anexos').upload(caminho, d.data, { contentType: a.tipo_mime || d.data.type || 'application/octet-stream', upsert: false });
+          if (up.error) throw up.error;
+          var reg = { mensagem_id: res.data.id, nome_arquivo: nome, caminho_storage: caminho, tamanho_bytes: a.tamanho_bytes || d.data.size || null, tipo_mime: a.tipo_mime || null };
+          if (a.duracao_seg) reg.duracao_seg = a.duracao_seg;
+          var ins = await _sb.from('chat_anexos').insert(reg);
+          if (ins.error) { await _sb.storage.from('chat-anexos').remove([caminho]); throw ins.error; }
+        } catch (e) { falhas.push(nome + ' (' + erroTxt(e) + ')'); }
+      }
+      if (falhas.length) toast('Mensagem encaminhada para "' + nomeConv(c) + '", mas ' + falhas.length + (falhas.length === 1 ? ' arquivo não foi: ' : ' arquivos não foram: ') + falhas.join('; '), 'erro');
+      else toast('Mensagem encaminhada para "' + nomeConv(c) + '"' + (anexos.length ? ' com ' + anexos.length + (anexos.length === 1 ? ' arquivo.' : ' arquivos.') : '.'), 'sucesso');
     });
   }
 
