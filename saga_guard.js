@@ -1596,6 +1596,9 @@
    o cartão continua abrindo a JANELA por cima da própria lista (não passa por aqui); link que deve ficar na
    mesma aba leva data-saga-mesma-aba. Tela nova: link comum para a ficha/tarefa/intimação já abre em aba nova.
    window.sagaAbrirNovaAba(url): abre em aba nova; se o navegador bloquear, abre na mesma aba.
+   Aba nova sempre no NAVEGADOR (08/12 tarde): nasce vazia e depois vai para o endereço, para o SAGA instalado
+   como aplicativo (Chrome/Edge) não "capturar" a aba; o clique comum no link também passa por aqui
+   (Ctrl/Shift/botão do meio continuam com o navegador).
    ===================================================================== */
 (function(){
   if(window.sagaAbrirNovaAba)return;
@@ -1604,20 +1607,39 @@
     if(!url)return false;
     try{var u=new URL(String(url),location.href);if(u.origin!==location.origin)return false;return ITEM.test(u.pathname+u.search);}catch(e){return false;}
   };
+  // 08/12 (tarde, Dr. Victor: "está abrindo o APLICATIVO do SAGA, não uma aba nova do navegador"): com o SAGA
+  // instalado como aplicativo no Chrome/Edge, o navegador "captura" a aba nova que já nasce com o endereço do SAGA
+  // e a joga na janela do aplicativo. A aba nasce VAZIA (about:blank, não é do SAGA, não é capturada) e só depois
+  // vai para o endereço, na MESMA aba (replace: a página vazia não fica no voltar). Mesma origem: dá para mandar.
   window.sagaAbrirNovaAba=function(url){
-    var w=null;try{w=window.open(url,'_blank');}catch(e){}
-    if(w){try{w.opener=null;}catch(e){}return true;}
-    location.href=url;return false; // navegador bloqueou a aba nova: abre aqui mesmo
+    var abs=url;try{abs=new URL(String(url),location.href).href;}catch(e){}
+    var w=null;try{w=window.open('about:blank','_blank');}catch(e){}
+    if(w){
+      try{w.opener=null;}catch(e){}
+      try{w.location.replace(abs);return true;}catch(e){}
+      try{w.location.href=abs;return true;}catch(e){}
+      try{w.close();}catch(e){}
+    }
+    location.href=abs;return false; // navegador bloqueou a aba nova: abre aqui mesmo
   };
   document.addEventListener('click',function(e){
     if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     var a=e.target&&e.target.closest&&e.target.closest('a[href]');
     if(!a||a.hasAttribute('download')||a.hasAttribute('data-saga-mesma-aba'))return;
-    var t=(a.getAttribute('target')||'').toLowerCase();if(t&&t!=='_self')return;
+    var t=(a.getAttribute('target')||'').toLowerCase();if(t&&t!=='_self'&&t!=='_blank')return;
     if(!window.sagaEhItem(a.href))return;
     a.setAttribute('target','_blank');
     var rel=(a.getAttribute('rel')||'');if(!/noopener/.test(rel))a.setAttribute('rel',(rel+' noopener').trim());
   },true);
+  // depois que a tela tratou o clique (se ela não tratou): abre pela aba vazia, para o aplicativo instalado
+  // não pegar a aba nova; se alguém parar o clique antes, fica o target _blank acima
+  window.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.hasAttribute('download')||a.hasAttribute('data-saga-mesma-aba'))return;
+    if((a.getAttribute('target')||'').toLowerCase()!=='_blank'||!window.sagaEhItem(a.href))return;
+    e.preventDefault();window.sagaAbrirNovaAba(a.href);
+  },false);
 })();
 
 /* =====================================================================
