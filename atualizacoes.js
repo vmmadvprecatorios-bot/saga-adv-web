@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081546',itens:[
+{d:'2026-12-08',versao:'202612081611',itens:[
   'Chat, grupo Envio de Documentos: botão novo "Encaminhar documentos de um cliente". Escolha o cliente, o processo (ou documentos pessoais), as pessoas e de quem é cada arquivo; vai como uma pasta só, e a Renata organiza na ficha e responde o que falta de cada pessoa.',
   'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
   'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
