@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.50",
+  versao: "3.51",
   data: "08/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.51", data: "08/12/2026", mudou: "**Foto de fundo natural** no Vidro: a foto aparece com as cores originais no claro e no escuro; escolha nova **Véu da foto** (Nenhum, Leve, Forte) em Preferências > Vidro." },
     { versao: "3.50", data: "08/12/2026", mudou: "**Voltar para a tela como estava** também na **Agenda**, em **Clientes por perfil** e na **Base única**; no **Modo planilha**, o botão Filtros recolhe também a barra da planilha." },
     { versao: "3.49", data: "08/12/2026", mudou: "**Abrir em aba nova**: ficha do cliente, tarefa e intimação abrem sempre numa aba nova, em todo o sistema (busca do topo e sino também); em Minhas Tarefas e Intimações o cartão continua abrindo a janela. **Voltar para a tela como estava** agora vale também pelo menu e pelo F5 (limpa no Limpar filtros ou no menu da própria tela). Planilhas: botão **Modo planilha** (só a planilha, menu recolhido) e **Filtros**." },
     { versao: "3.48", data: "08/12/2026", mudou: "Manual em dia com as novidades de 01 a 08/12: **Para aprovar por caso** (Esperando você, Com as agentes, Para protocolar e Sem processo; Por caso, Lista e Quadro; o cartão que expande com a trilha e as decisões; retorno sugerido, documentos da ficha no pacote, onde está a petição aprovada, Já protocolei, Descartar e Renata pausada), **Pedir às agentes**, **Fazer agora e a fila**, **Uso das agentes**, busca e Subir autos em **Autos para baixar**, **Quem faz o quê**; ficha: **pastas por pessoa e por tese e os documentos que faltam** (lista do que cada tese exige e organizar documentos antigos); **Cálculo do PSS em 3 passos** com a SELIC do Banco Central e **Modelos > Cálculos**; **copiar** número, nome e CPF e o **botão do tribunal**; ficha em aba nova pela planilha; Preferências: cores novas, **Metalizado** por cor, claro **papel tingido**, letras legíveis e **papéis de parede** guardados no SAGA (o administrador fixa); botões novos; **texto da intimação organizado**; tela **Atualizações do SAGA**. Prints novos no sistema simulado." },
@@ -267,6 +268,7 @@ window.SAGA_MANUAL = {
             "**Fundo**: **Limpo** (só a cor do tema, sem desenho nem imagem), Montanhas à noite, Cidade, Grade técnica ou **Imagem**.",
             "**Papéis de parede guardados no SAGA** (com Imagem escolhido): em **Minhas imagens** fica a sua galeria (até 20; só você vê). [[Subir imagens]] (várias de uma vez, ou solte as imagens no quadro, ou Ctrl+V) e clique numa imagem para usar na hora; o ✕ tira da galeria. Embaixo, **Do escritório**: as imagens que o administrador escolheu para a equipe; clique para usar. Tudo acompanha a sua conta (celular e outros computadores).",
             "**Vidro normal** ou **Vidro mais fosco** (mais fosco = menos do fundo aparece através das placas).",
+            "**Véu da foto** (aparece com Imagem): **Nenhum** (padrão: a foto aparece como ela é, com as cores originais, no claro e no escuro), **Leve** ou **Forte** (cobrem a foto com a cor do tema). Com Nenhum ou Leve, o título, os botões e os textos que ficam soltos sobre a foto ganham sozinhos uma placa de vidro, para continuar legíveis.",
             "**Fundo animado**: Parado, **Brasas de neon** (partículas subindo), **Rede de dados** (pontos ligados por linhas), **Circuito de luz** (pulsos de luz correndo por linhas), **Chuva de código** (caracteres descendo em colunas), **Viagem pelas estrelas** (estrelas vindo na sua direção), **Galáxia** (espiral girando devagar) ou **Constelações** (estrelas que se ligam e mostram um nome), sempre na cor do tema.",
             "**Intensidade** (Leve, Média, Forte) e **Velocidade** (Lenta, Normal, Rápida). Vale na hora."
           ],

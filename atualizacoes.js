@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081515',itens:[
+{d:'2026-12-08',versao:'202612081529',itens:[
   'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
   'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
   'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
@@ -29,7 +29,8 @@ window.SAGA_ATUALIZACOES=[
   'Chat: mensagem de voz. Com o campo vazio, o botão do microfone grava (até 5 minutos); dá para ouvir antes de mandar ou descartar. Vale também para responder uma mensagem.',
   'Agenda, Clientes por perfil e Base única também voltam como estavam ao sair pelo menu e voltar (na Agenda: o mês ou dia aberto, a visão e os filtros). No Modo planilha, o botão Filtros recolhe também a barra da planilha.',
   'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).',
-  'Foto de fundo do Vidro com as cores originais, no claro e no escuro (antes ficava esbranquiçada no claro). Em Preferências > Vidro, "Véu da foto": Nenhum (padrão), Leve ou Forte. Títulos e botões que ficam sobre a foto ganham uma placa de vidro para continuar legíveis.'
+  'Foto de fundo do Vidro com as cores originais, no claro e no escuro (antes ficava esbranquiçada no claro). Em Preferências > Vidro, "Véu da foto": Nenhum (padrão), Leve ou Forte. Títulos e botões que ficam sobre a foto ganham uma placa de vidro para continuar legíveis.',
+  'Manual do SAGA (versão 3.51): o Véu da foto em Preferências > Vidro.'
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
