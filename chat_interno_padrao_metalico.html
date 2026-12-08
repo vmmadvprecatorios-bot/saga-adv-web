@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612081809"></script>
+<script src="saga_guard.js?v=202612081820"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -368,7 +368,7 @@
     .seletor-papel button{padding:4px 6px;}
   }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612081809">
+<link rel="stylesheet" href="saga_tema.css?v=202612081820">
 </head>
 <body data-theme="dark">
 
@@ -544,10 +544,10 @@
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612081809"></script>
-<script src="saga_chat_documentos.js?v=202612081809"></script>
-<script src="saga_chat_conversa.js?v=202612081809"></script>
-<script src="saga_chat_pacotes.js?v=202612081809"></script>
+<script src="saga_ui.js?v=202612081820"></script>
+<script src="saga_chat_documentos.js?v=202612081820"></script>
+<script src="saga_chat_conversa.js?v=202612081820"></script>
+<script src="saga_chat_pacotes.js?v=202612081820"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -1036,15 +1036,20 @@ async function carregarMensagens(conversaId, versao) {
   try {
     // 08/12 (bloco 580): responde_a e duracao_seg; sem o bloco no banco, volta à leitura antiga e desliga responder/reagir/áudio
     var conv = state.conversas.find(function(c){ return c.id === conversaId; });
-    function pedir(novo) {
+    function pedir(novo, enc) {
       var q = _sb.from('chat_mensagens')
-        .select('id,conteudo,editada,criado_em,autor_id,conversa_id,' + (novo ? 'responde_a,' : '') + 'autor:usuarios!autor_id(id,nome_completo),anexos:chat_anexos(' + (novo ? ANEXOS_SEL : ANEXOS_SEL_ANTIGO) + ')')
+        .select('id,conteudo,editada,criado_em,autor_id,conversa_id,' + (novo ? 'responde_a,' : '') + (enc ? 'encaminhada_de,' : '') + 'autor:usuarios!autor_id(id,nome_completo),anexos:chat_anexos(' + (novo ? ANEXOS_SEL : ANEXOS_SEL_ANTIGO) + ')')
         .eq('conversa_id', conversaId);
       if (conv && conv.ocultaEm) q = q.gt('criado_em', conv.ocultaEm);
       return q.order('criado_em', { ascending: false }).limit(200);
     }
     var novo = !!(window.SagaChatConversa && SagaChatConversa.ligado);
-    var res = await pedir(novo);
+    var enc = novo && !!SagaChatConversa.encaminharOk;   // bloco 586: encaminhada_de; sem ele, só o Encaminhar some
+    var res = await pedir(novo, enc);
+    if (enc && res.error && /encaminhada_de/.test(String(res.error.message || '') + String(res.error.details || '') + String(res.error.hint || ''))) {
+      SagaChatConversa.semEncaminhar('o banco ainda não tem o bloco 586 (' + res.error.message + ')');
+      res = await pedir(novo, false);
+    }
     if (novo && res.error && /responde_a|duracao_seg/.test(String(res.error.message || '') + String(res.error.details || '') + String(res.error.hint || ''))) {
       SagaChatConversa.desligar('o banco ainda não tem o bloco 580 (' + res.error.message + ')');
       res = await pedir(false);
@@ -1210,10 +1215,11 @@ function htmlMensagem(m) {
     '<div class="conteudo-mensagem-wrap">' +
       autorLabel +
       (CC ? CC.citacao(m) : '') +
+      '<div class="cc-ancora">' + (CC && CC.setaHtml ? CC.setaHtml(m) : '') +   // 08/12 (bloco 586): setinha ▾ dentro da mensagem
       (pasta ? pasta : '<div class="bolha-mensagem" id="bolha-' + m.id + '">' + renderConteudo(m.conteudo || '') + '</div>' +
-      htmlAnexos(m.anexos)) +
+      htmlAnexos(m.anexos)) + '</div>' +
       (CC ? CC.reacoesHtml(m) : '') +
-      '<div class="hora-mensagem">' + esc(hora) + editLabel + '</div>' +
+      '<div class="hora-mensagem">' + esc(hora) + editLabel + (CC && CC.estrelaHtml ? CC.estrelaHtml(m) : '') + '</div>' +
     '</div>' + acoes + '</div>';
 }
 

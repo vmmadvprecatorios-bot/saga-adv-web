@@ -8,7 +8,12 @@
    - ÁUDIO: gravado no navegador (MediaRecorder), ouvir antes de mandar, cancelar; vai como anexo
      para o lugar privado chat-anexos (até 5 min e 10 MB), com a duração em chat_anexos.duracao_seg.
    Usa as globais da tela do Chat (state, _sb, showToast, esc, appendMensagem...). Texto de fora
-   sempre pelo sagaEsc. Sem o bloco 580 no banco a tela continua como antes (SagaChatConversa.ligado=false). */
+   sempre pelo sagaEsc. Sem o bloco 580 no banco a tela continua como antes (SagaChatConversa.ligado=false).
+   PARTE 2 (08/12/2026, Dr. Victor pelo Diário 6; bloco 586): SETINHA ▾ dentro de cada mensagem (como no WhatsApp;
+   no computador aparece ao passar o mouse ou com o foco do teclado, no celular fica sempre à vista) abre o mesmo menu;
+   FAVORITAR (estrela; cada pessoa as suas: chat_favoritar/chat_favoritas; botão "Favoritas" no alto da conversa mostra
+   só as marcadas) e ENCAMINHAR o texto e os arquivos (cópia) para outra conversa do SAGA (chat_mensagens.encaminhada_de; selo "Encaminhada").
+   Sem o bloco 586 no banco, Favoritar e Encaminhar somem sozinhos e o resto continua. */
 (function () {
   'use strict';
   var RAPIDAS = ['👍', '😀', '❤️', '😂', '🙏'];
@@ -18,7 +23,7 @@
     '❤️', '💙', '💚', '💛', '🔥', '⭐', '✅', '❌', '⚠️', '🎉',
     '📌', '📎', '📄', '⚖️', '💰', '📅', '⏰', '👀', '💯', '🚀'];
   var LIMITE_SEG = 300, LIMITE_BYTES = 10 * 1024 * 1024;
-  var S = { ligado: true, reacoes: {}, respondendo: null, canal: null, convId: null, gravacao: null };
+  var S = { ligado: true, reacoes: {}, respondendo: null, canal: null, convId: null, gravacao: null, favOk: true, encOk: true, favs: {}, soFavs: false };
 
   function E(t) { return window.sagaEsc ? window.sagaEsc(t) : String(t == null ? '' : t).replace(/[&<>"'`]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function reduzido() { try { return localStorage.getItem('saga-movimento') === 'reduzido' || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -65,6 +70,27 @@
     '.cc-acoes button{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-size:14px}',
     '.cc-acoes button:hover{color:var(--text);background:color-mix(in srgb,var(--gold) 15%,transparent)}',
     '@media (hover:none),(max-width:760px){.cc-acoes{display:none}}',
+    /* setinha dentro da mensagem, estrela, encaminhada (bloco 586) */
+    '.cc-ancora{position:relative;min-width:0}',
+    '.cc-ancora > .bolha-mensagem{padding-right:32px}',
+    '.cc-ancora > .cp-cartao .cp-c-tit{padding-right:26px}',
+    '.cc-seta{position:absolute;top:5px;right:5px;width:26px;height:22px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:color-mix(in srgb,var(--panel-solid) 82%,transparent);opacity:0;transition:opacity .18s cubic-bezier(.22,.78,.25,1),color .18s;z-index:3;cursor:pointer;padding:0!important;min-height:0!important;box-shadow:none!important}',
+    '.cc-seta:hover,.cc-seta.aberta{color:var(--text)}',
+    '.bloco-mensagem:hover .cc-seta,.cc-seta:focus-visible,.cc-seta.aberta{opacity:1}',
+    '@media (hover:none),(max-width:760px){.cc-seta{opacity:.9}}',
+    '.cc-estrela{display:inline-flex;vertical-align:-2px;margin-left:6px;color:var(--gold)}',
+    '.cc-estrela[hidden]{display:none}',
+    '.cc-encam{display:flex;align-items:center;gap:5px;font-size:11px;font-style:italic;color:var(--muted);margin:0 0 4px}',
+    '#mensagensScroll.cc-so-favs .bloco-mensagem:not(:has(.cc-estrela:not([hidden]))){display:none}',
+    '#mensagensScroll.cc-so-favs .separador-data{display:none}',
+    '.cc-btn-favs{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px!important;border-radius:999px;color:var(--muted);font-size:12px;cursor:pointer}',
+    '.cc-btn-favs.active{color:var(--text)}',
+    '.cc-btn-favs[hidden]{display:none!important}',
+    '@media (max-width:760px){.cc-btn-favs span{display:none}.cc-btn-favs{padding:0 8px!important;min-width:40px;height:40px;justify-content:center}}',
+    '.cc-fav-faixa{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 12px 6px;padding:8px 12px;border-radius:12px;font-size:12px;color:var(--text);background:color-mix(in srgb,var(--gold) 10%,var(--panel-solid));border:1px solid var(--border-soft)}',
+    '.cc-fwd-busca{width:100%;margin:4px 0 6px}',
+    '.cc-fwd-lista{max-height:min(320px,50vh);overflow-y:auto;overscroll-behavior:contain}',
+    '.cc-fwd-vazio{padding:10px 12px;font-size:12px;color:var(--muted)}',
     /* menu do clique direito */
     '.cc-menu{position:fixed;z-index:9500;min-width:220px;max-width:calc(100vw - 24px);background:var(--panel-solid);border:1px solid var(--border-soft);border-radius:14px;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.35));padding:6px;opacity:0;transform:scale(.96) translateY(-4px);transform-origin:var(--cc-origem,top left);transition:opacity .22s cubic-bezier(.22,.78,.25,1),transform .22s cubic-bezier(.22,.78,.25,1)}',
     '.cc-menu.aberto{opacity:1;transform:none}',
@@ -129,6 +155,10 @@
   var st = document.createElement('style'); st.id = 'ccEstilo'; st.textContent = css; document.head.appendChild(st);
 
   var IC = {
+    seta: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    estrela: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    estrelaCheia: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg>',
+    encaminhar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 11H10a6 6 0 00-6 6v2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     responder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5A5.5 5.5 0 0120 14.5v0A5.5 5.5 0 0114.5 20H11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     copiar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.8"/></svg>',
     editar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>',
@@ -144,12 +174,16 @@
   };
 
   /* ---------- partes da mensagem (chamadas pelo htmlMensagem da tela) ---------- */
+  function encaminhadaHtml(m) {
+    return m && m.encaminhada_de ? '<div class="cc-encam">' + IC.encaminhar.replace('width="16" height="16"', 'width="12" height="12"') + '<span>Encaminhada</span></div>' : '';
+  }
   function citacao(m) {
-    if (!S.ligado || !m || !m.responde_a) return '';
+    if (!S.ligado || !m) return '';
+    if (!m.responde_a) return encaminhadaHtml(m);
     var o = acharMsg(m.responde_a) || m.citada;
     var autor = o ? primeiro(o.autor_id) : '';
     var txt = o ? resumoMsg(o) : 'Mensagem que não está mais na conversa';
-    return '<button type="button" class="cc-cita" data-cc-ir="' + E(m.responde_a) + '" title="Ir para a mensagem respondida">' +
+    return encaminhadaHtml(m) + '<button type="button" class="cc-cita" data-cc-ir="' + E(m.responde_a) + '" title="Ir para a mensagem respondida">' +
       (autor ? '<span class="cc-cita-autor">' + E(autor) + '</span>' : '') +
       '<span class="cc-cita-texto">' + E(txt) + '</span></button>';
   }
@@ -173,8 +207,15 @@
     if (!S.ligado || !m || !window.possoEscrever || !possoEscrever(state.conversaAtiva)) return '';
     return '<div class="cc-acoes">' +
       '<button type="button" data-cc-reagir="' + E(m.id) + '" title="Reagir" aria-label="Reagir">' + IC.reagir + '</button>' +
-      '<button type="button" data-cc-responder="' + E(m.id) + '" title="Responder" aria-label="Responder">' + IC.responder + '</button>' +
-      '<button type="button" data-cc-menu="' + E(m.id) + '" title="Mais opções (ou clique com o botão direito)" aria-label="Mais opções">' + IC.mais + '</button></div>';
+      '<button type="button" data-cc-responder="' + E(m.id) + '" title="Responder" aria-label="Responder">' + IC.responder + '</button></div>';
+  }
+  function setaHtml(m) {
+    if (!S.ligado || !m) return '';
+    return '<button type="button" class="cc-seta" data-cc-menu="' + E(m.id) + '" aria-haspopup="menu" title="Opções da mensagem" aria-label="Opções da mensagem">' + IC.seta + '</button>';
+  }
+  function estrelaHtml(m) {
+    if (!S.ligado || !S.favOk || !m) return '';
+    return '<span class="cc-estrela" data-cc-est="' + E(m.id) + '" title="Favorita"' + (S.favs[m.id] ? '' : ' hidden') + '>' + IC.estrelaCheia + '</span>';
   }
   function audioHtml(a) {
     return '<div class="cc-audio" data-cc-audio="' + E(a.id) + '">' +
@@ -234,6 +275,7 @@
     if (!menuEl) return;
     var el = menuEl; menuEl = null;
     if (sem || reduzido()) { el.remove(); } else { el.classList.remove('aberto'); setTimeout(function () { el.remove(); }, 230); }
+    document.querySelectorAll('.cc-seta.aberta').forEach(function (x) { x.classList.remove('aberta'); x.setAttribute('aria-expanded', 'false'); });
     if (menuOrigem && menuOrigem.focus && document.contains(menuOrigem)) { try { menuOrigem.focus({ preventScroll: true }); } catch (e) {} }
     menuOrigem = null;
   }
@@ -250,7 +292,7 @@
     if (top + h > vh - 8) { top = Math.max(8, y - h); origemY = 'bottom'; }
     el.style.left = left + 'px'; el.style.top = top + 'px';
     el.style.setProperty('--cc-origem', origemY + ' ' + (left + w / 2 < x ? 'right' : 'left'));
-    menuEl = el; menuOrigem = origem || null;
+    menuEl = el; menuOrigem = origem || null; S.abertoEm = Date.now();
     if (reduzido()) el.classList.add('aberto'); else requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('aberto'); }); });
     if (origem === 'teclado') { var pb = el.querySelector('button'); if (pb) pb.focus({ preventScroll: true }); }
     return el;
@@ -268,6 +310,8 @@
     var itens = [];
     if (escrevo) itens.push(['responder', 'Responder', IC.responder]);
     if (textoPuro(m)) itens.push(['copiar', 'Copiar texto', IC.copiar]);
+    if (S.favOk) itens.push(['favoritar', S.favs[mid] ? 'Tirar a estrela' : 'Favoritar', IC.estrela]);
+    if (S.encOk && (textoPuro(m) || (m.anexos || []).length) && outrasConversas().length) itens.push(['encaminhar', 'Encaminhar', IC.encaminhar]);
     if (minha && m.conteudo) itens.push(['editar', 'Editar', IC.editar]);
     if (window.sagaPodeApagar && sagaPodeApagar()) itens.push(['excluir', 'Excluir', IC.excluir, 'cc-perigo']);
     var html = (escrevo ? htmlEmojis(mid) : '') + (soEmojis ? '' : itens.map(function (i) {
@@ -282,6 +326,8 @@
       var a = b.getAttribute('data-cc-acao'); fecharMenu();
       if (a === 'responder') responder(mid);
       else if (a === 'copiar') copiar(m);
+      else if (a === 'favoritar') favoritar(mid);
+      else if (a === 'encaminhar') encaminhar(m, b);
       else if (a === 'editar' && window.iniciarEdicao) iniciarEdicao(mid);
       else if (a === 'excluir' && window.abrirModalExcluir) abrirModalExcluir(mid);
     });
@@ -310,6 +356,130 @@
     var ok = function () { toast('Texto copiado.', 'sucesso'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function (e) { toast('Não foi possível copiar: ' + (e && e.message || e), 'erro'); });
     else { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Não foi possível copiar.', 'erro'); } ta.remove(); }
+  }
+
+  /* ---------- favoritas (bloco 586) ---------- */
+  function erroSemBloco(e, nome) { var t = String((e && (e.message || '')) + ' ' + (e && e.details || '') + ' ' + (e && e.hint || '')); return new RegExp(nome).test(t) && /exist|schema cache|could not find|não existe/i.test(t); }
+  function pintarEstrela(mid) {
+    var el = document.querySelector('[data-cc-est="' + (window.CSS && CSS.escape ? CSS.escape(mid) : mid) + '"]');
+    if (el) el.hidden = !S.favs[mid];
+    atualizarBtnFavs();
+  }
+  async function carregarFavoritas(convId) {
+    S.favs = {};
+    if (!S.ligado || !S.favOk || !window._sb) { atualizarBtnFavs(); return; }
+    var r = await _sb.from('chat_favoritas').select('mensagem_id').eq('conversa_id', convId).eq('favorita', true);
+    if (!state.conversaAtiva || state.conversaAtiva.id !== convId) return;
+    if (r.error) {
+      if (erroSemBloco(r.error, 'chat_favoritas')) { S.favOk = false; console.warn('[Chat] Favoritar desligado: o banco ainda não tem o bloco 586.'); atualizarBtnFavs(); return; }
+      toast('Não foi possível carregar as mensagens favoritas: ' + erroTxt(r.error), 'aviso'); return;
+    }
+    (r.data || []).forEach(function (x) { S.favs[x.mensagem_id] = true; });
+    document.querySelectorAll('[data-cc-est]').forEach(function (el) { el.hidden = !S.favs[el.getAttribute('data-cc-est')]; });
+    atualizarBtnFavs();
+  }
+  async function favoritar(mid) {
+    var antes = !!S.favs[mid];
+    if (antes) delete S.favs[mid]; else S.favs[mid] = true;
+    pintarEstrela(mid);
+    var r = await _sb.rpc('chat_favoritar', { p_mensagem: mid, p_favorita: !antes });
+    if (r.error) {
+      if (antes) S.favs[mid] = true; else delete S.favs[mid];
+      pintarEstrela(mid);
+      toast('Não foi possível ' + (antes ? 'tirar a estrela' : 'favoritar') + ': ' + erroTxt(r.error), 'erro');
+      return;
+    }
+    toast(antes ? 'Estrela tirada.' : 'Mensagem favoritada: veja todas em "Favoritas", no alto da conversa.', 'sucesso');
+  }
+  function btnFavs() {
+    var b = document.getElementById('ccBtnFavs');
+    var wrap = document.querySelector('.conversa-header-acoes');
+    if (!b && wrap) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'ccBtnFavs'; b.className = 'cc-btn-favs'; b.hidden = true;
+      b.title = 'Mostrar só as mensagens que você favoritou nesta conversa';
+      b.innerHTML = IC.estrela + '<span>Favoritas</span>';
+      wrap.insertBefore(b, wrap.firstChild);
+      b.addEventListener('click', function () { alternarSoFavs(); });
+    }
+    return b;
+  }
+  function atualizarBtnFavs() {
+    var b = btnFavs(); if (!b) return;
+    var n = Object.keys(S.favs).length;
+    b.hidden = !(S.ligado && S.favOk && state.conversaAtiva && (n || S.soFavs));
+    b.classList.toggle('active', S.soFavs);
+    b.setAttribute('aria-pressed', S.soFavs ? 'true' : 'false');
+    var sp = b.querySelector('span'); if (sp) sp.textContent = 'Favoritas (' + n + ')';
+    if (S.soFavs && !n) alternarSoFavs(false);
+  }
+  function alternarSoFavs(forcar) {
+    var sc = document.getElementById('mensagensScroll'); if (!sc) return;
+    S.soFavs = forcar === undefined ? !S.soFavs : !!forcar;
+    sc.classList.toggle('cc-so-favs', S.soFavs);
+    var fx = document.getElementById('ccFavFaixa');
+    if (S.soFavs) {
+      if (!fx) { fx = document.createElement('div'); fx.id = 'ccFavFaixa'; fx.className = 'cc-fav-faixa'; sc.parentNode.insertBefore(fx, sc); }
+      fx.innerHTML = '<span>Mostrando só as mensagens que você favoritou nesta conversa.</span><button type="button" data-cc-favsair>Ver todas</button>';
+      fx.querySelector('[data-cc-favsair]').onclick = function () { alternarSoFavs(false); };
+    } else if (fx) fx.remove();
+    var b = document.getElementById('ccBtnFavs');
+    if (b) { b.classList.toggle('active', S.soFavs); b.setAttribute('aria-pressed', S.soFavs ? 'true' : 'false'); }
+  }
+
+  /* ---------- encaminhar (bloco 586) ---------- */
+  function outrasConversas() {
+    var atual = state.conversaAtiva && state.conversaAtiva.id;
+    return (state.conversas || []).filter(function (c) { return c.id !== atual && (!window.possoEscrever || possoEscrever(c)); });
+  }
+  function nomeConv(c) { return (window.nomeConversa ? nomeConversa(c) : (c.nome_grupo || 'Conversa')) || 'Conversa'; }
+  function encaminhar(m, origem) {
+    var lista = outrasConversas();
+    var html = '<div class="cc-quem-tit">Encaminhar para qual conversa?</div>' +
+      '<input type="search" class="cc-fwd-busca" placeholder="Buscar conversa" aria-label="Buscar conversa">' +
+      '<div class="cc-fwd-lista" role="listbox"></div>';
+    var r = origem && origem.getBoundingClientRect ? origem.getBoundingClientRect() : { left: innerWidth / 2 - 130, top: innerHeight / 3 };
+    var el = abrirCaixa(html, r.left, r.top, null);
+    var inp = el.querySelector('.cc-fwd-busca'), box = el.querySelector('.cc-fwd-lista');
+    function pintar() {
+      var q = (inp.value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      var l = lista.filter(function (c) { return !q || nomeConv(c).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(q) >= 0; }).slice(0, 60);
+      box.innerHTML = l.length ? l.map(function (c) { return '<button type="button" role="option" class="cc-item" data-cc-para="' + E(c.id) + '">' + IC.encaminhar + '<span>' + E(nomeConv(c)) + '</span></button>'; }).join('')
+        : '<div class="cc-fwd-vazio">Nenhuma conversa com esse nome.</div>';
+    }
+    pintar();
+    inp.addEventListener('input', pintar);
+    setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    box.addEventListener('click', async function (ev) {
+      var b = ev.target.closest('[data-cc-para]'); if (!b) return;
+      var destino = b.getAttribute('data-cc-para'), c = lista.find(function (x) { return x.id === destino; });
+      b.disabled = true;
+      var res = await _sb.from('chat_mensagens').insert({ conversa_id: destino, autor_id: eu(), conteudo: m.conteudo || '', encaminhada_de: m.id }).select('id').single();
+      fecharMenu();
+      if (res.error) {
+        if (erroSemBloco(res.error, 'encaminhada_de')) { S.encOk = false; toast('Encaminhar ainda não está disponível: falta o bloco 586 no banco.', 'erro'); return; }
+        toast('Não foi possível encaminhar: ' + erroTxt(res.error), 'erro'); return;
+      }
+      if ((m.anexos || []).some(function (x) { return x && x.caminho_storage; }) && (!res.data || !res.data.id)) { toast('A mensagem foi encaminhada para "' + nomeConv(c) + '", mas o banco não devolveu o número dela: os arquivos não foram junto. Tente de novo.', 'erro'); return; }
+      // arquivos: cópia no lugar da outra conversa (o original fica onde estava)
+      var anexos = (m.anexos || []).filter(function (a) { return a && a.caminho_storage; }), falhas = [];
+      if (anexos.length) toast('Encaminhando ' + anexos.length + (anexos.length === 1 ? ' arquivo…' : ' arquivos…'), 'info');
+      for (var i = 0; i < anexos.length; i++) {
+        var a = anexos[i], nome = a.nome_arquivo || 'arquivo';
+        try {
+          var d = await _sb.storage.from('chat-anexos').download(a.caminho_storage);
+          if (d.error) throw d.error;
+          var caminho = destino + '/' + res.data.id + '/' + Date.now() + '_' + (window.nomeSeguro ? nomeSeguro(nome) : String(nome).replace(/[^\w.\-]+/g, '_'));
+          var up = await _sb.storage.from('chat-anexos').upload(caminho, d.data, { contentType: a.tipo_mime || d.data.type || 'application/octet-stream', upsert: false });
+          if (up.error) throw up.error;
+          var reg = { mensagem_id: res.data.id, nome_arquivo: nome, caminho_storage: caminho, tamanho_bytes: a.tamanho_bytes || d.data.size || null, tipo_mime: a.tipo_mime || null };
+          if (a.duracao_seg) reg.duracao_seg = a.duracao_seg;
+          var ins = await _sb.from('chat_anexos').insert(reg);
+          if (ins.error) { await _sb.storage.from('chat-anexos').remove([caminho]); throw ins.error; }
+        } catch (e) { falhas.push(nome + ' (' + erroTxt(e) + ')'); }
+      }
+      if (falhas.length) toast('Mensagem encaminhada para "' + nomeConv(c) + '", mas ' + falhas.length + (falhas.length === 1 ? ' arquivo não foi: ' : ' arquivos não foram: ') + falhas.join('; '), 'erro');
+      else toast('Mensagem encaminhada para "' + nomeConv(c) + '"' + (anexos.length ? ' com ' + anexos.length + (anexos.length === 1 ? ' arquivo.' : ' arquivos.') : '.'), 'sucesso');
+    });
   }
 
   /* ---------- responder ---------- */
@@ -518,7 +688,13 @@
     if ((b = t.closest('[data-cc-quem]'))) { ev.preventDefault(); abrirQuem(b.getAttribute('data-cc-quem'), b); return; }
     if ((b = t.closest('[data-cc-responder]'))) { responder(b.getAttribute('data-cc-responder')); return; }
     if ((b = t.closest('[data-cc-reagir]'))) { var r = b.getBoundingClientRect(); abrirMenu(b.getAttribute('data-cc-reagir'), r.left - 80, r.bottom + 6, b, true); return; }
-    if ((b = t.closest('[data-cc-menu]'))) { var r2 = b.getBoundingClientRect(); abrirMenu(b.getAttribute('data-cc-menu'), r2.left - 150, r2.bottom + 6, b); return; }
+    if ((b = t.closest('[data-cc-menu]'))) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (b.classList.contains('aberta') && menuEl) { fecharMenu(); return; }
+      var r2 = b.getBoundingClientRect(); abrirMenu(b.getAttribute('data-cc-menu'), r2.right - 230, r2.bottom + 6, b);
+      if (menuEl) { b.classList.add('aberta'); b.setAttribute('aria-expanded', 'true'); }
+      return;
+    }
     if ((b = t.closest('[data-cc-g]'))) { var a = b.getAttribute('data-cc-g'); if (a === 'parar') pararGravacao(); else if (a === 'cancelar') cancelarGravacao(); else if (a === 'enviar') enviarAudio(); return; }
     var box = t.closest('[data-cc-audio],[data-cc-previa]');
     if (box) {
@@ -528,7 +704,8 @@
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && menuEl) { ev.preventDefault(); ev.stopPropagation(); fecharMenu(); } }, true);
   window.addEventListener('resize', function () { fecharMenu(true); });
-  document.addEventListener('scroll', function (ev) { if (menuEl && !menuEl.contains(ev.target)) fecharMenu(); }, true);
+  // rolagem fecha o menu, menos logo depois de abrir (a lista ainda acomodando não pode fechar o que a pessoa acabou de abrir)
+  document.addEventListener('scroll', function (ev) { if (menuEl && !menuEl.contains(ev.target) && Date.now() - (S.abertoEm || 0) > 450) fecharMenu(); }, true);
 
   // clique direito
   document.addEventListener('contextmenu', function (ev) {
@@ -559,8 +736,9 @@
   function aoAbrirConversa(convId) {
     if (S.convId !== convId) { cancelarResposta(); if (S.gravacao) cancelarGravacao(); }
     fecharMenu(true);
-    if (!S.ligado) return;
-    carregarReacoes(convId); assinar(convId);
+    if (S.soFavs) alternarSoFavs(false);
+    if (!S.ligado) { atualizarBtnFavs(); return; }
+    carregarReacoes(convId); assinar(convId); carregarFavoritas(convId);
   }
   function respondeA() { return S.ligado ? S.respondendo : null; }
   function depoisDeEnviar() { cancelarResposta(); atualizarBotoes(); }
@@ -574,6 +752,8 @@
   window.SagaChatConversa = {
     get ligado() { return S.ligado; },
     citacao: citacao, reacoesHtml: reacoesHtml, acoesHtml: acoesHtml, audioHtml: audioHtml, ehAudio: ehAudio,
+    setaHtml: setaHtml, estrelaHtml: estrelaHtml, favoritar: favoritar,
+    get encaminharOk() { return S.ligado && S.encOk; }, semEncaminhar: function (m) { S.encOk = false; if (m) console.warn('[Chat] Encaminhar desligado: ' + m); },
     aoAbrirConversa: aoAbrirConversa, respondeA: respondeA, depoisDeEnviar: depoisDeEnviar, aoSair: function () { desassinar(); cancelarResposta(); if (S.gravacao) cancelarGravacao(); },
     responder: responder, reagir: reagir, desligar: desligar, resumo: resumoMsg, montarBarra: montarBarra, atualizarBotoes: atualizarBotoes
   };
