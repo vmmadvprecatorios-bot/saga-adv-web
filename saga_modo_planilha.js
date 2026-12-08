@@ -41,7 +41,7 @@
     }
   }
   function blocosModo(){return ['.pr-graficos-secao','#painelAcompanhamento','#spLotes'].map(function(s){return document.querySelector(s);}).filter(Boolean);}
-  function blocosFiltros(){return ['#spAbas','.barra-filtros','#tagsAtivas'].map(function(s){return document.querySelector(s);}).filter(Boolean);}
+  function blocosFiltros(){return ['#spAbas','.barra-filtros','#tagsAtivas','#spBarra'].map(function(s){return document.querySelector(s);}).filter(Boolean);}
   function emModo(){return html.classList.contains('sp-modo-planilha');}
   function filtrosFechados(){return html.classList.contains('sp-modo-filtros-fechados');}
   // ---------- menu lateral: a mesma escolha do botão de menu ----------

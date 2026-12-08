@@ -1629,7 +1629,7 @@
    aplicar() só é chamado quando a tela foi aberta pelo voltar/avançar e há estado guardado.
    08/12/2026 (Dr. Victor; sugestão da equipe, aprovada por ele): trocar de tela pelo MENU (ou link comum) e voltar
    também traz a tela EXATAMENTE como estava, e o F5 também. Além do estado por entrada do histórico, o estado fica
-   guardado POR TELA nesta aba (sessionStorage 'saga-volta-tela:<caminho + fase/tela/aba/minha>'), usado quando não
+   guardado POR TELA nesta aba (sessionStorage 'saga-volta-tela:<caminho + fase/tela/minha>'; a aba de dentro da tela, ?aba=, volta pelo 'saga-abas:'), usado quando não
    há estado da entrada. Abre LIMPA: (1) o botão "Limpar filtros" da tela (o estado limpo é o que fica guardado);
    (2) clicar no item do menu da PRÓPRIA tela em que já está (sagaIrPara marca 'saga-volta-limpar'); (3) link que
    chega com outros parâmetros (ex.: ?prazo=atrasadas, ?processo=, ?tarefa=) abre como o link pede. Aba nova
@@ -1644,7 +1644,7 @@
   function gravarId(id){try{var st=history.state;var novo=(st&&typeof st==='object')?Object.assign({},st):{};novo.sagaEntrada=id;history.replaceState(novo,'',location.href);}catch(e){}}
   var idCarga=lerId(),dados=null;
   // tela = caminho + os parâmetros que dizem QUAL tela é (Jurídico × Captação, aba de Modelos/Teses, Meus honorários)
-  var IDENT=['fase','tela','aba','minha'],TRANSIT=['saga_v'];
+  var IDENT=['fase','tela','minha'],TRANSIT=['saga_v','aba']; // a aba de dentro da tela (Teses, Modelos...) é lembrada à parte (saga-abas:)
   function chaveTela(url){
     try{var u=new URL(url||location.href,location.href);var ps=[];IDENT.forEach(function(k){var v=u.searchParams.get(k);if(v!=null&&v!=='')ps.push(k+'='+v);});
       return u.pathname+(ps.length?'?'+ps.join('&'):'');}catch(e){return location.pathname;}

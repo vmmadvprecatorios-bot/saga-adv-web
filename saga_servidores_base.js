@@ -385,7 +385,10 @@ html.saga-movimento-reduzido #aba-base-unica .bu-corpo{transition:none}
     if(r.error){pane.innerHTML='<div class="bu-aviso verm">Não deu para abrir a Base única: '+erro(r.error)+'</div>';return;}
     B.painel=r.data||{};B.montado=true;
     var q=new URLSearchParams(location.search),pt=q.get('base');if(pt&&/^(geral|pessoas|conferir|listagens)$/.test(pt))B.parte=pt;
+    // 08/12 (Dr. Victor): voltar pelo menu, pela seta ou F5 traz a Base única como estava (parte, filtros e página; SagaVolta)
+    else if(global.SagaVolta){var vb=global.SagaVolta.estado('base_unica');if(vb){if(/^(geral|pessoas|conferir|listagens)$/.test(vb.parte))B.parte=vb.parte;if(vb.f&&typeof vb.f==='object')B.f=Object.assign({},B.f,vb.f);}}
     desenhar();
+    if(global.SagaVolta)global.SagaVolta.registrar('base_unica',{ler:function(){if(B.parte==='pessoas'&&$('buTexto'))try{lerFiltros();}catch(e){}return {parte:B.parte,f:B.f};},aplicar:function(){},rolagem:[]});
   }
   async function liberar(){
     try{var p=global.sagaPerfil?await global.sagaPerfil():null;var ok=!!(p&&p.eh_administrador);var bt=$('abaBaseUnica');if(bt)bt.hidden=!ok;return ok;}catch(e){return false;}

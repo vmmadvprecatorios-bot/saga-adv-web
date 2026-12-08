@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.49",
+  versao: "3.50",
   data: "08/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.50", data: "08/12/2026", mudou: "**Voltar para a tela como estava** também na **Agenda**, em **Clientes por perfil** e na **Base única**; no **Modo planilha**, o botão Filtros recolhe também a barra da planilha." },
     { versao: "3.49", data: "08/12/2026", mudou: "**Abrir em aba nova**: ficha do cliente, tarefa e intimação abrem sempre numa aba nova, em todo o sistema (busca do topo e sino também); em Minhas Tarefas e Intimações o cartão continua abrindo a janela. **Voltar para a tela como estava** agora vale também pelo menu e pelo F5 (limpa no Limpar filtros ou no menu da própria tela). Planilhas: botão **Modo planilha** (só a planilha, menu recolhido) e **Filtros**." },
     { versao: "3.48", data: "08/12/2026", mudou: "Manual em dia com as novidades de 01 a 08/12: **Para aprovar por caso** (Esperando você, Com as agentes, Para protocolar e Sem processo; Por caso, Lista e Quadro; o cartão que expande com a trilha e as decisões; retorno sugerido, documentos da ficha no pacote, onde está a petição aprovada, Já protocolei, Descartar e Renata pausada), **Pedir às agentes**, **Fazer agora e a fila**, **Uso das agentes**, busca e Subir autos em **Autos para baixar**, **Quem faz o quê**; ficha: **pastas por pessoa e por tese e os documentos que faltam** (lista do que cada tese exige e organizar documentos antigos); **Cálculo do PSS em 3 passos** com a SELIC do Banco Central e **Modelos > Cálculos**; **copiar** número, nome e CPF e o **botão do tribunal**; ficha em aba nova pela planilha; Preferências: cores novas, **Metalizado** por cor, claro **papel tingido**, letras legíveis e **papéis de parede** guardados no SAGA (o administrador fixa); botões novos; **texto da intimação organizado**; tela **Atualizações do SAGA**. Prints novos no sistema simulado." },
     { versao: "3.47", data: "02/12/2026", mudou: "Ponto: parte nova **Lançar férias e licenças por período** (Ponto > Cadastro): escolhe a pessoa e o período e o sistema marca todos os dias; dá para editar e desfazer." },
@@ -298,7 +299,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Desde 08/12 a ficha, a tarefa e a intimação abrem numa **aba nova**: a lista nem sai do lugar. Feche a aba nova (ou troque de aba) e a lista está lá, como você deixou.",
             "Trocou de tela pelo **menu da esquerda**? Volte pelo menu: a tela aparece **como estava** (filtros, busca, página, visão e rolagem). O botão de voltar do mouse, a seta do navegador e o **F5** (atualizar) também trazem a tela como estava.",
-            "Vale em **Minhas Tarefas**, nas planilhas do **Jurídico** e da **Captação**, em **Intimações**, **Para aprovar**, **Autos para baixar**, **Relatórios**, **Parceiros** e nas listas de **Modelos**.",
+            "Vale em **Minhas Tarefas**, nas planilhas do **Jurídico** e da **Captação**, em **Intimações**, **Agenda** (o mês ou dia que estava aberto e os filtros), **Clientes por perfil**, **Base única**, **Para aprovar**, **Autos para baixar**, **Relatórios**, **Parceiros** e nas listas de **Modelos**.",
             "Quer começar do zero? Clique em [[Limpar filtros]] ou clique no item do menu da **própria tela** em que você já está: ela abre **limpa**.",
             "Cada aba do navegador lembra a sua tela; uma aba nova começa limpa."
           ]
@@ -438,7 +439,7 @@ window.SAGA_MANUAL = {
             "No alto, o painel **Retornos da Captação** mostra os retornos combinados com os clientes: de hoje, atrasados e dos próximos dias. Clique numa ficha para abrir.",
             "Escolha como ver a lista: **Lista** (planilha) ou **Kanban** (cartões por etapa).",
             "Na 1ª vez (ou depois de [[Limpar filtros]]) a lista abre limpa: 50 por página, sem filtro, na ordem de cadastro. Saiu pelo menu e voltou, ou apertou F5? Ela volta como você deixou.",
-            "[[Modo planilha]] (no alto, ao lado de Lista e Kanban): esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha e os filtros. [[Filtros]] recolhe também os filtros. Para sair, clique em [[Sair do modo planilha]]. A escolha fica lembrada."
+            "[[Modo planilha]] (no alto, ao lado de Lista e Kanban): esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha e os filtros. [[Filtros]] recolhe também os filtros e a barra da planilha (Ajustar, Visões, Exportar), ficando só a planilha. Para sair, clique em [[Sair do modo planilha]]. A escolha fica lembrada."
           ],
           img: "captacao_topo",
           marcas: ["Novo Processo: cadastra cliente e processo.", "Ver em Lista (planilha).", "Ver em Kanban (cartões por etapa).", "Retornos combinados com os clientes."]

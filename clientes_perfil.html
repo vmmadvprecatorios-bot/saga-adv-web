@@ -563,7 +563,22 @@ async function init(){
   if(new URLSearchParams(location.search).get('listagem_al')==='sim'&&!$('campoListagemAl').hidden){$('fListagemAl').value='sim';marcarBotaoFiltros();}
   await carregarOpcoes();
   await aplicarParametros();
+  // 08/12 (Dr. Victor): voltar pelo menu, pela seta ou F5 traz a tela como estava (SagaVolta, saga_guard.js)
+  var vt=window.SagaVolta?SagaVolta.estado('clientes_perfil'):null;if(vt)aplicarVolta(vt);
   await buscar();
+  if(window.SagaVolta)SagaVolta.registrar('clientes_perfil',{ler:lerVolta,aplicar:function(){},rolagem:[]});
+}
+var CAMPOS_VOLTA=['fTexto','fCargo','fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2','fVital','fListagemAl','fOrdem'];
+function lerVolta(){var v={};CAMPOS_VOLTA.forEach(function(id){if($(id))v[id]=$(id).value;});return {v:v,sel:C.sel,fase:C.fase,quem:C.quem,pagina:C.pagina||1};}
+function aplicarVolta(o){
+  if(!o)return;
+  CAMPOS_VOLTA.forEach(function(id){if(o.v&&o.v[id]!=null&&$(id))$(id).value=o.v[id];});
+  if(o.sel)C.sel=Object.assign({sit:[],orgao:[],uf:[],tem:[],nao:[]},o.sel);
+  if(['todas','juridico','captacao'].indexOf(o.fase)>=0){C.fase=o.fase;$('pillsFase').querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x.dataset.fase===o.fase);});}
+  if(['perfil','todos'].indexOf(o.quem)>=0){C.quem=o.quem;$('pillsQuem').querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x.dataset.quem===o.quem);});}
+  C.pagina=o.pagina||1;
+  Object.keys(MM).forEach(function(k){if(MM[k].rotulo)MM[k].rotulo();});
+  marcarBotaoFiltros();desenharCtxTese();
 }
 init().catch(function(e){toast('Não foi possível abrir a busca de clientes por perfil: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>

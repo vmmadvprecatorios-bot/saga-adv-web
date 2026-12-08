@@ -883,6 +883,18 @@ async function inicializar() {
       });
     } catch(e) {}
     prepararEscopoAgenda(pessoas.data || []);
+    // 08/12 (Dr. Victor): voltar pelo menu, pela seta ou F5 traz a agenda como estava (data, visão, agenda e filtros; SagaVolta)
+    var voltaAg = window.SagaVolta ? SagaVolta.estado('agenda') : null;
+    if (voltaAg) {
+      if (voltaAg.data && /^\d{4}-\d{2}-\d{2}$/.test(voltaAg.data)) dataAtual = new Date(voltaAg.data + 'T12:00:00');
+      if (['mes','semana','dia','lista'].indexOf(voltaAg.view) >= 0) viewAtual = voltaAg.view;
+      if (voltaAg.escopo === 'minha' || voltaAg.escopo === 'escritorio') escopoAgenda = voltaAg.escopo;
+      filtroPerfilAg = voltaAg.perfil || ''; filtroPessoaAg = voltaAg.pessoa || '';
+      var spA = document.getElementById('filtroPerfilAg'), spP = document.getElementById('filtroPessoaAg');
+      if (spA) spA.value = filtroPerfilAg; if (spP) spP.value = filtroPessoaAg;
+      if (spA && spA.value !== filtroPerfilAg) filtroPerfilAg = ''; if (spP && spP.value !== filtroPessoaAg) filtroPessoaAg = '';
+      aplicarEscopoAgendaUI(); atualizarPeriodoTexto();
+    }
     // Veio de uma notificacao: abre o dia do compromisso e o compromisso
     var paramsUrl = new URLSearchParams(location.search);
     var dataUrl = paramsUrl.get('data'), compUrl = paramsUrl.get('compromisso');
@@ -890,6 +902,10 @@ async function inicializar() {
     renderizarLegenda();
     ativarViewButtons();
     await carregarEventos();
+    if (window.SagaVolta) SagaVolta.registrar('agenda', { ler: function() {
+      var d = dataAtual; var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      return { data: iso, view: viewAtual, escopo: escopoAgenda, perfil: filtroPerfilAg, pessoa: filtroPessoaAg };
+    }, aplicar: function() {}, rolagem: [] });
     if (compUrl) {
       history.replaceState(null,'',location.pathname);
       var compAchado = compromissos.find(function(c){ return c.id === compUrl; });
