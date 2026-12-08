@@ -1104,9 +1104,20 @@ html body :is(.btn-gen-excluir,.btn-danger-solid,.btn-perigo,.btn-danger,.btn-ex
 dl.campos dd{white-space:pre-line;max-width:none}
 .saga-texto>p,.saga-texto>ul,.saga-texto>ol{max-width:none}
 
-/* ===== PRETO E BRANCO (08/12/2026, Dr. Victor: "tudo mesmo em preto, branco e cinza") =====
+/* ===== PRETO E BRANCO (08/12/2026, Dr. Victor: "tudo mesmo em preto, branco e cinza"; escolhas dele no mesmo dia:
+   avisos com COR DISCRETA, etiquetas e cores das teses CINZA, foto de fundo em PRETO E BRANCO, nome "Preto e branco") =====
    pb (normal) e vidro-pb (vidro) usam a base do Ônix (regras acima com :is(...onix...,...pb...) e a semente vidro-pb do
-   saga_guard.js) e este filtro tira a cor de TUDO o que sobra: destaque, avisos, etiquetas e cores das teses, gráficos,
-   escudo da marca, números do menu e a foto de fundo. O filtro fica no <html> (o elemento raiz: não muda a posição do menu
-   nem da barra fixa) e vale antes do 1º desenho, porque o saga_guard.js põe o data-cor no <html> antes de tudo. */
-html:is([data-cor="pb"],[data-cor="vidro-pb"]){filter:grayscale(1)}
+   saga_guard.js). (1) O <html> inteiro perde 75% da cor (filtro no elemento raiz: não muda a posição do menu nem da barra
+   fixa; vale antes do 1º desenho porque o saga_guard.js põe o data-cor no <html> antes de tudo): o que sobra é só um fio de
+   cor, e é isso que deixa os avisos de erro, atenção e sucesso discretos e ainda reconhecíveis ("erros sempre à vista").
+   (2) Perdem a cor POR COMPLETO: a foto e o fundo do Vidro (camada de trás e o fundo animado), imagens, ícones e gráficos
+   (svg, canvas), e as etiquetas, chips e selos com cor própria (fundo colorido escrito na própria etiqueta: style). Os filtros se somam
+   ao do <html>. Aviso novo que deva continuar com o fio de cor: não pôr a cor no style da etiqueta (usar a classe/variável). */
+html:is([data-cor="pb"],[data-cor="vidro-pb"]){filter:grayscale(.75)}
+html:is([data-cor="pb"],[data-cor="vidro-pb"]) body[data-theme]::before,
+html:is([data-cor="pb"],[data-cor="vidro-pb"]) body[data-theme]::after,
+html:is([data-cor="pb"],[data-cor="vidro-pb"]) #sagaVidroAnim,
+html:is([data-cor="pb"],[data-cor="vidro-pb"]) body :is(img,svg,canvas,video,picture),
+html:is([data-cor="pb"],[data-cor="vidro-pb"]) body :is(span,a,b,i,em,small,strong,label,mark,button)[style*="background"],
+html:is([data-cor="pb"],[data-cor="vidro-pb"]) body :is(.etq,.etqs,.etq-tese,.chip,.tag-gestao,.tese-cor,[class*="etiqueta"])[style]{filter:grayscale(1)}
+html:is([data-cor="pb"],[data-cor="vidro-pb"]).vidro-fosco body[data-theme]::before{filter:blur(14px) saturate(115%) grayscale(1)}

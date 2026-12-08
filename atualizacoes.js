@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081530',itens:[
+{d:'2026-12-08',versao:'202612081548',itens:[
   'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
   'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
   'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
@@ -32,7 +32,8 @@ window.SAGA_ATUALIZACOES=[
   'Agenda, Clientes por perfil e Base única também voltam como estavam ao sair pelo menu e voltar (na Agenda: o mês ou dia aberto, a visão e os filtros). No Modo planilha, o botão Filtros recolhe também a barra da planilha.',
   'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).',
   'Foto de fundo do Vidro com as cores originais, no claro e no escuro (antes ficava esbranquiçada no claro). Em Preferências > Vidro, "Véu da foto": Nenhum (padrão), Leve ou Forte. Títulos e botões que ficam sobre a foto ganham uma placa de vidro para continuar legíveis.',
-  'Manual do SAGA (versão 3.51): o Véu da foto em Preferências > Vidro.'
+  'Manual do SAGA (versão 3.51): o Véu da foto em Preferências > Vidro.',
+  'Cor nova "Preto e branco" (Preferências > Cores, grupo Clássicos, normal e vidro, claro e escuro): tudo em preto, branco e cinza, inclusive etiquetas, gráficos e a foto de fundo; os avisos de erro, atenção e sucesso guardam só um toque discreto de cor.'
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
