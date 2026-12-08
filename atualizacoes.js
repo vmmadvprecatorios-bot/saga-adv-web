@@ -17,7 +17,11 @@ window.SAGA_ATUALIZACOES=[
   'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
   'Manual do SAGA: copiar número, nome e CPF, o botão do tribunal, o texto da intimação organizado e a tela Atualizações do SAGA.',
   'Manual do SAGA: Preferências com as cores novas, o Metalizado por cor, o claro "papel tingido", as letras legíveis e os papéis de parede guardados no SAGA.',
-  'Manual do SAGA: prints novos tirados no sistema de teste (dados inventados) e o PDF para baixar atualizado.'
+  'Manual do SAGA: prints novos tirados no sistema de teste (dados inventados) e o PDF para baixar atualizado.',
+  'Ficha do cliente, tarefa e intimação abrem sempre numa aba nova, em todo o sistema (também pela busca do topo e pelo sino): a lista de onde você saiu fica parada no mesmo lugar. Em Minhas Tarefas e em Intimações o cartão continua abrindo a janela por cima.',
+  'Trocar de tela pelo menu e voltar traz a tela como estava: filtros, busca, página e rolagem (o F5 também). Para começar do zero, use "Limpar filtros" ou clique no menu da própria tela em que já está.',
+  'Planilhas do Jurídico e da Captação: botão "Modo planilha", que esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha; o botão "Filtros" recolhe também os filtros. Sai pelo mesmo botão.',
+  'Texto da intimação: a linha da classe com a palavra "sentença" (ex.: cumprimento de sentença) não é mais cortada, e os itens logo depois de um título de seção ficam em parágrafo próprio.'
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
