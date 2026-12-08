@@ -161,7 +161,8 @@
   .conversa-header-status{font-size:11px;color:var(--muted);margin-top:1px;}
   .conversa-header-acoes{display:flex;gap:14px;align-items:center;}
   .mensagens-scroll{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:14px;}
-  .separador-data{text-align:center;font-size:10.5px;color:var(--muted);margin:8px 0;}
+  /* 08/12 (Dr. Victor): só a DATA destacada, numa pílula pequena no meio (nada de faixa de ponta a ponta) */
+  .separador-data{align-self:center;width:fit-content;max-width:90%;margin:8px auto;padding:3px 12px;border-radius:999px;text-align:center;font-size:10.5px;font-weight:500;color:var(--muted);background:color-mix(in srgb,var(--panel-solid,var(--panel)) 92%,transparent);border:1px solid var(--border);}
   .bloco-mensagem{display:flex;gap:10px;max-width:62%;position:relative;}
   .bloco-mensagem.minha{align-self:flex-end;flex-direction:row-reverse;}
   .avatar-mensagem{width:30px;height:30px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 25%,transparent),color-mix(in srgb,var(--gold-deep) 10%,transparent));display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--gold-light);border:1px solid var(--border-soft);}
