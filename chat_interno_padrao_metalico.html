@@ -535,6 +535,7 @@
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="saga_ui.js?v=202612081407"></script>
 <script src="saga_chat_documentos.js?v=202612081407"></script>
+<script src="saga_chat_conversa.js?v=202612081407"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -943,6 +944,7 @@ async function abrirConversa(id) {
   if (ok) {
     if (entradaSkeleton) entradaSkeleton.cancel();
     renderMensagens();
+    if (window.SagaChatConversa) SagaChatConversa.aoAbrirConversa(id);
     // Posicionar antes da primeira imagem desenhada, sem o atraso de scrollBaixo().
     scroll.scrollTop = scroll.scrollHeight;
     animarConteudoConversa(scroll, false);
@@ -1019,12 +1021,21 @@ function ajustarBarraEnvio(conv) {
 // ===== MENSAGENS =====
 async function carregarMensagens(conversaId, versao) {
   try {
-    var q = _sb.from('chat_mensagens')
-      .select('id,conteudo,editada,criado_em,autor_id,conversa_id,autor:usuarios!autor_id(id,nome_completo),anexos:chat_anexos(id,nome_arquivo,caminho_storage,tamanho_bytes,tipo_mime,destino_documento_id,destino_pessoa_id,destino_processo_id,ignorado,destino_pessoa:pessoas(nome_completo))')
-      .eq('conversa_id', conversaId);
+    // 08/12 (bloco 580): responde_a e duracao_seg; sem o bloco no banco, volta à leitura antiga e desliga responder/reagir/áudio
     var conv = state.conversas.find(function(c){ return c.id === conversaId; });
-    if (conv && conv.ocultaEm) q = q.gt('criado_em', conv.ocultaEm);
-    var res = await q.order('criado_em', { ascending: false }).limit(200);
+    function pedir(novo) {
+      var q = _sb.from('chat_mensagens')
+        .select('id,conteudo,editada,criado_em,autor_id,conversa_id,' + (novo ? 'responde_a,' : '') + 'autor:usuarios!autor_id(id,nome_completo),anexos:chat_anexos(' + (novo ? ANEXOS_SEL : ANEXOS_SEL_ANTIGO) + ')')
+        .eq('conversa_id', conversaId);
+      if (conv && conv.ocultaEm) q = q.gt('criado_em', conv.ocultaEm);
+      return q.order('criado_em', { ascending: false }).limit(200);
+    }
+    var novo = !!(window.SagaChatConversa && SagaChatConversa.ligado);
+    var res = await pedir(novo);
+    if (novo && res.error && /responde_a|duracao_seg/.test(String(res.error.message || '') + String(res.error.details || '') + String(res.error.hint || ''))) {
+      SagaChatConversa.desligar('o banco ainda não tem o bloco 580 (' + res.error.message + ')');
+      res = await pedir(false);
+    }
     if (versao !== versaoAberturaConversa || !state.conversaAtiva || state.conversaAtiva.id !== conversaId) return false;
     if (res.error) { showToast('Não foi possível carregar as mensagens da conversa: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return false; }
     state.mensagens = (res.data || []).reverse();
@@ -1036,10 +1047,12 @@ async function carregarMensagens(conversaId, versao) {
 }
 
 // Anexos de uma mensagem que chegou em tempo real (sao gravados logo depois dela)
+var ANEXOS_SEL_ANTIGO = 'id,nome_arquivo,caminho_storage,tamanho_bytes,tipo_mime,destino_documento_id,destino_pessoa_id,destino_processo_id,ignorado,destino_pessoa:pessoas(nome_completo)';
+var ANEXOS_SEL = ANEXOS_SEL_ANTIGO + ',duracao_seg';
 async function carregarAnexosMensagem(msgId) {
   var msg = state.mensagens.find(function(m){ return m.id === msgId; });
   if (!msg) return;
-  var r = await _sb.from('chat_anexos').select('id,nome_arquivo,caminho_storage,tamanho_bytes,tipo_mime,destino_documento_id,destino_pessoa_id,destino_processo_id,ignorado,destino_pessoa:pessoas(nome_completo)').eq('mensagem_id', msgId);
+  var r = await _sb.from('chat_anexos').select((window.SagaChatConversa && SagaChatConversa.ligado) ? ANEXOS_SEL : ANEXOS_SEL_ANTIGO).eq('mensagem_id', msgId);
   if (r.error || !r.data || !r.data.length) return;
   msg.anexos = r.data;
   substituirMensagemNaTela(msg);
@@ -1065,6 +1078,7 @@ function htmlAnexos(anexos) {
   }).join('') + '</div>';
 }
 function htmlAnexoUm(a) {
+  if (window.SagaChatConversa && SagaChatConversa.ehAudio(a)) return SagaChatConversa.audioHtml(a);
   if (true) {
     if (ehImagem(a)) {
       return '<div class="anexo-imagem" title="' + esc(a.nome_arquivo) + '" onclick="abrirAnexo(\'' + a.id + '\')">' +
@@ -1165,7 +1179,8 @@ function htmlMensagem(m) {
       '</button><div class="separador-acoes-msg"></div>'
     : '';
   var podeExcluir = ehMinha || possoGerenciar(state.conversaAtiva);
-  var acoes = podeExcluir
+  var CC = window.SagaChatConversa && SagaChatConversa.ligado ? SagaChatConversa : null;
+  var acoes = CC ? CC.acoesHtml(m) : podeExcluir
     ? '<div class="menu-acoes-mensagem">' + btnEditar +
         '<button class="btn-acao-msg" title="Excluir" style="color:var(--danger)" onclick="abrirModalExcluir(\'' + m.id + '\');event.stopPropagation()">' +
           '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8"/><path d="M19 6l-1 14H6L5 6M8 6V4h8v2" stroke="currentColor" stroke-width="1.8"/></svg>' +
@@ -1176,8 +1191,10 @@ function htmlMensagem(m) {
     '<div class="avatar-mensagem" data-saga-nome="' + esc(nomeAutor) + '">' + esc(iniciais(nomeAutor)) + '</div>' +
     '<div class="conteudo-mensagem-wrap">' +
       autorLabel +
+      (CC ? CC.citacao(m) : '') +
       '<div class="bolha-mensagem" id="bolha-' + m.id + '">' + renderConteudo(m.conteudo || '') + '</div>' +
       htmlAnexos(m.anexos) +
+      (CC ? CC.reacoesHtml(m) : '') +
       '<div class="hora-mensagem">' + esc(hora) + editLabel + '</div>' +
     '</div>' + acoes + '</div>';
 }
@@ -1305,12 +1322,11 @@ async function enviarMensagem() {
   state.mencoesPendentes = [];
   limparAnexosPendentes();
   var conversaId = state.conversaAtiva.id;
+  var respondeA = window.SagaChatConversa ? SagaChatConversa.respondeA() : null;
+  var nova = { conversa_id: conversaId, autor_id: state.meuInternoId, conteudo: conteudo };
+  if (respondeA) nova.responde_a = respondeA;
 
-  var res = await _sb.from('chat_mensagens').insert({
-    conversa_id: conversaId,
-    autor_id: state.meuInternoId,
-    conteudo: conteudo
-  }).select('id,conteudo,editada,criado_em,autor_id,conversa_id').single();
+  var res = await _sb.from('chat_mensagens').insert(nova).select('id,conteudo,editada,criado_em,autor_id,conversa_id' + (respondeA ? ',responde_a' : '')).single();
 
   if (res.error) {
     _enviando = false;
@@ -1321,6 +1337,7 @@ async function enviarMensagem() {
     return;
   }
 
+  if (window.SagaChatConversa) SagaChatConversa.depoisDeEnviar();
   // A mensagem pode ja ter chegado pelo tempo real
   var msg = state.mensagens.find(function(m){ return m.id === res.data.id; });
   if (!msg) {
@@ -1344,10 +1361,9 @@ async function enviarMensagem() {
       var up = await _sb.storage.from('chat-anexos').upload(caminho, f, { contentType: f.type || 'application/octet-stream', upsert: false })
         .catch(function(erro){ return {error:erro}; });
       if (up.error) { falhas.push({nome:f.name, erro:up.error}); continue; }
-      var reg = await _sb.from('chat_anexos').insert({
-        mensagem_id: msg.id, nome_arquivo: f.name, caminho_storage: caminho,
-        tamanho_bytes: f.size, tipo_mime: f.type || null
-      }).select('id,nome_arquivo,caminho_storage,tamanho_bytes,tipo_mime').single();
+      var regAnexo = { mensagem_id: msg.id, nome_arquivo: f.name, caminho_storage: caminho, tamanho_bytes: f.size, tipo_mime: f.type || null };
+      if (f._duracao) regAnexo.duracao_seg = f._duracao;   // áudio gravado (bloco 580)
+      var reg = await _sb.from('chat_anexos').insert(regAnexo).select('id,nome_arquivo,caminho_storage,tamanho_bytes,tipo_mime' + (f._duracao ? ',duracao_seg' : '')).single();
       if (reg.error) { falhas.push({nome:f.name, erro:reg.error}); await _sb.storage.from('chat-anexos').remove([caminho]); continue; }
       enviados.push(reg.data);
     }
