@@ -11,6 +11,14 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-08',versao:'',itens:[
+  'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
+  'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
+  'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
+  'Manual do SAGA: copiar número, nome e CPF, o botão do tribunal, o texto da intimação organizado e a tela Atualizações do SAGA.',
+  'Manual do SAGA: Preferências com as cores novas, o Metalizado por cor, o claro "papel tingido", as letras legíveis e os papéis de parede guardados no SAGA.',
+  'Manual do SAGA: prints novos tirados no sistema de teste (dados inventados) e o PDF para baixar atualizado.'
+]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
   'Vidro: a opção "Vidro mais fosco" voltou a funcionar, também no modo claro com foto: ela desfoca o fundo atrás dos painéis, sem mudar as letras.',
