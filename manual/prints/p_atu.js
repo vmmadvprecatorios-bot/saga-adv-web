@@ -1,0 +1,3 @@
+const {tirar,fecha}=require('./base');
+(async()=>{await tirar({tela:'atualizacoes.html',arquivo:'atualizacoes',espera:3000,altura:950,
+ marcas:[{sel:"//*[contains(normalize-space(),'No ar agora') or contains(normalize-space(),'NO AR AGORA')][not(*[contains(normalize-space(),'NO AR AGORA') or contains(normalize-space(),'No ar agora')])]/..",lado:'canto'},{sel:'input[type=search], input[placeholder^="Buscar no que mudou"]',lado:'canto-esq'},{sel:"//h2[starts-with(normalize-space(),'Atualização')]/ancestor::*[self::article or self::section or contains(@class,'card') or contains(@class,'atu')][1]",lado:'canto-esq'}]});await fecha();})();
