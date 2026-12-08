@@ -195,7 +195,7 @@
     var PULA={SCRIPT:1,STYLE:1,LINK:1,META:1,SVG:1,svg:1,CANVAS:1,IMG:1,VIDEO:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,TEMPLATE:1,NOSCRIPT:1,IFRAME:1};
     function marcar(){
       var marcadas=document.querySelectorAll('[data-saga-placa]');
-      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++)marcadas[i].removeAttribute('data-saga-placa');return;}
+      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++)marcadas[i].removeAttribute('data-saga-placa');lisos(new Set());return;}
       var alt=innerHeight*.30,larg=innerWidth*.98,novas=new Set(),pilha=[],cont=0,ch=document.body.children;
       for(var k=ch.length-1;k>=0;k--)pilha.push(ch[k]);
       while(pilha.length&&cont<LIM){
@@ -215,11 +215,31 @@
       }
       novas.forEach(function(e){e.removeAttribute('data-saga-placa-nova');if(!e.hasAttribute('data-saga-placa'))e.setAttribute('data-saga-placa','');});
       for(var m=0;m<marcadas.length;m++)if(!novas.has(marcadas[m]))marcadas[m].removeAttribute('data-saga-placa');
+      lisos(novas);
     }
+    // 08/12 (Dr. Victor, Chat: "dois balões, um dentro do outro"): dentro de uma placa, a CAIXA DE TEXTO com fundo fraco
+    // (translúcido, ex.: o balão da mensagem) perde o fundo e o contorno (data-saga-placa-liso): fica UM balão só, o da placa,
+    // e o texto continua no mesmo lugar (o espaço interno não muda). Botões, escolhas, etiquetas, selos e fotos ficam como estão.
+    var NAO_LISO=/(^|[\s_-])(active|ativo|ativa|on|sel|chip|etq|etiqueta|selo|tag|badge|pill|pilula|avatar|foto|btn|botao)([\s_-]|$)/i;
+    function fraco(cs){
+      if(cs.backdropFilter&&cs.backdropFilter!=='none')return false;
+      var bi=cs.backgroundImage,a=alfa(cs.backgroundColor);
+      if(bi&&bi!=='none'){if(/url\(/.test(bi))return false;var cores=bi.match(/(rgba?|color)\([^()]*\)/g)||[];for(var i=0;i<cores.length;i++)if(alfa(cores[i])>=.5)return false;return true;}
+      return a>0&&a<.5;}
+    function lisos(placas){
+      var velhos=document.querySelectorAll('[data-saga-placa-liso]'),ficam=new Set();
+      placas.forEach(function(pl){var ds=pl.querySelectorAll('div,p,section,article,blockquote,li');
+        for(var i=0;i<ds.length&&i<400;i++){var d=ds[i];
+          if(d.closest('button,a,label,[role=button],[role=tab],[role=option],[aria-pressed],[aria-selected]'))continue;
+          if(NAO_LISO.test(typeof d.className==='string'?d.className:''))continue;
+          if(!temTexto(d))continue;
+          var cs=getComputedStyle(d);if(cs.display.indexOf('inline')===0)continue;
+          if(d.hasAttribute('data-saga-placa-liso')||fraco(cs)){ficam.add(d);if(!d.hasAttribute('data-saga-placa-liso'))d.setAttribute('data-saga-placa-liso','');}}});
+      for(var k=0;k<velhos.length;k++)if(!ficam.has(velhos[k]))velhos[k].removeAttribute('data-saga-placa-liso');}
     function agendar(){if(vez)return;vez=setTimeout(function(){vez=0;try{marcar();}catch(e){}},120);}
     global.sagaPlacas=function(){agendar();
       if(!obs&&global.MutationObserver&&document.body){obs=new MutationObserver(function(l){if(!ativo()&&!document.querySelector('[data-saga-placa]'))return;
-        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova')){agendar();return;}}});
+        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova'&&l[i].attributeName!=='data-saga-placa-liso')){agendar();return;}}});
         obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});}};
     function iniciar(){global.sagaPlacas();addEventListener('resize',agendar);addEventListener('load',agendar);}
     if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);

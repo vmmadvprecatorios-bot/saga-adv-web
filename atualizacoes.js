@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081548',itens:[
+{d:'2026-12-08',versao:'202612081630',itens:[
+  'Chat, grupo Envio de Documentos: botão novo "Encaminhar documentos de um cliente". Escolha o cliente, o processo (ou documentos pessoais), as pessoas e de quem é cada arquivo; vai como uma pasta só, e a Renata organiza na ficha e responde o que falta de cada pessoa.',
+  'Chat com foto de fundo: cada mensagem volta a ter um balão só (o maior, com o nome, o texto e a hora); o balão menor de dentro saiu. Vale também para outras caixas de texto que ficavam com dois fundos, um dentro do outro.',
+  'Chat: o separador de data das conversas (Hoje, Ontem...) virou uma pílula pequena no meio, sem a faixa de ponta a ponta.',
   'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
   'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
   'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
@@ -33,7 +36,8 @@ window.SAGA_ATUALIZACOES=[
   'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).',
   'Foto de fundo do Vidro com as cores originais, no claro e no escuro (antes ficava esbranquiçada no claro). Em Preferências > Vidro, "Véu da foto": Nenhum (padrão), Leve ou Forte. Títulos e botões que ficam sobre a foto ganham uma placa de vidro para continuar legíveis.',
   'Manual do SAGA (versão 3.51): o Véu da foto em Preferências > Vidro.',
-  'Cor nova "Preto e branco" (Preferências > Cores, grupo Clássicos, normal e vidro, claro e escuro): tudo em preto, branco e cinza, inclusive etiquetas, gráficos e a foto de fundo; os avisos de erro, atenção e sucesso guardam só um toque discreto de cor.'
+  'Cor nova "Preto e branco" (Preferências > Cores, grupo Clássicos, normal e vidro, claro e escuro): tudo em preto, branco e cinza, inclusive etiquetas, gráficos e a foto de fundo; os avisos de erro, atenção e sucesso guardam só um toque discreto de cor.',
+  'Manual do SAGA (versão 3.52): parte nova no capítulo do Chat, "A Renata organiza o grupo de documentos": como dizer de quem é cada arquivo (nome completo, código VMM ou CPF) e o que ela responde no grupo.',
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',

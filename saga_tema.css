@@ -1077,6 +1077,8 @@ html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"])
    (parece um respiro em volta, sem mudar tamanho nem lugar); entra suave */
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa]{background-color:var(--panel-2)!important;box-shadow:0 0 0 6px var(--panel-2)!important;border-radius:10px;transition:background-color .32s cubic-bezier(.22,.78,.25,1),box-shadow .32s cubic-bezier(.22,.78,.25,1)}
 html.saga-sem-movimento body [data-saga-placa]{transition:none}
+/* 08/12 (Chat: dois balões): caixa de texto de fundo fraco DENTRO da placa fica sem fundo e sem contorno (um balão só); o espaço interno não muda */
+html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa] [data-saga-placa-liso]{background:none!important;border-color:transparent!important;box-shadow:none!important}
 /* ===== fim das LETRAS LEGÍVEIS ===== */
 =======
 /* ===== BOTÕES, OPÇÃO E (03/12/2026, Dr. Victor: "pode seguir a sugestão, a opção E no sistema") =====
