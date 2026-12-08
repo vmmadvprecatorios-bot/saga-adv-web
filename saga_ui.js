@@ -164,19 +164,63 @@
   // própria, guardada só aqui, diminuída) e "Vidro mais fosco". O saga_guard.js aplica antes da 1ª imagem da tela.
   // 17/11: + fundo animado (efeito, intensidade 1..3, velocidade 1..3), desenhado pelo saga_guard.js (sagaVidroAnimar)
   global.sagaVidro={
-    opcoes:function(){var o={fundo:'montanhas',fosco:false,imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:1,velocidade:1};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
+    opcoes:function(){var o={fundo:'montanhas',fosco:false,veu:'nenhum',imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:1,velocidade:1};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.veu=localStorage.getItem('saga-vidro-veu');o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
       o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.intensidade=+localStorage.getItem('saga-vidro-intensidade')||1;o.velocidade=+localStorage.getItem('saga-vidro-velocidade')||1;
       // 03/12 (blocos 525-527): papel de parede fixado pelo escritório vence a escolha da pessoa
-      var fx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;if(fx){o.fixo=true;o.fundo='imagem';o.imagemPropria=o.imagem;o.imagem=fx;}}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';return o;},
-    aplicar:function(){var h=document.documentElement,o=global.sagaVidro.opcoes();h.setAttribute('data-vidro-fundo',o.fundo);h.classList.toggle('vidro-fosco',o.fosco);
+      var fx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;if(fx){o.fixo=true;o.fundo='imagem';o.imagemPropria=o.imagem;o.imagem=fx;}}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';if(o.veu!=='leve'&&o.veu!=='forte')o.veu='nenhum';return o;},
+    aplicar:function(){var h=document.documentElement,o=global.sagaVidro.opcoes();h.setAttribute('data-vidro-fundo',o.fundo);h.classList.toggle('vidro-fosco',o.fosco);h.setAttribute('data-vidro-veu',o.veu);
       var sem=global.SAGA_VIDRO_SEMENTES&&global.SAGA_VIDRO_SEMENTES[h.getAttribute('data-cor')||''];
       var vcl=!sem&&global.SAGA_VIDRO_CLARO&&global.SAGA_VIDRO_CLARO[h.getAttribute('data-cor')||''];
       if(global.sagaVidroAplicarLivre){if(sem)global.sagaVidroAplicarLivre(sem.cor,sem);else if(vcl)global.sagaVidroAplicarLivre(vcl.cor,vcl);else global.sagaVidroAplicarLivre(o.cor);}
       if(sem||(h.getAttribute('data-cor')||'')==='vidro-livre'){var claro=(document.body&&document.body.getAttribute('data-theme'))==='light';h.style.background=global.sagaFundoCor(h.getAttribute('data-cor'),claro);h.style.setProperty('--vd-fundo-html',h.style.background);}
       if(o.fundo==='imagem'&&o.imagem)h.style.setProperty('--vidro-img','url("'+o.imagem+'")');else h.style.removeProperty('--vidro-img');
-      if(global.sagaVidroAnimar)global.sagaVidroAnimar();},
+      if(global.sagaVidroAnimar)global.sagaVidroAnimar();if(global.sagaPlacas)global.sagaPlacas();},
     definir:function(chave,valor){try{if(valor===null||valor===undefined||valor===false)localStorage.removeItem('saga-vidro-'+chave);else localStorage.setItem('saga-vidro-'+chave,valor===true?'1':String(valor));}catch(e){return false;}global.sagaVidro.aplicar();return true;}
   };
+  // 08/12 (Dr. Victor): FOTO NATURAL. Com foto de fundo e "Véu da foto" Nenhum ou Leve, o texto que fica SOLTO direto sobre a foto
+  // (título e subtítulo da tela, barra de botões, contadores) ganha uma PLACA de vidro na cor dos painéis (html[data-saga-placa], regra
+  // no saga_tema.css, FOTO NATURAL): a foto continua natural no resto. Medido: sem a placa, letra escura sobre foto escura no claro
+  // ficava com contraste ~1,1 (ilegível) só com o halo. A placa é o maior bloco solto em volta do texto (até 30% da altura da tela),
+  // sem mudar o tamanho nem o lugar de nada (fundo + sombra cheia). Fora desse caso, as marcas saem.
+  // Bloco que não deve ganhar placa: data-saga-sem-placa.
+  (function(){
+    var vez=0,obs=null,LIM=20000;
+    function ativo(){var h=document.documentElement;return (h.getAttribute('data-cor')||'').indexOf('vidro')===0&&h.getAttribute('data-vidro-fundo')==='imagem'&&h.getAttribute('data-vidro-veu')!=='forte'&&!h.classList.contains('saga-embed');}
+    function alfa(c){if(!c||c==='transparent')return 0;var m=c.match(/[\d.]+/g);if(!m)return 1;if(/^color\(/.test(c))return m.length>3?+m[3]:1;return m.length>3?+m[3]:1;}
+    function solido(cs,el){if(el&&el.hasAttribute('data-saga-placa'))return false;return alfa(cs.backgroundColor)>=.5||(cs.backgroundImage&&cs.backgroundImage!=='none')||(cs.backdropFilter&&cs.backdropFilter!=='none');}
+    function temTexto(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return true;return false;}
+    var PULA={SCRIPT:1,STYLE:1,LINK:1,META:1,SVG:1,svg:1,CANVAS:1,IMG:1,VIDEO:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,TEMPLATE:1,NOSCRIPT:1,IFRAME:1};
+    function marcar(){
+      var marcadas=document.querySelectorAll('[data-saga-placa]');
+      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++)marcadas[i].removeAttribute('data-saga-placa');return;}
+      var alt=innerHeight*.30,larg=innerWidth*.98,novas=new Set(),pilha=[],cont=0,ch=document.body.children;
+      for(var k=ch.length-1;k>=0;k--)pilha.push(ch[k]);
+      while(pilha.length&&cont<LIM){
+        var el=pilha.pop();cont++;
+        if(PULA[el.tagName]||el.id==='sidebarSaga'||el.id==='topbarSaga'||el.id==='sagaVidroAnim'||el.hasAttribute('data-saga-sem-placa'))continue;
+        var cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')continue;
+        if(solido(cs,el))continue;
+        if(temTexto(el)&&!el.closest('[data-saga-placa-nova]')){
+          var alvo=el,r;
+          while(alvo.parentElement&&alvo.parentElement!==document.body){
+            var p=alvo.parentElement,pcs=getComputedStyle(p);if(solido(pcs,p)||pcs.position==='fixed')break;
+            r=p.getBoundingClientRect();if(r.height>alt||r.width>larg)break;alvo=p;}
+          r=alvo.getBoundingClientRect();
+          if(r.width>0&&r.height>0){alvo.setAttribute('data-saga-placa-nova','1');novas.add(alvo);}
+          continue;}
+        for(var j=el.children.length-1;j>=0;j--)pilha.push(el.children[j]);
+      }
+      novas.forEach(function(e){e.removeAttribute('data-saga-placa-nova');if(!e.hasAttribute('data-saga-placa'))e.setAttribute('data-saga-placa','');});
+      for(var m=0;m<marcadas.length;m++)if(!novas.has(marcadas[m]))marcadas[m].removeAttribute('data-saga-placa');
+    }
+    function agendar(){if(vez)return;vez=setTimeout(function(){vez=0;try{marcar();}catch(e){}},120);}
+    global.sagaPlacas=function(){agendar();
+      if(!obs&&global.MutationObserver&&document.body){obs=new MutationObserver(function(l){if(!ativo()&&!document.querySelector('[data-saga-placa]'))return;
+        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova')){agendar();return;}}});
+        obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});}};
+    function iniciar(){global.sagaPlacas();addEventListener('resize',agendar);addEventListener('load',agendar);}
+    if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);
+  })();
   // 03/12 (blocos 525-527): papel de parede FIXADO pelo administrador (galeria do escritório, lugar fundos-escritorio).
   // saga_inicio traz 'fundo' = {img, cor, origem} ou null; a cópia fica SÓ neste aparelho (saga-fundo-fixo e saga-fundo-fixo-img,
   // fora da sincronização) para valer antes do 1º desenho (saga_guard.js). Erro fica à vista em Preferências (sagaFundoFixo.erro).

@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081434',itens:[
+{d:'2026-12-08',versao:'202612081501',itens:[
   'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
   'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
   'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
@@ -24,7 +24,8 @@ window.SAGA_ATUALIZACOES=[
   'Texto da intimação: a linha da classe com a palavra "sentença" (ex.: cumprimento de sentença) não é mais cortada, e os itens logo depois de um título de seção ficam em parágrafo próprio.',
   'Manual do SAGA (versão 3.49): parte nova "Ficha, tarefa e intimação abrem em aba nova", a volta pelo menu e o Modo planilha.',
   'Agenda, Clientes por perfil e Base única também voltam como estavam ao sair pelo menu e voltar (na Agenda: o mês ou dia aberto, a visão e os filtros). No Modo planilha, o botão Filtros recolhe também a barra da planilha.',
-  'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).'
+  'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).',
+  'Foto de fundo do Vidro com as cores originais, no claro e no escuro (antes ficava esbranquiçada no claro). Em Preferências > Vidro, "Véu da foto": Nenhum (padrão), Leve ou Forte. Títulos e botões que ficam sobre a foto ganham uma placa de vidro para continuar legíveis.'
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',

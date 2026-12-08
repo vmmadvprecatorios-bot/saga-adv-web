@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612081434"></script>
+<script src="saga_guard.js?v=202612081501"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -49,7 +49,7 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
 .foto.logo{border-radius:16px;background-color:var(--panel-2);background-size:contain;background-repeat:no-repeat;color:var(--muted);font-size:11px;width:150px;height:80px;border:1px dashed var(--border)}
 .foto-botoes{display:flex;gap:8px;flex-wrap:wrap}
 /* T151b: a grade de cores ocupa a largura que houver (sem passar da borda) */.linha-opcao > div:has(> #prCor){flex:1 1 320px;min-width:0;max-width:640px}#prCor{max-width:none}.pr-vidro-op{min-width:0;max-width:100%}#prVidroFundo{flex-wrap:wrap;max-width:100%}
-.pr-vidro[hidden],#prVidroTirar[hidden],#prVidroCorWrap[hidden]{display:none!important}.pr-vidro-anim{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding-top:4px;border-top:1px solid var(--border-soft);width:100%}.pr-vidro-anim .seg{flex-wrap:wrap}.pr-vidro-rot{font-size:11px;color:var(--muted);margin-bottom:4px}.pr-vidro-nota{font-size:11.5px;color:var(--muted)}.pr-vidro-nota:empty{display:none}#prVidroAnimAjustes{gap:14px}#prVidroAnimAjustes.apagado{opacity:.45;pointer-events:none}.pr-vidro-cor{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:1px solid var(--border);border-radius:999px;cursor:pointer;font-size:12px}.pr-vidro-cor input{width:28px;height:28px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}.pr-vidro-rapidas{display:inline-flex;gap:6px;align-items:center}.pr-vidro-rapidas button{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);cursor:pointer;padding:0}.pr-vidro-rapidas button.active{box-shadow:0 0 0 2px var(--panel-solid),0 0 0 4px var(--gold)}.seg button:disabled{opacity:.45;cursor:not-allowed}.pr-vidro-op{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pr-vidro-linha{display:flex;gap:8px;flex-wrap:wrap}
+.pr-vidro[hidden],#prVidroTirar[hidden],#prVidroCorWrap[hidden],#prVidroVeuWrap[hidden]{display:none!important}.pr-vidro-anim{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding-top:4px;border-top:1px solid var(--border-soft);width:100%}.pr-vidro-anim .seg{flex-wrap:wrap}.pr-vidro-rot{font-size:11px;color:var(--muted);margin-bottom:4px}.pr-vidro-nota{font-size:11.5px;color:var(--muted)}.pr-vidro-nota:empty{display:none}#prVidroAnimAjustes{gap:14px}#prVidroAnimAjustes.apagado{opacity:.45;pointer-events:none}.pr-vidro-cor{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:1px solid var(--border);border-radius:999px;cursor:pointer;font-size:12px}.pr-vidro-cor input{width:28px;height:28px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}.pr-vidro-rapidas{display:inline-flex;gap:6px;align-items:center}.pr-vidro-rapidas button{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);cursor:pointer;padding:0}.pr-vidro-rapidas button.active{box-shadow:0 0 0 2px var(--panel-solid),0 0 0 4px var(--gold)}.seg button:disabled{opacity:.45;cursor:not-allowed}.pr-vidro-op{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pr-vidro-linha{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel-2);border:1px solid var(--border-soft)}
 /* 18/11 (Dr. Victor): quadro dos sons */
 .pr-sons{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -260,7 +260,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612081434">
+<link rel="stylesheet" href="saga_tema.css?v=202612081501">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -360,6 +360,8 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
           <div class="pr-vidro-linha" id="prVidroCorWrap" hidden><label class="pr-vidro-cor" title="Escolha qualquer cor: o sistema monta o claro e o escuro com leitura garantida"><input type="color" id="prVidroCor" value="#5aa9ff"><span>Escolher a cor</span></label><span class="pr-vidro-rapidas" id="prVidroRapidas"></span></div>
           <div class="pr-vidro-linha"><button type="button" class="btn-secondary" id="prVidroImg">Usar uma imagem minha</button><button type="button" class="btn-secondary" id="prVidroTirar" hidden>Tirar a imagem</button><input type="file" id="prVidroArq" accept="image/*" hidden></div>
           <div class="seg" id="prVidroFosco"><button type="button" data-v="0">Vidro normal</button><button type="button" data-v="1">Vidro mais fosco</button></div>
+          <!-- 08/12 (Dr. Victor): FOTO NATURAL: a foto aparece com as cores originais; o véu é opcional -->
+          <div id="prVidroVeuWrap" hidden><div class="pr-vidro-rot">Véu da foto</div><div class="seg" id="prVidroVeu"><button type="button" data-v="nenhum">Nenhum (foto natural)</button><button type="button" data-v="leve">Leve</button><button type="button" data-v="forte">Forte</button></div><div class="pr-vidro-nota">Com "Nenhum" a foto aparece como ela é, no claro e no escuro. Leve e Forte cobrem a foto com a cor do tema.</div></div>
           <!-- 17/11 (Dr. Victor): fundo animado (desenhado pelo saga_guard.js, sagaVidroAnimar) -->
           <div class="pr-vidro-anim">
             <div class="pr-vidro-rot">Fundo animado</div>
@@ -554,8 +556,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612081434"></script>
-<script src="saga_teses.js?v=202612081434"></script>
+<script src="saga_ui.js?v=202612081501"></script>
+<script src="saga_teses.js?v=202612081501"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -1021,7 +1023,8 @@ function mostrarVidro(cor){
 }
 function montarVidro(){
   if(!window.sagaVidro)return;var o=sagaVidro.opcoes();
-  marcarSeg('prVidroFundo',o.fundo);marcarSeg('prVidroFosco',o.fosco?'1':'0');
+  marcarSeg('prVidroFundo',o.fundo);marcarSeg('prVidroFosco',o.fosco?'1':'0');marcarSeg('prVidroVeu',o.veu);
+  var vw=document.getElementById('prVidroVeuWrap');if(vw)vw.hidden=o.fundo!=='imagem';
   marcarSeg('prVidroEfeito',o.efeito);marcarSeg('prVidroInt',o.intensidade);marcarSeg('prVidroVel',o.velocidade);
   var aj=document.getElementById('prVidroAnimAjustes');if(aj)aj.classList.toggle('apagado',o.efeito==='nenhum');
   var nt=document.getElementById('prVidroAnimNota');if(nt){var red=false;try{red=localStorage.getItem('saga-movimento')==='reduzido';}catch(e){}nt.textContent=(o.efeito!=='nenhum'&&red)?'Os "Efeitos de movimento" estão desligados: o fundo aparece parado. Ligue-os abaixo para ver o movimento.':'';}
@@ -1063,6 +1066,8 @@ document.addEventListener('click',function(e){
   var ef=e.target.closest&&e.target.closest('#prVidroEfeito [data-v],#prVidroInt [data-v],#prVidroVel [data-v]');
   if(ef&&window.sagaVidro){var grupo=ef.parentElement.id,chave=grupo==='prVidroEfeito'?'efeito':grupo==='prVidroInt'?'intensidade':'velocidade';
     marcarSeg(grupo,ef.dataset.v);sagaVidro.definir(chave,ef.dataset.v);montarVidro();return;}
+  var vb=e.target.closest&&e.target.closest('#prVidroVeu [data-v]');
+  if(vb&&window.sagaVidro){marcarSeg('prVidroVeu',vb.dataset.v);sagaVidro.definir('veu',vb.dataset.v==='nenhum'?null:vb.dataset.v);return;}
   var b=e.target.closest&&e.target.closest('#prVidroFundo [data-v],#prVidroFosco [data-v],#prVidroImg,#prVidroTirar');if(!b||!window.sagaVidro)return;
   if(b.id==='prVidroImg'){document.getElementById('prVidroArq').click();return;}
   if(b.id==='prVidroTirar'){sagaVidro.definir('imagem',null);if(sagaVidro.opcoes().fundo!=='imagem'||true)sagaVidro.definir('fundo','montanhas');montarVidro();showToast('Imagem removida. O fundo de montanhas foi restaurado.','success');return;}
@@ -1665,6 +1670,6 @@ init().catch(function(e){showToast('Não foi possível abrir as configurações.
   }).catch(function(e){el.innerHTML='Não foi possível ler a versão do SAGA. Motivo: '+window.sagaEsc(erroTexto(e))+'. Atualize a página para tentar de novo.'+link;});
 })();
 </script>
-<script src="saga_papeis.js?v=202612081434"></script>
+<script src="saga_papeis.js?v=202612081501"></script>
 </body>
 </html>

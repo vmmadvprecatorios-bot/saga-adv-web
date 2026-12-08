@@ -342,6 +342,8 @@
     var vf=vfx?'imagem':(localStorage.getItem('saga-vidro-fundo')||'montanhas'),vi=vfx||(vf==='imagem'?localStorage.getItem('saga-vidro-imagem'):null);
     if(vf==='imagem'&&!vi)vf='montanhas';if(['montanhas','cidade','grade','imagem','limpo'].indexOf(vf)<0)vf='montanhas';html.setAttribute('data-vidro-fundo',vf);
     if(localStorage.getItem('saga-vidro-fosco')==='1')html.classList.add('vidro-fosco');
+    // 08/12 (Dr. Victor): FOTO NATURAL: "Véu da foto" nenhum (padrão) | leve | forte, antes da 1ª imagem (saga_tema.css, FOTO NATURAL)
+    var vv=localStorage.getItem('saga-vidro-veu');html.setAttribute('data-vidro-veu',vv==='leve'||vv==='forte'?vv:'nenhum');
     if(vi)html.style.setProperty('--vidro-img','url("'+vi+'")');}catch(e){}
   // coringa: monta as cores da pessoa antes da 1ª imagem (a cor fica em saga-vidro-cor)
   try{var vlc=localStorage.getItem('saga-vidro-cor')||'#5AA9FF',sem=window.SAGA_VIDRO_SEMENTES[cor];
