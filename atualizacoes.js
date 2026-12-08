@@ -23,6 +23,10 @@ window.SAGA_ATUALIZACOES=[
   'Planilhas do Jurídico e da Captação: botão "Modo planilha", que esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha; o botão "Filtros" recolhe também os filtros. Sai pelo mesmo botão.',
   'Texto da intimação: a linha da classe com a palavra "sentença" (ex.: cumprimento de sentença) não é mais cortada, e os itens logo depois de um título de seção ficam em parágrafo próprio.',
   'Manual do SAGA (versão 3.49): parte nova "Ficha, tarefa e intimação abrem em aba nova", a volta pelo menu e o Modo planilha.',
+  'Chat como o WhatsApp: clique com o botão direito numa mensagem (no celular, toque e segure) para abrir o menu com reações rápidas, Responder e Copiar texto.',
+  'Chat: ao responder, a mensagem citada aparece em cima da resposta; clicar nela leva até a mensagem original, que acende por um instante.',
+  'Chat: reações com emoji (👍 😀 ❤️ 😂 🙏 e mais no "+"); cada pessoa tem uma por mensagem, tocar de novo tira, e quem reagiu aparece ao passar o mouse ou tocar na contagem. Quem escreveu a mensagem recebe um aviso discreto no sino.',
+  'Chat: mensagem de voz. Com o campo vazio, o botão do microfone grava (até 5 minutos); dá para ouvir antes de mandar ou descartar. Vale também para responder uma mensagem.',
   'Agenda, Clientes por perfil e Base única também voltam como estavam ao sair pelo menu e voltar (na Agenda: o mês ou dia aberto, a visão e os filtros). No Modo planilha, o botão Filtros recolhe também a barra da planilha.',
   'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).'
 ]},
