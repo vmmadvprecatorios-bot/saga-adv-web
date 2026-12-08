@@ -12,6 +12,9 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-08',versao:'202612081902',itens:[
+  'O SAGA agora pode ser instalado como aplicativo: no iPhone pelo Safari (Compartilhar > Adicionar à Tela de Início) e no computador pelo ícone de instalar na barra de endereço do Chrome ou do Edge. O ícone é o escudo VM do escritório.',
+  'Notificações no celular e no computador, mesmo com o SAGA fechado: em Configurações > Preferências > Avisos e sons, "Notificações neste aparelho" > Ativar. Chegam os mesmos avisos do sino (ou só os grupos que você escolher), e tocar no aviso abre a tela dele.',
+  'No mesmo lugar: "Enviar um teste para mim" e a lista dos seus aparelhos, com o botão de desligar cada um.',
   'A aba nova da ficha, da tarefa e da intimação abre no próprio navegador em que você está, e não mais na janela do SAGA instalado como aplicativo no computador.',
   'Chat: cada mensagem tem uma setinha no canto (como no WhatsApp) que abre o menu com as reações, Responder, Copiar, Favoritar (estrela) e Encaminhar para outra conversa, com os arquivos. No alto da conversa, "Favoritas" mostra só as mensagens que você marcou.',
   'Chat: a conversa cabe inteira no celular e na metade da tela do computador (link comprido ou nome de arquivo longo não empurra mais a conversa para fora); o botão de encaminhar documentos ficou só com o ícone, ao lado do clipe.',
