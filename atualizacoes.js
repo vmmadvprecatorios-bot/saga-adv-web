@@ -26,7 +26,9 @@ window.SAGA_ATUALIZACOES=[
   'Chat como o WhatsApp: clique com o botão direito numa mensagem (no celular, toque e segure) para abrir o menu com reações rápidas, Responder e Copiar texto.',
   'Chat: ao responder, a mensagem citada aparece em cima da resposta; clicar nela leva até a mensagem original, que acende por um instante.',
   'Chat: reações com emoji (👍 😀 ❤️ 😂 🙏 e mais no "+"); cada pessoa tem uma por mensagem, tocar de novo tira, e quem reagiu aparece ao passar o mouse ou tocar na contagem. Quem escreveu a mensagem recebe um aviso discreto no sino.',
-  'Chat: mensagem de voz. Com o campo vazio, o botão do microfone grava (até 5 minutos); dá para ouvir antes de mandar ou descartar. Vale também para responder uma mensagem.'
+  'Chat: mensagem de voz. Com o campo vazio, o botão do microfone grava (até 5 minutos); dá para ouvir antes de mandar ou descartar. Vale também para responder uma mensagem.',
+  'Chat: o grupo "Envio de Documentos" passa a ser o grupo oficial de documentos dos clientes: cada arquivo ganha o selo "Documento" e o botão "Salvar na ficha".',
+  'Em breve, a Renata organiza esse grupo no fim de cada dia útil: guarda na pasta certa da ficha os documentos com dono claro (diga o nome completo, o código VMM ou o CPF), responde no grupo o que guardou e o que ainda falta, e pergunta de quem é o arquivo sem dono. Nada é apagado e o arquivo continua no Chat.'
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
