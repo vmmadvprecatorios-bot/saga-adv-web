@@ -59,6 +59,9 @@
     // placas de vidro cinza grafite, texto branco e cinza, um só destaque claro
     {id:'vidro-onix',nome:'Ônix',descricao:'Preto e cinza: vidro grafite sobre fundo quase preto com brilho quente',escuro:'Vidro Ônix Noite',claro:'Vidro Ônix Névoa',vidro:true,grupo:'classicos',familia:'onix',principal:true},
     {id:'onix',nome:'Ônix',descricao:'Preto e cinza, sem vidro',escuro:'Ônix Noite',claro:'Ônix Névoa',grupo:'classicos',familia:'onix'},
+    // 08/12 (Dr. Victor): PRETO E BRANCO = a base do Ônix + filtro que tira a cor de TUDO (destaque, avisos, etiquetas, gráficos, marca, foto)
+    {id:'vidro-pb',nome:'Preto e branco',descricao:'Tudo em preto, branco e cinza, com vidro',escuro:'Vidro Preto e branco Noite',claro:'Vidro Preto e branco Névoa',vidro:true,grupo:'classicos',familia:'pb'},
+    {id:'pb',nome:'Preto e branco',descricao:'Tudo em preto, branco e cinza (inclusive avisos, etiquetas e gráficos)',escuro:'Preto e branco Noite',claro:'Preto e branco Névoa',grupo:'classicos',familia:'pb'},
     // 12/11 (T151): "Vidro tecnológico" (vidro: true = tem fundo e opções próprias em Configurações > Preferências)
     {id:'vidro',nome:'Azul profundo',descricao:'Vidro tecnológico: placas de vidro sobre um fundo à sua escolha',escuro:'Vidro Azul Noite',claro:'Vidro Azul Gelo',vidro:true,grupo:'vidro',familia:'profundo',principal:true},
     {id:'profundo',nome:'Azul profundo',descricao:'Azul profundo sem vidro',escuro:'Azul Profundo Noite',claro:'Azul Profundo Gelo',grupo:'vidro',familia:'profundo'},
@@ -129,7 +132,7 @@
   // cor de fundo de cada tema antes da 1ª imagem da tela ([escuro, claro]); o saga_guard.js tem a mesma lista
   // (as versões vidro das cores normais e o Vidro Ônix saem da semente, SAGA_VIDRO_SEMENTES no saga_guard.js)
   global.SAGA_FUNDOS={azul:['#172234','#BCCFEB'],grafite:['#191714','#D9D5CF'],novembro:['#0B1B2C','#BAD7EE'],rosa:['#1E1219','#EEBAD2'],natal:['#0E1D16','#C3E5D1'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
-    profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],
+    profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],pb:['#070707','#D4D4D4'],
     rubi:['#2B0505','#F9BDC0'],bordo:['#1F080F','#E5A6B6'],ouro:['#261A00','#FFED8F'],lima:['#0E1F08','#CCF19D'],aco:['#06141B','#BAC2C2'],marsala:['#331015','#DCCCB8'],cafe:['#241A13','#F9F1E6'],mel:['#221C05','#FBE9BC'],cereja:['#2B010B','#FFBAC2'],glacial:['#091B3C','#D8EDFF'],pistache:['#0F200E','#E3F5CF'],lavanda:['#21143A','#ECE6FF'],agua:['#002121','#D0FBF5'],carmim:['#3C070D','#FFCFD5'],areia:['#261A13','#FBECD6'],eletrico:['#001F2E','#BFF7FF'],oliva:['#161E05','#EBF5CB'],pessego:['#32130C','#FFE9DF'],esmeralda:['#071D16','#ABE2CB'],rosaantigo:['#2C141F','#F1CFD8'],champanhe:['#2A1805','#FAEACB'],cobre:['#2C170B','#F5CFAF']};
   global.sagaFundoCor=function(cor,claro){var sem=global.SAGA_VIDRO_SEMENTES&&global.SAGA_VIDRO_SEMENTES[cor];
     if(sem&&global.sagaVidroLivre){try{var vs=global.sagaVidroLivre(sem.cor,sem);return claro?vs.c.fundo:vs.e.fundo;}catch(e){}}

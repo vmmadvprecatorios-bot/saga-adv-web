@@ -47,4 +47,4 @@ CORES.forEach(function(c){
     ' | claro: texto '+ct(ctx,p2).toFixed(1)+' apagado '+ct(cmu,p2).toFixed(1)+' destaque '+ct(cg,w).toFixed(1)+' menu '+ct(w,clat0).toFixed(1)+' topo '+ct(ctx,hsl(c.hf,c.sf*.6,.90)).toFixed(1)+
     ' AMOSTRA '+JSON.stringify([hx(n1),hx(lat0),hx(gold),hx(l1),'#FFFFFF',hx(cg)]));
 });
-if(process.argv[2]==='--relatorio')console.log(rel.join('\n'));else console.log(out.join('\n'));
+if(process.argv[2]==='--relatorio')console.log(rel.join('\n'));else console.log(out.join('\n').split('[data-cor="onix"]').join(':is([data-cor="onix"],[data-cor="pb"])')); // 08/12: Preto e branco (pb) usa a base do Ônix
