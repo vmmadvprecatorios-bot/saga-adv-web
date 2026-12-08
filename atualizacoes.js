@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081630',itens:[
+{d:'2026-12-08',versao:'202612081735',itens:[
   'Chat, grupo Envio de Documentos: botão novo "Encaminhar documentos de um cliente". Escolha o cliente, o processo (ou documentos pessoais), as pessoas e de quem é cada arquivo; vai como uma pasta só, e a Renata organiza na ficha e responde o que falta de cada pessoa.',
   'Chat com foto de fundo: cada mensagem volta a ter um balão só (o maior, com o nome, o texto e a hora); o balão menor de dentro saiu. Vale também para outras caixas de texto que ficavam com dois fundos, um dentro do outro.',
   'Chat: o separador de data das conversas (Hoje, Ontem...) virou uma pílula pequena no meio, sem a faixa de ponta a ponta.',
