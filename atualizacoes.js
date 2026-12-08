@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081820',itens:[
+{d:'2026-12-08',versao:'202612081902',itens:[
   'A aba nova da ficha, da tarefa e da intimação abre no próprio navegador em que você está, e não mais na janela do SAGA instalado como aplicativo no computador.',
   'Chat: cada mensagem tem uma setinha no canto (como no WhatsApp) que abre o menu com as reações, Responder, Copiar, Favoritar (estrela) e Encaminhar para outra conversa, com os arquivos. No alto da conversa, "Favoritas" mostra só as mensagens que você marcou.',
   'Chat: a conversa cabe inteira no celular e na metade da tela do computador (link comprido ou nome de arquivo longo não empurra mais a conversa para fora); o botão de encaminhar documentos ficou só com o ícone, ao lado do clipe.',
