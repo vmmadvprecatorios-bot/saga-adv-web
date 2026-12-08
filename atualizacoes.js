@@ -27,6 +27,8 @@ window.SAGA_ATUALIZACOES=[
   'Chat: ao responder, a mensagem citada aparece em cima da resposta; clicar nela leva até a mensagem original, que acende por um instante.',
   'Chat: reações com emoji (👍 😀 ❤️ 😂 🙏 e mais no "+"); cada pessoa tem uma por mensagem, tocar de novo tira, e quem reagiu aparece ao passar o mouse ou tocar na contagem. Quem escreveu a mensagem recebe um aviso discreto no sino.',
   'Chat: mensagem de voz. Com o campo vazio, o botão do microfone grava (até 5 minutos); dá para ouvir antes de mandar ou descartar. Vale também para responder uma mensagem.',
+  'Chat: o grupo "Envio de Documentos" passa a ser o grupo oficial de documentos dos clientes: cada arquivo ganha o selo "Documento" e o botão "Salvar na ficha".',
+  'Em breve, a Renata organiza esse grupo no fim de cada dia útil: guarda na pasta certa da ficha os documentos com dono claro (diga o nome completo, o código VMM ou o CPF), responde no grupo o que guardou e o que ainda falta, e pergunta de quem é o arquivo sem dono. Nada é apagado e o arquivo continua no Chat.',
   'Agenda, Clientes por perfil e Base única também voltam como estavam ao sair pelo menu e voltar (na Agenda: o mês ou dia aberto, a visão e os filtros). No Modo planilha, o botão Filtros recolhe também a barra da planilha.',
   'O botão "Modo planilha" do Jurídico e da Captação voltou a aparecer (tinha ficado de fora na publicação da manhã).',
   'Foto de fundo do Vidro com as cores originais, no claro e no escuro (antes ficava esbranquiçada no claro). Em Preferências > Vidro, "Véu da foto": Nenhum (padrão), Leve ou Forte. Títulos e botões que ficam sobre a foto ganham uma placa de vidro para continuar legíveis.',
