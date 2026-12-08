@@ -57,7 +57,7 @@ window.SagaChatPacotes = (function(){
       '#cpModal .cp-arq .cp-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cpModal .cp-arq .cp-nome small{color:var(--muted);margin-left:6px}',
       '#cpModal .cp-arq.sem-dono{border-color:color-mix(in srgb,#eab308 60%,var(--border))}',
       '#cpModal .cp-arq .cp-subindo{color:var(--muted);font-size:11.5px}',
-      '@media(max-width:640px){#cpModal .cp-arq{grid-template-columns:1fr auto}#cpModal .cp-arq select{grid-column:1/-1}}',
+      '@media(max-width:640px){#cpModal .cp-arq{grid-template-columns:1fr auto}#cpModal .cp-arq select{grid-column:1/-1}#cpModal .cp-arq [data-cp-tirar]{grid-row:1;grid-column:2}}',
       '#cpModal .cp-rodape{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}',
       '#cpModal .cp-estado{font-size:12px;color:var(--muted)}#cpModal .cp-estado.erro{color:#dc2626}',
       '#cpModal .cp-botoes{display:flex;gap:8px;flex-wrap:wrap}',
@@ -71,6 +71,7 @@ window.SagaChatPacotes = (function(){
       '.cp-cartao .cp-c-arqs{margin-top:8px;display:flex;flex-direction:column;gap:4px}',
       '.cp-cartao .cp-c-arq{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0;border-top:1px dashed var(--border)}',
       '.cp-cartao .cp-c-arq span:last-child{color:var(--muted);text-align:right}',
+      '.cp-cartao .cp-c-abrir{font:inherit;font-size:12px;padding:0;border:0;background:none;color:var(--text);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--text) 35%,transparent);cursor:pointer;text-align:left}',
       '.cp-cartao .cp-c-resumo{margin-top:8px;font-size:12.5px;white-space:pre-line;border-top:1px solid var(--border);padding-top:6px}',
       '.cp-cartao .cp-c-ver{font:inherit;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;margin-top:6px}'
     ].join('\n');
@@ -92,10 +93,10 @@ window.SagaChatPacotes = (function(){
     var selo = p.situacao === 'organizado' ? '<span class="cp-selo ok">Organizado</span>' : '<span class="cp-selo aguarda">Aguardando a Renata</span>';
     var proc = p.processo_codigo ? p.processo_codigo + (p.tese ? ' · ' + p.tese : '') : 'Documentos pessoais (vale para todos os processos)';
     var lista = arqs.map(function(a){
-      return '<div class="cp-c-arq"><span>' + esc(a.nome_arquivo) + '</span><span>' + esc([a.dono_nome, a.tipo_doc].filter(Boolean).join(' · ')) + (a.na_ficha ? ' · ✓ na ficha' : '') + '</span></div>';
+      return '<div class="cp-c-arq"><span>' + (a.anexo_id ? '<button type="button" class="cp-c-abrir" data-cp-abrir="' + esc(a.anexo_id) + '" title="Abrir ou baixar">' + esc(a.nome_arquivo) + '</button>' : esc(a.nome_arquivo)) + '</span><span>' + esc([a.dono_nome, a.tipo_doc].filter(Boolean).join(' · ')) + (a.na_ficha ? ' · ✓ na ficha' : '') + '</span></div>';
     }).join('');
     var pessoas = (p.pessoas || []).map(function(x){ return x.nome + (x.parentesco ? ' (' + x.parentesco + ')' : (x.chave === 't' ? ' (titular)' : '')); }).join(', ');
-    return '<div class="cp-cartao" data-cp-pasta="' + esc(p.id) + '">'
+    return '<div class="cp-cartao" data-saga-sem-placa data-cp-pasta="' + esc(p.id) + '">'
       + '<div class="cp-c-tit">📁 Documentos de ' + esc(p.cliente || 'cliente') + (p.cliente_codigo ? ' (' + esc(p.cliente_codigo) + ')' : '') + ' ' + selo + '</div>'
       + '<div class="cp-c-linha">' + esc(proc) + ' · ' + n + (n === 1 ? ' arquivo' : ' arquivos') + ' · por ' + esc(p.autor || '') + '</div>'
       + (pessoas ? '<div class="cp-c-linha">Pessoas: ' + esc(pessoas) + '</div>' : '')
@@ -106,6 +107,8 @@ window.SagaChatPacotes = (function(){
       + '</div>';
   }
   document.addEventListener('click', function(e){
+    var ab = e.target.closest && e.target.closest('[data-cp-abrir]');
+    if(ab){ if(typeof window.abrirAnexo === 'function') window.abrirAnexo(ab.getAttribute('data-cp-abrir')); return; }
     var b = e.target.closest && e.target.closest('[data-cp-ver]'); if(!b) return;
     var lista = b.parentNode.querySelector('.cp-c-arqs'); if(!lista) return;
     var abrir = lista.hidden;

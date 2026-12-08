@@ -536,6 +536,7 @@
 <script src="saga_ui.js?v=202612081546"></script>
 <script src="saga_chat_documentos.js?v=202612081546"></script>
 <script src="saga_chat_conversa.js?v=202612081546"></script>
+<script src="saga_chat_pacotes.js?v=202612081546"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -945,6 +946,7 @@ async function abrirConversa(id) {
     if (entradaSkeleton) entradaSkeleton.cancel();
     renderMensagens();
     if (window.SagaChatConversa) SagaChatConversa.aoAbrirConversa(id);
+    if (window.SagaChatPacotes) SagaChatPacotes.atualizarBotao();
     // Posicionar antes da primeira imagem desenhada, sem o atraso de scrollBaixo().
     scroll.scrollTop = scroll.scrollHeight;
     animarConteudoConversa(scroll, false);
@@ -1039,6 +1041,8 @@ async function carregarMensagens(conversaId, versao) {
     if (versao !== versaoAberturaConversa || !state.conversaAtiva || state.conversaAtiva.id !== conversaId) return false;
     if (res.error) { showToast('Não foi possível carregar as mensagens da conversa: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return false; }
     state.mensagens = (res.data || []).reverse();
+    // 08/12 (bloco 585): pastas "Encaminhar documentos de um cliente" do grupo de documentos
+    if (window.SagaChatPacotes && grupoDocs()) await SagaChatPacotes.carregar(conversaId);
     return true;
   } catch(e) {
     if (versao === versaoAberturaConversa) showToast('Não foi possível carregar as mensagens da conversa: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
@@ -1070,6 +1074,8 @@ function substituirMensagemNaTela(msg) {
 
 // 19/11 (T194, bloco 268): no grupo "Recebimento de documentação" cada arquivo de documento ganha o selo e o "Mandar para a ficha"
 function grupoDocs() { return !!(window.SagaChatDocs && state.conversaAtiva && SagaChatDocs.ehGrupo(state.conversaAtiva)); }
+if (window.SagaChatPacotes) SagaChatPacotes.ligar({ conversa: function(){ return state.conversaAtiva; }, ehGrupo: function(c){ return !!(window.SagaChatDocs && SagaChatDocs.ehGrupo(c)) && possoEscrever(c); },
+  aoEnviar: function(d){ var mm = d && state.mensagens.find(function(x){ return x.id === d.mensagem_id; }); if (mm) substituirMensagemNaTela(mm); showToast('Pasta enviada ao grupo: a Renata organiza no fim do dia.', 'sucesso'); } });
 function htmlAnexos(anexos) {
   if (!anexos || !anexos.length) return '';
   var docs = grupoDocs();
@@ -1180,6 +1186,7 @@ function htmlMensagem(m) {
     : '';
   var podeExcluir = ehMinha || possoGerenciar(state.conversaAtiva);
   var CC = window.SagaChatConversa && SagaChatConversa.ligado ? SagaChatConversa : null;
+  var pasta = window.SagaChatPacotes && grupoDocs() ? SagaChatPacotes.cartao(m) : '';   // bloco 585: mensagem-pasta vira cartão
   var acoes = CC ? CC.acoesHtml(m) : podeExcluir
     ? '<div class="menu-acoes-mensagem">' + btnEditar +
         '<button class="btn-acao-msg" title="Excluir" style="color:var(--danger)" onclick="abrirModalExcluir(\'' + m.id + '\');event.stopPropagation()">' +
@@ -1192,8 +1199,8 @@ function htmlMensagem(m) {
     '<div class="conteudo-mensagem-wrap">' +
       autorLabel +
       (CC ? CC.citacao(m) : '') +
-      '<div class="bolha-mensagem" id="bolha-' + m.id + '">' + renderConteudo(m.conteudo || '') + '</div>' +
-      htmlAnexos(m.anexos) +
+      (pasta ? pasta : '<div class="bolha-mensagem" id="bolha-' + m.id + '">' + renderConteudo(m.conteudo || '') + '</div>' +
+      htmlAnexos(m.anexos)) +
       (CC ? CC.reacoesHtml(m) : '') +
       '<div class="hora-mensagem">' + esc(hora) + editLabel + '</div>' +
     '</div>' + acoes + '</div>';
@@ -1606,6 +1613,10 @@ function handleInsert(payload) {
     setTimeout(function(){ carregarAnexosMensagem(msg.id); }, 7000);
   }
   if (msg.autor_id !== state.meuInternoId) marcarComoLida(msg.conversa_id);
+  // bloco 585: a pasta de documentos chega como mensagem; o cartão vem logo depois
+  if (window.SagaChatPacotes && grupoDocs() && /^📁 Documentos de /.test(msg.conteudo || '')) {
+    setTimeout(function(){ SagaChatPacotes.carregar(msg.conversa_id).then(function(){ var mm = state.mensagens.find(function(x){ return x.id === msg.id; }); if (mm) substituirMensagemNaTela(mm); }); }, 1200);
+  }
 }
 
 function handleUpdate(payload) {

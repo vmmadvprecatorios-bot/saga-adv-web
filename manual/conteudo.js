@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.52",
+  versao: "3.53",
   data: "08/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.53", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **Encaminhar documentos de um cliente** (botão ao lado do clipe no grupo Envio de Documentos: cliente, processo, pessoas e de quem é cada arquivo, numa pasta só que a Renata organiza)." },
     { versao: "3.52", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **A Renata organiza o grupo de documentos** (todo dia útil às 18h35; diga de quem é cada arquivo pelo nome completo, código VMM ou CPF; ela guarda na pasta certa, diz o que falta e pergunta quando o dono não está claro). O grupo de documentos agora é o **Envio de Documentos**." },
     { versao: "3.51", data: "08/12/2026", mudou: "**Foto de fundo natural** no Vidro: a foto aparece com as cores originais no claro e no escuro; escolha nova **Véu da foto** (Nenhum, Leve, Forte) em Preferências > Vidro." },
     { versao: "3.50", data: "08/12/2026", mudou: "**Voltar para a tela como estava** também na **Agenda**, em **Clientes por perfil** e na **Base única**; no **Modo planilha**, o botão Filtros recolhe também a barra da planilha." },
@@ -1130,6 +1131,24 @@ window.SAGA_MANUAL = {
           ],
           img: "chat",
           marcas: ["Buscar conversa.", "Nova conversa ou grupo."]
+        },
+        { id: "chat_pastas", titulo: "Encaminhar documentos de um cliente",
+          quando: "Quando o cliente mandou vários documentos (pelo WhatsApp, e-mail ou em mãos) e você quer que eles vão juntos, já dizendo de quem é cada um, para a Renata organizar na ficha.",
+          passos: [
+            "No grupo **Envio de Documentos**, clique em [[Encaminhar documentos de um cliente]] (ao lado do clipe).",
+            "**1. Cliente**: busque pelo nome, código VMM ou CPF. Só aparece quem já tem ficha (cliente novo: cadastre antes).",
+            "**2. Processo**: escolha o processo (a tese) a que os documentos servem, ou **Documentos pessoais (vale para todos)**.",
+            "**3. Pessoas**: o titular já vem marcado; marque os herdeiros ou partes já cadastrados. Se a pessoa ainda não está no processo, escreva em **Outra pessoa** (nome completo e parentesco): é só uma anotação, ninguém é cadastrado sozinho.",
+            "**4. Arquivos**: clique, solte os arquivos ou cole com Ctrl+V (no celular, tire a foto). Em cada arquivo escolha **de quem é** e, se souber, **o tipo** (RG, comprovante, procuração, contracheque...).",
+            "**5. Observação** (opcional): ex.: \"a cliente manda a procuração assinada amanhã\".",
+            "Pode fechar e voltar depois: fica **rascunho**. Clique em [[Enviar ao grupo]]: entra uma pasta só no grupo, com o selo **Aguardando a Renata**.",
+            "No fim do dia útil a Renata guarda cada arquivo na pasta certa da ficha, responde à pasta dizendo o que falta de cada pessoa (você recebe o aviso no sino) e o selo vira **Organizado**."
+          ],
+          atencao: [
+            "O botão **Enviar** só libera quando todo arquivo tem o dono escolhido.",
+            "\"Outra pessoa\" não é cadastrada: a Renata guarda o documento em **Documentos processuais › tese** com o nome dela e avisa para cadastrá-la como parte do processo.",
+            "Nada é apagado: \"✕\" só tira o arquivo da pasta antes de enviar."
+          ]
         },
         { id: "chat_renata", titulo: "A Renata organiza o grupo de documentos",
           quando: "Todo dia útil, no fim do expediente (18h35), a agente Renata organiza o que a equipe soltou no grupo **Envio de Documentos** durante o dia.",
