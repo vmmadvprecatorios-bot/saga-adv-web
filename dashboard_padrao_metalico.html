@@ -1853,8 +1853,8 @@ function fecharJanelaParados(){
   document.getElementById('jpLista').addEventListener('click', function(e){
     var b = e.target.closest('[data-pid]'); if (!b) return;
     var url = 'ficha_cliente_padrao_metalico_FINAL.html?processo_id=' + encodeURIComponent(b.getAttribute('data-pid'));
-    if (e.ctrlKey || e.metaKey) { window.open(url, '_blank'); return; }
-    window.location.href = url;
+    // 08/12 (Dr. Victor): a ficha abre sempre numa aba nova
+    if (window.sagaAbrirNovaAba) window.sagaAbrirNovaAba(url); else window.open(url, '_blank');
   });
   document.getElementById('jpLista').addEventListener('auxclick', function(e){
     var b = e.target.closest('[data-pid]'); if (!b || e.button !== 1) return;

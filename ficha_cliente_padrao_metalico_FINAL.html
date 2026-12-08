@@ -2290,7 +2290,7 @@ function renderTasks(){
     const podeMarcar=perms.tarefasEditar===true;
     const podeEditar=task.concluida!==true&&perms.tarefasEditar===true;
     const dica=task.concluida?(podeMarcar?'Reabrir a tarefa':'Tarefa concluída'):(podeMarcar?'Concluir a tarefa':'Sem permissão para concluir');
-    return '<div class="item-tarefa-mini '+(task.concluida?'concluida':'')+'" data-fa-abrir="tarefa:'+esc(task.id)+'" title="Ver a tarefa e os comentários"><button type="button" class="checkbox-tarefa-mini" '+(podeMarcar?'':'disabled')+' data-task-toggle="'+esc(task.id)+'" title="'+dica+'" aria-label="'+dica+'">'+(task.concluida?checkboxIcon():'')+'</button><div class="item-tarefa-mini-texto"><div class="item-tarefa-mini-titulo">'+esc(task.titulo)+'</div>'+SagaEtiquetas.selo(task.etiqueta)+'<div class="item-tarefa-mini-prazo '+(!task.concluida&&task.urgente?'urgente':'normal')+'">'+esc(task.concluida&&task.concluidaEm?'Concluída em '+fmtData(String(task.concluidaEm).slice(0,10)):task.prazo)+'</div>'+(task.responsavelNome?'<div class="item-tarefa-mini-prazo normal">Responsável: '+esc(task.responsavelNome)+(task.criadoPorNome&&task.criadoPorId!==task.responsavelId?' · criada por '+esc(task.criadoPorNome):'')+'</div>':'')+'</div>'+(podeEditar?'<button class="timeline-action" data-task-edit="'+esc(task.id)+'" type="button">Editar</button>':'')+'</div>';
+    return '<div class="item-tarefa-mini '+(task.concluida?'concluida':'')+'" data-fa-abrir="tarefa:'+esc(task.id)+'" title="Abrir a tarefa em Minhas Tarefas, numa aba nova"><button type="button" class="checkbox-tarefa-mini" '+(podeMarcar?'':'disabled')+' data-task-toggle="'+esc(task.id)+'" title="'+dica+'" aria-label="'+dica+'">'+(task.concluida?checkboxIcon():'')+'</button><div class="item-tarefa-mini-texto"><div class="item-tarefa-mini-titulo">'+esc(task.titulo)+'</div>'+SagaEtiquetas.selo(task.etiqueta)+'<div class="item-tarefa-mini-prazo '+(!task.concluida&&task.urgente?'urgente':'normal')+'">'+esc(task.concluida&&task.concluidaEm?'Concluída em '+fmtData(String(task.concluidaEm).slice(0,10)):task.prazo)+'</div>'+(task.responsavelNome?'<div class="item-tarefa-mini-prazo normal">Responsável: '+esc(task.responsavelNome)+(task.criadoPorNome&&task.criadoPorId!==task.responsavelId?' · criada por '+esc(task.criadoPorNome):'')+'</div>':'')+'</div>'+(podeEditar?'<button class="timeline-action" data-task-edit="'+esc(task.id)+'" type="button">Editar</button>':'')+'</div>';
   };
   const abertas=process.tarefas.filter(t=>!t.concluida);
   const concluidas=process.tarefas.filter(t=>t.concluida).sort((a,b)=>String(b.concluidaEm||'').localeCompare(String(a.concluidaEm||'')));
@@ -2308,10 +2308,12 @@ function renderTasks(){
   root.querySelectorAll('[data-fa-abrir]').forEach(el=>el.addEventListener('click',ev=>{
     if(ev.target.closest('[data-task-toggle],[data-task-edit],[data-intim-toggle]'))return;
     if(ev.target.closest('a')&&(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button===1))return;
-    if(!window.SagaFichaAtividades)return;
     ev.preventDefault();
     const [tipo,id]=el.dataset.faAbrir.split(':');
-    if(tipo==='tarefa')SagaFichaAtividades.abrirTarefa(id);else SagaFichaAtividades.abrirIntimacao(id);
+    // 08/12 (Dr. Victor): a tarefa abre em Minhas Tarefas e a intimação em Intimações, numa ABA NOVA (a ficha fica onde estava)
+    const url=tipo==='tarefa'?'minhas_tarefas.html?tarefa='+encodeURIComponent(id):'monitoramento_multi_oab.html?intimacao='+encodeURIComponent(id);
+    if(window.sagaAbrirNovaAba)window.sagaAbrirNovaAba(url);
+    else if(window.SagaFichaAtividades){if(tipo==='tarefa')SagaFichaAtividades.abrirTarefa(id);else SagaFichaAtividades.abrirIntimacao(id);}
   }));
   root.querySelectorAll('[data-task-toggle]').forEach(button=>button.addEventListener('click',async ev=>{
     ev.preventDefault();ev.stopPropagation();
@@ -3815,7 +3817,7 @@ function htmlIntimacoesProcesso(process,quais){
     const titulo=(i.etiqueta?i.etiqueta+' · ':'')+(i.tipo_documento||'Intimação')+(i.tribunal?' ('+i.tribunal+')':'');
     const prazo=i.concluida&&i.concluida_em?'Concluída em '+fmtData(String(i.concluida_em).slice(0,10)):(i.prazo?'Prazo: '+fmtData(i.prazo):'Disponibilizada em '+fmtData(i.data_disponibilizacao));
     const dica=i.concluida?(pode?'Reabrir a intimação':'Intimação concluída'):(pode?'Concluir a intimação':'Sem permissão para concluir');
-    return '<div class="item-tarefa-mini fa-intim '+(i.concluida?'concluida':'')+'" style="border-left:3px solid '+esc(i.etiqueta_cor||'#4b8af5')+'" data-fa-abrir="intim:'+esc(i.id)+'" title="Ver a intimação e os comentários"><button type="button" class="checkbox-tarefa-mini" '+(pode?'':'disabled')+' data-intim-toggle="'+esc(i.id)+'" title="'+dica+'" aria-label="'+dica+'">'+(i.concluida?checkboxIcon():'')+'</button><a class="item-tarefa-mini-texto fa-intim-link" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(i.id)+'"><div class="item-tarefa-mini-titulo">'+esc(titulo)+'</div><div class="item-tarefa-mini-prazo '+(!i.concluida&&dias!==null&&dias<=3?'urgente':'normal')+'">'+esc(prazo)+'</div>'+(i.tarefa_id?'<div class="item-tarefa-mini-prazo normal">Virou tarefa</div>':'')+'</a></div>';
+    return '<div class="item-tarefa-mini fa-intim '+(i.concluida?'concluida':'')+'" style="border-left:3px solid '+esc(i.etiqueta_cor||'#4b8af5')+'" data-fa-abrir="intim:'+esc(i.id)+'" title="Abrir a intimação em Intimações, numa aba nova"><button type="button" class="checkbox-tarefa-mini" '+(pode?'':'disabled')+' data-intim-toggle="'+esc(i.id)+'" title="'+dica+'" aria-label="'+dica+'">'+(i.concluida?checkboxIcon():'')+'</button><a class="item-tarefa-mini-texto fa-intim-link" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(i.id)+'"><div class="item-tarefa-mini-titulo">'+esc(titulo)+'</div><div class="item-tarefa-mini-prazo '+(!i.concluida&&dias!==null&&dias<=3?'urgente':'normal')+'">'+esc(prazo)+'</div>'+(i.tarefa_id?'<div class="item-tarefa-mini-prazo normal">Virou tarefa</div>':'')+'</a></div>';
   }).join('');
 }
 

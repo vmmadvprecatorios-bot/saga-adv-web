@@ -248,7 +248,7 @@ async function rodada(navegador, base, cfg) {
   if (cfg.como === 'voltar') {
     await page.waitForFunction(() => document.getElementById('sidebarSaga') && !document.documentElement.classList.contains('saga-carregando'), null, { timeout: 15000 });
     await page.waitForTimeout(800);
-    await page.evaluate(href => { const a = document.createElement('a'); a.href = href; document.body.appendChild(a); a.click(); }, cfg.para);
+    await page.evaluate(href => { const a = document.createElement('a'); a.href = href; a.setAttribute('data-saga-mesma-aba', ''); document.body.appendChild(a); a.click(); }, cfg.para);
     await page.waitForURL(u => String(u).includes(cfg.para), { timeout: 15000 });
   }
   await page.waitForFunction(() => { const h = document.documentElement.classList; return !h.contains('saga-entrando') && !h.contains('saga-carregando') && document.getElementById('sidebarSaga'); }, null, { timeout: 15000 }).catch(async e => { console.log('    [estado]', await page.evaluate(() => [location.href, document.documentElement.className, !!document.getElementById('sidebarSaga')].join(' | ')), erros.slice(0,5)); throw e; });
@@ -272,8 +272,10 @@ async function rodada(navegador, base, cfg) {
   // busca do topo / menu (sagaIrPara) ou a seta VOLTAR do navegador (a tela de antes foi aberta primeiro)
   if (cfg.como === 'voltar') await page.goBack({ waitUntil: 'commit' }).catch(() => {});
   else await page.evaluate(({ href, como }) => {
-    if (como === 'busca') { window.sagaIrPara(href); return; }
-    const a = document.createElement('a'); a.href = href; a.style.cssText = 'position:fixed;left:-99px'; document.body.appendChild(a); a.click();
+    // 08/12: desde hoje a ficha/tarefa/intimação abrem numa ABA NOVA (a tela de origem nem se mexe); a troca NA MESMA
+    // aba continua existindo (voltar/avançar, F5, navegador que bloqueia a aba nova, "Voltar para a ficha") e é medida aqui
+    if (como === 'busca') { window.sagaEhItem = () => false; window.sagaIrPara(href); return; }
+    const a = document.createElement('a'); a.href = href; a.setAttribute('data-saga-mesma-aba', ''); a.style.cssText = 'position:fixed;left:-99px'; document.body.appendChild(a); a.click();
   }, { href: cfg.para, como: cfg.como || 'link' });
   await page.waitForTimeout((cfg.versaoNova ? 4500 : 3000) + (cfg.espera || +(process.env.ESPERA || 0)));
   await cdp.send('Page.stopScreencast');
@@ -426,10 +428,45 @@ async function rodada(navegador, base, cfg) {
     if (r.falhas.length > 8) console.log(`         ... e mais ${r.falhas.length - 8}`);
     if (c.versaoNova && !r.recarregou) { console.log('         - a tela NÃO se atualizou com a versão nova (o teste da versão não valeu)'); ruim++; }
   }
+  // 08/12 (Dr. Victor): VOLTAR PELO MENU traz a tela como estava (filtros/busca); o menu da PRÓPRIA tela abre limpa;
+  // e o link da ficha abre numa ABA NOVA sem mexer na tela de origem
+  if (!filtro || 'voltar pelo menu com os filtros'.includes(filtro)) {
+    const r = await testeVoltaPeloMenu(navegador, base, LISTA).catch(e => ['o teste não rodou: ' + String(e.message || e).split('\n')[0]]);
+    if (r.length) ruim++;
+    console.log((r.length ? 'FALHOU ' : 'OK     ') + 'voltar pelo menu com os filtros (planilha -> Minhas Tarefas -> planilha pelo menu; F5; menu da própria tela limpa; ficha em aba nova)');
+    r.forEach(f => console.log('         - ' + f));
+  }
   await navegador.close(); srv.close();
   console.log('');
   if (ruim) { console.log(`RESULTADO: FALHOU em ${ruim} de ${casos.length}. NÃO publique: o menu lateral ou a barra de cima piscaram/sumiram na troca de tela.`); process.exit(1); }
   console.log(`RESULTADO: OK (${casos.length} trocas de tela; menu lateral e barra de cima intactos em todos os quadros).`);
   try { fs.writeFileSync(path.join(__dirname, '.teste_troca_de_tela_ok'), JSON.stringify({ quando: new Date().toISOString(), guard: hash('saga_guard.js'), ui: hash('saga_ui.js'), tema: hash('saga_tema.css') })); } catch (e) {}
 })();
+async function testeVoltaPeloMenu(navegador, base, LISTA) {
+  const ctx = await navegador.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  await ctx.route(SUPA + '/**', rotearBanco);
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!fmoskdxgjulagedzjxxk)/, r => r.fulfill({ status: 204, body: '' }));
+  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, agora: Date.now() });
+  const page = await ctx.newPage(), falhas = [];
+  const pronta = async () => { await page.waitForFunction(() => { const h = document.documentElement.classList; return !h.contains('saga-entrando') && !h.contains('saga-carregando') && document.getElementById('sidebarSaga') && document.getElementById('inputBusca'); }, null, { timeout: 15000 }); await page.waitForTimeout(1500); };
+  const busca = () => page.evaluate(() => document.getElementById('inputBusca').value);
+  await page.goto(base + LISTA); await pronta();
+  await page.fill('#inputBusca', 'Filtro de teste'); await page.keyboard.press('Enter'); await page.waitForTimeout(800);
+  await page.click('#sidebarSaga [data-tela="tarefas"]'); await page.waitForURL(/minhas_tarefas/, { timeout: 15000 }); await page.waitForTimeout(1500);
+  await page.click('#sidebarSaga [data-tela="processos_juridico"]'); await page.waitForURL(/lista_processos/, { timeout: 15000 }); await pronta();
+  if (await busca() !== 'Filtro de teste') falhas.push('voltando pelo MENU a busca não voltou (veio "' + await busca() + '")');
+  await page.reload(); await pronta();
+  if (await busca() !== 'Filtro de teste') falhas.push('depois do F5 a busca não voltou (veio "' + await busca() + '")');
+  const nova = ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), antes = page.url();
+  await page.evaluate(() => { const a = document.createElement('a'); a.href = 'ficha_cliente_padrao_metalico_FINAL.html?pessoa_id=c1'; a.textContent = 'ficha'; document.body.appendChild(a); a.click(); });
+  const aba = await nova; await page.waitForTimeout(500);
+  if (!aba) falhas.push('o link da ficha NÃO abriu numa aba nova');
+  if (page.url() !== antes) falhas.push('a tela de origem saiu do lugar ao abrir a ficha (' + page.url() + ')');
+  if (aba) await aba.close();
+  await page.click('#sidebarSaga [data-tela="processos_juridico"]'); await page.waitForTimeout(600); await pronta();
+  if (await busca() !== '') falhas.push('clicar no menu da PRÓPRIA tela devia abrir limpa (veio "' + await busca() + '")');
+  await ctx.close();
+  return falhas;
+}
 function hash(f) { try { return require('crypto').createHash('sha1').update(fs.readFileSync(path.join(RAIZ, f))).digest('hex'); } catch (e) { return ''; } }

@@ -43,7 +43,7 @@
     });
   };
   // Troca de tela pelo menu; com saga_guard.js ha uma saida suave
-  if(!global.sagaIrPara)global.sagaIrPara=function(url){if(url)window.location.href=url;};
+  if(!global.sagaIrPara)global.sagaIrPara=function(url){if(!url)return;if(global.sagaEhItem&&global.sagaEhItem(url)){global.sagaAbrirNovaAba(url);return;}window.location.href=url;};
   // Cores do tema disponíveis (para criar outra: incluir aqui e as regras html[data-cor="..."] no saga_tema.css)
   // Nome de cada tema (cor + modo), para conversar sobre ele: Azul Marinho/Azul Porcelana e Grafite Noturno/Grafite Linho
   // grupo: como as cores aparecem em Configurações > Preferências (12/11, T151b: cartões iguais, em grupos)

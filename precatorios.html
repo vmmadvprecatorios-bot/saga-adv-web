@@ -335,7 +335,7 @@ async function carregar(){
   P.linhas=r.data||[];P.ve=P.linhas.some(function(p){return p.ve_valores;});
   preencherSituacoes();desenhar();
 }
-function abrirFicha(id,e){var url=FICHA+'?processo_id='+encodeURIComponent(id);if(e&&(e.ctrlKey||e.metaKey||e.button===1)){window.open(url,'_blank');return;}location.href=url;}
+function abrirFicha(id,e){var url=FICHA+'?processo_id='+encodeURIComponent(id);if(window.sagaAbrirNovaAba)window.sagaAbrirNovaAba(url);else window.open(url,'_blank');} // 08/12: sempre aba nova
 function trocarPills(grupoEl,btn){grupoEl.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===btn);});}
 function ligar(){
   $('pillsGrupo').addEventListener('click',function(e){var b=e.target.closest('[data-grupo]');if(!b||b.dataset.grupo===P.grupo)return;P.grupo=b.dataset.grupo;P.faixa=null;trocarPills(this,b);setTimeout(desenhar,window.sagaMq&&sagaMq().matches?0:420);});

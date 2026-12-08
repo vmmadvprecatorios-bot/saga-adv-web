@@ -1465,7 +1465,10 @@
   // Saida suave ao trocar de tela pelo menu: os blocos somem em cascata rapida
   var saindo=false;
   window.sagaIrPara=function(url){
+    // 08/12 (Dr. Victor): ficha, tarefa e intimação abrem SEMPRE numa ABA NOVA (a tela de origem fica parada)
+    if(url&&window.sagaEhItem&&window.sagaEhItem(url)){window.sagaAbrirNovaAba(url);return;}
     if(!url||saindo)return;
+    try{if(window.SagaVolta&&window.SagaVolta.marcarLimpeza)window.SagaVolta.marcarLimpeza(url);}catch(e){}
     if(reduz||!jaMostrou){location.href=url;return;}
     saindo=true;
     var total=0,menu=0;
@@ -1582,6 +1585,39 @@
 })();
 
 /* =====================================================================
+   ABRIR EM ABA NOVA (08/12/2026, Dr. Victor; sugestão da equipe Tamires/Társila, aprovada por ele)
+   Em TODO o sistema, clicar para abrir a FICHA do cliente, uma TAREFA (minhas_tarefas.html?tarefa=) ou uma
+   INTIMAÇÃO (monitoramento_multi_oab.html?intimacao=) abre numa ABA NOVA do navegador; a tela de origem fica
+   na aba dela, no mesmo lugar. Vale para links (<a href>, o navegador abre a aba nova) e para window.sagaIrPara
+   (busca do topo, sino, Painel geral...). Exceções (decisão dele, 08/12): dentro de Minhas Tarefas e de Intimações
+   o cartão continua abrindo a JANELA por cima da própria lista (não passa por aqui); link que deve ficar na
+   mesma aba leva data-saga-mesma-aba. Tela nova: link comum para a ficha/tarefa/intimação já abre em aba nova.
+   window.sagaAbrirNovaAba(url): abre em aba nova; se o navegador bloquear, abre na mesma aba.
+   ===================================================================== */
+(function(){
+  if(window.sagaAbrirNovaAba)return;
+  var ITEM=/(?:^|\/)(?:ficha_cliente_padrao_metalico_FINAL\.html(?:[?#]|$)|minhas_tarefas\.html\?(?:[^#]*&)?tarefa=|monitoramento_multi_oab\.html\?(?:[^#]*&)?intimacao=)/;
+  window.sagaEhItem=function(url){
+    if(!url)return false;
+    try{var u=new URL(String(url),location.href);if(u.origin!==location.origin)return false;return ITEM.test(u.pathname+u.search);}catch(e){return false;}
+  };
+  window.sagaAbrirNovaAba=function(url){
+    var w=null;try{w=window.open(url,'_blank');}catch(e){}
+    if(w){try{w.opener=null;}catch(e){}return true;}
+    location.href=url;return false; // navegador bloqueou a aba nova: abre aqui mesmo
+  };
+  document.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.hasAttribute('download')||a.hasAttribute('data-saga-mesma-aba'))return;
+    var t=(a.getAttribute('target')||'').toLowerCase();if(t&&t!=='_self')return;
+    if(!window.sagaEhItem(a.href))return;
+    a.setAttribute('target','_blank');
+    var rel=(a.getAttribute('rel')||'');if(!/noopener/.test(rel))a.setAttribute('rel',(rel+' noopener').trim());
+  },true);
+})();
+
+/* =====================================================================
    VOLTAR SEM PERDER OS FILTROS (17/11, Dr. Victor)
    Ao VOLTAR (botão do mouse, seta do navegador) ou AVANÇAR para uma tela, ela aparece como estava:
    filtros, busca, página, aba, visão e rolagem. Abrir pelo MENU (ou por link) é uma entrada nova
@@ -1591,6 +1627,13 @@
    (só nesta aba). Tela que quer isso chama, DEPOIS de montar os filtros e os dados:
      SagaVolta.registrar('chave', {ler:function(){return {...}}, aplicar:function(o){...}, rolagem:['#seletor']})
    aplicar() só é chamado quando a tela foi aberta pelo voltar/avançar e há estado guardado.
+   08/12/2026 (Dr. Victor; sugestão da equipe, aprovada por ele): trocar de tela pelo MENU (ou link comum) e voltar
+   também traz a tela EXATAMENTE como estava, e o F5 também. Além do estado por entrada do histórico, o estado fica
+   guardado POR TELA nesta aba (sessionStorage 'saga-volta-tela:<caminho + fase/tela/aba/minha>'), usado quando não
+   há estado da entrada. Abre LIMPA: (1) o botão "Limpar filtros" da tela (o estado limpo é o que fica guardado);
+   (2) clicar no item do menu da PRÓPRIA tela em que já está (sagaIrPara marca 'saga-volta-limpar'); (3) link que
+   chega com outros parâmetros (ex.: ?prazo=atrasadas, ?processo=, ?tarefa=) abre como o link pede. Aba nova
+   começa limpa (cada aba lembra a sua).
    ===================================================================== */
 (function(){
   if(window.SagaVolta)return;
@@ -1600,7 +1643,21 @@
   function lerId(){var st=history.state;return st&&typeof st==='object'&&st.sagaEntrada?String(st.sagaEntrada):null;}
   function gravarId(id){try{var st=history.state;var novo=(st&&typeof st==='object')?Object.assign({},st):{};novo.sagaEntrada=id;history.replaceState(novo,'',location.href);}catch(e){}}
   var idCarga=lerId(),dados=null;
+  // tela = caminho + os parâmetros que dizem QUAL tela é (Jurídico × Captação, aba de Modelos/Teses, Meus honorários)
+  var IDENT=['fase','tela','aba','minha'],TRANSIT=['saga_v'];
+  function chaveTela(url){
+    try{var u=new URL(url||location.href,location.href);var ps=[];IDENT.forEach(function(k){var v=u.searchParams.get(k);if(v!=null&&v!=='')ps.push(k+'='+v);});
+      return u.pathname+(ps.length?'?'+ps.join('&'):'');}catch(e){return location.pathname;}
+  }
+  function soIdentidade(url){
+    try{var u=new URL(url||location.href,location.href);var ok=true;u.searchParams.forEach(function(v,k){if(IDENT.indexOf(k)<0&&TRANSIT.indexOf(k)<0)ok=false;});return ok;}catch(e){return true;}
+  }
+  var PREF_TELA='saga-volta-tela:',chaveCarga=chaveTela();
+  var pediuLimpa=false;try{pediuLimpa=sessionStorage.getItem('saga-volta-limpar')===chaveCarga;sessionStorage.removeItem('saga-volta-limpar');}catch(e){}
   if(voltando&&idCarga){try{dados=JSON.parse(sessionStorage.getItem(PREF+idCarga)||'null');}catch(e){}if(dados&&dados.caminho!==location.pathname)dados=null;}
+  // 08/12: sem estado da entrada (abriu pelo menu, por link comum ou F5): o último estado desta tela nesta aba
+  if(!dados&&!pediuLimpa&&soIdentidade()){try{dados=JSON.parse(sessionStorage.getItem(PREF_TELA+chaveCarga)||'null');}catch(e){}if(dados&&dados.caminho!==location.pathname)dados=null;}
+  if(pediuLimpa)try{sessionStorage.removeItem(PREF_TELA+chaveCarga);}catch(e){}
   if(!idCarga){idCarga=Date.now().toString(36)+Math.random().toString(36).slice(2,8);gravarId(idCarga);}
   var registros={};
   function limpar(){
@@ -1620,7 +1677,7 @@
       try{d.telas[k]=r.ler();}catch(e){}
       (r.rolagem||[]).forEach(function(sel){var el=document.querySelector(sel);if(el)d.el[sel]={x:el.scrollLeft,y:el.scrollTop};});
     });
-    try{sessionStorage.setItem(PREF+id,JSON.stringify(d));limpar();}catch(e){}
+    try{var js=JSON.stringify(d);sessionStorage.setItem(PREF+id,js);sessionStorage.setItem(PREF_TELA+chaveTela(),js);limpar();}catch(e){}
   }
   window.addEventListener('pagehide',salvar);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')salvar();});
@@ -1639,6 +1696,11 @@
   }
   window.SagaVolta={
     voltando:voltando,
+    // 08/12: true quando a tela abriu com um estado guardado (voltar, menu ou F5)
+    comEstado:!!dados,
+    chaveTela:chaveTela,
+    // clicar no menu da PRÓPRIA tela abre limpa (sagaIrPara chama antes de navegar)
+    marcarLimpeza:function(url){try{if(chaveTela(url)===chaveTela()&&soIdentidade(url))sessionStorage.setItem('saga-volta-limpar',chaveTela(url));}catch(e){}},
     // estado guardado desta tela (ou null): para a tela que precisa saber ANTES de carregar os dados
     estado:function(chave){return dados&&dados.telas&&dados.telas[chave]!=null?dados.telas[chave]:null;},
     registrar:function(chave,o){

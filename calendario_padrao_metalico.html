@@ -2226,6 +2226,11 @@ document.getElementById('compProcessoBusca').addEventListener('click', function(
 var tarefaAberta = null;
 
 function abrirModalTarefa(tarefa) {
+  // 08/12 (Dr. Victor): a tarefa abre em Minhas Tarefas numa ABA NOVA (a Agenda fica onde estava). Fica a janela
+  // daqui só para o prazo de intimação de outra pessoa (só leitura: Minhas Tarefas não mostra a tarefa de quem não cuida dela)
+  if (tarefa && tarefa.id && (tarefa.escritorio !== true || tarefa.pode_mexer === true) && window.sagaAbrirNovaAba) {
+    window.sagaAbrirNovaAba('minhas_tarefas.html?tarefa=' + encodeURIComponent(tarefa.id)); return;
+  }
   tarefaAberta = tarefa;
   var urg = classUrgenciaTarefa(tarefa.data_prazo);
   var badge = document.getElementById('tarefaBadge');
@@ -2250,7 +2255,7 @@ document.getElementById('btnFecharModalTarefa').addEventListener('click', functi
 });
 document.getElementById('tarefaAbrirLink').addEventListener('click', function(e) {
   var url = this.dataset.href; if (!url) return;
-  if (e.ctrlKey || e.metaKey) window.open(url, '_blank'); else location.href = url;
+  if (window.sagaAbrirNovaAba) window.sagaAbrirNovaAba(url); else window.open(url, '_blank');
 });
 document.getElementById('btnCancelarTarefa').addEventListener('click', function() {
   document.getElementById('modalTarefa').classList.remove('aberto');

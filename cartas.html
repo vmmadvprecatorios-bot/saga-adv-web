@@ -417,7 +417,7 @@ function ligar(){
     var ck=e.target.closest('[data-ck]');if(ck){if(ck.checked)C.sel[ck.dataset.ck]=1;else delete C.sel[ck.dataset.ck];contarSel();return;}
     var st=e.target.closest('[data-st-linha]');if(st)mudarStatus([st.dataset.stLinha],st.value);
   });
-  $('tbCartas').addEventListener('click',function(e){var f=e.target.closest('[data-ficha]');if(f)location.href='ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(f.dataset.ficha)+'&aba=localizacao';});
+  $('tbCartas').addEventListener('click',function(e){var f=e.target.closest('[data-ficha]');if(f)sagaIrPara('ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+encodeURIComponent(f.dataset.ficha)+'&aba=localizacao');}); // 08/12: aba nova (sagaIrPara)
   $('ckTodos').addEventListener('change',function(){var on=this.checked;filtradas().forEach(function(l){if(on)C.sel[l.id]=1;else delete C.sel[l.id];});desenhar(true);});
   document.querySelectorAll('[data-marcar]').forEach(function(b){b.addEventListener('click',function(){mudarStatus(selecionadas().map(function(l){return l.id;}),b.dataset.marcar);});});
   $('btnEtiquetas').addEventListener('click',abrirEtiquetas);
