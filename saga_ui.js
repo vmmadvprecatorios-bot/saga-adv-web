@@ -1747,6 +1747,7 @@
     tarefa_prazo:{titulo:'Tarefa',tela:'minhas_tarefas.html'},
     tarefa_repasse:{titulo:'Tarefa repassada',tela:'minhas_tarefas.html'},
     chat_mensagem:{titulo:'Chat',tela:'chat_interno_padrao_metalico.html'},
+    chat_reacao:{titulo:'Reação no Chat',tela:'chat_interno_padrao_metalico.html'},
     mencao:{titulo:'Menção'},
     nota_compartilhada:{titulo:'Nota compartilhada',tela:'notas.html'},
     retorno_captacao:{titulo:'Retornos de hoje',tela:'lista_processos_padrao_metalico.html?fase=captacao'},
@@ -1792,7 +1793,7 @@
   // Sino agrupado: uma linha por tipo (Chat, Tarefas, Agenda, Mencoes, Outros), so com o que nao foi lido.
   // Clicar abre o lugar (o item exato quando ha um so) e tira o grupo do sino; o botao OK so dispensa.
   var GRUPOS_NOTIF=[
-    {chave:'chat',titulo:'Chat',tipos:['chat_mensagem'],tela:'chat_interno_padrao_metalico.html',um:'mensagem nova',varios:'mensagens novas',cor:'#e5484d'},
+    {chave:'chat',titulo:'Chat',tipos:['chat_mensagem','chat_reacao'],tela:'chat_interno_padrao_metalico.html',um:'aviso do chat',varios:'avisos do chat',cor:'#e5484d'},
     {chave:'tarefas',titulo:'Tarefas',tipos:['tarefa_prazo','tarefa_repasse','tarefa_hoje','tarefa_atrasada'],tela:'minhas_tarefas.html',um:'aviso de tarefa',varios:'avisos de tarefas',cor:'#f59e0b'},
     {chave:'agenda',titulo:'Agenda',tipos:['compromisso_hoje','agenda_atribuida','agenda_solicitacao','agenda_resposta'],tela:'calendario_padrao_metalico.html',um:'aviso da agenda',varios:'avisos da agenda',cor:'#3b82f6'},
     {chave:'mencao',titulo:'Menções',tipos:['mencao'],tela:null,um:'menção em comentário',varios:'menções em comentários',cor:'#8b5cf6'},
