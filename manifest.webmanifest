@@ -1,0 +1,19 @@
+{
+  "id": "./ponto_eletronico_padrao_metalico.html",
+  "name": "SAGA",
+  "short_name": "SAGA",
+  "description": "Sistema do escritório Victor Morais Advocacia",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./ponto_eletronico_padrao_metalico.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0a0e1a",
+  "icons": [
+    { "src": "icones/saga-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/saga-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/saga-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

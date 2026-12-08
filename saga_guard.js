@@ -1602,6 +1602,10 @@
    ===================================================================== */
 (function(){
   if(window.sagaAbrirNovaAba)return;
+  window.sagaAppNoCelular=function(){
+    try{var app=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+      return app&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(pointer: fine)').matches;}catch(e){return false;}
+  };
   var ITEM=/(?:^|\/)(?:ficha_cliente_padrao_metalico_FINAL\.html(?:[?#]|$)|minhas_tarefas\.html\?(?:[^#]*&)?tarefa=|monitoramento_multi_oab\.html\?(?:[^#]*&)?intimacao=)/;
   window.sagaEhItem=function(url){
     if(!url)return false;
@@ -1613,6 +1617,9 @@
   // vai para o endereço, na MESMA aba (replace: a página vazia não fica no voltar). Mesma origem: dá para mandar.
   window.sagaAbrirNovaAba=function(url){
     var abs=url;try{abs=new URL(String(url),location.href).href;}catch(e){}
+    // 08/12 (bloco 590): no APLICATIVO do celular (instalado pela Tela de Início) não há abas: abrir "aba nova" levaria
+    // ao Safari/Chrome, fora do app e sem o login; lá abre na mesma janela. Idem ao chegar pelo toque numa notificação.
+    if(window.__sagaAvisoAqui||window.sagaAppNoCelular()){location.href=abs;return false;}
     var w=null;try{w=window.open('about:blank','_blank');}catch(e){}
     if(w){
       try{w.opener=null;}catch(e){}
@@ -1640,6 +1647,53 @@
     if((a.getAttribute('target')||'').toLowerCase()!=='_blank'||!window.sagaEhItem(a.href))return;
     e.preventDefault();window.sagaAbrirNovaAba(a.href);
   },false);
+})();
+
+/* =====================================================================
+   NOTIFICAÇÕES NO APARELHO (08/12/2026, Dr. Victor; bloco 590): o SAGA como aplicativo (manifest.webmanifest)
+   e o service worker mínimo (sw.js: só push, sem guardar nada). Tocar numa notificação: (1) com o SAGA aberto,
+   o sw.js manda {saga:'push-abrir', url} para a janela, que vai para lá pela troca de tela do SAGA; (2) com o
+   SAGA fechado, abre o endereço do aviso com ?saga_aviso=<id do aviso do sino>: depois de conferir o login, o
+   SAGA abre o aviso como se fosse clicado no sino (marca como lido e vai ao item exato), na MESMA janela.
+   ===================================================================== */
+(function(){
+  if(window.__sagaPushLigado)return;window.__sagaPushLigado=true;
+  if(window.top!==window)return;
+  function ir(url){
+    var u;try{u=new URL(String(url||''),location.href);}catch(e){return;}
+    if(u.origin!==location.origin||!/\.html$/.test(u.pathname))return;
+    var id=u.searchParams.get('saga_aviso');
+    if(id&&/^[0-9a-f-]{36}$/i.test(id)){abrirAviso(id,u.href);return;}
+    window.__sagaAvisoAqui=true;
+    if(window.sagaIrPara)window.sagaIrPara(u.href);else location.href=u.href;
+  }
+  try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){
+    var d=e&&e.data;if(d&&d.saga==='push-abrir'&&typeof d.url==='string')ir(d.url);
+  });}catch(e){}
+  async function abrirAviso(id,reserva){
+    window.__sagaAvisoAqui=true;
+    try{
+      for(var i=0;i<100&&!(window.SagaUI&&window.SagaUI.abrirNotificacao&&window._sb&&window.sagaPerfil);i++)await new Promise(function(r){setTimeout(r,100);});
+      if(!window.SagaUI||!window._sb)throw new Error('o SAGA não terminou de abrir');
+      try{await window.sagaPerfil();}catch(e){}
+      var r=await window._sb.from('notificacoes').select('id,tipo,resumo,referencia_tabela,referencia_id,lida,criado_em').eq('id',id).maybeSingle();
+      if(r.error)throw r.error;
+      if(r.data){await window.SagaUI.abrirNotificacao(r.data);return;}
+    }catch(e){try{console.warn('[SAGA] aviso da notificação não abriu: '+(e&&e.message||e));}catch(x){}}
+    if(reserva&&reserva.split('?')[0]!==location.href.split('?')[0]){var u=new URL(reserva);u.searchParams.delete('saga_aviso');location.href=u.href;}
+  }
+  // chegou pela notificação com o SAGA fechado: tira a marca do endereço e abre o aviso
+  try{
+    var aq=new URL(location.href),idAviso=aq.searchParams.get('saga_aviso');
+    if(idAviso){
+      aq.searchParams.delete('saga_aviso');
+      try{history.replaceState(history.state,'',aq.pathname+aq.search+aq.hash);}catch(e){}
+      if(/^[0-9a-f-]{36}$/i.test(idAviso)){
+        var vai=function(){abrirAviso(idAviso,null);};
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vai,{once:true});else vai();
+      }
+    }
+  }catch(e){}
 })();
 
 /* =====================================================================

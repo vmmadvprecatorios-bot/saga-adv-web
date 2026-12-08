@@ -255,6 +255,8 @@ async function rodada(navegador, base, cfg) {
   }
   await page.waitForFunction(() => { const h = document.documentElement.classList; return !h.contains('saga-entrando') && !h.contains('saga-carregando') && document.getElementById('sidebarSaga'); }, null, { timeout: 15000 }).catch(async e => { console.log('    [estado]', await page.evaluate(() => [location.href, document.documentElement.className, !!document.getElementById('sidebarSaga')].join(' | ')), erros.slice(0,5)); throw e; });
   await page.waitForTimeout(1500); // tudo parado (letras, cores, contadores)
+  // 08/12 (bloco 590): SW=1 roda a troca com o service worker das notificações (sw.js) já registrado e no controle
+  if (process.env.SW) await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js', { scope: './' }); await navigator.serviceWorker.ready; });
 
   // regiões medidas: menu lateral (sem a parte de baixo, onde pode haver rolagem) e barra de cima (sem a busca/números)
   const reg = await page.evaluate(() => {
