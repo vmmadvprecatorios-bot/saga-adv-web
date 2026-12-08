@@ -28,9 +28,9 @@ window.SagaChatPacotes = (function(){
     if($('sagaChatPacotesCss')) return;
     var s = document.createElement('style'); s.id = 'sagaChatPacotesCss';
     s.textContent = [
-      '.cp-btn-encaminhar{height:38px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--border-soft,var(--border));background:var(--panel);color:var(--gold-light,var(--gold));font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}',
-      '.cp-btn-encaminhar:hover{border-color:var(--gold)}.cp-btn-encaminhar .cp-rasc{font-size:11px;color:var(--muted)}',
-      '@media(max-width:700px){.cp-btn-encaminhar .cp-txt{display:none}}',
+      '.cp-ico{vertical-align:-2px;margin-right:6px;color:var(--gold-light,var(--gold))}',
+      '.cp-btn-encaminhar{position:relative}.cp-btn-encaminhar[hidden]{display:none!important}',
+      '.cp-btn-encaminhar .cp-rasc{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--gold);display:none}.cp-btn-encaminhar .cp-rasc.tem{display:block}',
       '#cpModal{position:fixed;inset:0;z-index:1300;display:flex;align-items:safe center;justify-content:center;padding:24px 16px;overscroll-behavior:contain;background:color-mix(in srgb,#000 55%,transparent);opacity:0;visibility:hidden;transition:opacity .32s cubic-bezier(.22,.78,.25,1),visibility .32s}',
       '#cpModal [hidden],.cp-cartao [hidden]{display:none!important}',
       '#cpModal.aberto{opacity:1;visibility:visible}#cpModal.sem-movimento{transition:none}',
@@ -63,7 +63,7 @@ window.SagaChatPacotes = (function(){
       '#cpModal .cp-botoes{display:flex;gap:8px;flex-wrap:wrap}',
       '#cpModal .cp-falta{font-size:12px;color:color-mix(in srgb,#eab308 62%,var(--text))}',
       '.cp-cartao{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--border));border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--gold) 6%,var(--panel));max-width:520px;font-size:13px}',
-      '.cp-cartao .cp-c-tit{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '.cp-cartao .cp-c-tit{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cp-cartao .cp-c-nome{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}',
       '.cp-cartao .cp-c-linha{color:var(--muted);font-size:12px;margin-top:2px}',
       '.cp-selo{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid}',
       '.cp-selo.aguarda{color:color-mix(in srgb,#eab308 62%,var(--text));border-color:color-mix(in srgb,#eab308 50%,transparent);background:color-mix(in srgb,#eab308 10%,transparent)}',
@@ -97,7 +97,7 @@ window.SagaChatPacotes = (function(){
     }).join('');
     var pessoas = (p.pessoas || []).map(function(x){ return x.nome + (x.parentesco ? ' (' + x.parentesco + ')' : (x.chave === 't' ? ' (titular)' : '')); }).join(', ');
     return '<div class="cp-cartao" data-saga-sem-placa data-cp-pasta="' + esc(p.id) + '">'
-      + '<div class="cp-c-tit">📁 Documentos de ' + esc(p.cliente || 'cliente') + (p.cliente_codigo ? ' (' + esc(p.cliente_codigo) + ')' : '') + ' ' + selo + '</div>'
+      + '<div class="cp-c-tit"><span class="cp-c-nome">' + ICONE + 'Documentos de ' + esc(p.cliente || 'cliente') + (p.cliente_codigo ? ' (' + esc(p.cliente_codigo) + ')' : '') + '</span>' + selo + '</div>'
       + '<div class="cp-c-linha">' + esc(proc) + ' · ' + n + (n === 1 ? ' arquivo' : ' arquivos') + ' · por ' + esc(p.autor || '') + '</div>'
       + (pessoas ? '<div class="cp-c-linha">Pessoas: ' + esc(pessoas) + '</div>' : '')
       + (p.observacao ? '<div class="cp-c-linha">Observação: ' + esc(p.observacao) + '</div>' : '')
@@ -117,12 +117,14 @@ window.SagaChatPacotes = (function(){
   });
 
   /* ---------------------------------------------------------------- botão na barra do grupo */
+  var ICONE = '<svg class="cp-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 13h5.5M12.5 10.5L15 13l-2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function ligar(cfg){
     G.cfg = cfg || {}; css();
     var anexar = $('btnAnexar'); if(!anexar || $('cpBtnEncaminhar')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'cpBtnEncaminhar'; b.className = 'cp-btn-encaminhar'; b.hidden = true;
-    b.title = 'Encaminhar documentos de um cliente: escolha o cliente, quem é cada pessoa e de quem é cada arquivo';
-    b.innerHTML = '<span aria-hidden="true">📁</span><span class="cp-txt">Encaminhar documentos de um cliente</span><span class="cp-rasc" id="cpBtnRasc"></span>';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'cpBtnEncaminhar'; b.className = 'btn-anexar cp-btn-encaminhar'; b.hidden = true;
+    b.title = 'Encaminhar documentos de um cliente';
+    b.setAttribute('aria-label', 'Encaminhar documentos de um cliente');
+    b.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 13h5.5M12.5 10.5L15 13l-2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cp-rasc" id="cpBtnRasc"></span>';
     anexar.parentNode.insertBefore(b, anexar.nextSibling);
     b.addEventListener('click', function(){ abrir(); });
     atualizarBotao();
@@ -135,7 +137,8 @@ window.SagaChatPacotes = (function(){
     Promise.resolve(sb().rpc('chat_pacote_meu_rascunho', { p_conversa: c.id })).then(function(r){
       var x = $('cpBtnRasc'); if(!x) return;
       if(r.error){ if(/chat_pacote_meu_rascunho/.test(r.error.message || '')){ G.ok = false; b.hidden = true; } return; }
-      var d = r.data; x.textContent = d && d.id ? '· rascunho (' + (d.arquivos || 0) + ')' : '';
+      var d = r.data, tem = !!(d && d.id); x.classList.toggle('tem', tem);
+      b.title = tem ? 'Encaminhar documentos de um cliente (rascunho com ' + (d.arquivos || 0) + ' arquivo(s))' : 'Encaminhar documentos de um cliente';
     });
   }
 
