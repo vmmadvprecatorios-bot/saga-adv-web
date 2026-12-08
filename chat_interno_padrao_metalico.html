@@ -353,6 +353,16 @@
   .acoes-grupo{display:flex;gap:10px;margin-top:18px;}
   .acoes-grupo button{flex:1;padding:10px;border-radius:9px;font-size:12px;font-weight:600;}
   .tag-gestao{font-size:9px;padding:2px 6px;border-radius:5px;margin-left:6px;background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info);font-weight:600;vertical-align:middle;}
+  /* CONVERSA NUNCA PASSA DA TELA (08/12/2026, Dr. Victor: "no celular e na metade da tela não vejo o lado da direita"):
+     link comprido, número ou nome de arquivo sem espaço alargavam a conversa e empurravam a direita para fora. */
+  .chat-area{min-width:0;}
+  .mensagens-scroll{overflow-x:hidden;}
+  .bloco-mensagem{min-width:0;}
+  .bloco-mensagem > *{min-width:0;}
+  .bolha-mensagem{overflow-wrap:anywhere;word-break:break-word;}
+  .anexo-imagem,.anexo-imagem img{max-width:100%;}
+  @media (max-width:1100px){.lista-conversas{width:260px;}.mensagens-scroll{padding:18px 16px;}.bloco-mensagem{max-width:80%;}}
+  @media (max-width:760px){.mensagens-scroll{padding:14px 10px;}.bloco-mensagem{max-width:92%;}}
   @media (max-width:760px){
     .modal-gen-caixa{min-width:0 !important;width:calc(100vw - 32px);}
     .seletor-papel button{padding:4px 6px;}
