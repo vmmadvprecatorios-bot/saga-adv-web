@@ -4,7 +4,7 @@ Sistema do escritório Victor Morais Advocacia. O dono é o Dr. Victor (não té
 
 Quem coordena e revisa o seu trabalho é o Claude. Ele confere o PR, testa e publica. Você **não** publica na `main`.
 
-Desde 12/11/2026 uma conversa do Claude, o **Diário de bordo**, coordena todas as conversas: ela distribui as tarefas e reserva os arquivos de cada uma. Antes de começar, confira na página de continuidade (quadro "Estado agora") quais arquivos estão reservados para outra conversa e não mexa neles.
+Desde 12/11/2026 uma conversa do Claude, o **Diário de bordo** (desde 08/12/2026 a conversa "Saga DV diário de bordo 6", que substitui a 5), coordena todas as conversas: ela distribui as tarefas e reserva os arquivos de cada uma. Antes de começar, confira na página de continuidade (quadro "Estado agora") quais arquivos estão reservados para outra conversa e não mexa neles.
 
 ## Como trabalhar
 1. Crie uma branch própria a partir da `main`: `codex/<assunto-curto>`. Nunca faça push direto na `main`.
