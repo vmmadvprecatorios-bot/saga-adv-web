@@ -7,6 +7,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VMMADV | Processos em Andamento</title>
+<script>/* MODO PLANILHA (08/12, Dr. Victor): a escolha guardada vale ANTES do 1º desenho (nada pisca); saga_modo_planilha.js */
+(function(){try{var q=new URLSearchParams(location.search),f=q.get('fase')||q.get('tela');if(f!=='juridico'&&f!=='captacao')f=localStorage.getItem('saga-processos-fase');if(f!=='juridico'&&f!=='captacao')f='juridico';
+if(localStorage.getItem('saga-modo-planilha-'+f)==='1'){var c=document.documentElement.classList;c.add('sp-modo-planilha');if(localStorage.getItem('saga-modo-planilha-filtros-'+f)==='fechados')c.add('sp-modo-filtros-fechados');}}catch(e){}})();</script>
+<style>
+html.sp-modo-planilha .pr-graficos-secao,html.sp-modo-planilha #painelAcompanhamento,html.sp-modo-planilha #spLotes{display:none!important}
+html.sp-modo-planilha .header-pagina{margin-bottom:10px}
+html.sp-modo-planilha.sp-modo-filtros-fechados #spAbas,html.sp-modo-planilha.sp-modo-filtros-fechados .barra-filtros,html.sp-modo-planilha.sp-modo-filtros-fechados #tagsAtivas{display:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -739,6 +747,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 <script src="saga_fichas.js?v=202612051907"></script>
 <script src="saga_origem.js?v=202612051907"></script>
 <script src="saga_planilha.js?v=202612051907"></script>
+<script src="saga_modo_planilha.js?v=202612051907"></script>
 <script src="saga_recursos.js?v=202612051907"></script>
 <script src="saga_tribunais.js?v=202612051907"></script>
 <script>

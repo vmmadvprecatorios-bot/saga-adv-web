@@ -30,6 +30,18 @@
   var RE_ORG=/(?:^|\s)(PODER JUDICIÁRIO|JUSTIÇA FEDERAL(?: DA \d+ª REGIÃO)?|JUSTIÇA DO TRABALHO|TRIBUNAL (?:REGIONAL FEDERAL DA \d+ª REGIÃO|REGIONAL DO TRABALHO DA \d+ª REGIÃO|REGIONAL ELEITORAL D[EOA] [A-ZÀ-Ú ]{3,25}?(?=\s+\d|\s+[A-ZÀ-Ú][a-zà-ú]|$)|(?:DE JUSTIÇA|SUPERIOR)[^a-zà-ú\d]{0,60}?(?=\s+[A-ZÀ-Ú][a-zà-ú]|\s+\d|$))|Seção Judiciária d[eoa] [A-ZÀ-Ú][\wÀ-ÿ ]{2,30}?(?=\s+(?:\d|[A-ZÀ-Ú]{2}))|Subseção Judiciária d[eoa] [A-ZÀ-Ú][\wÀ-ÿ ]{2,30}?(?=\s+(?:\d|[A-ZÀ-Ú]{2}))|\d{1,3}ª Vara[^.:]{0,80}?(?=\s+(?:PROCESSO|CLASSE|AUTOR|RÉU|N[º°]|PJE|Processo)\b|$)|Juizado Especial[^.:]{0,80}?(?=\s+(?:PROCESSO|CLASSE|AUTOR|RÉU|N[º°]|Processo)\b|$))/g;
   var TITULOS='ATO ORDINATÓRIO|DESPACHO|DECISÃO|SENTENÇA|ACÓRDÃO|EMENTA|INTIMAÇÃO|CERTIDÃO|EDITAL|MANDADO|CITAÇÃO|NOTIFICAÇÃO|TERMO DE AUDIÊNCIA';
   var RE_TIT=new RegExp('(?:^|\\s)((?:'+TITULOS+')(?:\\s+(?:INTERLOCUTÓRIA|TIPO\\s+[A-E]|DE\\s+[A-ZÀ-Ú]{3,}))?)(?=\\s|$)(?!\\s*:)');
+  // 08/12: palavra do título DENTRO de um valor do cabeçalho não é o título do ato
+  // ("CLASSE: CUMPRIMENTO DE SENTENÇA CONTRA A FAZENDA PÚBLICA", "ASSUNTO: REVISÃO DE DECISÃO ADMINISTRATIVA")
+  var RE_PREP=/(?:^|\s)(?:DE|DA|DO|DAS|DOS|E|EM|À|AO|NA|NO|PARA|POR|SEM|COM|CONTRA)\s*$/;
+  function acharTitulo(t){
+    var re=new RegExp(RE_TIT.source,'g'),m;
+    while((m=re.exec(t))){
+      var pos=m.index+(m[0].length-m[1].length);
+      if(RE_PREP.test(t.slice(Math.max(0,pos-12),pos)))continue;
+      return {pos:pos,titulo:m[1]};
+    }
+    return null;
+  }
   // fecho: local e data, juiz, assinatura eletrônica
   var RE_FECHO=/(?:^|\s)((?:[A-ZÀ-Ú][\wÀ-ÿ]+(?:[ -][A-ZÀ-Ú\w][\wÀ-ÿ]*){0,3}(?:\s*[\/-]\s*[A-Z]{2})?\s*,\s*(?:data da assinatura|\d{1,2}(?:º)? de [a-zç]+ de \d{4}|\d{2}\/\d{2}\/\d{4}))|(?:Datad[oa] e )?[Aa]ssinad[oa] eletronicamente|Documento assinado (?:eletronicamente|digitalmente)|(?:Juiz|Juíza)(?:\(a\))?(?: Federal| de Direito| do Trabalho)?(?: Substitut[oa])?(?=\s|$)|(?:JUIZ|JUÍZA)(?:\(A\))?(?: FEDERAL| DE DIREITO| DO TRABALHO)(?: SUBSTITUT[OA])?(?=\s|$)|Desembargador(?:a|\(a\))?(?: Federal)?(?=\s|$)|Diretor(?:a|\(a\))? de Secretaria|Servidor(?:a|\(a\))? da Secretaria|Técnico Judiciário|Analista Judiciário)/g;
   // itens: "1-", "1 -", "1.", "1)", "I -", "II.", "a)"
@@ -75,11 +87,11 @@
   }
   function analisar(texto){
     var t=normalizar(texto);if(!t)return null;
-    var mt=t.match(RE_TIT),cab='',titulo='',corpo=t;
+    var mt=acharTitulo(t),cab='',titulo='',corpo=t;
     if(mt){
-      var pos=mt.index+(mt[0].length-mt[1].length);
+      var pos=mt.pos;
       // só vale como título se vier no primeiro terço (antes disso é o cabeçalho)
-      if(pos<=Math.max(900,t.length*0.4)){cab=t.slice(0,pos).trim();titulo=mt[1].trim();corpo=t.slice(pos+mt[1].length).trim();}
+      if(pos<=Math.max(900,t.length*0.4)){cab=t.slice(0,pos).trim();titulo=mt.titulo.trim();corpo=t.slice(pos+mt.titulo.length).trim();}
     }
     if(!titulo){
       // sem título: o cabeçalho vai até o último rótulo conhecido no começo do texto
@@ -97,7 +109,7 @@
     s.split(new RegExp('['+Q+PAR+']')).forEach(function(b){
       b=b.trim();if(!b)return;
       // título de seção ("I - RELATÓRIO", "II - FUNDAMENTAÇÃO", "3. DISPOSITIVO") em linha própria
-      var ms=b.match(/^((?:[IVX]{1,6}|\d{1,2})\s*[-–—.)]\s*)([A-ZÀ-ÖØ-Þ]{4,}(?:\s+(?:D[AEO]S?|E|[A-ZÀ-ÖØ-Þ]{3,}))*)(?=\s+["“(]?[A-ZÀ-ÖØ-Þ](?:[a-zà-ÿ]|\s)|\s*$)/);
+      var ms=b.match(/^((?:[IVX]{1,6}|\d{1,2})\s*[-–—.)]\s*)([A-ZÀ-ÖØ-Þ]{4,}(?:\s+(?:D[AEO]S?|E|[A-ZÀ-ÖØ-Þ]{3,}))*)(?=\s+["“(]?[A-ZÀ-ÖØ-Þ](?:[a-zà-ÿ]|\s)|\s+(?:\d{1,2}(?:\.\d{1,2})?\s*[-–—.)]|[a-h]\))\s|\s*$)/);
       if(ms){blocos.push({sec:(ms[1]+ms[2]).trim()});b=b.slice(ms[0].length).trim();if(!b)return;}
       paragrafos(b).forEach(function(p){blocos.push(p);});
     });
