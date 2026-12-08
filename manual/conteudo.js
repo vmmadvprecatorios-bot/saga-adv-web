@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.48",
+  versao: "3.49",
   data: "08/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.49", data: "08/12/2026", mudou: "**Abrir em aba nova**: ficha do cliente, tarefa e intimação abrem sempre numa aba nova, em todo o sistema (busca do topo e sino também); em Minhas Tarefas e Intimações o cartão continua abrindo a janela. **Voltar para a tela como estava** agora vale também pelo menu e pelo F5 (limpa no Limpar filtros ou no menu da própria tela). Planilhas: botão **Modo planilha** (só a planilha, menu recolhido) e **Filtros**." },
     { versao: "3.48", data: "08/12/2026", mudou: "Manual em dia com as novidades de 01 a 08/12: **Para aprovar por caso** (Esperando você, Com as agentes, Para protocolar e Sem processo; Por caso, Lista e Quadro; o cartão que expande com a trilha e as decisões; retorno sugerido, documentos da ficha no pacote, onde está a petição aprovada, Já protocolei, Descartar e Renata pausada), **Pedir às agentes**, **Fazer agora e a fila**, **Uso das agentes**, busca e Subir autos em **Autos para baixar**, **Quem faz o quê**; ficha: **pastas por pessoa e por tese e os documentos que faltam** (lista do que cada tese exige e organizar documentos antigos); **Cálculo do PSS em 3 passos** com a SELIC do Banco Central e **Modelos > Cálculos**; **copiar** número, nome e CPF e o **botão do tribunal**; ficha em aba nova pela planilha; Preferências: cores novas, **Metalizado** por cor, claro **papel tingido**, letras legíveis e **papéis de parede** guardados no SAGA (o administrador fixa); botões novos; **texto da intimação organizado**; tela **Atualizações do SAGA**. Prints novos no sistema simulado." },
     { versao: "3.47", data: "02/12/2026", mudou: "Ponto: parte nova **Lançar férias e licenças por período** (Ponto > Cadastro): escolhe a pessoa e o período e o sistema marca todos os dias; dá para editar e desfazer." },
     { versao: "3.46", data: "30/11/2026", mudou: "Rótulos acertados com as telas (revisão de textos)" },
@@ -295,9 +296,21 @@ window.SAGA_MANUAL = {
         { id: "voltar", titulo: "Voltar para a tela como ela estava",
           quando: "Você filtrou uma lista (ex.: só TRF-5), abriu um cliente e quer voltar para a lista do jeito que estava.",
           passos: [
-            "Use o botão de voltar do mouse ou a seta do navegador (com o cadeado aberto).",
-            "Em **Minhas Tarefas**, nas planilhas do **Jurídico** e da **Captação** e em **Intimações**, a tela volta como estava: filtros, busca, página, visão (Kanban, lista) e a rolagem.",
-            "Abrir a tela pelo **menu da esquerda** continua abrindo a lista **limpa** (sem filtro, na ordem de cadastro). O avançar do navegador também volta a tela como estava."
+            "Desde 08/12 a ficha, a tarefa e a intimação abrem numa **aba nova**: a lista nem sai do lugar. Feche a aba nova (ou troque de aba) e a lista está lá, como você deixou.",
+            "Trocou de tela pelo **menu da esquerda**? Volte pelo menu: a tela aparece **como estava** (filtros, busca, página, visão e rolagem). O botão de voltar do mouse, a seta do navegador e o **F5** (atualizar) também trazem a tela como estava.",
+            "Vale em **Minhas Tarefas**, nas planilhas do **Jurídico** e da **Captação**, em **Intimações**, **Para aprovar**, **Autos para baixar**, **Relatórios**, **Parceiros** e nas listas de **Modelos**.",
+            "Quer começar do zero? Clique em [[Limpar filtros]] ou clique no item do menu da **própria tela** em que você já está: ela abre **limpa**.",
+            "Cada aba do navegador lembra a sua tela; uma aba nova começa limpa."
+          ]
+        },
+        { id: "aba_nova", titulo: "Ficha, tarefa e intimação abrem em aba nova",
+          quando: "Sempre que você clica para abrir a ficha de um cliente, uma tarefa ou uma intimação, de qualquer tela (planilha, Painel geral, busca do topo, sino, Agenda, Para aprovar, Pedidos do Saga IA, Relatórios...).",
+          passos: [
+            "O que você clicou abre numa **aba nova** do navegador; a tela de onde você saiu fica na aba dela, parada no mesmo lugar (filtros, página e rolagem).",
+            "Terminou? Feche a aba (Ctrl+W) ou volte para a aba anterior: a lista está como você deixou.",
+            "Em **Minhas Tarefas** e em **Intimações**, clicar no cartão continua abrindo a **janela** por cima da própria lista (Ctrl+clique abre em aba nova).",
+            "Na **Agenda** e na **ficha** (Tarefas e intimações do processo), a tarefa abre em Minhas Tarefas e a intimação em Intimações, numa aba nova, já com o item aberto.",
+            "Se o navegador bloquear a aba nova, o SAGA abre na mesma aba."
           ]
         },
         { id: "ler_pdf", titulo: "Ler um PDF no SAGA: selecionar, copiar e procurar",
@@ -424,7 +437,8 @@ window.SAGA_MANUAL = {
             "Abra **Captação** no menu.",
             "No alto, o painel **Retornos da Captação** mostra os retornos combinados com os clientes: de hoje, atrasados e dos próximos dias. Clique numa ficha para abrir.",
             "Escolha como ver a lista: **Lista** (planilha) ou **Kanban** (cartões por etapa).",
-            "A lista abre sempre limpa: 50 por página, sem filtro, na ordem de cadastro."
+            "Na 1ª vez (ou depois de [[Limpar filtros]]) a lista abre limpa: 50 por página, sem filtro, na ordem de cadastro. Saiu pelo menu e voltou, ou apertou F5? Ela volta como você deixou.",
+            "[[Modo planilha]] (no alto, ao lado de Lista e Kanban): esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha e os filtros. [[Filtros]] recolhe também os filtros. Para sair, clique em [[Sair do modo planilha]]. A escolha fica lembrada."
           ],
           img: "captacao_topo",
           marcas: ["Novo Processo: cadastra cliente e processo.", "Ver em Lista (planilha).", "Ver em Kanban (cartões por etapa).", "Retornos combinados com os clientes."]
@@ -441,7 +455,7 @@ window.SAGA_MANUAL = {
             "**Marcar linhas** (caixinha à esquerda): a barra de baixo traz [[Alterar…]] (põe o mesmo valor numa coluna em todas as marcadas; só quem edita processos), [[Exportar marcados]] (Excel só delas) e, para o administrador, Excluir marcados. No Alterar… o valor começa sem escolha; **deixar vazio** é uma opção à parte e pede confirmação. Se algum não puder ser alterado, a janela fica aberta com a lista (cliente, código e o motivo).",
             "**Captador**: [[Sem captador]] mostra os cartões sem captador com login no SAGA (o captador conta no prêmio e não é distribuído sozinho): o Dr. Victor ou a Hevelyn escolhem o captador na própria célula ou em Distribuir fichas, e o cartão sai da lista. O nome que vinha da planilha antiga fica na coluna **Captador anterior (planilha)**.",
             "**Gráficos** acima da lista: na Captação, **Por etapa** e **Por captador** (clicar numa fatia filtra a lista, com a etiqueta \"Captador: ...\"). [[Ocultar gráficos]] fica lembrado nesta tela.",
-            "**Abrir a ficha**: clique no nome do cliente (Ctrl+clique abre em outra aba). O número do processo aparece sempre inteiro, nunca cortado."
+            "**Abrir a ficha**: clique no nome do cliente; ela abre numa aba nova. O número do processo aparece sempre inteiro, nunca cortado."
           ],
           img: "captacao_lista",
           marcas: ["Gráfico Por captador (clique numa fatia para filtrar).", "Busca da lista (nome, CPF, número ou código).", "Sem captador (N): cartões ainda sem captador com login.", "Com linhas marcadas: Alterar… e Exportar marcados.", "Captador anterior (planilha): o nome que vinha da planilha antiga."],
@@ -807,7 +821,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Em Intimações, clique em [[Andamentos do CNJ]].",
             "Escolha o período (7, 30 ou 90 dias) e, se quiser, **Só os importantes**.",
-            "Clique num andamento para abrir a ficha no processo (Ctrl+clique abre em outra aba).",
+            "Clique num andamento para abrir a ficha no processo (abre numa aba nova).",
             "O robô roda de madrugada. O administrador liga ou desliga o robô, testa a ligação e manda **Carregar tudo agora** por esta janela."
           ],
           img: "andamentos_janela",

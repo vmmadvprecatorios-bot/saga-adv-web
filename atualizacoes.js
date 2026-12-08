@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612081356',itens:[
+{d:'2026-12-08',versao:'202612081407',itens:[
   'Manual do SAGA (versão 3.48): capítulo Para aprovar refeito do jeito novo, por caso (Esperando você, Com as agentes, Para protocolar, Sem processo; o cartão que expande; Pedir às agentes; Fazer agora e a fila; Uso das agentes).',
   'Manual do SAGA: novas partes da ficha sobre as pastas por pessoa e por tese e os documentos que faltam em cada processo.',
   'Manual do SAGA: o Cálculo do PSS em 3 passos, com a SELIC do Banco Central preenchida sozinha, e a pasta Modelos > Cálculos.',
@@ -21,7 +21,8 @@ window.SAGA_ATUALIZACOES=[
   'Ficha do cliente, tarefa e intimação abrem sempre numa aba nova, em todo o sistema (também pela busca do topo e pelo sino): a lista de onde você saiu fica parada no mesmo lugar. Em Minhas Tarefas e em Intimações o cartão continua abrindo a janela por cima.',
   'Trocar de tela pelo menu e voltar traz a tela como estava: filtros, busca, página e rolagem (o F5 também). Para começar do zero, use "Limpar filtros" ou clique no menu da própria tela em que já está.',
   'Planilhas do Jurídico e da Captação: botão "Modo planilha", que esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha; o botão "Filtros" recolhe também os filtros. Sai pelo mesmo botão.',
-  'Texto da intimação: a linha da classe com a palavra "sentença" (ex.: cumprimento de sentença) não é mais cortada, e os itens logo depois de um título de seção ficam em parágrafo próprio.'
+  'Texto da intimação: a linha da classe com a palavra "sentença" (ex.: cumprimento de sentença) não é mais cortada, e os itens logo depois de um título de seção ficam em parágrafo próprio.',
+  'Manual do SAGA (versão 3.49): parte nova "Ficha, tarefa e intimação abrem em aba nova", a volta pelo menu e o Modo planilha.'
 ]},
 {d:'2026-12-05',versao:'202612051907',itens:[
   'Vidro: o fundo animado (brasas, rede de dados, circuito e os outros) não fica mais parado enquanto você mexe o mouse ou rola a tela; ele só anda mais devagar nesses momentos, para a tela continuar leve.',
