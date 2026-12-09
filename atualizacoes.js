@@ -22,7 +22,13 @@ window.SAGA_ATUALIZACOES=[
   'Para aprovar: dentro do caso, os botões levam direto a cada intimação e a cada tarefa daquele caso, e abrem numa aba nova já com a janela do item aberta (antes só abriam a lista de Intimações ou de Tarefas).',
   'Sino: clicar num grupo com vários avisos abre uma listinha com cada aviso; cada um abre a sua tarefa ou intimação numa aba nova e só ele fica como lido. "Abrir a tela e marcar todos como lidos" continua no fim da listinha.',
   'Intimações: o selo "Virou tarefa" do cartão abre a tarefa criada daquela intimação.',
-  'Minhas Tarefas: o atalho que mostra a lista passou a se chamar "Intimações do processo"; a intimação de origem da tarefa continua em "Abrir a intimação", dentro da janela da tarefa.'
+  'Minhas Tarefas: o atalho que mostra a lista passou a se chamar "Intimações do processo"; a intimação de origem da tarefa continua em "Abrir a intimação", dentro da janela da tarefa.',
+  'Ficha do cliente: cartão "Próximo passo deste processo" no alto de cada processo, com o que falta fazer, o prazo, quem faz e quem definiu. Fica amarelo ("revisar") quando chega intimação nova ou andamento importante do tribunal depois dele.',
+  'Ficha: a caixa de comentários virou "o que foi feito" + "próximo passo", com prazo, quem faz e a opção de já criar a tarefa com esse prazo. Atalho "Aguardando o tribunal, conferir em 30 dias".',
+  'Ficha: ao mudar a situação ou a fase, registrar contato ou concluir tarefa ou intimação, abre a janela "Registrar a movimentação" para dizer o que foi feito e o próximo passo. Nos processos ativos do Jurídico o próximo passo é obrigatório.',
+  'Minhas Tarefas e Intimações: ao concluir uma tarefa ou intimação ligada a um processo, a mesma janela pede o que foi feito e o próximo passo.',
+  'Planilha do Jurídico e da Captação: a coluna "Próxima providência" passa a mostrar o próximo passo definido na ficha.',
+  'As agentes (Luísa e Renata) também escrevem o próximo passo quando anotam no processo.',
 ]},
 {d:'2026-12-08',versao:'202612090116',itens:[
   'Aplicativo do SAGA no computador: no Chrome ou no Edge com o modo de abas ligado, a janela do aplicativo ganha uma barra de abas em cima; Ctrl+clique no menu, a ficha, a tarefa e a intimação abrem numa aba nova dentro do próprio aplicativo.',
