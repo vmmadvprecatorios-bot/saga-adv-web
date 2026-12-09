@@ -18,7 +18,11 @@ window.SAGA_ATUALIZACOES=[
   'Radar: os filtros somam entre si e voltam como estavam ao trocar de tela, voltar ou atualizar a página. Cada cartão mostra a sigla do tribunal e o tipo de precedente.',
   'Radar: os links de cada item passam a se chamar "Fonte original" (link oficial) e "Complemento".',
   'Radar: o filtro de precedente passa a chamar a opção de ADI, ADC e ADPF de "Controle de constitucionalidade (ADI, ADC, ADPF)".',
-  'Revisão de segurança das ligações do sistema: os serviços que as telas chamam passam a aceitar pedidos só vindos do próprio site do SAGA, e portas antigas de importação, já sem uso, foram fechadas. Nada muda no uso do dia a dia.'
+  'Revisão de segurança das ligações do sistema: os serviços que as telas chamam passam a aceitar pedidos só vindos do próprio site do SAGA, e portas antigas de importação, já sem uso, foram fechadas. Nada muda no uso do dia a dia.',
+  'Para aprovar: dentro do caso, os botões levam direto a cada intimação e a cada tarefa daquele caso, e abrem numa aba nova já com a janela do item aberta (antes só abriam a lista de Intimações ou de Tarefas).',
+  'Sino: clicar num grupo com vários avisos abre uma listinha com cada aviso; cada um abre a sua tarefa ou intimação numa aba nova e só ele fica como lido. "Abrir a tela e marcar todos como lidos" continua no fim da listinha.',
+  'Intimações: o selo "Virou tarefa" do cartão abre a tarefa criada daquela intimação.',
+  'Minhas Tarefas: o atalho que mostra a lista passou a se chamar "Intimações do processo"; a intimação de origem da tarefa continua em "Abrir a intimação", dentro da janela da tarefa.'
 ]},
 {d:'2026-12-08',versao:'202612090116',itens:[
   'Aplicativo do SAGA no computador: no Chrome ou no Edge com o modo de abas ligado, a janela do aplicativo ganha uma barra de abas em cima; Ctrl+clique no menu, a ficha, a tarefa e a intimação abrem numa aba nova dentro do próprio aplicativo.',
