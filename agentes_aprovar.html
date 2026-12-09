@@ -456,7 +456,7 @@ function htmlEntrega(e){
       (e.versao>1?'<span class="selo">Versão '+esc(e.versao)+'</span>':'')+seloPeca(e)+htmlLigadas(e.intimacoes_ligadas)+'<span class="selo">Entregue em '+esc(dataHoraBR(e.criado_em))+'</span></div>'+
     '</div></div><div class="acoes">'+
     (f?'<a class="lnk" href="'+esc(f)+'">Ficha ↗</a>':'')+
-    (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'">Intimação ↗</a>':'')+
+    (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'" target="_blank" rel="noopener" title="Abre a intimação numa aba nova">Intimação ↗</a>':'')+
     lnkTarefa((e.resultado&&e.resultado.tarefa_id)||(e.peca&&e.peca.tarefa_id),(e.peca&&e.peca.tarefa_id&&!(e.resultado&&e.resultado.tarefa_id))?'Tarefa Protocolar':'Abrir a tarefa')+
     (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Já protocolei</button>':'')+
     (P.dados.pode_aprovar&&e.conteudo&&e.conteudo.juntada&&e.situacao==='executado'?'<button class="btn" type="button" data-separar="'+esc(e.id)+'" title="Desfaz: a intimação volta para a triagem da Luísa como item próprio">Separar</button>':'')+

@@ -172,7 +172,8 @@ async function init(){
   var ok=await SagaIntimacoes.iniciar({sb:_sb,meuId:meuId,ehAdmin:!!(eu.data&&eu.data.eh_administrador),toast:toast,aoMudar:renderTudo});
   if(!ok)return;
   var qs=new URLSearchParams(location.search);
-  if(qs.get('processo_id'))SagaIntimacoes.filtrarProcesso(qs.get('processo_id'));
+  // 09/12: ?processo= também vale (links antigos do Para aprovar mandavam assim e a tela abria a lista inteira)
+  if(qs.get('processo_id')||qs.get('processo'))SagaIntimacoes.filtrarProcesso(qs.get('processo_id')||qs.get('processo'));
   if(qs.get('tribunal'))SagaIntimacoes.filtrarTribunal(qs.get('tribunal'));
   // 17/11 (Dr. Victor): ao VOLTAR para esta tela ela aparece como estava (filtros, visão, rolagem; SagaVolta)
   var voltaIntim=window.SagaVolta?SagaVolta.estado('intimacoes'):null;
@@ -182,7 +183,7 @@ async function init(){
   if(qs.get('intimacao'))SagaIntimacoes.abrir(qs.get('intimacao'));
   // vindo do sino (andamentos do CNJ, bloco 152): abre a janela dos andamentos
   if(qs.get('andamentos')&&window.SagaAndamentos)SagaAndamentos.janela({sb:_sb});
-  if(qs.get('intimacao')||qs.get('processo_id')||qs.get('modo')||qs.get('tribunal')||qs.get('andamentos'))history.replaceState(null,'',location.pathname);
+  if(qs.get('intimacao')||qs.get('processo_id')||qs.get('processo')||qs.get('modo')||qs.get('tribunal')||qs.get('andamentos'))history.replaceState(history.state,'',location.pathname);
 }
 init().catch(function(e){toast('Erro ao abrir as intimações: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'erro');});
 </script>
