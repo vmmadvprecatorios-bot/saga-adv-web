@@ -375,22 +375,23 @@ var AREAS_RADAR=['Tributário','Servidores e precatórios','IRPF','Previdenciár
 /* 09/12/2026 (Dr. Victor): filtros por tribunal, precedente qualificado e reforma tributária.
    A sigla e o precedente vêm do banco (bloco 600: radar_tribunal_sigla / radar_precedente_regra);
    sem o bloco, a tela calcula pela MESMA regra (mudou uma, mudar a outra). */
-var PREC={repercussao_geral:'Repercussão geral (STF)',repetitivo:'Repetitivo (STJ)',sumula:'Súmula',controle:'ADI, ADC ou ADPF (STF)',nenhum:'Sem precedente qualificado'};
-var PREC_CURTO={repercussao_geral:'Repercussão geral',repetitivo:'Repetitivo',sumula:'Súmula',controle:'Controle concentrado'};
-var TRIB_GRUPOS=[['Tribunais superiores',/^(STF|STJ|TST)$/],['Outros tribunais',/^(TNU|TRF\d|TJ[A-Z]{2}|JF|TCU)$/],['Órgãos e normas',/./]];
+var PREC={repercussao_geral:'Repercussão geral (STF)',repetitivo:'Repetitivo (STJ)',sumula:'Súmula',controle:'ADI, ADC ou ADPF (STF)',projeto_lei:'Projeto de lei em tramitação',nenhum:'Sem precedente qualificado'};
+var PREC_CURTO={repercussao_geral:'Repercussão geral',repetitivo:'Repetitivo',sumula:'Súmula',controle:'Controle concentrado',projeto_lei:'Projeto de lei'};
+var TRIB_GRUPOS=[['Tribunais superiores',/^(STF|STJ|TST)$/],['Outros tribunais',/^(TNU|TRF\d|TJ[A-Z]{2}|JF|TCU)$/],['Legislativo',/^(Câmara|Senado|Congresso)$/],['Normas e órgãos',/./]];
 function semAcento(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'');}
 function radarSiglaRegra(p){
   if(!p||!String(p).trim())return null;var t=String(p).replace(/\s*(\(|,|\/| e ).*$/,'').trim()||String(p);var u=semAcento(t).toUpperCase(),m;
   if(/^STF\b/.test(u)||/^SUPREMO/.test(u))return 'STF';if(/^STJ\b/.test(u)||/^SUPERIOR TRIBUNAL DE JUSTICA/.test(u))return 'STJ';if(/^TST\b/.test(u))return 'TST';
   if(/^TNU\b/.test(u)||/^TURMA NACIONAL/.test(u))return 'TNU';if((m=u.match(/^TRF ?-?([1-6])\b/)))return 'TRF'+m[1];if(/^(CARF|CSRF)\b/.test(u))return 'CARF';
   if((m=u.match(/^TJ ?-?([A-Z]{2})\b/)))return 'TJ'+m[1];if(/^TCU\b/.test(u))return 'TCU';if(/^(RFB|RECEITA|COSIT)/.test(u))return 'RFB';if(/^PGFN\b/.test(u))return 'PGFN';
-  if(/^(PGF|AGU)\b/.test(u))return 'AGU';if(/^PGE/.test(u))return 'PGE';if(/^(CONGRESSO|CAMARA|SENADO|LEI)/.test(u))return 'Congresso';
-  if(/^(PODER EXECUTIVO|PRESIDENCIA|MINISTERIO|DOU)/.test(u))return 'Executivo';if(/^CNJ\b/.test(u))return 'CNJ';if(/^CJF\b/.test(u))return 'CJF';
+  if(/^(PGF|AGU)\b/.test(u))return 'AGU';if(/^PGE/.test(u))return 'PGE';if(/^CAMARA/.test(u))return 'Câmara';if(/^SENADO/.test(u))return 'Senado';if(/^(CONGRESSO|LEI)/.test(u))return 'Congresso';
+  if(/^(PLANALTO|PODER EXECUTIVO|PRESIDENCIA|MINISTERIO|DOU|DIARIO OFICIAL)/.test(u))return 'Planalto';if(/^CNJ\b/.test(u))return 'CNJ';if(/^CJF\b/.test(u))return 'CJF';
   if(/^CGIBS\b/.test(u)||/^COMITE GESTOR DO IBS/.test(u))return 'CGIBS';if(/^(CGSN\b|COMITE GESTOR DO SIMPLES)/.test(u))return 'CGSN';if(/^(JUSTICA FEDERAL|JF[A-Z]{0,2}\b)/.test(u))return 'JF';
   return 'Outro';
 }
 function radarPrecRegra(tema,titulo,sigla){
   var x=semAcento(String(tema&&String(tema).trim()?tema:(titulo||''))).toUpperCase(),dono,m;if(!x)return 'nenhum';
+  if(/^(PL|PLP|PLS|PLC|PEC|PDL|MPV?) ?N?[O°º.]* ?[0-9]/.test(x)||/PROJETO DE (LEI|EMENDA)/.test(x))return 'projeto_lei';
   if(/REPERCUSSAO GERAL/.test(x))return 'repercussao_geral';if(/REPETITIVO/.test(x))return 'repetitivo';
   if(/\bTEMAS? [0-9]/.test(x)&&!/RELEVANCIA/.test(x)){m=x.slice(x.search(/\bTEMAS?\b/)).match(/\b(STF|STJ|TNU|TRF|CARF|TST)/);dono=m?m[1]:null;
     if(dono&&dono!=='STF'&&dono!=='STJ')dono='outro';dono=dono||sigla;if(dono==='STF')return 'repercussao_geral';if(dono==='STJ')return 'repetitivo';}
@@ -1034,7 +1035,7 @@ function chipsRadar(r){
 }
 function acoesRadar(r,pequeno){
   var p=T.perm,s=pequeno?' btn-sm':'',h='';
-  if(r.link)h+='<a class="btn'+s+'" href="'+esc(urlSegura(r.link))+'" target="_blank" rel="noopener noreferrer">Fonte oficial</a>';
+  if(r.link)h+='<a class="btn'+s+'" href="'+esc(urlSegura(r.link))+'" target="_blank" rel="noopener noreferrer">Fonte original</a>';
   if(p.editar){
     if(r.status==='novo')h+='<button class="btn'+s+'" type="button" data-rad-st="analise" data-rad="'+r.id+'">Em análise</button>';
     if(r.status!=='incorporado'&&p.criar)h+='<button class="btn btn-ouro'+s+'" type="button" data-rad-inc="'+r.id+'">Incorporar à prateleira</button>';
@@ -1099,7 +1100,7 @@ function verRadar(id){
   $('mdLer').innerHTML='<div class="md-cab"><div>'+chipsRadar(r)+'<h2>'+esc(r.titulo)+'</h2><div class="meta">'+esc([r.tema,r.fonte,r.data?'radar de '+dataBR(r.data):'',CONF[r.confianca]].filter(Boolean).join(' · '))+'</div></div><button class="md-x" type="button" data-fechar="moLer" aria-label="Fechar">✕</button></div>'+
     '<div class="md-corpo">'+bl('O que foi decidido ou está em jogo',r.resumo)+'<div class="blocos">'+bl('Quem pode se beneficiar',r.quem_beneficia)+bl('Como estimar o valor',r.como_estimar)+bl('Prazo ou risco',r.prazo_risco)+bl('Como oferecer ao cliente',r.como_oferecer)+'</div>'+
     (hist.length?'<div class="bloco"><b>Fatos novos (radares seguintes)</b></div><div class="hist">'+hist.map(function(h){return '<div><span>'+dataBR(h.data)+'</span>'+esc(h.texto)+'</div>';}).join('')+'</div>':'')+
-    ((r.link||r.link_extra)?'<div style="display:flex;gap:14px;flex-wrap:wrap">'+(r.link?'<a class="lnk" href="'+esc(urlSegura(r.link))+'" target="_blank" rel="noopener noreferrer">Fonte oficial</a>':'')+(r.link_extra?'<a class="lnk" href="'+esc(urlSegura(r.link_extra))+'" target="_blank" rel="noopener noreferrer">Fonte complementar</a>':'')+'</div>':'')+
+    ((r.link||r.link_extra)?'<div style="display:flex;gap:14px;flex-wrap:wrap">'+(r.link?'<a class="lnk" href="'+esc(urlSegura(r.link))+'" target="_blank" rel="noopener noreferrer">Fonte original</a>':'')+(r.link_extra?'<a class="lnk" href="'+esc(urlSegura(r.link_extra))+'" target="_blank" rel="noopener noreferrer">Complemento</a>':'')+'</div>':'')+
     (prod?'<div class="bloco"><b>Na prateleira</b><div><span class="lnk" data-prod="'+prod.id+'">'+esc(prod.nome)+'</span></div></div>':'')+
     '<p style="font-size:11px;color:var(--muted)">Material informativo do radar; validar com o advogado antes de oferecer ao cliente.</p></div>'+
     '<div class="md-rod"><span class="esq">'+acoesRadar(r,false)+'</span><button class="btn btn-ouro" type="button" data-fechar="moLer">Fechar</button></div>';
@@ -1128,7 +1129,7 @@ function formRadar(id){
     '<div class="campo"><label for="rdRes">O que foi decidido ou está em jogo</label><textarea id="rdRes" rows="4">'+v('resumo')+'</textarea></div>'+
     '<div class="grade2"><div class="campo"><label for="rdQuem">Quem pode se beneficiar</label><textarea id="rdQuem" rows="2">'+v('quem_beneficia')+'</textarea></div><div class="campo"><label for="rdEst">Como estimar o valor</label><textarea id="rdEst" rows="2">'+v('como_estimar')+'</textarea></div>'+
     '<div class="campo"><label for="rdPrazo">Prazo ou risco</label><textarea id="rdPrazo" rows="2">'+v('prazo_risco')+'</textarea></div><div class="campo"><label for="rdOf">Como oferecer ao cliente</label><textarea id="rdOf" rows="2">'+v('como_oferecer')+'</textarea></div></div>'+
-    '<div class="grade3"><div class="campo"><label for="rdLink">Link oficial</label><input id="rdLink" type="url" placeholder="https://..." value="'+v('link')+'"></div><div class="campo"><label for="rdLink2">Link complementar</label><input id="rdLink2" type="url" placeholder="https://..." value="'+v('link_extra')+'"></div><div class="campo"><label for="rdConf">Confiança</label><select id="rdConf"><option value="">Não informada</option>'+Object.keys(CONF).map(function(k){return '<option value="'+k+'"'+(r&&r.confianca===k?' selected':'')+'>'+CONF[k]+'</option>';}).join('')+'</select></div></div>'+
+    '<div class="grade3"><div class="campo"><label for="rdLink">Fonte original (link oficial)</label><input id="rdLink" type="url" placeholder="https://..." value="'+v('link')+'"></div><div class="campo"><label for="rdLink2">Complemento (escritório, portal)</label><input id="rdLink2" type="url" placeholder="https://..." value="'+v('link_extra')+'"></div><div class="campo"><label for="rdConf">Confiança</label><select id="rdConf"><option value="">Não informada</option>'+Object.keys(CONF).map(function(k){return '<option value="'+k+'"'+(r&&r.confianca===k?' selected':'')+'>'+CONF[k]+'</option>';}).join('')+'</select></div></div>'+
     '<div class="grade3"><div class="campo"><label for="rdPrec">Precedente qualificado</label><select id="rdPrec"><option value="">Automático (pelo tema e tribunal)</option>'+Object.keys(PREC).map(function(k){return '<option value="'+k+'"'+(r&&r.precedente_auto===false&&r.precedente===k?' selected':'')+'>'+esc(PREC[k])+'</option>';}).join('')+'</select></div></div>'+
     '<label class="chk"><input type="checkbox" id="rdDest"'+(r&&r.destaque?' checked':'')+'> Destaque</label></div>'+
     '<div class="md-rod"><span class="esq">'+(r&&T.perm.excluir?'<button class="btn btn-perigo" type="button" data-rad-del="'+r.id+'">Excluir</button>':'')+'</span><button class="btn" type="button" data-fechar="moForm">Cancelar</button><button class="btn btn-ouro" type="button" id="rdSalvar">Salvar</button></div>';
