@@ -13,7 +13,7 @@
 (function(){
   'use strict';
   var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
-  var W={dados:null,erro:null,carregando:false,visao:'colab',numero:'',etapa:'',esperando:'',ficha:'',dias:7,busca:'',
+  var W={dados:null,erro:null,carregando:false,visao:'colab',numero:'',etapa:'',etiqueta:'',esperando:'',ficha:'',dias:7,busca:'',
          aberta:null,conv:null,convErro:null,pag:null,ultimaCarga:0,arrastando:null};
   function $(id){return document.getElementById(id);}
   var esc=window.sagaEsc||function(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');};
@@ -38,7 +38,7 @@
   // ---------- carregar ----------
   function filtros(extra){
     var p={periodo_dias:W.dias};
-    if(W.numero)p.numero=W.numero;if(W.etapa)p.etapa=W.etapa;if(W.ficha)p.ficha=W.ficha;
+    if(W.numero)p.numero=W.numero;if(W.etapa)p.etapa=W.etapa;if(W.etiqueta)p.etiqueta=W.etiqueta;if(W.ficha)p.ficha=W.ficha;
     if(W.esperando==='sim')p.esperando='sim';else if(W.esperando)p.esperando='sim',p.minutos=+W.esperando;
     if(W.busca.trim())p.busca=W.busca.trim();
     return Object.assign(p,extra||{});
@@ -103,13 +103,14 @@
       '<input class="ent" id="wqBusca" type="search" autocomplete="off" placeholder="Buscar cliente, código VMM ou telefone" value="'+esc(W.busca)+'">'+
       sel('wqEsperando','Resposta',[['','Todas as conversas'],['sim','Esperando resposta'],['30','Esperando há mais de 30 min'],['60','Esperando há mais de 1 h'],['240','Esperando há mais de 4 h']],W.esperando)+
       sel('wqEtapa','Etapa',[['','Todas as etapas']].concat(et.map(function(e){return [e.id,e.nome+' ('+num(e.quantas)+')'];})),W.etapa)+
+      ((d.etiquetas||[]).length?sel('wqEtiqueta','Etiqueta',[['','Todas as etiquetas']].concat((d.etiquetas||[]).map(function(e){return [e.id,e.nome];})),W.etiqueta):'')+
       sel('wqFicha','Ficha',[['','Com e sem ficha'],['com','Com ficha no SAGA'],['sem','Sem ficha no SAGA']],W.ficha)+
       sel('wqDias','Período',[['1','Hoje'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['180','Últimos 6 meses']],String(W.dias))+
       (temFiltro()?'<button class="btn" type="button" data-wq-limpar>Limpar filtros</button>':'')+
       '</div>';
     function sel(id,rot,ops,v){return '<label class="wq-sel"><span class="sr">'+rot+'</span><select id="'+id+'" aria-label="'+rot+'">'+ops.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>';}
   }
-  function temFiltro(){return !!(W.numero||W.etapa||W.esperando||W.ficha||W.busca.trim()||W.dias!==7);}
+  function temFiltro(){return !!(W.numero||W.etapa||W.etiqueta||W.esperando||W.ficha||W.busca.trim()||W.dias!==7);}
   function htmlCartao(c,arrastavel){
     var esp=c.esperando_desde?desde(c.esperando_desde):0,nv=c.esperando_desde?nivel(esp):'ok';
     var n=numeroDe(c.numero_id);
@@ -119,8 +120,12 @@
       '<div class="wq-nome"><span>'+esc(nomeConv(c))+'</span>'+ficha+'</div>'+
       '<div class="wq-msg">'+(c.ultima_msg_de==='equipe'?'<span class="wq-quem">Equipe:</span> ':'')+esc(c.ultima_msg_resumo||'')+'</div>'+
       '<div class="wq-rod"><span class="wq-esp">'+(c.esperando_desde?'esperando há '+esc(dur(esp)):(c.ultima_msg_de==='equipe'?'respondida':'sem pendência'))+'</span><span>'+esc(hora(c.ultima_msg_em))+'</span></div>'+
-      '<div class="wq-rod2">'+etq+(W.visao!=='colab'&&n?'<span class="wq-de">'+esc(n.nome)+'</span>':'')+'</div>'+
+      '<div class="wq-rod2">'+etq+htmlEtiquetas(c.etiquetas)+(W.visao!=='colab'&&n?'<span class="wq-de">'+esc(n.nome)+'</span>':'')+'</div>'+
     '</div>';
+  }
+  function htmlEtiquetas(ids){
+    var todas=(W.dados&&W.dados.etiquetas)||[];
+    return (ids||[]).map(function(id){var e=todas.find(function(x){return x.id===id;});return e?'<span class="wq-etq tag" style="--etq:'+corOk(e.cor)+'">'+esc(e.nome)+'</span>':'';}).join('');
   }
   function htmlColab(){
     var d=W.dados,ns=(d.numeros||[]).filter(function(n){return !W.numero||n.id===W.numero;});
@@ -228,7 +233,10 @@
       '<div class="wq-cc-etapa"><label for="wqConvEtapa">Etapa</label>'+(org?'<select id="wqConvEtapa">'+et.map(function(e){return '<option value="'+esc(e.id)+'"'+(e.id===c.etapa_id?' selected':'')+'>'+esc(e.nome)+'</option>';}).join('')+'</select>':
         '<span class="wq-etq" style="--etq:'+corOk(c.etapa_cor)+'">'+esc((et.find(function(e){return e.id===c.etapa_id;})||{}).nome||'—')+'</span>')+
       (c.esperando_desde?'<span class="wq-esp-cab wq-'+nivel(desde(c.esperando_desde))+'">esperando resposta há '+esc(dur(desde(c.esperando_desde)))+'</span>':'')+
-      (c.respostas?'<span class="wq-sub">média desta conversa: '+esc(dur(c.resposta_seg_soma/c.respostas))+'</span>':'')+'</div>';
+      (c.respostas?'<span class="wq-sub">média desta conversa: '+esc(dur(c.resposta_seg_soma/c.respostas))+'</span>':'')+'</div>'+
+      (((W.dados&&W.dados.etiquetas)||[]).length?'<div class="wq-cc-etq"><span class="wq-rot">Etiquetas</span>'+(org?((W.dados.etiquetas||[]).map(function(e){var on=(c.etiquetas||[]).indexOf(e.id)>=0;
+        return '<button type="button" class="wq-etq tag pill'+(on?' active':'')+'" style="--etq:'+corOk(e.cor)+'" aria-pressed="'+on+'" data-wq-etqtog="'+esc(e.id)+'">'+esc(e.nome)+'</button>';}).join(''))
+        :(htmlEtiquetas(c.etiquetas)||'<span class="wq-sub">nenhuma</span>'))+'</div>':'');
     var porId={};ms.forEach(function(m){porId[m.meta_msg_id]=m;});
     var h=(W.conv.temMais?'<div class="wq-mais"><button class="btn" type="button" data-wq-antigas>Mostrar mensagens mais antigas</button></div>':'');
     var dia='';
@@ -292,6 +300,16 @@
       toast('Não foi possível mudar a etapa: '+erroTxt(r.error),'error');return false;}
     toast('Etapa: '+(e?e.nome:'mudada')+'.','success');carregar(true);return true;
   }
+  async function trocarEtiqueta(btn){
+    var c=W.conv&&W.conv.conversa;if(!c)return;
+    var id=btn.getAttribute('data-wq-etqtog'),atual=(c.etiquetas||[]).slice(),i=atual.indexOf(id);
+    if(i>=0)atual.splice(i,1);else atual.push(id);
+    btn.classList.toggle('active',i<0);btn.setAttribute('aria-pressed',String(i<0));
+    var r=await window._sb.rpc('whatsapp_conversa_etiquetas',{p_conversa:c.id,p_ids:atual});
+    if(r.error){btn.classList.toggle('active',i>=0);btn.setAttribute('aria-pressed',String(i>=0));toast('Não foi possível mudar a etiqueta: '+erroTxt(r.error),'error');return;}
+    c.etiquetas=atual;var lc=(W.dados.conversas||[]).find(function(x){return x.id===c.id;});if(lc)lc.etiquetas=atual;
+    carregar(true);
+  }
   async function ligarFicha(){
     var c=W.conv&&W.conv.conversa;if(!c)return;
     abrirJanela('Ligar a conversa a uma ficha','<p class="wq-sub">Procure pelo nome, CPF, código VMM ou telefone. A ficha escolhida passa a aparecer nesta conversa.</p>'+
@@ -349,7 +367,7 @@
   var G={aba:'numeros'};
   async function abrirGerenciar(aba){
     G.aba=aba||G.aba;
-    abrirJanela('Números e chaves','<div class="pills" role="tablist">'+[['numeros','Números'],['etapas','Etapas do funil'],['chaves','Chaves da Meta'],['situacao','Situação']].map(function(x){return '<button class="pill'+(G.aba===x[0]?' active':'')+'" type="button" data-wq-gaba="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="wqG" class="wq-g">Carregando…</div>',[['Fechar','fechar']]);
+    abrirJanela('Números e chaves','<div class="pills" role="tablist">'+[['numeros','Números'],['acessos','Quem vê'],['etapas','Etapas do funil'],['etiquetas','Etiquetas'],['chaves','Chaves da Meta'],['situacao','Situação']].map(function(x){return '<button class="pill'+(G.aba===x[0]?' active':'')+'" type="button" data-wq-gaba="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="wqG" class="wq-g">Carregando…</div>',[['Fechar','fechar']]);
     $('wqJanela').querySelector('.md').classList.add('larga');
     await desenharGerenciar();
   }
@@ -367,13 +385,24 @@
         campo('wqNPid','Phone number ID (da Meta)','só números')+campo('wqNWaba','ID da conta WhatsApp (WABA)','só números')+campo('wqNPerfil','Perfil do Chrome deste número','ex.: WhatsApp Ana')+
         '<div class="wq-form-rod"><button class="btn btn-ouro" type="button" data-wq-nsalvar>Salvar número</button><button class="btn" type="button" data-wq-nlimpar>Novo</button></div></div>';
       var t=$('wqNTel');if(t)t.addEventListener('input',function(){var d=t.value.replace(/\D/g,'').slice(0,13);t.value=d.replace(/^(\d{2})(\d{2})(\d{4,5})(\d{4})$/,'$1 $2 $3-$4')||d;});
-    } else if(G.aba==='etapas'){
-      var et=(W.dados&&W.dados.etapas)||[];
-      g.innerHTML='<p class="wq-sub">As colunas do Funil. Renomear e mudar a cor vale na hora; tirar da lista guarda o histórico (as conversas dessa etapa aparecem em "Todas as etapas").</p>'+
+    } else if(G.aba==='acessos'){
+      var eq2=window.sagaEquipe?await window.sagaEquipe():[];
+      var ra=await window._sb.rpc('whatsapp_acessos');
+      if(ra.error){g.innerHTML='<div class="erro-caixa">Não foi possível ler quem vê cada número: '+esc(erroTxt(ra.error))+'</div>';return;}
+      var ac=ra.data||[],ns2=(W.dados&&W.dados.numeros)||[];
+      g.innerHTML='<p class="wq-sub">O senhor e quem tem a permissão "WhatsApp da equipe" (Painel de permissões) veem todos os números. Aqui o senhor libera UM número para uma pessoa, por exemplo, para cobrir uma colega que faltou. Com data, o acesso acaba sozinho no fim do dia.</p>'+
+        (ns2.length?ns2.map(function(n){var da=ac.filter(function(a){return a.numero_id===n.id;});
+          return '<div class="wq-ac"><b>'+esc(n.nome)+'</b> <span class="wq-tel">'+esc(tel(n.telefone))+'</span><div>'+(da.length?da.map(function(a){return '<span class="wq-etq'+(a.vencido?'':' tag')+'" style="--etq:#4b8af5">'+esc(a.nome)+(a.ate?' · até '+esc(new Date(a.ate+'T12:00:00').toLocaleDateString('pt-BR')):'')+(a.vencido?' (venceu)':'')+'</span><button class="ico" type="button" title="Tirar o acesso" aria-label="Tirar o acesso de '+esc(a.nome)+'" data-wq-actirar="'+esc(n.id)+'|'+esc(a.usuario_id)+'">✕</button>';}).join(''):'<span class="wq-sub">Só quem tem a permissão geral.</span>')+'</div>'+
+            '<div class="wq-ac-novo"><select data-wq-acpessoa="'+esc(n.id)+'" aria-label="Pessoa"><option value="">Liberar para…</option>'+eq2.filter(function(u){return u.ativo!==false;}).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.nome_completo)+'</option>';}).join('')+'</select>'+
+            '<input type="date" data-wq-acate="'+esc(n.id)+'" aria-label="Até quando (opcional)"><button class="btn" type="button" data-wq-acsalvar="'+esc(n.id)+'">Liberar</button></div></div>';}).join(''):'<div class="wq-vazio pequeno">Cadastre um número primeiro.</div>');
+    } else if(G.aba==='etapas'||G.aba==='etiquetas'){
+      var ehEtq=G.aba==='etiquetas';
+      var et=(W.dados&&(ehEtq?W.dados.etiquetas:W.dados.etapas))||[];
+      g.innerHTML='<p class="wq-sub">'+(ehEtq?'Etiquetas das conversas: cada conversa pode ter várias. Renomear e mudar a cor vale na hora; tirar da lista guarda o histórico.':'As colunas do Funil (no estilo da Captação). Renomear e mudar a cor vale na hora; tirar da lista guarda o histórico (as conversas dessa etapa aparecem em "Todas as etapas").')+'</p>'+
         et.map(function(e,i){return '<div class="wq-et" data-id="'+esc(e.id)+'"><input type="color" value="'+corOk(e.cor)+'" aria-label="Cor de '+esc(e.nome)+'" data-wq-ecor><input class="ent" value="'+esc(e.nome)+'" maxlength="40" aria-label="Nome da etapa" data-wq-enome>'+
           '<button class="ico" type="button" data-wq-esobe="'+i+'" aria-label="Subir"'+(i?'':' disabled')+'>▲</button><button class="ico" type="button" data-wq-edesce="'+i+'" aria-label="Descer"'+(i<et.length-1?'':' disabled')+'>▼</button>'+
           '<button class="btn" type="button" data-wq-esalvar>Salvar</button><button class="ico" type="button" data-wq-etirar title="Tirar da lista" aria-label="Tirar da lista">✕</button></div>';}).join('')+
-        '<div class="wq-et"><input class="ent" id="wqENova" maxlength="40" placeholder="Nome da etapa nova"><button class="btn btn-ouro" type="button" data-wq-enova>+ Etapa</button></div>';
+        '<div class="wq-et"><input class="ent" id="wqENova" maxlength="40" placeholder="'+(ehEtq?'Nome da etiqueta nova':'Nome da etapa nova')+'"><button class="btn btn-ouro" type="button" data-wq-enova>'+(ehEtq?'+ Etiqueta':'+ Etapa')+'</button></div>';
     } else if(G.aba==='chaves'){
       var r=await window._sb.rpc('whatsapp_chaves_situacao');
       if(r.error){g.innerHTML='<div class="erro-caixa">Não foi possível ler a situação das chaves: '+esc(erroTxt(r.error))+'</div>';return;}
@@ -407,14 +436,14 @@
     $('wqNPid').value=n.meta_phone_number_id||'';$('wqNWaba').value=n.meta_waba_id||'';$('wqNPerfil').value=n.perfil_chrome||'';
   }
   async function etapaAcao(t){
-    var linha=t.closest('.wq-et'),id=linha&&linha.getAttribute('data-id'),r;
+    var linha=t.closest('.wq-et'),id=linha&&linha.getAttribute('data-id'),r,cat=G.aba==='etiquetas'?'whatsapp_etiqueta':'whatsapp_etapa',lista=(G.aba==='etiquetas'?W.dados.etiquetas:W.dados.etapas)||[];
     if(t.hasAttribute('data-wq-enova')){var nm=$('wqENova').value.trim();if(nm.length<2){$('wqJErro').textContent='Escreva o nome da etapa nova.';return;}
-      r=await window._sb.rpc('whatsapp_etapa_salvar',{p_id:null,p_nome:nm,p_cor:null,p_ativo:true});}
-    else if(t.hasAttribute('data-wq-esalvar'))r=await window._sb.rpc('whatsapp_etapa_salvar',{p_id:id,p_nome:linha.querySelector('[data-wq-enome]').value,p_cor:linha.querySelector('[data-wq-ecor]').value,p_ativo:true});
-    else if(t.hasAttribute('data-wq-etirar')){var et0=(W.dados.etapas||[]).find(function(e){return e.id===id;});
-      if(!await confirmar('Tirar a etapa "'+(et0?et0.nome:'')+'" do funil? O histórico fica guardado.'))return;
-      r=await window._sb.rpc('whatsapp_etapa_salvar',{p_id:id,p_nome:null,p_cor:null,p_ativo:false});}
-    else{var ids=(W.dados.etapas||[]).map(function(e){return e.id;}),i=+(t.getAttribute('data-wq-esobe')||t.getAttribute('data-wq-edesce')),j=t.hasAttribute('data-wq-esobe')?i-1:i+1;
+      r=await window._sb.rpc('whatsapp_etapa_salvar',{p_id:null,p_nome:nm,p_cor:null,p_ativo:true,p_categoria:cat});}
+    else if(t.hasAttribute('data-wq-esalvar'))r=await window._sb.rpc('whatsapp_etapa_salvar',{p_id:id,p_nome:linha.querySelector('[data-wq-enome]').value,p_cor:linha.querySelector('[data-wq-ecor]').value,p_ativo:true,p_categoria:cat});
+    else if(t.hasAttribute('data-wq-etirar')){var et0=lista.find(function(e){return e.id===id;});
+      if(!await confirmar((cat==='whatsapp_etiqueta'?'Tirar a etiqueta "':'Tirar a etapa "')+(et0?et0.nome:'')+'" da lista? O histórico fica guardado.'))return;
+      r=await window._sb.rpc('whatsapp_etapa_salvar',{p_id:id,p_nome:null,p_cor:null,p_ativo:false,p_categoria:cat});}
+    else{var ids=lista.map(function(e){return e.id;}),i=+(t.getAttribute('data-wq-esobe')||t.getAttribute('data-wq-edesce')),j=t.hasAttribute('data-wq-esobe')?i-1:i+1;
       var x=ids[i];ids[i]=ids[j];ids[j]=x;r=await window._sb.rpc('whatsapp_etapas_ordenar',{p_ids:ids});}
     if(r.error){$('wqJErro').textContent='Não foi possível mudar as etapas: '+erroTxt(r.error);return;}
     $('wqJErro').textContent='';await carregar(true);desenharGerenciar();
@@ -425,6 +454,17 @@
     document.body.appendChild(d);d.querySelector('[data-n]').focus();
     d.addEventListener('click',function(e){var s=e.target.closest('[data-s]'),n=e.target.closest('[data-n]');if(s||n||e.target===d){d.classList.remove('aberto');setTimeout(function(){d.remove();},300);ok(!!s);}});
   });}
+  async function acessoAcao(t){
+    var r;
+    if(t.hasAttribute('data-wq-actirar')){var pr=t.getAttribute('data-wq-actirar').split('|');
+      if(!await confirmar('Tirar o acesso desta pessoa a este número?'))return;
+      r=await window._sb.rpc('whatsapp_acesso_salvar',{p_numero:pr[0],p_usuario:pr[1],p_ativo:false,p_ate:null,p_pode_responder:false});}
+    else{var nid=t.getAttribute('data-wq-acsalvar'),pes=document.querySelector('[data-wq-acpessoa="'+nid+'"]').value,ate=document.querySelector('[data-wq-acate="'+nid+'"]').value||null;
+      if(!pes){$('wqJErro').textContent='Escolha a pessoa.';return;}
+      r=await window._sb.rpc('whatsapp_acesso_salvar',{p_numero:nid,p_usuario:pes,p_ativo:true,p_ate:ate,p_pode_responder:false});}
+    if(r.error){$('wqJErro').textContent='Não foi possível mudar o acesso: '+erroTxt(r.error);return;}
+    $('wqJErro').textContent='';toast('Acesso atualizado.','success');desenharGerenciar();
+  }
   async function salvarChave(qual){
     var inp=document.querySelector('[data-wq-chave="'+qual+'"]');var v=inp.value.trim();
     if(v.length<16){$('wqJErro').textContent='A chave parece curta demais (mínimo 16 caracteres).';return;}
@@ -443,6 +483,7 @@
     var id=e.target.id;
     if(id==='wqEsperando'){W.esperando=e.target.value;mudouFiltro();}
     else if(id==='wqEtapa'){W.etapa=e.target.value;mudouFiltro();}
+    else if(id==='wqEtiqueta'){W.etiqueta=e.target.value;mudouFiltro();}
     else if(id==='wqFicha'){W.ficha=e.target.value;mudouFiltro();}
     else if(id==='wqDias'){W.dias=+e.target.value||7;mudouFiltro();}
     else if(id==='wqConvEtapa'&&W.aberta){mudarEtapa(W.aberta,e.target.value).then(function(ok){if(ok)carregarConversa(W.aberta,true);});}
@@ -454,7 +495,7 @@
     if(t.hasAttribute('data-wq-visao')){var v=t.getAttribute('data-wq-visao');if(v===W.visao)return;
       document.querySelectorAll('[data-wq-visao]').forEach(function(x){x.classList.toggle('active',x===t);});W.visao=v;if(W.pag)W.pag.inicio();setTimeout(carregar,260);return;}
     if(t.hasAttribute('data-wq-num')){var nu=t.getAttribute('data-wq-num');document.querySelectorAll('[data-wq-num]').forEach(function(x){x.classList.toggle('active',x===t);});W.numero=nu;setTimeout(mudouFiltro,260);return;}
-    if(t.hasAttribute('data-wq-limpar')){W.numero='';W.etapa='';W.esperando='';W.ficha='';W.busca='';W.dias=7;mudouFiltro();return;}
+    if(t.hasAttribute('data-wq-limpar')){W.numero='';W.etapa='';W.etiqueta='';W.esperando='';W.ficha='';W.busca='';W.dias=7;mudouFiltro();return;}
     if(t.hasAttribute('data-wq-abrir')){if(e.target.closest('[data-copiar]'))return;abrirConversa(t.getAttribute('data-wq-abrir'));return;}
     if(t.hasAttribute('data-wq-fechar')){fecharConversa();return;}
     if(t.hasAttribute('data-wq-antigas')){maisAntigas();return;}
@@ -462,6 +503,7 @@
     if(t.hasAttribute('data-wq-arquivo')){try{var u=await urlAssinada(t.getAttribute('data-wq-arquivo'));window.open(window.sagaUrlSegura?window.sagaUrlSegura(u):u,'_blank','noopener');}catch(x){toast('Não foi possível abrir o arquivo: '+x.message,'error');}return;}
     if(t.hasAttribute('data-wq-responder')){var m=$('wqMenuResp');m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden));return;}
     if(t.hasAttribute('data-wq-resp')){responder(t.getAttribute('data-wq-resp'));return;}
+    if(t.hasAttribute('data-wq-etqtog')){trocarEtiqueta(t);return;}
     if(t.hasAttribute('data-wq-ligar')){ligarFicha();return;}
     if(t.hasAttribute('data-wq-cadastrar')){cadastrar();return;}
     if(t.hasAttribute('data-wq-gerenciar')||t.id==='wqGerenciar'){abrirGerenciar('numeros');return;}
@@ -471,6 +513,7 @@
     if(t.hasAttribute('data-wq-nedit')){editarNumero(t.getAttribute('data-wq-nedit'));return;}
     if(t.closest('.wq-et')&&(t.hasAttribute('data-wq-enova')||t.hasAttribute('data-wq-esalvar')||t.hasAttribute('data-wq-etirar')||t.hasAttribute('data-wq-esobe')||t.hasAttribute('data-wq-edesce'))){etapaAcao(t);return;}
     if(t.hasAttribute('data-wq-csalvar')){salvarChave(t.getAttribute('data-wq-csalvar'));return;}
+    if(t.hasAttribute('data-wq-acsalvar')||t.hasAttribute('data-wq-actirar')){acessoAcao(t);return;}
     if(t.hasAttribute('data-wq-j')){var a=t.getAttribute('data-wq-j');if(a==='fechar'){fecharJanela();return;}
       if(_jCb){var msg=await _jCb(a);if(msg){$('wqJErro').textContent=msg;return;}}fecharJanela();return;}
   });
@@ -501,12 +544,12 @@
     if(q.get('visao')&&/^(colab|funil|lista)$/.test(q.get('visao')))W.visao=q.get('visao');
     if(q.get('esperando')==='sim')W.esperando='sim';
     await carregar();
-    if(window.SagaVolta)window.SagaVolta.registrar('whatsapp_equipe',{ler:function(){return {visao:W.visao,numero:W.numero,etapa:W.etapa,esperando:W.esperando,ficha:W.ficha,dias:W.dias,busca:W.busca};},
+    if(window.SagaVolta)window.SagaVolta.registrar('whatsapp_equipe',{ler:function(){return {visao:W.visao,numero:W.numero,etapa:W.etapa,etiqueta:W.etiqueta,esperando:W.esperando,ficha:W.ficha,dias:W.dias,busca:W.busca};},
       aplicar:function(o){aplicarEstado(o,false);},rolagem:['.wq-quadro','.wq-tabela']});
     if(q.get('conversa'))abrirConversa(q.get('conversa'));
   }
   function aplicarEstado(o,antes){
-    o=o||{};W.visao=/^(colab|funil|lista)$/.test(o.visao)?o.visao:'colab';W.numero=o.numero||'';W.etapa=o.etapa||'';W.esperando=o.esperando||'';W.ficha=o.ficha||'';W.dias=+o.dias||7;W.busca=o.busca||'';
+    o=o||{};W.visao=/^(colab|funil|lista)$/.test(o.visao)?o.visao:'colab';W.numero=o.numero||'';W.etapa=o.etapa||'';W.etiqueta=o.etiqueta||'';W.esperando=o.esperando||'';W.ficha=o.ficha||'';W.dias=+o.dias||7;W.busca=o.busca||'';
     if(!antes)carregar();
   }
   window.SagaWhatsappEquipe={iniciar:iniciar,carregar:carregar,abrirConversa:abrirConversa,estado:function(){return W;}};

@@ -25,7 +25,8 @@ const PERMS = (() => { const t = fs.readFileSync(path.join(RAIZ, 'saga_ui.js'), 
 // ---------- dados inventados ----------
 const agora = Date.now(), min = 60000;
 const iso = t => new Date(t).toISOString();
-const ETAPAS = [['e1', 'Novo contato', '#4b8af5'], ['e2', 'Em atendimento', '#2bb3a3'], ['e3', 'Aguardando o cliente', '#e0a93b'], ['e4', 'Documentação pedida', '#c58b2f'], ['e5', 'Virou cliente', '#4cc38a'], ['e6', 'Sem retorno', '#8a94a6']];
+const ETAPAS = [['e1', 'Novo contato', '#4b8af5'], ['e2', 'Em contato', '#2bb3a3'], ['e3', 'Conversando', '#7c6cf0'], ['e4', 'Documentação pedida', '#e0a93b'], ['e5', 'Documentos em mãos', '#c58b2f'], ['e6', 'Virou cliente', '#4cc38a'], ['e7', 'Sem sucesso', '#8a94a6']];
+const ETIQ = [['t1', 'Urgente', '#e5636a'], ['t2', 'Retornar ligação', '#e0a93b'], ['t3', 'Lead de anúncio', '#4b8af5'], ['t4', 'Herdeiro', '#7c6cf0']];
 const NUMS = [['n1', 'Ana · Captação', '5582999990001', 'conectado'], ['n2', 'Bia · Captação', '5582999990002', 'conectado'], ['n3', 'Dani · Jurídico', '5582999990003', 'conectado'], ['n4', 'Carla · Administrativo', '5582999990004', 'desconectado']];
 const NOMES = ['Luiz Gonzaga Ferreira', 'Maria das Dores Lima', null, 'Antônia Ribeiro Santos', 'Pedro Henrique Alves', 'Francisca Moura', 'Raimundo Nonato Silva', 'Sebastião Araújo', 'José Arnaldo Costa', 'Teresa Cristina Gomes',
   'Cliente <img src=x onerror="window.__xss=1"> "aspas" `crase`', null, 'Benedita Souza', 'Joaquim Ferraz', 'Helena Prado', 'Otávio Mendes', 'Rita de Cássia Nunes', 'Severino Lopes'];
@@ -34,7 +35,7 @@ const CONVS = NOMES.map((nome, i) => {
   const esperando = i % 3 !== 2 ? agora - [220, 52, 6, 75, 9, 125, 40, 15][i % 8] * min : null;
   return { id: 'c' + (i + 1), numero_id: NUMS[i % 4][0], wa_id: '55829' + String(88880000 + i * 37).padStart(8, '0'), nome_perfil: nome ? null : 'Perfil ' + (i + 1), nome_agenda: null,
     pessoa_id: nome ? 'pes' + i : null, pessoa_nome: nome, pessoa_codigo: nome ? 'VMM-' + String(1000 + i * 311).padStart(5, '0') : null, pessoa_varias: 0,
-    etapa_id: ETAPAS[i % 6][0], etapa_nome: ETAPAS[i % 6][1], etapa_cor: ETAPAS[i % 6][2],
+    etapa_id: ETAPAS[i % 7][0], etapa_nome: ETAPAS[i % 7][1], etapa_cor: ETAPAS[i % 7][2], etiquetas: i % 4 === 0 ? ['t1'] : (i % 5 === 0 ? ['t3', 't4'] : []),
     ultima_msg_em: iso(esperando || agora - (30 + i * 7) * min), ultima_msg_de: esperando ? 'cliente' : 'equipe', ultima_msg_resumo: MSGS[i % MSGS.length], esperando_desde: esperando ? iso(esperando) : null, respostas: 3, media_seg: 600 };
 });
 const chamadas = [];
@@ -44,6 +45,7 @@ function painel(p) {
   if (p.etapa) cs = cs.filter(c => c.etapa_id === p.etapa);
   if (p.esperando === 'sim') cs = cs.filter(c => c.esperando_desde);
   if (p.minutos) cs = cs.filter(c => c.esperando_desde && agora - Date.parse(c.esperando_desde) > p.minutos * min);
+  if (p.etiqueta) cs = cs.filter(c => (c.etiquetas || []).includes(p.etiqueta));
   if (p.ficha) cs = cs.filter(c => (p.ficha === 'com') === !!c.pessoa_id);
   if (p.busca) cs = cs.filter(c => (c.pessoa_nome || c.nome_perfil || '').toLowerCase().includes(p.busca.toLowerCase()));
   cs.sort((a, b) => (a.esperando_desde || 'z').localeCompare(b.esperando_desde || 'z'));
@@ -54,6 +56,7 @@ function painel(p) {
       mais_antiga: CONVS.filter(c => c.numero_id === id && c.esperando_desde).map(c => c.esperando_desde).sort()[0] || null,
       conversas_hoje: 12 + id.charCodeAt(1), recebidas_hoje: 40 + id.charCodeAt(1), respondidas_hoje: 20, media_hoje_seg: 600 + id.charCodeAt(1) * 9, media_7d_seg: 1200 })),
     etapas: ETAPAS.map(([id, nome, cor]) => ({ id, nome, cor, quantas: cs.filter(c => c.etapa_id === id).length })),
+    etiquetas: ETIQ.map(([id, nome, cor]) => ({ id, nome, cor })),
     porta: { ultimo_recebimento_em: iso(agora - 2 * min), ultimo_erro: null, ligado: true }, pode: { organizar: true, gerenciar: true } };
 }
 function conversa(id) {
@@ -82,6 +85,9 @@ function rpc(nome, corpo) {
     case 'whatsapp_painel': return painel(corpo.p || {});
     case 'whatsapp_conversa': return conversa(corpo.p_conversa);
     case 'whatsapp_conversa_etapa': { const c = CONVS.find(x => x.id === corpo.p_conversa); const e = ETAPAS.find(x => x[0] === corpo.p_etapa); if (c && e) { c.etapa_id = e[0]; c.etapa_nome = e[1]; c.etapa_cor = e[2]; } return null; }
+    case 'whatsapp_conversa_etiquetas': { const c = CONVS.find(x => x.id === corpo.p_conversa); if (c) c.etiquetas = corpo.p_ids; return null; }
+    case 'whatsapp_acessos': return [{ numero_id: 'n1', usuario_id: 'p9', nome: 'Colaboradora Inventada', ate: '2026-12-10', pode_responder: false, vencido: false }];
+    case 'whatsapp_acesso_salvar': return null;
     case 'whatsapp_chaves_situacao': return { app_secret: '…a1b2', verify_token: null, token: '…9z8y' };
     case 'whatsapp_saude': return { config: { ultimo_recebimento_em: iso(agora - 2 * min) }, erros_24h: 1, eventos: [{ em: iso(agora - 2 * min), tipo: 'recebido', ok: true, detalhe: 'novas 3, repetidas 0, ignoradas 0, erros 0' }, { em: iso(agora - 70 * min), tipo: 'midia', ok: false, detalhe: 'Mídia não baixada: Meta respondeu 404 ao baixar a mídia' }] };
     default: return null;
@@ -147,6 +153,9 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   confere('mídia com erro aparece com o motivo', /não foi baixado \(Meta respondeu 404/.test(await page.textContent('#wqConvCorpo')));
   confere('foto carregada pelo link assinado', await page.$eval('#wqConvCorpo img', i => i.complete && i.naturalWidth > 0).catch(() => false));
   confere('rodapé diz só leitura', /Só leitura/.test(await page.textContent('#wqConvRod')));
+  await page.click('[data-wq-etqtog="t2"]'); await page.waitForTimeout(500);
+  const ue = chamadas.filter(c => c[0] === 'whatsapp_conversa_etiquetas').pop();
+  confere('etiqueta liga na conversa', ue && ue[1].p_ids.includes('t2') && ue[1].p_ids.includes('t1'), ue && ue[1]);
   await page.click('[data-wq-responder]');
   confere('menu Responder com as 2 opções', (await page.$$('#wqMenuResp [data-wq-resp]')).length === 2);
   await foto(page, '2_conversa_aberta');
@@ -155,7 +164,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   confere('Esc fecha a conversa', !(await page.$('#wqConversa.aberto')));
   // funil
   await page.click('[data-wq-visao="funil"]'); await page.waitForSelector('.wq-quadro.funil'); await page.waitForTimeout(400);
-  confere('funil com 6 etapas', (await page.$$('.wq-quadro.funil .wq-col')).length === 6);
+  confere('funil com 7 etapas (estilo Captação)', (await page.$$('.wq-quadro.funil .wq-col')).length === 7);
   const cartao = await page.$('.wq-quadro.funil [data-wq-etapa="e1"] .wq-card');
   const idc = await cartao.getAttribute('data-wq-abrir');
   await page.dragAndDrop('.wq-quadro.funil [data-wq-etapa="e1"] .wq-card[data-wq-abrir="' + idc + '"]', '.wq-quadro.funil [data-wq-etapa="e4"] header');
@@ -183,6 +192,12 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   await page.click('#wqGerenciar'); await page.waitForSelector('#wqG table');
   confere('janela Números e chaves abre no meio', await page.evaluate(() => { const r = document.querySelector('#wqJanela .md').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 20; }));
   await foto(page, '5_numeros');
+  await page.click('[data-wq-gaba="acessos"]'); await page.waitForSelector('.wq-ac');
+  confere('Quem vê mostra o acesso com prazo', (await page.textContent('#wqG')).includes('Colaboradora Inventada · até 10/12/2026'));
+  await page.selectOption('[data-wq-acpessoa="n2"]', 'p1'); await page.click('[data-wq-acsalvar="n2"]'); await page.waitForTimeout(400);
+  const ua = chamadas.filter(c => c[0] === 'whatsapp_acesso_salvar').pop();
+  confere('liberar número para uma pessoa', ua && ua[1].p_numero === 'n2' && ua[1].p_usuario === 'p1' && ua[1].p_ativo === true, ua && ua[1]);
+  await foto(page, '5b_quem_ve');
   await page.click('[data-wq-gaba="chaves"]'); await page.waitForSelector('[data-wq-chave]');
   confere('chaves mostram só o fim', /…a1b2/.test(await page.textContent('#wqG')) && /não cadastrada/.test(await page.textContent('#wqG')));
   await page.click('[data-wq-gaba="situacao"]'); await page.waitForSelector('.wq-erro-l');
