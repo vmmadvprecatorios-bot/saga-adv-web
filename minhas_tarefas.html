@@ -2545,7 +2545,7 @@ function htmlAtalhosLigacao(proc, opts){
   }
   var id = encodeURIComponent(proc.id), h = '';
   if(podeVerFichaTarefas) h += '<a class="atalho-lig" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id=' + id + '" title="Abrir a ficha do cliente neste processo (Ctrl+clique abre em outra aba)">Ficha ↗</a>';
-  if(podeVerIntimacoesTarefas) h += '<a class="atalho-lig" href="monitoramento_multi_oab.html?processo_id=' + id + '" title="Ver as intimações deste processo (Ctrl+clique abre em outra aba)">Intimações ↗</a>';
+  if(podeVerIntimacoesTarefas) h += '<a class="atalho-lig" href="monitoramento_multi_oab.html?processo_id=' + id + '" title="Lista das intimações deste processo (a intimação de origem da tarefa abre pelo &quot;Abrir a intimação&quot;)">Intimações do processo ↗</a>';
   if(opts.tarefas) h += '<a class="atalho-lig" href="minhas_tarefas.html?processo=' + id + '" title="Ver todas as tarefas deste processo (Ctrl+clique abre em outra aba)">Tarefas do processo ↗</a>';
   return h ? '<div class="atalhos-lig">' + h + '</div>' : '';
 }
@@ -5096,6 +5096,7 @@ async function mostrarOrigemIntimacao(idTarefa){
   el.style.display = 'none'; el.innerHTML = '';
   try{
     var r = await _sb.from('intimacoes').select('id,tipo_documento,tipo_comunicacao,data_disponibilizacao,tribunal').eq('tarefa_id', idTarefa).limit(1);
+    if(r.error) throw r.error;
     var i = r.data && r.data[0];
     if(!i || tarefaEmEdicaoId !== idTarefa) return;
     var d = String(i.data_disponibilizacao || '').slice(0,10).split('-');
@@ -5103,7 +5104,12 @@ async function mostrarOrigemIntimacao(idTarefa){
       '<span>Veio da intimação <b>' + escaparHtml((i.tipo_documento || i.tipo_comunicacao || 'Intimação') + (d.length === 3 ? ' de ' + d[2] + '/' + d[1] + '/' + d[0] : '') + (i.tribunal ? ' (' + i.tribunal + ')' : '')) + '</b>. ' +
       '<a href="monitoramento_multi_oab.html?intimacao=' + encodeURIComponent(i.id) + '" style="color:inherit;font-weight:700;text-decoration:underline">Abrir a intimação</a></span>';
     el.style.display = 'flex';
-  }catch(e){}
+  }catch(e){
+    // 09/12: erro sempre à vista (antes ficava calado e a pessoa não achava a intimação de origem)
+    if(tarefaEmEdicaoId !== idTarefa) return;
+    el.innerHTML = '<span>Não consegui conferir se esta tarefa veio de uma intimação: ' + escaparHtml((window.sagaErroBanco ? window.sagaErroBanco(e) : (e && e.message)) || 'erro desconhecido') + '</span>';
+    el.style.display = 'flex';
+  }
 }
 // 02/12 (Dr. Victor pelo Diário 5): janela da tarefa enxuta. À vista: título, tipo/processo, descrição, responsável,
 // prazo e etiqueta. Em "Mais opções" (sagaRecolher): coluna, situação, prioridade, subtarefas, anexos, outros responsáveis, compartilhar.
