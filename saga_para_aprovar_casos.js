@@ -522,13 +522,48 @@
      para eu ver qual é a proposta delas"): o conteúdo do caso entra DENTRO do cartão (um aberto por vez), sem trocar de
      tela nem pôr entrada no histórico. A "Conversa do caso" saiu (a ida e volta com as agentes confundia); os recados
      continuam em Mais > Todos os recados. */
+  /* 09/12 (Dr. Victor: "clico no botão das intimações do cartão e ele só me leva para as intimações ou tarefas, não abre a
+     intimação nem a tarefa"): causa: o botão "Intimações ↗" mandava ?processo= (a tela de Intimações só entende
+     ?processo_id= e ?intimacao=) e "Tarefas ↗" só filtrava a lista. Agora o cartão aponta para a INTIMAÇÃO e a TAREFA
+     do próprio caso (aba nova, já com a janela aberta); a lista do processo fica só quando o caso não tem nenhuma. */
+  function itensDoCaso(c){
+    var intim = [], tar = [], vi = {}, vt = {};
+    function addI(id, data, rot){ if(!id || vi[id]) return; vi[id] = 1; intim.push({ id: id, data: data || null, rot: rot || '' }); }
+    function addT(id, rot){ if(!id || vt[id]) return; vt[id] = 1; tar.push({ id: id, rot: rot || '' }); }
+    function lig(l){ (Array.isArray(l) ? l : []).forEach(function(x){
+      var id = x && (x.intimacao_id || (/intima/i.test(String(x.origem || x.tipo || '')) ? x.origem_id : null)); addI(id, x && x.data); }); }
+    c.pend.concat(c.aju, c.pecas, c.dec).forEach(function(e){
+      addI(e.intimacao_id, e.data_disponibilizacao || (e.conteudo && e.conteudo.data_disponibilizacao));
+      lig(e.intimacoes_ligadas);
+      if(e.peca) lig(e.peca.intimacoes_ligadas);
+      addT(e.resultado && e.resultado.tarefa_id, 'Tarefa');
+      addT(e.peca && e.peca.tarefa_id, 'Tarefa Protocolar');
+      addT(e.tarefa_id, 'Tarefa');
+    });
+    c.prot.forEach(function(k){ addT(k.tarefa_id, 'Tarefa Protocolar'); addI(k.intimacao_id); });
+    return { intim: intim, tar: tar };
+  }
+  function lnksItensCaso(c){
+    var it = itensDoCaso(c), h = '', MAX = 4;
+    var aba = ' target="_blank" rel="noopener"';
+    it.intim.slice(0, MAX).forEach(function(x, i){
+      var rot = it.intim.length === 1 ? 'Intimação' : 'Intimação ' + (x.data ? 'de ' + dBR(x.data) : (i + 1));
+      h += '<a class="lnk" href="monitoramento_multi_oab.html?intimacao=' + encodeURIComponent(x.id) + '"' + aba + ' title="Abre esta intimação numa aba nova">' + esc(rot) + ' ↗</a>';
+    });
+    if(!it.intim.length || it.intim.length > MAX) h += '<a class="lnk" href="monitoramento_multi_oab.html?processo_id=' + encodeURIComponent(c.pid) + '"' + aba + ' title="Lista das intimações deste processo">' + (it.intim.length ? 'Todas as intimações' : 'Intimações do processo') + ' ↗</a>';
+    it.tar.slice(0, MAX).forEach(function(x, i){
+      var rot = x.rot || 'Tarefa'; if(it.tar.length > 1 && rot === 'Tarefa') rot = 'Tarefa ' + (i + 1);
+      h += '<a class="lnk" href="minhas_tarefas.html?tarefa=' + encodeURIComponent(x.id) + '"' + aba + ' title="Abre esta tarefa numa aba nova">' + esc(rot) + ' ↗</a>';
+    });
+    h += '<a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '"' + aba + ' title="Lista das tarefas deste processo">' + (it.tar.length ? 'Todas as tarefas' : 'Tarefas do processo') + ' ↗</a>';
+    return h;
+  }
   function corpoCaso(c){
     var P = window.P, pode = P.dados && P.dados.pode_aprovar;
     var f = c.pessoa_id ? FICHA + '?pessoa_id=' + encodeURIComponent(c.pessoa_id) + '&processo_id=' + encodeURIComponent(c.pid) : null;
     var entAnexar = c.pend[0] || c.dec[0] || null;
     var h = htmlErros() + '<div class="cx-exp-lnk">' + (f ? '<a class="lnk" href="' + esc(f) + '" target="_blank" rel="noopener">Ficha ↗</a>' : '') +
-      '<a class="lnk" href="monitoramento_multi_oab.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener">Intimações ↗</a>' +
-      '<a class="lnk" href="minhas_tarefas.html?processo=' + encodeURIComponent(c.pid) + '" target="_blank" rel="noopener">Tarefas ↗</a>' +
+      lnksItensCaso(c) +
       (pode && entAnexar ? '<button class="btn" type="button" data-cx-anexar="' + esc(entAnexar.id) + '">Anexar autos</button>' : '<a class="lnk" href="autos_baixar.html">Autos para baixar ↗</a>') + '</div>';
     h += '<div class="cx-trilha" aria-label="Etapas do caso">' + ['autos', 'estrategia', 'peticao', 'protocolo', 'relatorio'].map(function(k){
       var e = c.est[k]; return '<div class="cx-et ' + e + '"><div class="n">' + ETAPA_NOME[k] + '</div><div class="s">' + (e === 'f' ? '✓ ' : '') + esc(c.txt[k] || '—') + '</div></div>'; }).join('') + '</div>';

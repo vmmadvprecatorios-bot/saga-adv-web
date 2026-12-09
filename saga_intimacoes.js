@@ -661,7 +661,7 @@
       htmlLuisa(i)+
       (i.resumo&&!opc.compacto?'<div class="si-res">'+esc(resumoCurto(i.resumo))+'</div>':'')+
       '<div class="si-rod">'+etiquetaSituacao(i)+
-        (i.triagem==='tarefa'?'<span class="si-tag" style="--c:#4b8af5">Virou tarefa</span>':i.triagem==='vista'?'<span class="si-tag" style="--c:#8a94a8">Vista</span>':'')+
+        (i.triagem==='tarefa'?(i.tarefa_id&&S.pode.verTarefas?'<a class="si-tag si-lig" data-lig style="--c:#4b8af5" href="minhas_tarefas.html?tarefa='+encodeURIComponent(i.tarefa_id)+'" title="Abre a tarefa criada desta intimação numa aba nova">Virou tarefa ↗</a>':'<span class="si-tag" style="--c:#4b8af5">Virou tarefa</span>'):i.triagem==='vista'?'<span class="si-tag" style="--c:#8a94a8">Vista</span>':'')+
         (i.etiqueta?'<span class="si-tag" style="--c:'+esc(i.etiqueta_cor||corEtiqueta(i.etiqueta))+'">'+esc(i.etiqueta)+'</span>':'')+
         seloPrazo(u)+
         (i.processo_id?(S.pode.verFicha?'<a class="si-tag si-lig" data-lig style="--c:#2fae7a" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(i.processo_id)+'" title="Abrir a ficha do cliente (Ctrl+clique abre em outra aba)">Ficha ↗</a>':'<span class="si-tag" style="--c:#2fae7a">Na ficha do cliente</span>')+

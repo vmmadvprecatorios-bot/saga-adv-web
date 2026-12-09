@@ -23,7 +23,7 @@ const PAUSA_MS = 2000;        // pausa entre consultas: o DataJud responde 429 (
 const ESPERA_429_MS = 15_000; // espera inicial depois de um 429 sem Retry-After (dobra a cada nova recusa)
 const TENTATIVAS_429 = 2;     // depois disso a rodada para e o resto fica para a próxima
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://vmmadvprecatorios-bot.github.io" /* 09/12/2026: só o site do SAGA (antes "*") */,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-saga-chave",
 };
 const URL_SB = Deno.env.get("SUPABASE_URL")!;

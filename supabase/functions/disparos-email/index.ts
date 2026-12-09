@@ -23,7 +23,7 @@ import "./layout.js";
 const Layout = (globalThis as any).SagaEmailLayout;
 
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://vmmadvprecatorios-bot.github.io" /* 09/12/2026: só o site do SAGA (antes "*") */,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-saga-chave",
 };
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
