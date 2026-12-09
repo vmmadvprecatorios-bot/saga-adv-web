@@ -16,7 +16,9 @@ window.SAGA_ATUALIZACOES=[
   'Radar: filtro por precedente (repercussão geral, repetitivo, súmula, ADI ou ADPF, projeto de lei em tramitação ou sem precedente) e o impacto (positivo, negativo, neutro) agora mostra a quantidade de cada um.',
   'Radar: botão "Reforma tributária" para ver só os itens da reforma, e "Limpar filtros" quando houver algum filtro ligado.',
   'Radar: os filtros somam entre si e voltam como estavam ao trocar de tela, voltar ou atualizar a página. Cada cartão mostra a sigla do tribunal e o tipo de precedente.',
-  'Radar: os links de cada item passam a se chamar "Fonte original" (link oficial) e "Complemento".'
+  'Radar: os links de cada item passam a se chamar "Fonte original" (link oficial) e "Complemento".',
+  'Radar: o filtro de precedente passa a chamar a opção de ADI, ADC e ADPF de "Controle de constitucionalidade (ADI, ADC, ADPF)".',
+  'Revisão de segurança das ligações do sistema: os serviços que as telas chamam passam a aceitar pedidos só vindos do próprio site do SAGA, e portas antigas de importação, já sem uso, foram fechadas. Nada muda no uso do dia a dia.'
 ]},
 {d:'2026-12-08',versao:'202612090116',itens:[
   'Aplicativo do SAGA no computador: no Chrome ou no Edge com o modo de abas ligado, a janela do aplicativo ganha uma barra de abas em cima; Ctrl+clique no menu, a ficha, a tarefa e a intimação abrem numa aba nova dentro do próprio aplicativo.',

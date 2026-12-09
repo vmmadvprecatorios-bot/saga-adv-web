@@ -38,7 +38,10 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const t = (url.searchParams.get("t") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
   if (t.length < 20) return resposta(calendarioDeErro("link inválido"));
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || null;
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response("Use GET.", { status: 405 });
+  // 09/12/2026 (revisão de segurança): o endereço vem do cabeçalho que o Cloudflare escreve (cf-connecting-ip), que quem
+  // chama não consegue forjar; o x-forwarded-for só como reserva. Serve para o aviso "aberto de mais de 5 lugares".
+  const ip = ((req.headers.get("cf-connecting-ip") || "").trim() || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()).slice(0, 60) || null;
   const r = await admin.rpc("agenda_ics_dados", { p_token: t, p_ip: ip });
   if (r.error) return resposta(calendarioDeErro("erro ao ler a agenda (" + (r.error.code || "banco") + "); o SAGA tenta de novo na próxima leitura"));
   const d = r.data || {};

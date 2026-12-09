@@ -18,7 +18,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import nodemailer from "npm:nodemailer@7.0.11"; // 22/11: 6.9.16 tinha falhas conhecidas (laudo de segurança)
 
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://vmmadvprecatorios-bot.github.io" /* 09/12/2026: só o site do SAGA (antes "*") */,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };

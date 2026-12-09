@@ -17,7 +17,7 @@ import { ErroRadar, Imap, guardarSenha, traduzir, entrar, buscar, metadados, cor
 const MAX_POR_RODADA = 80;          // e-mails novos abertos por rodada (o resto fica para a próxima)
 const MAX_TAMANHO = 8 * 1024 * 1024; // e-mail maior que isso não é aberto (fica na lista de erros)
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://vmmadvprecatorios-bot.github.io" /* 09/12/2026: só o site do SAGA (antes "*") */,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-saga-chave",
 };
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });

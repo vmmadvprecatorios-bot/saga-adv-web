@@ -3,7 +3,8 @@
 //
 // Chamadas:
 //  - rotina (a cada hora, pelo agendador do banco): cabeçalho x-saga-chave = chave do cofre do banco;
-//    só busca nos horários de configuracoes_sistema.extra.monitoramento_horas (padrão 7h e 13h), de segunda a sexta.
+//    busca nos horários de configuracoes_sistema.extra.monitoramento_horas (padrão: de hora em hora, das 6h às 22h),
+//    TODOS os dias, inclusive sábado, domingo e feriado (pedido do Dr. Victor em 09/11: antes pulava o fim de semana).
 //  - manual (pela tela, "Buscar agora"): quem tem monitoramento_oab.gerenciar; acao "buscar", opcional config_id.
 // Primeira busca de cada OAB traz os últimos 30 dias como "histórica" (sem tarefa nem aviso);
 // as seguintes olham os últimos dias e criam tarefa + aviso para cada intimação nova (gatilho no banco).
@@ -11,8 +12,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const TZ = "America/Maceio";
 const API = "https://comunicaapi.pje.jus.br/api/v1/comunicacao";
+const HORAS_PADRAO = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://vmmadvprecatorios-bot.github.io" /* 09/12/2026: só o site do SAGA (antes "*") */,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-saga-chave",
 };
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -131,11 +133,12 @@ async function buscar(configId?: string) {
   return resultado;
 }
 
+// Todos os dias da semana (o CNJ também publica no fim de semana e no feriado); só confere se a hora está na lista
 async function rotina() {
-  const { hora, semana } = agoraLocal();
+  const { hora } = agoraLocal();
   const sis = await admin.from("configuracoes_sistema").select("extra").maybeSingle();
-  const horas: number[] = (sis.data?.extra?.monitoramento_horas || [7, 13]).map(Number);
-  if (semana === "Sat" || semana === "Sun" || !horas.includes(hora)) return { hora, busca: false };
+  const horas: number[] = (sis.data?.extra?.monitoramento_horas || HORAS_PADRAO).map(Number);
+  if (!horas.includes(hora)) return { hora, busca: false };
   return { hora, busca: true, resultado: await buscar() };
 }
 

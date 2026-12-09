@@ -28,7 +28,7 @@ const COR_STATUS: Record<string, [string, string]> = {
   "Abonado": ["#E0F2FE", "#0369A1"], "Folga compensatória": ["#E0F2FE", "#0369A1"], "Folga concedida": ["#EDE9FE", "#6D28D9"], "Em andamento": ["#FEF9C3", "#A16207"], "Aguardando entrada": ["#FEF9C3", "#A16207"],
 };
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://vmmadvprecatorios-bot.github.io" /* 09/12/2026: só o site do SAGA (antes "*") */,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-saga-chave",
 };
 
