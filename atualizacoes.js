@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-08',versao:'202612082147',itens:[
+{d:'2026-12-08',versao:'202612090116',itens:[
+  'Aplicativo do SAGA no computador: no Chrome ou no Edge com o modo de abas ligado, a janela do aplicativo ganha uma barra de abas em cima; Ctrl+clique no menu, a ficha, a tarefa e a intimação abrem numa aba nova dentro do próprio aplicativo.',
   'O SAGA agora pode ser instalado como aplicativo: no iPhone pelo Safari (Compartilhar > Adicionar à Tela de Início) e no computador pelo ícone de instalar na barra de endereço do Chrome ou do Edge. O ícone é o escudo VM do escritório.',
   'Notificações no celular e no computador, mesmo com o SAGA fechado: em Configurações > Preferências > Avisos e sons, "Notificações neste aparelho" > Ativar. Chegam os mesmos avisos do sino (ou só os grupos que você escolher), e tocar no aviso abre a tela dele.',
   'No mesmo lugar: "Enviar um teste para mim" e a lista dos seus aparelhos, com o botão de desligar cada um.',
