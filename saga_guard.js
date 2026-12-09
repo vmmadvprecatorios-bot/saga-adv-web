@@ -1602,6 +1602,7 @@
    ===================================================================== */
 (function(){
   if(window.sagaAbrirNovaAba)return;
+  window.sagaAppComAbas=function(){try{return matchMedia('(display-mode: tabbed)').matches;}catch(e){return false;}};
   window.sagaAppNoCelular=function(){
     try{var app=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
       return app&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(pointer: fine)').matches;}catch(e){return false;}
@@ -1620,6 +1621,8 @@
     // 08/12 (bloco 590): no APLICATIVO do celular (instalado pela Tela de Início) não há abas: abrir "aba nova" levaria
     // ao Safari/Chrome, fora do app e sem o login; lá abre na mesma janela. Idem ao chegar pelo toque numa notificação.
     if(window.__sagaAvisoAqui||window.sagaAppNoCelular()){location.href=abs;return false;}
+    // 08/12 (Dr. Victor): aplicativo do computador COM ABAS (modo "tabbed" do Chrome/Edge): a aba nova abre DENTRO do app
+    if(window.sagaAppComAbas()){var wa=null;try{wa=window.open(abs,'_blank');}catch(e){}if(wa){try{wa.opener=null;}catch(e){}return true;}location.href=abs;return false;}
     var w=null;try{w=window.open('about:blank','_blank');}catch(e){}
     if(w){
       try{w.opener=null;}catch(e){}
@@ -1645,6 +1648,7 @@
     var a=e.target&&e.target.closest&&e.target.closest('a[href]');
     if(!a||a.hasAttribute('download')||a.hasAttribute('data-saga-mesma-aba'))return;
     if((a.getAttribute('target')||'').toLowerCase()!=='_blank'||!window.sagaEhItem(a.href))return;
+    if(window.sagaAppComAbas())return; // app com abas: o próprio navegador abre a aba dentro do app
     e.preventDefault();window.sagaAbrirNovaAba(a.href);
   },false);
 })();
