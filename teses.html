@@ -191,6 +191,9 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
 .kpi b{display:block;font-size:20px;font-family:'Cormorant Garamond',serif}
 .kpi span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
 .radar{display:flex;flex-direction:column;gap:10px}
+.rad-atalhos{margin:-4px 0 12px;flex-wrap:wrap}
+.chip.prec{color:var(--text);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+@media(max-width:600px){#aba-radar .barra .sel{max-width:none;flex:1 1 calc(50% - 8px);min-width:0}#aba-radar .barra .busca{flex:1 1 100%}}
 .rad{border:1px solid var(--border-soft);border-radius:14px;background:var(--panel);padding:13px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;cursor:pointer;transition:border-color .2s}
 .rad:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 .rad h3{font-size:14px;font-weight:700;line-height:1.35}
@@ -307,7 +310,12 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
       <select class="sel" id="fImpacto" aria-label="Impacto"><option value="">Qualquer impacto</option><option value="positivo">Positivo para o escritório</option><option value="negativo">Negativo (atenção)</option><option value="neutro">Neutro</option></select>
       <select class="sel" id="fTipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="oportunidade">Oportunidades</option><option value="observacao">Em observação</option><option value="atencao">Atenção do escritório</option></select>
       <select class="sel" id="fArea" aria-label="Área"></select>
+      <select class="sel" id="fTrib" aria-label="Tribunal ou órgão"></select>
+      <select class="sel" id="fPrec" aria-label="Precedente qualificado"></select>
+      <button class="pill" type="button" id="fRT" aria-pressed="false" title="Itens com chave rt- ou título começando por 'Reforma tributária'">Reforma tributária<b id="fRTn"></b></button>
+      <button class="btn btn-sm" type="button" id="radarLimpar" style="display:none">Limpar filtros</button>
     </div>
+    <div class="abas rad-atalhos" id="radarTribAtalhos" aria-label="Atalhos de tribunal"></div>
     <div class="graf-bloco" id="grafRad"></div>
     <div id="radarConteudo"></div>
   </section>
@@ -356,7 +364,7 @@ window._sb=_sb;
    Quem mexe: administrador ou quem tem Teses e oportunidades = Editar / Admin total no Painel.
    ===================================================================== */
 var T={aba:'atualizacoes',perm:{ver:true,criar:false,editar:false,excluir:false,admin:false},eu:null,teses:[],areas:[],cat:[],posts:[],lidos:{},produtos:[],arquivos:[],radar:[],radarHist:[],pessoas:{},
-  tese:'',sit:'',busca:'',prodSit:'',area:'',esfera:'',pessoa:'',buscaProd:'',radarSt:'novo',buscaRadar:'',fFase:'',fImpacto:'',fTipo:'',fArea:'',ordem:{},
+  tese:'',sit:'',busca:'',prodSit:'',area:'',esfera:'',pessoa:'',buscaProd:'',radarSt:'novo',buscaRadar:'',fFase:'',fImpacto:'',fTipo:'',fArea:'',fTrib:'',fPrec:'',fRT:false,ordem:{},
   vis:{atualizacoes:'blog',prateleira:'cartoes',radar:'cartoes'}};
 var RADAR_ST=[['novo','Novos'],['analise','Em análise'],['incorporado','Incorporados'],['descartado','Descartados'],['','Todos']];
 var FASE={julgado:'Já julgado',a_julgar:'Vai ser julgado',em_andamento:'Em andamento',norma:'Norma',outro:'Outro'};
@@ -364,6 +372,33 @@ var TIPO={oportunidade:'Oportunidade',observacao:'Em observação',atencao:'Aten
 var IMPACTO={positivo:'Positivo',negativo:'Negativo',neutro:'Neutro'};
 var CONF={alto:'Confiança alta',medio:'Confiança média',baixo:'Confiança baixa'};
 var AREAS_RADAR=['Tributário','Servidores e precatórios','IRPF','Previdenciário e saúde','Outras'];
+/* 09/12/2026 (Dr. Victor): filtros por tribunal, precedente qualificado e reforma tributária.
+   A sigla e o precedente vêm do banco (bloco 600: radar_tribunal_sigla / radar_precedente_regra);
+   sem o bloco, a tela calcula pela MESMA regra (mudou uma, mudar a outra). */
+var PREC={repercussao_geral:'Repercussão geral (STF)',repetitivo:'Repetitivo (STJ)',sumula:'Súmula',controle:'ADI, ADC ou ADPF (STF)',nenhum:'Sem precedente qualificado'};
+var PREC_CURTO={repercussao_geral:'Repercussão geral',repetitivo:'Repetitivo',sumula:'Súmula',controle:'Controle concentrado'};
+var TRIB_GRUPOS=[['Tribunais superiores',/^(STF|STJ|TST)$/],['Outros tribunais',/^(TNU|TRF\d|TJ[A-Z]{2}|JF|TCU)$/],['Órgãos e normas',/./]];
+function semAcento(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function radarSiglaRegra(p){
+  if(!p||!String(p).trim())return null;var t=String(p).replace(/\s*(\(|,|\/| e ).*$/,'').trim()||String(p);var u=semAcento(t).toUpperCase(),m;
+  if(/^STF\b/.test(u)||/^SUPREMO/.test(u))return 'STF';if(/^STJ\b/.test(u)||/^SUPERIOR TRIBUNAL DE JUSTICA/.test(u))return 'STJ';if(/^TST\b/.test(u))return 'TST';
+  if(/^TNU\b/.test(u)||/^TURMA NACIONAL/.test(u))return 'TNU';if((m=u.match(/^TRF ?-?([1-6])\b/)))return 'TRF'+m[1];if(/^(CARF|CSRF)\b/.test(u))return 'CARF';
+  if((m=u.match(/^TJ ?-?([A-Z]{2})\b/)))return 'TJ'+m[1];if(/^TCU\b/.test(u))return 'TCU';if(/^(RFB|RECEITA|COSIT)/.test(u))return 'RFB';if(/^PGFN\b/.test(u))return 'PGFN';
+  if(/^(PGF|AGU)\b/.test(u))return 'AGU';if(/^PGE/.test(u))return 'PGE';if(/^(CONGRESSO|CAMARA|SENADO|LEI)/.test(u))return 'Congresso';
+  if(/^(PODER EXECUTIVO|PRESIDENCIA|MINISTERIO|DOU)/.test(u))return 'Executivo';if(/^CNJ\b/.test(u))return 'CNJ';if(/^CJF\b/.test(u))return 'CJF';
+  if(/^CGIBS\b/.test(u)||/^COMITE GESTOR DO IBS/.test(u))return 'CGIBS';if(/^(CGSN\b|COMITE GESTOR DO SIMPLES)/.test(u))return 'CGSN';if(/^(JUSTICA FEDERAL|JF[A-Z]{0,2}\b)/.test(u))return 'JF';
+  return 'Outro';
+}
+function radarPrecRegra(tema,titulo,sigla){
+  var x=semAcento(String(tema&&String(tema).trim()?tema:(titulo||''))).toUpperCase(),dono,m;if(!x)return 'nenhum';
+  if(/REPERCUSSAO GERAL/.test(x))return 'repercussao_geral';if(/REPETITIVO/.test(x))return 'repetitivo';
+  if(/\bTEMAS? [0-9]/.test(x)&&!/RELEVANCIA/.test(x)){m=x.slice(x.search(/\bTEMAS?\b/)).match(/\b(STF|STJ|TNU|TRF|CARF|TST)/);dono=m?m[1]:null;
+    if(dono&&dono!=='STF'&&dono!=='STJ')dono='outro';dono=dono||sigla;if(dono==='STF')return 'repercussao_geral';if(dono==='STJ')return 'repetitivo';}
+  if(/\bSUMULA/.test(x))return 'sumula';if(/\b(ADIS?|ADCS?|ADPFS?|ADOS?)\b/.test(x))return 'controle';return 'nenhum';
+}
+function radarSigla(r){if(r.tribunal_sigla!==undefined)return r.tribunal_sigla||'';return radarSiglaRegra(r.tribunal)||'';}
+function radarPrec(r){if(r.precedente)return r.precedente;return radarPrecRegra(r.tema,r.titulo,radarSiglaRegra(r.tribunal));}
+function radarRT(r){return /^rt-/i.test(r.chave||'')||/^reforma tribut[aá]ria\b/i.test(String(r.titulo||'').trim());}
 var ICO={
   blog:'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="14" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>',
   tempo:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 4v16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="7" r="2" fill="currentColor"/><circle cx="6" cy="16" r="2" fill="currentColor"/><path d="M11 7h9M11 16h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -504,7 +539,7 @@ function contar(lista,fn){var o={};lista.forEach(function(x){[].concat(fn(x)).fo
 function itensDe(o,rot,cor,filtro){return Object.keys(o).map(function(k){return {r:rot?rot(k):k,v:o[k],c:cor?cor(k):'',f:filtro?filtro(k):''};});}
 
 
-var GRAF_SEL={prodSit:'filtroProdSit',area:'filtroArea',esfera:'filtroEsfera',pessoa:'filtroPessoa',fTipo:'fTipo',fImpacto:'fImpacto',fArea:'fArea',sit:'filtroSit',tese:'filtroTese'};
+var GRAF_SEL={prodSit:'filtroProdSit',area:'filtroArea',esfera:'filtroEsfera',pessoa:'filtroPessoa',fTipo:'fTipo',fImpacto:'fImpacto',fArea:'fArea',fTrib:'fTrib',fPrec:'fPrec',sit:'filtroSit',tese:'filtroTese'};
 function filtrarPeloGrafico(s){
   var i=String(s).indexOf(':');if(i<0)return;var campo=s.slice(0,i),v=s.slice(i+1);
   T[campo]=T[campo]===v?'':v;var sel=GRAF_SEL[campo]&&$(GRAF_SEL[campo]);if(sel)sel.value=T[campo];
@@ -528,6 +563,8 @@ function graficosRadar(){
     graficoBarras('Por tipo',itensDe(contar(base,function(r){return r.tipo;}),function(k){return TIPO[k]||k;},null,function(k){return 'fTipo:'+k;})),
     graficoBarras('Impacto para o escritório',itensDe(contar(base,function(r){return r.impacto;}),function(k){return IMPACTO[k]||k;},function(k){return cores[k];},function(k){return 'fImpacto:'+k;})),
     graficoBarras('Por área',itensDe(contar(base,function(r){return r.area;}),null,null,function(k){return 'fArea:'+k;})),
+    graficoBarras('Por tribunal ou órgão',itensDe(contar(base,radarSigla),null,null,function(k){return 'fTrib:'+k;})),
+    graficoBarras('Precedente qualificado',itensDe(contar(base,radarPrec),function(k){return PREC[k]||k;},null,function(k){return 'fPrec:'+k;})),
     graficoBarras('Situação no radar',itensDe(contar(base,function(r){return r.status;}),function(k){var x=RADAR_ST.find(function(s){return s[0]===k;});return x?x[1]:k;},null,function(k){return 'radarSt:'+k;}))
   ]);
 }
@@ -951,20 +988,49 @@ async function excluirProduto(id){
 }
 
 /* ---------- radar ---------- */
-function radarFiltrado(comStatus){
+function radarFiltrado(comStatus,ignorar){
   var b=norm(T.buscaRadar);
   return T.radar.filter(function(r){
     if(comStatus!==false&&T.radarSt&&r.status!==T.radarSt)return false;
-    if(T.fFase&&(T.fFase==='pendente'?(r.fase!=='a_julgar'&&r.fase!=='em_andamento'):r.fase!==T.fFase))return false;if(T.fImpacto&&r.impacto!==T.fImpacto)return false;if(T.fTipo&&r.tipo!==T.fTipo)return false;if(T.fArea&&r.area!==T.fArea)return false;
-    if(b&&norm([r.titulo,r.fonte,r.resumo,r.tema,r.tribunal,r.area,r.quem_beneficia].join(' ')).indexOf(b)<0)return false;return true;
+    if(T.fFase&&(T.fFase==='pendente'?(r.fase!=='a_julgar'&&r.fase!=='em_andamento'):r.fase!==T.fFase))return false;if(ignorar!=='fImpacto'&&T.fImpacto&&r.impacto!==T.fImpacto)return false;if(T.fTipo&&r.tipo!==T.fTipo)return false;if(T.fArea&&r.area!==T.fArea)return false;
+    if(ignorar!=='fTrib'&&T.fTrib&&radarSigla(r)!==T.fTrib)return false;if(ignorar!=='fPrec'&&T.fPrec&&radarPrec(r)!==T.fPrec)return false;if(ignorar!=='fRT'&&T.fRT&&!radarRT(r))return false;
+    if(b&&norm([r.titulo,r.fonte,r.resumo,r.tema,r.tribunal,radarSigla(r),r.area,r.quem_beneficia].join(' ')).indexOf(b)<0)return false;return true;
   });
+}
+/* contagem de cada opção com os OUTROS filtros (o próprio filtro não conta) */
+function contarRadar(campo,fn){var c={};radarFiltrado(false,campo).forEach(function(r){var k=fn(r);c[k]=(c[k]||0)+1;});return c;}
+function radarTemFiltro(){return !!(T.buscaRadar||T.fFase||T.fImpacto||T.fTipo||T.fArea||T.fTrib||T.fPrec||T.fRT);}
+function desenharFiltrosRadar(){
+  var ct=contarRadar('fTrib',radarSigla),tot=0;Object.keys(ct).forEach(function(k){tot+=ct[k];});
+  var sigs=Object.keys(ct).filter(function(k){return k;});if(T.fTrib&&sigs.indexOf(T.fTrib)<0)sigs.push(T.fTrib);
+  var ordem=function(a,b){return (ct[b]||0)-(ct[a]||0)||a.localeCompare(b);},usados={};
+  var h='<option value="">Todos os tribunais ('+tot+')</option>';
+  TRIB_GRUPOS.forEach(function(g){var l=sigs.filter(function(k){return !usados[k]&&g[1].test(k);}).sort(ordem);if(!l.length)return;l.forEach(function(k){usados[k]=1;});
+    h+='<optgroup label="'+esc(g[0])+'">'+l.map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' ('+(ct[k]||0)+')</option>';}).join('')+'</optgroup>';});
+  if(ct[''])h+='<option value="__sem" disabled>Sem tribunal informado ('+ct['']+')</option>';
+  $('fTrib').innerHTML=h;$('fTrib').value=T.fTrib;
+  var cp=contarRadar('fPrec',radarPrec),tp=0;Object.keys(cp).forEach(function(k){tp+=cp[k];});
+  $('fPrec').innerHTML='<option value="">Qualquer precedente ('+tp+')</option>'+Object.keys(PREC).map(function(k){return '<option value="'+k+'">'+esc(PREC[k])+' ('+(cp[k]||0)+')</option>';}).join('');$('fPrec').value=T.fPrec;
+  var ci=contarRadar('fImpacto',function(r){return r.impacto;}),ti=0;Object.keys(ci).forEach(function(k){ti+=ci[k];});
+  var NI={positivo:'Positivo para o escritório',negativo:'Negativo (atenção)',neutro:'Neutro'};
+  $('fImpacto').innerHTML='<option value="">Qualquer impacto ('+ti+')</option>'+Object.keys(NI).map(function(k){return '<option value="'+k+'">'+NI[k]+' ('+(ci[k]||0)+')</option>';}).join('');$('fImpacto').value=T.fImpacto;
+  var nrt=radarFiltrado(false,'fRT').filter(radarRT).length;
+  $('fRT').classList.toggle('active',!!T.fRT);$('fRT').setAttribute('aria-pressed',T.fRT?'true':'false');$('fRTn').textContent=nrt;
+  var at=['STF','STJ'].concat(sigs.filter(function(k){return k!=='STF'&&k!=='STJ';}).sort(ordem).slice(0,6));
+  $('radarTribAtalhos').innerHTML='<button class="pill'+(!T.fTrib?' active':'')+'" type="button" data-trib="">Todos<b>'+tot+'</b></button>'+at.map(function(k){return '<button class="pill'+(T.fTrib===k?' active':'')+'" type="button" data-trib="'+esc(k)+'">'+esc(k)+'<b>'+(ct[k]||0)+'</b></button>';}).join('');
+  $('radarLimpar').style.display=radarTemFiltro()?'':'none';
+}
+function limparFiltrosRadar(){
+  T.buscaRadar='';T.fFase='';T.fImpacto='';T.fTipo='';T.fArea='';T.fTrib='';T.fPrec='';T.fRT=false;T.radarSt='novo';
+  $('buscaRadar').value='';['fFase','fTipo','fArea'].forEach(function(i){$(i).value='';});desenharRadar();
 }
 function chipsRadar(r){
   return '<div class="chips">'+(r.destaque?'<span class="chip dest">★ Destaque</span>':'')+
     '<span class="chip">'+esc(TIPO[r.tipo]||r.tipo)+'</span>'+
     '<span class="chip jul">'+esc(FASE[r.fase]||r.fase)+(r.data_julgamento?' · '+dataBR(r.data_julgamento):'')+'</span>'+
     '<span class="chip '+(r.impacto==='positivo'?'pos':r.impacto==='negativo'?'neg':'')+'">'+esc(IMPACTO[r.impacto]||'')+'</span>'+
-    (r.area?'<span class="chip">'+esc(r.area)+'</span>':'')+(r.tribunal?'<span class="chip">'+esc(r.tribunal)+'</span>':'')+'</div>';
+    (r.area?'<span class="chip">'+esc(r.area)+'</span>':'')+(radarSigla(r)?'<span class="chip" title="'+esc(r.tribunal||'')+'">'+esc(radarSigla(r))+'</span>':'')+
+    (PREC_CURTO[radarPrec(r)]?'<span class="chip prec">'+esc(PREC_CURTO[radarPrec(r)])+'</span>':'')+'</div>';
 }
 function acoesRadar(r,pequeno){
   var p=T.perm,s=pequeno?' btn-sm':'',h='';
@@ -987,6 +1053,7 @@ function desenharRadar(){
     ['positivo','Oportunidades positivas',base.filter(function(r){return r.impacto==='positivo';}).length],
     ['negativo','Atenção (negativos)',base.filter(function(r){return r.impacto==='negativo';}).length]];
   $('radarKpis').innerHTML=k.map(function(x){var at=(x[0]==='julgado'&&T.fFase==='julgado')||(x[0]==='pendente'&&T.fFase==='pendente')||(x[0]===T.fImpacto);return '<div class="kpi'+(at?' ativo':'')+'" data-kpi="'+x[0]+'"><b>'+x[2]+'</b><span>'+x[1]+'</span></div>';}).join('');
+  desenharFiltrosRadar();
   var cont={};base.forEach(function(r){cont[r.status]=(cont[r.status]||0)+1;});cont['']=base.length;
   var v=T.vis.radar;
   $('radarStatus').style.display=v==='kanban'?'none':'';
@@ -1062,6 +1129,7 @@ function formRadar(id){
     '<div class="grade2"><div class="campo"><label for="rdQuem">Quem pode se beneficiar</label><textarea id="rdQuem" rows="2">'+v('quem_beneficia')+'</textarea></div><div class="campo"><label for="rdEst">Como estimar o valor</label><textarea id="rdEst" rows="2">'+v('como_estimar')+'</textarea></div>'+
     '<div class="campo"><label for="rdPrazo">Prazo ou risco</label><textarea id="rdPrazo" rows="2">'+v('prazo_risco')+'</textarea></div><div class="campo"><label for="rdOf">Como oferecer ao cliente</label><textarea id="rdOf" rows="2">'+v('como_oferecer')+'</textarea></div></div>'+
     '<div class="grade3"><div class="campo"><label for="rdLink">Link oficial</label><input id="rdLink" type="url" placeholder="https://..." value="'+v('link')+'"></div><div class="campo"><label for="rdLink2">Link complementar</label><input id="rdLink2" type="url" placeholder="https://..." value="'+v('link_extra')+'"></div><div class="campo"><label for="rdConf">Confiança</label><select id="rdConf"><option value="">Não informada</option>'+Object.keys(CONF).map(function(k){return '<option value="'+k+'"'+(r&&r.confianca===k?' selected':'')+'>'+CONF[k]+'</option>';}).join('')+'</select></div></div>'+
+    '<div class="grade3"><div class="campo"><label for="rdPrec">Precedente qualificado</label><select id="rdPrec"><option value="">Automático (pelo tema e tribunal)</option>'+Object.keys(PREC).map(function(k){return '<option value="'+k+'"'+(r&&r.precedente_auto===false&&r.precedente===k?' selected':'')+'>'+esc(PREC[k])+'</option>';}).join('')+'</select></div></div>'+
     '<label class="chk"><input type="checkbox" id="rdDest"'+(r&&r.destaque?' checked':'')+'> Destaque</label></div>'+
     '<div class="md-rod"><span class="esq">'+(r&&T.perm.excluir?'<button class="btn btn-perigo" type="button" data-rad-del="'+r.id+'">Excluir</button>':'')+'</span><button class="btn" type="button" data-fechar="moForm">Cancelar</button><button class="btn btn-ouro" type="button" id="rdSalvar">Salvar</button></div>';
   fechar('moLer');abrir('moForm');
@@ -1069,6 +1137,7 @@ function formRadar(id){
     var t=function(i){return $(i).value.trim()||null;};
     var d={titulo:$('rdTit').value.trim(),tipo:$('rdTipo').value,fase:$('rdFase').value,impacto:$('rdImp').value,area:t('rdArea'),tribunal:t('rdTrib'),data_julgamento:t('rdJul'),tema:t('rdTema'),fonte:t('rdFonte'),data:t('rdData'),
       resumo:$('rdRes').value.trim(),quem_beneficia:t('rdQuem'),como_estimar:t('rdEst'),prazo_risco:t('rdPrazo'),como_oferecer:t('rdOf'),link:t('rdLink'),link_extra:t('rdLink2'),confianca:t('rdConf'),destaque:$('rdDest').checked};
+    if(r?('precedente_auto' in r):(T.radar[0]&&('precedente_auto' in T.radar[0])))d.precedente=t('rdPrec');
     if(!d.titulo){toast('Escreva o título.');return;}
     if((d.link&&!/^https:\/\//i.test(d.link))||(d.link_extra&&!/^https:\/\//i.test(d.link_extra))){toast('Os links precisam começar com https://');return;}
     this.disabled=true;var q=r?await _sb.from('radar_oportunidades').update(d).eq('id',r.id):await _sb.from('radar_oportunidades').insert(d);this.disabled=false;
@@ -1178,7 +1247,10 @@ function ligar(){
     else if(v==='prox'){T.vis.radar='agenda';guardarVis();desenharVisoes();}
     T.radarSt='';desenharRadar();});
   $('buscaRadar').addEventListener('input',deb(function(v){T.buscaRadar=v;desenharRadar();}));
-  [['fFase','fFase'],['fImpacto','fImpacto'],['fTipo','fTipo'],['fArea','fArea']].forEach(function(x){$(x[0]).addEventListener('change',function(){T[x[1]]=this.value;desenharRadar();});});
+  $('fRT').addEventListener('click',function(){T.fRT=!T.fRT;desenharRadar();});
+  $('radarLimpar').addEventListener('click',limparFiltrosRadar);
+  $('radarTribAtalhos').addEventListener('click',function(e){var b=e.target.closest('[data-trib]');if(!b)return;var v=b.dataset.trib;T.fTrib=(v&&T.fTrib===v)?'':v;desenharRadar();});
+  [['fFase','fFase'],['fImpacto','fImpacto'],['fTipo','fTipo'],['fArea','fArea'],['fTrib','fTrib'],['fPrec','fPrec']].forEach(function(x){$(x[0]).addEventListener('change',function(){T[x[1]]=this.value;desenharRadar();});});
   $('radarConteudo').addEventListener('change',function(e){var s=e.target.closest('select[data-rad-cel]');if(s)statusRadar(s.dataset.radCel,s.value);});
   ligarKanban($('radarConteudo'),'data-kb-rad',function(id,dest){statusRadar(id,dest);});
   document.addEventListener('click',async function(e){
@@ -1219,6 +1291,12 @@ async function init(){
   if(window.SagaBaseDevedores)await SagaBaseDevedores.liberar();
   var q=new URLSearchParams(location.search);var a=q.get('aba');if(a==='base'&&$('abaBase').hidden)a='';if(a==='listagem'&&$('abaListagemAl').hidden)a='';if(a==='mapa'&&$('abaMapa').hidden)a='';if(a==='base-unica'&&$('abaBaseUnica').hidden)a='';if(a==='servidores_al'&&$('abaServidoresAl').hidden)a='';if(a==='medicos'&&$('abaMedicos').hidden)a='';if(a==='devedores'&&$('abaDevedores').hidden)a='';if(a&&$('aba-'+a))trocarAba(a);else{desenharBotoes();desenharVisoes();}
   await carregarTudo();
+  // 09/12: filtros do Radar voltam como estavam (menu, voltar, F5)
+  if(window.SagaVolta)SagaVolta.registrar('teses-radar',{
+    ler:function(){return {st:T.radarSt,b:T.buscaRadar,fase:T.fFase,imp:T.fImpacto,tipo:T.fTipo,area:T.fArea,trib:T.fTrib,prec:T.fPrec,rt:T.fRT};},
+    aplicar:function(o){if(!o)return;T.radarSt=o.st!=null?o.st:T.radarSt;T.buscaRadar=o.b||'';T.fFase=o.fase||'';T.fImpacto=o.imp||'';T.fTipo=o.tipo||'';T.fArea=o.area||'';T.fTrib=o.trib||'';T.fPrec=o.prec||'';T.fRT=!!o.rt;
+      $('buscaRadar').value=T.buscaRadar;$('fFase').value=T.fFase;$('fTipo').value=T.fTipo;$('fArea').value=T.fArea;desenharRadar();},
+    rolagem:['#radarConteudo .tabela-wrap','#radarConteudo .kb']});
   var post=q.get('post');if(post){trocarAba('atualizacoes');lerPost(post);}
 }
 init().catch(function(e){toast('Não foi possível abrir Teses e oportunidades. Atualize a página. Motivo: '+motivoErroTese(e));});
