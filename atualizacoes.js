@@ -11,6 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-09',versao:'',itens:[
+  'Tela nova: Comunicação > WhatsApp da equipe. Mostra, só para leitura, as conversas com clientes dos números de trabalho do escritório: quem está esperando resposta e há quanto tempo, o tempo médio de resposta e o cliente ligado à ficha pelo telefone. O atendimento continua pelo celular e pelo WhatsApp Web.',
+  'WhatsApp da equipe: três formas de ver (por número, Funil com as etapas do atendimento e Lista), etiquetas nas conversas e filtros.',
+  'WhatsApp da equipe: o acesso é liberado pela direção, por número ou para todos, em Números e chaves > Quem vê.',
+  'Saúde do sistema: cartão novo "WhatsApp da equipe", com os números ligados e os erros.'
+]},
 {d:'2026-12-08',versao:'202612090116',itens:[
   'Aplicativo do SAGA no computador: no Chrome ou no Edge com o modo de abas ligado, a janela do aplicativo ganha uma barra de abas em cima; Ctrl+clique no menu, a ficha, a tarefa e a intimação abrem numa aba nova dentro do próprio aplicativo.',
   'O SAGA agora pode ser instalado como aplicativo: no iPhone pelo Safari (Compartilhar > Adicionar à Tela de Início) e no computador pelo ícone de instalar na barra de endereço do Chrome ou do Edge. O ícone é o escudo VM do escritório.',

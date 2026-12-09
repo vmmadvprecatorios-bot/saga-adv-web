@@ -1433,6 +1433,31 @@ function sdRobos(d){
     '</article>';}).join('')||'<div class="sd-vazio">Nenhum robô encontrado.</div>';
   sdCartaoUso(el);
   if(window.SagaPush)SagaPush.cartaoSaude(el); // bloco 590: notificações nos aparelhos
+  sdCartaoWhatsapp(el); // bloco 595: WhatsApp da equipe
+}
+/* Cartão "WhatsApp da equipe" (09/12/2026, bloco 595): números ligados, último aviso da Meta e erros das últimas 24 h */
+function sdCartaoWhatsapp(el){
+  function pinta(s,resumo,erro,acao,ult){
+    var velho=el.querySelector('[data-robo="whatsapp_equipe"]');if(velho)velho.remove();
+    el.insertAdjacentHTML('beforeend','<article class="sd-card sd-'+s+'" data-robo="whatsapp_equipe"><div class="sd-card-topo"><b>WhatsApp da equipe</b>'+sdSit(s)+'</div>'+
+      '<div class="sd-corpo" tabindex="0"><div class="sd-res">'+esc(resumo)+'</div>'+(erro?'<div class="sd-erro"><b>Erro:</b> '+esc(erro)+'</div>':'')+
+      (acao?'<div class="sd-acao"><span>O que acontece agora:</span> '+esc(acao)+'</div>':'')+
+      '<dl class="sd-tempos"><dt>Último aviso da Meta</dt><dd>'+sdQuando(ult)+'</dd><dt>Próximo</dt><dd>a cada mensagem que chega</dd></dl>'+
+      '<a class="sd-link" href="whatsapp_equipe.html">Abrir a tela ↗</a></div></article>');}
+  Promise.resolve(_sb.rpc('whatsapp_saude')).then(function(r){
+    if(r.error){
+      if(/PGRST202|42883|Could not find the function/.test((r.error.code||'')+' '+(r.error.message||''))){pinta('cinza','Ainda não ligado no banco.','','Aparece aqui quando o WhatsApp da equipe for instalado.',null);return;}
+      pinta('vermelho','Não consegui ler a situação do WhatsApp da equipe.',erroTexto(r.error),'Nova leitura em 1 minuto.',null);return;}
+    var d=r.data||{},cf=d.config||{},ns=d.numeros||[],ult=cf.ultimo_recebimento_em;
+    var ruins=ns.filter(function(n){return n.situacao==='desconectado'||n.situacao==='erro';}),agu=ns.filter(function(n){return n.situacao==='aguardando';});
+    var res=ns.length+(ns.length===1?' número':' números')+' · '+(ns.length-ruins.length-agu.length)+' conectado(s)'+(agu.length?' · '+agu.length+' aguardando a Meta':'')+' · '+(d.erros_24h||0)+' erro(s) em 24 h.';
+    if(!ns.length){pinta('cinza','Nenhum número de trabalho cadastrado ainda.','','Cadastre em WhatsApp da equipe > Números e chaves.',ult);return;}
+    if(cf.ligado===false){pinta('amarelo',res,'O recebimento está desligado.','As mensagens da Meta não estão sendo gravadas.',ult);return;}
+    if(ruins.length){pinta(ruins.some(function(n){return n.situacao==='erro';})?'vermelho':'amarelo',res,ruins.map(function(n){return n.nome+': '+(n.detalhe||n.situacao);}).join(' · '),'As mensagens desses números não chegam até eles serem ligados de novo.',ult);return;}
+    if(+d.erros_24h>0){pinta('amarelo',res,cf.ultimo_erro||'Houve erros na porta do WhatsApp.','Detalhes em WhatsApp da equipe > Números e chaves > Situação.',ult);return;}
+    if(agu.length===ns.length){pinta('cinza',res,'','Esperando a ligação dos números na Meta.',ult);return;}
+    pinta('verde',res,'','',ult);
+  },function(e){pinta('vermelho','Não consegui ler a situação do WhatsApp da equipe.',erroTexto(e),'Nova leitura em 1 minuto.',null);});
 }
 /* Cartão "Uso das agentes" (04/12/2026, blocos 558/559): tokens de hoje e a coleta de hora em hora */
 function sdCartaoUso(el){
