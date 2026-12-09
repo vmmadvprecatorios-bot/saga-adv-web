@@ -375,7 +375,7 @@ var AREAS_RADAR=['Tributário','Servidores e precatórios','IRPF','Previdenciár
 /* 09/12/2026 (Dr. Victor): filtros por tribunal, precedente qualificado e reforma tributária.
    A sigla e o precedente vêm do banco (bloco 600: radar_tribunal_sigla / radar_precedente_regra);
    sem o bloco, a tela calcula pela MESMA regra (mudou uma, mudar a outra). */
-var PREC={repercussao_geral:'Repercussão geral (STF)',repetitivo:'Repetitivo (STJ)',sumula:'Súmula',controle:'ADI, ADC ou ADPF (STF)',projeto_lei:'Projeto de lei em tramitação',nenhum:'Sem precedente qualificado'};
+var PREC={repercussao_geral:'Repercussão geral (STF)',repetitivo:'Repetitivo (STJ)',sumula:'Súmula',controle:'Controle de constitucionalidade (ADI, ADC, ADPF)',projeto_lei:'Projeto de lei em tramitação',nenhum:'Sem precedente qualificado'};
 var PREC_CURTO={repercussao_geral:'Repercussão geral',repetitivo:'Repetitivo',sumula:'Súmula',controle:'Controle concentrado',projeto_lei:'Projeto de lei'};
 var TRIB_GRUPOS=[['Tribunais superiores',/^(STF|STJ|TST)$/],['Outros tribunais',/^(TNU|TRF\d|TJ[A-Z]{2}|JF|TCU)$/],['Legislativo',/^(Câmara|Senado|Congresso)$/],['Normas e órgãos',/./]];
 function semAcento(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'');}
