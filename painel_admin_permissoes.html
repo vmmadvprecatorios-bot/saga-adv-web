@@ -182,6 +182,7 @@ const moduleList = [
   {key:'buscas',       name:'Pedidos de busca',       short:'PB'},
   {key:'sugestoes',    name:'Sugestões de melhoria',  short:'SM'},
   {key:'conector_claude',name:'SAGA no Claude',        short:'IA'},
+  {key:'whatsapp_equipe',name:'WhatsApp da equipe',   short:'WA'},
   {key:'financeiro',   name:'Financeiro',             short:'FI'},
   {key:'colaboradores',name:'Colaboradores',          short:'CO'},
   {key:'configuracoes',name:'Configurações',          short:'CF'}
@@ -247,6 +248,14 @@ const NIVEL_ACTIONS = {
     admin_total:[['peticoes','gerar'],['calculos','fazer']]
   },
   // SAGA no Claude (bloco 151): Visualizar = usa o conector do SAGA no Claude (só consultas, com as permissões da própria pessoa)
+  // WhatsApp da equipe (bloco 595, 09/12): Visualizar = vê o painel e as conversas (só leitura); Editar = também muda a
+  // etapa do funil e liga a conversa à ficha; Admin total = também cadastra os números, as chaves da Meta e as etapas.
+  whatsapp_equipe: {
+    visualizar: [['whatsapp_equipe','visualizar']],
+    comentar:   [['whatsapp_equipe','visualizar']],
+    editar:     [['whatsapp_equipe','visualizar'],['whatsapp_equipe','organizar']],
+    admin_total:[['whatsapp_equipe','visualizar'],['whatsapp_equipe','organizar'],['whatsapp_equipe','gerenciar']]
+  },
   conector_claude: {
     visualizar: [['conector_claude','usar']],
     comentar:   [['conector_claude','usar']],

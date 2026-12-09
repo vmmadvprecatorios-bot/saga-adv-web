@@ -913,6 +913,10 @@
     +'<div class="nav-item" data-tela="chat" onclick="sagaIrPara(\'chat_interno_padrao_metalico.html\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="1.5"/></svg>'
     +'Chat<span class="nav-badge-mencao" id="navBadgeMencao" style="display:none" title="Alguém marcou você no chat">@</span><span class="nav-badge-chat nav-badge-dia" id="navBadgeChat" style="display:none"></span></div>'
+    // 09/12 (Dr. Victor, bloco 595): painel SÓ LEITURA das conversas dos números de trabalho (WhatsApp Business, coexistência)
+    +'<div class="nav-item" data-tela="whatsapp_equipe" onclick="sagaIrPara(\'whatsapp_equipe.html\')">'
+    +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5l1.1-3.6A8 8 0 1112 20a8 8 0 01-3.9-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 9.5c0 2.6 2.4 5 5 5l1-1.3-1.8-1-.8.7c-.9-.4-1.9-1.3-2.3-2.3l.7-.8-1-1.8z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+    +'WhatsApp da equipe</div>'
     +'<div class="nav-item" data-tela="premios" onclick="sagaIrPara(\'premios.html\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M8 4h8v5a4 4 0 01-8 0V4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8.5 20h7M9.5 17h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
     +'Normas e prêmio</div>'
@@ -1458,7 +1462,7 @@
   // ===== PRESENCA EM TEMPO REAL =====
   // Cada tela aberta entra no canal "presenca-saga" do Supabase Realtime.
   // Quem fecha o sistema ou perde a conexao sai da lista automaticamente.
-  var NOMES_TELAS={configuracoes:'Configurações',processos:'Processos',processos_juridico:'Jurídico',processos_captacao:'Captação',agenda:'Agenda',tarefas:'Minhas Tarefas',pedidos_claude:'Pedidos do Saga IA',agentes_aprovar:'Para aprovar',autos_baixar:'Autos para baixar',premios:'Normas e prêmio',editor_pdf:'Editor de PDF',chat:'Chat',ponto:'Ponto',colaboradores:'Colaboradores',dashboard:'Painel geral',relatorios_clientes:'Relatórios',parceiros:'Parceiros',modelos:'Modelos',planilhas:'Planilhas',biblioteca:'Biblioteca',financeiro:'Financeiro',precatorios:'Precatórios e RPV',marketing:'Marketing',ficha:'Ficha do Cliente',minha_parte:'Meus honorários',monitoramento:'Intimações',notas:'Notas',cartas:'Cartas',disparos:'Disparos de e-mail',buscas:'Pedidos de busca',sugestoes:'Sugestões de melhoria',atualizacoes:'Atualizações do SAGA',manual:'Manual do SAGA',teses:'Teses e oportunidades',clientes_perfil:'Clientes por perfil',atividades:'Registro de atividades',treinamentos:'Treinamentos',obsidian:'Fichas do agente'};
+  var NOMES_TELAS={configuracoes:'Configurações',processos:'Processos',processos_juridico:'Jurídico',processos_captacao:'Captação',agenda:'Agenda',tarefas:'Minhas Tarefas',pedidos_claude:'Pedidos do Saga IA',agentes_aprovar:'Para aprovar',autos_baixar:'Autos para baixar',premios:'Normas e prêmio',editor_pdf:'Editor de PDF',chat:'Chat',whatsapp_equipe:'WhatsApp da equipe',ponto:'Ponto',colaboradores:'Colaboradores',dashboard:'Painel geral',relatorios_clientes:'Relatórios',parceiros:'Parceiros',modelos:'Modelos',planilhas:'Planilhas',biblioteca:'Biblioteca',financeiro:'Financeiro',precatorios:'Precatórios e RPV',marketing:'Marketing',ficha:'Ficha do Cliente',minha_parte:'Meus honorários',monitoramento:'Intimações',notas:'Notas',cartas:'Cartas',disparos:'Disparos de e-mail',buscas:'Pedidos de busca',sugestoes:'Sugestões de melhoria',atualizacoes:'Atualizações do SAGA',manual:'Manual do SAGA',teses:'Teses e oportunidades',clientes_perfil:'Clientes por perfil',atividades:'Registro de atividades',treinamentos:'Treinamentos',obsidian:'Fichas do agente'};
   var _canalPresenca=null;
   var _telaAtual='';
   // trava até bater o ponto (bloco 162): declarada aqui porque a moldura montada cedo já usa
@@ -2581,6 +2585,7 @@
     agentes_aprovar:['agentes.aprovar'],
     autos_baixar:['agentes.aprovar','peticoes.gerar'],
     chat:['chat.usar'],
+    whatsapp_equipe:['whatsapp_equipe.visualizar'],
     ponto:['ponto.bater','ponto.visualizar_proprio','ponto.visualizar_equipe'],
     colaboradores:['colaboradores.visualizar','usuarios.convidar','usuarios.gerenciar_papeis'],
     // Painel geral (17/11): aberto para todos; cada cartão do painel só aparece para quem vê aquele assunto
