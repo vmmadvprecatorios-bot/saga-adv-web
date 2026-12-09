@@ -384,6 +384,16 @@
       '#topbarSaga .online-dot{width:7px !important;height:7px !important;border-radius:50% !important;background:#5dd8a0 !important;box-shadow:0 0 7px #5dd8a0 !important;flex:0 0 auto !important;}'+
       '#topbarSaga .notification-item .n-dot{width:7px !important;height:7px !important;border-radius:50% !important;background:var(--gold) !important;margin-top:5px !important;flex:0 0 auto !important;}'+
       '#topbarSaga .notification-item .n-dot.read{visibility:hidden !important;}'+
+      '#topbarSaga .notif-sub{display:flex;flex-direction:column;gap:2px;margin:0 0 6px 30px;padding:2px 0 2px 8px;border-left:2px solid color-mix(in srgb,var(--gold) 45%,transparent);}'+
+      '#topbarSaga .notif-sub[hidden]{display:none !important;}'+
+      '#topbarSaga .notif-sub-item{display:flex !important;align-items:flex-start;gap:8px;width:100%;text-align:left;background:none !important;border:0 !important;border-radius:8px !important;padding:6px 8px !important;min-height:30px;height:auto !important;color:var(--text) !important;font-size:11.5px !important;font-weight:400 !important;line-height:1.35;cursor:pointer;white-space:normal !important;}'+
+      '#topbarSaga .notif-sub-item:hover,#topbarSaga .notif-sub-item:focus-visible{background:color-mix(in srgb,var(--text) 7%,transparent) !important;}'+
+      '#topbarSaga .notif-sub-item.notif-sub-lido{opacity:.55;}'+
+      '#topbarSaga .notif-sub-txt{flex:1;min-width:0;overflow-wrap:anywhere;}'+
+      '#topbarSaga .notif-sub-n,#topbarSaga .notif-sub-hora{color:var(--muted);font-size:10.5px;}'+
+      '#topbarSaga .notif-sub-hora{flex:0 0 auto;white-space:nowrap;}'+
+      '#topbarSaga .notif-sub-tela{align-self:flex-start;background:none !important;border:0 !important;color:var(--gold) !important;font-size:11px !important;font-weight:500 !important;padding:6px 8px !important;height:auto !important;cursor:pointer;white-space:normal !important;text-align:left;}'+
+      '@media (max-width:700px){#topbarSaga .notif-sub-item,#topbarSaga .notif-sub-tela{min-height:40px;}}'+
       '#topbarSaga .notif-grupo-qtd{min-width:22px !important;height:20px !important;padding:0 5px !important;border-radius:6px !important;color:var(--cor-grupo) !important;background:color-mix(in srgb,var(--cor-grupo) 14%,transparent) !important;font-size:10.5px !important;font-weight:600 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;}'+
       /* Janelas do topo (busca, sino, online): letra fina e sem excesso */
       '#topbarSaga #notifPop,#topbarSaga #presencePop,#topbarSaga #globalSearchPop{padding:6px !important;border-radius:12px !important;box-shadow:0 14px 34px rgba(0,0,0,.28) !important;max-height:min(440px,70vh) !important;overflow-y:auto !important;font-family:Montserrat,Arial,sans-serif !important;}'+
@@ -1962,16 +1972,43 @@
     if(!ids.length)return;
     try{await global._sb.from('notificacoes').update({lida:true}).in('id',ids);}catch(e){}
   }
-  async function abrirGrupoNotif(g){
+  async function abrirGrupoNotif(g,elGrupo){
     var ids=g.itens.map(function(n){return n.id;});
     // pedidos de entrada: a janela de decisão (o aviso some quando o pedido é decidido)
     if(g.grupo.chave==='acessos_pedido'){var vistos={};abrirPedidosEntrada(g.itens.map(function(n){return n.referencia_id;}).filter(function(x){if(!x||vistos[x])return false;vistos[x]=1;return true;}));return;}
     // Um item so (ou todos do mesmo item): vai direto nele
     var refs={};g.itens.forEach(function(n){refs[n.referencia_id||n.id]=1;});
     if(Object.keys(refs).length===1){await abrirNotificacao(g.itens[0],ids);return;}
+    // 09/12 (Dr. Victor: "quero o sino abrindo também"): grupo com vários itens abre a LISTINHA com cada aviso, e cada
+    // aviso abre o seu item (antes marcava todos como lidos e só levava à lista da tela)
+    var sub=elGrupo&&elGrupo.nextElementSibling;
+    if(sub&&sub.classList.contains('notif-sub')){
+      var abrir=sub.hidden;elGrupo.setAttribute('aria-expanded',abrir?'true':'false');elGrupo.classList.toggle('notif-grupo-aberto',abrir);
+      if(global.sagaRecolher)global.sagaRecolher(sub,!abrir);else sub.hidden=!abrir;
+      return;
+    }
     await marcarLidas(ids);
     if(g.grupo.tela)global.sagaIrPara(g.grupo.tela);
     else carregarNotificacoes();
+  }
+  // um aviso por item (avisos repetidos do mesmo item viram uma linha só e são marcados juntos)
+  function itensSubNotif(g){
+    if(g._sub)return g._sub;
+    var m={},l=[];
+    g.itens.forEach(function(n){var k=n.referencia_id||n.id;if(!m[k]){m[k]={n:n,ids:[]};l.push(m[k]);}m[k].ids.push(n.id);});
+    return (g._sub=l);
+  }
+  var SUB_MAX=40;
+  function htmlSubNotif(g,i){
+    if(g.grupo.chave==='acessos_pedido')return '';
+    var l=itensSubNotif(g);if(l.length<2)return '';
+    return '<div class="notif-sub" hidden data-sub="'+i+'">'+l.slice(0,SUB_MAX).map(function(it,j){
+      return '<button type="button" class="notif-sub-item" data-sub-item="'+i+':'+j+'" title="Abrir este aviso">'
+        +'<span class="notif-sub-txt">'+esc(it.n.resumo||g.grupo.titulo)+(it.ids.length>1?' <span class="notif-sub-n">('+it.ids.length+' avisos)</span>':'')+'</span>'
+        +'<span class="notif-sub-hora">'+formatarDataRel(it.n.criado_em)+'</span></button>';
+    }).join('')
+    +(g.grupo.tela?'<button type="button" class="notif-sub-tela" data-sub-tela="'+i+'">'+(l.length>SUB_MAX?'Mais '+(l.length-SUB_MAX)+': ':'')+'Abrir a tela '+esc(g.grupo.titulo)+' e marcar todos como lidos ↗</button>':'')
+    +'</div>';
   }
 
   async function abrirNotificacao(n,idsParaMarcar){
@@ -2052,10 +2089,29 @@
           +'<div class="notification-text" style="flex:1;min-width:0"><div style="font-weight:500">'+esc(g.grupo.titulo)+' <span style="font-weight:400;color:var(--muted)">· '+q+' '+esc(q===1?g.grupo.um:g.grupo.varios)+'</span></div>'
           +'<div style="color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(ult.resumo||'')+'</div>'
           +'<div class="notification-time">'+formatarDataRel(ult.criado_em)+'</div></div>'
-          +'<button type="button" class="notif-ok" data-ok="'+i+'" title="Dispensar estes avisos">OK</button></div>';
+          +'<button type="button" class="notif-ok" data-ok="'+i+'" title="Dispensar estes avisos">OK</button></div>'
+          +htmlSubNotif(g,i);
       }).join('');
       pop.querySelectorAll('[data-grupo]').forEach(function(el){
-        el.addEventListener('click',function(ev){ev.stopPropagation();abrirGrupoNotif(grupos[+el.getAttribute('data-grupo')]);});
+        el.addEventListener('click',function(ev){ev.stopPropagation();abrirGrupoNotif(grupos[+el.getAttribute('data-grupo')],el);});
+      });
+      // 09/12: cada aviso da listinha abre o SEU item (tarefa, intimação...; ficha/tarefa/intimação em aba nova)
+      pop.querySelectorAll('[data-sub-item]').forEach(function(el){
+        el.addEventListener('click',async function(ev){
+          ev.stopPropagation();ev.preventDefault();
+          var k=el.getAttribute('data-sub-item').split(':'),g=grupos[+k[0]],it=itensSubNotif(g)[+k[1]];if(!it)return;
+          el.disabled=true;el.classList.add('notif-sub-lido');
+          await abrirNotificacao(it.n,it.ids);
+          carregarNotificacoes();
+        });
+      });
+      pop.querySelectorAll('[data-sub-tela]').forEach(function(el){
+        el.addEventListener('click',async function(ev){
+          ev.stopPropagation();
+          var g=grupos[+el.getAttribute('data-sub-tela')];
+          await marcarLidas(g.itens.map(function(n){return n.id;}));
+          if(g.grupo.tela)global.sagaIrPara(g.grupo.tela);else carregarNotificacoes();
+        });
       });
       pop.querySelectorAll('[data-ok]').forEach(function(el){
         el.addEventListener('click',async function(ev){
