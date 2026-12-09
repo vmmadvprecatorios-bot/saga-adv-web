@@ -342,7 +342,7 @@
       var p=proc(),it=p&&(p.intimacoes||[]).find(function(x){return x.id===id;});
       var ok=await orig.apply(this,arguments);
       if(ok===true){var nome=it?((it.tipo_documento||'intimação')+(it.data_disponibilizacao?' de '+dm(it.data_disponibilizacao):'')):'intimação';
-        setTimeout(function(){abrirJanela({origem:'intimacao',titulo:'Intimação tratada: e agora?',subHtml:'Você concluiu a <b>'+esc(nome)+'</b>. Diga o que foi feito e qual o próximo passo.',feito:'Tratei a '+nome+'.'});},300);}
+        setTimeout(function(){abrirJanela({origem:'intimacao',titulo:'Intimação tratada: e agora?',subHtml:'Você concluiu a intimação <b>'+esc(nome)+'</b>. Diga o que foi feito e qual o próximo passo.',feito:'Tratei a intimação ('+nome+').'});},300);}
       return ok;
     };});
     embrulhar('renderActiveProcess',function(orig){return function(){var r=orig.apply(this,arguments);try{var p=proc();if(p&&S.ultimo!==p.id){S.ultimo=p.id;S.histAberto=false;atualizar();}else desenhar();}catch(e){}return r;};});

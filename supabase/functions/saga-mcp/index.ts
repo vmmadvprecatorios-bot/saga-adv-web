@@ -240,11 +240,22 @@ const FERRAMENTAS: Ferramenta[] = [
   // ----- MUDANÇAS (bloco 179) -----
   {
     name: "anotar_no_processo", title: "Anotar no processo", muda: true,
-    description: "MUDA O SAGA: grava uma anotação (comentário) no processo, com o nome da pessoa conectada; aparece na ficha do cliente, nos comentários do processo." + PEDIR_OK,
+    description: "MUDA O SAGA: grava uma anotação (comentário) no processo, com o nome da pessoa conectada; aparece na ficha do cliente, nos comentários do processo. " +
+      "REGRA (09/12, Dr. Victor): toda movimentação diz O QUE FOI FEITO (texto) e QUAL O PRÓXIMO PASSO (proximo_passo, com prazo quando houver): o próximo passo vira o 'Próximo passo deste processo' no alto da ficha e na planilha. " +
+      "Só deixe proximo_passo vazio quando a anotação não muda nada no processo (ex.: um recado)." + PEDIR_OK,
     inputSchema: { type: "object", properties: {
       processo_id: { type: "string", description: "id do processo (uuid)." },
-      texto: { type: "string", description: "Texto da anotação (até 8.000 letras)." } }, required: ["processo_id", "texto"], additionalProperties: false },
-    rpc: "conector_comentar_processo", args: (a) => ({ p_processo: exigeUuid(a.processo_id, "o id do processo"), p_texto: texto(a.texto, 8000) }),
+      texto: { type: "string", description: "O que foi feito (até 8.000 letras), em parágrafos curtos." },
+      proximo_passo: { type: "string", description: "Qual o próximo passo do processo (uma frase; até 1.000 letras)." },
+      prazo: { type: "string", description: "Prazo do próximo passo AAAA-MM-DD (opcional)." } }, required: ["processo_id", "texto"], additionalProperties: false },
+    rpc: "conector_comentar_processo", args: (a) => {
+      if (a.prazo != null && a.prazo !== "" && !ehData(a.prazo)) throw new ErroArgs("Prazo no formato AAAA-MM-DD.");
+      const feito = texto(a.texto, 8000);
+      const prox = typeof a.proximo_passo === "string" ? a.proximo_passo.trim().slice(0, 1000) : "";
+      if (!prox) return { p_processo: exigeUuid(a.processo_id, "o id do processo"), p_texto: feito };
+      const pz = typeof a.prazo === "string" && ehData(a.prazo) ? " · até " + a.prazo.split("-").reverse().join("/") : "";
+      return { p_processo: exigeUuid(a.processo_id, "o id do processo"), p_texto: "Feito: " + feito + "\n\nPróximo passo: " + prox + pz };
+    },
   },
   {
     name: "criar_tarefa", title: "Criar tarefa", muda: true,
@@ -1428,7 +1439,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.22" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.23" },
         instructions: INSTRUCOES,
       });
     }

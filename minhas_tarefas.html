@@ -2463,6 +2463,7 @@ html.saga-embed #modalTarefa{background:transparent}
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="saga_ui.js?v=202612091648"></script>
 <script src="saga_paginacao.js?v=202612091648"></script>
+<script src="saga_passo.js?v=202612091648"></script>
 <script src="saga_etiquetas.js?v=202612091648"></script>
 <script src="saga_mencoes.js?v=202612091648"></script>
 <script src="saga_prazos.js?v=202612091648"></script>
@@ -2781,6 +2782,19 @@ async function salvarCamposTarefa(idTarefa, campos){
   if(r.error || !r.data || !r.data.length){
     mostrarToast('Não foi possível salvar a alteração da tarefa. Confira se tem permissão para editar e tente novamente. ' + (r.error ? escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)) : 'O sistema não confirmou a gravação.'), 'erro');
     return false;
+  }
+  // 09/12 (Dr. Victor, opção C; bloco 610): tarefa de processo concluída pede o que foi feito e o próximo passo
+  if(campos && campos.status === 'concluida' && window.SagaPasso){
+    var tConc = (window.SAGA_TASKS || []).filter(function(t){ return t.id === idTarefa; })[0];
+    var pv = tConc && tConc.processoVinculado;
+    if(pv && pv.id){
+      setTimeout(function(){
+        SagaPasso.abrir({ processoId: pv.id, origem: 'tarefa', titulo: 'Tarefa concluída: e agora?',
+          subHtml: 'Você concluiu a tarefa <b>' + escaparHtml(tConc.titulo || '') + '</b>. Diga o que foi feito e qual o próximo passo deste processo.',
+          rotulo: (pv.cliente || '') + (pv.numero ? ' · ' + pv.numero : ''),
+          feito: 'Concluí a tarefa "' + (tConc.titulo || '') + '".', prefixo: 'Tarefa concluída: "' + (tConc.titulo || '') + '"' });
+      }, 700);
+    }
   }
   return true;
 }
