@@ -11,6 +11,13 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-09',versao:'',itens:[
+  'Teses e oportunidades > Radar de oportunidades: filtro por tribunal ou órgão (STF, STJ, outros tribunais, Câmara, Senado, Congresso, Receita e outros), com a quantidade de itens em cada um e atalhos de um clique para STF e STJ.',
+  'Radar: filtro por precedente (repercussão geral, repetitivo, súmula, ADI ou ADPF, projeto de lei em tramitação ou sem precedente) e o impacto (positivo, negativo, neutro) agora mostra a quantidade de cada um.',
+  'Radar: botão "Reforma tributária" para ver só os itens da reforma, e "Limpar filtros" quando houver algum filtro ligado.',
+  'Radar: os filtros somam entre si e voltam como estavam ao trocar de tela, voltar ou atualizar a página. Cada cartão mostra a sigla do tribunal e o tipo de precedente.',
+  'Radar: os links de cada item passam a se chamar "Fonte original" (link oficial) e "Complemento".'
+]},
 {d:'2026-12-08',versao:'202612090116',itens:[
   'Aplicativo do SAGA no computador: no Chrome ou no Edge com o modo de abas ligado, a janela do aplicativo ganha uma barra de abas em cima; Ctrl+clique no menu, a ficha, a tarefa e a intimação abrem numa aba nova dentro do próprio aplicativo.',
   'O SAGA agora pode ser instalado como aplicativo: no iPhone pelo Safari (Compartilhar > Adicionar à Tela de Início) e no computador pelo ícone de instalar na barra de endereço do Chrome ou do Edge. O ícone é o escudo VM do escritório.',
