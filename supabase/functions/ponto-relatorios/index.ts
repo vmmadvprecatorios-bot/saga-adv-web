@@ -11,7 +11,7 @@
 // Envio pelo Gmail do administrador geral: segredos GMAIL_USUARIO e GMAIL_SENHA_APP.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import nodemailer from "npm:nodemailer@7.0.11"; // 22/11: 6.9.16 tinha falhas conhecidas (laudo de segurança)
-import "./ponto_calculo.js";
+import "../../../ponto_calculo.js"; // 09/12/2026: o MESMO arquivo da raiz (o das telas), pelo commit fixo da publicação de uma linha
 
 // deno-lint-ignore no-explicit-any
 const PC: any = (globalThis as any).PontoCalculo;
