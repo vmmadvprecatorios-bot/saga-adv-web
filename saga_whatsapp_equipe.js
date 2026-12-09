@@ -21,7 +21,7 @@
   function num(n){return Number(n||0).toLocaleString('pt-BR');}
   function erroTxt(e){return (window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message)||String(e));}
   function toast(msg,tipo){var w=$('toastWrap');if(!w)return;var t=document.createElement('div');t.className='toast '+(tipo||'');t.textContent=msg;w.appendChild(t);setTimeout(function(){t.remove();},5200);}
-  function tel(d){d=String(d||'').replace(/\D/g,'');if(d.length>=12&&d.slice(0,2)==='55')d=d.slice(2);
+  function tel(d){if(/^lid:/.test(String(d||'')))return 'telefone escondido pelo WhatsApp';d=String(d||'').replace(/\D/g,'');if(d.length>=12&&d.slice(0,2)==='55')d=d.slice(2);
     if(d.length===11)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);if(d.length===10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);return d;}
   function dur(seg){seg=Math.max(0,Math.round(seg||0));if(seg<60)return seg+' s';var m=Math.round(seg/60);if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;if(h<24)return h+' h'+(r?' '+r+' min':'');var d=Math.floor(h/24);return d+(d===1?' dia':' dias')+(h%24?' '+(h%24)+' h':'');}
   function desde(iso){return iso?(Date.now()-new Date(iso).getTime())/1000:0;}
@@ -82,9 +82,9 @@
     var d=W.dados||{},h='';
     (d.numeros||[]).forEach(function(n){
       if(n.situacao==='desconectado'||n.situacao==='erro')
-        h+='<div class="wq-aviso '+(n.situacao==='erro'?'vm':'am')+'"><b>'+esc(n.nome)+' · '+esc(tel(n.telefone))+': '+(n.situacao==='erro'?'erro na ligação':'desconectado')+' desde '+esc(hora(n.situacao_em))+'.</b> '+esc(n.situacao_detalhe||'Sem detalhe da Meta.')+' As mensagens deste número não estão chegando ao SAGA até ele ser ligado de novo.</div>';
+        h+='<div class="wq-aviso '+(n.situacao==='erro'?'vm':'am')+'"><b>'+esc(n.nome)+' · '+esc(tel(n.telefone))+': '+(n.situacao==='erro'?'erro na ligação':'desconectado')+' desde '+esc(hora(n.situacao_em))+'.</b> '+esc(n.situacao_detalhe||'Sem detalhe.')+' As mensagens deste número não estão chegando ao SAGA até ele ser ligado de novo.</div>';
       else if(n.situacao==='aguardando')
-        h+='<div class="wq-aviso cinza"><b>'+esc(n.nome)+':</b> cadastrado, aguardando a primeira mensagem da Meta. Se já passou o cadastro na Meta e nada chegou em 1 hora, veja "Números e chaves".</div>';
+        h+='<div class="wq-aviso cinza"><b>'+esc(n.nome)+':</b> '+(n.porta==='nao_oficial'?'cadastrado, falta ler o QR Code ("Números e chaves" &gt; Conectar).':'cadastrado, aguardando a primeira mensagem da Meta. Se já passou o cadastro na Meta e nada chegou em 1 hora, veja "Números e chaves".')+'</div>';
     });
     var p=d.porta;
     if(p&&p.ultimo_erro&&p.ultimo_erro_em&&desde(p.ultimo_erro_em)<86400)
@@ -168,7 +168,7 @@
     return '<div class="wq-vazio"><b>Nenhum número de trabalho ligado ainda.</b>O painel mostra as conversas assim que o primeiro número for ligado à Meta (coexistência) e cadastrado aqui.'+
       (pode('gerenciar')?'<br><button class="btn btn-ouro" type="button" data-wq-gerenciar>Números e chaves</button>':'<br>Peça ao administrador para ligar os números.')+'</div>';
   }
-  function situacaoTxt(s){return {conectado:'conectado',desconectado:'desconectado',erro:'erro na ligação',aguardando:'aguardando a 1ª mensagem'}[s]||s||'';}
+  function situacaoTxt(s){return {conectado:'conectado',desconectado:'desconectado',erro:'erro na ligação',aguardando:'aguardando'}[s]||s||'';}
   function desenhar(){
     var a=$('wqArea');if(!a)return;
     $('wqGerenciar').hidden=!pode('gerenciar');
@@ -341,6 +341,7 @@
     if(dec.acao==='usar'&&dec.pessoa){var r=await window._sb.rpc('whatsapp_conversa_ficha',{p_conversa:c.id,p_pessoa:dec.pessoa.id,p_como:'manual'});
       if(r.error){toast('Não foi possível ligar à ficha: '+erroTxt(r.error),'error');return;}toast('Conversa ligada à ficha já existente.','success');carregarConversa(c.id);carregar(true);return;}
     // ficha nova: o cadastro é o "Novo" da Captação (com a conferência de ficha repetida); depois, ligar aqui
+    if(/^lid:/.test(c.wa_id)){toast('O WhatsApp ainda não mostrou o telefone deste contato: procure pelo nome no WhatsApp Web.','warning');return;}
     if(window.sagaCopiar)window.sagaCopiar(tel(c.wa_id),'Telefone');
     window.open('lista_processos_padrao_metalico.html?fase=captacao&novo=1','_blank','noopener');
     abrirJanela('Cadastrar cliente','<p>Abri o <b>Novo</b> da Captação numa aba nova. O telefone <b>'+esc(tel(c.wa_id))+'</b> já está copiado: cole no cadastro.</p><p class="wq-sub">Depois de salvar a ficha, volte aqui e clique em <b>Ligar a uma ficha</b>.</p>',[['Entendi','fechar']]);
@@ -349,6 +350,7 @@
     var c=W.conv&&W.conv.conversa;if(!c)return;fecharMenu();
     var n=numeroDe(c.numero_id)||{};
     if(qual==='meu'){var u=window.sagaUrlSegura?window.sagaUrlSegura('https://wa.me/'+String(c.wa_id).replace(/\D/g,'')):'';if(u)window.open(u,'_blank','noopener');return;}
+    if(/^lid:/.test(c.wa_id)){toast('O WhatsApp ainda não mostrou o telefone deste contato.','warning');return;}
     if(window.sagaCopiar)window.sagaCopiar(String(c.wa_id).replace(/\D/g,''),'Telefone');
     toast(n.perfil_chrome?'Telefone copiado. Abra o perfil do Chrome «'+n.perfil_chrome+'» e cole na busca do WhatsApp Web.':'Telefone copiado. Cadastre o perfil do Chrome deste número em "Números e chaves".','success');
   }
@@ -361,13 +363,13 @@
     $('wqJRod').innerHTML=(botoes||[]).map(function(b){return '<button class="btn'+(b[1]==='ok'?' btn-ouro':'')+(b[1]==='desligar'?' perigo':'')+'" type="button" data-wq-j="'+esc(b[1])+'">'+esc(b[0])+'</button>';}).join('');
     $('wqJanela').classList.add('aberto');setTimeout(function(){var f=$('wqJCorpo').querySelector('input,select,textarea,button');if(f)f.focus();},60);
   }
-  function fecharJanela(){$('wqJanela').classList.remove('aberto');_jCb=null;}
+  function fecharJanela(){$('wqJanela').classList.remove('aberto');_jCb=null;if(typeof pararQr==='function')pararQr();}
 
   // ---------- gerenciar: números, chaves, etapas, situação ----------
   var G={aba:'numeros'};
   async function abrirGerenciar(aba){
     G.aba=aba||G.aba;
-    abrirJanela('Números e chaves','<div class="pills" role="tablist">'+[['numeros','Números'],['acessos','Quem vê'],['etapas','Etapas do funil'],['etiquetas','Etiquetas'],['chaves','Chaves da Meta'],['situacao','Situação']].map(function(x){return '<button class="pill'+(G.aba===x[0]?' active':'')+'" type="button" data-wq-gaba="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="wqG" class="wq-g">Carregando…</div>',[['Fechar','fechar']]);
+    abrirJanela('Números e chaves','<div class="pills" role="tablist">'+[['numeros','Números'],['ponte','Computador do escritório'],['acessos','Quem vê'],['etapas','Etapas do funil'],['etiquetas','Etiquetas'],['chaves','Chaves da Meta'],['situacao','Situação']].map(function(x){return '<button class="pill'+(G.aba===x[0]?' active':'')+'" type="button" data-wq-gaba="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="wqG" class="wq-g">Carregando…</div>',[['Fechar','fechar']]);
     $('wqJanela').querySelector('.md').classList.add('larga');
     await desenharGerenciar();
   }
@@ -376,15 +378,35 @@
     if(G.aba==='numeros'){
       var eq=window.sagaEquipe?await window.sagaEquipe():[];
       var ns=(W.dados&&W.dados.numeros)||[];
-      g.innerHTML='<p class="wq-sub">Cada número de trabalho é ligado primeiro na Meta (coexistência: a colaboradora confirma no app WhatsApp Business dela) e depois cadastrado aqui com o "Phone number ID" que a Meta mostra.</p>'+
-        (ns.length?'<table class="wq-gt"><thead><tr><th>Número</th><th>Colaboradora</th><th>Situação</th><th>Perfil do Chrome</th><th></th></tr></thead><tbody>'+ns.map(function(n){
-          return '<tr><td><b>'+esc(n.nome)+'</b><div class="wq-tel">'+esc(tel(n.telefone))+'</div></td><td>'+esc(window.sagaNomePessoa&&n.colaborador_id?(window.sagaNomePessoa(n.colaborador_id)||''):'')+'</td><td><span class="wq-dot '+esc(n.situacao)+'"></span>'+esc(situacaoTxt(n.situacao))+'</td><td>'+esc(n.perfil_chrome||'—')+'</td><td><button class="btn" type="button" data-wq-nedit="'+esc(n.id)+'">Editar</button></td></tr>';}).join('')+'</tbody></table>':'<div class="wq-vazio pequeno">Nenhum número cadastrado.</div>')+
+      g.innerHTML='<p class="wq-sub">Dois jeitos de ligar um número de trabalho: pelo <b>computador do escritório</b> (QR Code, como um WhatsApp Web; não precisa de CNPJ) ou pela <b>porta oficial da Meta</b> (precisa do CNPJ verificado). Só números de TRABALHO, nunca o pessoal.</p>'+
+        (ns.length?'<table class="wq-gt"><thead><tr><th>Número</th><th>Colaboradora</th><th>Como liga</th><th>Situação</th><th>Perfil do Chrome</th><th></th></tr></thead><tbody>'+ns.map(function(n){var pc=n.porta==='nao_oficial';
+          return '<tr><td><b>'+esc(n.nome)+'</b><div class="wq-tel">'+esc(tel(n.telefone))+'</div></td><td>'+esc(window.sagaNomePessoa&&n.colaborador_id?(window.sagaNomePessoa(n.colaborador_id)||''):'')+'</td><td>'+(pc?'Computador do escritório':'Meta (oficial)')+'</td><td><span class="wq-dot '+esc(n.situacao)+'"></span>'+esc(situacaoTxt(n.situacao))+'</td><td>'+esc(n.perfil_chrome||'—')+'</td><td class="wq-gt-bt"><button class="btn" type="button" data-wq-nedit="'+esc(n.id)+'">Editar</button>'+
+            (pc?'<button class="btn" type="button" data-wq-qr="'+esc(n.id)+'">'+(n.situacao==='conectado'?'Ver ligação':'Conectar (QR Code)')+'</button>'+(n.situacao==='conectado'?'<button class="btn perigo" type="button" data-wq-desconectar="'+esc(n.id)+'">Desconectar</button>':''):'')+'</td></tr>';}).join('')+'</tbody></table>':'<div class="wq-vazio pequeno">Nenhum número cadastrado.</div>')+
         '<h4 id="wqNTit">Cadastrar número</h4><div class="wq-form" id="wqNForm" data-id="">'+
         campo('wqNTel','Telefone (com DDI e DDD)','55 82 99999-0001')+campo('wqNNome','Nome no painel','Ana · Captação')+
         '<label>Colaboradora<select id="wqNColab"><option value="">(ninguém)</option>'+eq.filter(function(u){return u.ativo!==false;}).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.nome_completo)+'</option>';}).join('')+'</select></label>'+
-        campo('wqNPid','Phone number ID (da Meta)','só números')+campo('wqNWaba','ID da conta WhatsApp (WABA)','só números')+campo('wqNPerfil','Perfil do Chrome deste número','ex.: WhatsApp Ana')+
+        '<label>Como liga<select id="wqNPorta"><option value="nao_oficial">Computador do escritório (QR Code)</option><option value="oficial">Porta oficial da Meta (com CNPJ)</option></select></label>'+
+        '<div class="wq-form-meta" id="wqNMeta" hidden>'+campo('wqNPid','Phone number ID (da Meta)','só números')+campo('wqNWaba','ID da conta WhatsApp (WABA)','só números')+'</div>'+campo('wqNPerfil','Perfil do Chrome deste número','ex.: WhatsApp Ana')+
         '<div class="wq-form-rod"><button class="btn btn-ouro" type="button" data-wq-nsalvar>Salvar número</button><button class="btn" type="button" data-wq-nlimpar>Novo</button></div></div>';
+      var pS=$('wqNPorta');if(pS)pS.addEventListener('change',function(){$('wqNMeta').hidden=pS.value!=='oficial';});
       var t=$('wqNTel');if(t)t.addEventListener('input',function(){var d=t.value.replace(/\D/g,'').slice(0,13);t.value=d.replace(/^(\d{2})(\d{2})(\d{4,5})(\d{4})$/,'$1 $2 $3-$4')||d;});
+    } else if(G.aba==='ponte'){
+      var rp=await window._sb.rpc('whatsapp_ponte_situacao');
+      if(rp.error){g.innerHTML='<div class="erro-caixa">Não foi possível ler a situação do computador do escritório: '+esc(erroTxt(rp.error))+'</div>';return;}
+      var sp=rp.data||{},vistoSeg=sp.visto_em?(new Date(sp.agora).getTime()-new Date(sp.visto_em).getTime())/1000:null;
+      var cls=vistoSeg==null?'cinza':(vistoSeg<120?'vd':(vistoSeg<3600?'am':'vm'));
+      g.innerHTML='<p class="wq-sub">O programa "Ponte do WhatsApp do SAGA" roda num computador do escritório, liga os números pelo QR Code e só MANDA as conversas ao SAGA. Nada fica guardado nele além da sessão de cada número. Ele se identifica com uma CHAVE gerada aqui.</p>'+
+        '<div class="wq-aviso '+cls+'"><b>'+(vistoSeg==null?'O computador ainda não falou com o SAGA.':(vistoSeg<120?'Computador ligado':'Sem notícia do computador há '+dur(vistoSeg)))+'</b>'+
+        (sp.visto_em?' · último contato '+esc(hora(sp.visto_em))+(sp.maquina?' · '+esc(sp.maquina):'')+(sp.versao?' · '+esc(sp.versao):''):'')+
+        (sp.erro?'<div>Último erro ('+esc(hora(sp.erro_em))+'): '+esc(sp.erro)+'</div>':'')+
+        (vistoSeg!=null&&vistoSeg>=120?'<div>Fim de semana desligado é normal. Em dia de semana: confira se o computador está ligado e com internet. As mensagens que chegarem enquanto ele estiver desligado aparecem quando ele voltar.</div>':'')+'</div>'+
+        '<div class="wq-chave"><div><b>Chave do computador</b><div class="wq-sub">'+(sp.tem_chave?'Atual termina em '+esc(sp.chave_fim4)+' (gerada '+esc(hora(sp.chave_em))+'). Gerar outra faz a atual parar de valer.':'Ainda não gerada.')+'</div></div>'+
+        '<button class="btn'+(sp.tem_chave?'':' btn-ouro')+'" type="button" data-wq-pchave>'+(sp.tem_chave?'Gerar chave nova':'Gerar a chave')+'</button></div><div id="wqPChave"></div>'+
+        '<h4>Como instalar (uma vez)</h4><ol class="wq-passos"><li>No computador do escritório: instalar o Node.js (versão LTS) do site oficial nodejs.org.</li>'+
+        '<li>Copiar a pasta <code>ponte-whatsapp</code> do SAGA para <code>C:\\SAGA\\ponte-whatsapp</code>, abrir o PowerShell nessa pasta e rodar <code>npm ci</code>.</li>'+
+        '<li>Copiar <code>config.exemplo.json</code> para <code>config.json</code> e colar nele a chave gerada aqui (no próprio computador; nunca por mensagem).</li>'+
+        '<li>No PowerShell como administrador: <code>powershell -ExecutionPolicy Bypass -File .\\instalar_tarefa.ps1</code> (liga a ponte sozinha quando o computador ligar).</li>'+
+        '<li>Aqui em "Números": cadastrar o número com "Computador do escritório" e clicar em "Conectar (QR Code)". A colaboradora lê o QR com o WhatsApp Business do número dela (Aparelhos conectados &gt; Conectar aparelho).</li></ol>';
     } else if(G.aba==='acessos'){
       var eq2=window.sagaEquipe?await window.sagaEquipe():[];
       var ra=await window._sb.rpc('whatsapp_acessos');
@@ -424,7 +446,9 @@
   }
   async function salvarNumero(){
     var f=$('wqNForm'),id=f.getAttribute('data-id')||null;
-    var dados={telefone:$('wqNTel').value,nome:$('wqNNome').value,colaborador_id:$('wqNColab').value,meta_phone_number_id:$('wqNPid').value.replace(/\D/g,''),meta_waba_id:$('wqNWaba').value.replace(/\D/g,''),perfil_chrome:$('wqNPerfil').value};
+    var porta=$('wqNPorta').value==='oficial'?'oficial':'nao_oficial';
+    var dados={telefone:$('wqNTel').value,nome:$('wqNNome').value,colaborador_id:$('wqNColab').value,porta:porta,perfil_chrome:$('wqNPerfil').value};
+    if(porta==='oficial'){dados.meta_phone_number_id=$('wqNPid').value.replace(/\D/g,'');dados.meta_waba_id=$('wqNWaba').value.replace(/\D/g,'');}
     var r=await window._sb.rpc('whatsapp_numero_salvar',{p_id:id,p_dados:dados});
     if(r.error){$('wqJErro').textContent='Não foi possível salvar o número: '+erroTxt(r.error);return;}
     toast('Número salvo.','success');await carregar(true);desenharGerenciar();
@@ -433,7 +457,66 @@
     var n=numeroDe(id);if(!n)return;
     $('wqNTit').textContent='Editar '+n.nome;$('wqNForm').setAttribute('data-id',id);
     $('wqNTel').value=n.telefone;$('wqNTel').disabled=true;$('wqNNome').value=n.nome||'';$('wqNColab').value=n.colaborador_id||'';
-    $('wqNPid').value=n.meta_phone_number_id||'';$('wqNWaba').value=n.meta_waba_id||'';$('wqNPerfil').value=n.perfil_chrome||'';
+    $('wqNPorta').value=n.porta==='oficial'?'oficial':'nao_oficial';$('wqNMeta').hidden=n.porta!=='oficial';
+    $('wqNPid').value=n.porta==='oficial'?(n.meta_phone_number_id||''):'';$('wqNWaba').value=n.meta_waba_id||'';$('wqNPerfil').value=n.perfil_chrome||'';
+  }
+  // ---------- computador do escritório: chave e QR Code ----------
+  function pedirChavePonte(){
+    $('wqPChave').innerHTML='<div class="wq-aviso am"><b>Gerar uma chave nova?</b> A chave atual (se houver) para de valer na hora: a ponte só volta a funcionar com a nova colada no config.json do computador. '+
+      '<div class="wq-form-rod"><button class="btn btn-ouro" type="button" data-wq-pchavesim>Sim, gerar</button><button class="btn" type="button" data-wq-pchavenao>Cancelar</button></div></div>';
+  }
+  async function gerarChavePonte(){
+    var sp=$('wqPChave');
+    var r=await window._sb.rpc('whatsapp_ponte_chave_gerar');
+    if(r.error){$('wqJErro').textContent='Não foi possível gerar a chave: '+erroTxt(r.error);return;}
+    var ch=String(r.data||'');
+    sp.innerHTML='<div class="wq-aviso am"><b>Copie agora: esta chave não aparece de novo.</b> Cole no config.json do computador do escritório (campo "chave"). Não mande por WhatsApp, e-mail nem chat.'+
+      '<div class="wq-chave-nova"><input class="ent" readonly id="wqPChaveTxt" value="'+esc(ch)+'" aria-label="Chave nova"><button class="btn" type="button" data-wq-pcopiar>Copiar</button></div></div>';
+    $('wqPChaveTxt').select();
+  }
+  var QR={id:null,timer:null};
+  function pararQr(){if(QR.timer)clearTimeout(QR.timer);QR.timer=null;QR.id=null;}
+  async function abrirQr(id,pedir){
+    var n=numeroDe(id);if(!n)return;
+    pararQr();QR.id=id;
+    abrirJanela('Conectar '+n.nome,'<div class="wq-qr"><div class="wq-qr-img" id="wqQrImg"><span class="wq-sub">Pedindo o QR Code ao computador do escritório…</span></div>'+
+      '<div class="wq-qr-txt"><p><b>No celular do número '+esc(tel(n.telefone))+':</b></p><ol class="wq-passos"><li>Abrir o WhatsApp Business.</li><li>Menu (⋮) ou Configurações &gt; <b>Aparelhos conectados</b> &gt; <b>Conectar aparelho</b>.</li><li>Apontar a câmera para o QR Code ao lado.</li></ol>'+
+      '<div id="wqQrSit" class="wq-sub" aria-live="polite"></div><p class="wq-sub">O QR muda sozinho a cada ~20 s. Só o celular deste número pode ler: outro celular é desconectado na hora.</p></div></div>',[['Voltar aos números','voltar'],['Fechar','fechar']],function(a){if(a==='voltar'){pararQr();setTimeout(function(){abrirGerenciar('numeros');},0);}return null;});
+    if(pedir){var r=await window._sb.rpc('whatsapp_ponte_pedir',{p_numero:id,p_pedido:'conectar'});
+      if(r.error){$('wqQrSit').innerHTML='<span class="wq-vm">Não foi possível pedir a ligação: '+esc(erroTxt(r.error))+'</span>';return;}}
+    lerQr();
+  }
+  async function lerQr(){
+    var id=QR.id;if(!id||!$('wqJanela').classList.contains('aberto')){pararQr();return;}
+    var r=await window._sb.rpc('whatsapp_ponte_qr',{p_numero:id});
+    if(QR.id!==id)return;
+    var img=$('wqQrImg'),sit=$('wqQrSit');if(!img||!sit){pararQr();return;}
+    if(r.error){sit.innerHTML='<span class="wq-vm">Erro ao ler o QR Code: '+esc(erroTxt(r.error))+'</span>';}
+    else{var d=r.data||{},semPonte=!d.ponte_visto_em||(new Date(d.agora)-new Date(d.ponte_visto_em))>90000;
+      if(d.situacao==='conectado'){img.innerHTML='<div class="wq-qr-ok">✓</div>';sit.innerHTML='<b class="wq-vd">Conectado.</b> '+esc(d.detalhe||'')+' As conversas começam a chegar ao painel em alguns minutos (o histórico recente vem junto).';pararQr();carregar(true);return;}
+      if(d.qr&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(d.qr)){var im=img.querySelector('img');if(!im){img.innerHTML='<img alt="QR Code para conectar o número">';im=img.querySelector('img');}if(im.getAttribute('src')!==d.qr)im.setAttribute('src',d.qr);sit.textContent='Aguardando a leitura…';}
+      else if(d.situacao==='erro'){img.innerHTML='<span class="wq-vm">✕</span>';sit.innerHTML='<span class="wq-vm">'+esc(d.detalhe||'Erro na ligação')+'</span>';}
+      else if(semPonte){img.innerHTML='<span class="wq-sub">Sem QR</span>';sit.innerHTML='<span class="wq-am">O computador do escritório não está respondendo'+(d.ponte_visto_em?' (último contato '+esc(hora(d.ponte_visto_em))+')':'')+'. Ligue o computador e confira a aba "Computador do escritório".</span>';}
+      else if(d.pedido==='conectar'){sit.textContent='Pedido enviado. O computador do escritório pega o pedido em até 15 s…';}
+      else if(d.situacao==='desconectado'){img.innerHTML='<span class="wq-sub">Sem QR</span>';sit.innerHTML=esc(d.detalhe||'Desconectado.')+' <button class="btn" type="button" data-wq-qrnovo>Pedir QR de novo</button>';}
+    }
+    QR.timer=setTimeout(lerQr,3000);
+  }
+  function pedirDesconectar(t){
+    var n=numeroDe(t.getAttribute('data-wq-desconectar'));if(!n)return;
+    $('wqJErro').textContent='';
+    var cx=document.createElement('div');cx.className='wq-aviso am';cx.setAttribute('data-wq-confdesc','');
+    cx.innerHTML='<b>Desconectar '+esc(n.nome)+'?</b> As conversas deste número param de chegar ao SAGA até ler o QR Code de novo. O que já chegou fica guardado.'+
+      '<div class="wq-form-rod"><button class="btn perigo" type="button" data-wq-descsim="'+esc(n.id)+'">Sim, desconectar</button><button class="btn" type="button" data-wq-descnao>Cancelar</button></div>';
+    var velho=document.querySelector('[data-wq-confdesc]');if(velho)velho.remove();
+    t.closest('table').insertAdjacentElement('afterend',cx);
+  }
+  async function desconectarPonte(id){
+    var n=numeroDe(id);if(!n)return;
+    var cx=document.querySelector('[data-wq-confdesc]');if(cx)cx.remove();
+    var r=await window._sb.rpc('whatsapp_ponte_pedir',{p_numero:id,p_pedido:'desconectar'});
+    if(r.error){$('wqJErro').textContent='Não foi possível pedir a desconexão: '+erroTxt(r.error);return;}
+    toast('Pedido enviado: o computador do escritório desconecta em até 15 s.','success');
   }
   async function etapaAcao(t){
     var linha=t.closest('.wq-et'),id=linha&&linha.getAttribute('data-id'),r,cat=G.aba==='etiquetas'?'whatsapp_etiqueta':'whatsapp_etapa',lista=(G.aba==='etiquetas'?W.dados.etiquetas:W.dados.etapas)||[];
@@ -511,6 +594,15 @@
     if(t.hasAttribute('data-wq-nsalvar')){salvarNumero();return;}
     if(t.hasAttribute('data-wq-nlimpar')){desenharGerenciar();return;}
     if(t.hasAttribute('data-wq-nedit')){editarNumero(t.getAttribute('data-wq-nedit'));return;}
+    if(t.hasAttribute('data-wq-qr')){var nq=numeroDe(t.getAttribute('data-wq-qr'));abrirQr(t.getAttribute('data-wq-qr'),!(nq&&nq.situacao==='conectado'));return;}
+    if(t.hasAttribute('data-wq-qrnovo')){abrirQr(QR.id,true);return;}
+    if(t.hasAttribute('data-wq-desconectar')){pedirDesconectar(t);return;}
+    if(t.hasAttribute('data-wq-descsim')){desconectarPonte(t.getAttribute('data-wq-descsim'));return;}
+    if(t.hasAttribute('data-wq-descnao')){var cd=document.querySelector('[data-wq-confdesc]');if(cd)cd.remove();return;}
+    if(t.hasAttribute('data-wq-pchave')){pedirChavePonte();return;}
+    if(t.hasAttribute('data-wq-pchavesim')){gerarChavePonte();return;}
+    if(t.hasAttribute('data-wq-pchavenao')){$('wqPChave').innerHTML='';return;}
+    if(t.hasAttribute('data-wq-pcopiar')){var ct=$('wqPChaveTxt');if(ct){if(window.sagaCopiar)window.sagaCopiar(ct.value,'Chave');else{ct.select();document.execCommand('copy');}}return;}
     if(t.closest('.wq-et')&&(t.hasAttribute('data-wq-enova')||t.hasAttribute('data-wq-esalvar')||t.hasAttribute('data-wq-etirar')||t.hasAttribute('data-wq-esobe')||t.hasAttribute('data-wq-edesce'))){etapaAcao(t);return;}
     if(t.hasAttribute('data-wq-csalvar')){salvarChave(t.getAttribute('data-wq-csalvar'));return;}
     if(t.hasAttribute('data-wq-acsalvar')||t.hasAttribute('data-wq-actirar')){acessoAcao(t);return;}

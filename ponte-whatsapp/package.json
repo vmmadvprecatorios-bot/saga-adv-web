@@ -1,0 +1,15 @@
+{
+  "name": "saga-ponte-whatsapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ponte do WhatsApp do SAGA: leva as conversas dos números de trabalho ao painel WhatsApp da equipe (só leitura).",
+  "type": "module",
+  "main": "ponte.mjs",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node ponte.mjs", "test": "node testes.mjs" },
+  "dependencies": {
+    "baileys": "7.0.0",
+    "pino": "9.14.0",
+    "qrcode": "1.5.4"
+  }
+}

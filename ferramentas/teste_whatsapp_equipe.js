@@ -39,6 +39,7 @@ const CONVS = NOMES.map((nome, i) => {
     ultima_msg_em: iso(esperando || agora - (30 + i * 7) * min), ultima_msg_de: esperando ? 'cliente' : 'equipe', ultima_msg_resumo: MSGS[i % MSGS.length], esperando_desde: esperando ? iso(esperando) : null, respostas: 3, media_seg: 600 };
 });
 const chamadas = [];
+const PONTE = { conectado: false };
 function painel(p) {
   let cs = CONVS.slice();
   if (p.numero) cs = cs.filter(c => c.numero_id === p.numero);
@@ -51,7 +52,7 @@ function painel(p) {
   cs.sort((a, b) => (a.esperando_desde || 'z').localeCompare(b.esperando_desde || 'z'));
   const total = cs.length;
   return { total, conversas: cs.slice(p.offset || 0, (p.offset || 0) + (p.limite || 50)),
-    numeros: NUMS.map(([id, nome, telefone, situacao]) => ({ id, nome, telefone, situacao, situacao_em: iso(agora - 270 * min), situacao_detalhe: situacao === 'desconectado' ? 'Aviso da Meta: o celular ficou sem internet por mais de 14 dias (exemplo inventado)' : null,
+    numeros: NUMS.map(([id, nome, telefone, situacao]) => ({ id, nome, telefone, situacao, porta: (id === 'n3' || id === 'n4') ? 'nao_oficial' : 'oficial', situacao_em: iso(agora - 270 * min), situacao_detalhe: situacao === 'desconectado' ? 'Aviso da Meta: o celular ficou sem internet por mais de 14 dias (exemplo inventado)' : null,
       perfil_chrome: id === 'n1' ? 'WhatsApp Ana' : null, colaborador_id: null, esperando: CONVS.filter(c => c.numero_id === id && c.esperando_desde).length,
       mais_antiga: CONVS.filter(c => c.numero_id === id && c.esperando_desde).map(c => c.esperando_desde).sort()[0] || null,
       conversas_hoje: 12 + id.charCodeAt(1), recebidas_hoje: 40 + id.charCodeAt(1), respondidas_hoje: 20, media_hoje_seg: 600 + id.charCodeAt(1) * 9, media_7d_seg: 1200 })),
@@ -89,6 +90,11 @@ function rpc(nome, corpo) {
     case 'whatsapp_acessos': return [{ numero_id: 'n1', usuario_id: 'p9', nome: 'Colaboradora Inventada', ate: '2026-12-10', pode_responder: false, vencido: false }];
     case 'whatsapp_acesso_salvar': return null;
     case 'whatsapp_chaves_situacao': return { app_secret: '…a1b2', verify_token: null, token: '…9z8y' };
+    case 'whatsapp_ponte_situacao': return { tem_chave: true, chave_fim4: '9f3c', chave_em: iso(agora - 3 * 86400000), visto_em: iso(agora - 20000), maquina: 'PC-ESCRITORIO', versao: 'ponte-1.0.0', erro: null, agora: iso(agora) };
+    case 'whatsapp_ponte_chave_gerar': return 'sagaponte_' + 'ab12'.repeat(16);
+    case 'whatsapp_ponte_pedir': return null;
+    case 'whatsapp_ponte_qr': return PONTE.conectado ? { situacao: 'conectado', detalhe: 'Ligado pelo computador do escritório', ponte_visto_em: iso(Date.now() - 5000), agora: iso(Date.now()) }
+      : { situacao: 'aguardando', qr: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', ponte_visto_em: iso(Date.now() - 5000), agora: iso(Date.now()) };
     case 'whatsapp_saude': return { config: { ultimo_recebimento_em: iso(agora - 2 * min) }, erros_24h: 1, eventos: [{ em: iso(agora - 2 * min), tipo: 'recebido', ok: true, detalhe: 'novas 3, repetidas 0, ignoradas 0, erros 0' }, { em: iso(agora - 70 * min), tipo: 'midia', ok: false, detalhe: 'Mídia não baixada: Meta respondeu 404 ao baixar a mídia' }] };
     default: return null;
   }
@@ -198,6 +204,32 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   const ua = chamadas.filter(c => c[0] === 'whatsapp_acesso_salvar').pop();
   confere('liberar número para uma pessoa', ua && ua[1].p_numero === 'n2' && ua[1].p_usuario === 'p1' && ua[1].p_ativo === true, ua && ua[1]);
   await foto(page, '5b_quem_ve');
+  // computador do escritório (porta pelo QR Code)
+  await page.click('[data-wq-gaba="numeros"]'); await page.waitForSelector('#wqG table');
+  confere('números mostram como ligam', (await page.textContent('#wqG')).includes('Computador do escritório') && (await page.textContent('#wqG')).includes('Meta (oficial)'));
+  confere('formulário começa pelo computador, sem campos da Meta', await page.evaluate(() => document.getElementById('wqNPorta').value === 'nao_oficial' && document.getElementById('wqNMeta').hidden));
+  await page.fill('#wqNTel', '5582999990009'); await page.fill('#wqNNome', 'Teste QR'); await page.click('[data-wq-nsalvar]'); await page.waitForTimeout(400);
+  const un = chamadas.filter(c => c[0] === 'whatsapp_numero_salvar').pop();
+  confere('salvar número do computador manda a porta e nenhum id da Meta', un && un[1].p_dados.porta === 'nao_oficial' && !('meta_phone_number_id' in un[1].p_dados), un && un[1]);
+  await page.waitForSelector('[data-wq-qr="n4"]');
+  await page.click('[data-wq-qr="n4"]'); await page.waitForSelector('#wqQrImg img', { timeout: 6000 });
+  const up = chamadas.filter(c => c[0] === 'whatsapp_ponte_pedir').pop();
+  confere('Conectar pede o QR ao computador', up && up[1].p_numero === 'n4' && up[1].p_pedido === 'conectar', up && up[1]);
+  confere('QR Code aparece como imagem', /^data:image\/png;base64,/.test(await page.getAttribute('#wqQrImg img', 'src')));
+  await foto(page, '5c_qr_code');
+  PONTE.conectado = true; await page.waitForSelector('.wq-qr-ok', { timeout: 6000 });
+  confere('depois de ler o QR mostra Conectado', /Conectado\./.test(await page.textContent('#wqQrSit')));
+  await page.click('[data-wq-j="voltar"]'); await page.waitForSelector('#wqG table');
+  await page.click('[data-wq-desconectar="n3"]'); await page.waitForSelector('[data-wq-descsim="n3"]');
+  confere('desconectar pede confirmação na tela', /As conversas deste número param de chegar/.test(await page.textContent('[data-wq-confdesc]')));
+  await page.click('[data-wq-descsim="n3"]'); await page.waitForTimeout(400);
+  const ud = chamadas.filter(c => c[0] === 'whatsapp_ponte_pedir').pop();
+  confere('desconectar pede ao computador', ud && ud[1].p_numero === 'n3' && ud[1].p_pedido === 'desconectar');
+  await page.click('[data-wq-gaba="ponte"]'); await page.waitForSelector('[data-wq-pchave]');
+  confere('aba do computador mostra que está ligado', /Computador ligado/.test(await page.textContent('#wqG')) && /PC-ESCRITORIO/.test(await page.textContent('#wqG')));
+  await page.click('[data-wq-pchave]'); await page.click('[data-wq-pchavesim]'); await page.waitForSelector('#wqPChaveTxt');
+  confere('chave nova aparece uma vez para copiar', (await page.inputValue('#wqPChaveTxt')) === 'sagaponte_' + 'ab12'.repeat(16) && /não aparece de novo/.test(await page.textContent('#wqPChave')));
+  await foto(page, '5d_computador');
   await page.click('[data-wq-gaba="chaves"]'); await page.waitForSelector('[data-wq-chave]');
   confere('chaves mostram só o fim', /…a1b2/.test(await page.textContent('#wqG')) && /não cadastrada/.test(await page.textContent('#wqG')));
   await page.click('[data-wq-gaba="situacao"]'); await page.waitForSelector('.wq-erro-l');
