@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-09',versao:'202612092347',itens:[
+{d:'2026-12-09',versao:'202612100004',itens:[
   'Teses e oportunidades > Radar de oportunidades: filtro por tribunal ou órgão (STF, STJ, outros tribunais, Câmara, Senado, Congresso, Receita e outros), com a quantidade de itens em cada um e atalhos de um clique para STF e STJ.',
   'Radar: filtro por precedente (repercussão geral, repetitivo, súmula, ADI ou ADPF, projeto de lei em tramitação ou sem precedente) e o impacto (positivo, negativo, neutro) agora mostra a quantidade de cada um.',
   'Radar: botão "Reforma tributária" para ver só os itens da reforma, e "Limpar filtros" quando houver algum filtro ligado.',
