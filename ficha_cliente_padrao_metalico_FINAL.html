@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612101842"></script>
+<script src="saga_guard.js?v=202612101902"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -502,27 +502,27 @@ span.ps-origem-btn{cursor:default}
 }
 </style>
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612101842"></script>
-<script src="saga_paginacao.js?v=202612101842"></script>
-<script src="saga_fichas.js?v=202612101842"></script>
-<script src="saga_teses.js?v=202612101842"></script>
-<script src="saga_mencoes.js?v=202612101842"></script>
-<script src="saga_texto.js?v=202612101842"></script>
-<script src="saga_partes.js?v=202612101842"></script>
-<script src="saga_etiquetas.js?v=202612101842"></script>
-<script src="saga_origem.js?v=202612101842"></script>
-<script src="saga_planilha.js?v=202612101842"></script>
-<script src="saga_recursos.js?v=202612101842"></script>
-<script src="saga_andamentos.js?v=202612101842"></script>
-<script src="saga_tribunais.js?v=202612101842"></script>
-<script src="saga_atendimentos.js?v=202612101842"></script>
-<script src="saga_pagamentos.js?v=202612101842"></script>
-<script src="saga_disparos.js?v=202612101842"></script>
-<script src="saga_relatorios.js?v=202612101842"></script>
-<script src="saga_timbrado.js?v=202612101842"></script>
-<script src="saga_peticoes.js?v=202612101842"></script>
-<script src="saga_visor.js?v=202612101842"></script>
-<link rel="stylesheet" href="saga_tema.css?v=202612101842">
+<script src="saga_ui.js?v=202612101902"></script>
+<script src="saga_paginacao.js?v=202612101902"></script>
+<script src="saga_fichas.js?v=202612101902"></script>
+<script src="saga_teses.js?v=202612101902"></script>
+<script src="saga_mencoes.js?v=202612101902"></script>
+<script src="saga_texto.js?v=202612101902"></script>
+<script src="saga_partes.js?v=202612101902"></script>
+<script src="saga_etiquetas.js?v=202612101902"></script>
+<script src="saga_origem.js?v=202612101902"></script>
+<script src="saga_planilha.js?v=202612101902"></script>
+<script src="saga_recursos.js?v=202612101902"></script>
+<script src="saga_andamentos.js?v=202612101902"></script>
+<script src="saga_tribunais.js?v=202612101902"></script>
+<script src="saga_atendimentos.js?v=202612101902"></script>
+<script src="saga_pagamentos.js?v=202612101902"></script>
+<script src="saga_disparos.js?v=202612101902"></script>
+<script src="saga_relatorios.js?v=202612101902"></script>
+<script src="saga_timbrado.js?v=202612101902"></script>
+<script src="saga_peticoes.js?v=202612101902"></script>
+<script src="saga_visor.js?v=202612101902"></script>
+<link rel="stylesheet" href="saga_tema.css?v=202612101902">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -647,7 +647,7 @@ span.ps-origem-btn{cursor:default}
 <div class="modal-overlay" id="addEmailModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3 id="addEmailModalTitle">Adicionar e-mail</h3><p>Informe o e-mail e escolha as opções de cadastro.</p></div><button class="modal-close" data-close-modal="addEmailModal">✕</button></div><div class="modal-body"><div class="form-field"><label for="addEmailInput">E-mail</label><input id="addEmailInput" type="text" placeholder="nome@exemplo.com"></div><div class="form-field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px;font-weight:500"><input type="checkbox" id="addEmailPrincipal" style="accent-color:var(--gold)"> E-mail principal</label></div><div id="editEmailAviso" style="display:none;font-size:9.5px;color:var(--warning);padding:2px 0">Alterar o e-mail remove a validação deste e-mail.</div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="addEmailModal">Cancelar</button><button class="btn-primary" id="saveAddEmailButton">Adicionar e-mail</button></div></div></div>
 
 <!-- Modal: excluir cliente (somente administrador) -->
-<div class="modal-overlay" id="excluirClienteModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir cliente</h3><p>Esta ação não pode ser desfeita.</p></div><button class="modal-close" data-close-modal="excluirClienteModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Você vai excluir <strong id="excluirClienteLabel" style="color:var(--text)"></strong> e tudo o que está ligado a este cliente: <strong id="excluirClienteResumo" style="color:var(--text)"></strong>, com tarefas, documentos e arquivos, lançamentos financeiros, comentários e histórico. A exclusão fica registrada na auditoria.</p><div class="form-field" style="margin-top:14px"><label for="excluirClienteConfirmacao">Para confirmar, digite EXCLUIR</label><input type="text" id="excluirClienteConfirmacao" autocomplete="off" placeholder="EXCLUIR"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="excluirClienteModal">Cancelar</button><button class="btn-danger" id="confirmarExcluirClienteButton" disabled>Excluir cliente</button></div></div></div>
+<div class="modal-overlay" id="excluirClienteModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir cliente</h3><p>Nada é apagado: dá para restaurar depois.</p></div><button class="modal-close" data-close-modal="excluirClienteModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Você vai excluir <strong id="excluirClienteLabel" style="color:var(--text)"></strong> e <strong id="excluirClienteResumo" style="color:var(--text)"></strong> dele. A ficha e os processos somem das listas e da busca para a equipe, mas nada é apagado: documentos, arquivos, tarefas, financeiro e histórico ficam guardados. Só o administrador continua vendo a ficha (pela busca do topo), com o botão Restaurar. A exclusão fica registrada no Registro de atividades.</p><div class="form-field" style="margin-top:14px"><label for="excluirClienteMotivo">Motivo (opcional)</label><input type="text" id="excluirClienteMotivo" autocomplete="off" maxlength="300" placeholder="Ex.: cadastro em duplicidade"></div><div class="form-field" style="margin-top:14px"><label for="excluirClienteConfirmacao">Para confirmar, digite EXCLUIR</label><input type="text" id="excluirClienteConfirmacao" autocomplete="off" placeholder="EXCLUIR"></div></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="excluirClienteModal">Cancelar</button><button class="btn-danger" id="confirmarExcluirClienteButton" disabled>Excluir cliente</button></div></div></div>
 
 <!-- Modal: excluir e-mail -->
 <div class="modal-overlay" id="excluirEmailModal"><div class="modal"><div class="modal-head"><div class="modal-title-stack"><h3>Excluir e-mail</h3><p>O e-mail será marcado como excluído e não aparecerá mais na ficha.</p></div><button class="modal-close" data-close-modal="excluirEmailModal">✕</button></div><div class="modal-body"><p style="font-size:11px;color:var(--muted);line-height:1.55">Deseja excluir o e-mail <strong id="excluirEmailLabel" style="color:var(--text)"></strong>?</p></div><div class="modal-foot"><button class="btn-secondary" data-close-modal="excluirEmailModal">Cancelar</button><button class="btn-danger" id="confirmarExcluirEmailButton">Excluir e-mail</button></div></div></div>
@@ -3518,6 +3518,7 @@ function aplicarPessoaNoEstado(row){
   state.locationHistoryFilter='todos';
 }
 function renderHeaderCliente(){
+  setTimeout(renderAvisoClienteExcluido,0);
   const h1=document.querySelector('.ficha-titulo h1');
   if(h1){h1.textContent=state.cliente.nome;h1.style.opacity='';}
   // 13/11 (T176): código permanente do cliente acima do nome (VMM-01234), com copiar; códigos antigos no título
@@ -3596,7 +3597,7 @@ function renderHeaderCliente(){
   const btnEditar=document.getElementById('btnEditarCliente');
   if(btnEditar)btnEditar.style.display=(perms.pessoasEditar&&state.travaJurCliente!==true)?'':'none';
   const btnExcluirCli=document.getElementById('btnExcluirCliente');
-  if(btnExcluirCli)btnExcluirCli.style.display=state.ehAdmin===true&&state.pessoaRow?'':'none';
+  if(btnExcluirCli)btnExcluirCli.style.display=state.ehAdmin===true&&state.pessoaRow&&!state.pessoaRow.excluido_logico?'':'none';
   // Chip de telefone no header
   const chipContainer=document.getElementById('clienteTelChip');
   if(chipContainer){
@@ -4195,7 +4196,7 @@ async function carregarFicha(pessoaId,processoIdInicial){
     showToast('Você não tem permissão para visualizar o cadastro de pessoas.','warning');
     return false;
   }
-  const campos='id,nome_completo,cpf,situacao_vital,data_falecimento,telefone_whatsapp,email,uf,municipio,endereco,dados_extra,criado_por_id,criado_em,atualizado_em,codigo,codigos_antigos';
+  const campos='id,nome_completo,cpf,situacao_vital,data_falecimento,telefone_whatsapp,email,uf,municipio,endereco,dados_extra,criado_por_id,criado_em,atualizado_em,codigo,codigos_antigos,excluido_logico,excluido_em,excluido_por_id,excluido_motivo,excluido_processos';
   try{
     const rp=await _sb.from('pessoas').select(campos).eq('id',pessoaId).maybeSingle();
     if(rp.error||!rp.data){
@@ -4354,6 +4355,7 @@ function abrirModalExcluirCliente(){
   document.getElementById('excluirClienteResumo').textContent=qtd===1?'1 processo':qtd+' processos';
   const campo=document.getElementById('excluirClienteConfirmacao');
   campo.value='';
+  const mot=document.getElementById('excluirClienteMotivo');if(mot)mot.value='';
   document.getElementById('confirmarExcluirClienteButton').disabled=true;
   openModal('excluirClienteModal');
   setTimeout(()=>campo.focus(),50);
@@ -4363,26 +4365,58 @@ async function excluirClienteDefinitivo(){
   if(state.ehAdmin!==true||!state.pessoaRow)return;
   if(document.getElementById('excluirClienteConfirmacao').value.trim().toUpperCase()!=='EXCLUIR')return;
   const pessoaId=state.pessoaRow.id;
+  const motivo=((document.getElementById('excluirClienteMotivo')||{}).value||'').trim()||null;
   botao.disabled=true;botao.textContent='Excluindo...';
   try{
-    const r=await _sb.rpc('excluir_cliente',{p_pessoa_id:pessoaId});
+    // 10/12/2026 (bloco 618): exclusão LÓGICA; nada é apagado (nem os arquivos) e o administrador restaura pela própria ficha
+    const r=await _sb.rpc('excluir_cliente',{p_pessoa_id:pessoaId,p_motivo:motivo});
     if(r.error)throw r.error;
-    const removerArquivos=async(bucket,caminhos)=>{
-      for(let i=0;i<caminhos.length;i+=100){
-        try{await _sb.storage.from(bucket).remove(caminhos.slice(i,i+100));}catch(e){}
-      }
-    };
-    await removerArquivos(BUCKET_DOCUMENTOS_CLIENTES,(r.data&&r.data.arquivos_documentos)||[]);
-    await removerArquivos('tarefas-anexos',(r.data&&r.data.arquivos_tarefas)||[]);
     closeModal('excluirClienteModal');
-    showToast('Cliente excluído.','success');
-    setTimeout(()=>{window.location.href='lista_processos_padrao_metalico.html';},900);
+    showToast('Cliente excluído. Nada foi apagado: dá para restaurar pela ficha.','success');
+    setTimeout(()=>{window.location.href='lista_processos_padrao_metalico.html';},1200);
   }catch(erro){
-    const msg=String((erro&&erro.message)||'');
-    if(/function .*excluir_cliente|Could not find the function/i.test(msg))showToast('A exclusão de cliente ainda não foi ativada no banco (bloco 27).','error');
-    else if(/administrador/i.test(msg))showToast('Somente o administrador pode excluir clientes.','warning');
-    else showToast('Não foi possível excluir o cliente: '+(msg||'tente novamente.'),'error');
+    const msg=window.sagaErroBanco?window.sagaErroBanco(erro):String((erro&&erro.message)||'');
+    showToast('Não foi possível excluir o cliente: '+esc(msg||'tente novamente'),'error');
     botao.disabled=false;botao.textContent='Excluir cliente';
+  }
+}
+// 10/12/2026 (Dr. Victor): ficha de cliente excluído (só o administrador a vê): faixa vermelha com quando, quem, motivo e Restaurar
+async function renderAvisoClienteExcluido(){
+  const pr=state.pessoaRow||{};
+  let av=document.getElementById('fichaExcluidaAviso');
+  const btnEx=document.getElementById('btnExcluirCliente');
+  if(!pr.excluido_logico){if(av)av.remove();return;}
+  if(btnEx)btnEx.style.display='none';
+  const h1=document.querySelector('.ficha-titulo h1');
+  const ancora=h1?(h1.closest('.ficha-nome-linha')||h1):null;
+  if(!av){av=document.createElement('div');av.id='fichaExcluidaAviso';av.setAttribute('role','alert');
+    av.style.cssText='margin:6px 0 8px;padding:10px 12px;border:1px solid var(--danger,#c0392b);border-radius:10px;background:color-mix(in srgb,var(--danger,#c0392b) 12%,transparent);color:var(--text);font-size:12px;line-height:1.5';
+    if(ancora&&ancora.parentNode)ancora.parentNode.insertBefore(av,ancora);else return;}
+  let quem='';
+  try{if(pr.excluido_por_id&&window.sagaEquipe){await sagaEquipe();quem=window.sagaNomePessoa(pr.excluido_por_id)||'';}}catch(e){}
+  const quando=pr.excluido_em?new Date(pr.excluido_em).toLocaleString('pt-BR',{timeZone:'America/Maceio',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  const nProc=Array.isArray(pr.excluido_processos)?pr.excluido_processos.length:0;
+  av.innerHTML='<b style="color:var(--danger,#c0392b)">Cliente excluído</b>'+(quando?' em '+esc(quando):'')+(quem?' por '+esc(quem):'')+
+    (nProc?' · '+nProc+(nProc===1?' processo excluído junto':' processos excluídos junto'):'')+
+    (pr.excluido_motivo?'<br>Motivo: '+esc(pr.excluido_motivo):'')+
+    '<br><span style="color:var(--muted)">A equipe não vê esta ficha. Nada foi apagado.</span> '+
+    (state.ehAdmin===true?'<button type="button" class="btn-secondary" id="btnRestaurarCliente" style="margin-left:6px">Restaurar cliente</button>':'');
+  const b=document.getElementById('btnRestaurarCliente');
+  if(b)b.addEventListener('click',restaurarClienteExcluido);
+}
+async function restaurarClienteExcluido(){
+  const b=document.getElementById('btnRestaurarCliente');
+  if(state.ehAdmin!==true||!state.pessoaRow)return;
+  if(b){b.disabled=true;b.textContent='Restaurando...';}
+  try{
+    const r=await _sb.rpc('cliente_restaurar',{p_pessoa:state.pessoaRow.id});
+    if(r.error)throw r.error;
+    showToast('Cliente restaurado, com os processos que foram excluídos junto.','success');
+    setTimeout(()=>{window.sagaRecarregar?window.sagaRecarregar():location.reload();},900);
+  }catch(erro){
+    const msg=window.sagaErroBanco?window.sagaErroBanco(erro):String((erro&&erro.message)||'');
+    showToast('Não foi possível restaurar o cliente: '+esc(msg||'tente novamente'),'error');
+    if(b){b.disabled=false;b.textContent='Restaurar cliente';}
   }
 }
 
@@ -5516,19 +5550,19 @@ init().catch(function(erro){showToast('Erro ao inicializar a ficha: recarregue a
 
 </script>
 
-<script src="saga_localizacao.js?v=202612101842"></script>
-<script src="saga_ficha_blocos.js?v=202612101842"></script>
-<script src="saga_ficha_docs.js?v=202612101842"></script>
-<script src="saga_ficha_modulos.js?v=202612101842"></script>
-<script src="saga_texto_intimacao.js?v=202612101842"></script>
-<script src="saga_ficha_atividades.js?v=202612101842"></script>
-<script src="saga_editaveis_ficha.js?v=202612101842"></script>
-<script src="saga_ficha_passo.js?v=202612101842"></script>
-<script src="saga_linha_tempo.js?v=202612101842"></script>
+<script src="saga_localizacao.js?v=202612101902"></script>
+<script src="saga_ficha_blocos.js?v=202612101902"></script>
+<script src="saga_ficha_docs.js?v=202612101902"></script>
+<script src="saga_ficha_modulos.js?v=202612101902"></script>
+<script src="saga_texto_intimacao.js?v=202612101902"></script>
+<script src="saga_ficha_atividades.js?v=202612101902"></script>
+<script src="saga_editaveis_ficha.js?v=202612101902"></script>
+<script src="saga_ficha_passo.js?v=202612101902"></script>
+<script src="saga_linha_tempo.js?v=202612101902"></script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}
 function ini(){ap(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(ap);});}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();})();</script>
-<script src="saga_busca_processos.js?v=202612101842"></script>
+<script src="saga_busca_processos.js?v=202612101902"></script>
 </body>
 </html>

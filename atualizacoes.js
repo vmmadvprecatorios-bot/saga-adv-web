@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-10',versao:'202612101842',itens:[
+{d:'2026-12-10',versao:'202612101902',itens:[
   'Clientes por perfil: "Cargo ou profissão" virou um menu com os cargos e profissões que já existem nos clientes, com a quantidade de cada um. Dá para procurar dentro do menu e escolher vários; um cargo que não está na lista pode ser digitado e também vale.',
   'Teses e oportunidades > Editar público: Órgãos, Cargos e UFs agora são escolhidos em menus com as opções dos clientes (sem precisar separar por vírgula).',
   'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',
@@ -21,7 +21,9 @@ window.SAGA_ATUALIZACOES=[
   'Intimações: ao concluir uma intimação de processo, o aviso de baixo traz o link "Registrar o que foi feito", para quem quiser anotar na hora.',
   'Ficha: o cartão de cada processo ficou organizado em 3 colunas: Identificação e acesso (tribunal, como chegou, petição e cálculo), Andamento (fase, etapa, situação da ação e registrar contato) e Etiquetas. No celular as colunas ficam uma embaixo da outra.',
   'Código do processo: quando o Tipo de ação (tese) de um processo muda, o código passa para a sigla nova (ex.: de ...-PSS para ...-IRRRA). O código antigo continua achando o processo na busca do topo.',
-  'SAGA no Claude: o conector agora muda todos os dados do processo, inclusive o Tipo de ação e a Data de início, com as mesmas permissões da tela e o antes e depois no Registro de atividades.'
+  'SAGA no Claude: o conector agora muda todos os dados do processo, inclusive o Tipo de ação e a Data de início, com as mesmas permissões da tela e o antes e depois no Registro de atividades.',
+  'SAGA no Claude: o conector passou a fazer pelo Claude quase tudo o que se faz na tela: tarefas, intimações, agenda, pastas e documentos, Captação e planilha, Para aprovar, cálculos, modelos, planilhas e textos, prêmio, pedidos do ponto, marketing, sugestões, treinamentos, chat e WhatsApp da equipe. Cada um só faz o que já pode fazer na tela.',
+  'Ficha: excluir um cliente não apaga mais nada. A ficha e os processos saem das listas, mas ficam guardados; o administrador vê a ficha com uma faixa vermelha (quando, quem e o motivo) e o botão "Restaurar cliente".'
 ]},
 {d:'2026-12-09',versao:'202612100122',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
