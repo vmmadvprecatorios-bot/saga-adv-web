@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-10',versao:'202612101134',itens:[
+{d:'2026-12-10',versao:'202612101201',itens:[
   'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',
   'Agenda: o filtro vale no Mês, na Semana, no Dia, na Lista e nos gráficos; com o painel fechado, uma linha mostra os filtros ligados (cada um com o × para tirar) e "Limpar filtros". Ao voltar para a Agenda ou atualizar a página, os filtros continuam como estavam.',
   'Próximo passo: a janela "Registrar a movimentação" não abre mais sozinha ao mudar a situação, a fase ou concluir uma tarefa ou intimação. O comentário e o histórico continuam do jeito de sempre.',
