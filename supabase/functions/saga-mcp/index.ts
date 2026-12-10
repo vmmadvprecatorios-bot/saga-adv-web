@@ -94,7 +94,7 @@ const INSTRUCOES =
   "Uma mudança por chamada; no máximo 60 por hora. REGRA: TODA mudança no SAGA passa por este conector; NUNCA abra o SAGA no navegador para mudar algo (o navegador fica só para o que não é do SAGA: cálculos, sites de tribunais). Não sabe se existe ferramenta? Chame 'o_que_posso_fazer'; se não existir, diga à pessoa para fazer pela tela. " +
   "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso, agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
   "EXCLUIR (excluir_processo, excluir_compromisso e outras 'excluir_'): só o ADMINISTRADOR; diga exatamente o que será excluído e só chame depois do OK EXPLÍCITO dele nesta conversa; para colaborador a ferramenta recusa (colaborador não apaga nada no SAGA). " +
-  "Para escolher responsável, coluna da tarefa, situação ou tipo de agenda, use 'equipe_e_opcoes'. Datas em AAAA-MM-DD, horas de Maceió. " +
+  "Para escolher responsável, coluna da tarefa, situação, tipo de agenda, tipo de ação (tese), área, etapa ou opção de qualquer coluna do processo, use 'equipe_e_opcoes'. DADOS DO PROCESSO (o formulário 'Dados do processo' da ficha, inclusive o Tipo de ação/tese e a Data de início): 'mudar_campo_processo'; trocar o tipo de ação troca o código do processo para a sigla nova (o antigo continua na busca). Datas em AAAA-MM-DD, horas de Maceió. " +
   "DOCUMENTOS (guardar na pasta do cliente o arquivo que a pessoa anexou na conversa): NÃO mande o arquivo em base64. Com o OK da pessoa, chame 'preparar_envio_de_arquivo' (processo, pasta opcional, nome do arquivo). " +
   "(1) Se você roda código e tem o arquivo de verdade (ex.: Claude Code no computador, ou ferramenta de código com o arquivo enviado), envie os bytes com o PUT de 'envio_por_codigo' e depois chame 'confirmar_envio_de_arquivo'. " +
   "(2) Se não (claude.ai, aplicativo do celular ou do computador: o anexo da conversa você só LÊ), mande à pessoa o 'link_para_a_pessoa' numa frase (\"Toque neste link e escolha o arquivo: ele vai direto para a pasta X do cliente Y\"); quando ela disser que enviou, chame 'confirmar_envio_de_arquivo'. " +
@@ -207,7 +207,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     name: "equipe_e_opcoes", title: "Equipe e opções",
-    description: "Lista a equipe (ids para responsável e pessoa da agenda), as colunas das tarefas, as situações de processo e os tipos de compromisso da agenda. Use antes de criar ou mudar tarefas, compromissos ou a situação do processo.",
+    description: "Lista a equipe (ids para responsável e pessoa da agenda), as colunas das tarefas, as situações de processo, os tipos de compromisso da agenda, os TIPOS DE AÇÃO (teses, com a sigla), as áreas, as etapas por fase, as origens, as campanhas e as COLUNAS DO PROCESSO (nome, tipo, se é só leitura e as opções de cada menu). Use antes de criar ou mudar tarefas, compromissos, a situação ou qualquer dado do processo.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     rpc: "conector_equipe", args: () => ({}),
   },
@@ -352,11 +352,16 @@ const FERRAMENTAS: Ferramenta[] = [
     rpc: "conector_situacao_processo", args: (a) => ({ p_processo: exigeUuid(a.processo_id, "o id do processo"), p_situacao: texto(a.situacao, 120), p_contato: texto(a.contato, 2000) }),
   },
   {
-    name: "mudar_campo_processo", title: "Mudar um campo do processo", muda: true,
-    description: "MUDA O SAGA: grava um campo (coluna) da planilha do processo, pelo nome da coluna como aparece em ver_processo (dados da planilha): observações, datas, valores, menus... Vale a mesma conferência da planilha (formato, opções do menu, permissão). Valor vazio limpa o campo. A próxima providência sai das tarefas: para mudá-la, crie ou mude a tarefa." + PEDIR_OK,
+    name: "mudar_campo_processo", title: "Mudar um dado do processo (inclusive Tipo de ação/tese, número, responsável, etapa, valores, data de início)", muda: true, precisa: ["processos.editar"],
+    description: "MUDA O SAGA: grava qualquer campo de 'Dados do processo' da ficha (as colunas da planilha + 'Data de início'), com a mesma permissão da tela. " +
+      "O campo pode vir pelo nome da coluna ou como as pessoas falam: 'Tese' ou 'Tipo de ação', 'Área', 'Número', 'Responsável', 'Etapa', 'Captador', 'Valor da causa', 'Valor do precatório', 'Origem', 'Campanha', 'Data de início' (sem acento também vale). " +
+      "Tipo de ação: pelo nome OU pela sigla (ex.: IRRRA, PSS); a lista está em equipe_e_opcoes (tipos_de_acao). TROCAR O TIPO DE AÇÃO TROCA O CÓDIGO DO PROCESSO para a sigla nova (VMM-00026-PSS vira VMM-00026-IRRRA); o código antigo continua achando o processo na busca: avise a pessoa disso antes. " +
+      "Número, tese, responsável e valores pedem a permissão de editar dados sensíveis; processo do Jurídico só por quem pode editar o Jurídico. Valor vazio limpa o campo. " +
+      "Não use para: situação da ação (mudar_situacao_processo), fase (mudar_fase_processo), honorários % (mudar_financeiro_processo, campo percentual), cargo/órgão/situação funcional (mudar_dados_cliente), código e próxima providência (só leitura). " +
+      "Colunas e opções de cada menu: equipe_e_opcoes (colunas_do_processo). O antes e o depois vão para o Registro de atividades." + PEDIR_OK,
     inputSchema: { type: "object", properties: {
-      processo_id: { type: "string" }, campo: { type: "string", description: "Nome da coluna da planilha." },
-      valor: { type: "string", description: "Novo valor (datas dd/mm/aaaa; valores 1234,56; opções com o nome exato)." } }, required: ["processo_id", "campo", "valor"], additionalProperties: false },
+      processo_id: { type: "string" }, campo: { type: "string", description: "Nome da coluna ou apelido (Tese, Tipo de ação, Área, Etapa, Data de início...)." },
+      valor: { type: "string", description: "Novo valor (datas dd/mm/aaaa; valores 1234,56; menus com o nome exato da opção; tipo de ação pelo nome ou sigla)." } }, required: ["processo_id", "campo", "valor"], additionalProperties: false },
     rpc: "conector_campo_processo", args: (a) => ({ p_processo: exigeUuid(a.processo_id, "o id do processo"), p_campo: texto(a.campo, 120), p_valor: texto(a.valor, 4000) }),
   },
   {
@@ -1439,7 +1444,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.23" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.24" },
         instructions: INSTRUCOES,
       });
     }
