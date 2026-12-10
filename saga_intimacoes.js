@@ -960,13 +960,22 @@
         i.concluida=true;i.concluida_em=new Date().toISOString();
         mudou();pulsarConcluidas(id);avisoDesfazer(id);
         if(S.aberta===id){carregarHistorico(id);preencherJanela(i);}
+        pedirProximoPasso(i);
       }finally{delete concluindoIntim[id];}
       return;
     }
     var ok=await atualizar(id,{concluida:!i.concluida});
-    if(ok&&i.concluida){mudou();pulsarConcluidas(id);avisoDesfazer(id);}
+    if(ok&&i.concluida){mudou();pulsarConcluidas(id);avisoDesfazer(id);pedirProximoPasso(i);}
     else if(ok)toast('Intimação reaberta.','sucesso');
     if(S.aberta===id)preencherJanela(i);
+  }
+  // 09/12 (Dr. Victor, opção C; bloco 610): intimação de processo concluída pede o que foi feito e o próximo passo
+  function pedirProximoPasso(i){
+    if(!i||!i.processo_id||!window.SagaPasso)return;
+    var nome=(i.tipo_documento||i.tipo_comunicacao||'intimação')+(i.data_disponibilizacao?' de '+String(i.data_disponibilizacao).slice(0,10).split('-').reverse().join('/'):'');
+    setTimeout(function(){SagaPasso.abrir({processoId:i.processo_id,origem:'intimacao',titulo:'Intimação tratada: e agora?',
+      subHtml:'Você concluiu a intimação <b>'+esc(nome)+'</b>. Diga o que foi feito e qual o próximo passo deste processo.',
+      rotulo:cnj(i),feito:'Tratei a intimação ('+nome+').'});},700);
   }
   function avisoDesfazer(id){
     var velho=document.getElementById('siDesfazer');if(velho)velho.remove();

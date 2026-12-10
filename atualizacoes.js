@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-09',versao:'202612091648',itens:[
+{d:'2026-12-09',versao:'202612092347',itens:[
   'Teses e oportunidades > Radar de oportunidades: filtro por tribunal ou órgão (STF, STJ, outros tribunais, Câmara, Senado, Congresso, Receita e outros), com a quantidade de itens em cada um e atalhos de um clique para STF e STJ.',
   'Radar: filtro por precedente (repercussão geral, repetitivo, súmula, ADI ou ADPF, projeto de lei em tramitação ou sem precedente) e o impacto (positivo, negativo, neutro) agora mostra a quantidade de cada um.',
   'Radar: botão "Reforma tributária" para ver só os itens da reforma, e "Limpar filtros" quando houver algum filtro ligado.',
@@ -23,6 +23,12 @@ window.SAGA_ATUALIZACOES=[
   'Sino: clicar num grupo com vários avisos abre uma listinha com cada aviso; cada um abre a sua tarefa ou intimação numa aba nova e só ele fica como lido. "Abrir a tela e marcar todos como lidos" continua no fim da listinha.',
   'Intimações: o selo "Virou tarefa" do cartão abre a tarefa criada daquela intimação.',
   'Minhas Tarefas: o atalho que mostra a lista passou a se chamar "Intimações do processo"; a intimação de origem da tarefa continua em "Abrir a intimação", dentro da janela da tarefa.',
+  'Ficha do cliente: cartão "Próximo passo deste processo" no alto de cada processo, com o que falta fazer, o prazo, quem faz e quem definiu. Fica amarelo ("revisar") quando chega intimação nova ou andamento importante do tribunal depois dele.',
+  'Ficha: a caixa de comentários virou "o que foi feito" + "próximo passo", com prazo, quem faz e a opção de já criar a tarefa com esse prazo. Atalho "Aguardando o tribunal, conferir em 30 dias".',
+  'Ficha: ao mudar a situação ou a fase, registrar contato ou concluir tarefa ou intimação, abre a janela "Registrar a movimentação" para dizer o que foi feito e o próximo passo. Nos processos ativos do Jurídico o próximo passo é obrigatório.',
+  'Minhas Tarefas e Intimações: ao concluir uma tarefa ou intimação ligada a um processo, a mesma janela pede o que foi feito e o próximo passo.',
+  'Planilha do Jurídico e da Captação: a coluna "Próxima providência" passa a mostrar o próximo passo definido na ficha.',
+  'As agentes (Luísa e Renata) também escrevem o próximo passo quando anotam no processo.',
   'Tela nova: Comunicação > WhatsApp da equipe. Mostra, só para leitura, as conversas com clientes dos números de trabalho do escritório: quem está esperando resposta e há quanto tempo, o tempo médio de resposta e o cliente ligado à ficha pelo telefone. O atendimento continua pelo celular e pelo WhatsApp Web.',
   'WhatsApp da equipe: três formas de ver (por número, Funil com as etapas do atendimento e Lista), etiquetas nas conversas e filtros.',
   'WhatsApp da equipe: o acesso é liberado pela direção, por número ou para todos, em Números e chaves > Quem vê.',
