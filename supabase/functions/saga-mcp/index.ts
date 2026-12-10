@@ -92,7 +92,7 @@ const INSTRUCOES =
   "criar_compromisso, mudar_situacao_processo, mudar_campo_processo, guardar_arquivo_na_pasta_do_cliente): ANTES de cada uma, mostre à " +
   "pessoa, em uma frase, exatamente o que vai mudar (em qual cliente/processo, de quê para quê) e só chame depois do OK dela. " +
   "Uma mudança por chamada; no máximo 60 por hora. REGRA: TODA mudança no SAGA passa por este conector; NUNCA abra o SAGA no navegador para mudar algo (o navegador fica só para o que não é do SAGA: cálculos, sites de tribunais). Não sabe se existe ferramenta? Chame 'o_que_posso_fazer'; se não existir, diga à pessoa para fazer pela tela. " +
-  "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso, agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
+  "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso (evento repetido: uma data), responder_pedido_na_agenda, pessoas_da_tarefa, coluna_das_tarefas, tratar_intimacao (comentar, virar tarefa, dar vista), corrigir_comentario, avisar_colegas, agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
   "EXCLUIR (excluir_processo, excluir_compromisso e outras 'excluir_'): só o ADMINISTRADOR; diga exatamente o que será excluído e só chame depois do OK EXPLÍCITO dele nesta conversa; para colaborador a ferramenta recusa (colaborador não apaga nada no SAGA). " +
   "Para escolher responsável, coluna da tarefa, situação, tipo de agenda, tipo de ação (tese), área, etapa ou opção de qualquer coluna do processo, use 'equipe_e_opcoes'. DADOS DO PROCESSO (o formulário 'Dados do processo' da ficha, inclusive o Tipo de ação/tese e a Data de início): 'mudar_campo_processo'; trocar o tipo de ação troca o código do processo para a sigla nova (o antigo continua na busca). Datas em AAAA-MM-DD, horas de Maceió. " +
   "DOCUMENTOS (guardar na pasta do cliente o arquivo que a pessoa anexou na conversa): NÃO mande o arquivo em base64. Com o OK da pessoa, chame 'preparar_envio_de_arquivo' (processo, pasta opcional, nome do arquivo). " +
@@ -469,9 +469,73 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     name: "concluir_compromisso", title: "Concluir ou reabrir compromisso", muda: true,
-    description: "MUDA O SAGA: marca um compromisso da agenda como feito (ou reabre), com comentário. Para DESMARCAR/cancelar sem ser administrador, conclua com o comentário \"Cancelado: motivo\" (colaborador não apaga)." + PEDIR_OK,
-    inputSchema: { type: "object", properties: { compromisso_id: { type: "string" }, concluir: { type: "boolean" }, comentario: { type: "string" } }, required: ["compromisso_id"], additionalProperties: false },
-    rpc: "conector_compromisso_concluir", args: (a) => ({ p_compromisso: exigeUuid(a.compromisso_id, "o id do compromisso"), p_concluir: a.concluir == null ? true : !!a.concluir, p_comentario: texto(a.comentario, 4000) }),
+    description: "MUDA O SAGA: marca um compromisso da agenda como feito (ou reabre), com comentário; evento que se repete: informe a data para concluir só aquele dia. Para DESMARCAR/cancelar sem ser administrador, conclua com o comentário \"Cancelado: motivo\" (colaborador não apaga)." + PEDIR_OK,
+    inputSchema: { type: "object", properties: { compromisso_id: { type: "string" }, concluir: { type: "boolean" }, comentario: { type: "string" },
+      data: { type: "string", description: "Só para evento que SE REPETE: a data (AAAA-MM-DD) a concluir ou reabrir; as outras datas continuam abertas." } }, required: ["compromisso_id"], additionalProperties: false },
+    rpc: "conector_compromisso_concluir", args: (a) => {
+      if (a.data != null && !ehData(a.data)) throw new ErroArgs("Data no formato AAAA-MM-DD.");
+      return { p_compromisso: exigeUuid(a.compromisso_id, "o id do compromisso"), p_concluir: a.concluir == null ? true : !!a.concluir, p_comentario: texto(a.comentario, 4000), p_data: a.data ?? null };
+    },
+  },
+  {
+    name: "pessoas_da_tarefa", title: "Outros responsáveis e compartilhar a tarefa", muda: true,
+    description: "MUDA O SAGA: põe ou tira OUTROS RESPONSÁVEIS de uma tarefa, ou compartilha/descompartilha a tarefa com colegas (como na janela da tarefa em Minhas Tarefas). Ids das pessoas em equipe_e_opcoes. Devolve como era e como ficou." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      tarefa_id: { type: "string" },
+      acao: { type: "string", enum: ["incluir_responsavel", "tirar_responsavel", "compartilhar", "descompartilhar"] },
+      pessoas: { type: "array", items: { type: "string" }, description: "ids das pessoas (equipe_e_opcoes)." } }, required: ["tarefa_id", "acao", "pessoas"], additionalProperties: false },
+    rpc: "conector_tarefa_pessoas", args: (a) => ({ p_tarefa: exigeUuid(a.tarefa_id, "o id da tarefa"), p_acao: String(a.acao ?? ""),
+      p_usuarios: (Array.isArray(a.pessoas) ? a.pessoas : []).map((x: unknown) => exigeUuid(x, "o id da pessoa")) }),
+  },
+  {
+    name: "coluna_das_tarefas", title: "Colunas do quadro de tarefas (administrador)", muda: true, admin: true,
+    description: "MUDA O SAGA: cria, renomeia ou muda a posição de uma coluna do quadro de Minhas Tarefas (só o administrador; tirar coluna fica na tela). Ids das colunas em equipe_e_opcoes (colunas_tarefas)." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      acao: { type: "string", enum: ["criar", "renomear", "posicao"] },
+      coluna_id: { type: "string", description: "Para renomear ou mudar a posição." },
+      nome: { type: "string", description: "Nome da coluna nova ou o nome novo." },
+      posicao: { type: "number", description: "Para 'posicao': 1 = primeira coluna." } }, required: ["acao"], additionalProperties: false },
+    rpc: "conector_tarefa_coluna", args: (a) => ({ p_acao: String(a.acao ?? ""), p_coluna: uuidOuNulo(a.coluna_id, "o id da coluna"), p_nome: texto(a.nome, 60),
+      p_posicao: a.posicao == null ? null : Math.trunc(Number(a.posicao)) }),
+  },
+  {
+    name: "tratar_intimacao", title: "Comentar, virar tarefa ou dar vista na intimação", muda: true,
+    description: "MUDA O SAGA: trata uma intimação como na tela Intimações: 'comentar' (comentário na intimação), 'virar_tarefa' (cria a tarefa ligada, com título, prazo e responsável; a intimação fica providenciada e a decisão vai para a ficha) ou 'dar_vista' (ato só para ciência: arquiva a intimação e anota na ficha o texto curto). Para só concluir ou reabrir, use concluir_intimacao." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      intimacao_id: { type: "string" },
+      acao: { type: "string", enum: ["comentar", "virar_tarefa", "dar_vista"] },
+      texto: { type: "string", description: "comentar: o comentário; virar_tarefa: descrição da tarefa (opcional); dar_vista: o que foi o ato, em poucas palavras." },
+      titulo: { type: "string", description: "virar_tarefa: o que precisa ser feito." },
+      prazo: { type: "string", description: "virar_tarefa: AAAA-MM-DD." },
+      responsavel_id: { type: "string", description: "virar_tarefa: quem faz (padrão: quem está conectado)." } }, required: ["intimacao_id", "acao"], additionalProperties: false },
+    rpc: "conector_intimacao_tratar", args: (a) => {
+      if (a.prazo != null && !ehData(a.prazo)) throw new ErroArgs("Prazo no formato AAAA-MM-DD.");
+      return { p_intimacao: exigeUuid(a.intimacao_id, "o id da intimação"), p_acao: String(a.acao ?? ""), p_texto: texto(a.texto, 8000),
+        p_titulo: texto(a.titulo, 200), p_prazo: a.prazo ?? null, p_responsavel: uuidOuNulo(a.responsavel_id, "o id do responsável") };
+    },
+  },
+  {
+    name: "responder_pedido_na_agenda", title: "Aceitar ou recusar pedido de atendimento na agenda", muda: true,
+    description: "MUDA O SAGA: aceita ou recusa o PEDIDO de atendimento que um colega marcou na sua agenda (situação 'solicitado'), como os botões Aceitar/Recusar da Agenda. Recusar tira o pedido da agenda e avisa quem marcou (motivo opcional). Para a conversa do atendimento com o cliente, use responder_atendimento." + PEDIR_OK,
+    inputSchema: { type: "object", properties: { compromisso_id: { type: "string" }, aceitar: { type: "boolean" }, motivo: { type: "string" } }, required: ["compromisso_id", "aceitar"], additionalProperties: false },
+    rpc: "conector_agenda_responder", args: (a) => ({ p_compromisso: exigeUuid(a.compromisso_id, "o id do compromisso"), p_aceitar: !!a.aceitar, p_motivo: texto(a.motivo, 500) }),
+  },
+  {
+    name: "corrigir_comentario", title: "Corrigir comentário do processo", muda: true,
+    description: "MUDA O SAGA: corrige o texto de um comentário do processo (na ficha), como o lápis do comentário: só quem escreveu (com a permissão de editar os próprios comentários) ou o administrador. Fica marcado 'editado' e o antes/depois vai para o Registro. Id do comentário em ver_processo." + PEDIR_OK,
+    inputSchema: { type: "object", properties: { comentario_id: { type: "string" }, texto: { type: "string", description: "O texto inteiro corrigido." } }, required: ["comentario_id", "texto"], additionalProperties: false },
+    rpc: "conector_comentario_editar", args: (a) => ({ p_comentario: exigeUuid(a.comentario_id, "o id do comentário"), p_texto: texto(a.texto, 8000) }),
+  },
+  {
+    name: "avisar_colegas", title: "Avisar colegas no sino (marcar)", muda: true,
+    description: "MUDA O SAGA: avisa colegas no sino sobre uma tarefa, intimação ou processo (como marcar @colega). Só chega para quem pode ver o item. Ids das pessoas em equipe_e_opcoes." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      onde: { type: "string", enum: ["tarefa", "intimacao", "processo"] },
+      id: { type: "string", description: "id da tarefa, intimação ou processo." },
+      pessoas: { type: "array", items: { type: "string" } },
+      recado: { type: "string", description: "O que dizer (aparece no aviso)." } }, required: ["onde", "id", "pessoas"], additionalProperties: false },
+    rpc: "conector_marcar_colegas", args: (a) => ({ p_onde: String(a.onde ?? ""), p_id: exigeUuid(a.id, "o id do item"),
+      p_usuarios: (Array.isArray(a.pessoas) ? a.pessoas : []).map((x: unknown) => exigeUuid(x, "o id da pessoa")), p_trecho: texto(a.recado, 500) }),
   },
   {
     name: "excluir_compromisso", title: "Excluir compromisso (administrador)", muda: true, exclui: true, admin: true,
@@ -1444,7 +1508,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.24" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.25" },
         instructions: INSTRUCOES,
       });
     }
