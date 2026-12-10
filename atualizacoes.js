@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-10',versao:'202612101641',itens:[
+{d:'2026-12-10',versao:'202612101842',itens:[
   'Clientes por perfil: "Cargo ou profissão" virou um menu com os cargos e profissões que já existem nos clientes, com a quantidade de cada um. Dá para procurar dentro do menu e escolher vários; um cargo que não está na lista pode ser digitado e também vale.',
   'Teses e oportunidades > Editar público: Órgãos, Cargos e UFs agora são escolhidos em menus com as opções dos clientes (sem precisar separar por vírgula).',
   'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',
