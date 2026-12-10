@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-09',versao:'202612100004',itens:[
+{d:'2026-12-09',versao:'202612100108',itens:[
   'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',
   'Agenda: o filtro vale no Mês, na Semana, no Dia, na Lista e nos gráficos; com o painel fechado, uma linha mostra os filtros ligados (cada um com o × para tirar) e "Limpar filtros". Ao voltar para a Agenda ou atualizar a página, os filtros continuam como estavam.',
   'Teses e oportunidades > Radar de oportunidades: filtro por tribunal ou órgão (STF, STJ, outros tribunais, Câmara, Senado, Congresso, Receita e outros), com a quantidade de itens em cada um e atalhos de um clique para STF e STJ.',
