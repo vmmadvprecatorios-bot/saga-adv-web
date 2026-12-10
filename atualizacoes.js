@@ -11,9 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-09',versao:'202612100122',itens:[
+{d:'2026-12-10',versao:'202612101134',itens:[
   'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',
-  'Agenda: o filtro vale no Mês, na Semana, no Dia, na Lista e nos gráficos; com o painel fechado, uma linha mostra os filtros ligados (cada um com o × para tirar) e "Limpar filtros". Ao voltar para a Agenda ou atualizar a página, os filtros continuam como estavam.',
+  'Agenda: o filtro vale no Mês, na Semana, no Dia, na Lista e nos gráficos; com o painel fechado, uma linha mostra os filtros ligados (cada um com o × para tirar) e "Limpar filtros". Ao voltar para a Agenda ou atualizar a página, os filtros continuam como estavam.'
+]},
+{d:'2026-12-09',versao:'202612100122',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
   'O próximo passo agora fica recolhido numa linha discreta "+ Próximo passo (opcional)" embaixo do comentário: clique para abrir quando quiser definir o passo, o prazo, quem faz e criar a tarefa.',
   'As janelas que aparecem depois de mudar a situação, a fase, concluir tarefa ou intimação (na ficha, em Minhas Tarefas e em Intimações) sempre podem ser fechadas, e o próximo passo nelas também é opcional.',
