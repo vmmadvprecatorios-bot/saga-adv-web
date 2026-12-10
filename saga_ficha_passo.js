@@ -3,7 +3,7 @@
    - Cartão "Próximo passo deste processo" no alto do módulo Processo: o passo vigente, prazo, quem faz, se virou tarefa,
      quem definiu e depois de quê; aviso amarelo "revisar" quando chegou intimação/andamento importante depois dele;
      botões "Feito · registrar o que foi feito", "Mudar o próximo passo" (só quem altera o processo) e "Histórico (N)".
-   - Caixa "Comentários e histórico": o comentário é LIVRE (10/12/2026, Dr. Victor; bloco 611). Embaixo dele, a linha discreta
+   - Caixa "Comentários e histórico": o comentário é LIVRE (09/12/2026, Dr. Victor; bloco 611). Embaixo dele, a linha discreta
      "+ Próximo passo (opcional)" abre e fecha (sagaRecolher) Próximo passo, prazo, quem faz, "Criar a tarefa com esse prazo",
      "Aguardando o tribunal" e "Continua o mesmo". Fechada ou vazia: grava só o comentário, pelo caminho de sempre.
    - Janela "Registrar a movimentação" (no meio da tela) depois de mudar a situação, a fase, registrar contato com o cliente,

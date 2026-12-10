@@ -1,4 +1,4 @@
-/* Teste do PRÓXIMO PASSO OPCIONAL (bloco 611, 10/12/2026) no Chromium com o Supabase SIMULADO e dados INVENTADOS.
+/* Teste do PRÓXIMO PASSO OPCIONAL (bloco 611, 09/12/2026) no Chromium com o Supabase SIMULADO e dados INVENTADOS.
    node ferramentas/teste_proximo_passo.js [--prints pasta]
    Confere na ficha (computador e iPhone): o comentário grava sozinho, sem próximo passo (pelo caminho de sempre, sem
    processo_passo_registrar); a linha "+ Próximo passo (opcional)" começa fechada e abre/fecha; com o passo preenchido

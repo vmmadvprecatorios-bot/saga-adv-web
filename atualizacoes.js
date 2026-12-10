@@ -11,13 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-10',versao:'',itens:[
+{d:'2026-12-09',versao:'202612100041',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
   'O próximo passo agora fica recolhido numa linha discreta "+ Próximo passo (opcional)" embaixo do comentário: clique para abrir quando quiser definir o passo, o prazo, quem faz e criar a tarefa.',
   'As janelas que aparecem depois de mudar a situação, a fase, concluir tarefa ou intimação (na ficha, em Minhas Tarefas e em Intimações) sempre podem ser fechadas, e o próximo passo nelas também é opcional.',
-  'Ficha do cliente: o cartão do alto de cada processo ficou mais curto. O código e o nome do processo ficam na mesma linha, e "Ver no tribunal", "Como chegou", "Petição" e "Cálculo" ficam lado a lado. "Situação da ação" aparece ao lado do menu. Nada saiu do lugar, só ficou mais junto.'
-]},
-{d:'2026-12-09',versao:'202612100004',itens:[
+  'Ficha do cliente: o cartão do alto de cada processo ficou mais curto. O código e o nome do processo ficam na mesma linha, e "Ver no tribunal", "Como chegou", "Petição" e "Cálculo" ficam lado a lado. "Situação da ação" aparece ao lado do menu. Nada saiu do lugar, só ficou mais junto.',
   'Teses e oportunidades > Radar de oportunidades: filtro por tribunal ou órgão (STF, STJ, outros tribunais, Câmara, Senado, Congresso, Receita e outros), com a quantidade de itens em cada um e atalhos de um clique para STF e STJ.',
   'Radar: filtro por precedente (repercussão geral, repetitivo, súmula, ADI ou ADPF, projeto de lei em tramitação ou sem precedente) e o impacto (positivo, negativo, neutro) agora mostra a quantidade de cada um.',
   'Radar: botão "Reforma tributária" para ver só os itens da reforma, e "Limpar filtros" quando houver algum filtro ligado.',

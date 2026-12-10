@@ -1,7 +1,7 @@
 /* SAGA · "O QUE FOI FEITO E QUAL O PRÓXIMO PASSO" FORA DA FICHA (09/12/2026, Dr. Victor, opção C, etapa 2b; bloco 610).
    Janela "Registrar a movimentação" (no meio da tela) que Minhas Tarefas e Intimações abrem depois de concluir uma tarefa ou
    intimação LIGADA A PROCESSO. Mesma regra da ficha (saga_ficha_passo.js): grava pela processo_passo_registrar; desde
-   10/12/2026 (Dr. Victor; bloco 611) o próximo passo é OPCIONAL: fica recolhido em "+ Próximo passo (opcional)"
+   09/12/2026 (Dr. Victor; bloco 611) o próximo passo é OPCIONAL: fica recolhido em "+ Próximo passo (opcional)"
    (sagaRecolher) e a janela sempre fecha; com prazo pode virar tarefa; erro à vista.
    Uso: SagaPasso.abrir({processoId, origem:'tarefa'|'intimacao', titulo, subHtml, feito, prefixo, rotulo}).
    Sem o bloco 610 no banco, não abre nada (a tela segue como antes). Texto de fora sempre escapado. */
