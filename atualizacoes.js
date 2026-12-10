@@ -14,7 +14,8 @@ window.SAGA_ATUALIZACOES=[
 {d:'2026-12-10',versao:'202612101017',itens:[
   'Próximo passo: a janela "Registrar a movimentação" não abre mais sozinha ao mudar a situação, a fase ou concluir uma tarefa ou intimação. O comentário e o histórico continuam do jeito de sempre.',
   'Na caixa de comentários da ficha, a linha agora se chama "+ Próximo passo e tarefa (opcional)": abra quando quiser definir o próximo passo, o prazo, quem faz e já criar a tarefa ligada ao processo.',
-  'Intimações: ao concluir uma intimação de processo, o aviso de baixo traz o link "Registrar o que foi feito", para quem quiser anotar na hora.'
+  'Intimações: ao concluir uma intimação de processo, o aviso de baixo traz o link "Registrar o que foi feito", para quem quiser anotar na hora.',
+  'Ficha: o cartão de cada processo ficou organizado em 3 colunas: Identificação e acesso (tribunal, como chegou, petição e cálculo), Andamento (fase, etapa, situação da ação e registrar contato) e Etiquetas. No celular as colunas ficam uma embaixo da outra.'
 ]},
 {d:'2026-12-09',versao:'202612100054',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
