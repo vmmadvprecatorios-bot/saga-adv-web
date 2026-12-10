@@ -11,13 +11,15 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-10',versao:'202612101017',itens:[
+{d:'2026-12-10',versao:'202612101134',itens:[
+  'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',
+  'Agenda: o filtro vale no Mês, na Semana, no Dia, na Lista e nos gráficos; com o painel fechado, uma linha mostra os filtros ligados (cada um com o × para tirar) e "Limpar filtros". Ao voltar para a Agenda ou atualizar a página, os filtros continuam como estavam.',
   'Próximo passo: a janela "Registrar a movimentação" não abre mais sozinha ao mudar a situação, a fase ou concluir uma tarefa ou intimação. O comentário e o histórico continuam do jeito de sempre.',
   'Na caixa de comentários da ficha, a linha agora se chama "+ Próximo passo e tarefa (opcional)": abra quando quiser definir o próximo passo, o prazo, quem faz e já criar a tarefa ligada ao processo.',
   'Intimações: ao concluir uma intimação de processo, o aviso de baixo traz o link "Registrar o que foi feito", para quem quiser anotar na hora.',
   'Ficha: o cartão de cada processo ficou organizado em 3 colunas: Identificação e acesso (tribunal, como chegou, petição e cálculo), Andamento (fase, etapa, situação da ação e registrar contato) e Etiquetas. No celular as colunas ficam uma embaixo da outra.'
 ]},
-{d:'2026-12-09',versao:'202612100054',itens:[
+{d:'2026-12-09',versao:'202612100122',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
   'O próximo passo agora fica recolhido numa linha discreta "+ Próximo passo (opcional)" embaixo do comentário: clique para abrir quando quiser definir o passo, o prazo, quem faz e criar a tarefa.',
   'As janelas que aparecem depois de mudar a situação, a fase, concluir tarefa ou intimação (na ficha, em Minhas Tarefas e em Intimações) sempre podem ser fechadas, e o próximo passo nelas também é opcional.',

@@ -470,6 +470,7 @@
         </button>
       </div>
       <button class="btn-hoje" id="btnHoje">Hoje</button>
+      <button class="btn-hoje btn-filtros-ag" id="btnFiltrosAg" type="button" aria-expanded="false" aria-controls="agFiltros" title="Filtrar os eventos: tipo, situação, quem vê e busca por cliente, código VMM ou número do processo">Filtros<span class="ag-f-num" id="agFiltrosNum" hidden></span></button>
       <select class="sel-pessoa-ag" id="filtroPerfilAg" hidden aria-label="Ver os eventos de um perfil (Jurídico, Captação...)" title="Compromissos ligados a um processo seguem a fase dele (Jurídico ou Captação). Os demais seguem o perfil da pessoa da agenda."><option value="">Todos os perfis</option></select>
       <select class="sel-pessoa-ag" id="filtroPessoaAg" hidden aria-label="Ver os eventos de uma pessoa"><option value="">Todas as pessoas</option></select>
       <button class="btn-novo-comp" id="btnNovoCompromisso">
@@ -480,6 +481,8 @@
       <button class="btn-hoje" id="btnMeusHorarios" style="display:none;" title="Seus horários fixos de atendimento (dias, horas e duração de cada reunião)">Meus horários <span class="badge-pedidos" id="badgePedidos" style="display:none;">0</span></button>
     </div>
 
+    <div class="ag-filtros" id="agFiltros" hidden></div>
+    <div class="ag-filtros-resumo" id="agFiltrosResumo" hidden></div>
     <div class="legenda-calendario" id="legendaCalendario"></div>
     <section id="roscasAgenda" hidden aria-label="Gráficos da Agenda"></section>
 
@@ -702,6 +705,14 @@ var dataAtual      = new Date();
 var hoje           = new Date();
 var compromissos   = []; // array de objetos do banco
 var tarefas        = []; // array de objetos do banco
+// 10/12 (Dr. Victor): filtro dos eventos (saga_agenda_filtros.js). Os *Todos guardam o período inteiro; compromissos/tarefas = o que passa no filtro
+var compromissosTodos = [], tarefasTodas = [];
+function aplicarFiltrosAgenda() {
+  var f = window.SagaAgendaFiltros;
+  compromissos = f ? f.filtrarComp(compromissosTodos) : compromissosTodos.slice();
+  tarefas = f ? f.filtrarTar(tarefasTodas) : tarefasTodas.slice();
+  if (f) f.atualizar();
+}
 var categoriasMap  = {}; // tipo -> { nome, cor }
 var nomesRoscasAgenda = new Map(), roscasAgenda;
 var editandoId     = null; // id do compromisso em edicao
@@ -902,6 +913,7 @@ async function inicializar() {
       var spA = document.getElementById('filtroPerfilAg'), spP = document.getElementById('filtroPessoaAg');
       if (spA) spA.value = filtroPerfilAg; if (spP) spP.value = filtroPessoaAg;
       if (spA && spA.value !== filtroPerfilAg) filtroPerfilAg = ''; if (spP && spP.value !== filtroPessoaAg) filtroPessoaAg = '';
+      if (voltaAg.filtros && window.SagaAgendaFiltros) SagaAgendaFiltros.voltar(voltaAg.filtros);
       aplicarEscopoAgendaUI(); atualizarPeriodoTexto();
     }
     // Veio de uma notificacao: abre o dia do compromisso e o compromisso
@@ -913,7 +925,7 @@ async function inicializar() {
     await carregarEventos();
     if (window.SagaVolta) SagaVolta.registrar('agenda', { ler: function() {
       var d = dataAtual; var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      return { data: iso, view: viewAtual, escopo: escopoAgenda, perfil: filtroPerfilAg, pessoa: filtroPessoaAg };
+      return { data: iso, view: viewAtual, escopo: escopoAgenda, perfil: filtroPerfilAg, pessoa: filtroPessoaAg, filtros: window.SagaAgendaFiltros ? SagaAgendaFiltros.estado() : null };
     }, aplicar: function() {}, rolagem: [] });
     if (compUrl) {
       history.replaceState(null,'',location.pathname);
@@ -1004,7 +1016,8 @@ async function carregarEventos(transicao) {
     // Eventos que se repetem vêm à parte (começaram antes do período) e viram uma data por repetição.
     var baseComp = function() {
       // na agenda do escritório vem junto a fase do processo ligado (para o filtro por perfil)
-      var q = _sb.from('compromissos').select(COLUNAS_COMP + (escopoAgenda === 'escritorio' ? ', proc_area:processos!processo_id(status_funil!status_id(fase))' : ''));
+      // cliente e processo vêm junto para a busca do filtro (nome, código VMM, número do processo)
+      var q = _sb.from('compromissos').select(COLUNAS_COMP + ', cli_f:pessoas!pessoa_id(nome_completo,codigo), proc_f:processos!processo_id(codigo,numero_processo_cnj,tit_f:pessoas!pessoa_id(nome_completo,codigo))' + (escopoAgenda === 'escritorio' ? ', proc_area:processos!processo_id(status_funil!status_id(fase))' : ''));
       if (escopoAgenda === 'escritorio') {
         q = q.eq('visibilidade', 'escritorio');
         if (filtroPessoaAg) q = q.or('criado_por_id.eq.' + filtroPessoaAg + ',responsavel_id.eq.' + filtroPessoaAg);
@@ -1035,8 +1048,9 @@ async function carregarEventos(transicao) {
 
     if (rTar.error) throw rTar.error;
     if (versao !== versaoCarregamentoCalendario) return;
-    compromissos = novosCompromissos;
-    tarefas = rTar.data || [];
+    compromissosTodos = novosCompromissos;
+    tarefasTodas = rTar.data || [];
+    aplicarFiltrosAgenda();
 
     // Atualizar mapa de tipos com novos tipos encontrados no banco
     novosCompromissos.forEach(function(c) {
@@ -1049,7 +1063,7 @@ async function carregarEventos(transicao) {
   } catch(e) {
     if (versao !== versaoCarregamentoCalendario) return;
     showToast('Não foi possível carregar os eventos deste período. Use o botão Atualizar no alto da tela. Motivo: ' + detalhesErroAgenda(e), 'erro');
-    compromissos = []; tarefas = [];
+    compromissosTodos = []; tarefasTodas = []; aplicarFiltrosAgenda();
   }
 
   renderizarLegenda();
@@ -2451,7 +2465,8 @@ atualizarPeriodoTexto();
 })();
 </script>
 <!-- agenda no celular (21/11, ideia 5 do check-up; blocos 357/358; função agenda-ics) -->
-<script src="saga_agenda_celular.js?v=202612101017"></script>
+<script src="saga_agenda_celular.js?v=202612101134"></script>
+<script src="saga_agenda_filtros.js?v=202612101134"></script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}
 function ini(){ap(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(ap);});}).observe(document.body,{childList:true,subtree:true});}
