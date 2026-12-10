@@ -237,7 +237,7 @@
   '.si-arquivo .lista{display:none;flex-direction:column;gap:8px;margin-top:6px}.si-arquivo.aberto .lista{display:flex}'+
   '.si-card{position:relative;border:1px solid var(--border-soft);border-left:3px solid var(--c,#8a94a8);border-radius:12px;padding:10px 11px;background:color-mix(in srgb,var(--text) 5%,transparent);cursor:pointer;transition:border-color .15s,transform .15s}'+
   '.si-card:hover{border-color:var(--gold);transform:translateY(-1px)}'+
-  '.si-desfazer{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel-solid,var(--panel));color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:12.5px;animation:siDesfazerIn .28s cubic-bezier(.34,1.45,.64,1)}'+
+  '.si-desfazer{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:calc(100vw - 32px);padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel-solid,var(--panel));color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:12.5px;animation:siDesfazerIn .28s cubic-bezier(.34,1.45,.64,1)}'+
   '.si-desfazer button{flex:0 0 auto;border:0;background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}'+
   '@keyframes siDesfazerIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}'+
   '@media (min-resolution:100000dppx){.si-desfazer{animation:none}}'+
@@ -958,32 +958,34 @@
         var r=await rpc;
         if(r.error){mudou();toast('Não foi possível arquivar a intimação. Clique em Concluir novamente. '+esc(motivoIntimacao(r.error)),'error');return;}
         i.concluida=true;i.concluida_em=new Date().toISOString();
-        mudou();pulsarConcluidas(id);avisoDesfazer(id);
+        mudou();pulsarConcluidas(id);avisoDesfazer(id,i);
         if(S.aberta===id){carregarHistorico(id);preencherJanela(i);}
-        pedirProximoPasso(i);
       }finally{delete concluindoIntim[id];}
       return;
     }
     var ok=await atualizar(id,{concluida:!i.concluida});
-    if(ok&&i.concluida){mudou();pulsarConcluidas(id);avisoDesfazer(id);pedirProximoPasso(i);}
+    if(ok&&i.concluida){mudou();pulsarConcluidas(id);avisoDesfazer(id,i);}
     else if(ok)toast('Intimação reaberta.','sucesso');
     if(S.aberta===id)preencherJanela(i);
   }
-  // 09/12 (Dr. Victor, opção C; bloco 610): intimação de processo concluída pede o que foi feito e o próximo passo
-  function pedirProximoPasso(i){
+  // 09/12 (Dr. Victor, opção C; bloco 610): registrar o que foi feito e o próximo passo da intimação de processo.
+  // Desde 10/12 (Dr. Victor) NÃO abre sozinha: só pelo link discreto "Registrar o que foi feito" no aviso de concluída.
+  function pedirProximoPasso(i,agora){
     if(!i||!i.processo_id||!window.SagaPasso)return;
     var nome=(i.tipo_documento||i.tipo_comunicacao||'intimação')+(i.data_disponibilizacao?' de '+String(i.data_disponibilizacao).slice(0,10).split('-').reverse().join('/'):'');
     setTimeout(function(){SagaPasso.abrir({processoId:i.processo_id,origem:'intimacao',titulo:'Intimação tratada: e agora?',
       subHtml:'Você concluiu a intimação <b>'+esc(nome)+'</b>. Diga o que foi feito (o próximo passo é opcional).',
-      rotulo:cnj(i),feito:'Tratei a intimação ('+nome+').'});},700);
+      rotulo:cnj(i),feito:'Tratei a intimação ('+nome+').'});},agora?0:700);
   }
-  function avisoDesfazer(id){
+  function avisoDesfazer(id,i){
     var velho=document.getElementById('siDesfazer');if(velho)velho.remove();
     var d=document.createElement('div');d.id='siDesfazer';d.className='si-desfazer';d.setAttribute('role','status');
-    d.innerHTML='<span>Intimação concluída. Ela ficou no fim da coluna, em "concluídas".</span><button type="button">Desfazer</button>';
-    d.querySelector('button').onclick=function(){d.remove();alternarConcluida(id);};
+    var podeReg=!!(i&&i.processo_id&&window.SagaPasso);
+    d.innerHTML='<span>Intimação concluída. Ela ficou no fim da coluna, em "concluídas".</span>'+(podeReg?'<button type="button" data-si-registrar>Registrar o que foi feito</button>':'')+'<button type="button" data-si-desfazer>Desfazer</button>';
+    d.querySelector('[data-si-desfazer]').onclick=function(){d.remove();alternarConcluida(id);};
+    if(podeReg)d.querySelector('[data-si-registrar]').onclick=function(){d.remove();pedirProximoPasso(i,true);};
     document.body.appendChild(d);
-    setTimeout(function(){if(d.parentNode)d.remove();},8000);
+    setTimeout(function(){if(d.parentNode)d.remove();},podeReg?12000:8000);
   }
 
   /* ---------- etiqueta: menu suspenso (clicar abre as opções; escolher troca sem apagar nada) ---------- */

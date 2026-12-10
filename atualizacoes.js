@@ -11,6 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-10',versao:'',itens:[
+  'Próximo passo: a janela "Registrar a movimentação" não abre mais sozinha ao mudar a situação, a fase ou concluir uma tarefa ou intimação. O comentário e o histórico continuam do jeito de sempre.',
+  'Na caixa de comentários da ficha, a linha agora se chama "+ Próximo passo e tarefa (opcional)": abra quando quiser definir o próximo passo, o prazo, quem faz e já criar a tarefa ligada ao processo.',
+  'Intimações: ao concluir uma intimação de processo, o aviso de baixo traz o link "Registrar o que foi feito", para quem quiser anotar na hora.'
+]},
 {d:'2026-12-09',versao:'202612100054',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
   'O próximo passo agora fica recolhido numa linha discreta "+ Próximo passo (opcional)" embaixo do comentário: clique para abrir quando quiser definir o passo, o prazo, quem faz e criar a tarefa.',

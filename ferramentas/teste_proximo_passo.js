@@ -1,7 +1,7 @@
 /* Teste do PRÓXIMO PASSO OPCIONAL (bloco 611, 09/12/2026) no Chromium com o Supabase SIMULADO e dados INVENTADOS.
    node ferramentas/teste_proximo_passo.js [--prints pasta]
    Confere na ficha (computador e iPhone): o comentário grava sozinho, sem próximo passo (pelo caminho de sempre, sem
-   processo_passo_registrar); a linha "+ Próximo passo (opcional)" começa fechada e abre/fecha; com o passo preenchido
+   processo_passo_registrar); a linha "+ Próximo passo e tarefa (opcional)" começa fechada; nada abre sozinho ao mudar situação, fase, tarefa ou intimação e abre/fecha; com o passo preenchido
    grava pela processo_passo_registrar; a janela "Registrar a movimentação" sempre fecha e salva sem passo; a janela
    de Minhas Tarefas/Intimações (saga_passo.js) idem; nome com HTML como texto; sem erro no console. */
 'use strict';
@@ -94,6 +94,8 @@ async function rodada(browser, base, nome, opc) {
   try { await page.waitForSelector('#ppCAbre', { timeout: 20000, state: 'attached' }); } catch (e) { console.log(await page.evaluate(() => ({ proc: typeof getActiveProcess === 'function' && !!getActiveProcess(), card: !!document.getElementById('ppCartao'), wrap: !!document.querySelector('.input-comentario-wrap'), titulo: document.title, url: location.href, corpo: document.body.innerText.slice(0, 300) }))); console.log(chamadas.map(c => c[0]).join(',')); throw e; }
   await page.evaluate(() => { try { window.SagaFichaBlocos && SagaFichaBlocos.abrir('comentarios'); } catch (e) {} });
   ok(await page.evaluate(() => document.getElementById('ppCCorpo').hidden), 'próximo passo começa recolhido');
+  ok(await page.evaluate(() => /Próximo passo e tarefa \(opcional\)/.test(document.getElementById('ppCAbre').textContent)), 'linha diz "+ Próximo passo e tarefa (opcional)"');
+  ok(await page.evaluate(() => ['salvarSituacaoAcao', 'mudarFaseProcesso', 'concluirTarefa', 'concluirIntimacaoFicha'].every(n => typeof window[n] !== 'function' || !window[n].__pp)), 'situação, fase, tarefa e intimação não abrem a janela sozinhas');
   ok(!(await page.locator('text=obrigatório').count()), 'nenhum "obrigatório" na tela');
   // comentário sozinho
   await escrever(page, 'Liguei para o cliente, sem novidade.');

@@ -4,10 +4,10 @@
      quem definiu e depois de quê; aviso amarelo "revisar" quando chegou intimação/andamento importante depois dele;
      botões "Feito · registrar o que foi feito", "Mudar o próximo passo" (só quem altera o processo) e "Histórico (N)".
    - Caixa "Comentários e histórico": o comentário é LIVRE (09/12/2026, Dr. Victor; bloco 611). Embaixo dele, a linha discreta
-     "+ Próximo passo (opcional)" abre e fecha (sagaRecolher) Próximo passo, prazo, quem faz, "Criar a tarefa com esse prazo",
+     "+ Próximo passo e tarefa (opcional)" abre e fecha (sagaRecolher) Próximo passo, prazo, quem faz, "Criar a tarefa com esse prazo",
      "Aguardando o tribunal" e "Continua o mesmo". Fechada ou vazia: grava só o comentário, pelo caminho de sempre.
-   - Janela "Registrar a movimentação" (no meio da tela) depois de mudar a situação, a fase, registrar contato com o cliente,
-     concluir tarefa ou intimação pela ficha: o que foi feito à vista; o próximo passo recolhido e opcional; sempre dá para fechar.
+   - Janela "Registrar a movimentação" (no meio da tela): só pelos botões do cartão ("Feito · registrar", "Mudar o próximo passo").
+     Desde 10/12 (Dr. Victor) NÃO abre sozinha depois de mudar a situação, a fase, contato, tarefa ou intimação.
    - O que tem próximo passo grava pela processo_passo_registrar (o banco confere permissão e trava); erro sempre à vista.
    - Sem o bloco 610 no banco, o cartão some e a ficha segue como antes (a caixa de comentário volta ao normal).
    Usa o que a ficha já tem: _sb, state, perms, getActiveProcess, showToast, openModal/closeModal, carregarDetalhesProcesso,
@@ -103,7 +103,7 @@
       var sug=d.sugestao;
       h='<div class="pp-card pp-vazio"><div class="pp-rot">➜ Próximo passo deste processo · ainda não definido</div>'+
         (sug&&sug.texto?'<div class="pp-txt">'+esc(sug.texto)+'</div><div class="pp-meta">'+(sug.prazo?prazoChip(sug.prazo):'')+(sug.resp_nome?'<span class="pp-chip">'+esc(primeiro(sug.resp_nome))+'</span>':'')+'<span>'+(sug.fonte==='tarefa'?'é a tarefa aberta deste processo':'veio do resumo do agente')+' (sugestão; confirme ao registrar)</span></div>':
-          '<div class="pp-meta">'+'Se quiser, defina o próximo passo pelo "+ Próximo passo (opcional)" da caixa de comentários ou pelo botão abaixo.'+'</div>');
+          '<div class="pp-meta">'+'Se quiser, defina o próximo passo pelo "+ Próximo passo e tarefa (opcional)" da caixa de comentários ou pelo botão abaixo.'+'</div>');
     }else{
       var rev=!!a.revisar_desde;
       h='<div class="pp-card'+(rev?' pp-revisar':'')+'"><div class="pp-rot">➜ Próximo passo deste processo</div>'+
@@ -157,7 +157,7 @@
     o=o||{};var a=d&&d.atual;
     var aberto=!!o.aberto;
     return '<div class="pp-comp" data-pp-campos="'+pref+'">'+
-      (o.semBotao?'':'<button type="button" class="pp-abre" id="'+pref+'Abre" aria-expanded="'+aberto+'" aria-controls="'+pref+'Corpo"><span class="pp-mais" aria-hidden="true">+</span> Próximo passo (opcional)</button>')+
+      (o.semBotao?'':'<button type="button" class="pp-abre" id="'+pref+'Abre" aria-expanded="'+aberto+'" aria-controls="'+pref+'Corpo"><span class="pp-mais" aria-hidden="true">+</span> Próximo passo e tarefa (opcional)</button>')+
       '<div class="pp-corpo" id="'+pref+'Corpo"'+(aberto?'':' hidden')+'>'+
       '<label class="pp-l" for="'+pref+'Prox">Próximo passo</label>'+
       '<input type="text" id="'+pref+'Prox" maxlength="1000" autocomplete="off" placeholder="O que vem agora? Ex.: cobrar o contracheque e fazer o cálculo">'+
@@ -345,6 +345,9 @@
       if(S.desligado||!document.querySelector('[data-pp-campos="ppC"]'))return;
       ev.stopImmediatePropagation();ev.preventDefault();submitComNovo();
     },true);}
+    // 10/12 (Dr. Victor): a janela NÃO abre mais sozinha depois de situação, fase, contato, tarefa ou intimação.
+    // O registro fica na caixa de comentários (+ Próximo passo e tarefa) e nos botões do cartão. Religar: window.SAGA_PASSO_AUTO = true.
+    if(window.SAGA_PASSO_AUTO===true){
     embrulhar('salvarSituacaoAcao',function(orig){return async function(pid,sid,texto){
       var ok=await orig.apply(this,arguments);
       if(ok===true&&pid){
@@ -375,6 +378,7 @@
         setTimeout(function(){abrirJanela({origem:'intimacao',titulo:'Intimação tratada: e agora?',subHtml:'Você concluiu a intimação <b>'+esc(nome)+'</b>. Diga o que foi feito (o próximo passo é opcional).',feito:'Tratei a intimação ('+nome+').'});},300);}
       return ok;
     };});
+    }
     embrulhar('renderActiveProcess',function(orig){return function(){var r=orig.apply(this,arguments);try{var p=proc();if(p&&S.ultimo!==p.id){S.ultimo=p.id;S.histAberto=false;atualizar();}else desenhar();}catch(e){}return r;};});
   }
 

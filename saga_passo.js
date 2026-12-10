@@ -1,7 +1,7 @@
 /* SAGA · "O QUE FOI FEITO E QUAL O PRÓXIMO PASSO" FORA DA FICHA (09/12/2026, Dr. Victor, opção C, etapa 2b; bloco 610).
    Janela "Registrar a movimentação" (no meio da tela) que Minhas Tarefas e Intimações abrem depois de concluir uma tarefa ou
    intimação LIGADA A PROCESSO. Mesma regra da ficha (saga_ficha_passo.js): grava pela processo_passo_registrar; desde
-   09/12/2026 (Dr. Victor; bloco 611) o próximo passo é OPCIONAL: fica recolhido em "+ Próximo passo (opcional)"
+   09/12/2026 (Dr. Victor; bloco 611) o próximo passo é OPCIONAL: fica recolhido em "+ Próximo passo e tarefa (opcional)"; desde 10/12 a janela NÃO abre sozinha (Intimações: link "Registrar o que foi feito" no aviso de concluída)
    (sagaRecolher) e a janela sempre fecha; com prazo pode virar tarefa; erro à vista.
    Uso: SagaPasso.abrir({processoId, origem:'tarefa'|'intimacao', titulo, subHtml, feito, prefixo, rotulo}).
    Sem o bloco 610 no banco, não abre nada (a tela segue como antes). Texto de fora sempre escapado. */
@@ -92,7 +92,7 @@
     if(o.rotulo)h+='<p class="sp-rot">'+esc(o.rotulo)+'</p>';
     if(a)h+='<p class="sp-antes">Próximo passo até agora: <b>'+esc(a.proximo)+'</b>'+(a.prazo?' · até '+esc(dm(a.prazo)):'')+'</p>';
     h+='<div><label class="sp-l" for="spFeito">O que foi feito</label><textarea id="spFeito" maxlength="4000">'+esc(o.feito||'')+'</textarea></div>';
-    h+='<button type="button" class="sp-abre" id="spAbre" aria-expanded="false" aria-controls="spPassoCorpo"><span class="sp-mais" aria-hidden="true">+</span> Próximo passo (opcional)</button>';
+    h+='<button type="button" class="sp-abre" id="spAbre" aria-expanded="false" aria-controls="spPassoCorpo"><span class="sp-mais" aria-hidden="true">+</span> Próximo passo e tarefa (opcional)</button>';
     h+='<div id="spPassoCorpo" hidden>';
     h+='<div><label class="sp-l" for="spProx">Próximo passo</label><input type="text" id="spProx" maxlength="1000" autocomplete="off" placeholder="O que vem agora?"></div>';
     h+='<div class="sp-lin"><div><label class="sp-l" for="spPrazo">Prazo</label><input type="date" id="spPrazo" min="'+hoje()+'"></div>'+

@@ -2783,8 +2783,9 @@ async function salvarCamposTarefa(idTarefa, campos){
     mostrarToast('Não foi possível salvar a alteração da tarefa. Confira se tem permissão para editar e tente novamente. ' + (r.error ? escaparHtml((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)) : 'O sistema não confirmou a gravação.'), 'erro');
     return false;
   }
-  // 09/12 (Dr. Victor, opção C; bloco 610): tarefa de processo concluída pede o que foi feito e o próximo passo
-  if(campos && campos.status === 'concluida' && window.SagaPasso){
+  // 09/12 (Dr. Victor, opção C; bloco 610): tarefa de processo concluída pedia o que foi feito e o próximo passo.
+  // Desde 10/12 (Dr. Victor: "a gente faz o comentário normal") a janela NÃO abre mais sozinha (window.SAGA_PASSO_AUTO = true religa).
+  if(campos && campos.status === 'concluida' && window.SagaPasso && window.SAGA_PASSO_AUTO === true){
     var tConc = (window.SAGA_TASKS || []).filter(function(t){ return t.id === idTarefa; })[0];
     var pv = tConc && tConc.processoVinculado;
     if(pv && pv.id){
