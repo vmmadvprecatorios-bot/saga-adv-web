@@ -2790,7 +2790,7 @@ async function salvarCamposTarefa(idTarefa, campos){
     if(pv && pv.id){
       setTimeout(function(){
         SagaPasso.abrir({ processoId: pv.id, origem: 'tarefa', titulo: 'Tarefa concluída: e agora?',
-          subHtml: 'Você concluiu a tarefa <b>' + escaparHtml(tConc.titulo || '') + '</b>. Diga o que foi feito e qual o próximo passo deste processo.',
+          subHtml: 'Você concluiu a tarefa <b>' + escaparHtml(tConc.titulo || '') + '</b>. Diga o que foi feito (o próximo passo é opcional).',
           rotulo: (pv.cliente || '') + (pv.numero ? ' · ' + pv.numero : ''),
           feito: 'Concluí a tarefa "' + (tConc.titulo || '') + '".', prefixo: 'Tarefa concluída: "' + (tConc.titulo || '') + '"' });
       }, 700);
