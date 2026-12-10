@@ -974,7 +974,7 @@
     if(!i||!i.processo_id||!window.SagaPasso)return;
     var nome=(i.tipo_documento||i.tipo_comunicacao||'intimação')+(i.data_disponibilizacao?' de '+String(i.data_disponibilizacao).slice(0,10).split('-').reverse().join('/'):'');
     setTimeout(function(){SagaPasso.abrir({processoId:i.processo_id,origem:'intimacao',titulo:'Intimação tratada: e agora?',
-      subHtml:'Você concluiu a intimação <b>'+esc(nome)+'</b>. Diga o que foi feito e qual o próximo passo deste processo.',
+      subHtml:'Você concluiu a intimação <b>'+esc(nome)+'</b>. Diga o que foi feito (o próximo passo é opcional).',
       rotulo:cnj(i),feito:'Tratei a intimação ('+nome+').'});},700);
   }
   function avisoDesfazer(id){
