@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-09',versao:'202612100041',itens:[
+{d:'2026-12-09',versao:'202612100054',itens:[
   'Ficha do cliente: o comentário voltou a ser livre. Dá para registrar só o comentário, sem ser obrigado a dizer o próximo passo.',
   'O próximo passo agora fica recolhido numa linha discreta "+ Próximo passo (opcional)" embaixo do comentário: clique para abrir quando quiser definir o passo, o prazo, quem faz e criar a tarefa.',
   'As janelas que aparecem depois de mudar a situação, a fase, concluir tarefa ou intimação (na ficha, em Minhas Tarefas e em Intimações) sempre podem ser fechadas, e o próximo passo nelas também é opcional.',
