@@ -346,6 +346,7 @@ window._sb=_sb;
 </script>
 <script src="saga_ui.js?v=202612101641"></script>
 <script src="saga_paginacao.js?v=202612101641"></script>
+<script src="saga_menu_varios.js?v=202612101641"></script>
 <script src="saga_texto.js?v=202612101641"></script>
 <script src="saga_teses_base.js?v=202612101641"></script>
 <script src="saga_listagem_al.js?v=202612101641"></script>
@@ -747,8 +748,20 @@ function htmlLinks(p){
 }
 function soDigitos(el,max){el.addEventListener('input',function(){var v=el.value.replace(/\D/g,'').slice(0,max);if(v!==el.value)el.value=v;});}
 function linhaLink(x){x=x||{};return '<div class="ln-linha"><input class="ln-tit" maxlength="120" placeholder="Título (ex.: Videoaula PSS)" value="'+esc(x.titulo||'')+'"><input class="ln-url" maxlength="500" placeholder="https://drive.google.com/... ou https://youtu.be/..." value="'+esc(x.url||'')+'"><select class="ln-tipo">'+LINK_TIPOS.map(function(t){return '<option value="'+t[0]+'"'+((x.tipo||'video')===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select><button class="btn btn-sm" type="button" data-tirar-link aria-label="Tirar este link">✕</button></div>';}
+/* 10/12 (Dr. Victor): Órgãos, Cargos e UFs do público viram menus (SagaMenuVarios, o mesmo de Clientes por perfil),
+   com o que já existe nos clientes (clientes_perfil_opcoes: só nomes e quantidades, nunca nome de cliente nem CPF).
+   O que for digitado e não estiver na lista continua valendo. Quem não pode ver clientes fica só com o digitar. */
+var PUB_SEL={orgaos:[],cargos:[],ufs:[]},PUB_OPC=null;
+var UFS_BR=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+function carregarOpcoesPerfil(){
+  if(PUB_OPC)return PUB_OPC;
+  PUB_OPC=Promise.resolve(_sb.rpc('clientes_perfil_opcoes')).then(function(r){if(r.error){PUB_OPC=null;return {erro:r.error};}return r.data||{};},function(e){PUB_OPC=null;return {erro:e};});
+  return PUB_OPC;
+}
 function htmlFormPublico(p,soPublico){
-  var c=(p&&p.publico_criterios)||{},es=(p&&p.esferas)||[],pe=(p&&p.pessoa_tipo)||[],sit=c.situacoes||[],pr=c.precisa||[];
+  var c=(p&&p.publico_criterios)||{};
+  PUB_SEL={orgaos:(c.orgaos||[]).slice(),cargos:(c.cargos||[]).slice(),ufs:(c.ufs||[]).map(function(x){return String(x).toUpperCase();})};
+  var es=(p&&p.esferas)||[],pe=(p&&p.pessoa_tipo)||[],sit=c.situacoes||[],pr=c.precisa||[];
   var cx=function(nome,val,marc,txt){return '<label class="chk"><input type="checkbox" data-'+nome+'="'+esc(val)+'"'+(marc?' checked':'')+'> '+esc(txt)+'</label>';};
   var num=function(id,v,ph){return '<input id="'+id+'" class="num" inputmode="numeric" maxlength="4" placeholder="'+ph+'" value="'+esc(v==null?'':v)+'">';};
   var sits=opcoes('perfil_situacao_funcional').map(function(o){return o.nome;});sit.forEach(function(x){if(sits.indexOf(x)<0)sits.push(x);});
@@ -756,9 +769,10 @@ function htmlFormPublico(p,soPublico){
     '<div class="grade2"><div class="campo"><label>Esfera</label><div class="cxs">'+ESFERAS.map(function(e){return cx('esf',e[0],es.indexOf(e[0])>=0,e[1]);}).join('')+'</div></div>'+
     '<div class="campo"><label>Pessoa</label><div class="cxs">'+PESSOAS.map(function(e){return cx('pes',e[0],pe.indexOf(e[0])>=0,e[1]);}).join('')+'</div></div></div>'+
     '<div class="campo"><label>Situação funcional</label><div class="cxs">'+sits.map(function(n){return cx('sitf',n,sit.indexOf(n)>=0,n);}).join('')+'</div></div>'+
-    '<div class="grade3"><div class="campo"><label for="pcOrg">Órgãos (separe por vírgula)</label><input id="pcOrg" value="'+esc((c.orgaos||[]).join(', '))+'" placeholder="Ex.: UFAL, INSS"></div>'+
-    '<div class="campo"><label for="pcCar">Cargos (separe por vírgula)</label><input id="pcCar" value="'+esc((c.cargos||[]).join(', '))+'" placeholder="Ex.: Auditor-Fiscal"></div>'+
-    '<div class="campo"><label for="pcUf">UFs (separe por vírgula)</label><input id="pcUf" value="'+esc((c.ufs||[]).join(', '))+'" placeholder="Ex.: AL, PE"></div></div>'+
+    '<div class="grade3"><div class="campo"><label>Órgãos</label><div id="pcOrg" data-vazio="Qualquer órgão"></div></div>'+
+    '<div class="campo"><label>Cargos ou profissões</label><div id="pcCar" data-vazio="Qualquer cargo"></div></div>'+
+    '<div class="campo"><label>UFs</label><div id="pcUf" data-vazio="Qualquer UF"></div></div></div>'+
+    '<p class="pub-nota" id="pcOpErro" hidden></p>'+
     '<div class="grade3"><div class="campo"><label>Ano de ingresso</label><div class="faixa">'+num('pcIng1',c.ingresso_de,'de')+'<span>até</span>'+num('pcIng2',c.ingresso_ate,'até')+'</div></div>'+
     '<div class="campo"><label>Ano de aposentadoria</label><div class="faixa">'+num('pcApo1',c.aposentadoria_de,'de')+'<span>até</span>'+num('pcApo2',c.aposentadoria_ate,'até')+'</div></div>'+
     '<div class="campo"><label>Aposentado há menos de (anos) · Idade</label><div class="faixa">'+num('pcHa',c.aposentado_ha_menos_de,'anos')+'<span>idade</span>'+num('pcId1',c.idade_min,'mín.')+num('pcId2',c.idade_max,'máx.')+'</div></div></div>'+
@@ -771,15 +785,29 @@ function htmlFormPublico(p,soPublico){
 }
 function lerFormPublico(){
   var md=$('mdForm'),marc=function(n){return Array.prototype.map.call(md.querySelectorAll('[data-'+n+']:checked'),function(i){return i.getAttribute('data-'+n);});};
-  var lista=function(id,maiusc){return $(id).value.split(',').map(function(x){x=x.trim();return maiusc?x.toUpperCase():x;}).filter(Boolean);};
   var n=function(id){var v=parseInt($(id).value,10);return isNaN(v)?null:v;};
-  var c={situacoes:marc('sitf'),orgaos:lista('pcOrg'),cargos:lista('pcCar'),ufs:lista('pcUf',true),ingresso_de:n('pcIng1'),ingresso_ate:n('pcIng2'),aposentadoria_de:n('pcApo1'),aposentadoria_ate:n('pcApo2'),aposentado_ha_menos_de:n('pcHa'),idade_min:n('pcId1'),idade_max:n('pcId2'),precisa:marc('prec'),nao_pode:$('pcNao').value.trim(),prazo:$('pcPrazo').value.trim(),fonte:$('pcFonte').value.trim()};
+  var c={situacoes:marc('sitf'),orgaos:PUB_SEL.orgaos.slice(),cargos:PUB_SEL.cargos.slice(),ufs:PUB_SEL.ufs.slice(),ingresso_de:n('pcIng1'),ingresso_ate:n('pcIng2'),aposentadoria_de:n('pcApo1'),aposentadoria_ate:n('pcApo2'),aposentado_ha_menos_de:n('pcHa'),idade_min:n('pcId1'),idade_max:n('pcId2'),precisa:marc('prec'),nao_pode:$('pcNao').value.trim(),prazo:$('pcPrazo').value.trim(),fonte:$('pcFonte').value.trim()};
   Object.keys(c).forEach(function(k){if(c[k]==null||c[k]===''||(Array.isArray(c[k])&&!c[k].length))delete c[k];});
   var links=[],ruim=false;
   if($('ppLinks'))md.querySelectorAll('#ppLinks .ln-linha').forEach(function(l){var u=l.querySelector('.ln-url').value.trim(),t=l.querySelector('.ln-tit').value.trim();if(!u&&!t)return;if(!urlSegura(u)){ruim=true;return;}links.push({titulo:t||u,url:u,tipo:l.querySelector('.ln-tipo').value});});
   return {criterios:c,esferas:marc('esf'),pessoa_tipo:marc('pes'),links:links,linkRuim:ruim,explicacao:$('ppExp')?$('ppExp').value.trim():null};
 }
 function ligarFormPublico(){
+  var menus={};
+  function mk(id,chave,itens,extra){if(!$(id))return;menus[chave]=SagaMenuVarios.criar($(id),Object.assign({itens:itens,ler:function(){return PUB_SEL[chave];},gravar:function(a){PUB_SEL[chave]=a;}},extra||{}));}
+  mk('pcOrg','orgaos',[],{livre:true,rotuloLivre:'parecido',dica:'O sistema acha clientes com órgão parecido (sigla ou nome).'});
+  mk('pcCar','cargos',[],{livre:true,rotuloLivre:'procura por “contém”',dica:'Escolha um ou vários. O que você digitar e não estiver na lista também vale.'});
+  mk('pcUf','ufs',UFS_BR.map(function(u){return {v:u,nome:u};}),{buscaMin:0});
+  if(menus.orgaos)carregarOpcoesPerfil().then(function(o){
+    if(!$('pcOrg'))return;
+    if(o.erro){var e=$('pcOpErro');if(e){e.hidden=false;e.textContent='Não foi possível trazer os órgãos e cargos dos clientes ('+(window.sagaErroBanco?window.sagaErroBanco(o.erro):(o.erro.message||o.erro))+'). Você ainda pode digitar no menu.';}return;}
+    var org=[];(o.orgao||[]).forEach(function(x){if(String(x.v||'').indexOf('grupo:')===0)(x.variantes||[]).forEach(function(y){org.push({v:y.nome,nome:y.nome,n:y.n});});else org.push({v:x.nome,nome:x.nome,n:x.n});});
+    org.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),'pt-BR');});
+    menus.orgaos.definirItens(org);
+    menus.cargos.definirItens((o.cargo||[]).map(function(x){return {v:x.nome,nome:x.nome,n:x.n};}));
+    var nuf={};(o.uf||[]).forEach(function(x){nuf[x.v]=x.n;});
+    menus.ufs.definirItens(UFS_BR.map(function(u){return {v:u,nome:u,n:nuf[u]||0};}));
+  });
   ['pcIng1','pcIng2','pcApo1','pcApo2'].forEach(function(id){soDigitos($(id),4);});['pcHa','pcId1','pcId2'].forEach(function(id){soDigitos($(id),3);});
   if(!$('ppAddLink'))return;
   $('ppAddLink').onclick=function(){var d=document.createElement('div');d.innerHTML=linhaLink();var l=d.firstChild;$('ppLinks').appendChild(l);if(window.sagaRecolher&&!semMov()){l.hidden=true;window.sagaRecolher(l,false);}l.querySelector('.ln-tit').focus();};

@@ -162,7 +162,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
     <div class="campo"><label for="fTexto">Nome ou CPF</label><input class="ent" id="fTexto" type="search" autocomplete="off" placeholder="Digite o nome ou o CPF"></div>
     <div class="campo"><div class="rot"><span>Situação funcional</span><button type="button" id="btnOpcoesSit" hidden>Opções</button></div><div class="mm" id="mmSit" data-vazio="Todas"></div></div>
     <div class="campo"><div class="rot"><span>Órgão</span></div><div class="mm" id="mmOrgao" data-vazio="Todos"></div></div>
-    <div class="campo"><label for="fCargo">Cargo ou profissão <small>(separe vários cargos com ponto e vírgula)</small></label><input class="ent" id="fCargo" type="search" autocomplete="off" list="listaCargos" placeholder="Ex.: auditor; analista; técnico"><datalist id="listaCargos"></datalist></div>
+    <div class="campo"><div class="rot"><span>Cargo ou profissão</span></div><div class="mm" id="mmCargo" data-vazio="Todos"></div></div>
     <div class="campo"><div class="rot"><span>UF</span></div><div class="mm" id="mmUf" data-vazio="Todas"></div></div>
     <div class="campo"><label for="fVital">Vivo ou falecido</label><select class="ent" id="fVital"><option value="">Todos</option><option value="vivo">Vivo</option><option value="falecido">Falecido</option><option value="nao_informado">Não informado</option></select></div>
     <div class="campo"><div class="rot"><span>Idade (anos)</span></div><div class="faixa"><input class="ent" id="fIdade1" inputmode="numeric" maxlength="3" placeholder="de" aria-label="Idade de"><span>até</span><input class="ent" id="fIdade2" inputmode="numeric" maxlength="3" placeholder="até" aria-label="Idade até"></div></div>
@@ -198,13 +198,14 @@ window._sb=_sb;
 </script>
 <script src="saga_ui.js?v=202612101641"></script>
 <script src="saga_paginacao.js?v=202612101641"></script>
+<script src="saga_menu_varios.js?v=202612101641"></script>
 <script src="saga_pdf.js?v=202612101641"></script>
 <script>
 /* =====================================================================
    SAGA · Clientes por perfil (bloco 138): clientes_perfil_opcoes / clientes_perfil_buscar
    O perfil fica em pessoas.dados_extra.perfil (agente de petições + ficha do cliente).
    ===================================================================== */
-var C={opcoes:null,pagina:1,total:0,limite:50,linhas:[],pedido:0,gerencia:false,quem:'perfil',fase:'todas',sel:{sit:[],orgao:[],uf:[],tem:[],nao:[]}};
+var C={opcoes:null,pagina:1,total:0,limite:50,linhas:[],pedido:0,gerencia:false,quem:'perfil',fase:'todas',sel:{sit:[],orgao:[],uf:[],cargo:[],tem:[],nao:[]}};
 var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
 var CORES_GRUPO={ativo:'#16a34a',captacao:'#d97706',encerrado:'#8a94a8',sacado:'#2f6cd6'};
 var NOMES_GRUPO={ativo:'ativo no Jurídico',captacao:'Captação',encerrado:'encerrado',sacado:'sacado'};
@@ -220,50 +221,15 @@ function n(v){return Number(v||0).toLocaleString('pt-BR');}
 function maiuscula(t){t=String(t||'').trim();return t?t.charAt(0).toUpperCase()+t.slice(1):'';}
 function norm(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
 
-/* ---------- menu de várias opções ---------- */
+/* ---------- menu de várias opções (componente comum: saga_menu_varios.js) ---------- */
 var MM={};
-function montarMenu(id,itens,chaveSel){
-  var raiz=$(id);var vazio=raiz.dataset.vazio||'Todos';
-  MM[id]={itens:itens,chave:chaveSel};
-  raiz.innerHTML='<button class="mm-btn" type="button" aria-haspopup="true" aria-expanded="false"></button><div class="mm-painel" hidden>'+
-    (itens.length>8?'<input class="ent mm-busca" type="search" placeholder="Procurar…" aria-label="Procurar opção">':'')+
-    '<div class="mm-lista"></div><div class="mm-pe"><button type="button" data-mm-limpar>Limpar</button><button type="button" data-mm-fechar>Pronto</button></div></div>';
-  var btn=raiz.querySelector('.mm-btn'),painel=raiz.querySelector('.mm-painel');
-  function desenharLista(filtro){
-    var f=norm(filtro);var sel=C.sel[chaveSel];
-    var vis=itens.filter(function(it){return !f||norm(it.nome).indexOf(f)>=0;});
-    raiz.querySelector('.mm-lista').innerHTML=vis.length?vis.map(function(it){
-      return '<label class="mm-op"'+(it.variantes?' title="'+esc('Inclui estas formas de escrever: '+it.variantes.map(function(x){return x.nome+' ('+n(x.n)+')';}).join(' · '))+'"':'')+'><input type="checkbox" value="'+esc(it.v)+'"'+(sel.indexOf(it.v)>=0?' checked':'')+'><span>'+esc(it.nome)+'</span>'+(it.n!=null?'<small>'+n(it.n)+'</small>':'')+'</label>';
-    }).join(''):'<div class="mm-vazio">'+(itens.length?'Nenhuma opção encontrada com esse nome.':'Nenhuma opção disponível.')+'</div>';
-  }
-  function rotulo(){
-    var sel=C.sel[chaveSel];
-    if(!sel.length){btn.textContent=vazio;btn.classList.remove('tem');return;}
-    var nomes=sel.map(function(v){var it=itens.find(function(x){return x.v===v;});return it?it.nome:v;});
-    btn.textContent=nomes.length<=2?nomes.join(', '):nomes.length+' opções selecionadas';btn.classList.add('tem');
-  }
-  MM[id].rotulo=rotulo;MM[id].desenhar=desenharLista;
-  function abrir(sim){
-    document.querySelectorAll('.mm.aberto').forEach(function(o){if(o!==raiz){o.classList.remove('aberto');o.querySelector('.mm-painel').hidden=true;o.querySelector('.mm-btn').setAttribute('aria-expanded','false');}});
-    raiz.classList.toggle('aberto',sim);painel.hidden=!sim;btn.setAttribute('aria-expanded',String(sim));
-    if(sim){desenharLista('');var b=painel.querySelector('.mm-busca');if(b){b.value='';setTimeout(function(){b.focus();},30);}}
-  }
-  btn.addEventListener('click',function(e){e.stopPropagation();abrir(painel.hidden);});
-  painel.addEventListener('click',function(e){e.stopPropagation();
-    if(e.target.closest('[data-mm-limpar]')){C.sel[chaveSel]=[];desenharLista(painel.querySelector('.mm-busca')?painel.querySelector('.mm-busca').value:'');rotulo();mudou();}
-    else if(e.target.closest('[data-mm-fechar]'))abrir(false);
-  });
-  painel.addEventListener('change',function(e){
-    var cb=e.target;if(cb.type!=='checkbox')return;
-    var sel=C.sel[chaveSel],i=sel.indexOf(cb.value);
-    if(cb.checked&&i<0)sel.push(cb.value);else if(!cb.checked&&i>=0)sel.splice(i,1);
-    rotulo();mudou();
-  });
-  painel.addEventListener('input',function(e){if(e.target.classList.contains('mm-busca'))desenharLista(e.target.value);});
-  painel.addEventListener('keydown',function(e){if(e.key==='Escape'){abrir(false);btn.focus();}});
-  rotulo();
+function montarMenu(id,itens,chaveSel,extra){
+  var m=SagaMenuVarios.criar($(id),Object.assign({itens:itens,
+    ler:function(){return C.sel[chaveSel]||[];},
+    gravar:function(a){C.sel[chaveSel]=a;},
+    aoMudar:function(){mudou();}},extra||{}));
+  m.chave=chaveSel;MM[id]=m;return m;
 }
-document.addEventListener('click',function(){document.querySelectorAll('.mm.aberto').forEach(function(o){o.classList.remove('aberto');o.querySelector('.mm-painel').hidden=true;o.querySelector('.mm-btn').setAttribute('aria-expanded','false');});});
 
 /* ---------- opções dos filtros ---------- */
 async function carregarOpcoes(){
@@ -276,7 +242,9 @@ async function carregarOpcoes(){
   montarMenu('mmUf',(o.uf||[]).map(function(x){return {v:x.v,nome:x.v,n:x.n};}),'uf');
   var teses=(o.teses||[]).map(function(x){return {v:x.id,nome:x.nome,n:x.n};});
   montarMenu('mmTem',teses,'tem');montarMenu('mmNao',teses,'nao');
-  $('listaCargos').innerHTML=(o.cargo||[]).map(function(x){return '<option value="'+esc(x.nome)+'"></option>';}).join('');
+  // 10/12 (Dr. Victor): cargo ou profissão vira menu com o que já existe nos clientes (contagem por cliente);
+  // o que for digitado e não estiver na lista continua valendo (procura por "contém")
+  montarMenu('mmCargo',(o.cargo||[]).map(function(x){return {v:String(x.nome||'').replace(/;/g,' ').trim(),nome:x.nome,n:x.n};}).filter(function(x){return x.v;}),'cargo',{livre:true,rotuloLivre:'procura por “contém”',dica:'Escolha um ou vários. O que você digitar e não estiver na lista também vale.'});
 }
 
 /* ---------- T132: vindo de Teses e oportunidades ----------
@@ -317,12 +285,12 @@ async function aplicarPublicoTese(tese){
   var p=(r.data||[]).find(function(x){var c=x.publico_criterios||{};return Object.keys(c).some(function(k){return ['situacoes','orgaos','cargos','ufs','ingresso_de','ingresso_ate','aposentadoria_de','aposentadoria_ate','aposentado_ha_menos_de','idade_min','idade_max'].indexOf(k)>=0;});});
   if(!p)return;
   var c=p.publico_criterios||{},ano=new Date().getFullYear(),partes=[],fora=[];
-  C.publicoTese={produto:p.nome,antes:{sit:C.sel.sit.slice(),orgao:C.sel.orgao.slice(),uf:C.sel.uf.slice(),cargo:$('fCargo').value,ids:{}}};
+  C.publicoTese={produto:p.nome,antes:{sit:C.sel.sit.slice(),orgao:C.sel.orgao.slice(),uf:C.sel.uf.slice(),cargo:C.sel.cargo.slice(),ids:{}}};
   ['fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2'].forEach(function(id){C.publicoTese.antes.ids[id]=$(id).value;});
   if((c.situacoes||[]).length){C.sel.sit=itensQueBatem(MM.mmSit&&MM.mmSit.itens,c.situacoes);partes.push(c.situacoes.join(', '));}
   if((c.orgaos||[]).length){C.sel.orgao=itensQueBatem(MM.mmOrgao&&MM.mmOrgao.itens,c.orgaos);partes.push('órgão '+c.orgaos.join(', '));}
   if((c.ufs||[]).length){C.sel.uf=c.ufs.slice();partes.push('UF '+c.ufs.join(', '));}
-  if((c.cargos||[]).length){$('fCargo').value=c.cargos.join('; ');partes.push('cargo '+c.cargos.join(', '));}
+  if((c.cargos||[]).length){C.sel.cargo=c.cargos.map(function(x){return String(x).replace(/;/g,' ').trim();}).filter(Boolean);partes.push('cargo '+c.cargos.join(', '));}
   if(c.ingresso_de)$('fIng1').value=c.ingresso_de;if(c.ingresso_ate)$('fIng2').value=c.ingresso_ate;
   if(c.ingresso_de||c.ingresso_ate)partes.push('ingresso '+(c.ingresso_de?'de '+c.ingresso_de+' ':'')+(c.ingresso_ate?'até '+c.ingresso_ate:''));
   var apDe=c.aposentadoria_de||null;if(c.aposentado_ha_menos_de){var lim=ano-c.aposentado_ha_menos_de;if(!apDe||lim>apDe)apDe=lim;}
@@ -331,12 +299,12 @@ async function aplicarPublicoTese(tese){
   if(c.idade_min)$('fIdade1').value=c.idade_min;if(c.idade_max)$('fIdade2').value=c.idade_max;
   if(c.idade_min||c.idade_max)partes.push('idade '+(c.idade_min?'de '+c.idade_min+' ':'')+(c.idade_max?'até '+c.idade_max:''));
   C.publicoTese.resumo=partes.map(function(x){return x.trim();}).join(' · ');C.publicoTese.fora=fora;
-  ['mmSit','mmOrgao','mmUf'].forEach(function(id){if(MM[id])MM[id].rotulo();});
+  ['mmSit','mmOrgao','mmUf','mmCargo'].forEach(function(id){if(MM[id])MM[id].rotulo();});
 }
 function tirarPublicoTese(){
   var t=C.publicoTese;if(!t)return;var a=t.antes;
-  C.sel.sit=a.sit;C.sel.orgao=a.orgao;C.sel.uf=a.uf;$('fCargo').value=a.cargo;Object.keys(a.ids).forEach(function(id){$(id).value=a.ids[id];});
-  ['mmSit','mmOrgao','mmUf'].forEach(function(id){if(MM[id])MM[id].rotulo();});
+  C.sel.sit=a.sit;C.sel.orgao=a.orgao;C.sel.uf=a.uf;C.sel.cargo=a.cargo||[];Object.keys(a.ids).forEach(function(id){$(id).value=a.ids[id];});
+  ['mmSit','mmOrgao','mmUf','mmCargo'].forEach(function(id){if(MM[id])MM[id].rotulo();});
   C.publicoTese=null;mudou(0);
 }
 function desenharCtxTese(){
@@ -359,7 +327,7 @@ function desenharCtxTese(){
 /* ---------- busca ---------- */
 function filtros(){
   return {
-    texto:$('fTexto').value.trim(),situacao_funcional:C.sel.sit,orgao:C.sel.orgao,cargo:$('fCargo').value.trim(),uf:C.sel.uf,
+    texto:$('fTexto').value.trim(),situacao_funcional:C.sel.sit,orgao:C.sel.orgao,cargo:C.sel.cargo.join(';'),uf:C.sel.uf,
     situacao_vital:$('fVital').value,idade_de:$('fIdade1').value,idade_ate:$('fIdade2').value,
     ingresso_de:$('fIng1').value,ingresso_ate:$('fIng2').value,aposentadoria_de:$('fApo1').value,aposentadoria_ate:$('fApo2').value,
     tese_tem:C.sel.tem,tese_nao_tem:C.sel.nao,fase:C.fase,so_com_perfil:C.quem==='perfil',ordem:$('fOrdem').value,
@@ -497,14 +465,13 @@ function ligar(){
     this.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===b);});C.fase=b.dataset.fase;mudou(0);});
   // Nome ou CPF: só números vira CPF formatado enquanto digita
   $('fTexto').addEventListener('input',function(){var v=this.value;if(/^[\d.\-\s]+$/.test(v)){var f=cpfParcial(soDigitos(v));if(f!==v)this.value=f;}mudou(400);});
-  $('fCargo').addEventListener('input',function(){mudou(400);});
   ['fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2'].forEach(function(id){$(id).addEventListener('input',function(){var d=soDigitos(this.value);if(d!==this.value)this.value=d;mudou(450);});});
   $('fVital').addEventListener('change',function(){mudou(0);});
   $('fListagemAl').addEventListener('change',function(){mudou(0);});
   $('fOrdem').addEventListener('change',function(){mudou(0);});
   $('btnLimpar').addEventListener('click',function(){
-    ['fTexto','fCargo','fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2'].forEach(function(id){$(id).value='';});
-    $('fVital').value='';$('fListagemAl').value='';C.sel={sit:[],orgao:[],uf:[],tem:[],nao:[]};
+    ['fTexto','fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2'].forEach(function(id){$(id).value='';});
+    $('fVital').value='';$('fListagemAl').value='';C.sel={sit:[],orgao:[],uf:[],cargo:[],tem:[],nao:[]};
     Object.keys(MM).forEach(function(k){MM[k].rotulo();});mudou(0);
   });
   $('btnPdf').addEventListener('click',salvarPdf);
@@ -577,12 +544,14 @@ async function init(){
   await buscar();
   if(window.SagaVolta)SagaVolta.registrar('clientes_perfil',{ler:lerVolta,aplicar:function(){},rolagem:[]});
 }
-var CAMPOS_VOLTA=['fTexto','fCargo','fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2','fVital','fListagemAl','fOrdem'];
+var CAMPOS_VOLTA=['fTexto','fIdade1','fIdade2','fIng1','fIng2','fApo1','fApo2','fVital','fListagemAl','fOrdem'];
 function lerVolta(){var v={};CAMPOS_VOLTA.forEach(function(id){if($(id))v[id]=$(id).value;});return {v:v,sel:C.sel,fase:C.fase,quem:C.quem,pagina:C.pagina||1};}
 function aplicarVolta(o){
   if(!o)return;
   CAMPOS_VOLTA.forEach(function(id){if(o.v&&o.v[id]!=null&&$(id))$(id).value=o.v[id];});
-  if(o.sel)C.sel=Object.assign({sit:[],orgao:[],uf:[],tem:[],nao:[]},o.sel);
+  if(o.sel)C.sel=Object.assign({sit:[],orgao:[],uf:[],cargo:[],tem:[],nao:[]},o.sel);
+  // estado guardado antes de 10/12 (cargo digitado, separado por ponto e vírgula)
+  if(o.v&&o.v.fCargo&&!(o.sel&&o.sel.cargo))C.sel.cargo=String(o.v.fCargo).split(';').map(function(x){return x.trim();}).filter(Boolean);
   if(['todas','juridico','captacao'].indexOf(o.fase)>=0){C.fase=o.fase;$('pillsFase').querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x.dataset.fase===o.fase);});}
   if(['perfil','todos'].indexOf(o.quem)>=0){C.quem=o.quem;$('pillsQuem').querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x.dataset.quem===o.quem);});}
   C.pagina=o.pagina||1;
