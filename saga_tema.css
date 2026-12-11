@@ -4,6 +4,8 @@
    Os nomes --gold* foram mantidos para nao mexer no CSS de cada tela, mas
    agora sao o tom de destaque azul. Para ajustar o visual, mude so aqui. */
 
+/* 11/12/2026 (Dr. Victor): ESPAÇO PADRÃO entre painéis vizinhos (nunca dois painéis encostados). Tela nova: margin/gap = var(--saga-espaco-blocos) */
+:root{--saga-espaco-blocos:14px}
 :root,
 [data-theme="dark"],
 body[data-theme="dark"]{
@@ -1077,9 +1079,13 @@ html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"])
    (sombra só na vertical); entra suave. 11/12 (Dr. Victor: "cada um tem um tamanho diferente, tem que ser padronizado o comprimento"):
    a placa NÃO passa da caixa pelos lados, então termina na mesma linha dos painéis; o respiro dos lados é espaço interno
    (data-saga-placa-pad, posto pelo saga_ui.js só quando a caixa tem menos de 12 px de espaço interno) */
-html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa]{background-color:var(--panel-2)!important;box-shadow:0 -6px 0 0 var(--panel-2),0 6px 0 0 var(--panel-2)!important;border-radius:10px;transition:background-color .32s cubic-bezier(.22,.78,.25,1),box-shadow .32s cubic-bezier(.22,.78,.25,1)}
+html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa]{background-color:var(--panel-2)!important;box-shadow:none!important;border-radius:10px;transition:background-color .32s cubic-bezier(.22,.78,.25,1),box-shadow .32s cubic-bezier(.22,.78,.25,1)}
 html.saga-sem-movimento body [data-saga-placa]{transition:none}
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa][data-saga-placa-pad]{padding-left:12px!important;padding-right:12px!important}
+/* 11/12 (Dr. Victor: "está colado no bloco de baixo"; "isso no sistema inteiro: painéis vizinhos sempre com o mesmo espaço"):
+   a placa também NÃO passa da caixa em cima e embaixo (a sombra vertical de 6 px comia o espaço entre os blocos e dois painéis
+   ficavam encostados); o respiro de cima e de baixo é espaço interno (data-saga-placa-pad-v, só quando a caixa tem menos de 6 px) */
+html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa][data-saga-placa-pad-v]{padding-top:6px!important;padding-bottom:6px!important}
 /* 11/12 (Dr. Victor): bloco só de botões: a placa fica em cada botão, em pílula, sem sombra (não passa da caixa: alinha pela direita/esquerda com os painéis) (sagaPlacas, soControles()); vence as regras dos botões da opção E */
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body :is(button,[role=button],a)[data-saga-placa]:not(#_a):not(#_b):not(#_c):not(#_d){background-color:var(--panel-2)!important;box-shadow:none!important;border-radius:999px!important}
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body :is(button,[role=button],a)[data-saga-placa]:not(#_a):not(#_b):not(#_c):not(#_d):hover{background-color:color-mix(in srgb,var(--text) 12%,var(--panel-2))!important}
