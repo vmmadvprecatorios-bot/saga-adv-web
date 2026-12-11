@@ -855,6 +855,20 @@ const FERRAMENTAS: Ferramenta[] = [
     },
   },
   // Blocos 540-542 (03/12/2026, Dr. Victor): documentos que cada tese exige, por pessoa (titular, herdeiros, falecido) e o que falta.
+  // 11/12/2026 (Dr. Victor: "o meu conector tem que fazer tudo o que eu faço na minha conta"): baixar os arquivos da ficha
+  {
+    name: "baixar_documentos", title: "Baixar documentos da ficha (links temporários)", especial: "baixar",
+    description: "Entrega os ARQUIVOS da ficha para baixar no computador: para cada documento, nome, pasta (caminho), tamanho, tipo e 'link_para_baixar' (link temporário do SAGA, vale ~1 h; baixe com curl -L -o \"nome\" \"link\" ou abrindo no navegador). " +
+      "Escolha: documento_ids (ids de pastas_e_documentos) OU processo (código VMM-01234-PSS, número CNJ ou id; código só do cliente VMM-01234 = a ficha inteira) com pasta opcional (nome ou caminho, ex.: 'Documentos pessoais' ou 'Documentos pessoais › Maria') e incluir_subpastas. " +
+      "Só vêm os documentos que a pessoa já vê na ficha (mesmas permissões da tela). Até 100 por chamada: acima disso, chame de novo com pagina=2, 3... Os links vencem: baixe logo; se venceu, chame de novo.",
+    inputSchema: { type: "object", properties: {
+      documento_ids: { type: "array", items: { type: "string" }, description: "ids dos documentos (de pastas_e_documentos)." },
+      processo: { type: "string", description: "código VMM (do processo ou do cliente), número CNJ (com ou sem pontos) ou id do processo." },
+      pasta: { type: "string", description: "nome ou caminho da pasta da ficha (opcional)." },
+      incluir_subpastas: { type: "boolean", description: "com pasta: também os documentos das subpastas (padrão true)." },
+      pagina: { type: "number", description: "1 = primeiros 100 (padrão)." } }, additionalProperties: false },
+    rpc: "conector_pastas_ver", args: () => ({}),
+  },
   {
     name: "pastas_e_documentos", title: "Pastas e documentos da ficha do cliente",
     description: "Lista as pastas da ficha (id e caminho, ex.: 'Documentos pessoais › Maria'), os documentos (id, nome, pasta, processo, se é pessoal, de quem e para quais abas foi puxado), as pastas pré-prontas e quem pode ser dono de documento pessoal. Use antes de pasta_do_cliente, documento_pessoal e documento_do_cliente.",
@@ -1645,6 +1659,132 @@ async function confirmarEnvio(args: Args, cliente: ReturnType<typeof createClien
     mensagem: d.expirado ? "O link venceu (24 h). Prepare um envio novo." : "O arquivo ainda não chegou. Peça à pessoa para tocar no link e escolher o arquivo (ou, no envio por código, confira se o PUT deu certo)." }) }] };
 }
 
+// baixar_documentos (11/12/2026): só o que a pessoa vê (RLS de documentos + processo/cliente visível); link assinado com o login dela
+const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s*[›>\/]\s*/g, " › ").replace(/\s+/g, " ").trim();
+async function baixarDocumentos(args: Args, cliente: ReturnType<typeof createClient>) {
+  const POR_PAGINA = 100;
+  const ck = await cliente.rpc("conector_checar");
+  if (ck.error) return falha(textoErro(ck.error.message || String(ck.error)));
+  const pagina = Math.max(1, Math.floor(Number(args.pagina) || 1));
+  const ids = Array.isArray(args.documento_ids) ? (args.documento_ids as unknown[]).map(String) : [];
+  const ref = typeof args.processo === "string" ? args.processo.trim() : "";
+  if (!ids.length && !ref) return falha("Informe documento_ids (de pastas_e_documentos) ou processo (código VMM, número CNJ ou id).");
+  if (ids.length > 500) return falha("No máximo 500 ids por chamada.");
+  if (ids.some((x) => !ehUuid(x))) return falha("documento_ids: use os ids (uuid) que vieram em pastas_e_documentos.");
+  const campos = "id, nome_arquivo, caminho_storage, tamanho_bytes, tipo_documento, processo_id, pessoa_id, pasta_id, criado_em";
+  let docs: any[] = [], processoId: string | null = null, pessoaId: string | null = null, codigo = "";
+  if (ids.length) {
+    const r = await cliente.from("documentos").select(campos).in("id", ids).eq("excluido_logico", false);
+    if (r.error) return falha(textoErro(r.error.message));
+    docs = r.data || [];
+  } else {
+    if (ehUuid(ref)) processoId = ref;
+    else {
+      const dig = ref.replace(/\D/g, "");
+      if (/^vmm/i.test(ref) || dig.length < 15) {
+        const c = await cliente.rpc("codigo_achar", { p_termo: ref });
+        if (c.error) return falha(textoErro(c.error.message));
+        const l = (c.data || []) as any[];
+        const comProc = l.filter((x) => x.processo_id);
+        if (comProc.length === 1 && /-[a-z0-9]+$/i.test(ref.replace(/^vmm-?\d+/i, ""))) processoId = comProc[0].processo_id;
+        else if (l.length && l.every((x) => x.pessoa_id === l[0].pessoa_id)) pessoaId = l[0].pessoa_id;
+        else if (comProc.length === 1) processoId = comProc[0].processo_id;
+      } else if (dig.length === 20) {
+        const fmt = `${dig.slice(0, 7)}-${dig.slice(7, 9)}.${dig.slice(9, 13)}.${dig[13]}.${dig.slice(14, 16)}.${dig.slice(16)}`;
+        const p = await cliente.from("processos").select("id").in("numero_processo_cnj", [fmt, dig]).limit(2);
+        if (p.error) return falha(textoErro(p.error.message));
+        if ((p.data || []).length === 1) processoId = p.data![0].id;
+        else if ((p.data || []).length > 1) return falha("Esse número está em mais de um processo: use o código VMM ou o id.");
+      }
+    }
+    if (processoId) {
+      const p = await cliente.from("processos").select("id, pessoa_id, codigo").eq("id", processoId).maybeSingle();
+      if (p.error) return falha(textoErro(p.error.message));
+      if (!p.data) return falha("Processo não encontrado (ou você não pode vê-lo).");
+      pessoaId = p.data.pessoa_id; codigo = p.data.codigo || "";
+    } else if (pessoaId) {
+      const pe = await cliente.from("pessoas").select("id, codigo").eq("id", pessoaId).maybeSingle();
+      if (pe.error) return falha(textoErro(pe.error.message));
+      if (!pe.data) return falha("Cliente não encontrado (ou você não pode vê-lo).");
+      codigo = pe.data.codigo || "";
+    } else return falha("Não achei o processo '" + ref.slice(0, 60) + "'. Use o código VMM, o número CNJ ou o id (de buscar).");
+    if (processoId) {
+      const [a, v, s] = await Promise.all([
+        cliente.from("documentos").select(campos).eq("processo_id", processoId).eq("excluido_logico", false).limit(5000),
+        cliente.from("documentos_vinculos").select("documento_id").eq("processo_id", processoId).eq("ativo", true).limit(2000),
+        cliente.from("documentos").select(campos).eq("pessoa_id", pessoaId!).is("processo_id", null).eq("excluido_logico", false).limit(5000)]);
+      for (const r of [a, v, s]) if (r.error) return falha(textoErro(r.error.message));
+      docs = [...(a.data || []), ...(s.data || [])];
+      const extra = (v.data || []).map((x: any) => x.documento_id).filter((x: string) => !docs.some((d) => d.id === x));
+      if (extra.length) {
+        const r = await cliente.from("documentos").select(campos).in("id", extra).eq("excluido_logico", false);
+        if (r.error) return falha(textoErro(r.error.message));
+        docs.push(...(r.data || []));
+      }
+    } else {
+      const procs = await cliente.from("processos").select("id").eq("pessoa_id", pessoaId!).limit(500);
+      if (procs.error) return falha(textoErro(procs.error.message));
+      const pids = (procs.data || []).map((x: any) => x.id);
+      const [a, b] = await Promise.all([
+        cliente.from("documentos").select(campos).eq("pessoa_id", pessoaId!).eq("excluido_logico", false).limit(5000),
+        pids.length ? cliente.from("documentos").select(campos).in("processo_id", pids).eq("excluido_logico", false).limit(5000) : Promise.resolve({ data: [], error: null } as any)]);
+      for (const r of [a, b]) if (r.error) return falha(textoErro(r.error.message));
+      docs = [...(a.data || []), ...(b.data || []).filter((d: any) => !(a.data || []).some((x: any) => x.id === d.id))];
+    }
+  }
+  // só o que a pessoa vê na ficha: o processo (ou, sem processo, o cliente) tem de estar visível para ela
+  const pIds = [...new Set(docs.map((d) => d.processo_id).filter(Boolean))], peIds = [...new Set(docs.filter((d) => !d.processo_id).map((d) => d.pessoa_id).filter(Boolean))];
+  const [vp, vpe] = await Promise.all([
+    pIds.length ? cliente.from("processos").select("id").in("id", pIds) : Promise.resolve({ data: [], error: null } as any),
+    peIds.length ? cliente.from("pessoas").select("id").in("id", peIds) : Promise.resolve({ data: [], error: null } as any)]);
+  if (vp.error || vpe.error) return falha(textoErro((vp.error || vpe.error).message));
+  const okP = new Set((vp.data || []).map((x: any) => x.id)), okPe = new Set((vpe.data || []).map((x: any) => x.id));
+  const antes = docs.length;
+  docs = docs.filter((d) => d.caminho_storage && (d.processo_id ? okP.has(d.processo_id) : okPe.has(d.pessoa_id)));
+  const semAcesso = antes - docs.length;
+  // caminho das pastas
+  const pastaIds = [...new Set(docs.map((d) => d.pasta_id).filter(Boolean))];
+  const donos = [...new Set(docs.map((d) => d.pessoa_id).filter(Boolean))];
+  if (pessoaId && !donos.includes(pessoaId)) donos.push(pessoaId);
+  const caminhos = new Map<string, string>(), filhos = new Map<string, string[]>();
+  if (pastaIds.length || args.pasta) {
+    const pr = await cliente.from("pastas_cliente").select("id, pai_id, nome").in("pessoa_id", donos.length ? donos : ["00000000-0000-0000-0000-000000000000"]).eq("ativo", true).limit(5000);
+    if (pr.error) return falha(textoErro(pr.error.message));
+    const porId = new Map<string, any>((pr.data || []).map((x: any) => [x.id, x]));
+    for (const x of pr.data || []) { if (x.pai_id) filhos.set(x.pai_id, [...(filhos.get(x.pai_id) || []), x.id]); }
+    const cam = (id: string, n = 0): string => { const x = porId.get(id); if (!x) return ""; return x.pai_id && n < 12 ? (cam(x.pai_id, n + 1) + " › " + x.nome).replace(/^ › /, "") : x.nome; };
+    for (const id of porId.keys()) caminhos.set(id, cam(id));
+  }
+  if (typeof args.pasta === "string" && args.pasta.trim()) {
+    const alvo = semAcento(args.pasta);
+    let achadas = [...caminhos.entries()].filter(([, c]) => semAcento(c) === alvo).map(([id]) => id);
+    if (!achadas.length) achadas = [...caminhos.entries()].filter(([, c]) => semAcento(c.split(" › ").pop() || "") === alvo).map(([id]) => id);
+    if (!achadas.length) return falha("Não achei a pasta '" + args.pasta.slice(0, 80) + "' nesta ficha. Veja os caminhos em pastas_e_documentos.");
+    const sub = args.incluir_subpastas !== false, todas = new Set<string>();
+    const juntar = (id: string) => { if (todas.has(id)) return; todas.add(id); if (sub) for (const f of filhos.get(id) || []) juntar(f); };
+    achadas.forEach(juntar);
+    docs = docs.filter((d) => d.pasta_id && todas.has(d.pasta_id));
+  }
+  docs.sort((a, b) => (caminhos.get(a.pasta_id) || "").localeCompare(caminhos.get(b.pasta_id) || "") || String(a.nome_arquivo).localeCompare(String(b.nome_arquivo)));
+  const total = docs.length, paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  const fatia = docs.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  const lista = await Promise.all(fatia.map(async (d) => {
+    const nome = String(d.nome_arquivo || d.caminho_storage.split("/").pop());
+    const u = await cliente.storage.from("documentos-clientes").createSignedUrl(d.caminho_storage, 3600, { download: nome });
+    return { documento_id: d.id, nome, pasta: d.pasta_id ? (caminhos.get(d.pasta_id) || null) : null, tamanho_bytes: d.tamanho_bytes ?? null,
+      tipo: d.tipo_documento || (nome.includes(".") ? nome.split(".").pop()!.toLowerCase() : null),
+      link_para_baixar: u.data?.signedUrl || null, erro: u.error ? textoErro(u.error.message || String(u.error)) : undefined };
+  }));
+  const comLink = lista.filter((x) => x.link_para_baixar).length;
+  await cliente.rpc("conector_registrar", { p_ferramenta: "baixar_documentos", p_resumo: `Links para baixar ${comLink} arquivo(s)` + (codigo ? ` de ${codigo}` : "") + (paginas > 1 ? ` (página ${pagina} de ${paginas})` : ""),
+    p_pessoa: pessoaId, p_processo: processoId, p_acao: "consultou", p_registro: null, p_antes: null, p_depois: null });
+  return { content: [{ type: "text", text: JSON.stringify({ codigo: codigo || undefined, total, pagina, paginas, por_pagina: POR_PAGINA,
+    links_valem_ate: new Date(Date.now() + 3600e3).toISOString(),
+    aviso: (paginas > pagina ? `Há mais: chame de novo com pagina=${pagina + 1}. ` : "") + (semAcesso ? `${semAcesso} documento(s) ficaram de fora (você não vê o processo ou o cliente). ` : "") +
+      "Os links vencem em ~1 h e são pessoais: não repasse. Documento de cliente é dado sensível (LGPD): guarde só onde for preciso.",
+    arquivos: lista }) }] };
+}
+
 // o_que_posso_fazer: as ferramentas e se a pessoa conectada pode usar cada uma (minhas_permissoes, a mesma lista das telas)
 async function oQuePossoFazer(cliente: ReturnType<typeof createClient>) {
   const [p, adm] = await Promise.all([cliente.rpc("minhas_permissoes"), cliente.rpc("eh_admin_sistema")]);
@@ -1786,6 +1926,7 @@ async function chamarFerramenta(nome: string, args: Args, token: string) {
   if (f.especial === "peticao") return await gerarPeticao(args || {}, cliente);
   if (f.especial === "autos_texto") return await lerAutos(args || {}, cliente);
   if (f.especial === "chat_anexo") return await guardarDoChat(args || {}, cliente);
+  if (f.especial === "baixar") return await baixarDocumentos(args || {}, cliente);
   let parametros: Record<string, unknown>;
   try { parametros = f.args(args || {}); } catch (e) {
     if (e instanceof ErroArgs) return { content: [{ type: "text", text: e.message }], isError: true };
@@ -1820,7 +1961,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.31" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.32" },
         instructions: INSTRUCOES,
       });
     }
