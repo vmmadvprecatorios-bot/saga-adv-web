@@ -64,6 +64,7 @@ async function banco(route) {
     if (t === 'areas_direito') l = AREAS;
     if (t === 'teses') l = TESES;
     if (t === 'lista_colunas') l = COLUNAS;
+    if (global.TABELA_EXTRA) { const x = global.TABELA_EXTRA(t); if (x) l = x; }
     if (unico) return l.length ? json(l[0]) : route.fulfill({ status: 406, headers: Object.assign({ 'Content-Type': 'application/json' }, cab), body: '{"code":"PGRST116","message":"sem linhas"}' });
     return json(l, { 'Content-Range': '0-' + Math.max(0, l.length - 1) + '/' + l.length });
   }

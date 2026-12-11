@@ -1086,6 +1086,8 @@ html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"])
    a placa também NÃO passa da caixa em cima e embaixo (a sombra vertical de 6 px comia o espaço entre os blocos e dois painéis
    ficavam encostados); o respiro de cima e de baixo é espaço interno (data-saga-placa-pad-v, só quando a caixa tem menos de 6 px) */
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa][data-saga-placa-pad-v]{padding-top:6px!important;padding-bottom:6px!important}
+/* 11/12 (Notas): rótulo, dica ou título de seção sobre a foto = placa só do tamanho do texto, à esquerda (data-saga-placa-curta) */
+html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa][data-saga-placa-curta]{width:fit-content!important;max-width:100%!important;box-sizing:border-box}
 /* 11/12 (Dr. Victor): bloco só de botões: a placa fica em cada botão, em pílula, sem sombra (não passa da caixa: alinha pela direita/esquerda com os painéis) (sagaPlacas, soControles()); vence as regras dos botões da opção E */
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body :is(button,[role=button],a)[data-saga-placa]:not(#_a):not(#_b):not(#_c):not(#_d){background-color:var(--panel-2)!important;box-shadow:none!important;border-radius:999px!important}
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body :is(button,[role=button],a)[data-saga-placa]:not(#_a):not(#_b):not(#_c):not(#_d):hover{background-color:color-mix(in srgb,var(--text) 12%,var(--panel-2))!important}

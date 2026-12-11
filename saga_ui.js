@@ -192,6 +192,19 @@
     function alfa(c){if(!c||c==='transparent')return 0;var m=c.match(/[\d.]+/g);if(!m)return 1;if(/^color\(/.test(c))return m.length>3?+m[3]:1;return m.length>3?+m[3]:1;}
     function solido(cs,el){if(el&&el.hasAttribute('data-saga-placa'))return false;return alfa(cs.backgroundColor)>=.5||(cs.backgroundImage&&cs.backgroundImage!=='none')||(cs.backdropFilter&&cs.backdropFilter!=='none');}
     function umFilho(p,alvo){for(var c=p.firstElementChild;c;c=c.nextElementSibling){if(c===alvo||PULA[c.tagName])continue;if(c.getClientRects().length)return false;}return true;}
+    // 11/12 (Dr. Victor, Notas: "as faixas 'Arraste uma nota...' e 'FIXADAS' estão de ponta a ponta; dá para reduzir, deixar mais
+    // para a esquerda"): rótulo, dica ou título de seção (bloco só de texto, alinhado à esquerda, com o texto bem mais curto que a
+    // caixa) ganha a placa só do tamanho do texto, à esquerda (data-saga-placa-curta: width fit-content), nunca faixa de largura toda
+    var INLINE={B:1,I:1,EM:1,STRONG:1,SPAN:1,A:1,SMALL:1,CODE:1,BR:1,SUP:1,SUB:1,MARK:1,ABBR:1};
+    function curta(e){
+      if(e.hasAttribute('data-saga-placa-curta'))return true;
+      if(e.matches&&e.matches(CTRL))return false;
+      var cs=getComputedStyle(e);if(cs.display!=='block')return false;
+      if(!/^(start|left|justify)$/.test(cs.textAlign))return false;
+      for(var c=e.firstElementChild;c;c=c.nextElementSibling)if(!INLINE[c.tagName])return false;
+      var pd=e.parentElement&&getComputedStyle(e.parentElement);if(pd&&/grid/.test(pd.display))return false;
+      var rg=document.createRange();rg.selectNodeContents(e);var rt=rg.getBoundingClientRect(),rb=e.getBoundingClientRect();
+      return rt.width>0&&rt.width<rb.width*.7;}
     function temTexto(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return true;return false;}
     // 11/12 (Dr. Victor, planilha: "na parte mostrar gráfico, não precisa ter a sombra de ponta a ponta, basta apenas no nome";
     // e depois: "temos que fazer esse ajuste no sistema inteiro"): quando o bloco em volta do texto só tem BOTÕES (nenhum texto
@@ -205,7 +218,7 @@
     var PULA={SCRIPT:1,STYLE:1,LINK:1,META:1,SVG:1,svg:1,CANVAS:1,IMG:1,VIDEO:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,TEMPLATE:1,NOSCRIPT:1,IFRAME:1};
     function marcar(){
       var marcadas=document.querySelectorAll('[data-saga-placa]');
-      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++){marcadas[i].removeAttribute('data-saga-placa');marcadas[i].removeAttribute('data-saga-placa-pad');marcadas[i].removeAttribute('data-saga-placa-pad-v');}lisos(new Set());return;}
+      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++){marcadas[i].removeAttribute('data-saga-placa');marcadas[i].removeAttribute('data-saga-placa-pad');marcadas[i].removeAttribute('data-saga-placa-pad-v');marcadas[i].removeAttribute('data-saga-placa-curta');}lisos(new Set());return;}
       var alt=innerHeight*.30,larg=innerWidth*.98,novas=new Set(),pilha=[],cont=0,ch=document.body.children;
       for(var k=ch.length-1;k>=0;k--)pilha.push(ch[k]);
       while(pilha.length&&cont<LIM){
@@ -232,8 +245,9 @@
         // 11/12: respiro dos lados por dentro (a placa não passa da caixa); só onde a caixa tem menos de 12 px de espaço interno
         if(!e.hasAttribute('data-saga-placa-pad')&&!(e.matches&&e.matches(CTRL))){var cp=getComputedStyle(e);if(parseFloat(cp.paddingLeft)<12||parseFloat(cp.paddingRight)<12)e.setAttribute('data-saga-placa-pad','');}
         // 11/12: em cima e embaixo também por dentro (a sombra vertical encostava painéis vizinhos)
-        if(!e.hasAttribute('data-saga-placa-pad-v')&&!(e.matches&&e.matches(CTRL))){var cv=getComputedStyle(e);if(parseFloat(cv.paddingTop)<6||parseFloat(cv.paddingBottom)<6)e.setAttribute('data-saga-placa-pad-v','');}});
-      for(var m=0;m<marcadas.length;m++)if(!novas.has(marcadas[m])){marcadas[m].removeAttribute('data-saga-placa');marcadas[m].removeAttribute('data-saga-placa-pad');marcadas[m].removeAttribute('data-saga-placa-pad-v');}
+        if(!e.hasAttribute('data-saga-placa-pad-v')&&!(e.matches&&e.matches(CTRL))){var cv=getComputedStyle(e);if(parseFloat(cv.paddingTop)<6||parseFloat(cv.paddingBottom)<6)e.setAttribute('data-saga-placa-pad-v','');}
+        if(curta(e))e.setAttribute('data-saga-placa-curta','');else e.removeAttribute('data-saga-placa-curta');});
+      for(var m=0;m<marcadas.length;m++)if(!novas.has(marcadas[m])){marcadas[m].removeAttribute('data-saga-placa');marcadas[m].removeAttribute('data-saga-placa-pad');marcadas[m].removeAttribute('data-saga-placa-pad-v');marcadas[m].removeAttribute('data-saga-placa-curta');}
       lisos(novas);
     }
     // 08/12 (Dr. Victor, Chat: "dois balões, um dentro do outro"): dentro de uma placa, a CAIXA DE TEXTO com fundo fraco
@@ -258,7 +272,7 @@
     function agendar(){if(vez)return;vez=setTimeout(function(){vez=0;try{marcar();}catch(e){}},120);}
     global.sagaPlacas=function(){agendar();
       if(!obs&&global.MutationObserver&&document.body){obs=new MutationObserver(function(l){if(!ativo()&&!document.querySelector('[data-saga-placa]'))return;
-        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova'&&l[i].attributeName!=='data-saga-placa-liso'&&l[i].attributeName!=='data-saga-placa-pad'&&l[i].attributeName!=='data-saga-placa-pad-v')){agendar();return;}}});
+        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova'&&l[i].attributeName!=='data-saga-placa-liso'&&l[i].attributeName!=='data-saga-placa-pad'&&l[i].attributeName!=='data-saga-placa-pad-v'&&l[i].attributeName!=='data-saga-placa-curta')){agendar();return;}}});
         obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});}};
     function iniciar(){global.sagaPlacas();addEventListener('resize',agendar);addEventListener('load',agendar);}
     if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);
