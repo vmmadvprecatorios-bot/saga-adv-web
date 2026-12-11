@@ -191,6 +191,7 @@
     function ativo(){var h=document.documentElement;return (h.getAttribute('data-cor')||'').indexOf('vidro')===0&&h.getAttribute('data-vidro-fundo')==='imagem'&&h.getAttribute('data-vidro-veu')!=='forte'&&!h.classList.contains('saga-embed');}
     function alfa(c){if(!c||c==='transparent')return 0;var m=c.match(/[\d.]+/g);if(!m)return 1;if(/^color\(/.test(c))return m.length>3?+m[3]:1;return m.length>3?+m[3]:1;}
     function solido(cs,el){if(el&&el.hasAttribute('data-saga-placa'))return false;return alfa(cs.backgroundColor)>=.5||(cs.backgroundImage&&cs.backgroundImage!=='none')||(cs.backdropFilter&&cs.backdropFilter!=='none');}
+    function umFilho(p,alvo){for(var c=p.firstElementChild;c;c=c.nextElementSibling){if(c===alvo||PULA[c.tagName])continue;if(c.getClientRects().length)return false;}return true;}
     function temTexto(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return true;return false;}
     // 11/12 (Dr. Victor, planilha: "na parte mostrar gráfico, não precisa ter a sombra de ponta a ponta, basta apenas no nome";
     // e depois: "temos que fazer esse ajuste no sistema inteiro"): quando o bloco em volta do texto só tem BOTÕES (nenhum texto
@@ -216,7 +217,11 @@
           var alvo=el,r;
           while(alvo.parentElement&&alvo.parentElement!==document.body){
             var p=alvo.parentElement,pcs=getComputedStyle(p);if(solido(pcs,p)||pcs.position==='fixed')break;
-            r=p.getBoundingClientRect();if(r.height>alt||r.width>larg)break;alvo=p;}
+            r=p.getBoundingClientRect();if(r.height>alt||r.width>larg)break;
+            // 11/12 (Dr. Victor, Painel geral: "o cabeçalho pega de ponta a ponta: placa só do tamanho do conteúdo"): não sobe para
+            // a caixa que só embrulha este bloco (um filho só à vista, sem texto próprio) e é bem mais larga que ele
+            if(!temTexto(p)&&umFilho(p,alvo)&&r.width-alvo.getBoundingClientRect().width>40)break;
+            alvo=p;}
           var ctl=ctrlDe(el);if(ctl&&alvo!==ctl&&alvo.contains(ctl)&&soControles(alvo))alvo=ctl;
           r=alvo.getBoundingClientRect();
           if(r.width>0&&r.height>0){alvo.setAttribute('data-saga-placa-nova','1');novas.add(alvo);}

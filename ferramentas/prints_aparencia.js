@@ -10,6 +10,7 @@ const { chromium, devices } = require('playwright');
 const RAIZ = path.resolve(__dirname, '..');
 const ARGS = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const OPC = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const [k, v] = a.slice(2).split('='); return [k, v === undefined ? true : v]; }));
+if (OPC.dados) require(path.resolve(String(OPC.dados))); // arquivo que define global.RPC_EXTRA (respostas inventadas)
 const TELA = ARGS[0] || 'lista_processos_padrao_metalico.html?fase=juridico';
 const PASTA = ARGS[1] || path.join(RAIZ, 'ferramentas', '.prints');
 const PREFIXO = ARGS[2] || 'tela';
@@ -103,6 +104,7 @@ if (require.main !== module) { module.exports = { servidor, banco, preparo, SESS
     const ctx = await nav.newContext(v.celular ? Object.assign({}, devices['iPhone 13']) : { viewport: { width: +(OPC.largura || 1440), height: +(OPC.altura || 900) }, deviceScaleFactor: 1 });
     await ctx.route('https://fmoskdxgjulagedzjxxk.supabase.co/**', banco);
     await ctx.addInitScript(preparo(), { sessao: SESSAO, uid: UID, cor: v.cor, claro: !!v.claro, foto: v.foto ? FOTO : null, letra: v.letra || null, agora: Date.now() });
+    if (OPC.injetar) await ctx.addInitScript({ content: fs.readFileSync(path.resolve(String(OPC.injetar)), 'utf8').replace('__OPCAO__', String(OPC.opcao || '')) });
     const pg = await ctx.newPage();
     const erros = []; pg.on('pageerror', e => erros.push(e.message));
     await pg.goto(base + TELA, { waitUntil: 'load' });

@@ -1079,7 +1079,7 @@ html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"])
    (sombra só na vertical); entra suave. 11/12 (Dr. Victor: "cada um tem um tamanho diferente, tem que ser padronizado o comprimento"):
    a placa NÃO passa da caixa pelos lados, então termina na mesma linha dos painéis; o respiro dos lados é espaço interno
    (data-saga-placa-pad, posto pelo saga_ui.js só quando a caixa tem menos de 12 px de espaço interno) */
-html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa]{background-color:var(--panel-2)!important;box-shadow:none!important;border-radius:10px;transition:background-color .32s cubic-bezier(.22,.78,.25,1),box-shadow .32s cubic-bezier(.22,.78,.25,1)}
+html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa]{background-color:var(--panel-2)!important;box-shadow:none!important;border-radius:var(--saga-placa-r,10px);transition:background-color .32s cubic-bezier(.22,.78,.25,1),box-shadow .32s cubic-bezier(.22,.78,.25,1)}
 html.saga-sem-movimento body [data-saga-placa]{transition:none}
 html[data-cor^="vidro"][data-vidro-fundo="imagem"]:not([data-vidro-veu="forte"]) body [data-saga-placa][data-saga-placa-pad]{padding-left:12px!important;padding-right:12px!important}
 /* 11/12 (Dr. Victor: "está colado no bloco de baixo"; "isso no sistema inteiro: painéis vizinhos sempre com o mesmo espaço"):
