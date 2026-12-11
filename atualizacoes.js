@@ -11,6 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-11',versao:'202612111643',itens:[
+  'Planilhas do Jurídico e da Captação: com os gráficos ocultos, o botão "Mostrar gráficos" não fica mais dentro de uma faixa escura de ponta a ponta sobre a foto de fundo; o destaque fica só no nome do botão.',
+  'No sistema inteiro, com foto de fundo: barra que só tem botões não vira mais faixa de ponta a ponta; o destaque fica em cada botão (Agenda, Intimações, Para aprovar, Financeiro, Marketing, Colaboradores, Manual e outras).',
+  'Com foto de fundo, as faixas de título e de filtros terminam agora na mesma linha dos painéis: todos os blocos da tela com o mesmo comprimento, e os botões pequenos alinhados pela mesma borda.'
+]},
 {d:'2026-12-10',versao:'202612110156',itens:[
   'Para aprovar: Reprovar, "Não precisa mais", "Não fazer" e "Descartar" agora concluem junto a intimação e a tarefa ligadas, que saem de Intimações e de Minhas Tarefas. A janela avisa antes, e o cartão do cliente ganha uma linha dizendo quem decidiu, o motivo e o que fechou junto.',
   'Concluir uma intimação em Intimações tira do Para aprovar o que ainda esperava decisão sobre ela; concluir uma tarefa conclui a intimação ligada a ela. A tarefa criada de uma intimação continua aberta até ser feita.',

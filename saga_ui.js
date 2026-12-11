@@ -192,10 +192,19 @@
     function alfa(c){if(!c||c==='transparent')return 0;var m=c.match(/[\d.]+/g);if(!m)return 1;if(/^color\(/.test(c))return m.length>3?+m[3]:1;return m.length>3?+m[3]:1;}
     function solido(cs,el){if(el&&el.hasAttribute('data-saga-placa'))return false;return alfa(cs.backgroundColor)>=.5||(cs.backgroundImage&&cs.backgroundImage!=='none')||(cs.backdropFilter&&cs.backdropFilter!=='none');}
     function temTexto(el){for(var n=el.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim())return true;return false;}
+    // 11/12 (Dr. Victor, planilha: "na parte mostrar gráfico, não precisa ter a sombra de ponta a ponta, basta apenas no nome";
+    // e depois: "temos que fazer esse ajuste no sistema inteiro"): quando o bloco em volta do texto só tem BOTÕES (nenhum texto
+    // solto fora de botão à vista), a placa fica em CADA BOTÃO, em pílula, e não numa faixa vazia da largura toda (ex.: "Mostrar
+    // gráficos" com os gráficos ocultos, barra só de botões). Bloco com título, rótulo ou outro texto continua com a placa inteira.
+    var CTRL='button,[role=button],a[class*="btn"],a[class*="pill"]';
+    function ctrlDe(e){return e&&e.closest?e.closest(CTRL):null;}
+    function soControles(alvo){var w=document.createTreeWalker(alvo,4),n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;var p=n.parentElement;if(!p||!p.getClientRects().length)continue;
+        if(PULA[p.tagName])continue;if(!ctrlDe(p))return false;}return true;}
     var PULA={SCRIPT:1,STYLE:1,LINK:1,META:1,SVG:1,svg:1,CANVAS:1,IMG:1,VIDEO:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,TEMPLATE:1,NOSCRIPT:1,IFRAME:1};
     function marcar(){
       var marcadas=document.querySelectorAll('[data-saga-placa]');
-      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++)marcadas[i].removeAttribute('data-saga-placa');lisos(new Set());return;}
+      if(!ativo()||!document.body){for(var i=0;i<marcadas.length;i++){marcadas[i].removeAttribute('data-saga-placa');marcadas[i].removeAttribute('data-saga-placa-pad');}lisos(new Set());return;}
       var alt=innerHeight*.30,larg=innerWidth*.98,novas=new Set(),pilha=[],cont=0,ch=document.body.children;
       for(var k=ch.length-1;k>=0;k--)pilha.push(ch[k]);
       while(pilha.length&&cont<LIM){
@@ -208,13 +217,16 @@
           while(alvo.parentElement&&alvo.parentElement!==document.body){
             var p=alvo.parentElement,pcs=getComputedStyle(p);if(solido(pcs,p)||pcs.position==='fixed')break;
             r=p.getBoundingClientRect();if(r.height>alt||r.width>larg)break;alvo=p;}
+          var ctl=ctrlDe(el);if(ctl&&alvo!==ctl&&alvo.contains(ctl)&&soControles(alvo))alvo=ctl;
           r=alvo.getBoundingClientRect();
           if(r.width>0&&r.height>0){alvo.setAttribute('data-saga-placa-nova','1');novas.add(alvo);}
           continue;}
         for(var j=el.children.length-1;j>=0;j--)pilha.push(el.children[j]);
       }
-      novas.forEach(function(e){e.removeAttribute('data-saga-placa-nova');if(!e.hasAttribute('data-saga-placa'))e.setAttribute('data-saga-placa','');});
-      for(var m=0;m<marcadas.length;m++)if(!novas.has(marcadas[m]))marcadas[m].removeAttribute('data-saga-placa');
+      novas.forEach(function(e){e.removeAttribute('data-saga-placa-nova');if(!e.hasAttribute('data-saga-placa'))e.setAttribute('data-saga-placa','');
+        // 11/12: respiro dos lados por dentro (a placa não passa da caixa); só onde a caixa tem menos de 12 px de espaço interno
+        if(!e.hasAttribute('data-saga-placa-pad')&&!(e.matches&&e.matches(CTRL))){var cp=getComputedStyle(e);if(parseFloat(cp.paddingLeft)<12||parseFloat(cp.paddingRight)<12)e.setAttribute('data-saga-placa-pad','');}});
+      for(var m=0;m<marcadas.length;m++)if(!novas.has(marcadas[m])){marcadas[m].removeAttribute('data-saga-placa');marcadas[m].removeAttribute('data-saga-placa-pad');}
       lisos(novas);
     }
     // 08/12 (Dr. Victor, Chat: "dois balões, um dentro do outro"): dentro de uma placa, a CAIXA DE TEXTO com fundo fraco
@@ -239,7 +251,7 @@
     function agendar(){if(vez)return;vez=setTimeout(function(){vez=0;try{marcar();}catch(e){}},120);}
     global.sagaPlacas=function(){agendar();
       if(!obs&&global.MutationObserver&&document.body){obs=new MutationObserver(function(l){if(!ativo()&&!document.querySelector('[data-saga-placa]'))return;
-        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova'&&l[i].attributeName!=='data-saga-placa-liso')){agendar();return;}}});
+        for(var i=0;i<l.length;i++){if(l[i].type==='childList'||(l[i].attributeName!=='data-saga-placa'&&l[i].attributeName!=='data-saga-placa-nova'&&l[i].attributeName!=='data-saga-placa-liso'&&l[i].attributeName!=='data-saga-placa-pad')){agendar();return;}}});
         obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});}};
     function iniciar(){global.sagaPlacas();addEventListener('resize',agendar);addEventListener('load',agendar);}
     if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);
