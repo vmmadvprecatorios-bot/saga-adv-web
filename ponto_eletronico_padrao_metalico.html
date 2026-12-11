@@ -28,9 +28,12 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
 .content{flex:1;padding:27px 28px 42px;min-width:0;min-height:calc(100vh - 64px)}
 .overlay{display:none}.overlay.aberto{display:block}
 
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.page-head h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
-.page-head p{color:var(--muted);font-size:12px;margin-top:4px}
+/* 11/12 (Dr. Victor: "o título está grande e o Atualizar fica lá embaixo"): título menor e o Atualizar logo abaixo do título,
+   na linha do subtítulo; o cabeçalho fica do tamanho do conteúdo */
+.page-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:fit-content;max-width:100%;margin-bottom:var(--saga-espaco-blocos,14px)}
+.page-head-linha{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.page-head h1{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;line-height:1.1}
+.page-head p{color:var(--muted);font-size:12px;margin:0}
 .head-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn-primary,.btn-secondary,.btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
 .btn-secondary{border:1px solid var(--border);background:var(--panel);color:var(--text)}
@@ -124,7 +127,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
 
 @media(max-width:760px){
   .content{padding:18px 14px 34px}
-  .page-head h1{font-size:27px}
+  .page-head h1{font-size:24px}
   .etapas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid2,.resumo-etapa{grid-template-columns:minmax(0,1fr)}
   .rateio-novo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -258,8 +261,8 @@ tr.apagado td{color:var(--muted)}
 <div class="sidebar" id="sidebarSaga"></div>
 <main class="content">
   <div class="page-head">
-    <div><h1>Ponto eletrônico</h1><p id="subtitulo">Carregando…</p></div>
-    <div class="head-actions"><button class="btn-secondary" id="btnAtualizar" type="button">Atualizar</button></div>
+    <h1>Ponto eletrônico</h1>
+    <div class="page-head-linha"><p id="subtitulo">Carregando…</p><div class="head-actions"><button class="btn-secondary btn-sm" id="btnAtualizar" type="button">Atualizar</button></div></div>
   </div>
 
   <div class="tabs" id="abas">
