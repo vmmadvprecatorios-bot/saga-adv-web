@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-11',versao:'202612111833',itens:[
+{d:'2026-12-11',versao:'202612111847',itens:[
   'Planilhas do Jurídico e da Captação: com os gráficos ocultos, o botão "Mostrar gráficos" não fica mais dentro de uma faixa escura de ponta a ponta sobre a foto de fundo; o destaque fica só no nome do botão.',
   'No sistema inteiro, com foto de fundo: barra que só tem botões não vira mais faixa de ponta a ponta; o destaque fica em cada botão (Agenda, Intimações, Para aprovar, Financeiro, Marketing, Colaboradores, Manual e outras).',
   'Com foto de fundo, as faixas de título e de filtros terminam agora na mesma linha dos painéis: todos os blocos da tela com o mesmo comprimento, e os botões pequenos alinhados pela mesma borda.',
@@ -20,7 +20,7 @@ window.SAGA_ATUALIZACOES=[
   'Grupos de escolha (Lista | Kanban, abas em caixa, visões e períodos): a caixa de trás agora acompanha o arredondado do botão escolhido, no sistema inteiro.',
   'Painel geral: os robôs aparecem numa grade de quadradinhos com a cor da situação (os que precisam de atenção primeiro); o cabeçalho e o "Mais números" ficaram do tamanho do texto.',
   'Ponto: título menor e o botão Atualizar logo abaixo do título.',
-  'Cores de vidro no modo claro (fundo de montanhas, cidade, grade ou liso): letras e números mais grossos e mais escuros, com um fio claro bem fino em volta, e as montanhas e a cidade do fundo um tom mais claras; a legenda dos prazos, o contador de tarefas e a linha das colunas ocultas voltam a ser lidos sem esforço, no sistema inteiro.',
+  'Cores de vidro no modo claro (com foto ou com fundo de montanhas, cidade, grade ou liso), telas e janelas: letras, rótulos e números mais grossos e mais escuros, com um fio claro bem fino em volta, e as montanhas e a cidade do fundo um tom mais claras; a legenda dos prazos, o contador de tarefas e a linha das colunas ocultas voltam a ser lidos sem esforço, no sistema inteiro.',
   'Cores de vidro no modo escuro: o branco do texto e dos números ficou mais aceso e a letra um pouco mais grossa, no sistema inteiro.'
 ]},
 {d:'2026-12-10',versao:'202612110156',itens:[

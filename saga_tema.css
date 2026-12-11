@@ -1050,11 +1050,11 @@ html[data-cor^="vidro"][data-vidro-fundo="imagem"] body[data-theme]{--saga-halo:
 html[data-cor^="vidro"][data-vidro-fundo="imagem"] body[data-theme="dark"]{--saga-halo-cor2:rgb(from currentColor clamp(0,(70 - (r*.299 + g*.587 + b*.114))*1000,255) clamp(0,(70 - (r*.299 + g*.587 + b*.114))*1000,255) clamp(0,(70 - (r*.299 + g*.587 + b*.114))*1000,255) / calc(alpha * .7))}
 html[data-cor^="vidro"][data-vidro-fundo="imagem"] body[data-theme="light"]{--saga-halo-cor2:rgb(from currentColor clamp(0,(200 - (r*.299 + g*.587 + b*.114))*1000,255) clamp(0,(200 - (r*.299 + g*.587 + b*.114))*1000,255) clamp(0,(200 - (r*.299 + g*.587 + b*.114))*1000,255) / calc(alpha * .7))}
 /* 11/12/2026 (Dr. Victor: "no modo claro o texto e número devem ficar preto para poder ter contraste e ler"; "não quero a forma atrás,
-   só engrossar os fios no tom do preto"): Vidro CLARO com fundo DESENHADO (montanhas, cidade, grade, limpo; a foto tem regra própria):
+   só engrossar os fios no tom do preto"): Vidro CLARO, todos os fundos (com foto também, 11/12 à noite: "o traço tá na cor preta mas mal dá para ver"):
    em vez do brilho branco esfumaçado (que deixava a letra esbranquiçada sobre a parte escura), só um FIO claro de 1 px em volta; a letra fica MAIS
    GROSSA (contorno fino da própria cor) e mais escura (o apagado puxado para o preto). Nada de placa ou caixa atrás do texto. */
-html[data-cor^="vidro"]:not([data-vidro-fundo="imagem"]) body[data-theme="light"]{--saga-halo:0 0 1px rgb(255 255 255 / .55);--muted:color-mix(in srgb,var(--text) 88%,var(--muted));-webkit-text-stroke:.45px currentColor}
-html[data-cor^="vidro"]:not([data-vidro-fundo="imagem"]) body[data-theme="light"] :is(input,textarea,select,option,[contenteditable="true"]){-webkit-text-stroke:0}
+html[data-cor^="vidro"] body[data-theme="light"]{--saga-halo:0 0 1px rgb(255 255 255 / .55)!important;--muted:color-mix(in srgb,var(--text) 88%,var(--muted));-webkit-text-stroke:.45px currentColor}
+html[data-cor^="vidro"] body[data-theme="light"] :is(input,textarea,select,option,[contenteditable="true"]){-webkit-text-stroke:0}
 /* 11/12/2026 (Dr. Victor: "no modo escuro dá para acender mais o branco do texto e dos números"): Vidro ESCURO (todos os fundos):
    o apagado sobe para perto do branco do texto e a letra fica um pouco mais grossa (fio da própria cor) */
 html[data-cor^="vidro"] body[data-theme="dark"]{--muted:color-mix(in srgb,var(--text) 82%,var(--muted));-webkit-text-stroke:.3px currentColor}
