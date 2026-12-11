@@ -301,7 +301,9 @@
       var cf=hsl2rgb(hf,sc,.85),cf2=hsl2rgb(hf,sc,.92),branco=[255,255,255],vtc=hsl2rgb(hf,sc,.955),vtc2=hsl2rgb(hf,sc,.925);
       var cdest=ajustar(h,saD,.32,vtc2,4.8,false),cbri=ajustar(h,saB,.45,vtc,3,false),ctx=ajustar(hf,op.satFundo!=null?Math.min(.4,sb):.4,.09,vtc2,14,false),cmu=ajustar(hf,op.satFundo!=null?Math.min(.18,sb):.18,.25,vtc2,8,false);
       while(contraste(cdest,branco)<4.5){var ht=hex2hsl(hx(cdest));cdest=hsl2rgb(ht[0],ht[1],ht[2]-.02);}
-      var cmo=[hx(hsl2rgb(hf,sb,.62)),hx(hsl2rgb(hf,sb,.50)),hx(hsl2rgb(hf,sb,.38))];
+      // 11/12/2026 (Dr. Victor: "no modo claro o texto deve ficar preto para ter contraste"): montanhas e cidade do CLARO mais claras
+      // (antes .62/.50/.38: a de baixo ficava azul-escura e a letra preta sumia nela); o desenho continua, só um tom mais claro
+      var cmo=[hx(hsl2rgb(hf,sb,.78)),hx(hsl2rgb(hf,sb,.70)),hx(hsl2rgb(hf,sb,.62))];
       var ctop=op.satDestaque===0?hsl2rgb(0,0,.09):hsl2rgb(h,Math.min(.65,Math.max(.25,saD*.7)),.17),ctopTx=hsl2rgb(hf,Math.min(.3,sc),.96);
       var ctopDest=op.satDestaque===0?hsl2rgb(0,0,.9):ajustar(h,saB,.7,ctop,4.6,true),ctopMu=ajustar(hf,Math.min(.25,sc),.78,ctop,4.6,true),borC=hsl2rgb(hf,Math.min(.5,sc+.1),.2);
       v.c={fundo:hx(cf),navy2:rgba(cf,.55),navy3:rgba(cf2,.6),panel:rgba(vtc,.62),panel2:rgba(vtc2,.72),solid:hx(vtc),borda:rgba(borC,.2),borda2:rgba(borC,.12),texto:hx(ctx),muted:hx(cmu),gold:hx(cdest),gold2:hx(cbri),
