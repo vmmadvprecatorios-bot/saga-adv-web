@@ -12,6 +12,8 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-10',versao:'202612101902',itens:[
+  'Para aprovar: Reprovar, "Não precisa mais", "Não fazer" e "Descartar" agora concluem junto a intimação e a tarefa ligadas, que saem de Intimações e de Minhas Tarefas. A janela avisa antes, e o cartão do cliente ganha uma linha dizendo quem decidiu, o motivo e o que fechou junto.',
+  'Concluir uma intimação em Intimações tira do Para aprovar o que ainda esperava decisão sobre ela; concluir uma tarefa conclui a intimação ligada a ela. A tarefa criada de uma intimação continua aberta até ser feita.',
   'Clientes por perfil: "Cargo ou profissão" virou um menu com os cargos e profissões que já existem nos clientes, com a quantidade de cada um. Dá para procurar dentro do menu e escolher vários; um cargo que não está na lista pode ser digitado e também vale.',
   'Teses e oportunidades > Editar público: Órgãos, Cargos e UFs agora são escolhidos em menus com as opções dos clientes (sem precisar separar por vírgula).',
   'Agenda: botão "Filtros" ao lado do "Hoje". Dá para buscar pelo título, nome do cliente, código VMM, número do processo, local ou pessoa, e escolher o tipo do evento (Audiência, Reunião, Retorno, Atendimento...), a situação (abertos ou concluídos) e, na Minha agenda, se o evento é particular ou do escritório. Cada opção mostra quantos eventos tem no período.',

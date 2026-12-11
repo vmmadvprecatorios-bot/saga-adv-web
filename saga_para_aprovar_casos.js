@@ -840,7 +840,7 @@
     var tipo = b.dataset.cxDescartar, id = b.dataset.id, sit = b.dataset.sit || '';
     var oque = { peca: 'esta petição da Renata', autos: 'a análise destes autos', pedido: 'este pedido à agente', recado: 'este recado (fica arquivado)' }[tipo] || 'este item';
     var motivo = 'Item antigo travado, descartado a pedido do Dr. Victor em ' + new Date().toLocaleDateString('pt-BR');
-    var ok = window.sagaConfirmar ? await window.sagaConfirmar('Descartar?', 'Descartar ' + oque + '? Nada é apagado: fica cancelado (ou arquivado), com o motivo "' + motivo + '" no histórico.', 'Descartar', true) : true;
+    var ok = window.sagaConfirmar ? await window.sagaConfirmar('Descartar?', 'Descartar ' + oque + '? Nada é apagado: fica cancelado (ou arquivado), com o motivo "' + motivo + '" no histórico.' + (tipo === 'peca' ? ' A intimação e a tarefa ligadas a esta petição também serão concluídas, com uma linha no cartão do cliente.' : ''), 'Descartar', true) : true;
     if(!ok) return;
     b.disabled = true;
     var r;

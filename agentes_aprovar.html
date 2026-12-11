@@ -19,7 +19,8 @@
      antes do 1º desenho, com a mesma regra do saga_para_aprovar_casos.js; no modelo por caso nada do antigo aparece. -->
 <script>(function(){var on=true;try{if(localStorage.getItem('saga-aprovar-modo')==='antigo')on=false;var q=new URLSearchParams(location.search);if(q.get('aba')&&!q.get('caso'))on=false;}catch(e){}
 if(on){document.documentElement.classList.add('cx-on');window.addEventListener('load',function(){if(!window.SagaCasos)document.documentElement.classList.remove('cx-on');});}})();</script>
-<style>html.cx-on .abas-setor,html.cx-on #subPet,html.cx-on .barra,html.cx-on #resumo,html.cx-on #comRenata,html.cx-on #qualidade,html.cx-on #autonomia:not(.cx-ver),html.cx-on #extraAba,html.cx-on #axBtnQuem,html.cx-on #axBtnRecados,html.cx-on #axBtnRelatorio{display:none!important}html.cx-on .page-head p:not([data-cx]){visibility:hidden}</style>
+<style>html.cx-on .abas-setor,html.cx-on #subPet,html.cx-on .barra,html.cx-on #resumo,html.cx-on #comRenata,html.cx-on #qualidade,html.cx-on #autonomia:not(.cx-ver),html.cx-on #extraAba,html.cx-on #axBtnQuem,html.cx-on #axBtnRecados,html.cx-on #axBtnRelatorio{display:none!important}html.cx-on .page-head p:not([data-cx]){visibility:hidden}.j-fecha{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--warning,#c9a227);background:color-mix(in srgb,var(--warning,#c9a227) 10%,transparent);color:var(--text);font-size:12.5px;line-height:1.5;border-radius:6px}
+</style>
 <title>VMMADV | Para aprovar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -178,7 +179,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
 
 <div class="mo" id="janela" role="dialog" aria-modal="true" aria-labelledby="jTitulo" data-saga-movimento-proprio><div class="md">
   <div class="md-cab"><h2 id="jTitulo">Mandar ajustar</h2><p id="jSub"></p></div>
-  <div class="md-corpo"><label for="jTexto" id="jRot">O que o agente precisa ajustar</label><textarea id="jTexto" maxlength="4000"></textarea><div id="jAgoraBox"></div></div>
+  <div class="md-corpo"><label for="jTexto" id="jRot">O que o agente precisa ajustar</label><textarea id="jTexto" maxlength="4000"></textarea><p id="jFecha" class="j-fecha" hidden>A intimação e a tarefa ligadas também serão concluídas e saem de Intimações e de Minhas Tarefas. Fica uma linha no cartão do cliente com a decisão e o motivo. Nada é apagado.</p><div id="jAgoraBox"></div></div>
   <div class="md-rod"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="jOk">Mandar ajustar</button></div>
 </div></div>
 <div class="toast-wrap" id="toastWrap"></div>
@@ -389,7 +390,7 @@ function abrirJanelaPeca(modo,ids){
   $('jRot').textContent=modo==='fazer'?'Orientação para a Renata (opcional; vale como instrução obrigatória): o que mudar no plano, a quem endereçar, pedido a incluir, outro modelo ou timbrado':'Nota (opcional): por que fica para depois, o que esperar';
   $('jOk').textContent=modo==='fazer'?'Pode fazer':'Guardar para depois';
   $('jSub').textContent=ids.length>1?ids.length+' pedidos marcados (a mesma '+(modo==='fazer'?'orientação':'nota')+' vale para todos)':'';
-  $('jTexto').value='';
+  $('jTexto').value='';avisoFecha(false);
   $('janela').classList.add('aberto');setTimeout(function(){$('jTexto').focus();},60);
 }
 function atualizarLotePr(){
@@ -602,10 +603,14 @@ function abrirJanela(e,modo){
   $('jRot').textContent=modo==='ajustar'?'O que o agente precisa ajustar':(modo==='protocolei'?'Observação (opcional): número do protocolo, data, o que foi junto':(modo==='encerrar_nao'?'Observação (opcional): por que não precisa mais':'Motivo da reprovação (o agente aprende com ele)'));
   $('jOk').textContent=modo==='ajustar'?'Mandar ajustar':(modo==='protocolei'?'Marcar como protocolada e apagar a petição do SAGA':(modo==='encerrar_nao'?'Encerrar: não precisa mais':'Reprovar'));
   $('jSub').textContent=e.titulo;$('jTexto').value='';
+  avisoFecha(modo==='reprovar'||modo==='encerrar_rep'||modo==='encerrar_nao');
   $('janela').classList.add('aberto');setTimeout(function(){$('jTexto').focus();},60);
 }
+// 11/12 (Dr. Victor, bloco 623): decisão final fecha junto a intimação e a tarefa ligadas
+function avisoFecha(sim){var f=$('jFecha');if(f)f.hidden=!sim;}
 function abrirJanelaNaoFazer(){
   $('jAgoraBox').innerHTML='';
+  avisoFecha(true);
   $('jTitulo').textContent='Não fazer';$('jRot').textContent='Motivo (opcional): fica no histórico do pedido';$('jOk').textContent='Não fazer';
   $('jSub').textContent=P.janela.ids.length>1?P.janela.ids.length+' pedidos marcados':'O pedido é encerrado; nada é apagado.';$('jTexto').value='';
   $('janela').classList.add('aberto');setTimeout(function(){$('jTexto').focus();},60);
