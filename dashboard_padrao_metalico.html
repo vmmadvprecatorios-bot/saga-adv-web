@@ -554,16 +554,20 @@
 .kpi-sub{font-size:10.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;min-height:14px}
   /* ===== PAINEL GERAL (17/11, Dr. Victor) ===== */
   .pg-prazos{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:16px; }
-  .pg-prazo{ background:var(--panel); backdrop-filter:blur(20px); border:1px solid var(--border-soft); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:6px; position:relative; overflow:hidden; }
+  .pg-prazo{ background:var(--panel); backdrop-filter:blur(20px); border:1px solid var(--border-soft); border-radius:16px; padding:14px 18px; display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden; }
   .pg-prazo::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--pg-cor,var(--gold)); }
   .pg-prazo.fatal{ --pg-cor:var(--danger); } .pg-prazo.atraso{ --pg-cor:#e07b39; } .pg-prazo.hoje{ --pg-cor:var(--info); }
   .pg-prazo-rotulo{ font-size:12px; color:var(--muted); letter-spacing:.02em; }
-  .pg-prazo-num{ font-family:'Cormorant Garamond',serif; font-size:44px; line-height:1; font-weight:700; color:var(--text); text-decoration:none; font-variant-numeric:tabular-nums; width:fit-content; }
+  .pg-prazo-num{ font-family:'Cormorant Garamond',serif; font-size:36px; line-height:1; font-weight:700; color:var(--text); text-decoration:none; font-variant-numeric:tabular-nums; width:fit-content; }
   .pg-prazo-num:hover{ color:var(--gold-light); }
   .pg-prazo-partes{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--muted); }
   .pg-prazo-partes a,.pg-lista a{ color:var(--text); text-decoration:none; border-bottom:1px dotted color-mix(in srgb,var(--muted) 60%,transparent); }
   .pg-prazo-partes a:hover,.pg-lista a:hover{ color:var(--gold-light); border-bottom-color:var(--gold); }
   .pg-prazo-esc{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .pg-vs{ display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+  .pg-vs-trilho{ height:6px; border-radius:999px; background:color-mix(in srgb,var(--text) 10%,transparent); overflow:hidden; }
+  .pg-vs-trilho i{ display:block; height:100%; border-radius:999px; background:var(--pg-cor,var(--gold)); transition:width .42s cubic-bezier(.22,.78,.25,1); }
+  .pg-vs b{ color:var(--text); font-weight:600; }
   /* 11/12 (Dr. Victor: "a faixa dos robôs está desorganizada"): GRADE de quadradinhos iguais, só o nome e a cor da situação
      (verde, amarelo, vermelho, cinza), os que precisam de atenção primeiro; um clique leva à Saúde do sistema */
   .pg-robos{ padding:12px 14px 14px; border:1px solid var(--border-soft); border-radius:14px; background:var(--panel); margin-bottom:var(--saga-espaco-blocos,14px); }
@@ -628,7 +632,7 @@
   .pg-entra{ animation:pgEntra .36s cubic-bezier(.22,.78,.25,1) both; }
   @keyframes pgEntra{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
   .pg-cinza{ color:var(--muted); font-size:12px; }
-  @media(max-width:760px){ .pg-prazos{ grid-template-columns:1fr; } .pg-prazo-num{ font-size:38px; } }
+  @media(max-width:760px){ .pg-prazos{ grid-template-columns:1fr; } .pg-prazo-num{ font-size:32px; } }
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612111643">
 </head>
@@ -1155,9 +1159,15 @@ function pgPintar(){
   document.getElementById('pgHojePartes').innerHTML = [pgLink('minhas_tarefas.html?prazo=hoje&visao=Minhas', t.hoje, 'tarefas'),
     a?pgLink('calendario_padrao_metalico.html', a.hoje, 'compromissos'):''].filter(Boolean).join('');
   var esc = d.escritorio && t.esc_atrasadas != null;
-  document.getElementById('pgFatalEsc').innerHTML = esc ? 'No escritório: <a href="minhas_tarefas.html?prazo=5dias&visao=Todas">'+pgN(t.esc_cinco_dias)+' tarefas</a>' : 'Só as suas.';
-  document.getElementById('pgAtrasoEsc').innerHTML = esc ? 'No escritório: <a href="minhas_tarefas.html?prazo=atrasadas&visao=Todas">'+pgN(t.esc_atrasadas)+' tarefas</a>' : 'Só as suas.';
-  document.getElementById('pgHojeEsc').innerHTML = esc ? 'No escritório: <a href="minhas_tarefas.html?prazo=hoje&visao=Todas">'+pgN(t.esc_hoje)+' tarefas</a>' : 'Só as suas.';
+  // 11/12 (Dr. Victor escolheu a opção C): cartões mais baixos + barra "você × escritório" (as suas tarefas dentro das do escritório)
+  function escHtml(meu, tot, prazo){
+    var p = tot ? Math.min(100, Math.round((meu||0)*100/tot)) : 0;
+    return '<div class="pg-vs" title="As suas tarefas dentro das do escritório"><div class="pg-vs-trilho"><i style="width:'+p+'%"></i></div>'+
+      '<span>Você: <b>'+pgN(meu)+'</b> de <a href="minhas_tarefas.html?prazo='+prazo+'&visao=Todas">'+pgN(tot)+' tarefas no escritório</a> ('+p+'%)</span></div>';
+  }
+  document.getElementById('pgFatalEsc').innerHTML = esc ? escHtml(t.cinco_dias, t.esc_cinco_dias, '5dias') : 'Só as suas.';
+  document.getElementById('pgAtrasoEsc').innerHTML = esc ? escHtml(t.atrasadas, t.esc_atrasadas, 'atrasadas') : 'Só as suas.';
+  document.getElementById('pgHojeEsc').innerHTML = esc ? escHtml(t.hoje, t.esc_hoje, 'hoje') : 'Só as suas.';
 
   // Cartões
   var h = '';
