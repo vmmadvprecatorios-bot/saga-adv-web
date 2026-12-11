@@ -91,6 +91,7 @@ const VISUAIS = [
   { id: 'azul-escuro', cor: null },
   { id: 'celular', cor: 'vidro-azul', foto: true, celular: true }
 ];
+if (require.main !== module) { module.exports = { servidor, banco, preparo, SESSAO, UID, PERFIL, FOTO, VISUAIS }; return; }
 (async () => {
   fs.mkdirSync(PASTA, { recursive: true });
   const srv = await servidor(), base = 'http://127.0.0.1:' + srv.address().port + '/';
