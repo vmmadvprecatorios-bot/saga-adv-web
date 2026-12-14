@@ -1436,14 +1436,14 @@ function sdRobos(d){
   sdCartaoWhatsapp(el); // bloco 595: WhatsApp da equipe
   sdCartaoRenata(el); // bloco 624: relatórios da Renata
 }
-/* Cartão "Relatórios da Renata" (14/12/2026, blocos 624/630): diário 18h45 e semanal 18h50 dos dias úteis */
+/* Cartão "Relatórios da Renata" (14/12/2026, blocos 624/630): diário 18h e semanal 18h05 dos dias úteis */
 function sdCartaoRenata(el){
   function pinta(s,resumo,erro,acao,ult){
     var velho=el.querySelector('[data-robo="renata_relatorios"]');if(velho)velho.remove();
     el.insertAdjacentHTML('beforeend','<article class="sd-card sd-'+s+'" data-robo="renata_relatorios"><div class="sd-card-topo"><b>Relatórios da Renata</b>'+sdSit(s)+'</div>'+
       '<div class="sd-corpo" tabindex="0"><div class="sd-res">'+esc(resumo)+'</div>'+(erro?'<div class="sd-erro"><b>Erro:</b> '+esc(erro)+'</div>':'')+
       (acao?'<div class="sd-acao"><span>O que acontece agora:</span> '+esc(acao)+'</div>':'')+
-      '<dl class="sd-tempos"><dt>Último relatório</dt><dd>'+sdQuando(ult)+'</dd><dt>Próximo</dt><dd>18h45 do próximo dia útil (semanal 18h50 no último dia útil da semana)</dd></dl>'+
+      '<dl class="sd-tempos"><dt>Último relatório</dt><dd>'+sdQuando(ult)+'</dd><dt>Próximo</dt><dd>18h do próximo dia útil (semanal 18h05 no último dia útil da semana)</dd></dl>'+
       '<a class="sd-link" href="agentes_aprovar.html?renata=1">Abrir os relatórios ↗</a></div></article>');}
   Promise.resolve(_sb.rpc('renata_relatorios_situacao')).then(function(r){
     if(r.error){
@@ -1460,7 +1460,7 @@ function sdCartaoRenata(el){
     if(cfg.ativo===false){pinta('cinza',res,'','Desligado pelo administrador.',ult);return;}
     if(!jobs.length){pinta('cinza',res,'','Os agendadores (bloco 630) ainda não foram ligados.',ult);return;}
     if(jobs.some(function(j){return j.ativo===false;})){pinta('amarelo',res,'Um dos agendadores está desligado.','Ligue de novo na lista de agendadores abaixo.',ult);return;}
-    if(d.hoje_dia_util&&hm>=1915&&!(ud&&ud.ate===hoje)){pinta('amarelo',res,'O relatório de hoje devia ter saído às 18h45.','Confira o agendador renata-relatorio-diario abaixo; dá para gerar à mão.',ult);return;}
+    if(d.hoje_dia_util&&hm>=1830&&!(ud&&ud.ate===hoje)){pinta('amarelo',res,'O relatório de hoje devia ter saído às 18h.','Confira o agendador renata-relatorio-diario abaixo; dá para gerar à mão.',ult);return;}
     pinta('verde',res,'','',ult);
   },function(e){pinta('vermelho','Não consegui ler a situação dos relatórios da Renata.',erroTexto(e),'Nova leitura em 1 minuto.',null);});
 }

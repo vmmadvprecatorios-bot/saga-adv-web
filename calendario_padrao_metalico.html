@@ -889,7 +889,7 @@ async function inicializar() {
     document.getElementById('nomeUsuarioHeader').textContent   = (window.sagaNomeExibicao?window.sagaNomeExibicao(meuNome):meuNome.split(' ')[0]);
 
     await carregarPreferencias();
-    var pessoas = await _sb.from('usuarios').select('id,nome_completo');
+    var pessoas = await _sb.from('usuarios').select('id,nome_completo,cargo_titulo');
     (pessoas.data || []).forEach(function(u) { nomesRoscasAgenda.set(u.id,u.nome_completo); });
     nomesRoscasAgenda.set(meuPerfilId,meuNome);
     // quem tem "editar eventos do escritório" (Jurídico; o administrador tem todas)
@@ -899,6 +899,8 @@ async function inicializar() {
       var up = await _sb.from('usuarios_papeis').select('usuario_id, papel:papeis(nome)');
       (up.data || []).forEach(function(r) {
         var n = r.papel && r.papel.nome; if (!n) return;
+        // 14/12/2026 (Dr. Victor): login de agente com cargo escrito aparece no perfil Jurídico (o perfil de verdade não muda)
+        if (n === 'Agente' && (pessoas.data || []).some(function(u){ return u.id === r.usuario_id && u.cargo_titulo; })) n = 'Jurídico';
         var l = perfisPessoaAg.get(r.usuario_id) || []; if (l.indexOf(n) < 0) l.push(n); perfisPessoaAg.set(r.usuario_id, l);
       });
     } catch(e) {}

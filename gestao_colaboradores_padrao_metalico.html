@@ -312,7 +312,8 @@ async function loadEmployees(){
         ativo: u.ativo !== false,
         authLinked: !!u.auth_user_id,
         ehAdmin: !!u.eh_administrador,
-        papelNome: (papel && papel.nome) || '',
+        // 14/12/2026 (Dr. Victor): login de agente com cargo escrito aparece como colaboradora do Jurídico (o perfil de verdade não muda)
+        papelNome: ((papel && papel.nome) === 'Agente' && u.cargo_titulo) ? 'Jurídico' : ((papel && papel.nome) || ''),
         papelId: (papel && papel.id) || null,
         cor: avatarColor((papel && papel.nome) || ''),
         criado_em: u.criado_em,

@@ -1396,7 +1396,7 @@ function atualizarTextoFiltro() {
 async function carregarEquipe() {
   try {
     var r = await _sb.from('usuarios')
-      .select('id, nome_completo, usuarios_papeis!usuarios_papeis_usuario_id_fkey(papeis(nome))')
+      .select('id, nome_completo, cargo_titulo, usuarios_papeis!usuarios_papeis_usuario_id_fkey(papeis(nome))')
       .eq('ativo', true)
       .order('nome_completo');
 
@@ -1418,6 +1418,7 @@ function renderizarMultiselectEquipe() {
     var papel = 'Outros';
     if (u.usuarios_papeis && u.usuarios_papeis.length > 0 && u.usuarios_papeis[0].papeis) {
       papel = u.usuarios_papeis[0].papeis.nome || 'Outros';
+      if (papel === 'Agente' && u.cargo_titulo) papel = 'Jurídico'; // 14/12/2026: aparece como colaboradora do Jurídico
     }
     if (!grupos[papel]) grupos[papel] = [];
     grupos[papel].push(u);

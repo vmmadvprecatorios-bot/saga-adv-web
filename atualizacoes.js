@@ -11,6 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-14',versao:'',itens:[
+  'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',
+  'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
+  'Saúde do sistema: cartão novo que mostra se os relatórios diários saíram na hora.',
+  'Colaboradores, Painel geral e Agenda: o perfil de cada pessoa da equipe aparece com o cargo certo.'
+]},
 {d:'2026-12-11',versao:'202612111847',itens:[
   'Planilhas do Jurídico e da Captação: com os gráficos ocultos, o botão "Mostrar gráficos" não fica mais dentro de uma faixa escura de ponta a ponta sobre a foto de fundo; o destaque fica só no nome do botão.',
   'No sistema inteiro, com foto de fundo: barra que só tem botões não vira mais faixa de ponta a ponta; o destaque fica em cada botão (Agenda, Intimações, Para aprovar, Financeiro, Marketing, Colaboradores, Manual e outras).',

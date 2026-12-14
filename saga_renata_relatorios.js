@@ -10,7 +10,7 @@
    Banco (bloco 624): tabela agente_relatorios_renata (RLS: só quem aprova
    as agentes), renata_relatorio_gerar(tipo, data, manual) e
    renata_relatorios_situacao(). Os NÚMEROS vêm prontos do banco (gerados
-   às 18h45 de cada dia útil e no último dia útil da semana); aqui só se
+   às 18h de cada dia útil e no último dia útil da semana); aqui só se
    escreve o texto, na primeira pessoa da Renata, que conta o que ela fez e
    o que a Luísa (a assistente de IA dela) fez. Cliente só pelo código VMM.
    Uma frase por parágrafo (TEXTO DAS AGENTES EM PARÁGRAFOS).
@@ -134,7 +134,7 @@
       desenharSit();desenharLista();
       var alvo=abrirId&&uuidOk(abrirId)?abrirId:(S.sel&&S.lista&&S.lista.some(function(x){return x.id===S.sel;})?S.sel:(S.lista&&S.lista[0]&&S.lista[0].id));
       if(alvo&&!(window.matchMedia&&matchMedia('(max-width:760px)').matches&&!abrirId))abrirRelatorio(alvo);
-      else if(!alvo)$('rrRel').innerHTML='<div class="rr-vazio">'+(S.erro?'':'Ainda não há relatórios. O primeiro sai às 18h45 do próximo dia útil.')+'</div>';
+      else if(!alvo)$('rrRel').innerHTML='<div class="rr-vazio">'+(S.erro?'':'Ainda não há relatórios. O primeiro sai às 18h do próximo dia útil.')+'</div>';
     },function(e){S.lendo=false;S.erro=e;desenharLista();});
   }
 
@@ -145,15 +145,15 @@
     var s=S.sit||{},h='';
     var jobs=s.agendadores||[],cfg=s.config||{};
     if(cfg.ativo===false)h+='<div class="rr-aviso cinza">Os relatórios automáticos estão <b>desligados</b> pelo administrador. Ainda dá para gerar à mão.</div>';
-    else if(!jobs.length)h+='<div class="rr-aviso cinza">Os horários automáticos (18h45 e 18h50) ainda não foram ligados. Enquanto isso, dá para gerar à mão com "Gerar de novo".</div>';
+    else if(!jobs.length)h+='<div class="rr-aviso cinza">Os horários automáticos (18h e 18h05) ainda não foram ligados. Enquanto isso, dá para gerar à mão com "Gerar de novo".</div>';
     jobs.forEach(function(j){if(j.ultima_situacao==='failed')h+='<div class="rr-aviso vermelho"><b>O agendador '+esc(j.nome)+' falhou</b> em '+esc(quandoBR(j.ultima))+'. Motivo: '+esc(j.ultima_msg||'sem mensagem')+'. Ele tenta de novo no próximo dia útil.</div>';});
     var ue=s.ultimo_erro,ud=s.ultimo_diario;
     // relatório que continua com erro (nos últimos 7 dias): fica à vista até alguém gerar de novo
     if(ue&&(Date.now()-new Date(ue.gerado_em).getTime())<7*864e5)
       h+='<div class="rr-aviso vermelho"><b>O relatório de '+esc(dataBR(ue.ate))+' não saiu.</b> Motivo: '+esc(ue.erro||'erro sem mensagem')+'. Toque nele na lista e em "Gerar de novo"; se continuar, avise o administrador com esta mensagem.</div>';
     var hoje=hojeMaceio(),agora=new Date(),hm=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Maceio',hour:'2-digit',minute:'2-digit',hour12:false}).format(agora).replace(':',''));
-    if(jobs.length&&cfg.ativo!==false&&s.hoje_dia_util&&hm>=1915&&!(ud&&ud.ate===hoje))
-      h+='<div class="rr-aviso amarelo">O relatório de hoje devia ter saído às 18h45 e ainda não apareceu. Confira a Saúde do sistema; dá para gerar à mão.</div>';
+    if(jobs.length&&cfg.ativo!==false&&s.hoje_dia_util&&hm>=1830&&!(ud&&ud.ate===hoje))
+      h+='<div class="rr-aviso amarelo">O relatório de hoje devia ter saído às 18h e ainda não apareceu. Confira a Saúde do sistema; dá para gerar à mão.</div>';
     el.innerHTML=h;
   }
 
