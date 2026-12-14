@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-14',versao:'',itens:[
+{d:'2026-12-14',versao:'202612142009',itens:[
   'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',
   'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
   'Saúde do sistema: cartão novo que mostra se os relatórios diários saíram na hora.',
