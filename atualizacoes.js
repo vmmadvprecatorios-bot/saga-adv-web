@@ -11,11 +11,14 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-14',versao:'202612142009',itens:[
+{d:'2026-12-14',versao:'202612142355',itens:[
   'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',
   'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
   'Saúde do sistema: cartão novo que mostra se os relatórios diários saíram na hora.',
-  'Colaboradores, Painel geral e Agenda: o perfil de cada pessoa da equipe aparece com o cargo certo.'
+  'Colaboradores, Painel geral e Agenda: o perfil de cada pessoa da equipe aparece com o cargo certo.',
+  'Ponto: o botão de cada dia volta a mostrar quantas atividades a pessoa fez (ex.: "600 atividades") em todos os dias do mês; nos meses de muito trabalho os últimos dias apareciam só como "Abrir".',
+  'Ponto: o relatório do dia mostra todas as atividades, mesmo quando passam de mil no mesmo dia; se a contagem falhar, o motivo aparece em vermelho.',
+  'Ponto > Equipe: o relatório do dia aberto do painel do mês da pessoa abre na frente; ao fechar, volta para o painel do mês.'
 ]},
 {d:'2026-12-11',versao:'202612111847',itens:[
   'Planilhas do Jurídico e da Captação: com os gráficos ocultos, o botão "Mostrar gráficos" não fica mais dentro de uma faixa escura de ponta a ponta sobre a foto de fundo; o destaque fica só no nome do botão.',

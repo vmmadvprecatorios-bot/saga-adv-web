@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612142009"></script>
+<script src="saga_guard.js?v=202612142355"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -252,7 +252,7 @@ tr.apagado td{color:var(--muted)}
   #roscasMeuPonto .centro .n{font-size:15px}
 .ap-apelido{width:100%;min-width:160px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--text);font:inherit;font-size:12.5px}.ap-apelido:focus{outline:none;border-color:var(--gold)}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612142009">
+<link rel="stylesheet" href="saga_tema.css?v=202612142355">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -681,13 +681,13 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612142009"></script>
-<script src="saga_texto.js?v=202612142009"></script>
-<script src="saga_ponto_relatorios.js?v=202612142009"></script>
+<script src="saga_ui.js?v=202612142355"></script>
+<script src="saga_texto.js?v=202612142355"></script>
+<script src="saga_ponto_relatorios.js?v=202612142355"></script>
 <script>if(window.SagaTexto){['atDesc','jDesc'].forEach(function(i){var e=document.getElementById(i);if(e)SagaTexto.ligar(e);});}</script>
-<script src="ponto_calculo.js?v=202612142009"></script>
-<script src="saga_roscas.js?v=202612142009"></script>
-<script src="saga_pdf.js?v=202612142009"></script>
+<script src="ponto_calculo.js?v=202612142355"></script>
+<script src="saga_roscas.js?v=202612142355"></script>
+<script src="saga_pdf.js?v=202612142355"></script>
 <script>
 /* =====================================================================
    PONTO ELETRONICO (modelo da planilha "Painel do Ponto VMMADV")
@@ -708,8 +708,16 @@ var state={meuId:null,meuColab:null,cfg:null,regimes:{},feriados:{},colabs:[],jo
 
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function showToast(msg,tipo){var w=document.getElementById('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},5000);}
-function abrirModal(id){document.getElementById(id).classList.add('open');}
-function fecharModal(id){document.getElementById(id).classList.remove('open');}
+// Janela aberta por cima de outra (ex.: relatório do dia aberto do painel do mês na Equipe) fica NA FRENTE:
+// todas têm o mesmo z-index e a que vinha depois no documento cobria a nova. A nova ganha um degrau acima
+// da mais alta aberta; ao fechar, volta ao normal e a de trás continua aberta como estava.
+function abrirModal(id){
+  var el=document.getElementById(id),topo=0;
+  document.querySelectorAll('.modal-overlay.open').forEach(function(o){if(o!==el)topo=Math.max(topo,parseInt(getComputedStyle(o).zIndex,10)||1700);});
+  el.style.zIndex=topo?String(topo+10):'';
+  el.classList.add('open');
+}
+function fecharModal(id){var el=document.getElementById(id);el.classList.remove('open');el.style.zIndex='';}
 function confirmar(titulo,texto,botao){
   return new Promise(function(ok){
     document.getElementById('cfTitulo').textContent=titulo;document.getElementById('cfTexto').textContent=texto;
@@ -768,7 +776,7 @@ function linhasMes(calc,livre,opcoes){
       '<td class="num">'+PC.hhmm(d.carga)+'</td><td class="num">'+PC.hhmm(d.trab)+'</td><td class="num">'+saldoTxt(d.saldo)+'</td><td class="num">'+(d.atraso||'')+'</td><td class="num">'+(d.antec||'')+'</td>';
     var ocorr=d.ocorr.slice();if(x.observacao)ocorr.push(x.observacao);
     // Relatorio do dia = linha do tempo das atividades (+ observacoes); o botao mostra quantas atividades houve
-    var nAt=opcoes.ativ&&opcoes.ativ[x.key]?opcoes.ativ[x.key].filter(function(e){return e.origem!=='Ponto';}).length:0;
+    var nAt=opcoes.ativ&&opcoes.ativ[x.key]?+opcoes.ativ[x.key]||0:0;
     var podeVer=x.key<=state.hoje&&(nAt||x.relatorio||x.d.carga||x.mk.some(function(v){return v!==null;})||x.sit==='Home office'||(regimeLivreAtual()&&['Dia útil','Ponto facultativo'].indexOf(x.sit)>=0));
     var rel=podeVer?'<button class="btn-rel" data-rel="'+x.key+'" type="button">'+(nAt?nAt+' atividade'+(nAt>1?'s':''):(x.relatorio?'Ver':'Abrir'))+(x.relatorio?' ✎':'')+'</button>':'';
     var gest='';
@@ -798,6 +806,9 @@ async function carregarMeuMes(){
   tb.innerHTML=linhasMes(calc,livre,{podeEscrever:true,ativ:state.ativMes});
   tb.querySelectorAll('[data-rel]').forEach(function(b){b.addEventListener('click',function(){abrirRelatorio(b.dataset.rel,state.meuColab,true);});});
   renderResumo(calc.resumo,livre);
+  (function(){var tab=tb.closest('table')||tb,av=document.getElementById('ativErroMes');
+    if(state.ativMes&&state.ativMes._erro){if(!av){av=document.createElement('div');av.id='ativErroMes';av.style.cssText='color:var(--danger,#c0392b);margin:6px 0';tab.parentNode.insertBefore(av,tab);}av.textContent=state.ativMes._erro+'. Tente o botão Atualizar; se continuar, avise o Dr. Victor.';}
+    else if(av)av.remove();})();
   renderBancoMeu();
   if(state.ano+'-'+dois(state.mes)===state.hoje.slice(0,7))renderHoje(calc);
 }
@@ -934,10 +945,33 @@ function tickRelogio(){
 
 /* ----- Relatorio do dia ----- */
 // Atividades de um periodo agrupadas por dia (chave AAAA-MM-DD no horario de Maceio)
+// Busca TODAS as atividades do periodo em partes de 1.000 (o banco entrega no maximo 1.000 linhas
+// por pedido; o mes de quem trabalha muito passa disso e os ultimos dias vinham vazios). Ordem
+// estavel na funcao (bloco 632), entao as partes nao repetem nem pulam linhas.
+async function rpcAtividades(usuarioId,ini,fim){
+  var todas=[],de=0,LOTE=1000;
+  for(var volta=0;volta<100;volta++){
+    var r=await _sb.rpc('relatorio_atividades',{p_usuario:usuarioId,p_ini:ini,p_fim:fim}).range(de,de+LOTE-1);
+    if(r.error)return {data:todas.length?todas:null,error:r.error};
+    var d=r.data||[];todas=todas.concat(d);
+    if(d.length<LOTE)break;
+    de+=LOTE;
+  }
+  return {data:todas,error:null};
+}
+// Quantas atividades (sem as batidas do ponto) por dia do periodo: o banco ja devolve a contagem
+// (bloco 633), em vez de baixar todas as linhas. Erro fica a vista (aviso e linha vermelha).
 async function atividadesPorDia(usuarioId,ini,fim){
   var por={};if(!usuarioId)return por;
-  var r=await _sb.rpc('relatorio_atividades',{p_usuario:usuarioId,p_ini:ini,p_fim:fim});
-  (r.data||[]).forEach(function(e){var k=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(e.momento));(por[k]=por[k]||[]).push(e);});
+  var r=await _sb.rpc('relatorio_atividades_dias',{p_usuario:usuarioId,p_ini:ini,p_fim:fim});
+  if(r.error){
+    var msg='Não foi possível contar as atividades do mês: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message);
+    console.error('[ponto] relatorio_atividades_dias',r.error);
+    if(typeof showToast==='function')showToast(esc(msg),'error');
+    Object.defineProperty(por,'_erro',{value:msg,enumerable:false});
+    return por;
+  }
+  (r.data||[]).forEach(function(e){por[String(e.dia).slice(0,10)]=e.n||0;});
   return por;
 }
 // Relatorio do dia: resumo, linha do tempo organizada por horario e observacoes (texto livre opcional)
@@ -956,7 +990,7 @@ async function abrirRelatorio(key,colab,podeEditar){
   var verTudo=proprio||state.pode.admin||state.pode.exporta;
   var res=await Promise.all([
     _sb.from('ponto_dias').select('relatorio,relatorio_em').eq('colaborador_id',colab.id).eq('data',key).maybeSingle(),
-    verTudo&&colab.usuario_id?_sb.rpc('relatorio_atividades',{p_usuario:colab.usuario_id,p_ini:key,p_fim:key}):Promise.resolve({data:null})
+    verTudo&&colab.usuario_id?rpcAtividades(colab.usuario_id,key,key):Promise.resolve({data:null})
   ]);
   if(state.relData!==key)return;
   var dia=res[0].data||{},ev=res[1].data;
@@ -1250,7 +1284,8 @@ async function renderMesColab(){
   document.getElementById('mcMes').textContent=NOMES_MES[state.mc.mes-1]+' de '+state.mc.ano;
   var t=calc.resumo;
   document.getElementById('mcResumo').innerHTML=livre?'Horas no mês: <b>'+PC.hhmm(t.trab)+'</b> · Dias trabalhados: '+t.dias:
-    'Trabalhadas '+PC.hhmm(t.trab)+' de '+PC.hhmm(t.carga)+' · saldo '+saldoTxt(t.saldo)+' · faltas '+t.faltas+' · '+esc(t.perfil);
+    'Trabalhadas '+PC.hhmm(t.trab)+' de '+PC.hhmm(t.carga)+' · saldo '+saldoTxt(t.saldo)+' · faltas '+t.faltas+' · '+esc(t.perfil)+
+    (state.mc.ativ&&state.mc.ativ._erro?'<div style="color:var(--danger,#c0392b);margin-top:4px">'+esc(state.mc.ativ._erro)+'</div>':'');
   document.getElementById('mcThead').innerHTML=cabecalhoMes(livre,state.pode.gerencia);
   var tb=document.getElementById('mcTb');
   tb.innerHTML=linhasMes(calc,livre,{gestor:state.pode.gerencia,ativ:state.mc.ativ});
@@ -2081,7 +2116,7 @@ async function registrarAtividade(){
 }
 async function carregarMinhasAtividades(){
   if(!state.meuId)return;
-  var r=await _sb.rpc('relatorio_atividades',{p_usuario:state.meuId,p_ini:state.hoje,p_fim:state.hoje});
+  var r=await rpcAtividades(state.meuId,state.hoje,state.hoje);
   var ev=r.data||[];
   document.getElementById('atLista').innerHTML=r.error?'<div class="sub">Erro ao carregar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</div>':htmlLinhaTempo(ev,[]).replace('Nenhuma atividade ainda.','Nenhuma atividade hoje ainda.');
   // Observacoes de hoje (texto livre do relatorio do dia)
@@ -2137,7 +2172,7 @@ async function renderRelatorios(){
   sel.value=state.rel.pessoa;if(sel.value!==state.rel.pessoa){state.rel.pessoa='';sel.value='';}
   alvo.innerHTML='<div class="vazio">Carregando…</div>';
   var lista=state.rel.pessoa?pessoas.filter(function(c){return c.usuario_id===state.rel.pessoa;}):pessoas;
-  var res=await Promise.all(lista.map(function(c){return _sb.rpc('relatorio_atividades',{p_usuario:c.usuario_id,p_ini:per.ini,p_fim:per.fim});}));
+  var res=await Promise.all(lista.map(function(c){return rpcAtividades(c.usuario_id,per.ini,per.fim);}));
   var ro=await _sb.from('ponto_dias').select('colaborador_id,data,relatorio').gte('data',per.ini).lte('data',per.fim).not('relatorio','is',null);
   var obs={};(ro.data||[]).forEach(function(o){obs[o.colaborador_id+'|'+o.data]=o.relatorio;});
   var erro=res.find(function(r){return r.error;});
@@ -2286,7 +2321,7 @@ function pdfRelatorio(){
 }
 /* Escolher relatórios: junta num PDF os relatórios do dia marcados (de uma ou mais pessoas, em quaisquer dias) */
 async function carregarDadosRel(pessoas,ini,fim,limite){
-  var res=await Promise.all(pessoas.map(function(c){return _sb.rpc('relatorio_atividades',{p_usuario:c.usuario_id,p_ini:ini,p_fim:fim});}));
+  var res=await Promise.all(pessoas.map(function(c){return rpcAtividades(c.usuario_id,ini,fim);}));
   var erro=res.find(function(r){return r.error;});if(erro)throw erro.error;
   var ro=await _sb.from('ponto_dias').select('colaborador_id,data,relatorio').gte('data',ini).lte('data',fim).not('relatorio','is',null);
   var obs={};(ro.data||[]).forEach(function(o){obs[o.colaborador_id+'|'+o.data]=o.relatorio;});
@@ -2636,6 +2671,6 @@ async function init(){
 }
 init().catch(function(e){showToast('Não foi possível abrir o ponto: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
-<script src="saga_ponto_afastamentos.js?v=202612142009"></script>
+<script src="saga_ponto_afastamentos.js?v=202612142355"></script>
 </body>
 </html>
