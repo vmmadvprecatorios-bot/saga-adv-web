@@ -5,7 +5,9 @@
    (2) relatório do dia aberto do painel do mês (Ponto > Equipe) abre NA FRENTE do painel e, ao
        fechar, o painel do mês continua aberto; menu e barra não mudam de lugar;
    (3) a linha do tempo do dia busca em partes de 1.000 (range) sem repetir linha;
-   (4) erro da contagem aparece à vista.
+   (4) erro da contagem aparece à vista;
+   (5) colaboradora FORA DA FOLHA (bloco 634, batidas do sistema): aparece na Equipe numa linha à parte,
+       com entrada, almoço e saída, e fica fora das contas da equipe (banco de horas, folha, gráficos).
      node ferramentas/teste_ponto_janelas.js [pasta-dos-prints]
    Computador e iPhone. Nada sai para a internet. */
 'use strict';
@@ -20,8 +22,10 @@ const [ANO, MES] = HOJE.split('-');
 const ULTIMO = HOJE; // o último dia do mês com atividade = hoje
 const COLABS = [
   { id: 'c1', codigo: 'C010', nome: 'Victor Teste', regime: 'Diretoria', usuario_id: 'p1', ativo: true, data_admissao: '2025-01-01', usuarios: { auth_user_id: P.UID } },
-  { id: 'c2', codigo: 'C002', nome: 'Ana <b>Inventada</b>', regime: 'CLT', usuario_id: 'p2', ativo: true, data_admissao: '2025-01-01', cargo: 'Assistente', usuarios: { auth_user_id: 'u2' } }
+  { id: 'c2', codigo: 'C002', nome: 'Ana <b>Inventada</b>', regime: 'CLT', usuario_id: 'p2', ativo: true, data_admissao: '2025-01-01', cargo: 'Assistente', usuarios: { auth_user_id: 'u2' } },
+  { id: 'c3', codigo: 'C011', nome: 'Rita Inventada', regime: 'Diretoria', usuario_id: 'p3', cargo: 'Assistente jurídica', fora_da_folha: true, agente: 'x', usuarios: { auth_user_id: 'u3' } }
 ];
+const MARCAS_C3 = [['08:14', 0], ['12:07', 1], ['13:12', 2], ['18:02', 3]].map(([h, slot]) => ({ colaborador_id: 'c3', data: HOJE, slot, momento: HOJE + 'T' + h + ':00-03:00', origem: 'agente', modalidade: null }));
 let ERRO_CONTAGEM = false;
 const pedidosRange = [];
 // 1.500 atividades no dia de hoje (para conferir as partes de 1.000)
@@ -47,6 +51,11 @@ global.TABELA_EXTRA = t => {
 async function rota(route) {
   const req = route.request(), u = new URL(req.url()), p = u.pathname;
   const cab = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*', 'Access-Control-Expose-Headers': 'Content-Range', 'Content-Type': 'application/json' };
+  if (req.method() !== 'OPTIONS' && p === '/rest/v1/ponto_marcacoes') {
+    const col = (u.searchParams.get('colaborador_id') || '').replace('eq.', '');
+    const l = MARCAS_C3.filter(m => !col || m.colaborador_id === col);
+    return route.fulfill({ status: 200, headers: Object.assign({ 'Content-Range': '0-' + Math.max(0, l.length - 1) + '/' + l.length }, cab), body: JSON.stringify(l) });
+  }
   if (req.method() !== 'OPTIONS' && p === '/rest/v1/rpc/relatorio_atividades_dias') {
     if (ERRO_CONTAGEM) return route.fulfill({ status: 500, headers: cab, body: JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }) });
     const dias = []; for (let d = 1; d <= +HOJE.slice(8); d++) dias.push({ dia: ANO + '-' + MES + '-' + String(d).padStart(2, '0'), n: 600 + d });
@@ -80,6 +89,12 @@ const resultados = []; const ok = (c, m) => { resultados.push((c ? 'OK   ' : 'FA
     // (2) Equipe > linha da Ana > painel do mês > relatório do dia
     await pg.evaluate(() => { const b = document.getElementById('abaEquipeBtn'); if (b) { b.style.display = ''; b.click(); } });
     await pg.waitForTimeout(800);
+    // (5) fora da folha: linha à parte na Equipe e fora das contas
+    await pg.waitForTimeout(800);
+    const ap = await pg.evaluate(() => { const tr = document.querySelector('#tbEquipe tr.eq-aparte'); return { txt: tr ? tr.textContent : null, tit: !!document.querySelector('#tbEquipe tr.eq-aparte-tit'), conta: state.colabsPonto.some(c => c.id === 'c3'), aparte: (state.colabsAParte || []).map(c => c.id).join(',') }; });
+    ok(ap.txt && /Rita Inventada/.test(ap.txt) && /08:14/.test(ap.txt) && /18:02/.test(ap.txt) && /12:07–13:12/.test(ap.txt), caso.id + ': fora da folha aparece na Equipe com entrada, almoço e saída (' + (ap.txt || '').replace(/\s+/g, ' ').slice(0, 90) + ')');
+    ok(ap.tit && !ap.conta && ap.aparte === 'c3', caso.id + ': fora da folha fica fora das contas da equipe (folha, banco, gráficos)');
+    await pg.screenshot({ path: path.join(PASTA, 'ponto-' + caso.id + '-0-equipe-a-parte.png'), fullPage: false });
     await pg.evaluate(() => { if (typeof abrirMesColab === 'function') abrirMesColab('c2'); });
     await pg.waitForTimeout(1200);
     const menuAntes = await pg.evaluate(() => { const s = document.getElementById('sidebarSaga'), t = document.querySelector('.topbar,#sagaTopbar,header'); const r = e => e ? (b => [Math.round(b.left), Math.round(b.top), Math.round(b.width)])(e.getBoundingClientRect()) : null; return JSON.stringify([r(s), r(t)]); });
