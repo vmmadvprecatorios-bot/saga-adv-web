@@ -22,6 +22,7 @@ window.SAGA_ATUALIZACOES=[
   'Intimações: a classificação que aparece no cartão e na janela da intimação passa a se chamar "Triagem".',
   'Para aprovar: a triagem, a análise dos autos, os levantamentos e os relatórios ao cliente ficam com a mesma responsável; a coluna e os pedidos foram simplificados.',
   'Para aprovar: as petições passam por uma conferência automática do sistema (nome, número do processo, partes, campos vazios, valores e timbrado) antes de chegar para aprovação, com o selo "Conferida pelo sistema".',
+  'Intimações > Incorporar: se o responsável da intimação já saiu do escritório, o responsável do processo novo começa com quem está incorporando.',
   'Quem foi desligado do escritório não aparece mais para escolher em nenhum menu (responsável, compartilhar, marcar com @, membros do Chat, filtros para atribuir).',
   'O que essa pessoa já escreveu ou fez continua com o nome dela, marcado "(saiu)": comentários, mensagens do Chat e tarefas antigas.',
   'Tarefa antiga de quem saiu não muda mais de dono sozinha ao ser editada: continua com ela até alguém escolher outra pessoa.'
