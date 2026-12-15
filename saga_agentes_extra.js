@@ -16,7 +16,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var R={dados:null,ag:'',arquivadas:false,para:'luisa',proc:null,ent:null,buscaN:0,erro:null,abrirConversa:null};
+  var R={dados:null,ag:'',arquivadas:false,para:'renata',proc:null,ent:null,buscaN:0,erro:null,abrirConversa:null};
   var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
   function $(id){return document.getElementById(id);}
   function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -129,7 +129,7 @@
   function montarRelatorio(){
     if($('axRelatorio'))return $('axRelatorio');
     var mo=janela('axRelatorio',
-      '<div class="md-cab"><h2>Relatório das agentes</h2><p>O que a Luísa e a Renata fizeram no período: rodadas, triagem, entregas, aprovações, petições, falhas e o que ficou pendente. Sai em PDF, no papel do escritório, sem CPF.</p></div>'+
+      '<div class="md-cab"><h2>Relatório das agentes</h2><p>O que as agentes fizeram no período (a Luísa até 14/12/2026; desde 15/12 a Renata faz todo o trabalho jurídico): rodadas, triagem, entregas, aprovações, petições, falhas e o que ficou pendente. Sai em PDF, no papel do escritório, sem CPF.</p></div>'+
       '<div class="md-corpo" style="gap:10px">'+
         '<div class="pills" role="group" aria-label="Período" id="axPer">'+PERIODOS.map(function(p,i){return '<button class="pill'+(i===0?' active':'')+'" type="button" data-per="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div>'+
         '<div class="ax-linha"><label class="ax-nota" for="axDe">De</label><input type="date" id="axDe"><label class="ax-nota" for="axAte">até</label><input type="date" id="axAte"></div>'+
@@ -176,19 +176,19 @@
     var percGeral=den1?Math.round(100*tot.apr1/den1):null;
     var periodoTxt=dataBR(d.de)+' a '+dataBR(d.ate);
     var h='';
-    h+='<div class="obs"><p><b>Quem são.</b> A <b>Luísa</b> é a coordenadora: recebe tudo o que chega ao escritório (intimações, andamentos do CNJ, pedidos da equipe), classifica, calcula o prazo, diz o que fazer e confere o sistema todo dia. A <b>Renata</b> é a executora: prepara as petições pelos modelos do escritório.</p>'+
+    h+='<div class="obs"><p><b>Quem são.</b> Desde 15/12/2026 a <b>Renata</b> faz todo o trabalho jurídico: recebe tudo o que chega ao escritório (intimações, andamentos do CNJ, pedidos da equipe), classifica, calcula o prazo, diz o que fazer, analisa os autos, faz os levantamentos e os relatórios ao cliente e prepara as petições pelos modelos do escritório (hoje pausadas). A <b>Luísa</b> fazia a triagem e a análise dos autos até 14/12 e passou para o Marketing.</p>'+
       '<p><b>Regra.</b> Nada sai para fora sem aprovação: tudo o que elas fazem vai para a tela "Para aprovar" do SAGA, onde o Dr. Victor ou a Hevelyn aprovam, mandam ajustar ou reprovam. Protocolo e assinatura são sempre de uma pessoa.</p></div>';
     h+='<div class="secao">Resumo do período</div><div class="kpis">'+
       kpi('Rodadas de trabalho',tot.rod,'forte')+kpi('Itens lidos',tot.lidos)+kpi('Entregas feitas',tot.ent,'forte')+kpi('Aprovadas',tot.apr)+
       kpi('Aprovadas de primeira',pct(percGeral))+kpi('Mandadas ajustar',tot.ajus)+kpi('Reprovadas',tot.repr,tot.repr?'ruim':'')+kpi('Rodadas com falha',tot.falha,tot.falha?'ruim':'')+'</div>';
     var rvq=d.revisao||{};
-    if(n(rvq.revisoes)>0)h+='<div class="secao">Revisão das petições (Luísa confere antes de chegar ao Dr. Victor)</div><div class="kpis">'+
+    if(n(rvq.revisoes)>0)h+='<div class="secao">Revisão das petições (até 14/12/2026 a Luísa conferia; desde 15/12 é a conferência automática do sistema)</div><div class="kpis">'+
       kpi('Revisões feitas',n(rvq.revisoes),'forte')+kpi('Revisadas',n(rvq.revisadas))+kpi('Revisadas de primeira',n(rvq.revisadas_de_primeira))+
       kpi('Voltaram para a Renata',n(rvq.voltaram))+kpi('Não resolvidas',n(rvq.nao_resolvidas),n(rvq.nao_resolvidas)?'ruim':'')+kpi('Sem revisão (tempo ou prazo)',n(rvq.nao_revisadas))+'</div>';
     // por agente
     function blocoAgente(a){
       var r=a.rodadas||{},dc=a.decisoes||{},en=a.entregas||{},rc=a.recados||{},s='';
-      s+='<div class="secao">'+esc(a.nome||NOME[a.agente]||a.agente)+(a.agente==='luisa'?' · coordenadora e triagem':' · petições')+'</div><div class="kpis">'+
+      s+='<div class="secao">'+esc(a.nome||NOME[a.agente]||a.agente)+(a.agente==='luisa'?' · triagem e autos (até 14/12)':' · trabalho jurídico')+'</div><div class="kpis">'+
         kpi('Rodadas',n(r.total))+kpi('Certas',n(r.ok))+kpi('Com falha',n(r.erro)+n(r.passageiro),(n(r.erro)+n(r.passageiro))?'ruim':'')+kpi('Entregas',n(en.total),'forte')+
         kpi('Aprovadas',n(dc.aprovadas))+kpi('De primeira',pct(dc.percentual_primeira))+kpi('Tempo até aprovar (média)',horas(dc.horas_media))+kpi('Tempo até aprovar (metade em até)',horas(dc.horas_mediana))+'</div>';
       if(a.triagem){var t=a.triagem;s+='<div class="kpis">'+kpi('Intimações triadas',n(t.intimacoes))+kpi('Andamentos do CNJ',n(t.andamentos_cnj))+kpi('Pedidos da equipe',n(t.pedidos))+kpi('Sem providência (ignorados)',n(t.ignorados))+'</div>';}
@@ -231,7 +231,7 @@
         '<td>'+esc(x.cliente||'—')+'<div class="mini">'+esc(x.codigo||'')+(x.numero?' · '+esc(cnj(x.numero)):'')+'</div></td><td>'+esc(SIT[x.situacao]||x.situacao)+(x.decidido_por?'<div class="mini">'+esc(x.decidido_por)+'</div>':'')+'</td><td class="num">'+horas(x.horas)+'</td></tr>';}).join('')+'</tbody></table>'
       :'<div class="nada">Nenhuma entrega no período.</div>';
     paginas.push(h2);
-    return {titulo:'Relatório das agentes',subtitulo:'Luísa e Renata · '+periodoTxt,arquivo:'Relatorio agentes '+String(d.de)+' a '+String(d.ate),paginas:paginas};
+    return {titulo:'Relatório das agentes',subtitulo:'Agentes do escritório · '+periodoTxt,arquivo:'Relatorio agentes '+String(d.de)+' a '+String(d.ate),paginas:paginas};
   }
 
   /* =====================================================================
@@ -240,9 +240,9 @@
   function montarRecados(){
     if($('axRecados'))return $('axRecados');
     var mo=janela('axRecados',
-      '<div class="md-cab"><h2>Recados para as agentes</h2><p>Escreva para a Luísa ou a Renata. Ela lê e responde na próxima rodada dela; a resposta aparece aqui e no sino. O recado vale como pedido seu, mas as regras continuam: nada sai para fora sem aprovação, elas param na tela de assinatura e não apagam nada.</p></div>'+
+      '<div class="md-cab"><h2>Recados para as agentes</h2><p>Escreva para a Renata. Ela lê e responde na próxima rodada dela; a resposta aparece aqui e no sino. O recado vale como pedido seu, mas as regras continuam: nada sai para fora sem aprovação, elas param na tela de assinatura e não apagam nada.</p></div>'+
       '<div class="md-corpo" style="gap:10px">'+
-        '<div class="ax-novo"><div class="ax-linha"><span class="ax-nota">Para</span><div class="pills" role="group" aria-label="Para quem" id="axPara"><button class="pill active" type="button" data-para="luisa">Luísa</button><button class="pill" type="button" data-para="renata">Renata</button></div></div>'+
+        '<div class="ax-novo"><div class="ax-linha"><span class="ax-nota">Para</span><div class="pills" role="group" aria-label="Para quem" id="axPara"><button class="pill active" type="button" data-para="renata">Renata</button></div></div>'+
           '<div class="ax-ligado" id="axLigado" hidden></div>'+
           '<div class="ax-busca" id="axBuscaBloco"><input type="search" id="axBusca" autocomplete="off" placeholder="Ligar a um processo (opcional): nome, código ou número"><div class="ax-res" id="axRes"></div></div>'+
           '<textarea id="axTexto" maxlength="4000" placeholder="Escreva o recado"></textarea>'+
@@ -284,7 +284,7 @@
     }catch(e){if(k===R.buscaN)lista.innerHTML='<div class="ax-nota" style="color:var(--danger,#e5484d)">Não foi possível buscar o processo para vincular ao recado: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message))||'erro')+'</div>';}
   }
   /* "Fazer agora" no recado (bloco 535): desmarcado = ela lê na próxima rodada */
-  function caixaRecado(){var b=$('axAgoraBox');if(b)b.innerHTML=(window.SagaAutos&&SagaAutos.caixaAgora)?SagaAutos.caixaAgora('axAgora',R.para==='renata'?'renata':'luisa'):'';}
+  function caixaRecado(){var b=$('axAgoraBox');if(b)b.innerHTML=(window.SagaAutos&&SagaAutos.caixaAgora)?SagaAutos.caixaAgora('axAgora','renata'):'';}
   async function enviarNovo(){
     var t=$('axTexto').value.trim(),b=$('axEnviar');
     if(!t){aviso('Escreva o recado.','error');$('axTexto').focus();return;}
@@ -374,7 +374,7 @@
     var at=$('btnAtualizar');if(!at||$('axBtnRelatorio'))return false;
     var wrap=document.createElement('div');wrap.className='ax-linha';
     at.parentNode.insertBefore(wrap,at);
-    wrap.innerHTML='<button class="btn" type="button" id="axBtnQuem" title="O que a Luísa e a Renata fazem (e o que nenhuma das duas faz)">Quem faz o quê</button>'+
+    wrap.innerHTML='<button class="btn" type="button" id="axBtnQuem" title="A Renata faz o jurídico; a Luísa, o Marketing (e o que nenhuma das duas faz)">Quem faz o quê</button>'+
       '<button class="btn" type="button" id="axBtnRecados">Recados <span class="ax-badge" id="axBadge" hidden></span></button>'+
       '<button class="btn" type="button" id="axBtnRelatorio">Relatório (PDF)</button>';
     wrap.appendChild(at);
@@ -394,13 +394,14 @@
     var au=rv.automatica||{},conf=(rv.conferido||[]).concat(au.conferido||[]),prob=rv.problemas||[],avs=au.avisos||[],autoProb=au.problemas||[];
     var cls='amarelo',tit;
     if(rv.situacao==='revisada'){cls='ok';tit='Revisada'+(rv.revisor?' pela '+rv.revisor:'')+(rv.em?' em '+dataHora(rv.em):'');}
-    else if(rv.situacao==='nao_resolvido'){tit='Pontos pendentes: '+(prob.length||1)+'. Total de devoluções à Renata: '+(rv.volta?Math.max(1,Number(rv.volta)-1):2)+'.';}
+    else if(rv.situacao==='conferida_sistema'){cls='ok';tit='Conferida pelo sistema (conferência automática)'+(rv.em?' em '+dataHora(rv.em):'')+'. O senhor revisa ao aprovar.';} /* bloco 643 */
+    else if(rv.situacao==='nao_resolvido'){tit='Pontos pendentes: '+(prob.length||1)+'. Devoluções à Renata: '+(rv.volta?Math.max(1,Number(rv.volta)-1):2)+'.';}
     else if(rv.situacao==='nao_revisada'){tit='Não revisada'+(rv.motivo?': '+rv.motivo:'')+'. Confira com atenção.';}
     else return '';
     var h='<div class="ax-rev '+cls+'" data-ax-rev><div class="ax-rev-tit">'+esc(tit)+'</div>';
-    if(rv.situacao!=='revisada'&&prob.length)h+='<div style="margin-top:4px"><b>Pontos pendentes:</b>'+lista(prob)+'</div>';
-    if(rv.situacao==='revisada'&&prob.length)h+='<div style="margin-top:4px"><b>Observações da revisão:</b>'+lista(prob)+'</div>';
-    if(autoProb.length&&rv.situacao!=='revisada')h+='<div style="margin-top:4px"><b>Pontos encontrados na conferência automática:</b>'+lista(autoProb)+'</div>';
+    if(rv.situacao!=='revisada'&&rv.situacao!=='conferida_sistema'&&prob.length)h+='<div style="margin-top:4px"><b>Pontos pendentes:</b>'+lista(prob)+'</div>';
+    if((rv.situacao==='revisada'||rv.situacao==='conferida_sistema')&&prob.length)h+='<div style="margin-top:4px"><b>Observações da revisão:</b>'+lista(prob)+'</div>';
+    if(autoProb.length&&rv.situacao!=='revisada'&&rv.situacao!=='conferida_sistema')h+='<div style="margin-top:4px"><b>Pontos encontrados na conferência automática:</b>'+lista(autoProb)+'</div>';
     if(rv.comentario)h+='<div style="margin-top:4px"><b>Comentário:</b> '+esc(rv.comentario)+'</div>';
     if(conf.length)h+='<div style="margin-top:4px"><b>Conferido:</b> '+esc(conf.join('; '))+'.</div>';
     if(avs.length)h+='<div style="margin-top:4px"><b>Para conferir:</b>'+lista(avs)+'</div>';
@@ -409,9 +410,9 @@
   // texto do quadro "Com a Renata" para as que estão na revisão (chamado pelo agentes_aprovar.html)
   function revisaoNaFila(k){
     var rv=k.revisao||{};
-    if(k.situacao==='em_revisao')return '<div class="det" style="margin-top:6px">Na revisão da Luísa'+(k.revisao_desde?' desde '+esc(dataHora(k.revisao_desde)):'')+
-      (k.revisao_voltas?' (corrigida pela Renata, '+esc(k.revisao_voltas)+'ª volta)':'')+'. Revisada, aparece aqui em cima, em Para aprovar. Se passar de 2 h na revisão ou o prazo for em até 2 dias úteis, vem sozinha, marcada "Não revisada".</div>';
-    return '<div class="aviso-amarelo" style="margin-top:6px"><b>A Luísa pediu correção ('+esc(k.revisao_voltas||1)+'ª volta).</b> A Renata corrige na próxima rodada.'+lista(rv.problemas)+(rv.comentario?'<div>'+esc(rv.comentario)+'</div>':'')+'</div>';
+    if(k.situacao==='em_revisao')return '<div class="det" style="margin-top:6px">Na revisão'+(k.revisao_desde?' desde '+esc(dataHora(k.revisao_desde)):'')+
+      (k.revisao_voltas?' (corrigida pela Renata, '+esc(k.revisao_voltas)+'ª volta)':'')+'. Revisada, aparece aqui em cima, em Para aprovar. </div>';
+    return '<div class="aviso-amarelo" style="margin-top:6px"><b>'+esc((rv&&rv.revisor)||'A revisão')+' pediu correção ('+esc(k.revisao_voltas||1)+'ª volta).</b> A Renata corrige na próxima rodada.'+lista(rv.problemas)+(rv.comentario?'<div>'+esc(rv.comentario)+'</div>':'')+'</div>';
   }
   function revisaoEntregas(){
     var area=$('area');if(!area||!window.P)return;
@@ -423,8 +424,9 @@
       var sel=el.querySelector('.selos'),d=document.createElement('div');d.innerHTML=h;
       if(sel)sel.parentNode.insertBefore(d.firstChild,sel);
       var rv=e.conteudo.revisao,s2=document.createElement('span');
-      s2.className='selo '+(rv.situacao==='revisada'?'ok':'amarelo');
-      s2.textContent=rv.situacao==='revisada'?'Revisada':(rv.situacao==='nao_revisada'?'Não revisada':'Revisão: ponto não resolvido');
+      var okRv=rv.situacao==='revisada'||rv.situacao==='conferida_sistema';
+      s2.className='selo '+(okRv?'ok':'amarelo');
+      s2.textContent=rv.situacao==='conferida_sistema'?'Conferida pelo sistema':(rv.situacao==='revisada'?'Revisada':(rv.situacao==='nao_revisada'?'Não revisada':'Conferência: ponto não resolvido'));
       if(sel)sel.insertBefore(s2,sel.firstChild);
     });
   }

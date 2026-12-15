@@ -1,7 +1,7 @@
 /* SAGA · Análise dos autos em Para aprovar (01/12/2026, Dr. Victor pelo Diário 5; blocos 487 e 488)
-   Desenha o cartão da entrega tipo 'analise_autos' (a proposta da Luísa: resumo, situação, próximo passo, estratégia,
+   Desenha o cartão da entrega tipo 'analise_autos' (a proposta da Renata, antes da Luísa: resumo, situação, próximo passo, estratégia,
    linha do tempo, dados que vão para a ficha, peças sugeridas para a Renata, o que conferir) e, quando o Dr. Victor
-   manda ajustar, chama a Luísa NA HORA de novo (função do servidor agente-agora, motivo 'ajustar').
+   manda ajustar, chama a Renata NA HORA de novo (função do servidor agente-agora, motivo 'ajustar').
    Carregado por 1 linha no fim do agentes_aprovar.html; usa SagaAutos.analisarAgora (saga_autos_subir.js) se houver. */
 (function(){
   'use strict';
@@ -41,7 +41,7 @@
     estilo();
     var c = e.conteudo || {}, f = c.ficha || {}, env = c.envio || {}, h = '<div class="saa">';
     h += '<div style="font-size:11.5px;color:var(--muted)">' + esc(env.tipo === 'peca' ? 'Peça dos autos' + (env.peca_data ? ' de ' + dataBR(env.peca_data) : '') + (env.peca_descricao ? ': ' + env.peca_descricao : '') : 'Autos inteiros') +
-      (env.paginas ? ' · ' + esc(env.paginas) + ' páginas' : '') + (c.paginas_lidas ? ' · lidas pela Luísa: ' + esc(Array.isArray(c.paginas_lidas) ? c.paginas_lidas.join(', ') : c.paginas_lidas) : '') +
+      (env.paginas ? ' · ' + esc(env.paginas) + ' páginas' : '') + (c.paginas_lidas ? ' · lidas pela ' + (/^(luisa|triagem)$/.test(String(e.agente || '')) ? 'Luísa' : 'Renata') + ': ' + esc(Array.isArray(c.paginas_lidas) ? c.paginas_lidas.join(', ') : c.paginas_lidas) : '') +
       ' · <a class="lnk" href="autos_baixar.html">Autos para baixar ↗</a></div>';
     if(e.resumo) h += par(e.resumo);
     h += bloco('Resumo do processo', par(f.resumo));
@@ -83,8 +83,8 @@
       catch(e){ r = { ok: false, erro: e && e.message }; }
     }
     var t = window.toast || function(m){ alert(m); };
-    if(r && r.ok) t('A Luísa foi chamada para ajustar agora: a versão nova chega aqui em alguns minutos.', 'success');
-    else t('O ajuste ficou registrado, mas a Luísa não foi chamada na hora (' + ((r && r.erro) || 'erro desconhecido') + '): ela refaz na varredura das 21h30 ou use "Analisar agora" em Autos para baixar.', 'error');
+    if(r && r.ok) t('A Renata foi chamada para ajustar agora: a versão nova chega aqui em alguns minutos.', 'success');
+    else t('O ajuste ficou registrado, mas a Renata não foi chamada na hora (' + ((r && r.erro) || 'erro desconhecido') + '): ela refaz na rodada das 21h05 ou use "Analisar agora" em Autos para baixar.', 'error');
   }
   window.SagaAutosAnalise = { html: html, chamarAjuste: chamarAjuste };
   /* a lista pode ter sido desenhada antes deste arquivo chegar: redesenha se houver análise dos autos na tela */

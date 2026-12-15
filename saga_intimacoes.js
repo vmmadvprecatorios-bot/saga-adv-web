@@ -400,7 +400,7 @@
   }
   // 21/11 (ideia 7 do check-up; bloco 356): classificação da Luísa e prazo no cartão. UMA chamada para a lista inteira
   // (em lotes de 1.000), depois da 1ª imagem: a tela não espera por ela. Erro fica à vista (aviso + quadro na janela).
-  var LUISA='Luísa';
+  var LUISA='Triagem'; /* 15/12/2026: a triagem passou da Luísa para a Renata; o cartão diz só "Triagem" */
   function erroTriagem(e){var t=(e&&(e.code||'')+' '+(e.message||''))||'';
     return /PGRST202|Could not find the function|42883/i.test(t)?'a classificação da '+LUISA+' ainda não foi ligada no banco (bloco 356)':'erro ao ler a classificação da '+LUISA+' ('+(window.sagaErroBanco?window.sagaErroBanco(e):((e&&e.code)||'banco')+': '+((e&&e.message)||'sem detalhe'))+')';}
   function carregarTriagem(){
@@ -449,13 +449,13 @@
     box.dataset.int=i.id;
     var t=triDe(i);
     if(!t&&!S.triErro){
-      box.innerHTML='<div class="si-agente sem"><h5>Classificação da '+LUISA+'</h5>Procurando…</div>';
+      box.innerHTML='<div class="si-agente sem"><h5>Classificação da triagem</h5>Procurando…</div>';
       var r=await S.sb.rpc('intimacoes_triagem_info',{p_ids:[i.id]});
       box=document.getElementById('siLuisaBox');if(!box||box.dataset.int!==i.id)return;
-      if(r.error){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da '+LUISA+'</h5>'+esc(erroTriagem(r.error))+'. Abra a intimação novamente mais tarde. Se a falha continuar, avise o administrador.</div>';return;}
+      if(r.error){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da triagem</h5>'+esc(erroTriagem(r.error))+'. Abra a intimação novamente mais tarde. Se a falha continuar, avise o administrador.</div>';return;}
       t=(r.data||{})[i.id]||null;if(t){S.tri=S.tri||{};S.tri[i.id]=t;}
     }
-    if(S.triErro&&!t){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da '+LUISA+'</h5>'+esc(S.triErro)+'. Abra a intimação novamente para tentar ler a classificação.</div>';return;}
+    if(S.triErro&&!t){box.innerHTML='<div class="si-agente sem si-luisa-erro"><h5>Classificação da triagem</h5>'+esc(S.triErro)+'. Abra a intimação novamente para tentar ler a classificação.</div>';return;}
     if(!t||t.situacao==='sem_triagem'){box.innerHTML='';return;}
     var h='<h5>Classificação da '+LUISA+' <small>'+({aguardando:'aguardando',em_aprovacao:'sugestão esperando a aprovação',triado:'aprovada',ignorado:'sem providência',reprovado:'recusada'}[t.situacao]||esc(t.situacao))+'</small></h5>';
     if(t.situacao==='aguardando'){box.innerHTML='<div class="si-agente sem">'+h+'A '+LUISA+' ainda não leu esta intimação. Ela classifica as novas de hora em hora.</div>';return;}
@@ -466,7 +466,7 @@
       (!i.concluida&&t.dias_uteis!=null?' <span class="si-tag" style="--c:'+corDias(t.dias_uteis)+'">'+esc(diasUteisTxt(t.dias_uteis))+'</span>':'');}
     var dec=[t.acao?ACAO_LUISA[t.acao]||t.acao:'',t.peca?'pedir a petição à Renata ('+(t.peca_titulo||PECA_LUISA[t.peca]||'petição')+')':''].filter(Boolean).join(' e ');
     var avisos=[];
-    if(t.prazo_de==='pessoa'&&t.prazo_luisa)avisos.push('Vale o prazo que a equipe pôs ('+dataBR(t.prazo)+'); a '+LUISA+' sugeriu '+dataBR(t.prazo_luisa)+'.');
+    if(t.prazo_de==='pessoa'&&t.prazo_luisa)avisos.push('Vale o prazo que a equipe pôs ('+dataBR(t.prazo)+'); a triagem sugeriu '+dataBR(t.prazo_luisa)+'.');
     if(t.calculo_prazo)avisos.push('A contagem do SAGA não inclui os feriados próprios do tribunal: confira o prazo.');
     box.innerHTML='<div class="si-agente">'+h+'<dl>'+linha('Tipo de ato',esc(t.o_que_e||''))+linha('O que fazer',esc(t.providencia||''))+linha('Prazo',pz)+linha('Conferir',esc(t.conferir||''))+linha('Ela decidiu',esc(dec))+'</dl>'+
       avisos.map(function(a){return '<div class="si-ag-aviso">'+esc(a)+'</div>';}).join('')+
@@ -1039,7 +1039,7 @@
           '<div class="si-acoes" style="align-items:center"><button class="si-btn pri" type="button" id="siComentar">Comentar</button><span class="si-sub" style="margin:0">e marcar como</span><select id="siMoverCom" style="height:34px;padding:0 9px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2,var(--panel));color:var(--text);font:inherit;font-size:11.5px"></select></div>'+
         '</div>'+
         '<div>'+
-          '<div class="si-sec" style="margin-top:0">Triagem da Luísa</div><div id="siTriagem"></div>'+
+          '<div class="si-sec" style="margin-top:0">Triagem</div><div id="siTriagem"></div>'+
           '<div class="si-acoes" style="margin:12px 0 14px;justify-content:flex-end"><button class="si-btn sm" type="button" id="siConcluir">Concluir</button></div>'+
           '<div id="siSugPrazo"></div>'+
           '<div class="si-g2"><div class="si-campo"><label for="siColuna">Situação</label><select id="siColuna"></select></div>'+

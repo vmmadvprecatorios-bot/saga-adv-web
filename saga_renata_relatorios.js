@@ -12,7 +12,7 @@
    renata_relatorios_situacao(). Os NÚMEROS vêm prontos do banco (gerados
    às 18h de cada dia útil e no último dia útil da semana); aqui só se
    escreve o texto, na primeira pessoa da Renata, que conta o que ela fez e
-   o que a Luísa (a assistente de IA dela) fez. Cliente só pelo código VMM.
+   o que a Luísa fez até 14/12/2026 (desde 15/12 a triagem e os autos são da própria Renata). Cliente só pelo código VMM.
    Uma frase por parágrafo (TEXTO DAS AGENTES EM PARÁGRAFOS).
    ===================================================================== */
 (function(){
@@ -96,7 +96,7 @@
     mo.setAttribute('role','dialog');mo.setAttribute('aria-modal','true');mo.setAttribute('aria-labelledby','rrTitulo');mo.setAttribute('data-saga-movimento-proprio','');
     mo.innerHTML='<div class="md">'+
       '<div class="md-cab"><h2 id="rrTitulo">Relatórios da Renata</h2>'+
-        '<p style="margin:2px 0 0;font-size:12.5px;color:var(--muted)">No fim de cada dia útil, a Renata conta o que ela fez, o que a Luísa (a assistente de IA dela) fez, o que deu errado e o que espera pelo senhor. No último dia útil da semana, vem também o resumo da semana. Os números saem do próprio SAGA, sem gastar o uso das agentes.</p></div>'+
+        '<p style="margin:2px 0 0;font-size:12.5px;color:var(--muted)">No fim de cada dia útil, a Renata conta o que ela fez (triagem, autos, pedidos, documentos), o que deu errado e o que espera pelo senhor. No último dia útil da semana, vem também o resumo da semana. Os números saem do próprio SAGA, sem gastar o uso das agentes.</p></div>'+
       '<div class="md-corpo" style="display:flex;flex-direction:column;gap:10px">'+
         '<div id="rrSit"></div>'+
         '<div class="rr-grade" id="rrGrade"><div><div class="rr-lista" id="rrLista"><div class="rr-vazio">Carregando…</div></div><div id="rrPag"></div></div>'+
@@ -198,7 +198,7 @@
     var d=rel.dados||{},sem=rel.tipo==='semanal',quando=sem?'nesta semana':'hoje',re=d.renata||{},lu=d.luisa||{},sec=[];
     var abert=[];
     abert.push({p:'Boa noite, Dr. Victor.'});
-    if(d.renata_ativa===false)abert.push({p:'Minhas petições estão pausadas pelo senhor; segui com os documentos, os levantamentos e os relatórios.'});
+    if(d.renata_ativa===false)abert.push({p:'Minhas petições estão pausadas pelo senhor; segui com a triagem, os autos, os documentos, os levantamentos e os relatórios.'});
     sec.push({titulo:'',blocos:abert});
 
     // o que eu fiz
@@ -206,15 +206,20 @@
     (re.peticoes||[]).forEach(function(x){li.push('Escrevi a petição de '+esc(nomePeca(x.peca))+' do '+linkCaso(x.processo_id,x.codigo)+(x.situacao==='pendente'?', que espera o senhor':'')+'.');});
     (re.devolvidas||[]).forEach(function(x){li.push('Devolvi a peça do '+linkCaso(x.processo_id,x.codigo)+(x.motivo?': '+esc(String(x.motivo).replace(/^\s*(por que n[ãa]o fiz|o que houve|motivo)\s*:\s*/i,'')):'.'));});
     (re.outras||[]).forEach(function(x){li.push('Entreguei '+esc(nomeEntrega(x.tipo))+' do '+linkCaso(x.processo_id,x.codigo)+'.');});
+    /* 15/12/2026 (bloco 644c): a triagem e a análise dos autos passaram a ser da Renata */
+    var rtr=re.triagem||{};
+    if(n(rtr.intimacoes))li.push('Triei '+pl(rtr.intimacoes,'intimação','intimações')+(n(rtr.juntadas)?'; juntei '+pl(rtr.juntadas,'a um trabalho que já estava em andamento','a trabalhos que já estavam em andamento'):'')+'.');
+    if(n(rtr.pedidos))li.push('Classifiquei '+pl(rtr.pedidos,'pedido','pedidos')+'.');
     var ch=re.chat||{};
     if(n(ch.guardados)||n(ch.pastas))li.push('Guardei '+pl(ch.guardados,'documento','documentos')+' do grupo de documentos do Chat'+(n(ch.pastas)?' e organizei '+pl(ch.pastas,'pasta enviada pela equipe','pastas enviadas pela equipe'):'')+'.');
     if(n(ch.perguntas))li.push('Perguntei no grupo de quem eram '+pl(ch.perguntas,'arquivo sem dono claro','arquivos sem dono claro')+'.');
+    if(n((lu.triagem||{}).manutencao))li.push('A conferência automática do sistema rodou ('+pl((lu.triagem||{}).manutencao,'relatório de manutenção','relatórios de manutenção')+').');
     if(n(re.recados))li.push('Respondi '+pl(re.recados,'recado','recados')+' do senhor.');
     if(li.length)eu.push({ul:li});
     else eu.push({p:sem?'Nesta semana não houve trabalho para mim.':'Hoje não houve trabalho para mim.'});
     var ce=re.com_ela||{},fila=[];
     if(n(ce.em_preparo))fila.push(pl(ce.em_preparo,'petição em preparo','petições em preparo'));
-    if(n(ce.em_revisao))fila.push(n(ce.em_revisao)+' na revisão da Luísa');
+    if(n(ce.em_revisao))fila.push(n(ce.em_revisao)+' na conferência');
     if(n(ce.ajustar))fila.push(n(ce.ajustar)+' para ajustar');
     if(n(ce.na_fila))fila.push(pl(ce.na_fila,'na fila, já liberada pelo senhor','na fila, já liberadas pelo senhor'));
     if(fila.length)eu.push({p:'Comigo agora: '+fila.join(', ')+'.'});
@@ -228,10 +233,9 @@
     var porTipo={};(lu.entregas||[]).forEach(function(x){(porTipo[x.tipo]=porTipo[x.tipo]||[]).push(x);});
     Object.keys(porTipo).forEach(function(t){var xs=porTipo[t];
       ll.push('Entregou '+(xs.length===1?'1 '+esc(nomeEntrega(t)):xs.length+' '+esc(PLURAL_ENTREGA[t]||nomeEntrega(t)))+': '+xs.map(function(x){return linkCaso(x.processo_id,x.codigo);}).join(', ')+'.');});
-    if(n(tr.manutencao))ll.push('Conferiu os dados do sistema ('+pl(tr.manutencao,'relatório de manutenção','relatórios de manutenção')+').');
     if(n(lu.recados))ll.push('Respondeu '+pl(lu.recados,'recado','recados')+' do senhor.');
-    if(ll.length)lb.push({ul:ll});else lb.push({p:sem?'A Luísa não teve trabalho nesta semana.':'A Luísa não teve trabalho hoje.'});
-    sec.push({titulo:'O que a Luísa, minha assistente de IA, fez',blocos:lb});
+    /* 15/12/2026: a Luísa foi para o Marketing; a parte dela só aparece quando houve trabalho dela no período (histórico) */
+    if(ll.length){lb.push({ul:ll});sec.push({titulo:'O que a Luísa, minha assistente de IA, fez',blocos:lb});}
 
     // decisões do senhor (sempre no semanal; no diário só quando houve)
     var dc=d.decisoes||{},dz=n(dc.aprovadas)+n(dc.ajustes)+n(dc.reprovadas);
@@ -285,7 +289,7 @@
     var d=rel.dados||{},re=d.renata||{},lu=d.luisa||{},ch=re.chat||{},tr=lu.triagem||{};
     function k(r,v){return '<div class="rr-kpi"><span>'+esc(r)+'</span><b>'+esc(String(v))+'</b></div>';}
     return '<div class="rr-kpis">'+k('Petições',(re.peticoes||[]).length)+k('Devolvidas',(re.devolvidas||[]).length)+k('Documentos guardados',n(ch.guardados))+
-      k('Intimações triadas',n(tr.intimacoes))+k('Esperando o senhor',n((d.esperando||{}).total))+k('Falhas',(d.falhas||[]).length)+'</div>';
+      k('Intimações triadas',n(tr.intimacoes)+n((re.triagem||{}).intimacoes))+k('Esperando o senhor',n((d.esperando||{}).total))+k('Falhas',(d.falhas||[]).length)+'</div>';
   }
   function desenharRelatorio(){
     var el=$('rrRel');if(!el)return;
@@ -324,7 +328,7 @@
       var d=rel.dados||{},re=d.renata||{},lu=d.luisa||{},ch=re.chat||{},tr=lu.triagem||{};
       function k(r,v,c){return '<div'+(c?' class="'+c+'"':'')+'><span>'+esc(r)+'</span><b>'+esc(String(v))+'</b></div>';}
       var h='<div class="kpis">'+k('Petições',(re.peticoes||[]).length,'forte')+k('Devolvidas',(re.devolvidas||[]).length)+k('Documentos guardados',n(ch.guardados))+
-        k('Intimações triadas',n(tr.intimacoes))+k('Esperando o Dr. Victor',n((d.esperando||{}).total),'forte')+k('Falhas',(d.falhas||[]).length)+'</div>';
+        k('Intimações triadas',n(tr.intimacoes)+n((re.triagem||{}).intimacoes))+k('Esperando o Dr. Victor',n((d.esperando||{}).total),'forte')+k('Falhas',(d.falhas||[]).length)+'</div>';
       // no PDF o link vira só o código
       var corpo=htmlSecoes(compor(rel)).replace(/<a [^>]*>([^<]*?) ↗<\/a>/g,'<b>$1</b>');
       h+=corpo.replace(/<h4>/g,'<div class="secao">').replace(/<\/h4>/g,'</div>');
@@ -335,7 +339,7 @@
   }
 
   /* ---------- botões na tela de Para aprovar ---------- */
-  function item(){return '<button type="button" data-rr-abrir><b>Relatórios da Renata</b><span>O que a Renata e a Luísa fizeram em cada dia e na semana</span></button>';}
+  function item(){return '<button type="button" data-rr-abrir><b>Relatórios da Renata</b><span>O que a Renata fez em cada dia e na semana</span></button>';}
   function porNoMenu(){
     document.querySelectorAll('.cx-menu').forEach(function(m){
       if(m.querySelector('[data-rr-abrir]'))return;

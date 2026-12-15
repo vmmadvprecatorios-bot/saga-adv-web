@@ -3,8 +3,8 @@
    NESTE computador (SagaLeitorDocs: texto e, nas páginas escaneadas, a imagem; nada vai para site de fora), o número do
    processo é conferido, o índice das peças é montado pelo rodapé do PJe/e-Proc e o texto lido fica guardado ao lado do PDF
    (documentos-clientes/<processo>/autos/<documento>.json.gz). O PDF vai para a pasta do cliente "Autos > Processo <número>".
-   "Analisar agora" chama a Luísa na hora (função do servidor agente-agora); a proposta dela vai para Para aprovar.
-   Pedidos da Luísa (autos em camadas) aparecem no alto, com "Subir a peça".
+   "Analisar agora" chama a Renata na hora (desde 15/12/2026; antes a Luísa) (função do servidor agente-agora); a proposta dela vai para Para aprovar.
+   Pedidos da Renata (autos em camadas) aparecem no alto, com "Subir a peça".
    Uso (autos_baixar.html): SagaAutos.carregar() · htmlTopo() · seloLinha(processo_id) · botoesLinha(item) · clique(evento) */
 (function(){
   'use strict';
@@ -77,11 +77,12 @@
   }
   function envios(){ return (S.dados && S.dados.envios) || []; }
   function envioDe(pid){ return envios().filter(function(x){ return x.processo_id === pid && ['cancelado'].indexOf(x.situacao) < 0; })[0] || null; }
-  function agora(){ return (S.dados && S.dados.agora) || {}; }
+  /* 15/12/2026 (bloco 642): a análise na hora é da Renata: ligado/configurado vêm da configuração dela; limite e permissão continuam os gerais */
+  function agora(){ var l = (S.dados && S.dados.agora) || {}, r = (S.dados && S.dados.agora_renata) || {}; return Object.assign({}, l, { ligado: !!r.ligado, configurado: !!r.configurado, ligado_cfg: !!r.ligado_cfg }); }
   function agoraRenata(){ return (S.dados && S.dados.agora_renata) || {}; }
 
   var SIT = {
-    na_fila: ['Autos no SAGA, esperando a Luísa', 'ouro'], analisando: ['A Luísa está analisando', 'amarelo'], proposta: ['Proposta em Para aprovar', 'ouro'],
+    na_fila: ['Autos no SAGA, esperando a Renata', 'ouro'], analisando: ['A Renata está analisando', 'amarelo'], proposta: ['Proposta em Para aprovar', 'ouro'],
     ajustar: ['Voltou para ajuste', 'amarelo'], aprovado: ['Autos analisados', 'ok'], reprovado: ['Análise reprovada', 'vermelho'],
     erro: ['Erro na análise', 'vermelho'], cancelado: ['Tirado da análise', '']
   };
@@ -104,14 +105,14 @@
     var c = x.ultima_chamada; if(!c) return '';
     if(c.situacao === 'erro') return '<div class="sa-erro"><b>O "Analisar agora" falhou</b> em ' + esc(dataHoraBR(c.em)) + ': ' + esc(c.erro || 'motivo desconhecido') + '. A análise continua na fila (varredura das 21h30) ou tente de novo.</div>';
     if(c.situacao === 'enviada' && (x.situacao === 'na_fila' || x.situacao === 'analisando' || x.situacao === 'ajustar'))
-      return '<div class="sa-det">Luísa chamada por ' + esc(c.por || '?') + ' em ' + esc(dataHoraBR(c.em)) + (c.motivo === 'ajustar' ? ' (ajuste)' : '') + ': a proposta chega em Para aprovar em alguns minutos.</div>';
+      return '<div class="sa-det">Renata chamada por ' + esc(c.por || '?') + ' em ' + esc(dataHoraBR(c.em)) + (c.motivo === 'ajustar' ? ' (ajuste)' : '') + ': a proposta chega em Para aprovar em alguns minutos.</div>';
     return '';
   }
   function podeChamar(x){ var a = agora(); return a.pode_chamar && ['na_fila', 'erro', 'analisando'].indexOf(x.situacao) >= 0; }
   function botoesEnvio(x){
     var a = agora(), h = '';
     if(podeChamar(x)){
-      if(a.ligado) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-agora="' + esc(x.id) + '" title="Inicia a análise com a Luísa e usa parte do limite da assinatura">Analisar agora</button>';
+      if(a.ligado) h += '<button class="btn btn-p btn-ouro" type="button" data-sa-agora="' + esc(x.id) + '" title="Inicia a análise com a Renata e usa parte do limite da assinatura">Analisar agora</button>';
       else h += '<button class="btn btn-p" type="button" disabled title="A análise imediata ainda não foi configurada">Analisar agora (desligado)</button>';
     }
     if(x.situacao === 'proposta' || x.situacao === 'ajustar') h += '<a class="btn btn-p" href="agentes_aprovar.html">Para aprovar ↗</a>';
@@ -127,27 +128,27 @@
     if(!S.dados) return h;
     if(S.dados.pode_subir){ h += '<div data-sa-fila>' + filaHtml() + '</div>'; if(!FILA.lido){ FILA.lido = true; setTimeout(function(){ var el = document.querySelector('[data-sa-fila]'); if(el) montarFila(el); }, 0); } }
     if(S.dados.pode_subir) h += '<div class="sa-fora"><button class="btn btn-p btn-ouro" type="button" data-sa-fora>+ Pedido imediato</button>' +
-      '<span class="sa-det">Qualquer processo do sistema, da lista ou fora dela: enviar os autos para a Luísa analisar, pedir uma peça à Renata ou fazer um pedido livre à Luísa, com "Fazer agora".</span></div>';
+      '<span class="sa-det">Qualquer processo do sistema, da lista ou fora dela: enviar os autos para a Renata analisar, pedir uma peça ou fazer um pedido livre à Renata, com "Fazer agora".</span></div>';
     var ped = S.dados.pedidos || [];
-    if(ped.length) h += '<section class="sa-bloco"><h2>A Luísa pediu (' + ped.length + ')</h2><small>Peças que a Luísa precisa ler para completar a análise. Baixe-as no tribunal e envie por esta tela.</small>' +
+    if(ped.length) h += '<section class="sa-bloco"><h2>A Renata pediu (' + ped.length + ')</h2><small>Peças que a Renata precisa ler para completar a análise. Baixe-as no tribunal e envie por esta tela.</small>' +
       ped.map(function(p){ var f = ficha(p);
         return '<div class="sa-it"><div style="min-width:0;flex:1"><div class="sa-nome">' + (f ? '<a href="' + esc(f) + '">' + esc(p.cliente || 'Cliente') + '</a>' : esc(p.cliente || 'Cliente')) + (p.codigo ? ' · ' + esc(p.codigo) : '') + '</div>' +
           '<div class="sa-det"><span class="num-cnj">' + esc(cnj(p.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(p.numero,{copiar:true}) : '') + '</div>' +
           '<div style="font-size:12.5px;margin-top:4px"><b>' + esc(p.o_que) + '</b>' + (p.desde ? ' (desde ' + esc(dataBR(p.desde)) + (p.ate ? ' até ' + esc(dataBR(p.ate)) : '') + ')' : '') + '</div>' +
           (p.motivo ? '<div class="sa-det">Por quê: ' + esc(p.motivo) + '</div>' : '') +
-          '<div class="sa-det">Pedido de ' + esc(p.agente || 'Luísa') + ' em ' + esc(dataHoraBR(p.criado_em)) + '</div></div>' +
+          '<div class="sa-det">Pedido de ' + esc(p.agente === 'luisa' ? 'Luísa' : (p.agente || 'Renata')) + ' em ' + esc(dataHoraBR(p.criado_em)) + '</div></div>' +
           '<div class="sa-acoes">' + (S.dados.pode_subir ? '<button class="btn btn-p btn-ouro" type="button" data-sa-subir-pedido="' + esc(p.id) + '">Enviar peça</button>' : '') +
           '<button class="btn btn-p" type="button" data-sa-dispensar-pedido="' + esc(p.id) + '">Dispensar</button></div></div>';
       }).join('') + '</section>';
     var ativos = envios().filter(function(x){ return ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(x.situacao) >= 0; });
     var feitos = envios().filter(function(x){ return ['aprovado', 'reprovado'].indexOf(x.situacao) >= 0; });
     var ar = agoraRenata();
-    var cfg = a.pode_configurar ? '<div class="sa-acoes"><button class="btn btn-p" type="button" data-sa-config>' + (a.ligado ? 'Luísa agora: ligado' : 'Luísa agora: configurar') + '</button>' +
+    var cfg = a.pode_configurar ? '<div class="sa-acoes">' +
       '<button class="btn btn-p" type="button" data-sa-config-renata>' + (ar.ligado ? 'Renata agora: ligado' : 'Renata agora: configurar') + '</button></div>' : '';
     var linhaAgora = a.ligado ? 'Analisar agora: ' + (S.dados.chamadas_hoje || 0) + ' de ' + a.limite_dia + ' chamadas hoje.' : (a.configurado ? 'A análise imediata está configurada, mas desligada.' : 'A análise imediata ainda não foi configurada. A Luísa analisa os arquivos às 21h30.');
     if(ativos.length || feitos.length || cfg){
       h += '<section class="sa-bloco"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h2>Autos no SAGA</h2>' +
-        '<small>A Luísa analisa os autos enviados por esta tela. O resumo e a estratégia aparecem em Para aprovar. ' + esc(linhaAgora) + '</small></div>' + cfg + '</div>' +
+        '<small>A Renata analisa os autos enviados por esta tela. O resumo e a estratégia aparecem em Para aprovar. ' + esc(linhaAgora) + '</small></div>' + cfg + '</div>' +
         (ativos.length ? ativos.map(htmlEnvio).join('') : '<div class="sa-det">Nenhum arquivo de autos aguardando análise.</div>') +
         (feitos.length ? '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px">Analisados nos últimos 15 dias (' + feitos.length + ')</summary>' + feitos.map(htmlEnvio).join('') + '</details>' : '') +
         '</section>';
@@ -160,7 +161,7 @@
       '<div class="sa-det"><span class="num-cnj">' + esc(cnj(x.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(x.numero,{copiar:true}) : '') + '</div>' +
       '<div>' + seloEnvio(x) + (x.numero_confere === 'nao' ? '<span class="sa-selo vermelho">Número do PDF diferente (envio confirmado)</span>' : (x.numero_confere === 'nao_achado' ? '<span class="sa-selo amarelo">Número do processo não encontrado no PDF</span>' : '')) + '</div>' +
       '<div class="sa-det">' + esc(detalheEnvio(x)) + '</div>' +
-      (x.situacao === 'erro' && x.erro ? '<div class="sa-erro"><b>A Luísa não conseguiu analisar este arquivo.</b> Motivo: ' + esc(x.erro) + '</div>' : '') +
+      (x.situacao === 'erro' && x.erro ? '<div class="sa-erro"><b>A análise deste arquivo não deu certo.</b> Motivo: ' + esc(x.erro) + '</div>' : '') +
       htmlChamada(x) + '</div><div class="sa-acoes">' + botoesEnvio(x) + '</div></div>';
   }
   function seloLinha(pid){
@@ -193,7 +194,7 @@
   }
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('saFundo') && !S.ocupado) fecharJanela(); });
 
-  /* ---------- "Quem faz o quê" (02/12/2026, Dr. Victor pelo Diário 5): Luísa lê e organiza; Renata escreve ---------- */
+  /* ---------- "Quem faz o quê" (02/12/2026, Dr. Victor pelo Diário 5): desde 15/12/2026 a Renata faz tudo o que não é marketing; a Luísa cuida do Marketing ---------- */
   var QUEM_ESTILO = '.sa-quem{border:1px solid var(--border-soft);border-radius:12px;padding:8px 10px;margin:8px 0 10px;font-size:12px;line-height:1.5}' +
     '.sa-quem>summary{cursor:pointer;color:var(--muted);font-size:11.5px;list-style-position:inside}.sa-quem[open]>summary{margin-bottom:6px}' +
     '.sa-quem-ag{border-left:3px solid var(--border-soft);padding:4px 8px;margin:4px 0;border-radius:6px}' +
@@ -205,8 +206,8 @@
     quemEstilo(); opc = opc || {};
     function ag(k, nome, txt){ return '<div class="sa-quem-ag' + (sug === k ? ' sug' : '') + '" data-quem="' + k + '"><b>' + nome + '</b>: ' + txt +
       '<span class="sa-quem-sug"' + (sug === k ? '' : ' hidden') + '>indicada para este pedido</span></div>'; }
-    var corpo = ag('luisa', 'LUÍSA', 'lê e organiza: triagem das intimações, análise dos autos, levantamentos, relatório ao cliente e revisão das petições da Renata.') +
-      ag('renata', 'RENATA', 'escreve TODAS as petições: impulso processual, manifestação, réplica, inicial do PSS, cumprimento de sentença e recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando a peça precisa dos autos e eles não estão no SAGA, ela pede o que subir, nunca inventa.') +
+    var corpo = ag('renata', 'RENATA', 'faz tudo o que não é marketing: triagem das intimações, análise dos autos, levantamentos, relatório ao cliente, grupo de documentos do Chat e TODAS as petições (hoje pausadas; quando voltarem: as petições passam pela conferência automática do SAGA): impulso processual, manifestação, réplica, inicial do PSS, cumprimento de sentença e recursos (apelação, agravo, embargos, contrarrazões, memoriais). Quando a peça precisa dos autos e eles não estão no SAGA, ela pede o que subir, nunca inventa.') +
+      ag('luisa', 'LUÍSA', 'cuida do MARKETING (artes e textos das campanhas, pelo ChatGPT); não vê clientes nem processos e não aprova nada.') +
       '<div class="sa-quem-nao">Nenhuma das duas assina, protocola ou manda nada para fora: tudo volta para Para aprovar, e o senhor aprova.</div>';
     if(opc.aberto === 'so') return '<div class="sa-quem" data-sa-quem>' + corpo + '</div>';
     return '<details class="sa-quem" data-sa-quem' + (opc.aberto ? ' open' : '') + '><summary>Quem faz o quê</summary>' + corpo + '</details>';
@@ -220,8 +221,8 @@
   var RE_RECURSO = /\b(recurso|apela[cç][aã]o|agravo|embargos|contrarraz|contra-raz|memoriais)/i;
   function quemAvisoTexto(txt, tipo){ return (tipo !== 'recurso' && RE_RECURSO.test(String(txt || ''))) ? '<div class="sa-aviso sa-quem-av">Parece um recurso ou uma resposta a recurso: escolha o tipo "Recurso ou resposta a recurso". A Renata faz, mas precisa dos autos (a decisão ou o recurso da outra parte): se ainda não estão no SAGA, envie junto; sem eles ela devolve dizendo o que subir.</div>' : ''; }
   function abrirQuemFaz(){
-    abrirJanela('<h3>Quem faz o quê</h3><div class="sa-sub">Para quem pedir: a Luísa ou a Renata.</div>' + quemFazHtml(null, { aberto: 'so' }) +
-      '<div class="sa-det" style="margin-top:6px">Na dúvida: se é para LER (autos, intimação, ficha) ou organizar, peça à Luísa; se é para ESCREVER qualquer petição, inclusive recurso, peça à Renata.</div>' +
+    abrirJanela('<h3>Quem faz o quê</h3><div class="sa-sub">Todo pedido jurídico vai para a Renata.</div>' + quemFazHtml(null, { aberto: 'so' }) +
+      '<div class="sa-det" style="margin-top:6px">Ler autos, organizar, levantar ou escrever: peça à Renata. Arte ou texto de campanha: é com a Luísa, no Marketing.</div>' +
       '<div class="sa-rod"><button class="btn" type="button" data-sa-fechar>Fechar</button></div>');
   }
 
@@ -288,7 +289,7 @@
   /* ---------- Subir autos ---------- */
   function abrirSubir(alvo, pedido, refazer){
     S.sub = { alvo: alvo, pedido: pedido || null, refazer: refazer || null, tipo: pedido ? 'peca' : 'inteiro', arquivo: null, leitura: null };
-    var rf = refazer || null, agNome = rf ? (rf.agente === 'renata' ? 'Renata' : 'Luísa') : '';
+    var rf = refazer || null, agNome = rf ? 'Renata' : '';
     var agoraOk = rf ? (rf.agente === 'renata' ? agoraRenata().ligado : agora().ligado) : false;
     abrirJanela(
       '<h3>' + (rf ? 'Anexar autos e refazer' : (pedido ? 'Enviar peça' : 'Enviar autos')) + '</h3>' +
@@ -297,7 +298,7 @@
         '<div class="sa-campo"><label for="saRefTxt">O que a ' + agNome + ' deve refazer</label><textarea id="saRefTxt" maxlength="4000" placeholder="Ex.: leia a sentença de 20/11 e refaça os pedidos"></textarea></div>' +
         caixaAgora('saRefAgora', rf.agente, agoraOk) : '') +
       '<div class="sa-sub">' + esc(alvo.cliente || 'Cliente') + (alvo.codigo ? ' · ' + esc(alvo.codigo) : '') + ' · <span class="num-cnj">' + esc(cnj(alvo.numero)) + '</span>' + (window.SagaTribunais && SagaTribunais.icone ? SagaTribunais.icone(alvo.numero,{copiar:true}) : '') + '' +
-        (pedido ? '<br>A Luísa pediu: <b>' + esc(pedido.o_que) + '</b>' : '') + '</div>' +
+        (pedido ? '<br>A Renata pediu: <b>' + esc(pedido.o_que) + '</b>' : '') + '</div>' +
       '<div class="sa-campo"><span>O que é este PDF?</span><div class="sa-escolha" id="saTipo"><button type="button" data-t="inteiro"' + (pedido ? '' : ' class="active"') + '>Autos inteiros</button><button type="button" data-t="peca"' + (pedido ? ' class="active"' : '') + '>Uma peça ou parte</button></div></div>' +
       '<div id="saPecaCampos"' + (pedido ? '' : ' hidden') + '><div class="sa-campo"><label for="saPecaData">Data da peça (se souber)</label><input type="date" id="saPecaData"></div>' +
         '<div class="sa-campo"><label for="saPecaDesc">Descrição da peça</label><input type="text" id="saPecaDesc" maxlength="300" placeholder="Ex.: intimação de 25/11 sobre o cálculo" value="' + esc(pedido ? pedido.o_que : '') + '"></div></div>' +
@@ -340,7 +341,7 @@
       var h = '<div><b>' + pags.length + ' páginas lidas</b>' + (r.paginas_imagem ? ' (' + r.paginas_imagem + ' escaneadas, lidas pela imagem: os números podem ter erro)' : '') + '. ' +
         idx.length + ' peças no índice: ' + esc(Object.keys(tiposCont).slice(0, 8).map(function(k){ return k + ' ' + tiposCont[k]; }).join(', ')) + '.</div>';
       if(r.cortado) h += '<div class="sa-aviso">O PDF tem mais de ' + MAX_PAG + ' páginas: só as primeiras ' + MAX_PAG + ' foram lidas. Divida o PDF no Editor de PDF e envie em partes.</div>';
-      if(vazias > pags.length * 0.3) h += '<div class="sa-aviso">' + vazias + ' páginas ficaram com pouco texto legível. A Luísa vai avisar se faltar algo.</div>';
+      if(vazias > pags.length * 0.3) h += '<div class="sa-aviso">' + vazias + ' páginas ficaram com pouco texto legível. A Renata vai avisar se faltar algo.</div>';
       if(conf.confere === 'sim') h += '<div style="margin-top:6px"><span class="sa-selo ok">Número do processo conferido no PDF</span></div>';
       else if(conf.confere === 'nao') h += '<div class="sa-erro"><b>Atenção: o número encontrado no PDF é ' + esc(cnj(conf.lido)) + '</b>, diferente deste processo (' + esc(cnj(S.sub.alvo.numero)) + '). Confira se escolheu o arquivo certo.' +
         '<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="saConfirmo"> Conferi: o PDF é deste processo (ex.: autos de recurso ou de origem)</label></div>';
@@ -383,16 +384,16 @@
       var cTexto = alvo.processo_id + '/autos/' + docId + '.json.gz';
       var up2 = await sb().storage.from(BUCKET).upload(cTexto, tx, { contentType: 'application/gzip', upsert: true });
       if(up2.error) throw new Error('o PDF ficou na pasta, mas o texto lido não foi guardado: ' + erroTxt(up2.error));
-      progresso('Mandando para a Luísa…', 0.9);
+      progresso('Mandando para a Renata…', 0.9);
       var rg = await sb().rpc('autos_envio_registrar', { p_processo: alvo.processo_id, p_documento: docId, p_tipo: s.tipo, p_texto_caminho: cTexto,
         p_paginas: L.paginas.length, p_paginas_imagem: L.paginas_imagem, p_metodo: L.metodo, p_numero_lido: L.conf.lido, p_numero_confere: L.conf.confere,
         p_indice: L.indice, p_peca_data: pecaData, p_peca_descricao: pecaDesc || null, p_pedido: s.pedido ? s.pedido.id : null, p_confirmo_numero: confirmo });
-      if(rg.error) throw new Error('o PDF ficou na pasta, mas não entrou na fila da Luísa: ' + erroTxt(rg.error));
+      if(rg.error) throw new Error('o PDF ficou na pasta, mas não entrou na fila da Renata: ' + erroTxt(rg.error));
       if(s.refazer){
         progresso('Mandando refazer…', 0.95);
         var ax = await sb().rpc('agente_entrega_anexar_autos', { p_entrega: s.refazer.id, p_envio: rg.data.id, p_texto: refTxt });
         if(ax.error) throw new Error('os autos foram guardados, mas o pedido de refazer não foi gravado: ' + erroTxt(ax.error) + ' (tente de novo pelo botão do cartão)');
-        var d = ax.data || {}, quem = d.agente === 'renata' ? 'Renata' : 'Luísa', ch = null;
+        var d = ax.data || {}, quem = 'Renata', ch = null;
         progresso('Pronto.', 1); S.ocupado = false; fecharJanela();
         if(refAgora){
           if(d.chamar === 'renata' && d.peca_id) ch = await chamarAgente({ peca_id: d.peca_id });
@@ -406,7 +407,7 @@
       }
       progresso('Pronto.', 1);
       S.ocupado = false; fecharJanela();
-      toast('Autos guardados na pasta do cliente e na fila da Luísa.' + (agora().ligado && agora().pode_chamar ? ' Toque em "Analisar agora" para ela começar já.' : ''), 'success');
+      toast('Autos guardados na pasta do cliente e na fila da Renata.' + (agora().ligado && agora().pode_chamar ? ' Toque em "Analisar agora" para ela começar já.' : ''), 'success');
       if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
     }catch(e){
       S.ocupado = false; $('saEnviar').disabled = false;
@@ -437,7 +438,7 @@
   }
 
   /* ---------- "Fazer agora" com FILA (bloco 535, 02/12/2026): uma por vez por agente; ocupada = entra na fila ---------- */
-  function nomeAg(a){ return a === 'renata' ? 'Renata' : 'Luísa'; }
+  function nomeAg(a){ return 'Renata'; } /* 15/12/2026: todo "Fazer agora" é da Renata */
   function caixaAgora(id, quem, ligado){
     if(ligado === false) return '<div class="sa-det" style="margin-top:6px">O "Fazer agora" da ' + nomeAg(quem) + ' não está ligado: ela faz na rodada normal.</div>';
     return '<label class="sa-det sa-agora-cx" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="' + id + '" style="height:auto;margin-top:2px">' +
@@ -464,7 +465,7 @@
       return '<span class="sa-fila-ag">' + h + '</span>';
     }
     var perto = d.limite && d.hoje >= d.limite - 3;
-    return '<div class="sa-fila" role="status">' + um('luisa') + um('renata') +
+    return '<div class="sa-fila" role="status">' + um('renata') +
       '<span class="sa-fila-lim' + (perto ? ' perto' : '') + '">Chamadas hoje: ' + esc(d.hoje) + ' de ' + esc(d.limite) + (perto ? (d.hoje >= d.limite ? ' (limite atingido: o resto fica para a rodada normal)' : ' (perto do limite)') : '') + '</span></div>';
   }
   async function atualizarFila(){
@@ -483,7 +484,7 @@
   /* ---------- configurar (só o administrador) ---------- */
   function abrirConfigRenata(){
     var a = agoraRenata();
-    abrirJanela('<h3>Fazer agora: Renata</h3><div class="sa-sub">O "Fazer agora" do pedido de peça chama a tarefa da Renata no Claude na hora. Cole aqui o <b>endereço</b> (Fire URL) e a <b>chave</b> do gatilho de API da tarefa da Renata (no Claude: a tarefa > Adicionar gatilho > API > Gerar chave). A chave fica no cofre do SAGA; aqui só aparecem os 4 últimos caracteres. O limite de chamadas por dia é o mesmo da Luísa (as duas somadas).</div>' +
+    abrirJanela('<h3>Fazer agora: Renata</h3><div class="sa-sub">O "Fazer agora" e o "Analisar agora" chamam a tarefa da Renata no Claude na hora. Cole aqui o <b>endereço</b> (Fire URL) e a <b>chave</b> do gatilho de API da tarefa da Renata (no Claude: a tarefa > Adicionar gatilho > API > Gerar chave). A chave fica no cofre do SAGA; aqui só aparecem os 4 últimos caracteres. O limite de chamadas por dia é o geral do "Fazer agora".</div>' +
       '<div class="sa-campo"><label for="saCfRUrl">Endereço para chamar a Renata</label><input type="text" id="saCfRUrl" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_.../fire"' + (a.rotina ? ' value="https://api.anthropic.com/v1/claude_code/routines/' + esc(a.rotina) + '/fire"' : '') + '></div>' +
       '<div class="sa-campo"><label for="saCfRToken">Chave' + (a.token_final ? ' (guardada: termina em ' + esc(a.token_final) + '; deixe vazio para manter)' : '') + '</label><input type="password" id="saCfRToken" autocomplete="off"></div>' +
       '<div class="sa-campo"><span>Situação</span><div class="sa-escolha" id="saCfRLig"><button type="button" data-l="1"' + (a.ligado_cfg ? ' class="active"' : '') + '>Ligado</button><button type="button" data-l="0"' + (a.ligado_cfg ? '' : ' class="active"') + '>Desligado</button></div></div>' +
@@ -592,17 +593,17 @@
     f.querySelector('#saForaRes').innerHTML = '';
     var env = envioDe(alvo.processo_id), aberto = env && ['na_fila', 'analisando', 'proposta', 'ajustar', 'erro'].indexOf(env.situacao) >= 0;
     f.querySelector('#saForaEsc').innerHTML = '<div class="sa-sub" style="margin-top:10px"><b>' + esc(rotulo(alvo)) + '</b>' +
-      (aberto ? '<br>Este processo já tem autos com a Luísa: ' + seloEnvio(env) : '') + '</div>' +
+      (aberto ? '<br>Este processo já tem autos com a Renata: ' + seloEnvio(env) : '') + '</div>' +
       quemFazHtml(null) +
       '<div class="sa-opcoes">' +
-        '<button class="btn" type="button" data-op="autos"><b>Enviar autos para a Luísa analisar</b><br><span class="sa-det">Autos inteiros ou uma peça; a análise (resumo e estratégia) vai para Para aprovar.</span></button>' +
-        '<button class="btn" type="button" data-op="peca"><b>Pedir uma peça à Renata</b><br><span class="sa-det">Já entra liberada (pedido seu); pode chamar a Renata na hora. A petição passa pela Luísa e vai para Para aprovar.</span></button>' +
-        '<button class="btn" type="button" data-op="livre"><b>Pedido livre à Luísa</b><br><span class="sa-det">Ex.: atualizar o resumo, conferir algo, levantar o que falta. Pode chamar na hora.</span></button>' +
+        '<button class="btn" type="button" data-op="autos"><b>Enviar autos para a Renata analisar</b><br><span class="sa-det">Autos inteiros ou uma peça; a análise (resumo e estratégia) vai para Para aprovar.</span></button>' +
+        '<button class="btn" type="button" data-op="peca"><b>Pedir uma peça à Renata</b><br><span class="sa-det">Já entra liberada (pedido seu); pode chamar a Renata na hora. A petição passa pela conferência automática e vai para Para aprovar.</span></button>' +
+        '<button class="btn" type="button" data-op="livre"><b>Pedido livre à Renata</b><br><span class="sa-det">Ex.: atualizar o resumo, conferir algo, levantar o que falta. Pode chamar na hora.</span></button>' +
       '</div><div id="saForaForm"></div>';
     f.querySelector('.sa-opcoes').addEventListener('click', function(e){
       var b = e.target.closest('[data-op]'); if(!b) return;
       f.querySelectorAll('.sa-opcoes [data-op]').forEach(function(x){ x.classList.toggle('active', x === b); });
-      quemSugerir(f, b.dataset.op === 'peca' ? 'renata' : 'luisa');
+      quemSugerir(f, 'renata');
       if(b.dataset.op === 'autos'){ fecharJanela(); abrirSubir(alvo); return; }
       formFora(f, alvo, b.dataset.op);
     });
@@ -613,12 +614,12 @@
       ? '<div class="sa-campo"><label for="saFPeca">Peça</label><select id="saFPeca">' + Object.keys(PECAS).map(function(k){ return '<option value="' + k + '">' + PECAS[k] + '</option>'; }).join('') + '</select></div>' +
         '<div class="sa-campo"><label for="saFTit">Título</label><input type="text" id="saFTit" maxlength="200" placeholder="Ex.: Manifestação sobre o cálculo da União"></div>'
       : '') +
-      '<div class="sa-campo"><label for="saFTxt">' + (op === 'peca' ? 'O que a petição deve pedir (instrução para a Renata)' : 'O que a Luísa deve fazer') + '</label><textarea id="saFTxt" maxlength="4000"></textarea></div>' +
+      '<div class="sa-campo"><label for="saFTxt">' + (op === 'peca' ? 'O que a petição deve pedir (instrução para a Renata)' : 'O que a Renata deve fazer') + '</label><textarea id="saFTxt" maxlength="4000"></textarea></div>' +
       '<div class="sa-campo"><label for="saFPrazo">Prazo (opcional)</label><input type="date" id="saFPrazo"></div>' +
-      (op === 'livre' ? caixaAgora('saFAgora', 'luisa', agora().ligado) : '') +
+      (op === 'livre' ? caixaAgora('saFAgora', 'renata', agora().ligado) : '') +
       (op === 'peca' ? caixaAgora('saFAgora', 'renata', agoraRenata().ligado) : '') +
       '<div id="saFAviso"></div><div class="sa-res" id="saFRes"></div>' +
-      '<div class="sa-rod"><button class="btn btn-ouro" type="button" id="saFOk">' + (op === 'peca' ? 'Mandar para a Renata' : 'Mandar para a Luísa') + '</button></div>';
+      '<div class="sa-rod"><button class="btn btn-ouro" type="button" id="saFOk">' + (op === 'peca' ? 'Mandar para a Renata' : 'Mandar para a Renata') + '</button></div>';
     box.querySelector('#saFOk').addEventListener('click', async function(){
       var ok = this, txt = box.querySelector('#saFTxt').value.trim(), prazo = box.querySelector('#saFPrazo').value || null, res = box.querySelector('#saFRes');
       if(!txt){ res.innerHTML = '<div class="sa-erro">Escreva o que precisa ser feito.</div>'; return; }
@@ -635,14 +636,14 @@
             await chamar({ peca_id: r.data.id }, 'renata');
           }
         } else {
-          var r2 = await sb().rpc('agente_pedido_criar', { p_agente: 'luisa', p_tipo: 'levantamento', p_modelo: 'livre', p_titulo: null, p_texto: txt,
+          var r2 = await sb().rpc('agente_pedido_criar', { p_agente: 'renata', p_tipo: 'levantamento', p_modelo: 'livre', p_titulo: null, p_texto: txt,
             p_filtro: { processos: [alvo.processo_id] }, p_prazo: prazo, p_processo: alvo.processo_id });
           if(r2.error) throw r2.error;
           var chamar = box.querySelector('#saFAgora') && box.querySelector('#saFAgora').checked;
           S.ocupado = false; fecharJanela();
-          toast('Pedido feito à Luísa: ' + ((r2.data && r2.data.titulo) || 'pedido livre') + '. A resposta chega em Para aprovar > Levantamentos.', 'success');
+          toast('Pedido feito à Renata: ' + ((r2.data && r2.data.titulo) || 'pedido livre') + '. A resposta chega em Para aprovar > Levantamentos.', 'success');
           if(chamar){
-            await chamar({ pedido_id: r2.data.id }, 'luisa');
+            await chamar({ pedido_id: r2.data.id }, 'renata');
           }
         }
         if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
@@ -669,23 +670,23 @@
       return true;
     }
     if((b = e.target.closest('[data-sa-agora]'))){
-      b.disabled = true; var txt = b.textContent; b.textContent = 'Chamando a Luísa…';
+      b.disabled = true; var txt = b.textContent; b.textContent = 'Chamando a Renata…';
       analisarAgora(b.dataset.saAgora, 'analisar').then(async function(r){
         b.disabled = false; b.textContent = txt;
-        avisoChamada(r, 'luisa');
+        avisoChamada(r, 'renata');
         if(window.SagaAutos.aoMudar) await window.SagaAutos.aoMudar();
       });
       return true;
     }
     if((b = e.target.closest('[data-sa-cancelar]'))){
       var id = b.dataset.saCancelar;
-      abrirMotivo('Tirar da análise', 'Sai da fila da Luísa e o arquivo é apagado do SAGA (os autos não ficam guardados).', 'Motivo', async function(t){
+      abrirMotivo('Tirar da análise', 'Sai da fila da Renata e o arquivo é apagado do SAGA (os autos não ficam guardados).', 'Motivo', async function(t){
         var r = await sb().rpc('autos_envio_cancelar', { p_envio: id, p_motivo: t }); return r.error ? 'Não foi possível cancelar a análise: ' + erroTxt(r.error) : null; });
       return true;
     }
     if((b = e.target.closest('[data-sa-dispensar-pedido]'))){
       var pid = b.dataset.saDispensarPedido;
-      abrirMotivo('Dispensar o pedido da Luísa', 'O pedido sai da lista; ela fica sabendo pelo motivo.', 'Motivo', async function(t){
+      abrirMotivo('Dispensar o pedido', 'O pedido sai da lista; ela fica sabendo pelo motivo.', 'Motivo', async function(t){
         var r = await sb().rpc('autos_pedido_dispensar', { p_pedido: pid, p_motivo: t }); return r.error ? 'Não foi possível dispensar o pedido: ' + erroTxt(r.error) : null; });
       return true;
     }
@@ -704,7 +705,7 @@
   async function anexarERefazer(alvo, entrega, aoTerminar){
     estilo();
     if(!S.dados) await carregar();
-    abrirSubir(alvo, null, { id: entrega.id, titulo: entrega.titulo, agente: /renata|redator/.test(String(entrega.agente || '')) ? 'renata' : 'luisa', aoTerminar: aoTerminar });
+    abrirSubir(alvo, null, { id: entrega.id, titulo: entrega.titulo, agente: 'renata', aoTerminar: aoTerminar });
   }
   window.SagaAutos = { caixaAgora: caixaAgora, chamar: chamar, avisoChamada: avisoChamada, montarFila: montarFila, atualizarFila: atualizarFila, quemFazHtml: quemFazHtml, quemSugerir: quemSugerir, quemAvisoTexto: quemAvisoTexto, abrirQuemFaz: abrirQuemFaz, carregar: carregar, htmlTopo: htmlTopo, anexarERefazer: anexarERefazer, seloLinha: seloLinha, botoesLinha: botoesLinha, clique: clique,
     analisarAgora: analisarAgora, envioDe: envioDe, aoMudar: null, _montarIndice: montarIndice, _conferirNumero: conferirNumero };
