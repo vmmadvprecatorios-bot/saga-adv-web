@@ -11,6 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-15',versao:'',itens:[
+  'Administração: nova aba "Desenvolvimento", com o acompanhamento do que já foi feito, do que está em andamento e do que falta no SAGA (só para o administrador).',
+  'Na aba, cada etapa tem área do sistema, situação, o que falta e o histórico de mudanças, em lista, em quadro (arrastar muda a situação) ou em linha do tempo.',
+  'Filtros por área, situação e busca, que voltam como estavam ao trocar de tela.'
+]},
 {d:'2026-12-14',versao:'202612150139',itens:[
   'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',
   'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
