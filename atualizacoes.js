@@ -11,7 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-15',versao:'',itens:[
+{d:'2026-12-15',versao:'202612151157',itens:[
+  'Ponto: o ponto passa a valer de vez no SAGA, contando desde 23/11/2026; a planilha antiga deixa de ser usada.',
+  'Ponto: dias antes de 23/11 aparecem como "Sem controle": as batidas continuam à vista, mas não contam saldo, falta nem banco de horas.',
+  'Ponto: o banco de horas de novembro foi refeito a partir de 23/11 e o fechamento de dezembro já sai com a conta nova.',
+  'Relatórios do ponto: saiu o aviso amarelo de "fase de transição" da tela e do PDF.',
   'Administração: nova aba "Desenvolvimento", com o acompanhamento do que já foi feito, do que está em andamento e do que falta no SAGA (só para o administrador).',
   'Na aba, cada etapa tem área do sistema, situação, o que falta e o histórico de mudanças, em lista, em quadro (arrastar muda a situação) ou em linha do tempo.',
   'Filtros por área, situação e busca, que voltam como estavam ao trocar de tela.'

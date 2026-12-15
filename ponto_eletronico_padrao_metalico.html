@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612150139"></script>
+<script src="saga_guard.js?v=202612151157"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -252,7 +252,7 @@ tr.apagado td{color:var(--muted)}
   #roscasMeuPonto .centro .n{font-size:15px}
 .ap-apelido{width:100%;min-width:160px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--text);font:inherit;font-size:12.5px}.ap-apelido:focus{outline:none;border-color:var(--gold)}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612150139">
+<link rel="stylesheet" href="saga_tema.css?v=202612151157">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -469,7 +469,7 @@ tr.apagado td{color:var(--muted)}
     <div class="secao-titulo" style="margin-top:22px">Configurações do ponto</div>
     <div class="panel" style="max-width:900px">
       <div class="grid3">
-        <div class="campo"><label>Início da contagem</label><input id="cfInicio" type="date"></div>
+        <div class="campo"><label title="Dias antes desta data ficam &quot;Sem controle&quot;: as batidas ficam guardadas, mas não contam saldo, falta nem banco de horas">Início da contagem</label><input id="cfInicio" type="date"></div>
         <div class="campo"><label>Tolerância de atraso (min)</label><input id="cfTol" type="number" min="0" max="60"></div>
         <div class="campo"><label>Ocorrências para alerta no mês</label><input id="cfLimite" type="number" min="1" max="31"></div>
         <div class="campo"><label>Alerta de intervalo sem atividade (min)</label><input id="cfIntervalo" type="number" min="5" max="240"></div>
@@ -484,7 +484,7 @@ tr.apagado td{color:var(--muted)}
         <div class="campo"><label>E-mails extras no fechamento (ex.: contadora)</label><input id="cfExtras"></div>
       </div>
       <label class="chk"><input type="checkbox" id="cfLocal"> Exigir que a marcação seja feita no escritório (pela internet do escritório ou pela localização; fora dele, só com home office aprovado)</label>
-      <label class="chk so-admin" style="display:none"><input type="checkbox" id="cfAparelho"> Exigir computador autorizado: o ponto só vale num computador autorizado (Ponto &gt; Acessos &gt; Internets e computadores), na internet do escritório, pela localização no raio ou com home office. A Diretoria e o administrador nunca travam. <b>Deixe desligado na fase de transição.</b></label>
+      <label class="chk so-admin" style="display:none"><input type="checkbox" id="cfAparelho"> Exigir computador autorizado: o ponto só vale num computador autorizado (Ponto &gt; Acessos &gt; Internets e computadores), na internet do escritório, pela localização no raio ou com home office. A Diretoria e o administrador nunca travam.</label>
       <div class="so-admin" id="cfLoginBloco" style="display:none">
         <div class="secao-titulo" style="margin-top:16px">Login diário da equipe</div>
         <p class="sub" style="margin:0 0 8px">Todo dia cada colaborador entra com e-mail e senha e depois bate o ponto. O administrador geral e as pessoas marcadas abaixo nunca caem nem são barrados (só a expiração normal de segurança). Cada saída fica no Registro de atividades e em Ponto &gt; Acessos.</p>
@@ -681,13 +681,13 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612150139"></script>
-<script src="saga_texto.js?v=202612150139"></script>
-<script src="saga_ponto_relatorios.js?v=202612150139"></script>
+<script src="saga_ui.js?v=202612151157"></script>
+<script src="saga_texto.js?v=202612151157"></script>
+<script src="saga_ponto_relatorios.js?v=202612151157"></script>
 <script>if(window.SagaTexto){['atDesc','jDesc'].forEach(function(i){var e=document.getElementById(i);if(e)SagaTexto.ligar(e);});}</script>
-<script src="ponto_calculo.js?v=202612150139"></script>
-<script src="saga_roscas.js?v=202612150139"></script>
-<script src="saga_pdf.js?v=202612150139"></script>
+<script src="ponto_calculo.js?v=202612151157"></script>
+<script src="saga_roscas.js?v=202612151157"></script>
+<script src="saga_pdf.js?v=202612151157"></script>
 <script>
 /* =====================================================================
    PONTO ELETRONICO (modelo da planilha "Painel do Ponto VMMADV")
@@ -1350,7 +1350,8 @@ async function processarMesBanco(c,k,opc){
   if(opc.forcar||fecharAuto){
     var ate=opc.ate&&opc.ate<fechKey?opc.ate:fechKey;
     calc=await dadosMes(c,p.a,p.m);
-    var ant=bancoDe(c.id,mesAnterior(k));
+    // Mês anterior todo antes do "Início da contagem" não traz saldo (15/12/2026: o ponto vale no SAGA desde 23/11)
+    var ant=mesConta(mesAnterior(k))?bancoDe(c.id,mesAnterior(k)):null;
     var carga=PC.jornadaDoDia(colabCalc(c),jornadasDe(c.id),ate).carga||0;
     var f=PC.fechamento(calc.dias,k+'-01',ate,ant&&ant.transportar!==null?ant.transportar:0,carga);
     var g=await _sb.rpc('ponto_gravar_fechamento',{p_colab:c.id,p_mes:k,p_anterior:Math.round(f.anterior),p_periodo:Math.round(f.periodo),p_total:Math.round(f.total),p_descontar:Math.round(f.descontar),p_compensar:Math.round(f.compensar),p_excedente:Math.round(f.excedente)});
@@ -1426,7 +1427,7 @@ function renderBancoMeu(){
   var el=document.getElementById('bancoMeu'),c=state.meuColab;
   if(!c||!colabComBanco(c)||!state.mesCalc){el.style.display='none';return;}
   el.style.display='';
-  var k=state.hoje.slice(0,7),fechKey=fechKeyDe(k),b=bancoDe(c.id,k),ant=bancoDe(c.id,mesAnterior(k));
+  var k=state.hoje.slice(0,7),fechKey=fechKeyDe(k),b=bancoDe(c.id,k),ant=mesConta(mesAnterior(k))?bancoDe(c.id,mesAnterior(k)):null;
   var antV=ant&&ant.transportar!==null?ant.transportar:0,itens;
   if(b&&dataLocalDe(b.fechado_em)>=fechKey){
     itens=[['Saldo trazido do mês anterior',saldoTxt(b.saldo_anterior)],['Saldo de 1º a '+fechKey.slice(8),saldoTxt(b.saldo_periodo)],['Saldo total no fechamento',saldoTxt(b.saldo_total)],
@@ -2691,6 +2692,6 @@ async function init(){
 }
 init().catch(function(e){showToast('Não foi possível abrir o ponto: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
-<script src="saga_ponto_afastamentos.js?v=202612150139"></script>
+<script src="saga_ponto_afastamentos.js?v=202612151157"></script>
 </body>
 </html>

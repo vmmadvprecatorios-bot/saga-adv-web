@@ -218,7 +218,9 @@ window.SagaPontoRelatorios=(function(){
     var dados=await coletarMes(k);
     var b=await C.sb.from('ponto_banco_horas').select('colaborador_id,mes,transportar,fechado_em,descontar,compensar').in('mes',[mesAnterior(k),k]);
     if(b.error)throw new Error('não deu para ler o banco de horas: '+((window.sagaErroBanco?window.sagaErroBanco(b.error):b.error.message)||'erro'));
-    var ant={},gravado={};(b.data||[]).forEach(function(r){if(r.mes===k)gravado[r.colaborador_id]=r;else ant[r.colaborador_id]=r;});
+    // Mês anterior todo antes do "Início da contagem" não traz saldo (15/12/2026: o ponto vale no SAGA desde 23/11)
+    var ini=C.state.cfg&&C.state.cfg.inicio_contagem,pa=partesMes(mesAnterior(k)),antConta=!ini||(mesAnterior(k)+'-'+('0'+PC.diasNoMes(pa.a,pa.m)).slice(-2))>=ini;
+    var ant={},gravado={};(b.data||[]).forEach(function(r){if(r.mes===k)gravado[r.colaborador_id]=r;else if(antConta)ant[r.colaborador_id]=r;});
     var equipe=[],diretoria=[],desc=0,comp=0,alerta=[],descontar=[],out=[],lim=C.state.cfg.limite_alerta,nGravados=0;
     dados.forEach(function(x){
       if(x.livre){var s0=PC.somarPeriodo(x.calc.dias,k+'-01',fk);if(s0.trab)diretoria.push(['<b>'+esc(x.c.nome)+'</b>',String(s0.diasTrab),hmT(s0.trab)]);return;}
@@ -254,7 +256,6 @@ window.SagaPontoRelatorios=(function(){
 
   /* ---------- tela ---------- */
   var CSS='#aba-relponto .pr-barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}'+
-    '#aba-relponto .pr-transicao{border:1px solid color-mix(in srgb,#f59e0b 55%,transparent);background:color-mix(in srgb,#f59e0b 10%,var(--panel));color:var(--text);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:12.5px}'+
     '#aba-relponto .pr-erro{border:1px solid color-mix(in srgb,#e5484d 55%,transparent);background:color-mix(in srgb,#e5484d 9%,var(--panel));color:var(--text);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:12.5px}'+
     '#prConteudo{transition:opacity .28s cubic-bezier(.22,.78,.25,1)}#prConteudo.carregando{opacity:.45}html.saga-sem-movimento #prConteudo{transition:none}'+
     '#prConteudo .pr-cab h3{margin:0;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--text)}#prConteudo .pr-cab .sub{margin:2px 0 12px}'+
@@ -284,8 +285,7 @@ window.SagaPontoRelatorios=(function(){
     if(montado)return;montado=true;
     var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
     var aba=document.getElementById('aba-relponto');
-    aba.innerHTML='<div class="pr-transicao" role="note"><b>Fase de transição:</b> a planilha do Google é a que vale; faltas e saldos daqui ainda não são reais.</div>'+
-      '<div class="pr-barra">'+
+    aba.innerHTML='<div class="pr-barra">'+
         '<div class="pills" id="prModo" role="tablist" aria-label="Tipo de relatório"><button class="pill" data-modo="dia" type="button">Diário</button><button class="pill" data-modo="semana" type="button">Semanal</button><button class="pill" data-modo="mes" type="button">Fechamento do mês</button></div>'+
         '<div class="nav-mes"><button class="btn-secondary btn-sm" id="prAnt" type="button" aria-label="Anterior">‹</button><b id="prTitulo"></b><button class="btn-secondary btn-sm" id="prProx" type="button" aria-label="Próximo">›</button></div>'+
         '<input type="date" id="prData" aria-label="Escolher o dia" style="max-width:160px"><input type="month" id="prMes" aria-label="Escolher o mês" style="max-width:160px;display:none">'+
@@ -340,8 +340,8 @@ window.SagaPontoRelatorios=(function(){
   }
   function pdf(){
     if(!ultimo){if(C.toast)C.toast('Nada para salvar em PDF neste período.','error');return;}
-    window.SagaPdf.imprimir({titulo:ultimo.titulo,subtitulo:ultimo.sub+' · Fase de transição: a planilha do Google é a que vale',arquivo:ultimo.arquivo,paisagem:true,css:CSS_PDF,
-      paginas:['<div class="obs"><b>Fase de transição:</b> a planilha do Google é a que vale; faltas e saldos daqui ainda não são reais.</div>'+ultimo.corpo]});
+    window.SagaPdf.imprimir({titulo:ultimo.titulo,subtitulo:ultimo.sub,arquivo:ultimo.arquivo,paisagem:true,css:CSS_PDF,
+      paginas:[ultimo.corpo]});
   }
   function iniciar(ctx){C=ctx;PC=window.PontoCalculo;}
   return {iniciar:iniciar,mostrar:mostrar,_teste:{inicioSemana:inicioSemana,mesPadrao:function(){return mesPadrao();}}};
