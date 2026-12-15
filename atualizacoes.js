@@ -16,6 +16,12 @@ window.SAGA_ATUALIZACOES=[
   'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
   'Saúde do sistema: cartão novo que mostra se os relatórios diários saíram na hora.',
   'Colaboradores, Painel geral e Agenda: o perfil de cada pessoa da equipe aparece com o cargo certo.',
+  'Ponto: o botão de cada dia volta a mostrar quantas atividades a pessoa fez (ex.: "600 atividades") em todos os dias do mês; nos meses de muito trabalho os últimos dias apareciam só como "Abrir".',
+  'Ponto: o relatório do dia mostra todas as atividades, mesmo quando passam de mil no mesmo dia; se a contagem falhar, o motivo aparece em vermelho.',
+  'Ponto > Equipe: o relatório do dia aberto do painel do mês da pessoa abre na frente; ao fechar, volta para o painel do mês.',
+  'Intimações: a classificação que aparece no cartão e na janela da intimação passa a se chamar "Triagem".',
+  'Para aprovar: a triagem, a análise dos autos, os levantamentos e os relatórios ao cliente ficam com a mesma responsável; a coluna e os pedidos foram simplificados.',
+  'Para aprovar: as petições passam por uma conferência automática do sistema (nome, número do processo, partes, campos vazios, valores e timbrado) antes de chegar para aprovação, com o selo "Conferida pelo sistema".',
   'Quem foi desligado do escritório não aparece mais para escolher em nenhum menu (responsável, compartilhar, marcar com @, membros do Chat, filtros para atribuir).',
   'O que essa pessoa já escreveu ou fez continua com o nome dela, marcado "(saiu)": comentários, mensagens do Chat e tarefas antigas.',
   'Tarefa antiga de quem saiu não muda mais de dono sozinha ao ser editada: continua com ela até alguém escolher outra pessoa.'

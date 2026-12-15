@@ -279,7 +279,7 @@ function desenhar(){
   var d=A.dados;
   if(window.SagaAutos)h+=SagaAutos.htmlTopo();
   if(!A.trib&&!A.busca&&(d.restante_hoje||0)===0)h+='<div class="aviso"><b>O lote de hoje foi concluído</b> ('+plural(d.baixados_hoje||0,'processo baixado','processos baixados')+', limite '+d.limite_dia+' por dia). A fila continua amanhã. Para baixar mais processos hoje, o administrador pode aumentar o limite.</div>';
-  h+=grupo('lote','Lote de hoje','Primeiros processos da fila, até o limite do dia. Copie os números, baixe os autos no tribunal e clique em "Enviar autos". A Luísa faz a análise, e a proposta aparece em "Para aprovar".',lote,true,false);
+  h+=grupo('lote','Lote de hoje','Primeiros processos da fila, até o limite do dia. Copie os números, baixe os autos no tribunal e clique em "Enviar autos". A Renata faz a análise, e a proposta aparece em "Para aprovar".',lote,true,false);
   h+=grupo('baixados','Baixados: aguardando a análise','Autos enviados por esta tela ou salvos na pasta 01 Entrada do computador. Eles saem da lista quando a análise é aprovada ou a ficha do agente chega ao SAGA.',baix,false,false);
   [1,2,3,4,5].forEach(function(f){
     var lf=resto.filter(function(x){return x.faixa===f;});

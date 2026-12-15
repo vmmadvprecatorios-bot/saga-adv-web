@@ -18,6 +18,8 @@
   function esc(v){ return window.sagaEsc ? window.sagaEsc(v) : String(v == null ? '' : v).replace(/[&<>"'`]/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
   function erroTxt(e){ return (window.sagaErroBanco ? window.sagaErroBanco(e) : (e && e.message)) || 'erro desconhecido'; }
   function dBR(d){ if(!d) return ''; var s = String(d).slice(0, 10).split('-'); return s.length === 3 ? s[2] + '/' + s[1] + '/' + s[0] : String(d); }
+  /* 15/12/2026: entrega antiga da Luísa mostra o nome dela; o resto é da Renata */
+  function quemFez(e){ return /^(triagem|luisa|manutencao|coordenador)$/.test(String((e && e.agente) || '')) ? 'Luísa' : 'Renata'; }
   function dhBR(d){ if(!d) return ''; var x = new Date(d); if(isNaN(x)) return ''; return x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
   function semAc(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function fmtCnj(n){ return window.sagaFmt && sagaFmt.cnj ? sagaFmt.cnj(n) : (n || ''); }
@@ -28,7 +30,7 @@
   var PECA_NOME = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso', outra: 'Petição' };
   var PECA_AG = ['na_fila', 'em_preparo', 'em_revisao', 'revisao_ajustar', 'ajustar', 'erro'];
 
-  var C = { msgLim: {}, listaY: 0, visao: 'casos', graf: null, on: true, n: 'espera', caso: null, casos: {}, sem: [], ajuste: [], decididas: [], recados: [], autos: [], erros: [], busca: '', menu: null, carregando: false, vez: 0, para: 'luisa' };
+  var C = { msgLim: {}, listaY: 0, visao: 'casos', graf: null, on: true, n: 'espera', caso: null, casos: {}, sem: [], ajuste: [], decididas: [], recados: [], autos: [], erros: [], busca: '', menu: null, carregando: false, vez: 0, para: 'renata' };
   try{ if(localStorage.getItem(MODO_KEY) === 'antigo') C.on = false; var vv = localStorage.getItem('saga-aprovar-visao'); if(vv === 'lista' || vv === 'quadro') C.visao = vv; }catch(e){}
   try{ var q = new URLSearchParams(location.search); if(q.get('caso')) C.caso = q.get('caso'); if(q.get('casos')) C.n = q.get('casos'); if(q.get('aba') || q.get('recados')) { if(!q.get('caso')) C.on = C.on && !q.get('aba'); } }catch(e){}
 
@@ -209,7 +211,7 @@
     var est = { autos: 'x', estrategia: 'p', peticao: 'p', protocolo: 'p', relatorio: 'x' }, txt = {};
     /* Autos */
     var au = c.autos.filter(function(a){ return a.situacao !== 'cancelado' && a.situacao !== 'apoio'; });
-    if(tem(au, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; })){ est.autos = 'g'; txt.autos = 'Luísa lendo os autos'; }
+    if(tem(au, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; })){ est.autos = 'g'; txt.autos = 'Renata lendo os autos'; }
     else if(tem(au, function(a){ return a.situacao === 'erro'; })){ est.autos = 'a'; txt.autos = 'Erro na análise: veja abaixo'; }
     else if(au.length){ est.autos = 'f'; txt.autos = 'Subidos em ' + dBR(au[0].enviado_em); }
     else if(tem(c.pend, function(e){ return e.tipo === 'peca_nao_feita'; })){ est.autos = 'a'; txt.autos = 'A Renata precisa de algo'; }
@@ -218,7 +220,7 @@
     var pendEst = c.pend.filter(function(e){ return e.tipo === 'analise_autos' || e.tipo === 'classificacao_intimacao' || e.tipo === 'classificacao_pedido'; });
     var pecaEsp = c.pecas.filter(function(k){ return k.situacao === 'aguardando_aprovacao'; });
     if(pendEst.length || pecaEsp.length){ est.estrategia = 'a'; txt.estrategia = 'Espera você'; }
-    else if(tem(c.aju, function(e){ return e.tipo === 'analise_autos' || /^classificacao/.test(e.tipo); })){ est.estrategia = 'g'; txt.estrategia = 'Ajuste com a Luísa'; }
+    else if(tem(c.aju, function(e){ return e.tipo === 'analise_autos' || /^classificacao/.test(e.tipo); })){ est.estrategia = 'g'; txt.estrategia = 'Ajuste com a Renata'; }
     else if(c.pecas.length || c.prot.length || tem(c.pend, function(e){ return e.tipo === 'peticao'; }) || tem(c.dec, function(e){ return e.tipo === 'analise_autos' || e.tipo === 'peticao' || /^classificacao/.test(e.tipo); })){ est.estrategia = 'f'; txt.estrategia = 'Aprovada'; }
     else if(tem(c.pecas, pecaEtapaInicial)){ est.estrategia = 'p'; txt.estrategia = 'Deixada para depois'; }
     else txt.estrategia = '—';
@@ -235,9 +237,9 @@
     else txt.protocolo = '—';
     /* Relatório (opcional) */
     if(tem(c.pend, function(e){ return e.tipo === 'relatorio_cliente'; })){ est.relatorio = 'a'; txt.relatorio = 'Pronto para aprovar'; }
-    else if(tem(c.aju, function(e){ return e.tipo === 'relatorio_cliente'; })){ est.relatorio = 'g'; txt.relatorio = 'Ajuste com a Luísa'; }
+    else if(tem(c.aju, function(e){ return e.tipo === 'relatorio_cliente'; })){ est.relatorio = 'g'; txt.relatorio = 'Ajuste com a Renata'; }
     else if(tem(c.dec, function(e){ return e.tipo === 'relatorio_cliente' && e.situacao !== 'reprovado'; })){ est.relatorio = 'f'; txt.relatorio = 'Aprovado'; }
-    else if(tem(c.pedidos, function(q){ return q.tipo === 'relatorio_cliente'; })){ var qr = c.pedidos.filter(function(q){ return q.tipo === 'relatorio_cliente'; })[0]; est.relatorio = qr.situacao === 'erro' ? 'a' : 'g'; txt.relatorio = qr.situacao === 'erro' ? 'Erro no pedido: veja abaixo' : (qr.situacao === 'em_andamento' ? 'Luísa fazendo agora' : 'Pedido à Luísa (na fila)'); }
+    else if(tem(c.pedidos, function(q){ return q.tipo === 'relatorio_cliente'; })){ var qr = c.pedidos.filter(function(q){ return q.tipo === 'relatorio_cliente'; })[0]; est.relatorio = qr.situacao === 'erro' ? 'a' : 'g'; txt.relatorio = qr.situacao === 'erro' ? 'Erro no pedido: veja abaixo' : (qr.situacao === 'em_andamento' ? 'Renata fazendo agora' : 'Pedido à Renata (na fila)'); }
     else txt.relatorio = 'Opcional';
     c.est = est; c.txt = txt;
     c.protEm = null; c.dec.forEach(function(e){ if(e.peca && e.peca.protocolado_em && (!c.protEm || e.peca.protocolado_em > c.protEm)) c.protEm = e.peca.protocolado_em; });
@@ -261,26 +263,26 @@
   }
   function rotPecaAg(k){
     if(!k) return 'Com a Renata';
-    return ({ na_fila: 'Na fila da Renata', em_preparo: 'Renata escrevendo', em_revisao: 'Luísa revisando', revisao_ajustar: 'Renata corrigindo (revisão)', ajustar: 'Renata ajustando', erro: 'Erro: veja abaixo' })[k.situacao] || 'Com a Renata';
+    return ({ na_fila: 'Na fila da Renata', em_preparo: 'Renata escrevendo', em_revisao: 'Na conferência', revisao_ajustar: 'Renata corrigindo (conferência)', ajustar: 'Renata ajustando', erro: 'Erro: veja abaixo' })[k.situacao] || 'Com a Renata';
   }
   function oQueEspera(c, pecaEsp){
     var t = function(tp){ return c.pend.filter(function(e){ return e.tipo === tp; })[0]; };
     var e;
     if((e = t('peticao'))) return { o: 'Ler e aprovar a petição', q: e.agente_nome + (e.criado_em ? ' · ' + dhBR(e.criado_em) : '') };
     if((e = t('peca_nao_feita'))) return { o: 'A Renata precisa de algo para fazer a peça', q: e.titulo };
-    if((e = t('analise_autos'))) return { o: 'Aprovar a estratégia (análise dos autos)', q: 'Luísa · ' + dhBR(e.criado_em) };
+    if((e = t('analise_autos'))) return { o: 'Aprovar a estratégia (análise dos autos)', q: quemFez(e) + ' · ' + dhBR(e.criado_em) };
     if(pecaEsp.length){ var k = pecaEsp[0]; return { o: 'Aprovar a estratégia: ' + (PECA_NOME[k.peca] || 'petição'), q: (k.porque || (k.plano && k.plano.vai_pedir) || 'a Renata espera o seu "Pode fazer"') + (pecaEsp.length > 1 ? ' (+' + (pecaEsp.length - 1) + ')' : '') }; }
-    if((e = t('classificacao_intimacao')) || (e = t('classificacao_pedido'))) return { o: 'Intimação: ' + (e.titulo || 'ver o que a Luísa propõe'), q: 'Luísa · ' + dhBR(e.criado_em) };
-    if((e = t('relatorio_cliente'))) return { o: 'Aprovar o relatório ao cliente', q: 'Luísa · ' + dhBR(e.criado_em) };
+    if((e = t('classificacao_intimacao')) || (e = t('classificacao_pedido'))) return { o: 'Intimação: ' + (e.titulo || 'ver o que a triagem propõe'), q: quemFez(e) + ' · ' + dhBR(e.criado_em) };
+    if((e = t('relatorio_cliente'))) return { o: 'Aprovar o relatório ao cliente', q: quemFez(e) + ' · ' + dhBR(e.criado_em) };
     if(c.pend.length) return { o: c.pend[0].titulo, q: c.pend[0].agente_nome };
     if(c.prot.length) return { o: 'Pasta pronta: protocolar', q: c.prot[0].titulo };
     if(c.retornoFalta) return { o: 'Marcar o retorno do processo', q: 'protocolado em ' + dBR(c.protEm) + '; a data sugerida está no caso' };
     if(c.depois) return { o: 'Deixado para depois', q: (c.pecas.filter(function(k){ return k.situacao === 'depois'; })[0] || {}).titulo || '' };
     var k2 = c.pecas.filter(function(k){ return PECA_AG.indexOf(k.situacao) >= 0; })[0];
     if(k2) return { o: rotPecaAg(k2), q: k2.titulo || '' };
-    if(c.aju.length) return { o: 'Ajuste com a ' + (/renata|redator/.test(c.aju[0].agente || '') ? 'Renata' : 'Luísa'), q: c.aju[0].titulo };
+    if(c.aju.length) return { o: 'Ajuste com a Renata', q: c.aju[0].titulo };
     var a = c.autos.filter(function(x){ return x.situacao === 'na_fila' || x.situacao === 'analisando'; })[0];
-    if(a) return { o: a.situacao === 'analisando' ? 'Luísa analisando os autos' : 'Na fila da Luísa: análise dos autos', q: (a.paginas ? a.paginas + ' páginas · ' : '') + 'subidos ' + dhBR(a.enviado_em) };
+    if(a) return { o: a.situacao === 'analisando' ? 'Renata analisando os autos' : 'Na fila da Renata: análise dos autos', q: (a.paginas ? a.paginas + ' páginas · ' : '') + 'subidos ' + dhBR(a.enviado_em) };
     if(c.pedidos.length) return { o: 'Pedido com a ' + (c.pedidos[0].agente_nome || 'agente'), q: c.pedidos[0].titulo || '' };
     var cv = c.conv.filter(function(x){ return x.aguardando > 0; })[0];
     if(cv) return { o: 'Recado esperando a ' + (cv.agente_nome || 'agente'), q: '' };
@@ -334,14 +336,14 @@
   function htmlTopo(){
     return '<div class="cx-topo" id="cxTopo">' +
       '<button class="btn" type="button" data-cx-menu="mais" aria-haspopup="true" aria-expanded="' + (C.menu === 'mais') + '">Mais ▾</button>' +
-      '<button class="btn btn-ouro" type="button" data-cx-acao="pedir" title="Levantamento, relatório ou documentos: escreva o que quer, escolha a Luísa ou a Renata e, se quiser, os processos">Pedir às agentes</button>' +
+      '<button class="btn btn-ouro" type="button" data-cx-acao="pedir" title="Levantamento, relatório ou documentos: escreva o que quer, para a Renata, e, se quiser, os processos">Pedir às agentes</button>' +
       '<button class="btn" type="button" data-cx-menu="novo" aria-haspopup="true" aria-expanded="' + (C.menu === 'novo') + '">+ Novo caso</button>' +
       (C.menu === 'novo' ? '<div class="cx-menu" role="menu">' +
         '<button type="button" data-cx-acao="subir"><b>Subir autos e pedir a análise</b><span>Vai para Autos para baixar: suba o PDF e toque em "Analisar agora"</span></button>' +
-        '<button type="button" data-cx-acao="pedir"><b>Pedir uma petição, relatório ou levantamento</b><span>Escolha a Luísa ou a Renata, o processo e o que quer</span></button>' +
+        '<button type="button" data-cx-acao="pedir"><b>Pedir uma petição, relatório ou levantamento</b><span>Para a Renata: o processo e o que quer</span></button>' +
         '<button type="button" data-cx-acao="recado"><b>Mandar um recado sem processo</b><span>Pergunta ou orientação geral para as agentes</span></button></div>' : '') +
       (C.menu === 'mais' ? '<div class="cx-menu" role="menu">' +
-        '<button type="button" data-cx-acao="quem"><b>Quem faz o quê</b><span>O que a Luísa e a Renata fazem (e o que nenhuma faz)</span></button>' +
+        '<button type="button" data-cx-acao="quem"><b>Quem faz o quê</b><span>A Renata faz o jurídico; a Luísa, o Marketing (e o que nenhuma faz)</span></button>' +
         '<button type="button" data-cx-acao="concluidos"><b>Concluídos</b><span>Casos sem nada aberto, decididos nos últimos 60 dias</span></button>' +
         '<button type="button" data-cx-acao="recados"><b>Todos os recados <span id="cxNRec" style="display:inline;margin:0;color:var(--gold)"></span></b><span>As conversas com as agentes, de todos os casos</span></button>' +
         '<button type="button" data-cx-acao="relatorio"><b>Relatório das agentes (PDF)</b><span>Rodadas, aprovadas, ajustes e tempo</span></button>' +
@@ -378,11 +380,11 @@
   function etapaAtual(c){ var k = ORDEM_ET.filter(function(x){ return c.est[x] === 'a'; })[0] || ORDEM_ET.filter(function(x){ return c.est[x] === 'g'; })[0]; return k || null; }
   function agenteDoCaso(c){
     if(tem(c.pecas, function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }) || tem(c.aju, function(e){ return /renata|redator/.test(e.agente || ''); }) || tem(c.pedidos, function(q){ return /renata|redator/.test(q.agente || ''); })) return 'renata';
-    if(tem(c.autos, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; }) || c.aju.length || c.pedidos.length || tem(c.conv, function(cv){ return cv.aguardando > 0; })) return 'luisa';
+    if(tem(c.autos, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; }) || c.aju.length || c.pedidos.length || tem(c.conv, function(cv){ return cv.aguardando > 0; })) return 'renata'; /* 15/12/2026: o trabalho da Luísa passou para a Renata */
     return null;
   }
-  function colunaDoCaso(c){ if(c.n === 'espera') return 'espera'; if(c.n === 'protocolar') return 'protocolar'; if(c.n === 'agentes') return agenteDoCaso(c) || 'luisa'; return null; }
-  var COLUNAS = [['espera', 'Esperando você'], ['luisa', 'Com a Luísa'], ['renata', 'Com a Renata'], ['protocolar', 'Para protocolar']];
+  function colunaDoCaso(c){ if(c.n === 'espera') return 'espera'; if(c.n === 'protocolar') return 'protocolar'; if(c.n === 'agentes') return agenteDoCaso(c) || 'renata'; return null; }
+  var COLUNAS = [['espera', 'Esperando você'], ['renata', 'Com a Renata'], ['protocolar', 'Para protocolar']];
   function passaGraf(c){ if(!C.graf) return true; return C.graf.g === 'etapa' ? (etapaAtual(c) || '_parado') === C.graf.v : colunaDoCaso(c) === C.graf.v; }
   function todosAbertos(){
     var b = semAc(C.busca.trim());
@@ -449,7 +451,7 @@
         return '<div class="cx-item"><span class="t">' + esc(cv.agente_nome || '') + (cv.novas ? ' · <span class="selo ok">' + cv.novas + ' nova(s)</span>' : '') + (cv.aguardando ? ' · <span class="selo">esperando resposta</span>' : '') + '</span><span class="d">' + esc(String(m.texto || '').slice(0, 180)) + '</span><span><button class="btn" type="button" data-cx-rec="' + esc(cv.conversa_id) + '">Abrir a conversa</button></span></div>'; }).join('') : '<div class="cx-vazio">Nenhum recado sem processo.</div>';
     h += '<div class="cx-sem">' +
       bloco('Levantamentos', 'Pedidos que olham vários clientes', corpoLev, lev.length + ped.length) +
-      bloco('Conferência e intimações sem processo', 'O que a Luísa achou ao conferir o SAGA e o que não achou cliente', corpoMan, man.length) +
+      bloco('Conferência e intimações sem processo', 'O que a manutenção achou ao conferir o SAGA e o que não achou cliente', corpoMan, man.length) +
       bloco('Recados sem processo', 'Conversas gerais com as agentes', corpoRec, rec.length) + '</div>';
     return h;
   }
@@ -494,7 +496,7 @@
         (parado([k.atualizado_em, k.decidido_em, k.liberado_em, k.desde]) ? btnDescartar('peca', k.id, k.situacao) : '') + '</div>');
     });
     c.autos.filter(function(a){ return ['na_fila', 'analisando', 'erro'].indexOf(a.situacao) >= 0; }).forEach(function(a){
-      it.push('<div class="cx-item"><span class="t">' + esc(a.situacao === 'analisando' ? 'Luísa analisando os autos' : (a.situacao === 'erro' ? 'Erro na análise dos autos' : 'Autos na fila da Luísa')) + '</span><span class="d">' + (a.paginas ? esc(a.paginas) + ' páginas · ' : '') + 'subidos ' + esc(dhBR(a.enviado_em)) + '</span>' +
+      it.push('<div class="cx-item"><span class="t">' + esc(a.situacao === 'analisando' ? 'Renata analisando os autos' : (a.situacao === 'erro' ? 'Erro na análise dos autos' : 'Autos na fila da Renata')) + '</span><span class="d">' + (a.paginas ? esc(a.paginas) + ' páginas · ' : '') + 'subidos ' + esc(dhBR(a.enviado_em)) + '</span>' +
         (a.erro ? '<span class="d" style="color:var(--danger,#e5484d)">Motivo: ' + esc(a.erro) + '</span>' : '') +
         (parado([a.analisado_em, a.enviado_em]) ? btnDescartar('autos', a.id) : '') + '</div>');
     });
@@ -586,7 +588,7 @@
     if(c.protEm) agora = '<section class="cx-cx' + (c.retornoFalta ? ' agora' : '') + '" id="cxRetorno" data-pid="' + esc(c.pid) + '"><div class="cx-cxcab"><div><h3>Retorno do processo</h3><small>Data para dar impulso se o processo não se movimentar depois do protocolo</small></div></div><div class="cx-item">Carregando a data sugerida…</div></section>' + agora;
     agora += htmlOnde(c);
     var comAg = htmlComAgentes(c), aju = c.aju.map(function(e){ return window.htmlEntrega(e); }).join('');
-    if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Luísa e a Renata estão fazendo neste caso</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
+    if(comAg || aju) agora += '<section class="cx-cx"><div class="cx-cxcab"><div><h3>Com as agentes</h3><small>o que a Renata está fazendo neste caso</small></div></div>' + comAg + (aju ? '<div class="cx-agora-corpo">' + aju + '</div>' : '') + '</section>';
     if(!agora) agora = '<section class="cx-cx"><div class="cx-vazio">Nada esperando você neste caso.</div></section>';
     var hist = c.dec.slice(0, 12).map(function(e){ return '<div class="cx-item"><span class="t">' + esc(e.titulo || '') + '</span><span class="d">' + esc(e.agente_nome || '') + ' · ' + esc(({ aprovado: 'aprovada', executado: 'aprovada e feita', reprovado: 'reprovada', erro: 'erro ao executar' })[e.situacao] || e.situacao) + (e.decidido_em ? ' em ' + esc(dhBR(e.decidido_em)) + (e.decidido_por ? ' por ' + esc(e.decidido_por) : '') : '') + '</span>' +
         (e.erro ? '<span class="d" style="color:var(--danger,#e5484d)">Erro: ' + esc(e.erro) + '</span>' : '') +
@@ -801,7 +803,7 @@
     b.disabled = false;
     if(r.error){ window.toast('Não consegui enviar a mensagem: ' + erroTxt(r.error), 'error'); return; }
     ta.value = '';
-    window.toast('Mensagem enviada para a ' + (C.para === 'renata' ? 'Renata' : 'Luísa') + '. ' + (agora ? '' : ((r.data && r.data.quando_responde) || 'Ela lê na próxima rodada.')), 'success');
+    window.toast('Mensagem enviada para a Renata. ' + (agora ? '' : ((r.data && r.data.quando_responde) || 'Ela lê na próxima rodada.')), 'success');
     if(agora && r.data && r.data.id && window.SagaAutos) await SagaAutos.chamar({ agente: r.data.agente || C.para, motivo: 'recado', ref: { recado_id: r.data.id } }, r.data.agente || C.para);
     await carregarCasos();
   }
@@ -873,7 +875,7 @@
     var ac = a.dataset.cxAcao;
     if(ac === 'subir') location.href = 'autos_baixar.html';
     else if(ac === 'pedir'){ if(window.SagaAgentesPedidos && SagaAgentesPedidos.abrirPedido) SagaAgentesPedidos.abrirPedido(); else window.toast('O pedido às agentes não carregou (atualize a página).', 'error'); }
-    else if(ac === 'recado' || ac === 'recados'){ if(window.SagaAgentesExtra) SagaAgentesExtra.abrirRecados(ac === 'recado' ? { para: 'luisa' } : {}); }
+    else if(ac === 'recado' || ac === 'recados'){ if(window.SagaAgentesExtra) SagaAgentesExtra.abrirRecados(ac === 'recado' ? { para: 'renata' } : {}); }
     else if(ac === 'quem'){ if(window.SagaAutos && SagaAutos.abrirQuemFaz) SagaAutos.abrirQuemFaz(); }
     else if(ac === 'relatorio'){ if(window.SagaAgentesExtra) SagaAgentesExtra.abrirRelatorio(); }
     else if(ac === 'concluidos'){ C.caso = null; C.n = 'concluidos'; marcarEndereco(); desenharCasos(); }

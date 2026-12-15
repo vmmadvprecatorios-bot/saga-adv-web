@@ -133,7 +133,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
   <div class="page-head">
     <div>
       <h1>Para aprovar</h1>
-      <p>O que os agentes do Escritório de agentes entregaram: a Luísa classifica o que chega (intimações, andamentos do CNJ, pedidos) e confere o sistema todo dia; a Renata faz as petições pelos modelos do SAGA. Aprove, mande ajustar (o comentário volta para o agente) ou reprove. Nada sai para fora sem aprovação. Aprovam: Dr. Victor e Hevelyn.</p>
+      <p>O que os agentes do Escritório de agentes entregaram: a Renata classifica o que chega (intimações, andamentos do CNJ, pedidos), analisa os autos e faz os levantamentos, os relatórios ao cliente e as petições (hoje pausadas); o sistema confere tudo todo dia. Aprove, mande ajustar (o comentário volta para o agente) ou reprove. Nada sai para fora sem aprovação. Aprovam: Dr. Victor e Hevelyn.</p>
     </div>
     <button class="btn" type="button" id="btnAtualizar">Atualizar</button>
   </div>
@@ -143,7 +143,7 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
     <button class="pill" type="button" role="tab" data-aba="diligencias">Diligenciamentos<b id="nAba_diligencias"></b></button>
     <button class="pill" type="button" role="tab" data-aba="relatorios">Relatórios ao cliente<b id="nAba_relatorios"></b></button>
     <button class="pill" type="button" role="tab" data-aba="levantamentos">Levantamentos<b id="nAba_levantamentos"></b></button>
-    <button class="pill" type="button" data-aba="recados" title="Abre os recados para a Luísa e a Renata">Recados<b id="nAba_recados"></b></button>
+    <button class="pill" type="button" data-aba="recados" title="Abre os recados para a Renata">Recados<b id="nAba_recados"></b></button>
   </div>
   <div class="pills" id="subPet" role="group" aria-label="Petições" hidden>
     <button class="pill active" type="button" data-sub="prontas">Prontas para revisar<b id="nSub_prontas"></b></button>
@@ -161,9 +161,9 @@ html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
     </div>
     <div class="pills" role="group" aria-label="Qual agente">
       <button class="pill active" type="button" data-ag="">Todos</button>
-      <button class="pill" type="button" data-ag="triagem">Luísa</button>
+      <button class="pill" type="button" data-ag="triagem" title="Entregas antigas, de antes de 15/12/2026">Luísa (até 14/12)</button>
       <button class="pill" type="button" data-ag="renata">Renata</button>
-      <button class="pill" type="button" data-ag="manutencao">Luísa: manutenção</button>
+      <button class="pill" type="button" data-ag="manutencao">Manutenção do sistema</button>
     </div>
     <input class="ent" id="fBusca" type="search" autocomplete="off" placeholder="Buscar por cliente, código, número ou assunto">
   </div>
@@ -319,7 +319,7 @@ function proximaRodadaRenata(){
   for(var i=0;i<horas.length;i++){if(horas[i]>h||(horas[i]===h&&mi<35))return 'hoje às '+horas[i]+'h35';}
   return 'amanhã às 7h35';
 }
-var NOME_SIT_PECA={aguardando_aprovacao:['Aguardando sua aprovação','amarelo'],depois:['Depois',''],na_fila:['Na fila da Renata',''],em_preparo:['A Renata está preparando',''],ajustar:['Voltou para ajuste: a Renata refaz','amarelo'],em_revisao:['Na revisão da Luísa',''],revisao_ajustar:['Voltou da revisão: a Renata corrige','amarelo'],erro:['Erro: precisa de alguém','vermelho']};
+var NOME_SIT_PECA={aguardando_aprovacao:['Aguardando sua aprovação','amarelo'],depois:['Depois',''],na_fila:['Na fila da Renata',''],em_preparo:['A Renata está preparando',''],ajustar:['Voltou para ajuste: a Renata refaz','amarelo'],em_revisao:['Na revisão',''],revisao_ajustar:['Voltou da conferência: a Renata corrige','amarelo'],erro:['Erro: precisa de alguém','vermelho']};
 var NOME_PECA={impulso:'Impulso processual',manifestacao:'Manifestação',inicial_pss:'Inicial do PSS',cumprimento:'Cumprimento de sentença',recurso:'Recurso ou resposta a recurso',outra:'Outra peça'};
 var PR={sit:'aguardando',ordem:'prioridade',marc:{}};
 function tempoParado(d){
@@ -355,7 +355,7 @@ function desenharComRenata(){
         (par?'<span class="selo amarelo">'+esc(par)+'</span>':'')+
         '<span class="selo '+m[1]+'">'+esc(m[0])+'</span>';
       return '<div class="ped"><div class="cab-ent">'+(decide?'<input type="checkbox" data-pr-marcar="'+esc(k.id)+'"'+(PR.marc[k.id]?' checked':'')+' aria-label="Marcar '+esc(k.titulo)+'">':'')+
-        '<div style="min-width:0;flex:1"><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>'+cpN(k.cliente):'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+(k.origem==='calculo'?' · pedida pelo cálculo do PSS conferido':(k.origem==='luisa'?' · pedida pela Luísa':(k.origem==='refazer'?' · para REFAZER uma petição já decidida':'')))+'</div>'+
+        '<div style="min-width:0;flex:1"><div class="oque">'+esc(k.titulo)+'</div><div class="det">'+(k.cliente?'<b>'+esc(k.cliente)+'</b>'+cpN(k.cliente):'')+(k.codigo?' · '+esc(k.codigo):'')+(k.numero?' · <span class="num-cnj">'+esc(cnj(k.numero))+'</span>'+trib(k.numero):'')+(k.origem==='calculo'?' · pedida pelo cálculo do PSS conferido':(k.origem==='luisa'?' · pedida pela triagem':(k.origem==='refazer'?' · para REFAZER uma petição já decidida':'')))+'</div>'+
         (k.porque?'<div class="det" style="margin-top:4px"><b>Por quê:</b> '+esc(k.porque)+'</div>':'')+
         htmlPlano(k)+
         (k.orientacao?'<div class="aviso-amarelo" style="margin-top:6px"><b>Sua orientação para a Renata:</b> '+esc(k.orientacao)+'</div>':'')+
@@ -381,7 +381,7 @@ function htmlPlano(k){
   return '<details class="plano-peca"'+(k.situacao==='aguardando_aprovacao'?' open':'')+'><summary>Plano da peça</summary><dl class="campos">'+
     L.filter(function(x){return x[1];}).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>';}).join('')+
     ((p.falta||[]).length?'<dt>Falta ou incerto</dt><dd>'+(p.falta||[]).map(esc).join('; ')+'</dd>':'')+
-    '</dl><div class="det">Quer mudar algo? Toque em "Pode fazer" e escreva a orientação: a Renata segue e a Luísa confere.</div></details>';
+    '</dl><div class="det">Quer mudar algo? Toque em "Pode fazer" e escreva a orientação: a Renata segue e o sistema confere.</div></details>';
 }
 function abrirJanelaPeca(modo,ids){
   P.janela={modo:modo,ids:ids};
@@ -415,11 +415,11 @@ async function decidirPecas(ids,dec,motivo){
 /* Organização (bloco 536): intimações ligadas, "já em andamento" com Separar e o que há do mesmo processo em outras abas */
 function htmlLigadas(l){
   l=Array.isArray(l)?l:[];if(!l.length)return '';
-  return l.map(function(x){var d=x.data?dataBR(x.data):'';return '<span class="selo ok" title="'+esc('Juntada pela Luísa: '+(x.motivo||'')+(x.info?' · '+x.info:''))+'">Intimação'+(d?' de '+esc(d):'')+' ligada'+(x.prazo?' · prazo '+esc(dataBR(x.prazo)):'')+'</span>';}).join('');
+  return l.map(function(x){var d=x.data?dataBR(x.data):'';return '<span class="selo ok" title="'+esc('Juntada na triagem: '+(x.motivo||'')+(x.info?' · '+x.info:''))+'">Intimação'+(d?' de '+esc(d):'')+' ligada'+(x.prazo?' · prazo '+esc(dataBR(x.prazo)):'')+'</span>';}).join('');
 }
 function htmlJuntada(e){
   var j=e.conteudo&&e.conteudo.juntada;if(!j)return '';
-  return '<div class="aviso-amarelo" style="margin-top:6px"><b>Já em andamento:</b> a Luísa juntou esta intimação a '+esc(j.destino||'um trabalho do mesmo processo')+'. '+esc(j.motivo||'')+
+  return '<div class="aviso-amarelo" style="margin-top:6px"><b>Já em andamento:</b> a triagem juntou esta intimação a '+esc(j.destino||'um trabalho do mesmo processo')+'. '+esc(j.motivo||'')+
     (j.prazo?' Prazo informado: '+esc(dataBR(j.prazo))+'.':'')+(j.info?' '+esc(j.info):'')+' A intimação continua aberta.</div>';
 }
 function outrasAbas(e){
@@ -460,7 +460,7 @@ function htmlEntrega(e){
     (e.intimacao_id?'<a class="lnk" href="monitoramento_multi_oab.html?intimacao='+encodeURIComponent(e.intimacao_id)+'" target="_blank" rel="noopener" title="Abre a intimação numa aba nova">Intimação ↗</a>':'')+
     lnkTarefa((e.resultado&&e.resultado.tarefa_id)||(e.peca&&e.peca.tarefa_id),(e.peca&&e.peca.tarefa_id&&!(e.resultado&&e.resultado.tarefa_id))?'Tarefa Protocolar':'Abrir a tarefa')+
     (e.peca&&e.peca.situacao==='aprovado'&&P.dados.pode_aprovar?'<button class="btn btn-ouro" type="button" data-protocolei="'+esc(e.id)+'" title="Conclui a tarefa e a intimação, anota na ficha e apaga a petição e a pasta Para protocolar">Já protocolei</button>':'')+
-    (P.dados.pode_aprovar&&e.conteudo&&e.conteudo.juntada&&e.situacao==='executado'?'<button class="btn" type="button" data-separar="'+esc(e.id)+'" title="Desfaz: a intimação volta para a triagem da Luísa como item próprio">Separar</button>':'')+
+    (P.dados.pode_aprovar&&e.conteudo&&e.conteudo.juntada&&e.situacao==='executado'?'<button class="btn" type="button" data-separar="'+esc(e.id)+'" title="Desfaz: a intimação volta para a triagem como item próprio">Separar</button>':'')+
     (P.dados.pode_aprovar&&e.processo_id&&!(e.conteudo&&e.conteudo.juntada)&&['pendente','aprovado','executado','erro'].indexOf(e.situacao)>=0?'<button class="btn" type="button" data-anexar-autos="'+esc(e.id)+'" title="Sobe os autos (ou uma peça) e manda a agente refazer com eles">Anexar autos e refazer</button>':'')+
     // 04/12 (Operador, bloco 533): entrega que voltou para ajuste pode ser encerrada (reprovar com motivo, ou "não precisa mais")
     (e.situacao==='ajustar'&&P.dados.pode_aprovar&&P.encerrarOk?'<button class="btn" type="button" data-encerrar="nao_precisa" data-id="'+esc(e.id)+'">Não precisa mais</button><button class="btn btn-perigo" type="button" data-encerrar="reprovar" data-id="'+esc(e.id)+'">Reprovar</button>':'')+
@@ -470,7 +470,7 @@ function htmlEntrega(e){
 function htmlAutosApoio(e){
   var l=(P.apoio||[]).filter(function(a){return a.processo_id===e.processo_id;});if(!l.length)return '';
   var meu=l.filter(function(a){return a.apoio_entrega_id===e.id;})[0];
-  var quem=/renata|redator/.test(String(e.agente||''))?'Renata':'Luísa';
+  var quem='Renata';
   if(meu)return '<div class="selos"><span class="selo amarelo">Autos anexados em '+esc(dataHoraBR(meu.enviado_em))+' · aguardando a '+quem+' refazer</span></div>';
   var antes=l.filter(function(a){return e.criado_em&&a.enviado_em<e.criado_em;})[0];
   return antes?'<div class="selos"><span class="selo ok">Feita com os autos anexados em '+esc(dataHoraBR(antes.enviado_em))+'</span></div>':'';
@@ -522,7 +522,7 @@ function desenhar(){
   var l=filtrados();
   if(!l.length){
     area.innerHTML='<div class="vazio"><b>'+(P.busca?'Nada encontrado nesta busca.':({pendentes:'Nada para aprovar em '+ABA_NOME[P.aba]+'.',ajuste:'Nada voltou para ajuste em '+ABA_NOME[P.aba]+'.',decididas:'Nenhuma entrega decidida em '+ABA_NOME[P.aba]+' nos últimos 60 dias.'}[P.sit]))+'</b>'+
-      (P.sit==='pendentes'&&!P.busca?({intimacoes:'Quando a Luísa classificar uma intimação, aparece aqui.',peticoes:'Quando a Renata terminar uma petição, ela aparece aqui e no sino.',diligencias:'Análises dos autos, o relatório de manutenção do dia e o que falta protocolar aparecem aqui.',relatorios:'O relatório para o cliente que a Luísa prepara no fim do ciclo dos autos aparece aqui.',levantamentos:'Peça um levantamento em "+ Pedir à Luísa / Renata".'}[P.aba]||''):'')+'</div>';
+      (P.sit==='pendentes'&&!P.busca?({intimacoes:'Quando a Renata classificar uma intimação, aparece aqui.',peticoes:'Quando a Renata terminar uma petição, ela aparece aqui e no sino.',diligencias:'Análises dos autos, o relatório de manutenção do dia e o que falta protocolar aparecem aqui.',relatorios:'O relatório para o cliente que a Renata prepara no fim do ciclo dos autos aparece aqui.',levantamentos:'Peça um levantamento em "Pedir às agentes".'}[P.aba]||''):'')+'</div>';
     $('resumo').innerHTML='';atualizarLote();desenharComRenata();return;
   }
   area.innerHTML='<section class="grupo">'+htmlLista(l)+'</section>';
@@ -569,7 +569,7 @@ async function decidir(id,decisao,comentario,agora){
   if(ok&&decisao==='aprovar'&&window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar([ent]);
   if(ok&&decisao==='ajustar'&&agora&&ent&&window.SagaAutos){
     /* Fazer agora (bloco 535): análise dos autos e pedido usam a chamada própria; o resto (triagem, petição...) a chamada da entrega */
-    if(ent.tipo==='analise_autos'&&ent.acao&&ent.acao.envio_id)await SagaAutos.chamar({envio_id:ent.acao.envio_id,motivo:'ajustar',entrega_id:ent.id},'luisa');
+    if(ent.tipo==='analise_autos'&&ent.acao&&ent.acao.envio_id)await SagaAutos.chamar({envio_id:ent.acao.envio_id,motivo:'ajustar',entrega_id:ent.id},'renata');
     else if((ent.tipo==='levantamento'||ent.tipo==='relatorio_cliente')&&ent.conteudo&&ent.conteudo.pedido_id)await SagaAutos.chamar({pedido_id:ent.conteudo.pedido_id},agenteDaEntrega(ent));
     else await SagaAutos.chamar({agente:agenteDaEntrega(ent),motivo:'entrega',ref:{entrega_id:ent.id}},agenteDaEntrega(ent));
   }
@@ -593,7 +593,7 @@ async function aprovarLote(){
   if(window.SagaParaProtocolar)await SagaParaProtocolar.aposAprovar(aprovadas);
   await carregar();
 }
-function agenteDaEntrega(e){return /renata|redator/.test(String((e&&e.agente)||''))?'renata':'luisa';}
+function agenteDaEntrega(e){return 'renata';} /* 15/12/2026 (bloco 642): todo o trabalho jurídico, inclusive o antigo da Luísa, é da Renata */
 function caixaAgoraJ(quem){var b=$('jAgoraBox');if(!b)return;b.innerHTML=(window.SagaAutos&&SagaAutos.caixaAgora)?SagaAutos.caixaAgora('jAgora',quem):'';}
 function abrirJanela(e,modo){
   P.janela={id:e.id,modo:modo};
@@ -644,7 +644,7 @@ async function trocarAutonomia(b){
   toast('Salvo.','success');await carregar();
 }
 async function separar(id,b){
-  var ok=window.sagaConfirmar?await sagaConfirmar('Separar','A ligação sai e a intimação volta para a triagem da Luísa como item próprio (ela classifica de novo). Nada é apagado.','Separar',false):confirm('Separar?');
+  var ok=window.sagaConfirmar?await sagaConfirmar('Separar','A ligação sai e a intimação volta para a triagem como item próprio (a Renata classifica de novo). Nada é apagado.','Separar',false):confirm('Separar?');
   if(!ok)return;b.disabled=true;
   var r=await _sb.rpc('triagem_separar',{p_entrega:id});
   b.disabled=false;

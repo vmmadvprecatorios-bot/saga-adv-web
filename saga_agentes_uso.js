@@ -96,7 +96,7 @@
     mo.setAttribute('role','dialog');mo.setAttribute('aria-modal','true');mo.setAttribute('aria-labelledby','auTitulo');mo.setAttribute('data-saga-movimento-proprio','');
     mo.innerHTML='<div class="md">'+
       '<div class="md-cab"><h2 id="auTitulo">Uso das agentes</h2>'+
-        '<p class="au-explica">Quanto a Luísa e a Renata usaram do Claude em cada rodada. <b>O custo é EQUIVALENTE</b>: é quanto essas rodadas custariam pagando por token na API. A assinatura do Claude não cobra por token, mas todo esse uso conta no <b>limite da janela de 5 horas e da semana</b>: quanto mais as agentes gastam, mais cedo o limite chega para todos. "Tokens" são os pedaços de texto que o Claude lê e escreve; a maior parte é "cache lido" (o que ele relê da própria conversa), que é bem mais barato.</p></div>'+
+        '<p class="au-explica">Quanto as agentes usaram do Claude em cada rodada (a Luísa até 14/12/2026; desde 15/12 todo o trabalho jurídico é da Renata). <b>O custo é EQUIVALENTE</b>: é quanto essas rodadas custariam pagando por token na API. A assinatura do Claude não cobra por token, mas todo esse uso conta no <b>limite da janela de 5 horas e da semana</b>: quanto mais as agentes gastam, mais cedo o limite chega para todos. "Tokens" são os pedaços de texto que o Claude lê e escreve; a maior parte é "cache lido" (o que ele relê da própria conversa), que é bem mais barato.</p></div>'+
       '<div class="md-corpo" style="display:flex;flex-direction:column;gap:12px">'+
         '<div class="au-linha"><div class="pills" role="group" aria-label="Período" id="auPer">'+PERIODOS.map(function(p){return '<button class="pill'+(p[0]===S.per?' active':'')+'" type="button" data-per="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div>'+
           '<label class="au-linha" style="gap:6px;font-size:12px;color:var(--muted)">De <input type="date" id="auDe"></label><label class="au-linha" style="gap:6px;font-size:12px;color:var(--muted)">até <input type="date" id="auAte"></label></div>'+
@@ -303,7 +303,7 @@
   }
 
   /* ---------- botões na tela de Para aprovar ---------- */
-  function item(){return '<button type="button" data-au-abrir><b>Uso das agentes</b><span>Tokens da Luísa e da Renata, custo equivalente e o modelo de cada rotina</span></button>';}
+  function item(){return '<button type="button" data-au-abrir><b>Uso das agentes</b><span>Tokens das agentes, custo equivalente e o modelo de cada rotina</span></button>';}
   function porNoMenu(){
     document.querySelectorAll('.cx-menu').forEach(function(m){
       if(m.querySelector('[data-au-abrir]'))return;

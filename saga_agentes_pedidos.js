@@ -290,7 +290,7 @@
   }
   function fechar(){ var mo = $('agpJanela'); if(mo) mo.classList.remove('aberto'); }
 
-  /* ---------- "+ Pedir à Luísa / Renata" ---------- */
+  /* ---------- "Pedir às agentes" (desde 15/12/2026 tudo vai para a Renata) ---------- */
   async function teses(){
     if(TESES) return TESES;
     var r = await sb().from('teses').select('id,nome,sigla').eq('ativo', true).order('nome');
@@ -301,8 +301,8 @@
   async function abrirPedido(){
     var ts = await teses(); ESC = [];
     var corpo = '<div class="agp-form">' +
-      '<label>Para quem<select id="agpAg"><option value="luisa">Luísa (análise, levantamentos e relatórios)</option><option value="renata">Renata (levantamentos, relatórios e documentos)</option></select></label>' +
-      (window.SagaAutos && SagaAutos.quemFazHtml ? '<div class="larga" id="agpQuem">' + SagaAutos.quemFazHtml('luisa') + '<div id="agpQuemAv"></div></div>' : '') +
+      '<label>Para quem<select id="agpAg"><option value="renata">Renata (levantamentos, relatórios, autos e documentos)</option></select></label>' +
+      (window.SagaAutos && SagaAutos.quemFazHtml ? '<div class="larga" id="agpQuem">' + SagaAutos.quemFazHtml('renata') + '<div id="agpQuemAv"></div></div>' : '') +
       '<label>O que pedir<select id="agpTipo"><option value="livre">Pedido livre (escreva o que quer)</option><option value="nao_protocolado">Modelo pronto: por que não foi protocolado</option><option value="documentacao">Modelo pronto: documentação e quem é quem</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
       '<label class="larga" id="agpTxtL">O que levantar<textarea id="agpTxt" maxlength="4000" placeholder="Ex.: me tragam 5 processos do Jurídico não protocolados e vejam se a documentação está completa."></textarea></label>' +
       '<div class="larga det" id="agpFiltroT" style="margin:2px 0 -4px">Se você não escolher os clientes lá embaixo, a agente pega os processos por este filtro:</div>' +
@@ -315,17 +315,17 @@
       '<label class="larga">Ou escolha os clientes (opcional; para o relatório, escolha 1)<input id="agpBusca" autocomplete="off" placeholder="Nome, código VMM ou número do processo"></label>' +
       '<div class="larga agp-res" id="agpRes" hidden></div><div class="larga agp-esc" id="agpEsc"></div>' +
       '<label>Prazo (opcional)<input type="date" id="agpPrazo"></label>' +
-      '<div class="larga" id="agpAgoraBox">' + ((window.SagaAutos && SagaAutos.caixaAgora) ? SagaAutos.caixaAgora('agpAgora', 'luisa') : '') + '</div>' +
+      '<div class="larga" id="agpAgoraBox">' + ((window.SagaAutos && SagaAutos.caixaAgora) ? SagaAutos.caixaAgora('agpAgora', 'renata') : '') + '</div>' +
       '</div>';
     abrirJanela('Pedir às agentes', 'A agente vai em cada ficha e devolve um cartão por cliente em Levantamentos (ou o relatório em Relatórios ao cliente).', corpo, 'Pedir', enviarPedido);
     var tipo = $('agpTipo');
     function ajustar(){ var rel = tipo.value === 'relatorio_cliente'; $('agpFiltro').style.display = rel ? 'none' : 'contents'; $('agpFiltroT').style.display = rel ? 'none' : ''; $('agpTxtL').firstChild.textContent = tipo.value === 'livre' ? 'O que levantar' : (rel ? 'Recado para a agente (opcional)' : 'O que levantar (opcional nos modelos prontos)'); }
     tipo.addEventListener('change', ajustar);
     $('agpAg').addEventListener('change', function(){ var b = $('agpAgoraBox'); if(b && window.SagaAutos && SagaAutos.caixaAgora) b.innerHTML = SagaAutos.caixaAgora('agpAgora', this.value); quemAviso(); });
-    /* Quem faz o quê: levantamento e relatório ao cliente são da Luísa; a Renata escreve petições */
+    /* Quem faz o quê (15/12/2026): todo pedido jurídico é da Renata; a Luísa cuida do Marketing */
     function quemAviso(){
       var av = $('agpQuemAv'); if(!av) return;
-      av.innerHTML = $('agpAg').value === 'renata' ? '<div class="aviso-amarelo" style="margin-top:6px">A Renata faz levantamentos, relatórios e documentos. As petições dela estão pausadas por enquanto.</div>' : '';
+      av.innerHTML = $('agpAg').value === 'renata' ? '<div class="aviso-amarelo" style="margin-top:6px">As petições da Renata estão pausadas por enquanto.</div>' : '';
     }
     tipo.addEventListener('change', quemAviso);
     var tmr; $('agpBusca').addEventListener('input', function(){ clearTimeout(tmr); var q = this.value.trim(); tmr = setTimeout(function(){ buscar(q); }, 300); });
@@ -369,14 +369,14 @@
     return true;
   }
   async function chamar(pedidoId, ag){
-    if(window.SagaAutos && SagaAutos.chamar){ var y = await SagaAutos.chamar({ pedido_id: pedidoId }, ag || 'luisa'); return !!(y && y.ok); }
+    if(window.SagaAutos && SagaAutos.chamar){ var y = await SagaAutos.chamar({ pedido_id: pedidoId }, 'renata'); return !!(y && y.ok); }
     try{
       var x = await sb().functions.invoke('agente-agora', { body: { pedido_id: pedidoId } });
       var d = x.data;
       if(x.error && x.error.context && typeof x.error.context.json === 'function'){ try{ d = await x.error.context.json(); }catch(e){} }
-      if(d && d.ok){ aviso('A Luísa foi chamada agora: a entrega chega em Para aprovar em alguns minutos.', 'success'); return true; }
-      aviso('O pedido ficou na fila, mas a Luísa não foi chamada na hora: ' + ((d && d.erro) || (x.error && erro(x.error)) || 'erro desconhecido') + '.', 'error');
-    }catch(e){ aviso('O pedido ficou na fila, mas a Luísa não foi chamada na hora: ' + erro(e) + '.', 'error'); }
+      if(d && d.ok){ aviso('A Renata foi chamada agora: a entrega chega em Para aprovar em alguns minutos.', 'success'); return true; }
+      aviso('O pedido ficou na fila, mas a Renata não foi chamada na hora: ' + ((d && d.erro) || (x.error && erro(x.error)) || 'erro desconhecido') + '.', 'error');
+    }catch(e){ aviso('O pedido ficou na fila, mas a Renata não foi chamada na hora: ' + erro(e) + '.', 'error'); }
     return false;
   }
   async function cancelar(id){
@@ -395,7 +395,7 @@
     var h = '<section class="grupo" id="agpPedidos"><div class="grupo-cab"><div><h2>' + (tipos[0] === 'levantamento' ? 'Pedidos de levantamento' : 'Pedidos de relatório') + '</h2>' +
       '<small>O que vocês pediram às agentes. A entrega aparece aqui embaixo, em Para aprovar.</small></div>' +
       (pode ? '<button class="btn btn-ouro" type="button" data-agp-novo>Pedir às agentes</button>' : '') + '</div>';
-    if(!l.length) return h + '<div class="vazio" style="padding:16px;border:0"><b>Nenhum pedido nos últimos 30 dias.</b>' + (pode ? 'Use "+ Pedir à Luísa / Renata".' : '') + '</div></section>';
+    if(!l.length) return h + '<div class="vazio" style="padding:16px;border:0"><b>Nenhum pedido nos últimos 30 dias.</b>' + (pode ? 'Use "Pedir às agentes".' : '') + '</div></section>';
     return h + l.map(function(p){
       var s = SIT_PED[p.situacao] || [p.situacao, ''], ch = p.ultima_chamada, f = p.pessoa_id && p.processo_id ? FICHA + '?pessoa_id=' + encodeURIComponent(p.pessoa_id) + '&processo_id=' + encodeURIComponent(p.processo_id) : null;
       var aberto = p.situacao === 'na_fila' || p.situacao === 'em_andamento' || p.situacao === 'erro';
@@ -407,7 +407,7 @@
         '<div class="selos"><span class="selo ' + s[1] + '">' + esc(s[0]) + '</span>' + (ch && ch.situacao !== 'erro' ? '<span class="selo">Chamada na hora em ' + esc(dataHora(ch.em)) + '</span>' : '') +
         (p.entregue_em ? '<span class="selo ok">Entregue em ' + esc(dataHora(p.entregue_em)) + '</span>' : '') + '</div></div>' +
         '<div class="acoes" style="border-top:0;padding-top:0">' + (f ? '<a class="lnk" href="' + esc(f) + '">Ficha ↗</a>' : '') +
-        (pode && aberto ? '<button class="btn" type="button" data-agp-chamar="' + esc(p.id) + '" data-ag="' + esc(p.agente || 'luisa') + '">Fazer agora</button>' : '') +
+        (pode && aberto ? '<button class="btn" type="button" data-agp-chamar="' + esc(p.id) + '" data-ag="renata">Fazer agora</button>' : '') +
         (pode && aberto ? '<button class="btn btn-perigo" type="button" data-agp-cancelar="' + esc(p.id) + '">Cancelar</button>' : '') + '</div></div>';
     }).join('') + '</section>';
   }
