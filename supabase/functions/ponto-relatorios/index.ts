@@ -65,7 +65,8 @@ async function carregarBase(): Promise<Base> {
     admin.from("ponto_regimes").select("*"),
     admin.from("ponto_feriados").select("*"),
     // So entra no calculo quem ja tem conta no SAGA (pre-cadastros aguardando o convite ficam de fora)
-    admin.from("ponto_colaboradores").select("*, usuarios!inner(auth_user_id)").not("usuarios.auth_user_id", "is", null).order("codigo"),
+    // e quem NAO esta fora da folha (bloco 634: batidas do sistema, fora dos e-mails aos gestores)
+    admin.from("ponto_colaboradores").select("*, usuarios!inner(auth_user_id)").not("usuarios.auth_user_id", "is", null).eq("fora_da_folha", false).order("codigo"),
     admin.from("ponto_jornadas").select("*"),
     admin.from("configuracoes_sistema").select("nome_escritorio,extra").maybeSingle(),
     admin.from("ponto_colaboradores").select("id,nome,demissao,usuarios(auth_user_id)").order("nome"),

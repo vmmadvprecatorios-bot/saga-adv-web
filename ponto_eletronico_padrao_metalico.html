@@ -1121,6 +1121,22 @@ async function carregarEquipe(){
       '<td>'+(ent||'-')+'</td><td>'+(sai||'-')+'</td><td>'+(pausas.join('<br>')||'-')+'</td><td class="num">'+PC.hhmm(d.trab)+'</td><td class="num">'+saldoTxt(d.saldo)+'</td>'+
       '<td>'+(etqStatus(d.status)||esc(sit))+'</td><td class="ocorr">'+esc(d.ocorr.join('; '))+'</td><td>'+(dia.relatorio||state.pode.admin?'<button class="btn-rel" data-relc="'+c.id+'" type="button">'+(dia.relatorio?'Ver ✎':'Abrir')+'</button>':'<span class="sub">—</span>')+'</td></tr>';
   });
+  // À parte: aparece como as outras pessoas, mas fora dos totais (presentes, previstos, faltas) e da folha
+  var aParte=(state.colabsAParte||[]).filter(function(c){return (!c.admissao||c.admissao<=data)&&(!c.demissao||c.demissao>=data);}).map(function(c){
+    var cj=PC.jornadaDoDia(colabCalc(c),jornadasDe(c.id),data),reg=regimeDe(c),dia=diaPor[c.id]||{};
+    var sit=PC.situacaoDoDia(data,cj,cfgCalc(),state.feriados,dia.situacao||'');
+    var mk=mkPor[c.id]||[null,null,null,null,null,null,null,null];
+    var d=PC.calcularDia(data,state.hoje,sit,mk,dia.abono_min||0,cj,reg,cfgCalc(),state.feriados);
+    // entrada, almoço e saída (a última batida que fecha o dia)
+    var ult=-1;for(var i=7;i>=1;i-=2)if(mk[i]!==null){ult=i;break;}
+    var pausas=[];for(var i=1;i<ult;i+=2)if(mk[i]!==null)pausas.push(PC.hhmmRelogio(mk[i])+'–'+(mk[i+1]!==null?PC.hhmmRelogio(mk[i+1]):'…'));
+    var ent=PC.hhmmRelogio(mk[0]),sai=ult>0&&mk[ult+1]==null?PC.hhmmRelogio(mk[ult]):'';
+    return '<tr data-colab="'+c.id+'" class="eq-aparte"><td><div class="cli">'+esc(c.nome)+'</div><div class="sub">'+esc(c.cargo||'')+'</div></td><td>'+esc(c.regime)+'</td><td>'+(reg.livre?'Livre':PC.hhmm(cj.entrada)+'–'+PC.hhmm(cj.saida))+'</td>'+
+      (state.pode.admin?'<td><span class="sub">—</span></td>':'')+
+      '<td>'+(ent||'-')+'</td><td>'+(sai||'-')+'</td><td>'+(pausas.join('<br>')||'-')+'</td><td class="num">'+PC.hhmm(d.trab)+'</td><td class="num">—</td>'+
+      '<td>'+(etqStatus(d.status)||esc(sit))+'</td><td class="ocorr"></td><td><button class="btn-rel" data-relc="'+c.id+'" type="button">'+(dia.relatorio?'Ver ✎':'Abrir')+'</button></td></tr>';
+  });
+  if(aParte.length)linhas=linhas.concat(['<tr class="eq-aparte-tit"><td colspan="'+(state.pode.admin?12:11)+'"><span class="sub">À parte: não entra na folha, no fechamento, no banco de horas nem nos totais da equipe</span></td></tr>'],aParte);
   var tb=document.getElementById('tbEquipe');
   tb.innerHTML=linhas.join('')||'<tr><td colspan="'+(state.pode.admin?12:11)+'" class="vazio">Nenhum colaborador ativo nesta data.</td></tr>';
   document.getElementById('eqResumo').textContent=dataBR(data)+' · presentes '+presentes+' de '+previstos+(faltas?' · Faltas: '+faltas:'')+' · clique em uma pessoa para ver o mês';
@@ -1280,7 +1296,7 @@ async function renderMesColab(){
   var calc=res[0];state.mc.ativ=res[1];
   document.getElementById('mcNome').textContent=c.nome;
   var cj=PC.jornadaDoDia(colabCalc(c),jornadasDe(c.id),state.hoje);
-  document.getElementById('mcSub').textContent=c.regime+' · '+(livre?'horário livre':PC.hhmm(cj.entrada)+' às '+PC.hhmm(cj.saida)+', carga '+PC.hhmm(cj.carga))+(c.cargo?' · '+c.cargo:'');
+  document.getElementById('mcSub').textContent=c.regime+' · '+(livre?'horário livre':PC.hhmm(cj.entrada)+' às '+PC.hhmm(cj.saida)+', carga '+PC.hhmm(cj.carga))+(c.cargo?' · '+c.cargo:'')+(c.fora_da_folha?' · fora da folha e dos totais da equipe':'');
   document.getElementById('mcMes').textContent=NOMES_MES[state.mc.mes-1]+' de '+state.mc.ano;
   var t=calc.resumo;
   document.getElementById('mcResumo').innerHTML=livre?'Horas no mês: <b>'+PC.hhmm(t.trab)+'</b> · Dias trabalhados: '+t.dias:
@@ -1440,6 +1456,7 @@ async function renderCadastro(){
   tb.innerHTML=state.colabs.map(function(c){
     var livre=regimeDe(c).livre,deslig=c.demissao&&c.demissao<state.hoje;
     var sit=!c.temConta?'<span class="sub">Aguardando conta (convite)</span>':deslig?'Desligado em '+dataBR(c.demissao):(c.demissao?'Sai em '+dataBR(c.demissao):'Ativo');
+    if(c.fora_da_folha)sit+='<div class="sub">Fora da folha e dos totais da equipe</div>';
     return '<tr><td>'+esc(c.codigo||'')+'</td><td><div class="cli">'+esc(c.nome)+'</div><div class="sub">'+esc(c.email||'')+'</div></td><td>'+esc(c.regime)+(c.local_livre&&!livre?'<div class="sub">Bate de qualquer lugar</div>':'')+'</td><td>'+esc(c.cargo||'')+'</td>'+
       '<td>'+(livre?'<span class="sub">Livre</span>':(esc(jornadaVigente(c))||'<span class="neg">Sem horário</span>'))+'</td><td>'+dataBR(c.admissao)+'</td><td>'+sit+'</td>'+
       '<td style="white-space:nowrap"><button class="lnk" data-edcolab="'+c.id+'" type="button">Editar</button>'+(livre?'':'<button class="lnk" data-jornada="'+c.id+'" type="button">Horário</button>')+'</td></tr>';
@@ -2564,7 +2581,10 @@ async function carregarBase(){
   state.colabs=r[3].data||[];state.jornadas=r[4].data||[];
   // No calculo do ponto so entra quem ja criou a conta no SAGA (pre-cadastro aguardando convite fica de fora)
   state.colabs.forEach(function(c){c.temConta=!!(c.usuarios&&c.usuarios.auth_user_id);});
-  state.colabsPonto=state.colabs.filter(function(c){return c.temConta;});
+  // Quem está FORA DA FOLHA (bloco 634: batidas geradas pelo sistema) não entra
+  // em nenhuma conta da equipe (folha, fechamento, banco de horas, gráficos, relatórios, folgas): aparece à parte.
+  state.colabsPonto=state.colabs.filter(function(c){return c.temConta&&!c.fora_da_folha;});
+  state.colabsAParte=state.colabs.filter(function(c){return c.temConta&&c.fora_da_folha;});
   state.meuColab=state.colabs.find(function(c){return c.id===r[5].data;})||null;
 }
 function ligarEventos(){
