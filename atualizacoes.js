@@ -11,6 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-15',versao:'',itens:[
+  'Ponto: o ponto passa a valer de vez no SAGA, contando desde 23/11/2026; a planilha antiga deixa de ser usada.',
+  'Ponto: dias antes de 23/11 aparecem como "Sem controle": as batidas continuam à vista, mas não contam saldo, falta nem banco de horas.',
+  'Ponto: o banco de horas de novembro foi refeito a partir de 23/11 e o fechamento de dezembro já sai com a conta nova.',
+  'Relatórios do ponto: saiu o aviso amarelo de "fase de transição" da tela e do PDF.'
+]},
 {d:'2026-12-14',versao:'202612150139',itens:[
   'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',
   'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
