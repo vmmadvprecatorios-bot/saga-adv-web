@@ -150,7 +150,9 @@
   /* ---------- campos da caixa de comentário ---------- */
   function opcoesResp(sel){
     var lista=[];try{lista=(state.responsaveis||[]).filter(function(u){return u.ativo!==false;});}catch(e){}
-    return lista.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?' selected':'')+'>'+esc(u.nome_completo||'')+'</option>';}).join('');
+    // 14/12 (COLABORADOR DESLIGADO): responsável que saiu não é escolhido sozinho; a pessoa escolhe quem faz
+    var vazio=sel&&!lista.some(function(u){return u.id===sel;})?'<option value="" selected>Escolha quem faz</option>':'';
+    return vazio+lista.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===sel?' selected':'')+'>'+esc(u.nome_completo||'')+'</option>';}).join('');
   }
   function respPadrao(){var p=proc(),eu=null;try{eu=state.usuario.internoId;}catch(e){}return (p&&p.responsavelId)||eu||'';}
   function htmlCampos(pref,d,o){

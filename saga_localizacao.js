@@ -18,7 +18,7 @@
   const statusDe=tipo=>L.cat.filter(c=>c.categoria===CATS[tipo]&&c.ativo).sort((a,b)=>a.ordem-b.ordem);
   const catPorId=id=>L.cat.find(c=>c.id===id)||null;
   const parentescos=()=>L.cat.filter(c=>c.categoria==='parentesco'&&c.ativo).sort((a,b)=>a.ordem-b.ordem);
-  const nomeUsuario=id=>{const u=(state.responsaveis||[]).find(x=>x.id===id);return u?u.nome_completo:(id===state.usuario.internoId?'Você':'Equipe');};
+  const nomeUsuario=id=>{const u=(state.todosUsuarios||state.responsaveis||[]).find(x=>x.id===id);return u?u.nome_completo:(id===state.usuario.internoId?'Você':'Equipe');};
   function alvoRotulo(alvoId){if(!alvoId)return (state.cliente&&state.cliente.nome)||'Cliente';const a=L.alvos.find(x=>x.id===alvoId);if(!a)return 'Parente';const p=catPorId(a.parentesco_id);return a.nome+(p?' ('+p.nome+')':'');}
   function chaveLocal(tipo,c){if(tipo==='telefone'){let d=digitos(c.valor);if(d.length===13&&d.startsWith('55'))d=d.slice(2);return d;}if(tipo==='email')return String(c.valor||'').trim().toLowerCase();return (String(c.logradouro||c.valor||'')+' '+(c.numero||'')+' '+digitos(c.cep)).toLowerCase().replace(/\s+/g,' ').trim();}
 

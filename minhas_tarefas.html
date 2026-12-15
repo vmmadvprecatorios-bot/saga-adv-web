@@ -4850,6 +4850,7 @@ function renderizarSelectCustomTarefa(selectId){
   lista.innerHTML = '';
 
   Array.prototype.forEach.call(select.options, function(opcao){
+    if(opcao.hidden) return; // 14/12 (COLABORADOR DESLIGADO): quem saiu não aparece para escolher
     var item = document.createElement('button');
     item.type = 'button';
     item.className = 'select-custom-tf-opcao' + (opcao.value === select.value ? ' selecionada' : '');
@@ -4884,6 +4885,13 @@ function selecionarValorSelectCustomTarefa(selectId, valor){
   var select = document.getElementById(selectId);
   if(!select) return;
   var existeOpcao = Array.prototype.some.call(select.options, function(opcao){ return opcao.value === valor; });
+  // 14/12 (COLABORADOR DESLIGADO): tarefa de quem saiu continua com ela até alguém escolher outra pessoa
+  // (antes o menu caía em quem estava editando e a tarefa mudava de dono sem aviso ao salvar)
+  if(!existeOpcao && valor && nomesUsuarios && nomesUsuarios[valor] && /Responsavel/.test(selectId)){
+    var optSaiu = document.createElement('option');
+    optSaiu.value = valor; optSaiu.textContent = nomesUsuarios[valor] + ' (saiu)'; optSaiu.disabled = true; optSaiu.hidden = true; optSaiu.dataset.sagaSaiu = '1';
+    select.appendChild(optSaiu); existeOpcao = true;
+  }
   if(existeOpcao) select.value = valor;
   renderizarSelectCustomTarefa(selectId);
 }

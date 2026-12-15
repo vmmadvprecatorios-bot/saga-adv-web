@@ -3312,7 +3312,7 @@ async function carregarListas(){
   const resultados=await Promise.all([
     catalogoTeses.carregar(),
     // 21/11 (check-up 2ª rodada): todos os usuários (também os sem login) para o NOME aparecer; o menu de escolha continua só com quem tem login
-    _sb.from('usuarios').select('id,nome_completo,auth_user_id').order('nome_completo'),
+    _sb.from('usuarios').select('id,nome_completo,auth_user_id,ativo').order('nome_completo'),
     _sb.from('status_funil').select('id,nome,fase,cor,ordem'),
     pSituacoes
   ]);
@@ -3320,7 +3320,8 @@ async function carregarListas(){
   const usuariosResposta=resultados[1];
   state.teses=catalogoTeses.todasTeses();
   state.todosUsuarios=usuariosResposta.error?[]:(usuariosResposta.data||[]);
-  state.responsaveis=state.todosUsuarios.filter(u=>u.auth_user_id);
+  // 14/12 (COLABORADOR DESLIGADO): o menu de escolha só tem quem tem login E está ativo; os nomes de quem saiu vêm de todosUsuarios
+  state.responsaveis=state.todosUsuarios.filter(u=>u.auth_user_id&&u.ativo!==false);
   teseOptions.length=0;
   state.teses.forEach(item=>teseOptions.push(item.nome));
   responsavelOptions.length=0;

@@ -2055,10 +2055,12 @@ async function init() {
       state.souAdminSistema = !!rp.data.eh_administrador;
     }
 
-    var ru = await _sb.from('usuarios').select('id,nome_completo,auth_user_id').eq('ativo', true);
-    (ru.data || []).forEach(function(u){ state.usuarios[u.id] = u.nome_completo; });
+    // 14/12 (COLABORADOR DESLIGADO): o NOME de quem saiu continua nas mensagens antigas ("Fulano (saiu)");
+    // para escolher (conversa nova, membros) só quem está ativo
+    var ru = await _sb.from('usuarios').select('id,nome_completo,auth_user_id,ativo');
+    (ru.data || []).forEach(function(u){ state.usuarios[u.id] = u.ativo === false ? u.nome_completo + ' (saiu)' : u.nome_completo; });
     // colegas que já entram no SAGA (os pré-cadastros sem convite aceito ficam de fora), em ordem alfabética
-    state.colegas = (ru.data || []).filter(function(u){ return u.auth_user_id && u.id !== state.meuInternoId && u.nome_completo; })
+    state.colegas = (ru.data || []).filter(function(u){ return u.ativo !== false && u.auth_user_id && u.id !== state.meuInternoId && u.nome_completo; })
       .map(function(u){ return { id: u.id, nome_completo: u.nome_completo }; })
       .sort(function(a, b){ return a.nome_completo.localeCompare(b.nome_completo, 'pt-BR'); });
 

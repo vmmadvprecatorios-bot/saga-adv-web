@@ -8,7 +8,7 @@
   const e=s=>esc(s==null?'':String(s));
   const fmt=d=>{if(!d)return '';const x=new Date(String(d).length===10?d+'T00:00:00':d);return isNaN(x)?'':x.toLocaleDateString('pt-BR');};
   const fmtHora=d=>{if(!d)return '';const x=new Date(d);return x.toLocaleDateString('pt-BR')+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
-  const nomeDe=id=>{const u=(state.responsaveis||[]).find(x=>x.id===id);return u?u.nome_completo:(id&&state.usuario&&id===state.usuario.internoId?'Você':'Equipe');};
+  const nomeDe=id=>{const u=(state.todosUsuarios||state.responsaveis||[]).find(x=>x.id===id);return u?u.nome_completo:(id&&state.usuario&&id===state.usuario.internoId?'Você':'Equipe');};
   const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'?';
 
   function janela(titulo,sub,corpo,rodape){

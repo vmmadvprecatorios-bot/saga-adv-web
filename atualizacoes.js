@@ -15,7 +15,10 @@ window.SAGA_ATUALIZACOES=[
   'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',
   'O relatório chega no fim do expediente com um aviso no sino; o clique abre o relatório.',
   'Saúde do sistema: cartão novo que mostra se os relatórios diários saíram na hora.',
-  'Colaboradores, Painel geral e Agenda: o perfil de cada pessoa da equipe aparece com o cargo certo.'
+  'Colaboradores, Painel geral e Agenda: o perfil de cada pessoa da equipe aparece com o cargo certo.',
+  'Quem foi desligado do escritório não aparece mais para escolher em nenhum menu (responsável, compartilhar, marcar com @, membros do Chat, filtros para atribuir).',
+  'O que essa pessoa já escreveu ou fez continua com o nome dela, marcado "(saiu)": comentários, mensagens do Chat e tarefas antigas.',
+  'Tarefa antiga de quem saiu não muda mais de dono sozinha ao ser editada: continua com ela até alguém escolher outra pessoa.'
 ]},
 {d:'2026-12-11',versao:'202612111847',itens:[
   'Planilhas do Jurídico e da Captação: com os gráficos ocultos, o botão "Mostrar gráficos" não fica mais dentro de uma faixa escura de ponta a ponta sobre a foto de fundo; o destaque fica só no nome do botão.',

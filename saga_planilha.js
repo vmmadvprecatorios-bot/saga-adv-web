@@ -49,7 +49,7 @@ window.SagaPlanilha=(function(){
 
   function h(v){return (window.sagaEsc||esc)(v==null?'':String(v));}
   function norm(v){return String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
-  function nomeUsuario(id){var u=(state.responsaveis||[]).find(function(x){return String(x.id)===String(id);});return u?u.nome_completo:'';}
+  function nomeUsuario(id){var u=(state.todosUsuarios||state.responsaveis||[]).find(function(x){return String(x.id)===String(id);});if(u)return u.nome_completo;var n=window.sagaNomeComSaida&&window.sagaNomeComSaida(id);return n||'';}
   function nomeArea(id){try{var a=(catalogoTeses.todasAreas()||[]).find(function(x){return String(x.id)===String(id);});return a?a.nome:'';}catch(e){return '';}}
   function situacao(id){return situacoes.find(function(s){return String(s.id)===String(id);});}
   // Origem do cliente e campanha (bloco 148): nomes e menus vêm do SagaOrigem (origem_opcoes; quem não vê o Marketing também recebe os nomes)

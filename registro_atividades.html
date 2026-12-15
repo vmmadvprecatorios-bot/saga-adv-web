@@ -97,7 +97,7 @@ html.sem-movimento .ev{animation:none}
   </div>
   <div class="filtros">
     <input class="busca" id="fBusca" type="search" placeholder="Buscar por cliente, processo, tarefa ou texto...">
-    <select class="sel" id="fPessoa" aria-label="Quem realizou a atividade"><option value="">Todas as pessoas</option></select>
+    <select class="sel" id="fPessoa" data-saga-com-quem-saiu aria-label="Quem realizou a atividade"><option value="">Todas as pessoas</option></select>
     <select class="sel" id="fModulo" aria-label="Seção do SAGA"><option value="">Todas as seções</option></select>
     <select class="sel" id="fAcao" aria-label="Ação"><option value="">Todas as ações</option><option value="criou">Criou</option><option value="alterou">Alterou</option><option value="excluiu">Excluiu</option><option value="concluiu">Concluiu</option><option value="reabriu">Reabriu</option><option value="consultou">Consultou pelo Claude</option><option value="autorizou">Autorizou</option></select>
     <select class="sel" id="fPeriodo" aria-label="Período"><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="">Todo o período</option></select>
@@ -241,7 +241,7 @@ async function init(){
   var params=new URLSearchParams(location.search);A.filtroProcesso=params.get('processo_id')||null;
   var u=await _sb.from('usuarios').select('id,nome_completo,ativo').order('nome_completo');
   (u.data||[]).forEach(function(x){A.usuarios[x.id]=x;});
-  $('fPessoa').innerHTML='<option value="">Todas as pessoas</option>'+(u.data||[]).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.nome_completo)+(x.ativo===false?' (inativo)':'')+'</option>';}).join('')+'<option value="__sistema">Sistema (automático)</option>';
+  $('fPessoa').innerHTML='<option value="">Todas as pessoas</option>'+(u.data||[]).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.nome_completo)+(x.ativo===false?' (saiu)':'')+'</option>';}).join('')+'<option value="__sistema">Sistema (automático)</option>';
   $('fModulo').innerHTML='<option value="">Todas as seções</option>'+MODULOS.map(function(m){return '<option>'+esc(m)+'</option>';}).join('');
   await buscar(false);
 }

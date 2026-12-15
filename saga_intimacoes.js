@@ -1584,7 +1584,7 @@
     var nome=((i.partes||[]).filter(function(p){return p.polo==='A';})[0]||(i.partes||[])[0]||{}).nome||'';
     f.innerHTML='<div class="si-campo" style="margin-top:10px"><label>Cliente</label><input id="siIncCli" value="'+esc(nome)+'" placeholder="Nome do cliente"><div class="si-res-list" id="siIncSug"></div></div>'+
       '<div id="siIncAreasTeses" style="margin:10px 0"></div>'+
-      '<div class="si-campo"><label>Responsável</label><select id="siIncResp">'+S.usuarios.filter(function(u){return u.ativo&&u.auth_user_id;}).map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id===(i.responsavel_id||S.meuId)?' selected':'')+'>'+esc(u.nome_completo)+'</option>';}).join('')+'</select></div>'+
+      '<div class="si-campo"><label>Responsável</label><select id="siIncResp">'+S.usuarios.filter(function(u){return u.ativo&&u.auth_user_id;}).map(function(u,k,l){var rDef=l.some(function(x){return x.id===i.responsavel_id;})?i.responsavel_id:S.meuId;return '<option value="'+esc(u.id)+'"'+(u.id===rDef?' selected':'')+'>'+esc(u.nome_completo)+'</option>';}).join('')+'</select></div>'+
       (comTarefa?camposTarefa(i,false):'')+'<div class="si-acoes"><button class="si-btn pri sm" type="button" id="siIncOk">'+(comTarefa?'Incorporar e criar tarefa':'Incorporar')+'</button></div>';
     if(menuTesesIncorporar)menuTesesIncorporar.destruir();
     menuTesesIncorporar=catalogoTeses.montar(document.getElementById('siIncAreasTeses'),{teseInputId:'siIncTese'});

@@ -1344,6 +1344,48 @@
     return lista||[];
   };
   global.sagaNomePessoa=function(id){var u=_equipeMapa&&_equipeMapa[id];return u?u.nome_completo:null;};
+  // ===== COLABORADOR DESLIGADO (14/12/2026, Dr. Victor: "pessoas que eu desliguei ainda aparecem") =====
+  // Quem tem usuarios.ativo = false NÃO aparece em nenhuma ESCOLHA nova (responsável, menção, membros, filtros
+  // para atribuir...). O que já foi escrito ou atribuído continua mostrando o nome (sagaNomePessoa), marcado "(saiu)".
+  // window.sagaEquipeAtiva({semLogin}): só quem está ativo (e com login, salvo semLogin:true) = lista para ESCOLHER.
+  // window.sagaSaiu(id): true para quem foi desligado (depois de await sagaEquipe()).
+  // window.sagaNomeComSaida(id): "Flávia (saiu)" para quem saiu; o nome comum para os outros.
+  global.sagaSaiu=function(id){var u=_equipeMapa&&_equipeMapa[id];return !!(u&&u.ativo===false);};
+  global.sagaEquipeAtiva=async function(o){var l=await global.sagaEquipe();return (l||[]).filter(function(u){return u.ativo!==false&&(o&&o.semLogin||u.tem_login!==false);});};
+  global.sagaNomeComSaida=function(id){var n=global.sagaNomePessoa(id);return n&&global.sagaSaiu(id)?n+' (saiu)':n;};
+  // Rede de segurança em TODO menu <select> do sistema: opção com o id de quem saiu fica escondida e desligada
+  // (não dá para escolher de novo) e leva "(saiu)" no nome; se ela já está escolhida (tarefa antiga), o valor
+  // continua o mesmo e aparece "Fulano (saiu)". Filtro que precisa achar o histórico de quem saiu (ex.: Registro
+  // de atividades) põe data-saga-com-quem-saiu no <select>: a opção fica escolhível, só com o "(saiu)".
+  var _saiuSel=null,_saiuFila=[],_saiuAgendado=false;
+  function saiuMarcar(raiz){
+    if(!_saiuSel||!raiz||!raiz.querySelectorAll)return;
+    var ops=[];if(raiz.matches&&raiz.matches(_saiuSel))ops.push(raiz);
+    Array.prototype.push.apply(ops,raiz.querySelectorAll(_saiuSel));
+    ops.forEach(function(op){
+      if(op.dataset.sagaSaiu==='1')return;op.dataset.sagaSaiu='1';
+      if(!/\(saiu\)\s*$/.test(op.textContent))op.textContent=op.textContent.replace(/\s+$/,'')+' (saiu)';
+      var sel=op.closest('select');if(sel&&sel.hasAttribute('data-saga-com-quem-saiu'))return;
+      // escolhida de propósito (valor antigo) fica à vista; a 1ª opção que só ficou escolhida por ser a 1ª, não
+      var escolhida=op.selected&&(op.index>0||op.hasAttribute('selected'));
+      op.disabled=true;
+      if(!escolhida){op.hidden=true;
+        if(op.selected&&sel&&!sel.multiple){for(var i=0;i<sel.options.length;i++){if(!sel.options[i].disabled){sel.options[i].selected=true;break;}}}}
+    });
+  }
+  function saiuRodar(){_saiuAgendado=false;var f=_saiuFila;_saiuFila=[];f.forEach(saiuMarcar);}
+  async function ligarDesligados(){
+    try{
+      var l=await global.sagaEquipe(),ids=(l||[]).filter(function(u){return u.ativo===false&&u.id;}).map(function(u){return String(u.id).replace(/[^0-9a-f-]/gi,'');});
+      if(!ids.length)return;
+      _saiuSel=ids.map(function(id){return 'option[value="'+id+'"]';}).join(',');
+      saiuMarcar(document.documentElement);
+      new MutationObserver(function(ms){
+        ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType===1&&(n.tagName==='OPTION'||n.tagName==='SELECT'||n.querySelector&&n.querySelector('option')))_saiuFila.push(n);});});
+        if(_saiuFila.length&&!_saiuAgendado){_saiuAgendado=true;(global.queueMicrotask||setTimeout)(saiuRodar);}
+      }).observe(document.documentElement,{childList:true,subtree:true});
+    }catch(e){try{console.warn('SAGA: não foi possível ligar a regra do colaborador desligado nos menus:',e&&e.message||e);}catch(x){}}
+  }
   // nome curto para saudação: "Dr. Victor de Medeiros" -> "Dr. Victor" (o título não fica sozinho)
   global.sagaNomeExibicao=function(nome){
     var p=String(nome||'').trim().split(/\s+/).filter(Boolean);if(!p.length)return '';
@@ -3409,7 +3451,7 @@
     ligarBuscaGlobal();
     marcarConteudo();
     await carregarPerfil();
-    global.sagaEquipe();
+    ligarDesligados(); // carrega a equipe (sagaEquipe) e liga a regra do colaborador desligado nos menus
     carregarMarca();
     await aplicarPermissoes(telaAtiva);
     // Presenca e contador do sino carregam em paralelo e nao seguram a tela
