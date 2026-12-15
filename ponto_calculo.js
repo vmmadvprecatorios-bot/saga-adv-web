@@ -73,6 +73,10 @@
 
     var temMarca = mk.some(function (v) { return v !== null; });
     if (futuro && !temMarca) return r;
+    // Dia antes do "Início da contagem" (15/12/2026, Dr. Victor: o ponto vale no SAGA desde 23/11):
+    // as batidas ficam guardadas e à vista, mas o dia NÃO entra no saldo, nas faltas nem no banco de horas
+    // (antes contava todo o tempo batido como hora positiva, "Trabalho fora do expediente").
+    if (sit === 'Sem controle') { if (temMarca) r.status = 'Sem controle'; return r; }
     var carga = SIT_SEM_CARGA.indexOf(sit) >= 0 ? 0 : (c.carga || 0);
     var abono = Math.min(carga, (SIT_ABONA.indexOf(sit) >= 0 ? carga : 0) + (abonoManual || 0));
     r.abono = abono;
