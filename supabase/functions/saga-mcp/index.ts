@@ -1035,6 +1035,17 @@ const FERRAMENTAS: Ferramenta[] = [
       p_data: ehData(a.data) ? a.data : null, p_nivel: a.nivel == null ? null : Math.trunc(Number(a.nivel)), p_erro_documentacao: a.erro_documentacao === true, p_busca: texto(a.busca, 120) }),
   },
   {
+    name: "painel_desenvolvimento", title: "Aba Desenvolvimento do SAGA (só o administrador)", muda: true,
+    description: "A aba Administração > Desenvolvimento do SAGA (continuidade do desenvolvimento), SÓ do administrador geral. 'ver' (estado agora, áreas, etapas e as 30 últimas sessões; busca opcional), 'ver_etapa' (id; com o histórico), 'salvar_etapa' (sem id cria; com id muda SÓ os campos enviados em dados: titulo, area_id, situacao = feito|andamento|pendente|esperando|ideia|espera|cancelado (esperando = esperando o Dr. Victor), importancia = alta|media|baixa, descricao, o_que_falta, quem, inicio e concluido_em AAAA-MM-DD, blocos_sql, commits, nota = observação que vai para o histórico), 'salvar_estado' (dados.texto: o quadro curto 'Estado agora'; cada salvar é uma versão nova) e 'registrar_sessao' (dados: titulo, dia AAAA-MM-DD, resumo, conversa, blocos_sql, commits; com dados.id corrige). Nada se apaga: não fazer = situação cancelado. Nunca escreva aqui senha, chave ou dado de cliente além do código VMM.",
+    inputSchema: { type: "object", properties: {
+      acao: { type: "string", enum: ["ver", "ver_etapa", "salvar_etapa", "salvar_estado", "registrar_sessao"] },
+      id: { type: "string", description: "Id da etapa (ver_etapa, salvar_etapa para mudar)." },
+      dados: { type: "object", description: "Campos a gravar (ver a descrição)." },
+      busca: { type: "string", description: "Só no 'ver': filtra as etapas pelo texto." } }, required: ["acao"], additionalProperties: false },
+    rpc: "conector_painel_desenvolvimento", args: (a) => ({ p_acao: String(a.acao ?? ""), p_id: uuidOuNulo(a.id, "o id da etapa"),
+      p_dados: a.dados && typeof a.dados === "object" && !Array.isArray(a.dados) ? a.dados : null, p_busca: texto(a.busca, 120) }),
+  },
+  {
     name: "ponto_pedidos", title: "Ponto: home office, justificativas, folgas e férias",
     description: "Ponto eletrônico SEM a batida (bater o ponto é só na tela: precisa da internet do escritório ou da localização). 'meus_pedidos', 'pedir_home_office' (data e, se vários dias, data_fim; comentário), 'justificativa' (data, tipo exato da lista da tela, ex.: 'Esqueci de bater o ponto', descrição; para corrigir marcação: slot 0-7 e horario HH:MM; horas a abonar HH:MM; atestado exige o documento: mande pela tela), 'pendencias' (quem cuida do ponto da equipe), 'decidir_home_office' (aprovado|rejeitado), 'decidir_justificativa' (aprovada|recusada), 'folga' (só o administrador: datas e pessoas; remover desfaz), 'ferias_licenca' (Férias|Licença, período; administrador ou quem cuida do ponto) e 'desfazer_ferias_licenca'. Fase de transição: a planilha é que vale até o Dr. Victor avisar a virada." + PEDIR_OK,
     inputSchema: { type: "object", properties: {
