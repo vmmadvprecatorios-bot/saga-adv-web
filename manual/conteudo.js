@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.53",
-  data: "08/12/2026",
+  versao: "3.54",
+  data: "15/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.54", data: "15/12/2026", mudou: "Capítulo Gestão: parte nova **Desenvolvimento do SAGA** (Administração > Desenvolvimento, só o administrador geral): Estado agora, Esperando o senhor com Resolvido, números que filtram, Lista, Quadro e Linha do tempo, janela da etapa com histórico, sessões e áreas. Print novo no sistema simulado." },
     { versao: "3.53", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **Encaminhar documentos de um cliente** (botão ao lado do clipe no grupo Envio de Documentos: cliente, processo, pessoas e de quem é cada arquivo, numa pasta só que a Renata organiza)." },
     { versao: "3.52", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **A Renata organiza o grupo de documentos** (todo dia útil às 18h35; diga de quem é cada arquivo pelo nome completo, código VMM ou CPF; ela guarda na pasta certa, diz o que falta e pergunta quando o dono não está claro). O grupo de documentos agora é o **Envio de Documentos**." },
     { versao: "3.51", data: "08/12/2026", mudou: "**Foto de fundo natural** no Vidro: a foto aparece com as cores originais no claro e no escuro; escolha nova **Véu da foto** (Nenhum, Leve, Forte) em Preferências > Vidro." },
@@ -1545,6 +1546,22 @@ window.SAGA_MANUAL = {
           ],
           img: "atividades",
           marcas: ["Buscar.", "Pessoa.", "Ação.", "Período."]
+        },
+        { id: "desenvolvimento", titulo: "Desenvolvimento do SAGA",
+          quando: "Para ver o que já foi feito no SAGA, o que está em andamento, o que falta e o que espera a sua decisão. Só o administrador geral vê esta aba.",
+          passos: [
+            "Abra **Administração > Desenvolvimento**.",
+            "No alto, **Estado agora**: um resumo curto de onde o sistema está. [[Editar]] muda o texto (cada vez que salva, a versão anterior fica guardada).",
+            "**Esperando o senhor**: o que só anda com a sua decisão. Clique no título para ver tudo da etapa; [[Resolvido]] abre a janela para escrever a decisão e escolher para onde a etapa vai (Pendente, Em andamento, Feito ou Cancelado). A decisão fica no histórico da etapa.",
+            "Os números **Feito**, **Em andamento**, **Pendente** e **Esperando o senhor** filtram a lista: clique para ver só aqueles; clique de novo para tirar.",
+            "Filtros: busca (título, o que falta, bloco ou commit, sem precisar de acento), **área** e **situação**. [[Limpar filtros]] volta tudo; a tela lembra os filtros quando você volta a ela.",
+            "Três formas de ver: [[Lista]] (por situação e importância, com páginas), [[Quadro]] (uma coluna por situação; arrastar um cartão muda a situação) e [[Linha do tempo]] (o que foi feito em cada dia e as sessões de trabalho).",
+            "Clique numa etapa para abrir a janela: situação, área, importância, o que falta, quem faz, datas, blocos e commits, e o **histórico** com cada mudança. [[+ Nova etapa]] cria uma; [[Registrar sessão]] anota um dia de trabalho; [[Áreas]] cria, renomeia, muda a ordem e tira áreas da lista."
+          ],
+          img: "desenvolvimento",
+          marcas: ["Estado agora.", "Esperando o senhor (Resolvido em cada item).", "Números: clique para filtrar.", "Busca, área e situação.", "Lista, Quadro e Linha do tempo.", "+ Nova etapa, Registrar sessão e Áreas."],
+          atencao: ["Nada se apaga: o que não vai ser feito fica como **Cancelado**, e a área tirada da lista continua no histórico."],
+          dicas: ["O Diário de bordo mantém esta aba em dia pelo conector do SAGA (ferramenta painel_desenvolvimento), junto com a página de continuidade."]
         },
         { id: "dashboard", titulo: "Painel geral",
           quando: "Para ver, num lugar só, o que está vencendo, o que está atrasado e como está o escritório, e ir direto para a lista certa.",
