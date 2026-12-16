@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-15',versao:'202612151611',itens:[
+{d:'2026-12-15',versao:'202612160019',itens:[
   'Ponto: o ponto passa a valer de vez no SAGA, contando desde 23/11/2026; a planilha antiga deixa de ser usada.',
   'Ponto: dias antes de 23/11 aparecem como "Sem controle": as batidas continuam à vista, mas não contam saldo, falta nem banco de horas.',
   'Ponto: o banco de horas de novembro foi refeito a partir de 23/11 e o fechamento de dezembro já sai com a conta nova.',
@@ -19,7 +19,8 @@ window.SAGA_ATUALIZACOES=[
   'Administração: nova aba "Desenvolvimento", com o acompanhamento do que já foi feito, do que está em andamento e do que falta no SAGA (só para o administrador).',
   'Na aba, cada etapa tem área do sistema, situação, o que falta e o histórico de mudanças, em lista, em quadro (arrastar muda a situação) ou em linha do tempo.',
   'Filtros por área, situação e busca, que voltam como estavam ao trocar de tela.',
-  'Manual do SAGA: parte nova "Desenvolvimento do SAGA" no capítulo Gestão, com o passo a passo e a imagem da tela; o PDF do Manual foi gerado de novo.'
+  'Manual do SAGA: parte nova "Desenvolvimento do SAGA" no capítulo Gestão, com o passo a passo e a imagem da tela; o PDF do Manual foi gerado de novo.',
+  'Captação, Kanban: cada cartão passa a mostrar a etiqueta de Contato (Ligar, Enviar WhatsApp, Carta enviada...) e a de Localização, na cor da opção, sem precisar abrir a ficha (sugestão da equipe).'
 ]},
 {d:'2026-12-14',versao:'202612150139',itens:[
   'Para aprovar > Mais: novo "Relatórios da Renata", com o relatório de cada dia útil (o que foi feito, o que ficou pendente e o que espera decisão) e o resumo da semana em PDF.',

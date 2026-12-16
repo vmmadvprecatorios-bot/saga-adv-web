@@ -85,6 +85,17 @@ window.SagaPlanilha=(function(){
   function grupoDe(p){if(sacados.has(String(p.id)))return 'sacado';return idsEncerrada().indexOf(String(p.situacao_acao_id||''))!==-1?'encerrado':'ativo';}
 
   // Valor guardado (para filtrar e editar) e texto mostrado
+  // 16/12/2026 (sugestão nº 3, Tamires; Dr. Victor aprovou): no cartão do Kanban da Captação, as etiquetas
+  // Contato e Localização ficam SEMPRE à vista (o que falta fazer), sem abrir a ficha. Só leitura; muda pela célula ou pelo Kanban.
+  var ETQ_CARTAO=['captacao.contato','captacao.localizacao'];
+  function etiquetasCartao(p,sig,excetoId){
+    if(FASE_FIXA!=='captacao'||sig)return '';
+    var out=ETQ_CARTAO.map(function(k){var c=colPorChave(k);if(!c||!c.ativo||c.id===excetoId)return '';var v=bruto(p,c);if(v==null||v==='')return '';
+      var o=(c.opcoes||[]).find(function(x){return String(x.id)===String(v);});var nome=o?o.nome:texto(p,c,v);if(!nome)return '';
+      var cor=o&&/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(o.cor||''))?o.cor:'';
+      return '<span class="sp-card-etq" title="'+h(nomeCol(c))+': '+h(nome)+'"'+(cor?' style="--etq:'+cor+'"':'')+'>'+h(nome)+'</span>';}).join('');
+    return out?'<div class="sp-card-etqs">'+out+'</div>':'';
+  }
   function bruto(p,c){
     var pe=p.pessoa||{};
     switch(c.campo_sistema){
@@ -1318,7 +1329,7 @@ window.SagaPlanilha=(function(){
       '.sp-imp-fx-nova{font-size:11.5px;color:var(--gold-light);opacity:0;transition:opacity .3s cubic-bezier(.22,.78,.25,1)}.sp-imp-fx-item.desligado .sp-imp-fx-alvo{opacity:.4;text-decoration:line-through}.sp-imp-fx-item.desligado .sp-imp-fx-nova{opacity:1}.sp-arquivo{cursor:pointer;display:inline-flex;align-items:center}'+
       '.sp-dist-bloco{margin-bottom:12px}.sp-dist-tit{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.sp-dist-pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px;max-height:180px;overflow:auto}.sp-bloco{width:64px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font:inherit}.sp-dist-previa{font-size:12.5px;padding:8px 0}'+
       '.sp-funil .coluna-kanban{flex:0 0 280px}.sp-pct{font-size:10.5px;color:var(--muted);margin-left:4px}.sp-funil-barra{height:3px;margin:0 14px 8px;background:var(--border-soft);border-radius:2px;overflow:hidden}.sp-funil-barra i{display:block;height:100%;border-radius:2px;transition:width .6s cubic-bezier(.2,1,.3,1)}'+
-      '.sp-card-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:4px 0}.sp-card-status i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}.sp-card-linha{font-size:11.5px;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+      '.sp-card-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:4px 0}.sp-card-status i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}.sp-card-linha{font-size:11.5px;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp-card-etqs{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 3px}.sp-card-etq{display:inline-block;font-size:10.5px;font-weight:500;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--etq,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--etq,var(--gold)) 14%,transparent);color:color-mix(in srgb,var(--etq,var(--gold)) 40%,var(--text));white-space:normal;overflow-wrap:anywhere}'+
       '.sp-ret{font-weight:600}.sp-ret.atrasado{color:var(--danger,#e5484d)}.sp-ret.hoje{color:var(--warning,#e0a93b)}.sp-card-valor{font-size:12px;font-weight:700;color:var(--gold-light);margin:4px 0}.sp-card-cap{font-size:11px;color:var(--muted)}'+
       '.sp-pill-solta{border:1px solid var(--border-soft);background:var(--panel)}'+
       '.sp-pill-solta .sp-qtd-resumo{font-weight:600;margin-left:3px;color:var(--gold)}'+
@@ -1764,7 +1775,7 @@ window.SagaPlanilha=(function(){
       var classeRet=!r||st.etapa==='Sem sucesso'?'':r<hoje?'atrasado':r===hoje?'hoje':'';
       return '<div class="card-kanban sp-card" data-processo-id="'+h(p.id)+'" draggable="'+(pode?'true':'false')+'" onclick="verFicha(\''+h(p.id)+'\')">'+
         '<div class="card-nome">'+h(sig?'••••':(pe.nome_completo||'N/D'))+(!sig&&pe.nome_completo?(window.sagaIconeCopiar?sagaIconeCopiar(pe.nome_completo,'Nome'):''):'')+'</div>'+
-        '<div class="sp-card-status"><i style="background:'+h(st.cor||'#8a94a8')+'"></i>'+h(st.nome||'')+'</div>'+
+        '<div class="sp-card-status"><i style="background:'+h(st.cor||'#8a94a8')+'"></i>'+h(st.nome||'')+'</div>'+etiquetasCartao(p,sig)+
         ((tipo||trf)?'<div class="sp-card-linha">'+h([tipo,trf].filter(Boolean).join(' · '))+'</div>':'')+
         '<div class="sp-card-linha">'+(r?'<span class="sp-ret '+classeRet+'">Retorno '+h(r.split('-').reverse().join('/'))+(classeRet==='atrasado'?' · atrasado':classeRet==='hoje'?' · hoje':'')+'</span>':'<span class="sp-vazio">Sem data de retorno</span>')+'</div>'+
         (p.valor_precatorio_origem&&!sig?'<div class="sp-card-valor">'+h(new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(p.valor_precatorio_origem)))+'</div>':'')+
@@ -1879,6 +1890,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     return '<div class="card-kanban sp-card" data-processo-id="'+h(p.id)+'" draggable="'+(state.permissoes.editar===true&&podeSoltar(c)?'true':'false')+'" onclick="verFicha(\''+h(p.id)+'\')">'+
       '<div class="card-nome">'+h(sig?'••••':(pe.nome_completo||'N/D'))+(!sig&&pe.nome_completo?(window.sagaIconeCopiar?sagaIconeCopiar(pe.nome_completo,'Nome'):''):'')+(semResumoAgente(p)?SELO_SEM_RESUMO:'')+'</div>'+
       (c.campo_sistema!=='processo.status'?'<div class="sp-card-status"><i style="background:'+h(st.cor||'#8a94a8')+'"></i>'+h(st.nome||'')+'</div>':'')+
+      etiquetasCartao(p,sig,c.id)+
       ((tipo&&c.campo_sistema!=='processo.tese')||pet?'<div class="sp-card-linha">'+h([c.campo_sistema!=='processo.tese'?tipo:'',pet].filter(Boolean).join(' · '))+'</div>':'')+
       (valor&&!sig?'<div class="sp-card-valor">'+h(new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(valor)))+'</div>':'')+
       '<div class="card-rodape"><div style="display:flex;align-items:center;gap:6px">'+(nomeP?'<div class="card-avatar" data-saga-nome="'+h(nomeP)+'"'+(pessoaId?' data-saga-usuario="'+h(pessoaId)+'"':'')+' title="'+h(nomeP)+'">'+h(nomeP.split(' ').map(function(x){return x[0];}).slice(0,2).join(''))+'</div><span class="sp-card-cap">'+h(nomeP.split(' ')[0])+'</span>':'')+'</div>'+
