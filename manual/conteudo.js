@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.54",
-  data: "15/12/2026",
+  versao: "3.55",
+  data: "19/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.55", data: "19/12/2026", mudou: "Capítulo Para aprovar: parte nova **E-mails que o robô não entendeu** (cartão no caso do processo ou em Sem processo, com o trecho do e-mail e Abrir no Gmail; [[É intimação: lançar]], [[Não é intimação]] e [[Ver depois]]; decidir aqui ou no Radar do e-mail é a mesma coisa). Prints novos no sistema simulado." },
     { versao: "3.54", data: "15/12/2026", mudou: "Capítulo Gestão: parte nova **Desenvolvimento do SAGA** (Administração > Desenvolvimento, só o administrador geral): Estado agora, Esperando o senhor com Resolvido, números que filtram, Lista, Quadro e Linha do tempo, janela da etapa com histórico, sessões e áreas. Print novo no sistema simulado." },
     { versao: "3.53", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **Encaminhar documentos de um cliente** (botão ao lado do clipe no grupo Envio de Documentos: cliente, processo, pessoas e de quem é cada arquivo, numa pasta só que a Renata organiza)." },
     { versao: "3.52", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **A Renata organiza o grupo de documentos** (todo dia útil às 18h35; diga de quem é cada arquivo pelo nome completo, código VMM ou CPF; ela guarda na pasta certa, diz o que falta e pergunta quando o dono não está claro). O grupo de documentos agora é o **Envio de Documentos**." },
@@ -882,6 +883,31 @@ window.SAGA_MANUAL = {
           atencao: ["**Petições da Renata pausadas**: enquanto o Dr. Victor deixar as petições da Renata paradas, o pedido de petição aparece com esse selo e só tem [[Não fazer]]. Levantamentos, relatórios e documentos ela continua fazendo."],
           dicas: ["Intimação sobre algo que já está em andamento (peça com a Renata, autos na análise): a Luísa **junta** no caso e mostra o selo \"Intimação de dd/mm ligada\" e o aviso **Já em andamento**, sem pedir decisão. Se não devia juntar, [[Separar]] devolve a intimação para a triagem.",
                   "Item que está **com as agentes** parado há mais de 24 horas ganha o botão [[Descartar]] (petição travada, autos na fila, pedido ou recado sem resposta). Não apaga nada: cancela (ou arquiva o recado) e guarda o motivo no histórico."]
+        },
+        { id: "emails", titulo: "E-mails que o robô não entendeu",
+          quando: "Quando o robô do e-mail das intimações recebe um e-mail de tribunal que não consegue ler sozinho (formato novo, sem número do processo, número no formato antigo).",
+          passos: [
+            "O e-mail vira um cartão em Para aprovar: dentro do **caso do processo**, quando o número que está no e-mail acha o processo no SAGA, ou em **Sem processo**, no bloco **E-mails que o robô não entendeu**.",
+            "O cartão mostra quem mandou, o assunto, quando chegou, **por que o robô não entendeu** e um **trecho do texto** (sem CPF). E-mail de senha ou de código de acesso nunca tem o texto guardado. [[Abrir no Gmail ↗]] abre o e-mail inteiro.",
+            "[[É intimação: lançar]]: abre a janela com o **número do processo** (com pontos e traço sozinhos), a **data**, o **tribunal** (sai do número) e o **texto** já preenchidos com o que deu para tirar do e-mail. Confira, complete com o Gmail se precisar e clique em [[Lançar a intimação]]. Ela entra em Intimações e segue o caminho de sempre (a triagem). Se ela já tinha chegado pelo CNJ, nada é repetido.",
+            "[[Não é intimação]]: o e-mail sai da lista (escreva o motivo, se quiser).",
+            "[[Ver depois]]: o cartão vai para o fim e sai da contagem de Esperando você; [[Trazer de volta]] desfaz."
+          ],
+          img: "agentes_emails",
+          marcas: ["Sem processo: os e-mails sem processo achado ficam aqui.", "O trecho do e-mail (sem CPF).", "Abrir no Gmail, É intimação: lançar, Não é intimação e Ver depois."],
+          dicas: ["Decidir aqui ou no botão **Radar do e-mail** das Intimações é a mesma coisa: o e-mail sai das duas listas. Nada é apagado e cada decisão fica no Registro de atividades.",
+                  "Só quem aprova as agentes (Dr. Victor e Hevelyn) vê esses cartões."]
+        },
+        { id: "emails_lancar", titulo: "Lançar o e-mail como intimação",
+          quando: "Quando o e-mail que o robô não entendeu é mesmo uma intimação.",
+          passos: [
+            "Confira o **número do processo**: precisa ter os 20 números do padrão CNJ. Se o e-mail não trazia, copie do Gmail ou do sistema do tribunal; é só digitar os números (pontos e traço entram sozinhos).",
+            "Confira a **data da publicação** (o calendário abre no campo), o **tribunal** e o **tipo** (padrão: Intimação).",
+            "No **texto**, deixe o que o e-mail diz; o trecho guardado tem até 600 letras, complete com o Gmail se precisar.",
+            "Clique em [[Lançar a intimação]]. Se o SAGA recusar (número errado, e-mail já tratado por outra pessoa), o motivo aparece em vermelho na própria janela."
+          ],
+          img: "agentes_emails_lancar",
+          marcas: ["Número do processo.", "Tribunal (sai do número).", "Texto da intimação.", "Lançar a intimação."]
         },
         { id: "renata_peticao", titulo: "A petição da Renata: ler, corrigir, aprovar e protocolar",
           quando: "Quando o caso mostra \"Ler e aprovar a petição\" (já revisada pela Luísa).",

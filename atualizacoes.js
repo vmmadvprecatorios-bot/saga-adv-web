@@ -11,12 +11,13 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-19',versao:'202612192003',itens:[
+{d:'2026-12-19',versao:'202612192029',itens:[
   'Para aprovar: os e-mails do tribunal que o robô do e-mail não conseguiu entender aparecem agora como cartões, no caso do processo (quando o número do e-mail acha o processo) ou em "Sem processo".',
   'Cada cartão mostra quem mandou, o assunto, a data, o motivo de o robô não ter entendido e um trecho do texto, com o atalho "Abrir no Gmail".',
   'Decisões no cartão: "É intimação: lançar" (abre a janela já preenchida com o número, o tribunal, a data e o texto; a intimação segue o caminho de sempre), "Não é intimação" e "Ver depois".',
   'Decidir no Para aprovar ou no "Radar do e-mail" das Intimações é a mesma coisa: o e-mail sai das duas listas e a decisão fica no Registro de atividades.',
   'Robô do e-mail: os avisos de cadastro de senha e de validação de acesso dos tribunais deixam de aparecer como "não entendidos".',
+  'Manual do SAGA: duas partes novas no capítulo Para aprovar, sobre os e-mails que o robô não entendeu e como lançar o e-mail como intimação.',
   'Botões: ao passar o mouse, o fundo leve agora acompanha a pílula do botão (antes aparecia um quadrado atrás do botão redondo), em todas as telas e cores.',
   'Para aprovar, Lista: os selos "Prazo" e "Urgente" não ficam mais um por cima do outro quando a coluna é estreita; cada um fica na sua linha, com espaço entre eles.',
   'Selos, chips e etiquetas pequenos que quebram de linha em tabelas e textos ganharam um respiro entre as linhas no sistema inteiro.',
