@@ -11,6 +11,13 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-19',versao:'202612191517',itens:[
+  'Para aprovar: os e-mails do tribunal que o robô do e-mail não conseguiu entender aparecem agora como cartões, no caso do processo (quando o número do e-mail acha o processo) ou em "Sem processo".',
+  'Cada cartão mostra quem mandou, o assunto, a data, o motivo de o robô não ter entendido e um trecho do texto, com o atalho "Abrir no Gmail".',
+  'Decisões no cartão: "É intimação: lançar" (abre a janela já preenchida com o número, o tribunal, a data e o texto; a intimação segue o caminho de sempre), "Não é intimação" e "Ver depois".',
+  'Decidir no Para aprovar ou no "Radar do e-mail" das Intimações é a mesma coisa: o e-mail sai das duas listas e a decisão fica no Registro de atividades.',
+  'Robô do e-mail: os avisos de cadastro de senha e de validação de acesso dos tribunais deixam de aparecer como "não entendidos".',
+]},
 {d:'2026-12-15',versao:'202612160019',itens:[
   'Ponto: o ponto passa a valer de vez no SAGA, contando desde 23/11/2026; a planilha antiga deixa de ser usada.',
   'Ponto: dias antes de 23/11 aparecem como "Sem controle": as batidas continuam à vista, mas não contam saldo, falta nem banco de horas.',

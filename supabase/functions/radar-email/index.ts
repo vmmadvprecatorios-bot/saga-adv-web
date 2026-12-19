@@ -97,7 +97,7 @@ async function rodada(conf: Conf, senha: string, origem: string) {
       try { r = ler({ id: m.msgid, remetente, remetenteNome: e.from?.name || "", assunto: e.subject || "", data: e.date || new Date(), texto: e.text || "", html: e.html || "", link }); }
       catch (er) { r = { situacao: "nao_entendido", leitor: "?", motivo: "o leitor falhou: " + (er as Error).message }; }
       if (r.situacao === "ignorado") { cont.ignoradas++; linhasMsg.push({ ...base, situacao: "ignorada", leitor: r.leitor, motivo: r.motivo }); continue; }
-      if (r.situacao !== "ok") { cont.nao_entendidas++; linhasMsg.push({ ...base, situacao: "nao_entendida", leitor: r.leitor, motivo: `${r.motivo} (código NAO_ENTENDIDO)` }); continue; }
+      if (r.situacao !== "ok") { cont.nao_entendidas++; linhasMsg.push({ ...base, situacao: "nao_entendida", leitor: r.leitor, motivo: `${r.motivo} (código NAO_ENTENDIDO)`, trecho: r.trecho || null, numero_cnj: r.numero || null }); continue; }
       const jaDoClaude = doClaude.get(m.msgid) || new Set();
       let novas = 0, erroGravar = "";
       const res: any[] = [];

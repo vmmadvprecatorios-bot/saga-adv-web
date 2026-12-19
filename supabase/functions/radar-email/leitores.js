@@ -8,7 +8,7 @@
 //   { situacao: 'ignorado', leitor, motivo }            não é intimação (juntada, protocolo, aviso de login...)
 //   { situacao: 'nao_entendido', leitor, motivo }       e-mail de tribunal que o leitor não soube separar (vai para a lista de erros)
 
-export const VERSAO_LEITOR = 3;
+export const VERSAO_LEITOR = 4; // 19/12/2026: avisos de "Cadastro de Senha" ficam de fora; o não entendido guarda um trecho (sem CPF)
 
 /* ---------- texto ---------- */
 const ENT = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ordm: "º", ordf: "ª", sect: "§", deg: "°", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
@@ -103,7 +103,7 @@ const limpo = (s, n = 300) => String(s || "").replace(/\s+/g, " ").trim().slice(
 
 /* ---------- avisos que não são intimação (o e-mail inteiro) ---------- */
 const ASSUNTO_FORA = [
-  [/alerta de (novo )?acesso|configurar novo aplicativo|alerta de seguran|c[oó]digo de (verifica|acesso)|redefini[cç][aã]o de senha|senha (alterada|expirada)/i, "aviso de login ou de segurança"],
+  [/alerta de (novo )?acesso|configurar novo aplicativo|alerta de seguran|c[oó]digo de (verifica|acesso)|redefini[cç][aã]o de senha|senha (alterada|expirada)|cadastro de senha|valida[cç][aã]o de identifica[cç][aã]o/i, "aviso de login ou de segurança"],
   [/protocolo eletr[oô]nico|peti[cç][aã]o (intermedi[aá]ria |inicial )?protocolada|recibo de protocolo|confirma[cç][aã]o de protocolo/i, "confirmação de protocolo"],
 ];
 
@@ -248,5 +248,15 @@ export function ler(e) {
   else if (/eproc/i.test(de) || /EPROC/i.test(assunto) || /Num\.?\s*Processo\s*:/i.test(txt)) r = lerEproc(e, txt);
   else r = lerGenerico(e, txt);
   if (r.situacao === "ok") r.itens = r.itens.map((it, i) => ({ ...it, id_externo: `${e.id}#${i + 1}`, link: it.link || e.link || null, texto: String(it.texto || "").slice(0, 60000) }));
+  else if (r.situacao === "nao_entendido") { r.trecho = trechoSeguro(txt, assunto); r.numero = numeroCnj(assunto) || numeroCnj(txt) || null; }
   return r;
+}
+
+/* 19/12/2026 (Dr. Victor: o não entendido vai para Para aprovar): trecho curto para o cartão, sem CPF; e-mail com cara
+   de senha ou código de acesso NUNCA tem o texto guardado. */
+export function trechoSeguro(txt, assunto = "") {
+  if (/senha|c[oó]digo de (verifica|acesso|seguran)|token|login|valida[cç][aã]o de identifica/i.test(String(assunto))) return null;
+  const t = String(txt || "").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
+  if (/\bsenha\b|c[oó]digo de (verifica|acesso|seguran)/i.test(t.slice(0, 2000))) return null;
+  return t.replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[CPF]").slice(0, 600) || null;
 }

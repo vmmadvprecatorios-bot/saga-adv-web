@@ -131,9 +131,12 @@
       rpc('agente_entregas_painel', { p_situacao: 'decididas', p_agente: null, p_busca: null }),
       rpc('agente_recados_painel', { p_agente: null, p_arquivadas: false }),
       rpc('renata_ativa', {}).catch(function(e){ return { error: e }; }),
+      /* 19/12 (bloco 639): e-mails que o robô não entendeu */
+      (window.SagaRadarAprovar ? SagaRadarAprovar.carregar() : Promise.resolve({ lista: [] })).catch(function(e){ return { lista: [], erro: e }; }),
       Promise.resolve(window._sb.from('autos_envios').select('id,processo_id,pessoa_id,tipo,peca_descricao,paginas,situacao,enviado_em,analisado_em,aprovado_em,entrega_id,erro,apoio_entrega_id,arquivo_situacao,ciclo_fim_em,processos(codigo,numero_processo_cnj,pessoa_id,pessoas(nome_completo))').eq('ativo', true).order('enviado_em', { ascending: false }).limit(400))
-    ]).catch(function(e){ return [{ error: e }, {}, {}, {}, {}, {}]; });
+    ]).catch(function(e){ return [{ error: e }, {}, {}, {}, {}, {}, {}]; });
     var rAt = res.splice(4, 1)[0]; C.renataAtiva = !!(rAt && !rAt.error && rAt.data === true);
+    var rEm = res.splice(4, 1)[0] || {}; C.emails = rEm.lista || [];
     if(vez !== C.vez) return;
     C.carregando = false;
     var pend = res[0];
@@ -147,6 +150,7 @@
     if(res[3] && res[3].error) C.erros.push('as conversas com as agentes: ' + erroTxt(res[3].error));
     C.autos = (res[4] && !res[4].error && res[4].data) || [];
     if(res[4] && res[4].error) C.erros.push('os autos subidos: ' + erroTxt(res[4].error));
+    if(rEm.erro) C.erros.push('os e-mails que o robô não entendeu: ' + erroTxt(rEm.erro));
     /* os botões da tela antiga procuram a entrega em P.lista: pendentes, ajuste e decididas */
     var vistos = {}; P.lista = [];
     [(P.dados.entregas || []), C.ajuste, C.decididas].forEach(function(l){ l.forEach(function(e){ if(!vistos[e.id]){ vistos[e.id] = 1; P.lista.push(e); } }); });
@@ -177,7 +181,7 @@
   /* ---------- agrupar por processo ---------- */
   function caso(pid, base){
     var c = C.casos[pid];
-    if(!c){ c = C.casos[pid] = { pid: pid, cliente: null, codigo: null, numero: null, pessoa_id: null, pend: [], aju: [], dec: [], pecas: [], prot: [], pedidos: [], autos: [], conv: [] }; }
+    if(!c){ c = C.casos[pid] = { pid: pid, cliente: null, codigo: null, numero: null, pessoa_id: null, pend: [], aju: [], dec: [], pecas: [], prot: [], pedidos: [], autos: [], conv: [], emails: [] }; }
     if(base){
       if(!c.cliente && base.cliente) c.cliente = base.cliente;
       if(!c.codigo && base.codigo) c.codigo = base.codigo;
@@ -197,6 +201,7 @@
     (d.pedidos || []).forEach(function(q){ if(q.processo_id && ['na_fila', 'em_andamento', 'erro'].indexOf(q.situacao) >= 0) caso(q.processo_id, null).pedidos.push(q); else if(!q.processo_id && ['na_fila', 'em_andamento', 'erro'].indexOf(q.situacao) >= 0) C.sem.push({ k: 'pedido', q: q }); });
     C.autos.forEach(function(a){ if(a.processo_id && C.casos[a.processo_id]) C.casos[a.processo_id].autos.push(a); });
     C.autos.forEach(function(a){ if(a.processo_id && !C.casos[a.processo_id] && ['na_fila', 'analisando', 'proposta', 'erro'].indexOf(a.situacao) >= 0) caso(a.processo_id, baseAutos(a)).autos.push(a); });
+    (C.emails || []).forEach(function(m){ if(m.processo_id) caso(m.processo_id, { cliente: m.cliente, codigo: m.codigo, numero: m.numero, pessoa_id: m.pessoa_id }).emails.push(m); else C.sem.push({ k: 'email', m: m }); });
     C.recados.forEach(function(cv){ if(cv.processo_id){ caso(cv.processo_id, { cliente: cv.cliente, codigo: cv.codigo, numero: cv.numero, pessoa_id: cv.pessoa_id }).conv.push(cv); } else C.sem.push({ k: 'recado', cv: cv }); });
     Object.keys(C.casos).forEach(function(pid){ etapas(C.casos[pid]); });
   }
@@ -245,9 +250,10 @@
     c.protEm = null; c.dec.forEach(function(e){ if(e.peca && e.peca.protocolado_em && (!c.protEm || e.peca.protocolado_em > c.protEm)) c.protEm = e.peca.protocolado_em; });
     /* onde o caso fica (nível 1) e o que espera */
     var outrosPend = c.pend.filter(function(e){ return true; });
-    var espera = outrosPend.length || pecaEsp.length || c.retornoFalta;
+    var emailsAtivos = c.emails.filter(function(m){ return !m.depois_em; });
+    var espera = outrosPend.length || pecaEsp.length || c.retornoFalta || emailsAtivos.length;
     var comAg = tem(c.pecas, function(k){ return PECA_AG.indexOf(k.situacao) >= 0; }) || c.aju.length || c.pedidos.length || tem(au, function(a){ return a.situacao === 'na_fila' || a.situacao === 'analisando'; }) || tem(c.conv, function(cv){ return cv.aguardando > 0; });
-    c.depois = !espera && !c.prot.length && tem(c.pecas, function(k){ return k.situacao === 'depois'; });
+    c.depois = !espera && !c.prot.length && (tem(c.pecas, function(k){ return k.situacao === 'depois'; }) || c.emails.length > 0);
     c.n = espera ? 'espera' : (c.prot.length ? 'protocolar' : (comAg ? 'agentes' : (c.depois ? 'espera' : null)));
     if(espera && c.prot.length) c.tambemProt = true;
     c.oque = oQueEspera(c, pecaEsp);
@@ -258,7 +264,7 @@
     prazos.sort(); c.prazo = prazos[0] || null;
     c.urgente = tem(c.pend, function(e){ return e.prioridade === 'urgente'; }) || tem(c.pecas, function(k){ return k.prioridade === 'urgente'; });
     var ult = [];
-    c.pend.forEach(function(e){ ult.push(e.criado_em); }); c.conv.forEach(function(cv){ ult.push(cv.ultima); });
+    c.pend.forEach(function(e){ ult.push(e.criado_em); }); c.conv.forEach(function(cv){ ult.push(cv.ultima); }); c.emails.forEach(function(m){ ult.push(m.recebido_em); });
     ult.sort(); c.ultima = ult[ult.length - 1] || null;
   }
   function rotPecaAg(k){
@@ -273,11 +279,13 @@
     if((e = t('analise_autos'))) return { o: 'Aprovar a estratégia (análise dos autos)', q: quemFez(e) + ' · ' + dhBR(e.criado_em) };
     if(pecaEsp.length){ var k = pecaEsp[0]; return { o: 'Aprovar a estratégia: ' + (PECA_NOME[k.peca] || 'petição'), q: (k.porque || (k.plano && k.plano.vai_pedir) || 'a Renata espera o seu "Pode fazer"') + (pecaEsp.length > 1 ? ' (+' + (pecaEsp.length - 1) + ')' : '') }; }
     if((e = t('classificacao_intimacao')) || (e = t('classificacao_pedido'))) return { o: 'Intimação: ' + (e.titulo || 'ver o que a triagem propõe'), q: quemFez(e) + ' · ' + dhBR(e.criado_em) };
+    var em = c.emails.filter(function(m){ return !m.depois_em; })[0];
+    if(em) return { o: 'E-mail do tribunal que o robô não entendeu', q: (em.assunto || '') + ' · ' + dhBR(em.recebido_em) };
     if((e = t('relatorio_cliente'))) return { o: 'Aprovar o relatório ao cliente', q: quemFez(e) + ' · ' + dhBR(e.criado_em) };
     if(c.pend.length) return { o: c.pend[0].titulo, q: c.pend[0].agente_nome };
     if(c.prot.length) return { o: 'Pasta pronta: protocolar', q: c.prot[0].titulo };
     if(c.retornoFalta) return { o: 'Marcar o retorno do processo', q: 'protocolado em ' + dBR(c.protEm) + '; a data sugerida está no caso' };
-    if(c.depois) return { o: 'Deixado para depois', q: (c.pecas.filter(function(k){ return k.situacao === 'depois'; })[0] || {}).titulo || '' };
+    if(c.depois) return { o: 'Deixado para depois', q: (c.pecas.filter(function(k){ return k.situacao === 'depois'; })[0] || {}).titulo || (c.emails[0] ? 'e-mail do tribunal que o robô não entendeu' : '') };
     var k2 = c.pecas.filter(function(k){ return PECA_AG.indexOf(k.situacao) >= 0; })[0];
     if(k2) return { o: rotPecaAg(k2), q: k2.titulo || '' };
     if(c.aju.length) return { o: 'Ajuste com a Renata', q: c.aju[0].titulo };
@@ -313,6 +321,7 @@
     var nInt = c.pend.filter(function(e){ return /^classificacao/.test(e.tipo); }).length;
     if(nInt) chips.push(nInt + ' intimação(ões) neste caso');
     if(c.pend.length > 1) chips.push(c.pend.length + ' itens para decidir');
+    if(c.emails.length) chips.push(c.emails.length + ' e-mail(s) que o robô não entendeu');
     if(c.tambemProt) chips.push('Também: pasta pronta para protocolar');
     var novas = c.conv.reduce(function(s, cv){ return s + (cv.novas || 0); }, 0);
     if(novas) chips.push(novas + ' resposta(s) nova(s) na conversa');
@@ -325,7 +334,7 @@
       (ab ? '<div class="cx-exp">' + corpoCaso(c) + '</div>' : '') + '</div>';
   }
   var N1 = [['espera', 'Esperando você', 'decidir, ler ou aprovar'], ['agentes', 'Com as agentes', 'fazendo agora ou na fila'], ['protocolar', 'Para protocolar', 'pasta pronta, falta você'], ['sem', 'Sem processo', 'levantamentos e conferências']];
-  function contagem(n){ if(n === 'sem') return C.sem.filter(function(x){ return x.k !== 'recado' || x.cv.aguardando || x.cv.novas; }).length; return casosDe(n).filter(function(c){ return !c.depois || n !== 'espera' ? true : true; }).length; }
+  function contagem(n){ if(n === 'sem') return C.sem.filter(function(x){ return x.k === 'email' ? !x.m.depois_em : (x.k !== 'recado' || x.cv.aguardando || x.cv.novas); }).length; return casosDe(n).filter(function(c){ return !c.depois || n !== 'espera' ? true : true; }).length; }
   function htmlErros(){
     var P = window.P;
     var h = '';
@@ -442,6 +451,8 @@
     var man = C.sem.filter(function(x){ return (x.k === 'entrega' || x.k === 'ajuste') && x.e.tipo !== 'levantamento'; });
     var ped = C.sem.filter(function(x){ return x.k === 'pedido'; });
     var rec = C.sem.filter(function(x){ return x.k === 'recado'; });
+    var ems = C.sem.filter(function(x){ return x.k === 'email'; }).map(function(x){ return x.m; });
+    ems.sort(function(a, b){ return (a.depois_em ? 1 : 0) - (b.depois_em ? 1 : 0); });
     var h = '';
     function bloco(titulo, sub, corpo, n){ return '<section class="cx-cx"><div class="cx-cxcab"><div><h3>' + esc(titulo) + '</h3><small>' + esc(sub) + '</small></div><span class="selo">' + n + '</span></div>' + corpo + '</section>'; }
     var corpoLev = lev.length ? '<div class="cx-agora-corpo">' + lev.map(function(x){ return window.htmlEntrega(x.e); }).join('') + '</div>' : '<div class="cx-vazio">Nenhum levantamento esperando você.</div>';
@@ -449,7 +460,9 @@
     var corpoMan = man.length ? '<div class="cx-agora-corpo">' + man.map(function(x){ return window.htmlEntrega(x.e); }).join('') + '</div>' : '<div class="cx-vazio">Nada da conferência do sistema nem intimação sem processo esperando você.</div>';
     var corpoRec = rec.length ? rec.map(function(x){ var cv = x.cv, m = (cv.mensagens || [])[cv.mensagens.length - 1] || {};
         return '<div class="cx-item"><span class="t">' + esc(cv.agente_nome || '') + (cv.novas ? ' · <span class="selo ok">' + cv.novas + ' nova(s)</span>' : '') + (cv.aguardando ? ' · <span class="selo">esperando resposta</span>' : '') + '</span><span class="d">' + esc(String(m.texto || '').slice(0, 180)) + '</span><span><button class="btn" type="button" data-cx-rec="' + esc(cv.conversa_id) + '">Abrir a conversa</button></span></div>'; }).join('') : '<div class="cx-vazio">Nenhum recado sem processo.</div>';
+    var corpoEm = ems.length && window.SagaRadarAprovar ? '<div class="cx-agora-corpo">' + ems.map(function(m){ return SagaRadarAprovar.html(m); }).join('') + '</div>' : '<div class="cx-vazio">Nenhum e-mail do tribunal esperando você: o robô entendeu todos (ou já foram tratados).</div>';
     h += '<div class="cx-sem">' +
+      bloco('E-mails que o robô não entendeu', 'Do Robô do e-mail das intimações, sem processo achado no SAGA. Decidir aqui ou no Radar do e-mail é a mesma coisa', corpoEm, ems.filter(function(m){ return !m.depois_em; }).length) +
       bloco('Levantamentos', 'Pedidos que olham vários clientes', corpoLev, lev.length + ped.length) +
       bloco('Conferência e intimações sem processo', 'O que a manutenção achou ao conferir o SAGA e o que não achou cliente', corpoMan, man.length) +
       bloco('Recados sem processo', 'Conversas gerais com as agentes', corpoRec, rec.length) + '</div>';
@@ -584,6 +597,11 @@
             '<span class="det" style="font-size:11.5px;color:var(--muted)">Além dos anexos indicados: escolha os documentos da ficha que vão junto (são copiados; o original fica na pasta).</span></div>' : '');
       }
       agora += '</div></section>';
+    }
+    if(c.emails.length && window.SagaRadarAprovar){
+      var emOrd = c.emails.slice().sort(function(a, b){ return (a.depois_em ? 1 : 0) - (b.depois_em ? 1 : 0); });
+      agora = '<section class="cx-cx agora"><div class="cx-cxcab"><div><h3>E-mail do tribunal que o robô não entendeu</h3><small>O número do e-mail achou este processo. Decidir aqui ou no Radar do e-mail é a mesma coisa</small></div><span class="selo amarelo">' + c.emails.length + '</span></div><div class="cx-agora-corpo">' +
+        emOrd.map(function(m){ return SagaRadarAprovar.html(m, { noCaso: true }); }).join('') + '</div></section>' + agora;
     }
     if(c.protEm) agora = '<section class="cx-cx' + (c.retornoFalta ? ' agora' : '') + '" id="cxRetorno" data-pid="' + esc(c.pid) + '"><div class="cx-cxcab"><div><h3>Retorno do processo</h3><small>Data para dar impulso se o processo não se movimentar depois do protocolo</small></div></div><div class="cx-item">Carregando a data sugerida…</div></section>' + agora;
     agora += htmlOnde(c);

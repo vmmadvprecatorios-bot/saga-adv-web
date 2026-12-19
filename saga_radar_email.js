@@ -100,7 +100,7 @@
     document.getElementById('reCorpo').innerHTML=
       '<div class="re-sit '+s.cor+'" role="status"><span class="re-bola" aria-hidden="true"></span><div>'+esc(s.txt)+
         '<div class="re-sub" style="margin-top:4px">Próxima rodada: '+esc(dataHora(d.proxima))+' · Últimas 24 h: '+esc(h.emails||0)+' e-mail(s), '+esc(h.novas||0)+' intimação(ões) nova(s), '+esc(h.ja_tinha||0)+' já tinham chegado, '+esc(h.ignoradas||0)+' não eram intimação'+(h.nao_entendidas?', <b>'+esc(h.nao_entendidas)+' não entendido(s)</b>':'')+'</div></div></div>'+
-      (erros?'<div class="re-sec">E-mails não entendidos ('+(d.erros||[]).length+')</div><div class="re-dica" style="margin:0 0 6px">Nada foi descartado: abra no Gmail, confira e, se for intimação, lance à mão. "Já tratei" tira da lista (fica no registro).</div><div class="re-lista">'+erros+'</div>':'')+
+      (erros?'<div class="re-sec">E-mails não entendidos ('+(d.erros||[]).length+')</div><div class="re-dica" style="margin:0 0 6px">Nada foi descartado. Eles também aparecem em Para aprovar (no caso do processo ou em "Sem processo"), onde dá para lançar como intimação com os campos já preenchidos. Decidir lá ou aqui é a mesma coisa. "Já tratei" tira da lista (fica no registro).</div><div class="re-lista">'+erros+'</div>':'')+
       '<div class="re-sec">Ligação com o Gmail</div>'+
       '<div class="re-grade">'+
         '<div class="re-campo"><label for="reConta">Caixa das intimações</label><input id="reConta" type="email" autocomplete="off" value="'+esc(d.conta||'')+'"></div>'+

@@ -1,6 +1,6 @@
 // Testes do leitor do radar-email com textos INVENTADOS (nomes e números fictícios; nenhum dado de cliente).
 // Rodar: node supabase/functions/radar-email/testes.mjs
-import { ler, htmlParaTexto, tribunalDoNumero, movimentoFora } from "./leitores.js";
+import { ler, htmlParaTexto, tribunalDoNumero, movimentoFora, trechoSeguro } from "./leitores.js";
 let falhas = 0;
 const ok = (c, msg) => { if (!c) { falhas++; console.log("FALHOU:", msg); } else console.log("ok -", msg); };
 const D = "2026-11-22T10:00:00Z";
@@ -100,6 +100,13 @@ ok(ler({ id: "e3", remetente: "eproc@trf6.jus.br", assunto: "Movimentações Pro
 ok(tribunalDoNumero("07000011120238020001") === "TJAL", "tribunal TJAL");
 ok(movimentoFora("Juntada de Certidão") && movimentoFora("Expedição de mandado") && !movimentoFora("Expedida intimação"), "movimentos fora");
 ok(htmlParaTexto("a&nbsp;&aacute;&#231;<br>b") === "a áç\nb", "HTML para texto");
+
+// 9. (19/12/2026) aviso de cadastro de senha fica de fora; o não entendido traz um trecho sem CPF
+ok(ler({ id: "f1", remetente: "naoresponda@trf5.jus.br", assunto: "Cadastro de Senha", data: D, texto: "Sua senha provisória é 1234" }).situacao === "ignorado", "Cadastro de Senha: ignorado");
+ok(ler({ id: "f2", remetente: "esaj@tjal.jus.br", assunto: "Portal e-SAJ - Validação de identificação", data: D, texto: "código 9999" }).situacao === "ignorado", "Validação de identificação: ignorado");
+r = ler({ id: "f3", remetente: "projudi@tjgo.jus.br", assunto: "[PROJUDI]Informação de intimação/citação", data: D, texto: "Fica intimado FULANO FICTICIO, CPF 111.222.333-44, no processo de número 5000001.11.2099.8.09.0001." });
+ok(r.situacao === "nao_entendido" && /\[CPF\]/.test(r.trecho) && !/111\.222/.test(r.trecho), "não entendido: trecho sem CPF");
+ok(trechoSeguro("Seu código de verificação é 123456", "Aviso") === null, "texto com código de verificação: sem trecho");
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);
