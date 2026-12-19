@@ -17,6 +17,9 @@ window.SAGA_ATUALIZACOES=[
   'Decisões no cartão: "É intimação: lançar" (abre a janela já preenchida com o número, o tribunal, a data e o texto; a intimação segue o caminho de sempre), "Não é intimação" e "Ver depois".',
   'Decidir no Para aprovar ou no "Radar do e-mail" das Intimações é a mesma coisa: o e-mail sai das duas listas e a decisão fica no Registro de atividades.',
   'Robô do e-mail: os avisos de cadastro de senha e de validação de acesso dos tribunais deixam de aparecer como "não entendidos".',
+  'Botões: ao passar o mouse, o fundo leve agora acompanha a pílula do botão (antes aparecia um quadrado atrás do botão redondo), em todas as telas e cores.',
+  'Para aprovar, Lista: os selos "Prazo" e "Urgente" não ficam mais um por cima do outro quando a coluna é estreita; cada um fica na sua linha, com espaço entre eles.',
+  'Selos, chips e etiquetas pequenos que quebram de linha em tabelas e textos ganharam um respiro entre as linhas no sistema inteiro.',
 ]},
 {d:'2026-12-15',versao:'202612160019',itens:[
   'Ponto: o ponto passa a valer de vez no SAGA, contando desde 23/11/2026; a planilha antiga deixa de ser usada.',
