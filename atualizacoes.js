@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-19',versao:'202612191517',itens:[
+{d:'2026-12-19',versao:'202612192003',itens:[
   'Para aprovar: os e-mails do tribunal que o robô do e-mail não conseguiu entender aparecem agora como cartões, no caso do processo (quando o número do e-mail acha o processo) ou em "Sem processo".',
   'Cada cartão mostra quem mandou, o assunto, a data, o motivo de o robô não ter entendido e um trecho do texto, com o atalho "Abrir no Gmail".',
   'Decisões no cartão: "É intimação: lançar" (abre a janela já preenchida com o número, o tribunal, a data e o texto; a intimação segue o caminho de sempre), "Não é intimação" e "Ver depois".',
