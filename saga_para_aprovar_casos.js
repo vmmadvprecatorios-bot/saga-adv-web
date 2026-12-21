@@ -30,7 +30,7 @@
   var PECA_NOME = { impulso: 'Impulso processual', manifestacao: 'Manifestação', inicial_pss: 'Inicial do PSS', cumprimento: 'Cumprimento de sentença', recurso: 'Recurso', outra: 'Petição' };
   var PECA_AG = ['na_fila', 'em_preparo', 'em_revisao', 'revisao_ajustar', 'ajustar', 'erro'];
 
-  var C = { msgLim: {}, listaY: 0, visao: 'casos', graf: null, on: true, n: 'espera', caso: null, casos: {}, sem: [], ajuste: [], decididas: [], recados: [], autos: [], erros: [], busca: '', menu: null, carregando: false, vez: 0, para: 'renata' };
+  var C = { msgLim: {}, listaY: 0, visao: 'casos', graf: null, on: true, n: 'espera', caso: null, casos: {}, sem: [], ajuste: [], decididas: [], recados: [], autos: [], erros: [], busca: '', tribs: [], menu: null, carregando: false, vez: 0, para: 'renata' };
   try{ if(localStorage.getItem(MODO_KEY) === 'antigo') C.on = false; var vv = localStorage.getItem('saga-aprovar-visao'); if(vv === 'lista' || vv === 'quadro') C.visao = vv; }catch(e){}
   try{ var q = new URLSearchParams(location.search); if(q.get('caso')) C.caso = q.get('caso'); if(q.get('casos')) C.n = q.get('casos'); if(q.get('aba') || q.get('recados')) { if(!q.get('caso')) C.on = C.on && !q.get('aba'); } }catch(e){}
 
@@ -78,6 +78,7 @@
       '.cx-mais-msg{align-self:center;font-size:12px}' +
       '.cx-busca{align-items:center;flex-wrap:wrap}.cx-visoes{display:inline-flex;gap:3px;flex-wrap:wrap}' +
       '#cxGraf{margin:0 0 12px}#cxGraf[hidden]{display:none}' +
+      '.cx-trib{width:auto;min-width:170px;max-width:260px;flex:0 0 auto}.cx-trib .mm-btn{border-radius:999px}.cx-trib .mm-painel{z-index:60}.cx-trib-selo{white-space:nowrap}' +
       '.cx-filtro{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;margin:0 2px 10px;color:var(--muted)}' +
       '.cx-tab{overflow-x:auto;border:1px solid var(--border-soft);border-radius:14px;background:var(--panel)}' +
       '.cx-tab table{border-collapse:collapse;width:100%;min-width:720px;font-size:12.5px}' +
@@ -308,7 +309,7 @@
     var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n === n; });
     var b = semAc(C.busca.trim());
     if(b) l = l.filter(function(c){ return semAc([c.cliente, c.codigo, c.numero, fmtCnj(c.numero), c.oque.o, c.oque.q].join(' ')).indexOf(b) >= 0; });
-    l = l.filter(passaGraf);
+    l = l.filter(passaGraf).filter(casoPassaTrib);
     l.sort(function(a, x){
       if(a.urgente !== x.urgente) return a.urgente ? -1 : 1;
       var pa = a.prazo || '9999', px = x.prazo || '9999'; if(pa !== px) return pa < px ? -1 : 1;
@@ -330,11 +331,11 @@
     return '<div class="cx-bloco' + (ab ? ' aberto' : '') + '" data-cx-bloco="' + esc(c.pid) + '"><div role="button" tabindex="0" aria-expanded="' + ab + '" class="cx-caso" data-cx-caso="' + esc(c.pid) + '"><div style="min-width:0"><div class="cx-nome">' + esc(c.cliente || 'Processo') + cpN(c.cliente) + '<span class="cx-cod">' + esc(c.codigo || '') + (c.numero ? ' · <span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) : '') + '</span></div>' +
       (c.oque.o ? '<div class="cx-espera"><b>' + esc(c.oque.o) + '</b>' + (c.oque.q ? ' <span>· ' + esc(c.oque.q) + '</span>' : '') + '</div>' : '') +
       (chips.length ? '<div class="cx-chips">' + chips.map(function(x){ return '<span class="cx-chip">' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="cx-dir">' + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '<span class="cx-seta" aria-hidden="true"></span></div></div>' +
+      '<div class="cx-dir">' + seloTrib(c) + mini(c) + (c.urgente ? '<span class="selo vermelho">Urgente</span>' : '') + seloPrazo(c.prazo) + '<span class="cx-seta" aria-hidden="true"></span></div></div>' +
       (ab ? '<div class="cx-exp">' + corpoCaso(c) + '</div>' : '') + '</div>';
   }
   var N1 = [['espera', 'Esperando você', 'decidir, ler ou aprovar'], ['agentes', 'Com as agentes', 'fazendo agora ou na fila'], ['protocolar', 'Para protocolar', 'pasta pronta, falta você'], ['sem', 'Sem processo', 'levantamentos e conferências']];
-  function contagem(n){ if(n === 'sem') return C.sem.filter(function(x){ return x.k === 'email' ? !x.m.depois_em : (x.k !== 'recado' || x.cv.aguardando || x.cv.novas); }).length; return casosDe(n).filter(function(c){ return !c.depois || n !== 'espera' ? true : true; }).length; }
+  function contagem(n){ if(n === 'sem') return C.sem.filter(semPassaTrib).filter(function(x){ return x.k === 'email' ? !x.m.depois_em : (x.k !== 'recado' || x.cv.aguardando || x.cv.novas); }).length; return casosDe(n).filter(function(c){ return !c.depois || n !== 'espera' ? true : true; }).length; }
   function htmlErros(){
     var P = window.P;
     var h = '';
@@ -366,8 +367,9 @@
       var q = o[0] === 'concluidos' ? '' : contagem(o[0]);
       return '<button type="button" role="tab" aria-selected="' + (C.n === o[0]) + '" class="' + (C.n === o[0] ? 'active' : '') + '" data-cx-n="' + o[0] + '"><span class="q">' + (C.carregando && !window.P.dados ? '…' : q) + '</span><span class="t">' + o[1] + '</span><span class="d">' + o[2] + '</span></button>';
     }).join('') + '</div>';
-    h += '<div class="cx-busca"><input type="search" id="cxBusca" autocomplete="off" placeholder="Buscar cliente, código ou número do processo" value="' + esc(C.busca) + '">' +
+    h += '<div class="cx-busca"><input type="search" id="cxBusca" autocomplete="off" placeholder="Buscar cliente, código ou número do processo" value="' + esc(C.busca) + '">' + '<span id="cxTribSlot"></span>' + (filtroAtivo() ? '<button class="btn" type="button" data-cx-limpar>Limpar filtros</button>' : '') +
       '<div class="pills cx-visoes" role="group" aria-label="Como ver">' + [['casos', 'Por caso'], ['lista', 'Lista'], ['quadro', 'Quadro']].map(function(v){ return '<button class="pill' + (C.visao === v[0] ? ' active' : '') + '" type="button" data-cx-visao="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
+    if(C.tribs.length) h += '<div class="cx-filtro" data-cx-filtro-trib>Só os casos de: <b>' + esc(nomesTribs()) + '</b></div>';
     if(C.graf) h += '<div class="cx-filtro">Filtrado pelo gráfico: <b>' + esc(C.graf.nome) + '</b><button class="btn" type="button" data-cx-tirar-graf>Tirar o filtro</button></div>';
     if(C.carregando && !window.P.dados){ return h + '<div class="cx-vazio">Carregando os casos…</div>'; }
     if(C.visao === 'quadro') return h + desenharQuadro();
@@ -376,13 +378,120 @@
     var l = casosDe(C.n);
     var ativos = l.filter(function(c){ return !c.depois; }), depois = l.filter(function(c){ return c.depois; });
     if(!ativos.length && !depois.length){
-      h += '<div class="cx-vazio">' + (C.busca ? 'Nada encontrado nesta busca.' : ({ espera: 'Nada esperando você agora.', agentes: 'As agentes não estão com nenhum caso agora.', protocolar: 'Nenhuma petição esperando o protocolo.' })[C.n]) + '</div>';
+      h += '<div class="cx-vazio">' + (C.busca || C.tribs.length ? 'Nada encontrado com estes filtros.' : ({ espera: 'Nada esperando você agora.', agentes: 'As agentes não estão com nenhum caso agora.', protocolar: 'Nenhuma petição esperando o protocolo.' })[C.n]) + '</div>';
       return h;
     }
     var vis = C.visao === 'lista' ? tabela : function(l){ return '<div class="cx-lista">' + l.map(cartao).join('') + '</div>'; };
     if(ativos.length) h += vis(ativos);
     if(depois.length) h += '<div class="cx-grp">Deixados para depois (' + depois.length + ')</div>' + vis(depois);
     return h;
+  }
+  /* ---------- FILTRO POR TRIBUNAL (21/12/2026, Dr. Victor; desenho aprovado pelo Diário 6) ----------
+     Menu "Tribunal" (SagaMenuVarios): vários de uma vez, quantos casos em cada um, busca. O tribunal sai do número CNJ
+     (J.TR, SagaTribunais.tribunal); as seções da Justiça Federal ficam DENTRO do TRF ("TRF-5 › JFAL"; marcar o TRF marca
+     todas as seções dele). E-mails que o robô não entendeu: pelo número do e-mail ou, sem número, pelo endereço de quem
+     mandou (ex.: projudi@tjgo.jus.br = TJGO); sem nada reconhecido: "E-mails sem tribunal reconhecido".
+     Vale em Por caso, Lista, Quadro, nos gráficos e nos números das 4 opções. Volta pelo SagaVolta; "Limpar filtros". */
+  var TRIB_SEM = '_sem', TRIB_EMAIL_SEM = '_emailsem';
+  var TRF_DA_UF = {}; [[1, 'AC AP AM BA DF GO MT MA PA PI RO RR TO'], [2, 'ES RJ'], [3, 'MS SP'], [4, 'PR RS SC'], [5, 'AL CE PB PE RN SE'], [6, 'MG']].forEach(function(x){ x[1].split(' ').forEach(function(uf){ TRF_DA_UF[uf] = x[0]; }); });
+  var UFS_TJ = 'AC AL AP AM BA CE DFT ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SE SP TO'.split(' ');
+  function siglaTrib(k){ var m = /^([A-Z]+)(\d+)$/.exec(k); if(m) return m[1] + '-' + m[2]; if(/^TJ[A-Z]{2,3}$/.test(k)) return 'TJ-' + k.slice(2); return k; }
+  function tribDoNumero(n){
+    var i = n && window.SagaTribunais && SagaTribunais.tribunal ? SagaTribunais.tribunal(n) : null;
+    return i ? { t: i.chave, s: i.secao || '' } : null;
+  }
+  /* quem mandou: o pedaço logo antes de ".jus.br" (tjgo, trf5, jfal, pje.trt19 > trt19, eproc.jfrj > jfrj) */
+  function tribDoRemetente(r){
+    var m = /@([a-z0-9.-]+)/i.exec(String(r || '')); if(!m) return null;
+    var p = m[1].toLowerCase().replace(/\.+$/, '').split('.');
+    var i = p.lastIndexOf('jus'); if(i < 1 || p[i + 1] !== 'br') return null;
+    var k = p[i - 1].toUpperCase();
+    var jf = /^JF([A-Z]{2})$/.exec(k);
+    if(jf) return TRF_DA_UF[jf[1]] ? { t: 'TRF' + TRF_DA_UF[jf[1]], s: k } : null;
+    if(/^TRF[1-6]$/.test(k) || /^TRT([1-9]|1\d|2[0-4])$/.test(k) || /^(STJ|STF|TST|STM|TSE)$/.test(k)) return { t: k, s: '' };
+    if(/^TJ[A-Z]{2,3}$/.test(k) && UFS_TJ.indexOf(k.slice(2)) >= 0) return { t: k, s: '' };
+    if(k === 'TJDF') return { t: 'TJDFT', s: '' };
+    if(/^TRE[A-Z]{2}$/.test(k)) return { t: k, s: '' };
+    return null;
+  }
+  function tribDoEmail(m){ return tribDoNumero(m.numero || m.numero_email) || tribDoRemetente(m.remetente); }
+  function tribDoCaso(c){
+    if(c._trib !== undefined) return c._trib;
+    var t = c.numero ? tribDoNumero(c.numero) : null;
+    if(!t) (c.emails || []).some(function(m){ t = tribDoEmail(m); return !!t; });
+    return (c._trib = t);
+  }
+  function chaveSemDe(x){ if(x.k !== 'email') return { sem: TRIB_SEM }; var t = tribDoEmail(x.m); return t || { sem: TRIB_EMAIL_SEM }; }
+  function passaChave(t){
+    if(!C.tribs.length) return true;
+    if(t.sem) return C.tribs.indexOf(t.sem) >= 0;
+    return C.tribs.indexOf(t.t) >= 0 || !!(t.s && C.tribs.indexOf(t.t + '>' + t.s) >= 0);
+  }
+  function casoPassaTrib(c){ return passaChave(tribDoCaso(c) || { sem: TRIB_SEM }); }
+  function semPassaTrib(x){ return passaChave(chaveSemDe(x)); }
+  function filtroAtivo(){ return !!(C.tribs.length || C.busca.trim() || C.graf); }
+  function rankTrib(k){ var r = /^TRF/.test(k) ? 0 : /^TJ/.test(k) ? 1 : /^TRT/.test(k) ? 2 : /^TRE/.test(k) ? 3 : 4; var n = /(\d+)$/.exec(k); return [r, n ? Number(n[1]) : 0, k]; }
+  function nomeChave(v){
+    if(v === TRIB_SEM) return 'Sem número / sem processo';
+    if(v === TRIB_EMAIL_SEM) return 'E-mails sem tribunal reconhecido';
+    var p = v.split('>'); return p[1] ? siglaTrib(p[0]) + ' › ' + p[1] : siglaTrib(p[0]);
+  }
+  /* as opções: todos os casos abertos (as 4 opções) e os itens sem processo; quantos casos em cada uma */
+  function itensTrib(){
+    var cont = {};
+    function soma(k){ cont[k] = (cont[k] || 0) + 1; }
+    Object.keys(C.casos).forEach(function(pid){ var c = C.casos[pid]; if(!c.n && !(C.n === 'concluidos' && c.dec.length)) return; var t = tribDoCaso(c);
+      if(!t){ soma(TRIB_SEM); return; } soma(t.t); if(t.s) soma(t.t + '>' + t.s); });
+    C.sem.forEach(function(x){ var t = chaveSemDe(x); if(t.sem){ soma(t.sem); return; } soma(t.t); if(t.s) soma(t.t + '>' + t.s); });
+    C.tribs.forEach(function(k){ if(!cont[k]) cont[k] = 0; if(k.indexOf('>') > 0 && !cont[k.split('>')[0]]) cont[k.split('>')[0]] = 0; });
+    var ks = Object.keys(cont).filter(function(k){ return k !== TRIB_SEM && k !== TRIB_EMAIL_SEM; });
+    ks.sort(function(a, b){ var pa = a.split('>'), pb = b.split('>'); if(pa[0] !== pb[0]){ var ra = rankTrib(pa[0]), rb = rankTrib(pb[0]); return ra[0] - rb[0] || ra[1] - rb[1] || (ra[2] < rb[2] ? -1 : 1); } return (pa[1] || '') < (pb[1] || '') ? -1 : 1; });
+    [TRIB_SEM, TRIB_EMAIL_SEM].forEach(function(k){ if(cont[k] !== undefined) ks.push(k); });
+    return ks.map(function(k){ return { v: k, nome: nomeChave(k), n: cont[k] }; });
+  }
+  /* marcar o TRF marca as seções dele; tirar uma seção tira o TRF (as outras continuam) */
+  function gravarTribs(nova){
+    var antes = C.tribs, s = nova.slice(), itens = C.mm ? C.mm.itens : [];
+    nova.filter(function(x){ return antes.indexOf(x) < 0; }).forEach(function(v){ if(v.indexOf('>') < 0) itens.forEach(function(it){ if(it.v.indexOf(v + '>') === 0 && s.indexOf(it.v) < 0) s.push(it.v); }); });
+    antes.filter(function(x){ return nova.indexOf(x) < 0; }).forEach(function(v){
+      if(v.indexOf('>') < 0) s = s.filter(function(x){ return x.indexOf(v + '>') !== 0; });
+      else { var t = v.split('>')[0]; s = s.filter(function(x){ return x !== t; }); } });
+    C.tribs = s;
+  }
+  /* resumo curto: o TRF inteiro aparece só como "TRF-5"; seção solta aparece pelo nome dela */
+  function tribsResumo(){ return C.tribs.filter(function(k){ var p = k.split('>'); return !(p[1] && C.tribs.indexOf(p[0]) >= 0); }); }
+  function nomesTribs(){ return tribsResumo().map(function(k){ var p = k.split('>'); return p[1] ? p[1] : nomeChave(k); }).join(', '); }
+  function rotuloTrib(){
+    if(!C.mm) return; var b = C.mmEl.querySelector('.mm-btn'); if(!b) return;
+    if(!C.tribs.length){ b.textContent = 'Tribunal: todos'; b.classList.remove('tem'); b.removeAttribute('title'); return; }
+    var t = nomesTribs(); b.textContent = 'Tribunal: ' + (t.length > 28 ? tribsResumo().length + ' escolhidos' : t); b.classList.add('tem'); b.title = t;
+  }
+  function seloTrib(c){
+    var t = tribDoCaso(c); if(!t) return '';
+    var uf = t.s ? t.s.slice(2) : '';
+    return '<span class="selo cx-trib-selo" title="' + esc((t.s ? 'Justiça Federal (' + t.s + '), ' : '') + siglaTrib(t.t) + (c.numero ? '' : ' (pelo e-mail)')) + '">' + esc(siglaTrib(t.t)) + (uf ? ' · ' + esc(uf) : '') + '</span>';
+  }
+  function menuTrib(){
+    if(C.mm || !window.SagaMenuVarios) return;
+    C.mmEl = document.createElement('div'); C.mmEl.className = 'cx-trib';
+    C.mm = SagaMenuVarios.criar(C.mmEl, { itens: [], vazio: 'Tribunal: todos', rotuloAria: 'Filtrar os casos por tribunal', buscaMin: 6,
+      dica: 'Marcar o TRF marca todas as seções dele.',
+      ler: function(){ return C.tribs; }, gravar: gravarTribs,
+      aoMudar: function(){ var bb = C.mmEl.querySelector('.mm-busca'); if(!C.mmEl.querySelector('.mm-painel').hidden) C.mm.desenhar(bb ? bb.value : ''); rotuloTrib(); marcarEndereco(); desenharCasos(); } });
+  }
+  function guardarMenuTrib(){
+    if(!C.mmEl) return null;
+    var a = document.activeElement, f = null;
+    if(a && C.mmEl.contains(a)) f = a.classList.contains('mm-busca') ? { busca: true, pos: a.selectionStart } : (a.type === 'checkbox' ? { cb: a.value } : { btn: true });
+    if(C.mmEl.parentNode) C.mmEl.parentNode.removeChild(C.mmEl);
+    return f;
+  }
+  function porMenuTrib(f){
+    menuTrib(); var slot = $('cxTribSlot'); if(!slot || !C.mmEl) return;
+    C.mm.itens = itensTrib(); slot.parentNode.replaceChild(C.mmEl, slot); rotuloTrib();
+    if(!f) return;
+    var el = f.busca ? C.mmEl.querySelector('.mm-busca') : f.cb ? Array.prototype.filter.call(C.mmEl.querySelectorAll('.mm-op input'), function(x){ return x.value === f.cb; })[0] : C.mmEl.querySelector('.mm-btn');
+    if(el){ try{ el.focus({ preventScroll: true }); if(f.busca && f.pos != null) el.setSelectionRange(f.pos, f.pos); }catch(e){} }
   }
   /* ---------- outras formas de ver (03/12, Dr. Victor) ---------- */
   var ORDEM_ET = ['autos', 'estrategia', 'peticao', 'protocolo', 'relatorio'];
@@ -397,7 +506,7 @@
   function passaGraf(c){ if(!C.graf) return true; return C.graf.g === 'etapa' ? (etapaAtual(c) || '_parado') === C.graf.v : colunaDoCaso(c) === C.graf.v; }
   function todosAbertos(){
     var b = semAc(C.busca.trim());
-    return Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n && (!b || semAc([c.cliente, c.codigo, c.numero, fmtCnj(c.numero), c.oque.o].join(' ')).indexOf(b) >= 0) && passaGraf(c); });
+    return Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n && (!b || semAc([c.cliente, c.codigo, c.numero, fmtCnj(c.numero), c.oque.o].join(' ')).indexOf(b) >= 0) && passaGraf(c) && casoPassaTrib(c); });
   }
   function desenharQuadro(){
     var l = todosAbertos();
@@ -409,7 +518,7 @@
   function tabela(l){
     return '<div class="cx-tab"><table><thead><tr><th>Cliente</th><th>Código</th><th>O que espera</th><th>Etapa</th><th>Com quem</th><th>Prazo</th></tr></thead><tbody>' +
       l.map(function(c){ var et = etapaAtual(c), ag = agenteDoCaso(c);
-        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0" aria-expanded="' + (C.caso === c.pid) + '"' + (C.caso === c.pid ? ' class="aberto"' : '') + '><td><b>' + esc(c.cliente || 'Processo') + '</b>' + cpN(c.cliente) + '</td><td>' + esc(c.codigo || '') + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>' +
+        return '<tr data-cx-caso="' + esc(c.pid) + '" tabindex="0" aria-expanded="' + (C.caso === c.pid) + '"' + (C.caso === c.pid ? ' class="aberto"' : '') + '><td><b>' + esc(c.cliente || 'Processo') + '</b>' + cpN(c.cliente) + '</td><td>' + esc(c.codigo || '') + seloTrib(c) + (c.numero ? '<div class="cx-num"><span class="num-cnj">' + esc(fmtCnj(c.numero)) + '</span>' + trib(c.numero) + '</div>' : '') + '</td><td>' + esc(c.oque.o || '') + '</td><td>' + esc(et ? ETAPA_NOME[et] : '—') + '</td><td>' + esc(c.n === 'espera' || c.n === 'protocolar' ? 'Você' : (ag === 'renata' ? 'Renata' : 'Luísa')) + '</td><td>' + (c.prazo ? seloPrazo(c.prazo, '') : '') + (c.urgente ? ' <span class="selo vermelho">Urgente</span>' : '') + '</td></tr>' +
           (C.caso === c.pid ? '<tr class="cx-exp-tr" data-cx-bloco="' + esc(c.pid) + '"><td colspan="6"><div class="cx-exp">' + corpoCaso(c) + '</div></td></tr>' : ''); }).join('') +
       '</tbody></table></div>';
   }
@@ -432,7 +541,7 @@
     carregarRoscas(function(){
       if(!ROSCAS) ROSCAS = window.SagaRoscas.criar(root, { chave: 'saga-aprovar-graficos-ocultos', rotulo: 'Gráficos do Para aprovar' });
       var b = semAc(C.busca.trim());
-      var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n && (!b || semAc([c.cliente, c.codigo, c.numero].join(' ')).indexOf(b) >= 0); });
+      var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return c.n && (!b || semAc([c.cliente, c.codigo, c.numero].join(' ')).indexOf(b) >= 0) && casoPassaTrib(c); });
       var porEt = ORDEM_ET.map(function(k){ return { id: k, nome: ETAPA_NOME[k], valor: l.filter(function(c){ return etapaAtual(c) === k; }).length, ativa: !!(C.graf && C.graf.g === 'etapa' && C.graf.v === k) }; });
       var parados = l.filter(function(c){ return !etapaAtual(c); }).length;
       if(parados) porEt.push({ id: '_parado', nome: 'Deixado para depois', valor: parados, ativa: !!(C.graf && C.graf.g === 'etapa' && C.graf.v === '_parado') });
@@ -447,11 +556,12 @@
   }
   function desenharSem(){
     var P = window.P;
-    var lev = C.sem.filter(function(x){ return x.k === 'entrega' && x.e.tipo === 'levantamento'; });
-    var man = C.sem.filter(function(x){ return (x.k === 'entrega' || x.k === 'ajuste') && x.e.tipo !== 'levantamento'; });
-    var ped = C.sem.filter(function(x){ return x.k === 'pedido'; });
-    var rec = C.sem.filter(function(x){ return x.k === 'recado'; });
-    var ems = C.sem.filter(function(x){ return x.k === 'email'; }).map(function(x){ return x.m; });
+    var SEM = C.sem.filter(semPassaTrib);
+    var lev = SEM.filter(function(x){ return x.k === 'entrega' && x.e.tipo === 'levantamento'; });
+    var man = SEM.filter(function(x){ return (x.k === 'entrega' || x.k === 'ajuste') && x.e.tipo !== 'levantamento'; });
+    var ped = SEM.filter(function(x){ return x.k === 'pedido'; });
+    var rec = SEM.filter(function(x){ return x.k === 'recado'; });
+    var ems = SEM.filter(function(x){ return x.k === 'email'; }).map(function(x){ return x.m; });
     ems.sort(function(a, b){ return (a.depois_em ? 1 : 0) - (b.depois_em ? 1 : 0); });
     var h = '';
     function bloco(titulo, sub, corpo, n){ return '<section class="cx-cx"><div class="cx-cxcab"><div><h3>' + esc(titulo) + '</h3><small>' + esc(sub) + '</small></div><span class="selo">' + n + '</span></div>' + corpo + '</section>'; }
@@ -469,7 +579,7 @@
     return h;
   }
   function desenharConcluidos(){
-    var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return !c.n && c.dec.length; });
+    var l = Object.keys(C.casos).map(function(k){ return C.casos[k]; }).filter(function(c){ return !c.n && c.dec.length && casoPassaTrib(c); });
     var b = semAc(C.busca.trim()); if(b) l = l.filter(function(c){ return semAc([c.cliente, c.codigo, c.numero].join(' ')).indexOf(b) >= 0; });
     l.sort(function(a, x){ return String(x.dec[0].decidido_em || '').localeCompare(String(a.dec[0].decidido_em || '')); });
     l.forEach(function(c){ c.oque = { o: 'Última decisão: ' + (c.dec[0].titulo || ''), q: (c.dec[0].decidido_por || '') + ' · ' + dhBR(c.dec[0].decidido_em) }; });
@@ -760,7 +870,9 @@
     var p = document.querySelector('.page-head p'); if(p && !p.dataset.cx){ p.dataset.cx = '1'; p.dataset.antigo = p.textContent; p.textContent = 'Cada processo é um caso. Clique no cartão para ver a proposta das agentes e decidir ali mesmo. Nada sai do escritório sem você. Aprovam: Dr. Victor e Hevelyn.'; }
     var c = C.caso && C.casos[C.caso];
     var pos = window.scrollY, foco = document.activeElement && document.activeElement.id;
+    var focoTrib = guardarMenuTrib();
     area.innerHTML = desenharLista(); area.classList.remove('cx-caso-tela');
+    porMenuTrib(focoTrib);
     if(c && $('cxRetorno')) desenharRetorno(c);
     if(area.dataset.cxTela !== C.n){ area.dataset.cxTela = C.n; area.classList.remove('cx-entra'); void area.offsetWidth; area.classList.add('cx-entra'); }
     window.scrollTo(0, pos);
@@ -837,6 +949,7 @@
     if((b = e.target.closest('[data-cx-rec]'))){ if(window.SagaAgentesExtra) SagaAgentesExtra.abrirRecados({ conversa: b.dataset.cxRec }); return; }
     if((b = e.target.closest('[data-cx-visao]'))){ if(C.visao !== b.dataset.cxVisao){ C.visao = b.dataset.cxVisao; try{ localStorage.setItem('saga-aprovar-visao', C.visao); }catch(x){} desenharCasos(); } return; }
     if((b = e.target.closest('[data-cx-tirar-graf]'))){ C.graf = null; desenharCasos(); return; }
+    if((b = e.target.closest('[data-cx-limpar]'))){ C.graf = null; C.busca = ''; C.tribs = []; marcarEndereco(); desenharCasos(); var bb = $('cxBusca'); if(bb) bb.focus(); return; }
     if((b = e.target.closest('[data-cx-mais-msg]'))){ var cmm = C.casos[C.caso]; if(cmm){ C.msgLim[cmm.pid] = (C.msgLim[cmm.pid] || 15) + 30; desenharCasos(); } return; }
     if((b = e.target.closest('[data-cx-docs]'))){ abrirDocs(b.dataset.cxDocs); return; }
     if((b = e.target.closest('[data-cx-ret-marcar]'))){ var cr = C.casos[C.caso]; if(cr) marcarRetorno(cr, b.dataset.cxRetMarcar, b); return; }
@@ -935,7 +1048,7 @@
     var ph = document.querySelector('.page-head');
     if(ph){ var w = document.createElement('div'); w.id = 'cxTopoWrap'; ph.appendChild(w); posicionarTopo(w); w.addEventListener('click', function(e){ if(e.target.id === 'cxVoltarNovo'){ trocarModo(true); return; } cliqueTopo(e); }); if(!C.on) w.innerHTML = '<button class="btn" type="button" id="cxVoltarNovo">Ver por caso</button>'; }
     if(C.on){ estilo(); document.documentElement.classList.add('cx-on'); if(window.P.dados) carregarCasos(); else desenharCasos(); }
-    if(window.SagaVolta) try{ SagaVolta.registrar('agentes_aprovar_casos', { ler: function(){ return { n: C.n, caso: C.caso, busca: C.busca }; }, aplicar: function(s){ if(s.n) C.n = s.n; if(s.caso !== undefined) C.caso = s.caso; if(s.busca) C.busca = s.busca; }, rolagem: [] }); }catch(e){}
+    if(window.SagaVolta) try{ SagaVolta.registrar('agentes_aprovar_casos', { ler: function(){ return { n: C.n, caso: C.caso, busca: C.busca, tribs: C.tribs.slice() }; }, aplicar: function(s){ if(s.n) C.n = s.n; if(s.caso !== undefined) C.caso = s.caso; if(s.busca) C.busca = s.busca; if(Array.isArray(s.tribs)) C.tribs = s.tribs.filter(function(x){ return typeof x === 'string' && x.length < 40; }); }, rolagem: [] }); }catch(e){}
     return true;
   }
   if(!ligar()) document.addEventListener('DOMContentLoaded', ligar);
