@@ -7,8 +7,9 @@
 //   { situacao: 'ok', leitor, itens: [...] }            publicações achadas
 //   { situacao: 'ignorado', leitor, motivo }            não é intimação (juntada, protocolo, aviso de login...)
 //   { situacao: 'nao_entendido', leitor, motivo }       e-mail de tribunal que o leitor não soube separar (vai para a lista de erros)
+//   { situacao: 'projudi', leitor, curto, digitos, numero, tribunal, data }  aviso do PROJUDI: o index.ts procura o processo e o CNJ
 
-export const VERSAO_LEITOR = 4; // 19/12/2026: avisos de "Cadastro de Senha" ficam de fora; o não entendido guarda um trecho (sem CPF)
+export const VERSAO_LEITOR = 5; // 21/12/2026: avisos do PROJUDI (TJGO) com o número curto "processo nº. NNNNNNN.DD" (antes: 4, 19/12: senha fora e trecho)
 
 /* ---------- texto ---------- */
 const ENT = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ordm: "º", ordf: "ª", sect: "§", deg: "°", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
@@ -103,7 +104,7 @@ const limpo = (s, n = 300) => String(s || "").replace(/\s+/g, " ").trim().slice(
 
 /* ---------- avisos que não são intimação (o e-mail inteiro) ---------- */
 const ASSUNTO_FORA = [
-  [/alerta de (novo )?acesso|configurar novo aplicativo|alerta de seguran|c[oó]digo de (verifica|acesso)|redefini[cç][aã]o de senha|senha (alterada|expirada)|cadastro de senha|valida[cç][aã]o de identifica[cç][aã]o/i, "aviso de login ou de segurança"],
+  [/alerta de (novo )?acesso|configurar novo aplicativo|alerta de seguran|c[oó]digo de (verifica|acesso)|redefini[cç][aã]o de senha|senha (alterada|expirada)|altera[cç][aã]o de senha|cadastro de senha|valida[cç][aã]o de identifica[cç][aã]o/i, "aviso de login ou de segurança"],
   [/protocolo eletr[oô]nico|peti[cç][aã]o (intermedi[aá]ria |inicial )?protocolada|recibo de protocolo|confirma[cç][aã]o de protocolo/i, "confirmação de protocolo"],
 ];
 
@@ -234,6 +235,28 @@ function lerGenerico(e, txt) {
   })) };
 }
 
+/* ---------- PROJUDI (TJGO): só avisa que há intimação na caixa do PROJUDI, com o número CURTO ---------- */
+// "...disponível uma intimação/citação referente ao processo nº. 5091820.85 em sua caixa de entrada no Sistema PROJUDI."
+// O número curto (NNNNNNN.DD = número sequencial + dígito verificador) não basta para gravar a intimação: o robô procura o
+// processo no SAGA (index.ts) e confere se o CNJ já trouxe a intimação; senão o e-mail vai para Para aprovar.
+export function numeroProjudi(t) {
+  const m = /processo\s*n[º°o]?\.?\s*(\d{7})[.\-](\d{2})(?![\d.\-])/i.exec(String(t || ""));
+  return m ? { curto: `${m[1]}-${m[2]}`, digitos: m[1] + m[2] } : null;
+}
+function lerProjudi(e, txt, de) {
+  const cheio = numeroCnj(txt) || numeroCnj(e.assunto);
+  const n = numeroProjudi(txt);
+  if (!cheio && !n) return { situacao: "nao_entendido", leitor: "projudi", motivo: "aviso do PROJUDI sem o número do processo" };
+  if (!/intima[cç][aã]o|cita[cç][aã]o/i.test(txt + " " + (e.assunto || ""))) return { situacao: "nao_entendido", leitor: "projudi", motivo: "aviso do PROJUDI que não fala de intimação ou citação" };
+  const quando = (/gerada [àa]s (\d{2}\/\d{2}\/\d{4})/i.exec(txt) || [])[1] || dataLocal(e.data);
+  return { situacao: "projudi", leitor: "projudi", curto: n ? n.curto : null, digitos: n ? n.digitos : null, numero: cheio || null, tribunal: tribunalDoProjudi(de), data: quando,
+    motivo: "Aviso do PROJUDI (TJGO): há intimação ou citação na caixa do PROJUDI" };
+}
+// PROJUDI é usado por mais de um TJ: o tribunal sai do endereço (sistema-projudi@tjgo.jus.br -> TJGO) e o código dele (09) do mapa
+export function tribunalDoProjudi(de) { const m = /@(?:[\w-]+\.)*(tj[a-z]{2,3})\.jus\.br$/i.exec(String(de || "")); return m ? m[1].toUpperCase() : null; }
+export function codigoTj(sigla) { for (const [k, v] of Object.entries(TJ)) if (v === sigla) return k; return null; }
+const ehProjudi = (de, assunto) => /projudi/i.test(de) || /^\s*\[PROJUDI\]/i.test(assunto);
+
 /* ---------- entrada ---------- */
 // e = { id (id da mensagem no Gmail, hex), remetente, remetenteNome, assunto, data (Date ou ISO), texto, html, link }
 export function ler(e) {
@@ -243,6 +266,7 @@ export function ler(e) {
   if (/@(sso\.)?cnj\.jus\.br$/.test(de) && !numeroCnj(assunto)) return { situacao: "ignorado", leitor: "filtro", motivo: "aviso do CNJ (login)" };
   const txt = e.html ? htmlParaTexto(e.html) : String(e.texto || "").replace(/\r/g, "");
   let r;
+  if (ehProjudi(de, assunto)) { r = lerProjudi(e, txt, de); if (r.situacao !== "ok") r.trecho = trechoSeguro(txt, assunto); return r; }
   if (/recortedigital/.test(de) || /^Recorte Digital/i.test(txt)) r = lerRecorte(e, txt);
   else if (/PJe Push/i.test(txt) || /^\[Push\]|^Movimenta[cç][aã]o processual do processo/i.test(assunto)) r = lerPjePush(e, txt);
   else if (/eproc/i.test(de) || /EPROC/i.test(assunto) || /Num\.?\s*Processo\s*:/i.test(txt)) r = lerEproc(e, txt);
