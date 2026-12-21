@@ -1,6 +1,6 @@
 // Testes do leitor do radar-email com textos INVENTADOS (nomes e números fictícios; nenhum dado de cliente).
 // Rodar: node supabase/functions/radar-email/testes.mjs
-import { ler, htmlParaTexto, tribunalDoNumero, movimentoFora, trechoSeguro } from "./leitores.js";
+import { ler, htmlParaTexto, tribunalDoNumero, movimentoFora, trechoSeguro, numeroProjudi, tribunalDoProjudi, codigoTj } from "./leitores.js";
 let falhas = 0;
 const ok = (c, msg) => { if (!c) { falhas++; console.log("FALHOU:", msg); } else console.log("ok -", msg); };
 const D = "2026-11-22T10:00:00Z";
@@ -107,6 +107,22 @@ ok(ler({ id: "f2", remetente: "esaj@tjal.jus.br", assunto: "Portal e-SAJ - Valid
 r = ler({ id: "f3", remetente: "projudi@tjgo.jus.br", assunto: "[PROJUDI]Informação de intimação/citação", data: D, texto: "Fica intimado FULANO FICTICIO, CPF 111.222.333-44, no processo de número 5000001.11.2099.8.09.0001." });
 ok(r.situacao === "nao_entendido" && /\[CPF\]/.test(r.trecho) && !/111\.222/.test(r.trecho), "não entendido: trecho sem CPF");
 ok(trechoSeguro("Seu código de verificação é 123456", "Aviso") === null, "texto com código de verificação: sem trecho");
+
+// 10. (21/12/2026) PROJUDI (TJGO): só o número curto "processo nº. NNNNNNN.DD" (número INVENTADO)
+const projudi = (txt, assunto = "[PROJUDI]Informação de intimação/citação", de = "sistema-projudi@tjgo.jus.br") => ler({ id: "g1", remetente: de, assunto, data: D,
+  texto: txt });
+const avisoPj = "Sr(a). FULANO FICTICIO,\nO Poder Judiciário do Estado de Goiás informa que está disponível uma intimação/citação referente ao processo nº. 9999901.23 em sua caixa de entrada no Sistema PROJUDI.\nSistema PROJUDI\nObs.: Esta mensagem não possui valor legal.\nEsta é um mensagem automática gerada às 18/12/2026 20:01:05.\nPor favor não responder esta mensagem.";
+r = projudi(avisoPj);
+ok(r.situacao === "projudi" && r.leitor === "projudi", "PROJUDI: reconhecido");
+ok(r.curto === "9999901-23" && r.digitos === "999990123" && r.tribunal === "TJGO" && r.data === "18/12/2026", "PROJUDI: número curto, tribunal e data");
+ok(r.numero === null && typeof r.trecho === "string" && /PROJUDI/.test(r.trecho), "PROJUDI: sem número inteiro, com trecho para o cartão");
+r = projudi(avisoPj.replace("processo nº. 9999901.23", "processo nº 9999901-23.2099.8.09.0001"));
+ok(r.situacao === "projudi" && r.numero === "99999012320998090001", "PROJUDI com o número inteiro: usa o inteiro");
+ok(projudi("O Poder Judiciário informa uma novidade sem número.").situacao === "nao_entendido", "PROJUDI sem número: não entendido");
+ok(projudi(avisoPj, "[PROJUDI] Alteração de senha").situacao === "ignorado", "PROJUDI de senha: ignorado");
+ok(projudi(avisoPj, "Aviso", "projudi@tjpr.jus.br").tribunal === "TJPR", "PROJUDI de outro TJ: tribunal pelo endereço");
+ok(numeroProjudi("processo nº. 9999901.23.2099") === null, "número curto não pega pedaço de número maior");
+ok(tribunalDoProjudi("sistema-projudi@tjgo.jus.br") === "TJGO" && codigoTj("TJGO") === "09", "TJGO = código 09");
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);

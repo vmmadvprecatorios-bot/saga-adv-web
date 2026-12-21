@@ -121,24 +121,30 @@ export async function entrar(im: Imap, conta: string, senha: string) {
   await im.cmd(`EXAMINE ${aspas(pasta)}`);
   return pasta;
 }
-export function consultaGmail(remetentes: string[], dias: number) {
+// Janela: os últimos N dias (rotina) ou, desde 21/12/2026 (releitura do que o robô nunca leu), de/até uma data (AAAA-MM-DD).
+export type Janela = number | { desde: string; ate?: string };
+const dataGmail = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new ErroRadar("Data inválida na janela de leitura (use AAAA-MM-DD)", "CONFIG"); return d.replace(/-/g, "/"); };
+export function consultaGmail(remetentes: string[], janela: Janela) {
   const de = remetentes.map((r) => `from:${r.replace(/[^a-z0-9@._%+-]/gi, "")}`).join(" ");
-  return `{${de}} newer_than:${dias}d`;
+  if (typeof janela === "number") return `{${de}} newer_than:${janela}d`;
+  return `{${de}} after:${dataGmail(janela.desde)}` + (janela.ate ? ` before:${dataGmail(janela.ate)}` : "");
 }
-export async function buscar(im: Imap, remetentes: string[], dias: number): Promise<number[]> {
-  const r = await im.cmd(`UID SEARCH X-GM-RAW ${aspas(consultaGmail(remetentes, dias))}`);
+export async function buscar(im: Imap, remetentes: string[], janela: Janela): Promise<number[]> {
+  const r = await im.cmd(`UID SEARCH X-GM-RAW ${aspas(consultaGmail(remetentes, janela))}`);
   const uids: number[] = [];
   for (const u of r) { const m = /^\* SEARCH\s*(.*)$/i.exec(u.texto); if (m) uids.push(...m[1].trim().split(/\s+/).filter(Boolean).map(Number)); }
   return uids.filter((n) => Number.isFinite(n) && n > 0);
 }
 const hexDe = (dec: string) => BigInt(dec).toString(16);
 export async function metadados(im: Imap, uids: number[]) {
-  const out: { uid: number; msgid: string; tamanho: number }[] = [];
+  const out: { uid: number; msgid: string; tamanho: number; data: string | null }[] = [];
   for (let i = 0; i < uids.length; i += 200) {
-    const r = await im.cmd(`UID FETCH ${uids.slice(i, i + 200).join(",")} (UID X-GM-MSGID RFC822.SIZE)`);
+    const r = await im.cmd(`UID FETCH ${uids.slice(i, i + 200).join(",")} (UID X-GM-MSGID RFC822.SIZE INTERNALDATE)`);
     for (const u of r) {
       const uid = /\bUID (\d+)/.exec(u.texto), g = /X-GM-MSGID (\d+)/.exec(u.texto), t = /RFC822\.SIZE (\d+)/.exec(u.texto);
-      if (uid && g) out.push({ uid: Number(uid[1]), msgid: hexDe(g[1]), tamanho: t ? Number(t[1]) : 0 });
+      const d = /INTERNALDATE "([^"]+)"/.exec(u.texto);
+      const dt = d ? new Date(d[1].replace(/^(\d{1,2})-(\w{3})-(\d{4})/, "$2 $1 $3")) : null;
+      if (uid && g) out.push({ uid: Number(uid[1]), msgid: hexDe(g[1]), tamanho: t ? Number(t[1]) : 0, data: dt && !isNaN(dt.getTime()) ? dt.toISOString() : null });
     }
   }
   return out;

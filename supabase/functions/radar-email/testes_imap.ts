@@ -1,7 +1,7 @@
 // Teste da parte IMAP com um Gmail SIMULADO (nada sai para a internet; dados inventados).
 // Rodar: deno run supabase/functions/radar-email/testes_imap.ts
 import PostalMime from "npm:postal-mime@2.6.0";
-import { Imap, entrar, buscar, metadados, corpos, traduzir, guardarSenha } from "./imap.ts";
+import { Imap, entrar, buscar, metadados, corpos, traduzir, guardarSenha, consultaGmail } from "./imap.ts";
 import { ler } from "./leitores.js";
 
 let falhas = 0;
@@ -88,5 +88,11 @@ function servidorFalso(opcoes: { senhaCerta: string }) {
   try { await new Imap().abrir(); } catch (e) { msg = traduzir(e); }
   ok(/código CONEXAO/.test(msg), "Gmail fora do ar: código CONEXAO");
 }
+// 21/12/2026: janela por data (releitura do que o robô nunca leu)
+ok(consultaGmail(["jus.br"], 3) === "{from:jus.br} newer_than:3d", "janela de N dias");
+ok(consultaGmail(["jus.br", "pje@trf5.jus.br"], { desde: "2026-10-15", ate: "2026-11-20" }) === "{from:jus.br from:pje@trf5.jus.br} after:2026/10/15 before:2026/11/20", "janela por data");
+let recusou = false; try { consultaGmail(["jus.br"], { desde: "15/10/2026" }); } catch { recusou = true; }
+ok(recusou, "data fora do formato é recusada");
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\nTudo certo.");
 Deno.exit(falhas ? 1 : 0);
