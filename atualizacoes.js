@@ -11,6 +11,13 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-21',versao:'',itens:[
+  'Para aprovar: novo menu "Tribunal" na barra, ao lado da busca, para ver só os casos de um ou de vários tribunais, com a quantidade de casos de cada um e uma busca dentro do menu.',
+  'As seções da Justiça Federal ficam dentro do TRF (ex.: "TRF-5 › JFAL"); marcar o TRF marca todas as seções dele.',
+  'Também há "Sem número / sem processo" e "E-mails sem tribunal reconhecido"; os e-mails que o robô não entendeu entram pelo número do e-mail ou, sem número, pelo tribunal de quem mandou.',
+  'O filtro vale em Por caso, Lista e Quadro, nos gráficos do alto e nos números das quatro opções; cada cartão mostra o selo do tribunal (ex.: "TRF-5 · AL").',
+  'A escolha continua ao atualizar a tela e ao sair e voltar; "Limpar filtros" tira tudo de uma vez.',
+]},
 {d:'2026-12-19',versao:'202612192029',itens:[
   'Para aprovar: os e-mails do tribunal que o robô do e-mail não conseguiu entender aparecem agora como cartões, no caso do processo (quando o número do e-mail acha o processo) ou em "Sem processo".',
   'Cada cartão mostra quem mandou, o assunto, a data, o motivo de o robô não ter entendido e um trecho do texto, com o atalho "Abrir no Gmail".',
