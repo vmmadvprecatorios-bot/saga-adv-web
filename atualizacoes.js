@@ -11,10 +11,13 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-21',versao:'202612212253',itens:[
+{d:'2026-12-21',versao:'202612220110',itens:[
   'Financeiro: quando o processo tem os honorários totais (em R$) preenchidos, o valor esperado passa a ser esse valor; sem ele, continua o valor da causa vezes o percentual.',
   'Financeiro: na lista e na janela do processo aparece de onde veio o esperado ("honorários totais") e o aviso "a conferir" quando o valor precisa ser revisto.',
   'Financeiro: processos já sacados, encerrados ou com honorários da sentença não mudaram.',
+  'Financeiro, Honorários por processo: filtros novos "Escritório" (VMM, Sarmento, ANCREF, Parceiros, Equipe) e "Tipo de ação", com várias escolhas de uma vez; escolher só o tipo de ação também funciona.',
+  'Com um escritório escolhido, a lista ganha a coluna dele com o valor e o percentual de cada processo; em cima aparecem os totais do filtro (processos, valor da causa, expectativa, recebido, a receber e a parte de cada escritório) e no fim da lista a linha "Total do filtro".',
+  'A lista do Financeiro agora tem páginas (5, 10, 50, 100 ou Todos), o botão "Limpar filtros" e lembra os filtros ao sair e voltar.',
   'Para aprovar: novo menu "Tribunal" na barra, ao lado da busca, para ver só os casos de um ou de vários tribunais, com a quantidade de casos de cada um e uma busca dentro do menu.',
   'As seções da Justiça Federal ficam dentro do TRF (ex.: "TRF-5 › JFAL"); marcar o TRF marca todas as seções dele.',
   'Também há "Sem número / sem processo" e "E-mails sem tribunal reconhecido"; os e-mails que o robô não entendeu entram pelo número do e-mail ou, sem número, pelo tribunal de quem mandou.',
