@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612220110"></script>
+<script src="saga_guard.js?v=202612220136"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -146,6 +146,10 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
   .sc-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sc-v{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:11px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}
   .sc input[type=checkbox]{width:15px;height:15px;accent-color:var(--gold);flex:0 0 auto}
+  .cp-agora{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}.cp-ag-tit{font-size:13px;color:var(--text)}.cp-ag-dica{font-size:12px;color:var(--muted);margin:4px 0 10px}
+  .cp-ag-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.cp-ag-item{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 6px;border:1px solid var(--border);border-radius:10px}
+  .cp-ag-item.em-uso{border-color:var(--gold)}.cp-ag-nm{flex:1;min-width:0;font-size:12.5px;color:var(--text);overflow-wrap:anywhere}.cp-ag-uso{font-size:11.5px;font-weight:500;color:var(--gold)}
+  .cp-ag-item .sc-am{display:inline-flex;flex:none}
   .cp-modos{display:flex;flex-wrap:wrap;gap:6px 18px}.cp-modos label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text);cursor:pointer}
   .cores-pessoa{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border-soft);border-radius:12px}
   .cores-pessoa .linha{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.cores-pessoa .aviso{font-size:12px;color:var(--muted)}
@@ -269,7 +273,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612220110">
+<link rel="stylesheet" href="saga_tema.css?v=202612220136">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -565,8 +569,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612220110"></script>
-<script src="saga_teses.js?v=202612220110"></script>
+<script src="saga_ui.js?v=202612220136"></script>
+<script src="saga_teses.js?v=202612220136"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -1108,7 +1112,7 @@ window.addEventListener('pageshow',function(ev){if(ev.persisted&&state.eu&&docum
 // marcar/desmarcar o grupo inteiro, amostra pequena e a versão (normal/vidro). sempre = ids que ficam marcados e travados (Azul).
 function semAcentoCor(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function seletorCores(box,marcadas,sempre){
-  sempre=sempre||['azul'];var set={};(marcadas||[]).forEach(function(id){set[window.sagaCorId?sagaCorId(id):id]=1;});sempre.forEach(function(id){set[id]=1;});
+  sempre=sempre||['azul','vidro-azul'];var set={};(marcadas||[]).forEach(function(id){set[window.sagaCorId?sagaCorId(id):id]=1;});sempre.forEach(function(id){set[id]=1;});
   var cores=coresDisponiveis().filter(function(c){return corNaLista(c,Object.keys(set));}),grupos=(window.SAGA_GRUPOS_CORES||[]).concat([{id:'',nome:'Outras'}]);
   var chk=function(c){var trav=sempre.indexOf(c.id)>=0;return '<label class="sc-v"><input type="checkbox" value="'+esc(c.id)+'"'+(set[c.id]?' checked':'')+(trav?' disabled title="Sempre liberada"':'')+'> '+(c.vidro?'vidro':'normal')+'</label>';};
   var html='<div class="sc"><div class="sc-topo"><input type="search" class="sc-procura" placeholder="Procurar cor pelo nome" aria-label="Procurar cor pelo nome"><span class="sc-conta"></span>'+
@@ -1148,7 +1152,7 @@ async function montarTemasRegra(){
     '<label class="chk"><input type="radio" name="temasModo" value="lista"'+(rg.todos===false?' checked':'')+'> Só as cores marcadas abaixo</label>'+
     '<div class="temas-lista"'+(rg.todos===false?'':' hidden')+'></div>'+
     '<div style="margin-top:8px"><button type="button" class="btn-primary btn-sm" id="temasRegraSalvar">Salvar regra</button></div>';
-  var lista=box.querySelector('.temas-lista'),selRegra=seletorCores(lista,rg.liberados||[],['azul']);
+  var lista=box.querySelector('.temas-lista'),selRegra=seletorCores(lista,rg.liberados||[],['azul','vidro-azul']);
   box.querySelectorAll('input[name="temasModo"]').forEach(function(i){i.addEventListener('change',function(){var mostrar=box.querySelector('input[name="temasModo"]:checked').value==='lista';if(window.sagaRecolher)sagaRecolher(lista,!mostrar);else lista.hidden=!mostrar;});});
   box.querySelector('#temasRegraSalvar').addEventListener('click',async function(){
     var todos=box.querySelector('input[name="temasModo"]:checked').value==='todos';
@@ -1222,8 +1226,10 @@ function montarCoresPessoa(equipe){
     corpo.innerHTML=(u.tema_cor_fixo?'<div class="aviso">Esta pessoa está com a cor fixada ('+esc(nomeCor(u.tema_cor_fixo))+'): enquanto estiver fixada, ela só usa essa cor. Para valer a escolha abaixo, tire a cor fixada na lista "Por colaborador".</div>':'')+
       '<div class="cp-modos">'+[['geral','Segue a regra do escritório'],['todos','Todas as cores'],['escolhidas','Só as cores marcadas']].map(function(o){
         return '<label><input type="radio" name="cpModo" value="'+o[0]+'"'+(modo===o[0]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
-      '<div id="cpLista"'+(modo==='escolhidas'?'':' hidden')+'></div><div><button type="button" class="btn-primary btn-sm" id="cpSalvar">Salvar cores de '+esc((u.nome_completo||'').split(' ')[0])+'</button></div>';
-    var listaEl=corpo.querySelector('#cpLista'),seletor=seletorCores(listaEl,u.temas_liberados||[],['azul']);
+      '<div id="cpLista"'+(modo==='escolhidas'?'':' hidden')+'></div><div><button type="button" class="btn-primary btn-sm" id="cpSalvar">Salvar cores de '+esc((u.nome_completo||'').split(' ')[0])+'</button></div>'+
+      '<div class="cp-agora" id="cpAgora"></div>';
+    var listaEl=corpo.querySelector('#cpLista'),seletor=seletorCores(listaEl,u.temas_liberados||[],['azul','vidro-azul']);
+    montarCorAgora(corpo.querySelector('#cpAgora'),u);
     corpo.querySelectorAll('input[name="cpModo"]').forEach(function(i){i.addEventListener('change',function(){var m=corpo.querySelector('input[name="cpModo"]:checked').value;if(window.sagaRecolher)sagaRecolher(listaEl,m!=='escolhidas');else listaEl.hidden=m!=='escolhidas';});});
     corpo.querySelector('#cpSalvar').addEventListener('click',async function(){
       var m=corpo.querySelector('input[name="cpModo"]:checked').value,cores=m==='escolhidas'?seletor.valores():null;
@@ -1234,6 +1240,32 @@ function montarCoresPessoa(equipe){
     });
   }
   sel.addEventListener('change',mostrar);mostrar();
+}
+// 22/12 (Dr. Victor; bloco 640): "Pôr esta cor para ela agora". LIBERAR só põe a cor na lista da pessoa;
+// PÔR AGORA troca a cor que ela está usando (usuarios.preferencias.cor, pela usuario_cor_por_agora, só o
+// administrador, com registro); ela continua trocando entre as liberadas depois. Lista = o que está SALVO.
+function montarCorAgora(box,u){
+  if(!box||!u)return;var nome=esc((u.nome_completo||'').split(' ')[0]);
+  if(u.tema_cor_fixo){box.innerHTML='';return;}
+  var perm=(window.sagaTemasPermitidos?sagaTemasPermitidos(u):['azul']).filter(function(id){return (window.SAGA_CORES||[]).some(function(c){return c.id===id;});});
+  var emUso=window.sagaCorId?sagaCorId((u.preferencias||{}).cor||'azul'):((u.preferencias||{}).cor||'azul');
+  if(perm.indexOf(emUso)<0)emUso='azul';
+  var chip=function(id){var on=id===emUso;return '<div class="cp-ag-item'+(on?' em-uso':'')+'"><span class="sc-am">'+amostraCor(id).slice(0,4).map(function(x){return '<i style="background:'+esc(x)+'"></i>';}).join('')+'</span>'+
+    '<span class="cp-ag-nm">'+esc(nomeCor(id))+'</span>'+(on?'<span class="cp-ag-uso">em uso</span>':'<button type="button" class="btn-secondary btn-sm" data-cp-agora="'+esc(id)+'" title="Pôr esta cor para '+nome+' agora">Pôr agora</button>')+'</div>';};
+  var muitas=perm.length>16;
+  box.innerHTML='<div class="cp-ag-tit">Cor que '+nome+' usa agora: <b>'+esc(nomeCor(emUso))+'</b></div>'+
+    '<p class="cp-ag-dica">Liberar é diferente de pôr agora: liberar só deixa a cor na lista de '+nome+'; "Pôr agora" troca a cor que ela está usando. Depois ela ainda pode trocar entre as cores liberadas.</p>'+
+    (muitas?'<div class="linha"><div class="campo" style="margin:0;min-width:230px"><select id="cpAgoraSel" aria-label="Cor para pôr agora">'+perm.map(function(id){return '<option value="'+esc(id)+'"'+(id===emUso?' selected':'')+'>'+esc(nomeCor(id))+(id===emUso?' (em uso)':'')+'</option>';}).join('')+'</select></div><button type="button" class="btn-secondary btn-sm" id="cpAgoraBtn">Pôr esta cor para '+nome+' agora</button></div>'
+      :'<div class="cp-ag-lista">'+perm.map(chip).join('')+'</div>');
+  async function por(cor,btn){
+    if(btn)btn.disabled=true;var r=await _sb.rpc('usuario_cor_por_agora',{p_usuario:u.id,p_cor:cor});if(btn)btn.disabled=false;
+    if(r.error){showToast('Não foi possível pôr a cor para '+esc(u.nome_completo||'')+'. Detalhes: '+esc(window.sagaErroBanco?sagaErroBanco(r.error):erroTexto(r.error)),'error');return;}
+    u.preferencias=Object.assign({},u.preferencias||{},{cor:cor});
+    showToast(esc(nomeCor(cor))+' posta para '+esc(u.nome_completo||'')+'. Vale na próxima tela que ela abrir.','success');
+    montarCorAgora(box,u);
+  }
+  box.querySelectorAll('[data-cp-agora]').forEach(function(b){b.addEventListener('click',function(){por(b.dataset.cpAgora,b);});});
+  var bt=box.querySelector('#cpAgoraBtn');if(bt)bt.addEventListener('click',function(){var v=box.querySelector('#cpAgoraSel').value;if(v===emUso){showToast('Essa já é a cor em uso.','info');return;}por(v,bt);});
 }
 function aplicarLetra(v){
   try{localStorage.setItem('saga-letra',String(v));}catch(e){}
@@ -1734,7 +1766,7 @@ init().catch(function(e){showToast('Não foi possível abrir as configurações.
   }).catch(function(e){el.innerHTML='Não foi possível ler a versão do SAGA. Motivo: '+window.sagaEsc(erroTexto(e))+'. Atualize a página para tentar de novo.'+link;});
 })();
 </script>
-<script src="saga_papeis.js?v=202612220110"></script>
-<script src="saga_push.js?v=202612220110"></script>
+<script src="saga_papeis.js?v=202612220136"></script>
+<script src="saga_push.js?v=202612220136"></script>
 </body>
 </html>

@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-21',versao:'202612220110',itens:[
+{d:'2026-12-21',versao:'202612220136',itens:[
+  'Cores da equipe: o Azul · vidro fica sempre liberado, como o Azul, também para quem está com "Só as cores marcadas". Quem usava o Azul · vidro não volta mais sozinho para o Azul.',
+  'Cores de um colaborador: novo botão "Pôr agora" ao lado de cada cor liberada. Liberar só deixa a cor na lista da pessoa; "Pôr agora" troca a cor que ela está usando (ela ainda troca entre as liberadas depois).',
+  'SAGA no Claude: as instruções do conector foram atualizadas (limite de mudanças por hora e o ponto valendo no SAGA).',
   'Financeiro: quando o processo tem os honorários totais (em R$) preenchidos, o valor esperado passa a ser esse valor; sem ele, continua o valor da causa vezes o percentual.',
   'Financeiro: na lista e na janela do processo aparece de onde veio o esperado ("honorários totais") e o aviso "a conferir" quando o valor precisa ser revisto.',
   'Financeiro: processos já sacados, encerrados ou com honorários da sentença não mudaram.',
