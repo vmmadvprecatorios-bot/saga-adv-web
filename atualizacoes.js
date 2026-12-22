@@ -11,13 +11,15 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-22',versao:'202612221318',itens:[
+{d:'2026-12-22',versao:'202612221842',itens:[
   'Manual do SAGA: parte nova no capítulo Financeiro, "Filtrar por escritório e tipo de ação", com print do sistema.',
   'Manual do SAGA: o capítulo Financeiro explica que o valor esperado usa os honorários totais em R$ quando estão preenchidos.',
   'Busca do topo: no tema claro, os botões de copiar, de abrir no tribunal e o código do cliente/processo aparecem bem escuros e legíveis (antes ficavam quase brancos sobre o fundo claro).',
   'Planilhas do Jurídico e da Captação: o cabeçalho com os nomes das colunas fica fixo, sem transparência e um tom mais escuro que as linhas, como no Excel; ao rolar, nada aparece por trás dele. No Vidro, ao rolar para o lado, o número do processo também não passa mais por trás do nome do cliente.',
   'Planilhas do Jurídico e da Captação: linhas zebradas, uma mais clara e a seguinte mais escura, em todas as cores, no claro, no escuro e no Vidro.',
   'Planilhas do Jurídico e da Captação: o quadradinho "marcar todos" do cabeçalho ficou alinhado com os das linhas.',
+  'Tela de entrada mais enxuta: brasão e nome no meio, "Entrar com o Google" em cima e o e-mail e a senha numa parte que abre ao clicar em "Entrar com e-mail e senha" (com "Manter conectado" e "Esqueci a senha" dentro).',
+  'Manual do SAGA: "Entrar no sistema" refeito com a tela de entrada nova e o "Entrar com o Google", com print do sistema.',
 ]},
 {d:'2026-12-21',versao:'202612220156',itens:[
   'Cores da equipe: o Azul · vidro fica sempre liberado, como o Azul, também para quem está com "Só as cores marcadas". Quem usava o Azul · vidro não volta mais sozinho para o Azul.',
