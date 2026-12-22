@@ -19,6 +19,7 @@ window.SAGA_ATUALIZACOES=[
   'Planilhas do Jurídico e da Captação: o cabeçalho com os nomes das colunas fica fixo, sem transparência e um tom mais escuro que as linhas, como no Excel; ao rolar, nada aparece por trás dele. No Vidro, ao rolar para o lado, o número do processo também não passa mais por trás do nome do cliente.',
   'Planilhas do Jurídico e da Captação: linhas zebradas, uma mais clara e a seguinte mais escura, em todas as cores, no claro, no escuro e no Vidro.',
   'Planilhas do Jurídico e da Captação: o quadradinho "marcar todos" do cabeçalho ficou alinhado com os das linhas.',
+  'Manual do SAGA: lista da Captação, lista do Jurídico e busca do alto atualizadas com o visual novo, com prints do sistema.',
   'Tela de entrada mais enxuta: brasão e nome no meio, "Entrar com o Google" em cima e o e-mail e a senha numa parte que abre ao clicar em "Entrar com e-mail e senha" (com "Manter conectado" e "Esqueci a senha" dentro).',
   'Manual do SAGA: "Entrar no sistema" refeito com a tela de entrada nova e o "Entrar com o Google", com print do sistema.',
 ]},

@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.59",
+  versao: "3.60",
   data: "22/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.60", data: "22/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: o cabeçalho das colunas fica fixo e mais escuro que as linhas ao rolar, as linhas são zebradas e a caixinha do cabeçalho marca todas. **Busca do alto**: os botões de copiar e de abrir no tribunal em cada resultado. Prints novos no sistema simulado (busca do alto, lista da Captação e lista do Jurídico)." },
     { versao: "3.59", data: "22/12/2026", mudou: "Capítulo Primeiros passos > **Entrar no sistema** refeito com a tela de entrada nova: [[Entrar com o Google]] em cima e a parte **Entrar com e-mail e senha** que abre ao clicar (com **Manter conectado** e **Esqueci a senha** dentro); quem pode entrar pelo Google. Print novo no sistema simulado." },
     { versao: "3.58", data: "22/12/2026", mudou: "Capítulo Financeiro: parte nova **Filtrar por escritório e tipo de ação** (menus **Escritório** e **Tipo de ação** com várias escolhas, coluna de cada escritório, totais do filtro, páginas e [[Limpar filtros]]) e o valor esperado pelos **honorários totais** em R$ quando estão preenchidos. Print novo no sistema simulado." },
     { versao: "3.57", data: "21/12/2026", mudou: "Capítulo Configurações > Preferências: dica nova **Liberar é diferente de pôr agora** (botão [[Pôr agora]] em Cores de um colaborador; Azul e Azul · vidro sempre liberados)." },
@@ -200,10 +201,11 @@ window.SAGA_MANUAL = {
           passos: [
             "Clique na busca do alto (ou aperte a tecla / em qualquer tela).",
             "Digite o que você tem: parte do **nome**, o **CPF**, o **número do processo**, o **telefone** (com ou sem DDD e o 9), o **e-mail** ou o **endereço** (rua, CEP).",
-            "Escolha o resultado. O grupo **Achado em contatos e anotações** mostra onde a informação apareceu (Localização, histórico de contato ou comentário) e abre a ficha na parte certa."
+            "Escolha o resultado. O grupo **Achado em contatos e anotações** mostra onde a informação apareceu (Localização, histórico de contato ou comentário) e abre a ficha na parte certa.",
+            "Em cada resultado, sem abrir a ficha: os dois quadradinhos **copiam** o nome ou o número; a setinha saindo da caixa copia o número e **abre o tribunal**. O código (VMM-...) aparece ao lado do nome."
           ],
           img: "busca_topo",
-          marcas: ["Busca do alto com os resultados agrupados."],
+          marcas: ["Busca do alto com os resultados agrupados.", "Copiar o nome e o código do cliente.", "Copiar o número e abrir no tribunal."],
           dicas: ["Telefone: basta digitar os últimos 8 números.", "A busca só mostra o que você já pode ver no sistema."]
         },
         { id: "copiar_tribunal", titulo: "Copiar número, nome e CPF; botão do tribunal",
@@ -463,14 +465,15 @@ window.SAGA_MANUAL = {
             "**Filtrar**: clique no título de uma coluna. Coluna de valor filtra por faixa (de / até), coluna de data por período (Hoje, Esta semana, Mês passado...); a lista de valores exatos fica embaixo.",
             "**Editar**: dê dois cliques na célula, mude e aperte Enter. Para repetir o valor de cima nas linhas de baixo, selecione as células com Shift e use [[Ctrl+D]] (ou o botão **Copiar o de cima**).",
             "**Colunas**: esconda, mude a ordem e a largura. **Visões**: salve um jeito de ver a lista (filtros + colunas) para usar de novo.",
+            "**Rolar**: o **cabeçalho das colunas fica sempre à vista**, mais escuro que as linhas, como no Excel. As linhas são **zebradas** (uma mais clara, a seguinte mais escura) para não perder a linha de vista.",
             "**Exportar Excel**: baixa a lista como está na tela.",
-            "**Marcar linhas** (caixinha à esquerda): a barra de baixo traz [[Alterar…]] (põe o mesmo valor numa coluna em todas as marcadas; só quem edita processos), [[Exportar marcados]] (Excel só delas) e, para o administrador, Excluir marcados. No Alterar… o valor começa sem escolha; **deixar vazio** é uma opção à parte e pede confirmação. Se algum não puder ser alterado, a janela fica aberta com a lista (cliente, código e o motivo).",
+            "**Marcar linhas** (caixinha à esquerda; a do **cabeçalho** marca todas as da página): a barra de baixo traz [[Alterar…]] (põe o mesmo valor numa coluna em todas as marcadas; só quem edita processos), [[Exportar marcados]] (Excel só delas) e, para o administrador, Excluir marcados. No Alterar… o valor começa sem escolha; **deixar vazio** é uma opção à parte e pede confirmação. Se algum não puder ser alterado, a janela fica aberta com a lista (cliente, código e o motivo).",
             "**Captador**: [[Sem captador]] mostra os cartões sem captador com login no SAGA (o captador conta no prêmio e não é distribuído sozinho): o Dr. Victor ou a Hevelyn escolhem o captador na própria célula ou em Distribuir fichas, e o cartão sai da lista. O nome que vinha da planilha antiga fica na coluna **Captador anterior (planilha)**.",
             "**Gráficos** acima da lista: na Captação, **Por etapa** e **Por captador** (clicar numa fatia filtra a lista, com a etiqueta \"Captador: ...\"). [[Ocultar gráficos]] fica lembrado nesta tela.",
             "**Abrir a ficha**: clique no nome do cliente; ela abre numa aba nova. O número do processo aparece sempre inteiro, nunca cortado."
           ],
           img: "captacao_lista",
-          marcas: ["Gráfico Por captador (clique numa fatia para filtrar).", "Busca da lista (nome, CPF, número ou código).", "Sem captador (N): cartões ainda sem captador com login.", "Com linhas marcadas: Alterar… e Exportar marcados.", "Captador anterior (planilha): o nome que vinha da planilha antiga."],
+          marcas: ["Gráfico Por captador (clique numa fatia para filtrar).", "Busca da lista (nome, CPF, número ou código).", "Sem captador (N): cartões ainda sem captador com login.", "Com linhas marcadas: Alterar… e Exportar marcados.", "Captador anterior (planilha): o nome que vinha da planilha antiga.", "Caixinha do cabeçalho: marca todas."],
           atencao: ["Marcar linhas e **Excluir marcados**: só o administrador.", "Coluna **Carta** é automática (vem da tela Cartas): não se edita à mão."]
         },
         { id: "funil", titulo: "Andar com o cliente pelo funil (Kanban)",
@@ -556,7 +559,7 @@ window.SAGA_MANUAL = {
             "**Protocolar novamente**: quando o processo é extinto e precisa de novo protocolo, mude a **Situação da ação** para **Protocolar novamente** (na ficha ou na planilha). O SAGA cria sozinho a tarefa \"Protocolar novamente\" para o responsável do processo (sem responsável: o Dr. Victor), com prazo de 15 dias, sem repetir. Quando o processo voltar para **Protocolada**, a tarefa se conclui sozinha. [[Protocolar novamente]] na barra mostra só esses processos (o processo continua ativo). O administrador muda o prazo ali mesmo, em \"mudar\"."
           ],
           img: "juridico",
-          marcas: ["Protocolados.", "Não protocolados.", "Encerrados.", "Sacados."],
+          marcas: ["Protocolados.", "Não protocolados.", "Encerrados.", "Sacados.", "Cabeçalho das colunas: fica fixo ao rolar a lista."],
           dicas: ["Etiqueta **Requisitório OK** põe sozinha **Processo finalizado** e a situação **Encerrada**."]
         },
         { id: "fase", titulo: "Passar um processo da Captação para o Jurídico",
