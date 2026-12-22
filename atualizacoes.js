@@ -20,6 +20,7 @@ window.SAGA_ATUALIZACOES=[
   'Também há "Sem número / sem processo" e "E-mails sem tribunal reconhecido"; os e-mails que o robô não entendeu entram pelo número do e-mail ou, sem número, pelo tribunal de quem mandou.',
   'O filtro vale em Por caso, Lista e Quadro, nos gráficos do alto e nos números das quatro opções; cada cartão mostra o selo do tribunal (ex.: "TRF-5 · AL").',
   'A escolha continua ao atualizar a tela e ao sair e voltar; "Limpar filtros" tira tudo de uma vez.',
+  'Manual do SAGA: parte nova no capítulo Para aprovar, "Filtrar os casos por tribunal", com o passo a passo e o print.',
 ]},
 {d:'2026-12-19',versao:'202612192029',itens:[
   'Para aprovar: os e-mails do tribunal que o robô do e-mail não conseguiu entender aparecem agora como cartões, no caso do processo (quando o número do e-mail acha o processo) ou em "Sem processo".',

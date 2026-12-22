@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.55",
-  data: "19/12/2026",
+  versao: "3.56",
+  data: "21/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.56", data: "21/12/2026", mudou: "Capítulo Para aprovar: parte nova **Filtrar os casos por tribunal** (menu **Tribunal** ao lado da busca, com as seções da Justiça Federal dentro do TRF, \"Sem número / sem processo\" e \"E-mails sem tribunal reconhecido\"; selo do tribunal no cartão; [[Limpar filtros]]). Print novo no sistema simulado." },
     { versao: "3.55", data: "19/12/2026", mudou: "Capítulo Para aprovar: parte nova **E-mails que o robô não entendeu** (cartão no caso do processo ou em Sem processo, com o trecho do e-mail e Abrir no Gmail; [[É intimação: lançar]], [[Não é intimação]] e [[Ver depois]]; decidir aqui ou no Radar do e-mail é a mesma coisa). Prints novos no sistema simulado." },
     { versao: "3.54", data: "15/12/2026", mudou: "Capítulo Gestão: parte nova **Desenvolvimento do SAGA** (Administração > Desenvolvimento, só o administrador geral): Estado agora, Esperando o senhor com Resolvido, números que filtram, Lista, Quadro e Linha do tempo, janela da etapa com histórico, sessões e áreas. Print novo no sistema simulado." },
     { versao: "3.53", data: "08/12/2026", mudou: "Parte nova no capítulo do Chat: **Encaminhar documentos de um cliente** (botão ao lado do clipe no grupo Envio de Documentos: cliente, processo, pessoas e de quem é cada arquivo, numa pasta só que a Renata organiza)." },
@@ -908,6 +909,20 @@ window.SAGA_MANUAL = {
           ],
           img: "agentes_emails_lancar",
           marcas: ["Número do processo.", "Tribunal (sai do número).", "Texto da intimação.", "Lançar a intimação."]
+        },
+        { id: "tribunal", titulo: "Filtrar os casos por tribunal",
+          quando: "Quando você quer ver só os casos de um tribunal (ou de alguns), por exemplo para resolver de uma vez tudo o que é do TRF-5 ou do TJ-GO.",
+          passos: [
+            "Na barra de Para aprovar, ao lado da busca, clique em **Tribunal: todos**. Abre o menu com cada tribunal e, à direita, **quantos casos** há em cada um. Com muitos tribunais, digite no campo **Procurar** (ex.: jfal).",
+            "Marque um ou vários. As **seções da Justiça Federal** ficam logo abaixo do TRF delas (ex.: **TRF-5 › JFAL**): marcar o **TRF** marca todas as seções dele; desmarcar uma seção deixa só as outras.",
+            "No fim do menu há **Sem número / sem processo** (casos sem número do processo e o que não tem processo, como levantamentos) e **E-mails sem tribunal reconhecido** (e-mails que o robô não entendeu e dos quais não deu para saber o tribunal).",
+            "Pronto: os casos, os números das quatro opções (Esperando você, Com as agentes, Para protocolar, Sem processo) e os gráficos passam a contar só o que você escolheu. Vale em **Por caso**, **Lista** e **Quadro**. A linha **Só os casos de:** lembra o filtro em uso.",
+            "Para ver tudo de novo, clique em [[Limpar filtros]] (tira a busca, o tribunal e o filtro do gráfico de uma vez)."
+          ],
+          img: "agentes_tribunal",
+          marcas: ["O menu Tribunal (mostra o que está escolhido).", "Marcar o TRF marca as seções dele; o número é a quantidade de casos.", "Selo do tribunal no cartão (TRF-5 · AL = Justiça Federal de Alagoas).", "Limpar filtros."],
+          dicas: ["O tribunal sai do **número do processo**. Nos e-mails que o robô não entendeu, sai do número que está no e-mail ou, sem número, de **quem mandou** (ex.: projudi@tjgo.jus.br = TJ-GO).",
+                  "A escolha continua ao atualizar a tela e ao sair e voltar para Para aprovar."]
         },
         { id: "renata_peticao", titulo: "A petição da Renata: ler, corrigir, aprovar e protocolar",
           quando: "Quando o caso mostra \"Ler e aprovar a petição\" (já revisada pela Luísa).",
