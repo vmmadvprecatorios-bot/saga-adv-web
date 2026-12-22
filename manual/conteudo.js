@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.57",
-  data: "21/12/2026",
+  versao: "3.58",
+  data: "22/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.58", data: "22/12/2026", mudou: "Capítulo Financeiro: parte nova **Filtrar por escritório e tipo de ação** (menus **Escritório** e **Tipo de ação** com várias escolhas, coluna de cada escritório, totais do filtro, páginas e [[Limpar filtros]]) e o valor esperado pelos **honorários totais** em R$ quando estão preenchidos. Print novo no sistema simulado." },
     { versao: "3.57", data: "21/12/2026", mudou: "Capítulo Configurações > Preferências: dica nova **Liberar é diferente de pôr agora** (botão [[Pôr agora]] em Cores de um colaborador; Azul e Azul · vidro sempre liberados)." },
     { versao: "3.56", data: "21/12/2026", mudou: "Capítulo Para aprovar: parte nova **Filtrar os casos por tribunal** (menu **Tribunal** ao lado da busca, com as seções da Justiça Federal dentro do TRF, \"Sem número / sem processo\" e \"E-mails sem tribunal reconhecido\"; selo do tribunal no cartão; [[Limpar filtros]]). Print novo no sistema simulado." },
     { versao: "3.55", data: "19/12/2026", mudou: "Capítulo Para aprovar: parte nova **E-mails que o robô não entendeu** (cartão no caso do processo ou em Sem processo, com o trecho do e-mail e Abrir no Gmail; [[É intimação: lançar]], [[Não é intimação]] e [[Ver depois]]; decidir aqui ou no Radar do e-mail é a mesma coisa). Prints novos no sistema simulado." },
@@ -1515,12 +1516,26 @@ window.SAGA_MANUAL = {
           quando: "Para ver quanto o escritório espera receber, o que já entrou e lançar despesas e receitas.",
           passos: [
             "Abra **Financeiro**: honorários esperados por tipo de ação, recebido e a receber, lançamentos e divisão por escritório e participante.",
-            "O valor esperado de cada processo vem da ficha (valor e % de honorários).",
+            "O valor esperado de cada processo são os **honorários totais** em R$ quando estão preenchidos; sem eles, o valor da causa vezes o % de honorários. Embaixo do valor aparece \"honorários totais\" quando veio desse campo, e \"a conferir\" quando o valor precisa ser revisto.",
             "Recebimento de um processo: registre no processo; saque parcial mostra o que ainda falta receber.",
             "[[+ Lançamento avulso]] para despesas e receitas que não são de um processo."
           ],
           img: "financeiro",
           marcas: ["Lançamento avulso.", "Atualizar."]
+        },
+        { id: "filtros", titulo: "Filtrar por escritório e tipo de ação",
+          quando: "Para ver só os processos de um escritório (VMM, Sarmento, ANCREF, Parceiros, Equipe), de uma ou mais teses, e quanto cada um tem a receber.",
+          passos: [
+            "Abra **Financeiro** e a aba **Honorários por processo**.",
+            "No menu **Escritório**, marque um ou mais escritórios. Ficam na lista só os processos em que o escritório tem percentual de honorários.",
+            "No menu **Tipo de ação**, marque uma ou mais teses. Dá para usar só ele, sem escolher escritório.",
+            "Em cima da lista aparecem os totais do filtro: quantos processos, valor da causa, expectativa, recebido, a receber e a parte de cada escritório escolhido.",
+            "Cada escritório escolhido ganha uma coluna na lista, com o valor e o percentual da causa daquele processo. No fim da lista fica a linha **Total do filtro**.",
+            "[[Limpar filtros]] volta a mostrar todos os processos. Os filtros continuam marcados quando você sai e volta para a tela."
+          ],
+          img: "financeiro_filtros",
+          marcas: ["Escritório: um ou vários.", "Tipo de ação: uma ou várias teses.", "Totais do filtro.", "Coluna do escritório escolhido (valor e % da causa).", "Limpar filtros."],
+          dicas: ["A parte de cada escritório é o percentual da coluna dele na planilha (Honorários - VMM, Sarmento...) vezes o valor da causa, a mesma conta da aba Por escritório e participante.", "A lista tem páginas: escolha mostrar 5, 10, 50, 100 ou todos."]
         },
         { id: "distribuicao", titulo: "Distribuição dos honorários (Equipe e Jurídico) e Meus honorários",
           quando: "Para ver e combinar como os honorários de cada processo são divididos, e para cada colaborador ver a própria parte.",
