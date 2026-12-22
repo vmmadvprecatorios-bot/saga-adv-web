@@ -14,6 +14,7 @@ window.SAGA_ATUALIZACOES=[
 {d:'2026-12-22',versao:'202612221318',itens:[
   'Manual do SAGA: parte nova no capítulo Financeiro, "Filtrar por escritório e tipo de ação", com print do sistema.',
   'Manual do SAGA: o capítulo Financeiro explica que o valor esperado usa os honorários totais em R$ quando estão preenchidos.',
+  'Tela de entrada mais enxuta: brasão e nome no meio, "Entrar com o Google" em cima e o e-mail e a senha numa parte que abre ao clicar em "Entrar com e-mail e senha" (com "Manter conectado" e "Esqueci a senha" dentro).',
 ]},
 {d:'2026-12-21',versao:'202612220156',itens:[
   'Cores da equipe: o Azul · vidro fica sempre liberado, como o Azul, também para quem está com "Só as cores marcadas". Quem usava o Azul · vidro não volta mais sozinho para o Azul.',
