@@ -9,7 +9,7 @@
 //   { situacao: 'nao_entendido', leitor, motivo }       e-mail de tribunal que o leitor não soube separar (vai para a lista de erros)
 //   { situacao: 'projudi', leitor, curto, digitos, numero, tribunal, data }  aviso do PROJUDI: o index.ts procura o processo e o CNJ
 
-export const VERSAO_LEITOR = 5; // 21/12/2026: avisos do PROJUDI (TJGO) com o número curto "processo nº. NNNNNNN.DD" (antes: 4, 19/12: senha fora e trecho)
+export const VERSAO_LEITOR = 6; // 21/12/2026 (noite): Recorte Digital antigo ("Publicação: 1." e "Local:") e aviso PUSH do e-Proc de TJ ("Processo:" + "Evento Judicial"). (antes: 5, 21/12: avisos do PROJUDI (TJGO) com o número curto "processo nº. NNNNNNN.DD" (antes: 4, 19/12: senha fora e trecho)
 
 /* ---------- texto ---------- */
 const ENT = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ordm: "º", ordf: "ª", sect: "§", deg: "°", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
@@ -150,7 +150,8 @@ function lerEproc(e, txt) {
   const blocos = [];
   let at = null;
   for (const l of L) {
-    const mN = /^Num\.?\s*Processo\s*:?\s*(.*)$/i.exec(l);
+    // "Num. Processo:" (seções da JF, TRF4/TRF6) ou "Processo:" (aviso PUSH do e-Proc de TJ, ex.: TJSE).
+    const mN = /^(?:Num\.?\s*)?Processo\s*:\s*(.*)$/i.exec(l);
     if (mN) { at = { numero: mN[1].replace(/\D/g, ""), linhas: [] }; blocos.push(at); continue; }
     // Em alguns e-mails o número vem na LINHA DE BAIXO de "Num. Processo:".
     if (at && !at.numero && !at.linhas.length && l) { at.numero = l.replace(/\D/g, ""); continue; }
@@ -164,7 +165,7 @@ function lerEproc(e, txt) {
     if (!digitoCnjValido(b.numero)) return { situacao: "nao_entendido", leitor: "eproc", motivo: "Dígito verificador do número CNJ inválido no e-Proc" };
     // Rótulo e valor na mesma linha ("Movimentação: X") ou o valor na linha de baixo.
     const get = (rot) => { const ls = b.linhas; for (let i = 0; i < ls.length; i++) { const m = new RegExp("^" + rot + "\\s*:\\s*(.*)$", "i").exec(ls[i]); if (m) return (m[1].trim() || (ls[i + 1] && !/^[^:]{2,30}:\s*$/.test(ls[i + 1]) ? ls[i + 1].trim() : "")); } return ""; };
-    const mov = get("Movimenta[cç][aã]o").replace(/[\s\-–]+$/, "").replace(/\s+-\s*$/, "");
+    const mov = (get("Movimenta[cç][aã]o") || get("Evento Judicial")).replace(/[\s\-–]+$/, "").replace(/\s+-\s*$/, "");
     const ev = get("Evento N[uú]mero");
     if (!mov) return { situacao: "nao_entendido", leitor: "eproc", motivo: "e-Proc sem a 'Movimentação'" };
     if (movimentoFora(mov)) { fora.push(mov); continue; }
@@ -191,7 +192,8 @@ function lerRecorte(e, txt) {
   const L = linhas(txt);
   const total = /(\d+)\s+publica[cç](?:[oõ]es|[aã]o)/i.exec(e.assunto || "") || /Total de Publica[cç][oõ]es\s*:\s*(\d+)/i.exec(txt);
   const ini = [];
-  L.forEach((l, i) => { if (/^PUBLICA[CÇ][AÃ]O\s+\d+\s*\/\s*\d+/i.test(l)) ini.push(i); });
+  // Formato novo: "PUBLICAÇÃO 1 / 2"; formato antigo (até out/2026): "Publicação: 1." com "Local:" no lugar de "Fonte:".
+  L.forEach((l, i) => { if (/^PUBLICA[CÇ][AÃ]O\s+\d+\s*\/\s*\d+/i.test(l) || /^Publica[cç][aã]o\s*:\s*\d+\.?\s*$/i.test(l)) ini.push(i); });
   if (!ini.length) {
     if (/Public\.\s*0\b/i.test(e.assunto || "") || (total && Number(total[1]) === 0) || /0 publica[cç]/i.test(txt)) return { situacao: "ignorado", leitor: "recorte", motivo: "Recorte Digital sem publicações no dia" };
     return { situacao: "nao_entendido", leitor: "recorte", motivo: "Recorte Digital sem os blocos 'PUBLICAÇÃO n / n'" };
@@ -202,19 +204,20 @@ function lerRecorte(e, txt) {
     const get = (rot) => { for (const l of B) { const m = new RegExp("^" + rot + "\\s*:\\s*(.*)$", "i").exec(l); if (m) return m[1].trim(); } return ""; };
     const numero = numeroCnj(get("Processo")) || numeroCnj(B.join(" "));
     if (!numero) return { situacao: "nao_entendido", leitor: "recorte", motivo: `publicação ${k + 1} sem número de processo` };
-    const disp = (RE_DATA.exec(get("Data da Disponibiliza[cç][aã]o")) || [])[0] || dataLocal(e.data);
-    const fonte = get("Fonte");
-    const iF = B.findIndex((l) => /^Fonte\s*:/i.test(l));
+    const disp = (RE_DATA.exec(get("Data d[ae] Disponibiliza[cç][aã]o")) || [])[0] || dataLocal(e.data);
+    const antigo = !get("Fonte") && !!get("Local");
+    const fonte = get("Fonte") || get("Local");
+    const iF = B.findIndex((l) => (antigo ? /^P[aá]gina\s*:/i : /^Fonte\s*:/i).test(l));
     const tipoLinha = iF >= 0 ? (B.slice(iF + 1).find((l) => l) || "") : "";
     const corpo = B.filter((l) => l && !/^(Acesso ao documento|Identificador do documento)\s*:/i.test(l));
     const iProc = corpo.findIndex((l) => /^PROCESSO\s*:/i.test(l));
     const miolo = (iProc >= 0 ? corpo.slice(iProc + 1) : corpo).filter((l) => !/^(POLO (ATIVO|PASSIVO)|ADVOGADO)\s*:/i.test(l)).join(" ");
-    const orgao = (/DJEN\s*-\s*(.+)$/i.exec(fonte) || [])[1] || fonte.replace(/^.*?-\s*/, "");
-    const link = (/(https?:\/\/[^\s<>]+)/.exec(B.find((l) => /^Acesso ao documento/i.test(l)) || "") || [])[1] || null;
+    const orgao = antigo ? fonte.split(/\s+-\s+/).pop() : ((/DJEN\s*-\s*(.+)$/i.exec(fonte) || [])[1] || fonte.replace(/^.*?-\s*/, ""));
+    const link = (/Acesso ao documento\s*:?\s*(https?:\/\/[^\s<>]+)/i.exec(B.find((l) => /Acesso ao documento\s*:?\s*https?:/i.test(l)) || "") || [])[1] || null;
     const tribunal = /Justi[cç]a de Alagoas/i.test(fonte) ? "TJAL" : (tribunalDoNumero(numero) || null);
     const tipo = limpo(tipoLinha.replace(/^.*?-\s*/, ""), 80) || "Intimação";
     itens.push({
-      numero, data: disp, tribunal, orgao: limpo(orgao, 200) || null, classe: capital((/^PROCESSO\s*:\s*[\d.\-]+\s*-\s*(.+)$/i.exec(corpo[iProc] || "") || [])[1] || "") || null,
+      numero, data: disp, tribunal, orgao: limpo(orgao, 200) || null, classe: capital(((/^PROCESSO\s*:\s*[\d.\-]+\s*-\s*(.+)$/i.exec(corpo[iProc] || "") || [])[1] || "").split(/\s+-\s+/)[0]) || null,
       tipo: /intima/i.test(tipo) ? tipo : (tipo || "Intimação"), resumo: limpo(miolo.replace(/^.*?(Intime-se|Intimem-se|Fica|PAUTADO|Vista)/i, "$1"), 300) || limpo(tipoLinha, 200),
       texto: [`Recorte Digital OAB/AL · processo ${mascaraCnj(numero)}`, fonte && `Fonte: ${fonte}`, tipoLinha, limpo(miolo, 20000)].filter(Boolean).join("\n"),
       link,

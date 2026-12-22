@@ -21,6 +21,8 @@ window.SAGA_ATUALIZACOES=[
   'O filtro vale em Por caso, Lista e Quadro, nos gráficos do alto e nos números das quatro opções; cada cartão mostra o selo do tribunal (ex.: "TRF-5 · AL").',
   'A escolha continua ao atualizar a tela e ao sair e voltar; "Limpar filtros" tira tudo de uma vez.',
   'Manual do SAGA: parte nova no capítulo Para aprovar, "Filtrar os casos por tribunal", com o passo a passo e o print.',
+  'Robô do e-mail: passou a entender os avisos do PROJUDI dos tribunais estaduais, que trazem só o número curto do processo; quando a intimação já chegou pelo CNJ ele marca "já tinha", senão manda o cartão para o Para aprovar.',
+  'Robô do e-mail: está lendo de novo, em lotes pequenos à noite, os e-mails antigos da caixa das intimações que ele nunca tinha lido; as publicações antigas entram como históricas (sem aviso no sino).',
 ]},
 {d:'2026-12-19',versao:'202612192029',itens:[
   'Para aprovar: os e-mails do tribunal que o robô do e-mail não conseguiu entender aparecem agora como cartões, no caso do processo (quando o número do e-mail acha o processo) ou em "Sem processo".',
