@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.58",
+  versao: "3.59",
   data: "22/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.59", data: "22/12/2026", mudou: "Capítulo Primeiros passos > **Entrar no sistema** refeito com a tela de entrada nova: [[Entrar com o Google]] em cima e a parte **Entrar com e-mail e senha** que abre ao clicar (com **Manter conectado** e **Esqueci a senha** dentro); quem pode entrar pelo Google. Print novo no sistema simulado." },
     { versao: "3.58", data: "22/12/2026", mudou: "Capítulo Financeiro: parte nova **Filtrar por escritório e tipo de ação** (menus **Escritório** e **Tipo de ação** com várias escolhas, coluna de cada escritório, totais do filtro, páginas e [[Limpar filtros]]) e o valor esperado pelos **honorários totais** em R$ quando estão preenchidos. Print novo no sistema simulado." },
     { versao: "3.57", data: "21/12/2026", mudou: "Capítulo Configurações > Preferências: dica nova **Liberar é diferente de pôr agora** (botão [[Pôr agora]] em Cores de um colaborador; Azul e Azul · vidro sempre liberados)." },
     { versao: "3.56", data: "21/12/2026", mudou: "Capítulo Para aprovar: parte nova **Filtrar os casos por tribunal** (menu **Tribunal** ao lado da busca, com as seções da Justiça Federal dentro do TRF, \"Sem número / sem processo\" e \"E-mails sem tribunal reconhecido\"; selo do tribunal no cartão; [[Limpar filtros]]). Print novo no sistema simulado." },
@@ -148,15 +149,16 @@ window.SAGA_MANUAL = {
           quando: "Quando o colaborador começa o dia ou abre o SAGA num computador novo.",
           passos: [
             "Abra o endereço do SAGA no navegador (Chrome ou Edge).",
-            "Digite o seu **e-mail** e a sua **senha** (o **Mostrar** ao lado da senha deixa ver o que foi digitado).",
-            "**Manter conectado**: marque a caixinha só no SEU computador ou celular. Para o administrador e para quem é liberado do login diário, o SAGA não sai mais sozinho por tempo sem uso naquele aparelho (só pelo Sair ou por \"Sair de todos os aparelhos\"). Para os outros colaboradores continuam as regras do escritório (saída às 20h e 30 minutos sem uso fora do horário).",
-            "Clique em [[Entrar]]. O SAGA abre sempre no **Ponto**: aproveite e bata o ponto. Quem usa o e-mail do Google pode clicar em **Entrar com o Google**.",
-            "Se algo estiver errado (e-mail ou senha que não conferem, sem internet), o motivo aparece em vermelho logo acima do botão.",
-            "Esqueceu a senha? Clique em **Esqueci a senha**, confira o e-mail e siga o link que chega (veja também o spam)."
+            "**Com o Google** (o jeito mais rápido): clique em [[Entrar com o Google]] e escolha a conta do Google do seu **e-mail cadastrado no escritório**. Não precisa digitar a senha do SAGA.",
+            "**Com e-mail e senha**: clique em **Entrar com e-mail e senha** (a parte abre embaixo), digite o seu **e-mail** e a sua **senha** dentro dos quadrados (o **Mostrar** ao lado da senha deixa ver o que foi digitado) e clique em [[Entrar]].",
+            "**Manter conectado** (dentro da parte de e-mail e senha): marque a caixinha só no SEU computador ou celular; a escolha vale também quando você entra pelo Google. Para o administrador e para quem é liberado do login diário, o SAGA não sai mais sozinho por tempo sem uso naquele aparelho (só pelo Sair ou por \"Sair de todos os aparelhos\"). Para os outros colaboradores continuam as regras do escritório (saída às 20h e 30 minutos sem uso fora do horário).",
+            "O SAGA abre sempre no **Ponto**: aproveite e bata o ponto.",
+            "Se algo estiver errado (e-mail ou senha que não conferem, sem internet), o motivo aparece em vermelho logo acima do botão [[Entrar]]; o erro do Google aparece embaixo do botão do Google.",
+            "Esqueceu a senha? Abra **Entrar com e-mail e senha**, clique em **Esqueci a senha**, confira o e-mail e siga o link que chega (veja também o spam)."
           ],
           img: "login",
-          marcas: ["E-mail de acesso.", "Senha (pessoal, não empreste; Mostrar deixa ver o que foi digitado).", "Manter conectado (só no seu aparelho).", "Entrar.", "Esqueci a senha: manda o e-mail para criar uma senha nova."],
-          dicas: ["Primeiro acesso: você recebe um convite por e-mail do administrador. Abra o link, crie a senha e preencha os seus dados."],
+          marcas: ["Entrar com o Google (escolha a conta do seu e-mail cadastrado).", "Entrar com e-mail e senha: clique para abrir a parte de baixo.", "E-mail de acesso.", "Senha (pessoal, não empreste; Mostrar deixa ver o que foi digitado).", "Manter conectado (só no seu aparelho; vale também para o Google).", "Esqueci a senha: manda o e-mail para criar uma senha nova.", "Entrar."],
+          dicas: ["Primeiro acesso: você recebe um convite por e-mail do administrador. Abra o link, crie a senha e preencha os seus dados.", "Pelo Google só entra o e-mail que está cadastrado na equipe do escritório. Se aparecer \"Este e-mail não está cadastrado na equipe\", escolha a outra conta do Google ou fale com o administrador."],
           atencao: ["O administrador pode limitar o acesso por horário e por local. Fora do combinado, o SAGA avisa e não deixa entrar.", "Se ficar muito tempo parado, o SAGA sai sozinho por segurança: é só entrar de novo.", "Nunca marque **Manter conectado** em computador de outra pessoa ou de uso público.", "Nenhuma tela do sistema aparece antes de o login ser conferido. Se a internet estiver lenta ao abrir, aparece só \"Conferindo o seu login…\" (e o motivo, se não conseguir): espere ou clique em \"Ir para a tela de entrada\"."]
         },
         { id: "tela", titulo: "Conhecer a tela",

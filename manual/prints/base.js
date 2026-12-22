@@ -37,7 +37,7 @@ async function tirar(o){
   if(req.method()==='OPTIONS')return route.fulfill({status:200,headers:cab,body:''});
   const json=(x,ex)=>route.fulfill({status:200,headers:Object.assign({'Content-Type':'application/json'},cab,ex||{}),body:JSON.stringify(x===undefined?null:x)});
   const p=u.pathname;
-  if(p.startsWith('/auth/v1/user'))return json(USUARIO);if(p.startsWith('/auth/v1/token'))return json(SESSAO);
+  if(p.startsWith('/auth/v1/settings'))return json({external:{google:true,email:true}});if(p.startsWith('/auth/v1/user'))return json(USUARIO);if(p.startsWith('/auth/v1/token'))return json(SESSAO);
   if(p.startsWith('/rest/v1/rpc/')){const n=p.slice(13);let corpo={};try{corpo=req.postDataJSON()||{};}catch(e){}
    let v=o.rpc&&o.rpc[n];if(typeof v==='function')v=v(corpo);if(v===undefined)v=rpcBase(n);if(o.log)log.push('rpc '+n+' '+JSON.stringify(corpo).slice(0,120)+(v===undefined?'  <SEM>':''));
    if(v&&v.__erro)return route.fulfill({status:400,headers:Object.assign({'Content-Type':'application/json'},cab),body:JSON.stringify(v.__erro)});
@@ -55,11 +55,11 @@ async function tirar(o){
  await ctx.route(/api\.bcb\.gov\.br/,r=>{const u=new URL(r.request().url());const p=s=>{const [d,m,a]=(s||'').split('/');return new Date(+a,+m-1,+d);};let a=p(u.searchParams.get('dataInicial')),b=p(u.searchParams.get('dataFinal'));if(isNaN(a))a=new Date(2023,0,1);if(isNaN(b))b=new Date();const l=[];for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){if(d.getDay()%6)l.push({data:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(),valor:'0.040168'});}r.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},body:JSON.stringify(l)});});
  await ctx.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.fulfill({status:200,body:''}));
  await ctx.addInitScript(a=>{try{if(sessionStorage.getItem('__s'))return;sessionStorage.setItem('__s','1');
-  localStorage.setItem('sb-fmoskdxgjulagedzjxxk-auth-token',JSON.stringify(a.sessao));
+  if(!a.semSessao)localStorage.setItem('sb-fmoskdxgjulagedzjxxk-auth-token',JSON.stringify(a.sessao));
   localStorage.setItem('saga-sessao-conferida',JSON.stringify({u:a.uid,ate:Date.now()+12*3600000,em:Date.now(),semCorte:true}));
   localStorage.setItem('saga-ultima-atividade',String(Date.now()));localStorage.setItem('saga-tema',a.tema);
   localStorage.setItem('saga-cor-salva',a.cor);localStorage.setItem('saga-cor',a.cor);localStorage.setItem('saga-sidebar-colapsada','false');
-  for(const k in a.ls)localStorage.setItem(k,a.ls[k]);}catch(e){}},{sessao:SESSAO,uid:UID,tema:o.tema||'light',cor:o.cor||'azul',ls:o.ls||{}});
+  for(const k in a.ls)localStorage.setItem(k,a.ls[k]);}catch(e){}},{semSessao:!!o.semSessao,sessao:SESSAO,uid:UID,tema:o.tema||'light',cor:o.cor||'azul',ls:o.ls||{}});
  const page=await ctx.newPage();const erros=[];page.on('pageerror',e=>erros.push(String(e.message||e).slice(0,200)));
  await page.goto(base+o.tela,{waitUntil:'load'});
  await page.waitForFunction(()=>{const h=document.documentElement.classList;return !h.contains('saga-entrando')&&!h.contains('saga-carregando');},null,{timeout:20000}).catch(()=>{});
