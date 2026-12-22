@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>
+// Página PÚBLICA (sem login): só segue o claro/escuro escolhido neste navegador, antes do 1º desenho.
+(function(){try{var t=localStorage.getItem('saga-tema')||'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');
+document.documentElement.style.background=t==='light'?'#e6edf5':'#06111f';}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<meta charset="UTF-8">
+<!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="application-name" content="SAGA">
+<meta name="apple-mobile-web-app-title" content="SAGA">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<title>Política de Privacidade do SAGA | Victor Morais Advocacia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Mesmo visual do login (vidro tecnológico), sem o efeito animado: página de leitura. */
+  :root{--f-texto:Montserrat,Arial,sans-serif;--f-marca:"Cormorant Garamond",Georgia,serif;
+    --fundo:#06111f;--texto:#e7eefb;--apagado:#a9bbd4;--destaque:#7cb4ff;--borda:rgba(200,220,255,.16);
+    --vidro:rgba(14,30,54,.62);--brilho:#5aa9ff;--sombra:0 30px 80px rgba(0,0,0,.35);color-scheme:dark}
+  html[data-theme="light"]{--fundo:#e6edf5;--texto:#0f2238;--apagado:#46596f;--destaque:#1d5fd1;--borda:rgba(15,34,56,.16);
+    --vidro:rgba(255,255,255,.72);--brilho:#3b82f6;--sombra:0 30px 80px rgba(15,34,56,.16);color-scheme:light}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{min-height:100%;font-variant-numeric:lining-nums}
+  body{min-height:100vh;font-family:var(--f-texto);color:var(--texto);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    padding:32px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));
+    background:radial-gradient(1100px 700px at 75% 0%,color-mix(in srgb,var(--brilho) 20%,transparent),transparent 70%),radial-gradient(800px 600px at 10% 100%,color-mix(in srgb,var(--brilho) 10%,transparent),transparent 70%),var(--fundo);background-attachment:fixed}
+  .principal{width:min(780px,100%);margin:0 auto}
+  .cartao{padding:36px 40px 32px;border-radius:22px;background:var(--vidro);border:1px solid var(--borda);
+    backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.12);
+    animation:entrar .42s cubic-bezier(.22,.78,.25,1) both}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .topo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .escudo{width:44px;height:46px;flex:none;color:var(--destaque);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--brilho) 45%,transparent))}
+  .marca b{display:block;font-family:var(--f-marca);font-size:23px;font-weight:600;letter-spacing:.04em}
+  .marca span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--apagado)}
+  h1{font-weight:500;font-size:24px;margin-bottom:6px}
+  .versao{font-size:12.5px;color:var(--apagado);margin-bottom:22px}
+  h2{font-weight:600;font-size:15.5px;margin:26px 0 8px;color:var(--destaque);letter-spacing:.01em}
+  p,li{font-size:14.5px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+  p+p{margin-top:10px}
+  ul+p{margin-top:12px}
+  ul{margin:8px 0 0 20px;display:flex;flex-direction:column;gap:6px}
+  a{color:var(--destaque)}
+  .voltar{display:inline-flex;align-items:center;gap:6px;margin-top:28px;font-size:13.5px;text-decoration:none;padding:6px 2px}
+  .voltar:hover{text-decoration:underline}
+  .rodape{margin-top:20px;text-align:center;font-size:11.5px;color:var(--apagado);letter-spacing:.06em}
+  :focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+  @media(max-width:560px){.cartao{padding:26px 20px 24px;border-radius:18px}h1{font-size:21px}body{padding-top:20px}}
+  @media(max-width:380px){p,li{text-align:left;hyphens:manual}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="principal">
+  <article class="cartao">
+    <div class="topo">
+      <svg class="escudo" viewBox="-60 -64 120 128" aria-hidden="true"><path d="M0 -58l46 23v35c0 28-20 46-46 58-26-12-46-30-46-58v-35l46-23z" fill="none" stroke="currentColor" stroke-width="2.4"/><text y="-4" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="32" font-weight="600" fill="currentColor" letter-spacing="2">VM</text><text y="18" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="9" font-weight="500" fill="currentColor" letter-spacing="3.2">ADVOCACIA</text><line x1="-26" y1="27" x2="26" y2="27" stroke="currentColor" stroke-width=".8" opacity=".55"/></svg>
+      <div class="marca"><b>SAGA</b><span>Victor Morais Advocacia</span></div>
+    </div>
+
+    <h1>Política de Privacidade do SAGA</h1>
+    <p class="versao">Versão 1.0 · em vigor desde 22/12/2026</p>
+
+    <p>Esta política explica como o SAGA, sistema interno de gestão do escritório Victor Morais Advocacia (VMMADV), trata os dados pessoais de quem o usa, em especial no login com a conta Google, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, LGPD).</p>
+
+    <h2>1. Quem é o controlador</h2>
+    <p>O controlador dos dados é o advogado Victor de Medeiros Morais (OAB/AL 15.318), que atua sob o nome Victor Morais Advocacia, em Maceió/AL.</p>
+    <p>O encarregado pelo tratamento de dados (art. 41 da LGPD) é o próprio Dr. Victor de Medeiros Morais, pelo e-mail <a href="mailto:victormedeiros32@gmail.com">victormedeiros32@gmail.com</a>.</p>
+
+    <h2>2. O que é o SAGA e quem pode usar</h2>
+    <p>O SAGA é um sistema de uso interno, restrito à equipe do escritório. Não é um serviço aberto ao público: só entra quem já foi cadastrado pelo administrador do escritório.</p>
+
+    <h2>3. Login com a conta Google</h2>
+    <p>Quem preferir pode entrar no SAGA com a própria conta Google. Nesse caso, o SAGA pede ao Google só as permissões básicas de identificação (openid, email e profile) e recebe apenas:</p>
+    <ul>
+      <li>o nome;</li>
+      <li>o endereço de e-mail;</li>
+      <li>a foto do perfil.</li>
+    </ul>
+    <p>Esses dados servem só para conferir se a pessoa já faz parte da equipe cadastrada e para identificá-la dentro do sistema. Se o e-mail não estiver cadastrado, o acesso é recusado.</p>
+    <p>O SAGA não lê nem guarda nenhum outro dado da conta Google: nada de e-mails, contatos, agenda, arquivos do Drive ou qualquer outra informação. A senha da conta Google nunca passa pelo SAGA; ela é digitada apenas na página do próprio Google.</p>
+    <p>O uso das informações recebidas das APIs do Google segue a Política de Dados do Usuário dos Serviços de API do Google, incluindo os requisitos de Uso Limitado.</p>
+
+    <h2>4. Outros dados tratados sobre quem usa o sistema</h2>
+    <p>Para segurança e controle de acesso, o SAGA registra a data e a hora de cada entrada, o endereço de internet (IP) e o tipo de aparelho e navegador usados, além das ações feitas dentro do sistema (registro de atividades).</p>
+    <p>Para os colaboradores que usam o controle de ponto do SAGA, também são registradas as batidas de ponto e, quando necessário para conferir a presença, a localização no momento da batida.</p>
+
+    <h2>5. Finalidade e base legal</h2>
+    <p>Os dados são tratados para permitir o acesso seguro da equipe ao sistema, organizar o trabalho do escritório, cumprir obrigações trabalhistas e proteger o sistema contra acessos indevidos.</p>
+    <p>As bases legais são a execução do contrato de trabalho ou de prestação de serviços (art. 7º, V), o cumprimento de obrigação legal (art. 7º, II) e o legítimo interesse do escritório na segurança das informações (art. 7º, IX), sempre respeitando os direitos de quem usa o sistema.</p>
+
+    <h2>6. Compartilhamento</h2>
+    <p>Os dados não são vendidos, alugados nem compartilhados para publicidade. Eles ficam guardados na plataforma Supabase, contratada pelo escritório para hospedar o banco de dados do SAGA, e o Google participa apenas da etapa do login, quando a pessoa escolhe entrar com a conta Google.</p>
+
+    <h2>7. Onde ficam os dados e como são protegidos</h2>
+    <p>Os dados ficam no banco de dados do SAGA, hospedado no Supabase. A comunicação é sempre criptografada (HTTPS), cada pessoa só vê o que a sua função permite, os acessos ficam registrados e somente o administrador do escritório pode apagar informações.</p>
+
+    <h2>8. Por quanto tempo</h2>
+    <p>Os dados de acesso ficam guardados enquanto a pessoa fizer parte da equipe. Depois do desligamento, o acesso é bloqueado e os registros são mantidos pelo tempo necessário para cumprir obrigações legais, trabalhistas e de segurança, e para o exercício regular de direitos.</p>
+
+    <h2>9. Direitos de quem usa o sistema</h2>
+    <p>Pela LGPD (art. 18), a pessoa pode pedir a confirmação de que seus dados são tratados, o acesso a eles, a correção do que estiver errado, a eliminação do que não for mais necessário e informações sobre o compartilhamento, entre outros direitos.</p>
+    <p>Basta escrever para <a href="mailto:victormedeiros32@gmail.com">victormedeiros32@gmail.com</a>. A resposta vem em até 15 dias. Também é possível remover o acesso do SAGA à conta Google a qualquer momento, em myaccount.google.com, na parte de Segurança.</p>
+
+    <h2>10. Mudanças nesta política</h2>
+    <p>Esta política pode ser atualizada. A versão em vigor fica sempre nesta página, com a data no alto.</p>
+
+    <a class="voltar" href="login_padrao_metalico.html">← Voltar para a entrada do SAGA</a>
+  </article>
+  <p class="rodape">VMMADV · Sistema de gestão do escritório</p>
+</main>
+</body>
+</html>
