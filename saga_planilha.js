@@ -1365,6 +1365,19 @@ window.SagaPlanilha=(function(){
       'body.sp-redimensionando,body.sp-redimensionando *{cursor:col-resize!important;user-select:none!important}'+
       '.sp-tabela .sp-fixa{position:sticky;z-index:1}.sp-tabela thead th.sp-fixa{z-index:4}.sp-tabela tfoot td.sp-fixa{z-index:4}'+
       '.sp-tabela td.sp-fixa{background-clip:padding-box}.sp-tabela thead th.sp-fixa{background:var(--panel-solid,var(--panel))}'+
+      // 22/12 (Dr. Victor): cabeçalho OPACO e um tom MAIS ESCURO que o corpo (como no Excel): ao rolar, nada aparece por trás;
+      // linhas ZEBRADAS (uma mais clara, a seguinte mais escura) em todas as cores, claro e escuro; no Vidro um pouco translúcidas.
+      // Cores pela cor de fundo (background-color): a cor da linha e a cruz do foco ficam por cima (camada de imagem).
+      '.sp-tabela{--sp-base:var(--panel-solid,var(--panel));--sp-z1:color-mix(in srgb,var(--sp-base) 72%,#fff);--sp-z2:color-mix(in srgb,var(--sp-base) 92%,var(--text));--sp-cab:color-mix(in srgb,var(--sp-base) 80%,var(--text))}'+
+      'body:not([data-theme="light"]) .sp-tabela{--sp-z1:color-mix(in srgb,var(--sp-base) 91%,var(--text));--sp-z2:color-mix(in srgb,var(--sp-base) 84%,#000);--sp-cab:color-mix(in srgb,var(--sp-base) 62%,#000)}'+
+      '.sp-tabela{--sp-zh:color-mix(in srgb,var(--gold) 13%,var(--sp-z1))}'+
+      '#listaView .sp-tabela thead th,#listaView .sp-tabela thead th.sp-fixa{background:var(--sp-cab);background-clip:padding-box}'+
+      '#listaView .sp-tabela tbody tr:nth-child(odd)>td{background-color:var(--sp-z1)}#listaView .sp-tabela tbody tr:nth-child(even)>td{background-color:var(--sp-z2)}'+
+      'html[data-cor^="vidro"]:not(.vidro-fosco) #listaView .sp-tabela tbody tr:nth-child(odd)>td{background-color:color-mix(in srgb,var(--sp-z1) 66%,transparent)}'+
+      'html[data-cor^="vidro"]:not(.vidro-fosco) #listaView .sp-tabela tbody tr:nth-child(even)>td{background-color:color-mix(in srgb,var(--sp-z2) 84%,transparent)}'+
+      '#listaView .sp-tabela tbody tr:hover>td{background-color:var(--sp-zh)}'+
+      // o "marcar todos" do cabeçalho na mesma linha dos quadradinhos das linhas (antes ficava colado na borda, sem o espaço da célula)
+      '.sp-tabela th.checkbox-col{padding:0 14px;vertical-align:middle}'+
       '.tabela-scroll.sp-rolado .sp-fixa-ult{box-shadow:8px 0 12px -10px rgba(0,0,0,.55)}'+
       // Cor do foco (cruz): usa a cor de destaque do tema ou a cor escolhida no botão "Foco".
       '.sp-tabela{--sp-foco:var(--sp-foco-escolhido,var(--gold));--sp-foco-a:12%;--sp-foco-b:20%}'+

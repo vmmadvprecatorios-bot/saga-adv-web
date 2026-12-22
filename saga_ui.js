@@ -392,7 +392,7 @@
       '#hamburger.ativo span:nth-child(3){transform:translateY(-6px) rotate(-45deg) !important;}'+
       '#topbarSaga .quick-search{width:min(480px,40vw) !important;max-width:100% !important;height:36px !important;display:flex !important;align-items:center !important;gap:8px !important;padding:0 12px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;background:rgba(255,255,255,.045) !important;border-radius:10px !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search{border-color:rgba(19,38,66,.18) !important;background:rgba(255,255,255,.74) !important;}'+
-      '#topbarSaga .quick-search svg{color:#8b93a8 !important;flex:0 0 auto !important;}'+
+      '#topbarSaga .quick-search>svg{color:#8b93a8 !important;flex:0 0 auto !important;}'+
       '#topbarSaga .quick-search input{border:0 !important;outline:0 !important;box-shadow:none !important;padding:0 !important;background:transparent !important;color:#e8eaf0 !important;font-size:11px !important;width:100% !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input{color:#13233a !important;}'+
       '#topbarSaga .presence-btn{border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;background:rgba(255,255,255,.045) !important;border-radius:18px !important;padding:7px 12px !important;display:flex !important;align-items:center !important;gap:7px !important;color:#8b93a8 !important;font-size:11px !important;white-space:nowrap !important;}'+
@@ -434,6 +434,12 @@
       /* 25/11 (Dr. Victor): o cartão da busca tem o mesmo canto da caixa; número do processo nunca cortado */
       '#topbarSaga #globalSearchPop{border-radius:10px !important;}'+
       '#topbarSaga #notifPop .pop-title,#topbarSaga #presencePop .pop-title,#topbarSaga #globalSearchPop .pop-title{padding:8px 8px 4px !important;font-size:9px !important;font-weight:500 !important;letter-spacing:1.2px !important;}'+
+      // 22/12 (Dr. Victor): na lista da busca do topo os ícones (copiar, abrir no tribunal) e o código ficam com a cor do texto da lista;
+      // antes herdavam a cor da lupa da barra de cima (clara no tema claro) e sumiam no fundo claro
+      '#topbarSaga #globalSearchPop svg{color:inherit !important;}'+
+      '#topbarSaga #globalSearchPop :is(.saga-copiar,.saga-trib){color:color-mix(in srgb,var(--muted) 55%,var(--text)) !important;}'+
+      '#topbarSaga #globalSearchPop :is(.saga-copiar,.saga-trib):is(:hover,:focus-visible){color:var(--gold) !important;}'+
+      '#topbarSaga #globalSearchPop .pop-cod{color:color-mix(in srgb,var(--muted) 70%,var(--text)) !important;font-weight:600 !important;}'+
       '#topbarSaga .notification-item{display:flex !important;align-items:center !important;gap:10px !important;padding:8px !important;border-radius:8px !important;}'+
       '#topbarSaga .notification-item+.notification-item{border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent) !important;border-top-left-radius:0 !important;border-top-right-radius:0 !important;}'+
       'body:not([data-theme="light"]) #topbarSaga :is(#notifPop,#presencePop,#globalSearchPop,#avatarPop){border-color:color-mix(in srgb,var(--text) 18%,transparent) !important;box-shadow:0 18px 46px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.25) !important;background:linear-gradient(145deg,color-mix(in srgb,var(--panel-solid,#1b2540) 86%,var(--text,#e7eaf0)),color-mix(in srgb,var(--panel-solid,#11182c) 95%,var(--text,#e7eaf0))) !important;}'+
@@ -515,7 +521,7 @@
       '#topbarSaga .quick-search,#topbarSaga .presence-btn,#topbarSaga .icon-btn,#topbarSaga .theme-toggle{background:#1f2a3d !important;border:1px solid rgba(255,255,255,.16) !important;color:#dfe5ee !important;transition:background .15s,border-color .15s !important;}'+
       '#topbarSaga .icon-btn:hover,#topbarSaga .presence-btn:hover,#topbarSaga .theme-toggle:hover{background:#273550 !important;border-color:rgba(255,255,255,.26) !important;}'+
       '#topbarSaga .quick-search:focus-within{border-color:var(--gold) !important;background:#22304a !important;}'+
-      '#topbarSaga .quick-search svg{color:#b8c2d1 !important;}'+
+      '#topbarSaga .quick-search>svg{color:#b8c2d1 !important;}'+
       '#topbarSaga .quick-search input{color:#f1f4f8 !important;font-size:12px !important;}'+
       '#topbarSaga .quick-search input::placeholder{color:#a3adbd !important;opacity:1 !important;}'+
       '#topbarSaga .icon-btn svg,#topbarSaga .theme-toggle svg{color:#e3e9f1 !important;}'+
@@ -528,7 +534,7 @@
       '[data-theme="light"] #topbarSaga .quick-search,[data-theme="light"] #topbarSaga .presence-btn,[data-theme="light"] #topbarSaga .icon-btn,[data-theme="light"] #topbarSaga .theme-toggle{background:#eef1f5 !important;border-color:rgba(19,38,66,.22) !important;color:#22324a !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn:hover,[data-theme="light"] #topbarSaga .presence-btn:hover,[data-theme="light"] #topbarSaga .theme-toggle:hover{background:#f7f9fb !important;border-color:rgba(19,38,66,.32) !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search:focus-within{background:#ffffff !important;border-color:var(--gold) !important;}'+
-      '[data-theme="light"] #topbarSaga .quick-search svg{color:#4a586e !important;}'+
+      '[data-theme="light"] #topbarSaga .quick-search>svg{color:#4a586e !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input{color:#13233a !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input::placeholder{color:#5b6880 !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn svg,[data-theme="light"] #topbarSaga .theme-toggle svg{color:#22324a !important;}'+
@@ -540,7 +546,7 @@
       '[data-theme="light"] #topbarSaga .quick-search,[data-theme="light"] #topbarSaga .presence-btn,[data-theme="light"] #topbarSaga .icon-btn,[data-theme="light"] #topbarSaga .theme-toggle{background:rgba(255,255,255,.10) !important;border-color:rgba(255,255,255,.22) !important;color:#eef3fa !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn:hover,[data-theme="light"] #topbarSaga .presence-btn:hover,[data-theme="light"] #topbarSaga .theme-toggle:hover{background:rgba(255,255,255,.18) !important;border-color:rgba(255,255,255,.32) !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search:focus-within{background:rgba(255,255,255,.16) !important;border-color:#8fb6ff !important;}'+
-      '[data-theme="light"] #topbarSaga .quick-search svg{color:#c4d0e2 !important;}'+
+      '[data-theme="light"] #topbarSaga .quick-search>svg{color:#c4d0e2 !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input{color:#ffffff !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input::placeholder{color:#b9c6d9 !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn svg,[data-theme="light"] #topbarSaga .theme-toggle svg{color:#ffffff !important;}'+
@@ -559,7 +565,7 @@
       '[data-theme="dark"] #topbarSaga .quick-search,[data-theme="dark"] #topbarSaga .presence-btn,[data-theme="dark"] #topbarSaga .icon-btn,[data-theme="dark"] #topbarSaga .theme-toggle{background:#ffffff !important;border-color:rgba(19,38,66,.18) !important;color:#22324a !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn:hover,[data-theme="dark"] #topbarSaga .presence-btn:hover,[data-theme="dark"] #topbarSaga .theme-toggle:hover{background:#e6ebf2 !important;border-color:rgba(19,38,66,.30) !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search:focus-within{background:#ffffff !important;border-color:#2f6cd6 !important;}'+
-      '[data-theme="dark"] #topbarSaga .quick-search svg{color:#4a586e !important;}'+
+      '[data-theme="dark"] #topbarSaga .quick-search>svg{color:#4a586e !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search input{color:#13233a !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search input::placeholder{color:#5b6880 !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn svg,[data-theme="dark"] #topbarSaga .theme-toggle svg{color:#22324a !important;}'+
@@ -578,7 +584,7 @@
       '[data-theme="light"] #topbarSaga .quick-search,[data-theme="light"] #topbarSaga .presence-btn,[data-theme="light"] #topbarSaga .icon-btn,[data-theme="light"] #topbarSaga .theme-toggle{background:#eef1f5 !important;border-color:rgba(19,38,66,.22) !important;color:#22324a !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn:hover,[data-theme="light"] #topbarSaga .presence-btn:hover,[data-theme="light"] #topbarSaga .theme-toggle:hover{background:#f7f9fb !important;border-color:rgba(19,38,66,.32) !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search:focus-within{background:#ffffff !important;border-color:#2f6cd6 !important;}'+
-      '[data-theme="light"] #topbarSaga .quick-search svg{color:#4a586e !important;}'+
+      '[data-theme="light"] #topbarSaga .quick-search>svg{color:#4a586e !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input{color:#13233a !important;}'+
       '[data-theme="light"] #topbarSaga .quick-search input::placeholder{color:#5b6880 !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn svg,[data-theme="light"] #topbarSaga .theme-toggle svg{color:#22324a !important;}'+
@@ -592,7 +598,7 @@
       '[data-theme="dark"] #topbarSaga .quick-search,[data-theme="dark"] #topbarSaga .presence-btn,[data-theme="dark"] #topbarSaga .icon-btn,[data-theme="dark"] #topbarSaga .theme-toggle{background:#1f2a3d !important;border-color:rgba(255,255,255,.16) !important;color:#dfe5ee !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn:hover,[data-theme="dark"] #topbarSaga .presence-btn:hover,[data-theme="dark"] #topbarSaga .theme-toggle:hover{background:#273550 !important;border-color:rgba(255,255,255,.26) !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search:focus-within{background:#22304a !important;border-color:#4b8af5 !important;}'+
-      '[data-theme="dark"] #topbarSaga .quick-search svg{color:#b8c2d1 !important;}'+
+      '[data-theme="dark"] #topbarSaga .quick-search>svg{color:#b8c2d1 !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search input{color:#f1f4f8 !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search input::placeholder{color:#a3adbd !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn svg,[data-theme="dark"] #topbarSaga .theme-toggle svg{color:#e3e9f1 !important;}'+
@@ -612,7 +618,7 @@
       '[data-theme="dark"] #topbarSaga .quick-search,[data-theme="dark"] #topbarSaga .presence-btn,[data-theme="dark"] #topbarSaga .icon-btn,[data-theme="dark"] #topbarSaga .theme-toggle{background:#eef1f5 !important;border-color:rgba(19,38,66,.22) !important;color:#22324a !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn:hover,[data-theme="dark"] #topbarSaga .presence-btn:hover,[data-theme="dark"] #topbarSaga .theme-toggle:hover{background:#f7f9fb !important;border-color:rgba(19,38,66,.32) !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search:focus-within{background:#ffffff !important;border-color:#2f6cd6 !important;}'+
-      '[data-theme="dark"] #topbarSaga .quick-search svg{color:#4a586e !important;}'+
+      '[data-theme="dark"] #topbarSaga .quick-search>svg{color:#4a586e !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search input{color:#13233a !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search input::placeholder{color:#5b6880 !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn svg,[data-theme="dark"] #topbarSaga .theme-toggle svg{color:#22324a !important;}'+
@@ -2343,11 +2349,11 @@
       }
       if(pessoas.length){
         html+='<div class="pop-title">Pessoas</div>';
-        html+=pessoas.map(function(p){return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+esc(p.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(p.nome_completo)+cpNome(p.nome_completo)+(p.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(p.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(p.cpf?(String(p.cpf).replace(/\D/g,'').length===14?'CNPJ ':'CPF ')+esc(global.sagaFmt.cpf(p.cpf)):'Sem CPF')+'</div></div></div>';}).join('');
+        html+=pessoas.map(function(p){return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+esc(p.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(p.nome_completo)+cpNome(p.nome_completo)+(p.codigo?' <span class="pop-cod" style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(p.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(p.cpf?(String(p.cpf).replace(/\D/g,'').length===14?'CNPJ ':'CPF ')+esc(global.sagaFmt.cpf(p.cpf)):'Sem CPF')+'</div></div></div>';}).join('');
       }
       if(processos.length){
         html+='<div class="pop-title">Processos</div>';
-        html+=processos.map(function(pr){var pn=pr.pessoa&&pr.pessoa.nome_completo?pr.pessoa.nome_completo:'Sem cliente';return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(pr.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(pn)+(pr.pessoa&&pr.pessoa.nome_completo?cpNome(pn):'')+(pr.codigo?' <span style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(pr.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(pr.numero_processo_cnj?esc(global.sagaFmt.cnj(pr.numero_processo_cnj))+' <span class="sg-trib-ph" data-cnj="'+esc(String(pr.numero_processo_cnj).replace(/\D/g,''))+'"></span>':'Sem número do processo')+'</div></div></div>';}).join('');
+        html+=processos.map(function(pr){var pn=pr.pessoa&&pr.pessoa.nome_completo?pr.pessoa.nome_completo:'Sem cliente';return '<div class="pop-row" onclick="sagaIrPara(\'ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(pr.id)+'\')"><span class="online-dot" style="background:var(--gold)"></span><div style="flex:1"><div style="font-size:11px;font-weight:600">'+esc(pn)+(pr.pessoa&&pr.pessoa.nome_completo?cpNome(pn):'')+(pr.codigo?' <span class="pop-cod" style="font-size:9px;font-weight:500;color:var(--muted);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap">'+esc(pr.codigo)+'</span>':'')+'</div><div style="font-size:9px;color:var(--muted)">'+(pr.numero_processo_cnj?esc(global.sagaFmt.cnj(pr.numero_processo_cnj))+' <span class="sg-trib-ph" data-cnj="'+esc(String(pr.numero_processo_cnj).replace(/\D/g,''))+'"></span>':'Sem número do processo')+'</div></div></div>';}).join('');
       }
       if(colaboradores.length){
         html+='<div class="pop-title">Colaboradores</div>';
