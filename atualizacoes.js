@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-22',versao:'202612221318',itens:[
+{d:'2026-12-22',versao:'202612221822',itens:[
   'Manual do SAGA: parte nova no capítulo Financeiro, "Filtrar por escritório e tipo de ação", com print do sistema.',
   'Manual do SAGA: o capítulo Financeiro explica que o valor esperado usa os honorários totais em R$ quando estão preenchidos.',
   'Tela de entrada mais enxuta: brasão e nome no meio, "Entrar com o Google" em cima e o e-mail e a senha numa parte que abre ao clicar em "Entrar com e-mail e senha" (com "Manter conectado" e "Esqueci a senha" dentro).',
