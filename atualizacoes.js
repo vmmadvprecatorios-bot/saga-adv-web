@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-21',versao:'202612212253',itens:[
+{d:'2026-12-21',versao:'202612220108',itens:[
   'Financeiro: quando o processo tem os honorários totais (em R$) preenchidos, o valor esperado passa a ser esse valor; sem ele, continua o valor da causa vezes o percentual.',
   'Financeiro: na lista e na janela do processo aparece de onde veio o esperado ("honorários totais") e o aviso "a conferir" quando o valor precisa ser revisto.',
   'Financeiro: processos já sacados, encerrados ou com honorários da sentença não mudaram.',
