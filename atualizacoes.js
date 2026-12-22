@@ -15,7 +15,7 @@ window.SAGA_ATUALIZACOES=[
   'Manual do SAGA: parte nova no capítulo Financeiro, "Filtrar por escritório e tipo de ação", com print do sistema.',
   'Manual do SAGA: o capítulo Financeiro explica que o valor esperado usa os honorários totais em R$ quando estão preenchidos.',
   'Busca do topo: no tema claro, os botões de copiar, de abrir no tribunal e o código do cliente/processo aparecem bem escuros e legíveis (antes ficavam quase brancos sobre o fundo claro).',
-  'Planilhas do Jurídico e da Captação: o cabeçalho com os nomes das colunas fica fixo, sem transparência e um tom mais escuro que as linhas, como no Excel; ao rolar, nada aparece por trás dele.',
+  'Planilhas do Jurídico e da Captação: o cabeçalho com os nomes das colunas fica fixo, sem transparência e um tom mais escuro que as linhas, como no Excel; ao rolar, nada aparece por trás dele. No Vidro, ao rolar para o lado, o número do processo também não passa mais por trás do nome do cliente.',
   'Planilhas do Jurídico e da Captação: linhas zebradas, uma mais clara e a seguinte mais escura, em todas as cores, no claro, no escuro e no Vidro.',
   'Planilhas do Jurídico e da Captação: o quadradinho "marcar todos" do cabeçalho ficou alinhado com os das linhas.',
 ]},

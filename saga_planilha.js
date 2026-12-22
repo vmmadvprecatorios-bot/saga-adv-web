@@ -1369,13 +1369,15 @@ window.SagaPlanilha=(function(){
       // linhas ZEBRADAS (uma mais clara, a seguinte mais escura) em todas as cores, claro e escuro; no Vidro um pouco translúcidas.
       // Cores pela cor de fundo (background-color): a cor da linha e a cruz do foco ficam por cima (camada de imagem).
       '.sp-tabela{--sp-base:var(--panel-solid,var(--panel));--sp-z1:color-mix(in srgb,var(--sp-base) 72%,#fff);--sp-z2:color-mix(in srgb,var(--sp-base) 92%,var(--text));--sp-cab:color-mix(in srgb,var(--sp-base) 80%,var(--text))}'+
-      'body:not([data-theme="light"]) .sp-tabela{--sp-z1:color-mix(in srgb,var(--sp-base) 91%,var(--text));--sp-z2:color-mix(in srgb,var(--sp-base) 84%,#000);--sp-cab:color-mix(in srgb,var(--sp-base) 62%,#000)}'+
+      'body:not([data-theme="light"]) .sp-tabela{--sp-z1:color-mix(in srgb,var(--sp-base) 88%,var(--text));--sp-z2:color-mix(in srgb,var(--sp-base) 97%,var(--text));--sp-cab:color-mix(in srgb,var(--sp-base) 55%,#000)}'+
       '.sp-tabela{--sp-zh:color-mix(in srgb,var(--gold) 13%,var(--sp-z1))}'+
-      '#listaView .sp-tabela thead th,#listaView .sp-tabela thead th.sp-fixa{background:var(--sp-cab);background-clip:padding-box}'+
+      '#listaView .sp-tabela thead th,#listaView .sp-tabela thead th.sp-fixa{background:linear-gradient(var(--border),var(--border)) 0 100%/100% 1px no-repeat var(--sp-cab);color:color-mix(in srgb,var(--muted) 30%,var(--text))!important}'+
       '#listaView .sp-tabela tbody tr:nth-child(odd)>td{background-color:var(--sp-z1)}#listaView .sp-tabela tbody tr:nth-child(even)>td{background-color:var(--sp-z2)}'+
       'html[data-cor^="vidro"]:not(.vidro-fosco) #listaView .sp-tabela tbody tr:nth-child(odd)>td{background-color:color-mix(in srgb,var(--sp-z1) 66%,transparent)}'+
       'html[data-cor^="vidro"]:not(.vidro-fosco) #listaView .sp-tabela tbody tr:nth-child(even)>td{background-color:color-mix(in srgb,var(--sp-z2) 84%,transparent)}'+
-      '#listaView .sp-tabela tbody tr:hover>td{background-color:var(--sp-zh)}'+
+      // rolando para o lado, as colunas fixas ficam opacas no Vidro (senão o texto das outras passa por trás do nome)
+      'html[data-cor^="vidro"] #listaView .tabela-scroll.sp-rolado .sp-tabela tbody tr:nth-child(odd)>td.sp-fixa{background-color:var(--sp-z1)}html[data-cor^="vidro"] #listaView .tabela-scroll.sp-rolado .sp-tabela tbody tr:nth-child(even)>td.sp-fixa{background-color:var(--sp-z2)}'+
+      '#listaView .sp-tabela tbody tr:hover>td,html[data-cor^="vidro"] #listaView .tabela-scroll .sp-tabela tbody tr:hover>td:nth-child(n){background-color:var(--sp-zh)}'+
       // o "marcar todos" do cabeçalho na mesma linha dos quadradinhos das linhas (antes ficava colado na borda, sem o espaço da célula)
       '.sp-tabela th.checkbox-col{padding:0 14px;vertical-align:middle}'+
       '.tabela-scroll.sp-rolado .sp-fixa-ult{box-shadow:8px 0 12px -10px rgba(0,0,0,.55)}'+
