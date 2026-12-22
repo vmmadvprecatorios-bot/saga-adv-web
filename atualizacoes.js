@@ -11,8 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-22',versao:'202612221920',itens:[
+{d:'2026-12-22',versao:'202612221936',itens:[
   'Página pública da Política de Privacidade do SAGA, exigida pelo Google para o "Entrar com o Google".',
+  'Tela de entrada: link "Política de privacidade" no rodapé.',
   'Manual do SAGA: parte nova no capítulo Financeiro, "Filtrar por escritório e tipo de ação", com print do sistema.',
   'Manual do SAGA: o capítulo Financeiro explica que o valor esperado usa os honorários totais em R$ quando estão preenchidos.',
   'Busca do topo: no tema claro, os botões de copiar, de abrir no tribunal e o código do cliente/processo aparecem bem escuros e legíveis (antes ficavam quase brancos sobre o fundo claro).',
