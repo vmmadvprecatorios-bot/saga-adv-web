@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.56",
+  versao: "3.57",
   data: "21/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.57", data: "21/12/2026", mudou: "Capítulo Configurações > Preferências: dica nova **Liberar é diferente de pôr agora** (botão [[Pôr agora]] em Cores de um colaborador; Azul e Azul · vidro sempre liberados)." },
     { versao: "3.56", data: "21/12/2026", mudou: "Capítulo Para aprovar: parte nova **Filtrar os casos por tribunal** (menu **Tribunal** ao lado da busca, com as seções da Justiça Federal dentro do TRF, \"Sem número / sem processo\" e \"E-mails sem tribunal reconhecido\"; selo do tribunal no cartão; [[Limpar filtros]]). Print novo no sistema simulado." },
     { versao: "3.55", data: "19/12/2026", mudou: "Capítulo Para aprovar: parte nova **E-mails que o robô não entendeu** (cartão no caso do processo ou em Sem processo, com o trecho do e-mail e Abrir no Gmail; [[É intimação: lançar]], [[Não é intimação]] e [[Ver depois]]; decidir aqui ou no Radar do e-mail é a mesma coisa). Prints novos no sistema simulado." },
     { versao: "3.54", data: "15/12/2026", mudou: "Capítulo Gestão: parte nova **Desenvolvimento do SAGA** (Administração > Desenvolvimento, só o administrador geral): Estado agora, Esperando o senhor com Resolvido, números que filtram, Lista, Quadro e Linha do tempo, janela da etapa com histórico, sessões e áreas. Print novo no sistema simulado." },
@@ -264,7 +265,7 @@ window.SAGA_MANUAL = {
           ],
           img: "preferencias_cores",
           marcas: ["Abas das Preferências: Aparência, Vidro, Tela, Avisos e sons e Equipe.", "Tema claro ou escuro.", "Cor do tema: um cartão por cor, em grupos.", "Normal ou Vidro e a chavinha Metalizado, dentro do cartão."],
-          dicas: ["As cores novas começam liberadas só para o administrador; ele libera para a equipe em Preferências > Cores da equipe.", "O administrador pode fixar a cor de um colaborador; nesse caso a escolha fica travada.", "**Tema do mês** (só o administrador liga, em Preferências > Cor do tema da equipe): o SAGA troca sozinho a cor de toda a equipe no mês de cada campanha (outubro Rosa, novembro Novembro Azul, dezembro Natal; dá para mudar cada mês). Nesse mês a sua escolha fica guardada e volta quando o mês acaba; quem tem a cor fixada continua com ela."]
+          dicas: ["As cores novas começam liberadas só para o administrador; ele libera para a equipe em Preferências > Cores da equipe.", "**Liberar é diferente de pôr agora** (administrador, Preferências > Equipe > Cores de um colaborador): marcar as cores e salvar só deixa essas cores na lista da pessoa; ela continua com a cor que usava. Para trocar a cor que ela está usando, clique em [[Pôr agora]] ao lado da cor (vale na próxima tela que ela abrir; depois ela ainda troca entre as liberadas). O **Azul** e o **Azul · vidro** ficam sempre liberados.", "O administrador pode fixar a cor de um colaborador; nesse caso a escolha fica travada.", "**Tema do mês** (só o administrador liga, em Preferências > Cor do tema da equipe): o SAGA troca sozinho a cor de toda a equipe no mês de cada campanha (outubro Rosa, novembro Novembro Azul, dezembro Natal; dá para mudar cada mês). Nesse mês a sua escolha fica guardada e volta quando o mês acaba; quem tem a cor fixada continua com ela."]
         },
         { id: "vidro_fundo", titulo: "Vidro: fundo, fundo animado, intensidade e velocidade",
           quando: "Quando o colaborador escolheu uma cor na versão Vidro e quer mudar o que aparece atrás das placas.",
