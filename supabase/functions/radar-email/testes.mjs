@@ -124,5 +124,21 @@ ok(projudi(avisoPj, "Aviso", "projudi@tjpr.jus.br").tribunal === "TJPR", "PROJUD
 ok(numeroProjudi("processo nº. 9999901.23.2099") === null, "número curto não pega pedaço de número maior");
 ok(tribunalDoProjudi("sistema-projudi@tjgo.jus.br") === "TJGO" && codigoTj("TJGO") === "09", "TJGO = código 09");
 
+// 11. (21/12/2026) Recorte Digital no formato ANTIGO (até out/2026) e aviso PUSH do e-Proc de TJ (textos INVENTADOS)
+const recAntigo = `Essa mensagem foi produzida pelo serviço "RECORTE DIGITAL" da OAB/AL.\nRecorte Digital - Resultado da Busca\nAdvogado(a) ADVOGADO FICTICIO\n\nPublicação: 1.\n\nData de Disponibilização: 05/10/2099\nData de Publicação: 06/10/2099\nJornal: Diário Oficial ALAGOAS\nCaderno: JFEDALDJEN\nLocal: DJEN - Diário de Justiça Eletrônico Nacional - JFEDAL - 9ª Vara Federal AL\nPágina: 00001\nIntimação\n\nIntimação\nPROCESSO: 0700001-53.2099.4.05.8000 - CUMPRIMENTO DE SENTENCA - || PODER JUDICIARIO 9ª Vara Federal AL\nAUTOR: PESSOA FICTICIA\nREU: UNIAO FEDERAL DECISAO\nIntimem-se as partes para ciência da decisão.\nPOLO ATIVO: PESSOA FICTICIA\nADVOGADO: FICTICIO Acesso ao documento: https://exemplo.invalido/doc Identificador do documento: 1\n\nPublicação: 2.\n\nData de Disponibilização: 05/10/2099\nLocal: DJEN - Diário de Justiça Eletrônico Nacional - JFEDAL - 9ª Vara Federal AL\nPágina: 00002\nIntimação\n\nPROCESSO: 0700001-53.2099.4.05.8000 - CUMPRIMENTO DE SENTENCA\nFica a parte intimada.\n\nTotal de Publicações: 2\n\nRECORTE Digital Gerado em 05/10/2099 09:19`;
+r = ler({ id: "ra1", remetente: "oabal@recortedigital.adv.br", assunto: "Public. 2. DJAL 05/10/99", data: D, texto: recAntigo });
+ok(r.situacao === "ok" && r.itens.length === 2, "Recorte antigo: 2 publicações");
+ok(r.itens?.[0].numero === "07000015320994058000" && r.itens[0].data === "05/10/2099" && r.itens[0].tribunal === "TRF5", "Recorte antigo: número, data e tribunal");
+ok(r.itens?.[0].orgao === "9ª Vara Federal AL" && r.itens[0].classe && !/\|\|/.test(r.itens[0].classe) && r.itens[0].link === "https://exemplo.invalido/doc", "Recorte antigo: órgão, classe curta e link");
+ok(/^Intimem-se/.test(r.itens?.[0].resumo || ""), "Recorte antigo: resumo");
+const pushTj = (ev) => `Tribunal de Justiça do Estado de Sergipe\ne-Proc - TJSE (1ª Instância)\nNotificação do Sistema PUSH\nHouve uma movimentação no seguinte processo:\nProcesso:\n5000001-75.2099.8.25.0027\nÓrgão:\nJuízo Fictício\nClasse Judicial:\nPROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL\nEvento Judicial:\n${ev}\nPartes do processo\nAutor(es):\nPESSOA FICTICIA\nRéu(s):\nUNIÃO FEDERAL\nVisualizar\nProcesso`;
+r = ler({ id: "se1", remetente: "push1@tjse.jus.br", assunto: "EPROC - Notificação PUSH", data: D, texto: pushTj("Intimação Eletrônica - Expedida/Certificada") });
+ok(r.situacao === "ok" && r.itens?.[0].numero === "50000017520998250027" && r.itens[0].tribunal === "TJSE", "e-Proc TJSE: número e tribunal");
+ok(/Intima/.test(r.itens?.[0].resumo || "") && r.itens[0].tipo === "Intimação", "e-Proc TJSE: movimento pelo 'Evento Judicial'");
+r = ler({ id: "se2", remetente: "push1@tjse.jus.br", assunto: "EPROC - Notificação PUSH", data: D, texto: pushTj("Decorrido prazo") });
+ok(r.situacao === "ok" && r.itens?.[0].tipo === "Prazo", "e-Proc TJSE: decorrido prazo vira Prazo");
+r = ler({ id: "se3", remetente: "push1@tjse.jus.br", assunto: "EPROC - Notificação PUSH", data: D, texto: pushTj("Juntada de Petição") });
+ok(r.situacao === "ignorado", "e-Proc TJSE: juntada de petição fica de fora");
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);
