@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612242246',itens:[
+{d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
   'Tela Cartas: "Imprimir 50" monta de uma vez a carta e o espelho de cada cliente. A carta passa por Em produção, Pronta e Enviada; o que falhar volta para a fila com o motivo.',
   'Cartas em nome da ANCREF, do Sarmento ou da Victor Morais, com os contatos oficiais no fim e o número da colaboradora em rodízio.',
