@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612241701',itens:[
+{d:'2026-12-24',versao:'202612241801',itens:[
   'Cores novas no grupo Paletas: Petróleo, Terracota, Ameixa e Sálvia, cada uma na versão normal e vidro, no claro e no escuro, com o Metalizado. Escolha em Configurações > Preferências.',
   'Cartas por lote: na tela Cartas, a vista nova "Lotes por tese" monta lotes numerados com os clientes de uma tese que têm endereço válido e espelho do tribunal. Ficam de fora, com o motivo à vista, quem já recebeu carta da tese, pediu para não receber mais, é falecido ou não tem espelho.',
   'Cartas por lote: "Imprimir do nº N ao nº M" monta um PDF só com, para cada cliente, a carta da tese no papel timbrado, o informativo da tese e o espelho do tribunal. Quem não tiver tudo fica fora do PDF e aparece na lista com o motivo.',
@@ -20,6 +20,7 @@ window.SAGA_ATUALIZACOES=[
   'Cartas: o administrador guarda o informativo (PDF) de cada tese em "Informativos das teses".',
   'Tela nova Saga IA (fase de teste, só para quem tem a permissão): converse com a inteligência artificial sem sair do SAGA. Ela consulta o sistema com o seu login, só vê o que você já vê e, por enquanto, só consulta: não muda nada.',
   'No Saga IA, cada resposta diz o que foi consultado (intimações, ficha, agenda...) e as conversas ficam guardadas só para quem as fez.',
+  'Saga IA no menu lateral, em Meu dia, e uma chavinha no Painel de permissões para o administrador liberar ou tirar o Saga IA de cada colaborador.',
   'Ficha do cliente: novo botão "Gerar contrato" em cada processo, ao lado de "Fazer petição". Sai em Word, no papel timbrado, o pacote de contratação (rol de documentos, contrato de honorários, procuração e, quando há herdeiros, a declaração de herdeiros), já preenchido com os dados da ficha. O que faltar sai destacado em amarelo e o pacote fica guardado em Documentos processuais do cliente.',
   'No contrato, o percentual dos honorários vem do Financeiro do processo e sai por extenso sozinho; no papel do Sarmento a repartição entre os contratados já vem preenchida nos casos de sempre. Quem usa: Jurídico e Captação (Painel de permissões > Contratos).',
   'Robô que procura o número do processo (Captação > Processos achados): agora procura também pelo nome dos herdeiros e das partes do processo, e dos filhos, cônjuge e netos cadastrados na Localização. O achado chega com o aviso de que veio pelo nome do parente.',
