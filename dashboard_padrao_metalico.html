@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612242154"></script>
+<script src="saga_guard.js?v=202612242246"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -632,9 +632,38 @@
   .pg-entra{ animation:pgEntra .36s cubic-bezier(.22,.78,.25,1) both; }
   @keyframes pgEntra{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
   .pg-cinza{ color:var(--muted); font-size:12px; }
+  /* 24/12 (bloco 675): Passo a passo das teses */
+  .pg-pp-ctrl{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pg-pp-grade{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:var(--saga-espaco-blocos,14px); margin-top:10px; }
+  .pg-pp{ border:1px solid var(--border-soft); border-radius:12px; padding:12px 14px; min-width:0; background:color-mix(in srgb,var(--pp-cor,var(--gold)) 4%,transparent); border-left:3px solid var(--pp-cor,var(--gold)); }
+  .pg-pp h4{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 10px; margin:0 0 8px; font-size:13px; font-weight:600; color:var(--text); }
+  .pg-pp h4 a{ color:var(--text); text-decoration:none; overflow-wrap:anywhere; }
+  .pg-pp h4 a:hover{ color:var(--gold-light); text-decoration:underline; }
+  .pg-pp-res{ font-size:11.5px; font-weight:400; color:var(--muted); white-space:nowrap; }
+  .pg-pp-res a{ color:color-mix(in srgb,var(--warning,#d4a017) 70%,var(--text)); font-weight:600; text-decoration:none; }
+  .pg-pp-res a:hover{ text-decoration:underline; }
+  .pg-pp-nota{ font-size:11px; color:var(--muted); margin:-4px 0 8px; }
+  .pg-pp-passos{ display:flex; flex-direction:column; gap:6px; }
+  .pg-pp-li{ display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:3px 10px; align-items:baseline; font-size:12px; color:var(--muted); }
+  .pg-pp-li>a{ color:var(--muted); text-decoration:none; overflow-wrap:anywhere; min-width:0; }
+  .pg-pp-li>a:hover{ color:var(--text); }
+  .pg-pp-li b{ color:var(--text); font-variant-numeric:lining-nums tabular-nums; }
+  .pg-pp-li .pg-pp-par{ font-size:11px; color:color-mix(in srgb,var(--warning,#d4a017) 70%,var(--text)); font-weight:600; text-decoration:none; white-space:nowrap; }
+  .pg-pp-li .pg-pp-par:hover{ text-decoration:underline; }
+  .pg-pp-li .pg-pp-par.zero{ color:var(--muted); font-weight:400; }
+  .pg-pp-li span.trilho{ grid-column:1/-1; height:5px; border-radius:4px; background:var(--panel-2); overflow:hidden; }
+  .pg-pp-li span.trilho i{ display:block; height:100%; border-radius:4px; background:var(--pp-cor,var(--gold)); transition:width .42s cubic-bezier(.22,.78,.25,1); }
+  .pg-pp-quem{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border-soft); font-size:11.5px; color:var(--muted); }
+  .pg-pp-quem a{ color:var(--text); text-decoration:none; }
+  .pg-pp-quem a:hover{ color:var(--gold-light); text-decoration:underline; }
+  .pg-pp-quem em{ font-style:normal; color:color-mix(in srgb,var(--warning,#d4a017) 70%,var(--text)); }
+  .pg-pp-mais{ margin-top:10px; }
+  .pg-pp-mais button{ font:inherit; font-size:12px; color:var(--gold-light); background:none; border:0; border-radius:999px; padding:4px 10px; cursor:pointer; }
+  .pg-pp-mais button:hover{ background:color-mix(in srgb,var(--gold) 10%,transparent); }
+  @media(max-width:600px){ .pg-pp-grade{ grid-template-columns:1fr; } .pg-pp-li{ font-size:12.5px; } .pg-periodo button{ min-height:40px; } .pg-pp-mais button{ min-height:40px; } }
   @media(max-width:760px){ .pg-prazos{ grid-template-columns:1fr; } .pg-prazo-num{ font-size:32px; } }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612242154">
+<link rel="stylesheet" href="saga_tema.css?v=202612242246">
 </head>
 <body data-theme="dark">
 
@@ -673,6 +702,13 @@
       <div class="pg-tab-wrap"><table class="pg-tab"><thead><tr><th>Pessoa</th><th>Tarefas concluídas</th><th>Intimações tratadas</th><th>Processos movimentados</th></tr></thead><tbody id="pgProdCorpo"></tbody></table></div>
     </section>
     <!-- 21/11 (ideia 10 do check-up): "Mais números" começa RECOLHIDO e só busca os dados ao abrir (menos pedidos ao banco) -->
+    <section class="pg-prod pg-passos" id="pgPassos" hidden aria-label="Passo a passo das teses">
+      <div class="pg-prod-topo"><h3>Passo a passo das teses</h3>
+        <div class="pg-pp-ctrl"><div class="pg-periodo" role="group" aria-label="Fase" id="pgPassosFase"><button type="button" data-pp-fase="juridico">Jurídico</button><button type="button" data-pp-fase="captacao">Captação</button></div>
+        <div class="pg-periodo" role="group" aria-label="Parado há mais de" id="pgPassosDias"><button type="button" data-pp-dias="30">Parados há 30 dias</button><button type="button" data-pp-dias="60">60</button><button type="button" data-pp-dias="90">90</button></div></div></div>
+      <p class="pg-cinza" id="pgPassosExpl">Em que passo estão os processos de cada tese, quantos estão parados e com quem. Clique para abrir a planilha já filtrada.</p>
+      <div id="pgPassosCorpo"></div>
+    </section>
     <section class="pg-mais" id="pgMais">
       <button type="button" class="pg-mais-tit pg-mais-bt" id="pgMaisBt" aria-expanded="false" aria-controls="pgMaisCorpo"><svg class="pg-mais-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mais números <span class="pg-mais-res">Processos, situações, prazos, estados, tarefas, notificações e CNJ</span></button>
       <div id="pgMaisCorpo" hidden>
@@ -889,8 +925,8 @@
     <div class="jp-rodape" id="jpRodape"></div>
   </div>
 </div>
-<script src="saga_ui.js?v=202612242154"></script>
-<script src="saga_roscas.js?v=202612242154"></script>
+<script src="saga_ui.js?v=202612242246"></script>
+<script src="saga_roscas.js?v=202612242246"></script>
 
 <script>
 // ================================================================
@@ -1143,7 +1179,76 @@ async function pgCarregar(){
     ['pgFatal','pgAtraso','pgHoje'].forEach(function(id){ var el=document.getElementById(id); el.classList.remove('skeleton-anim'); el.textContent='—'; });
   }
   if(pgDados && pgDados.admin) pgRobos();
+  if(pgDados && (pgDados.juridico || pgDados.captacao)) pgPassos(); else pgRecolher(document.getElementById('pgPassos'), true);
 }
+// 24/12/2026 (Dr. Victor: "pode tocar"; bloco 675): PASSO A PASSO DAS TESES. Por tese: quantos processos em cada passo
+// do roteiro, os parados há mais de N dias (padrão 30) e por responsável (na Captação, o captador). Só processos ativos do
+// Jurídico (fonte única vw_processos_andamento). Clicar abre a planilha filtrada (lista_processos ?tese ?passo ?parado ?resp).
+var pgPP = (function(){ var o = { fase:'juridico', dias:30, todas:false }; try{ var g = JSON.parse(localStorage.getItem('saga-painel-passos')||'null'); if(g){ if(g.fase==='captacao'||g.fase==='juridico') o.fase=g.fase; if([30,60,90].indexOf(g.dias)!==-1) o.dias=g.dias; } }catch(e){} return o; })();
+var pgPPDados = null, pgPPPedido = 0;
+function pgPPGuardar(){ try{ localStorage.setItem('saga-painel-passos', JSON.stringify({ fase:pgPP.fase, dias:pgPP.dias })); }catch(e){} }
+function pgPPBotoes(){
+  var temCap = !!(pgDados && pgDados.captacao), temJur = !!(pgDados && pgDados.juridico);
+  if(pgPP.fase==='captacao' && !temCap) pgPP.fase = 'juridico'; if(pgPP.fase==='juridico' && !temJur && temCap) pgPP.fase = 'captacao';
+  var gf = document.getElementById('pgPassosFase'); if(gf) gf.hidden = !(temCap && temJur);
+  document.querySelectorAll('[data-pp-fase]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-pp-fase')===pgPP.fase); });
+  document.querySelectorAll('[data-pp-dias]').forEach(function(b){ b.classList.toggle('active', Number(b.getAttribute('data-pp-dias'))===pgPP.dias); });
+}
+async function pgPassos(){
+  var sec = document.getElementById('pgPassos'), corpo = document.getElementById('pgPassosCorpo'), pedido = ++pgPPPedido;
+  pgPPBotoes();
+  if(!pgPPDados) corpo.innerHTML = '<p class="pg-cinza">Contando os processos…</p>';
+  pgRecolher(sec, false);
+  try{
+    var r = await _sb.rpc('roteiro_painel_geral', { p_fase: pgPP.fase, p_dias: pgPP.dias });
+    if(pedido !== pgPPPedido) return;
+    if(r.error) throw r.error;
+    var d = r.data || {};
+    if(d.ok === false){ pgPPDados = null; pgRecolher(sec, true); return; }
+    pgPPDados = d; pgPPPintar();
+  }catch(e){
+    if(pedido !== pgPPPedido) return;
+    pgPPDados = null;
+    corpo.innerHTML = '<div class="pg-erro" role="alert"><b>Não foi possível contar o passo a passo das teses</b> ('+pgEsc(new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'): '+pgMotivoErro(e)+'. Clique em Atualizar no alto da tela; se continuar, avise o administrador com esta mensagem.</div>';
+  }
+}
+function pgPPPintar(){
+  var d = pgPPDados, corpo = document.getElementById('pgPassosCorpo'); if(!d || !corpo) return;
+  var fase = d.fase || pgPP.fase, dias = d.dias || pgPP.dias, teses = d.teses || [];
+  var quem = fase === 'captacao' ? 'captador' : 'responsável';
+  document.getElementById('pgPassosExpl').textContent = (fase==='captacao' ? 'Captação: ' : 'Jurídico (só ativos): ') + 'em que passo estão os processos de cada tese, quantos estão parados no mesmo passo há mais de ' + dias + ' dias e com quem. Clique para abrir a planilha já filtrada.';
+  if(!teses.length){ corpo.innerHTML = '<p class="pg-cinza">Nenhum processo com tese nesta fase.</p>'; return; }
+  function base(t){ return 'lista_processos_padrao_metalico.html?fase=' + fase + '&tese=' + encodeURIComponent(t.tese_id) + (fase==='juridico' ? '&ativos=1' : ''); }
+  var cor = function(c){ return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(c||'')) ? c : ''; };
+  var par = function(n){ return Number(n)===1 ? '1 parado' : pgN(n)+' parados'; };
+  var MOSTRAR = 6, lista = pgPP.todas ? teses : teses.slice(0, MOSTRAR);
+  var h = '<p class="pg-cinza" style="margin:0">' + pgN(d.total) + ' processos · <b style="color:color-mix(in srgb,var(--warning,#d4a017) 70%,var(--text))">' + pgN(d.parados) + '</b> parados há mais de ' + dias + ' dias</p><div class="pg-pp-grade">' + lista.map(function(t){
+    var b = base(t), mx = Math.max.apply(null, (t.passos||[]).map(function(x){ return x.n||0; }).concat([1])), c = cor(t.cor);
+    var passos = (t.passos||[]).map(function(x){
+      var l = b + '&passo=' + encodeURIComponent(x.nome);
+      return '<div class="pg-pp-li"><a href="' + pgEsc(l) + '" title="Abrir a planilha com os processos neste passo">' + pgEsc(x.nome) + '</a><b>' + pgN(x.n) + '</b>' +
+        (x.parados ? '<a class="pg-pp-par" href="' + pgEsc(l + '&parado=' + dias) + '" title="Só os parados há mais de ' + dias + ' dias">' + par(x.parados) + '</a>' : '<span class="pg-pp-par zero">0 parados</span>') +
+        '<span class="trilho"><i style="width:' + Math.round((x.n||0)*100/mx) + '%"></i></span></div>';
+    }).join('');
+    var feitos = t.concluidos ? '<div class="pg-pp-li"><a href="' + pgEsc(b + '&passo=' + encodeURIComponent('__todos_feitos__')) + '">✓ Todos os passos feitos</a><b>' + pgN(t.concluidos) + '</b><span></span></div>' : '';
+    var resp = (t.responsaveis||[]).slice(0, 6).map(function(x){
+      return '<a href="' + pgEsc(b + '&resp=' + encodeURIComponent(x.id || 'sem')) + '" title="Abrir os processos de ' + pgEsc(x.nome) + '">' + pgEsc(window.sagaNomeExibicao ? sagaNomeExibicao(x.nome) : x.nome) + (x.saiu ? ' (saiu)' : '') + ' · ' + pgN(x.n) + '</a>' + (x.parados ? '<em>' + par(x.parados) + '</em>' : '');
+    }).join('');
+    return '<article class="pg-pp"' + (c ? ' style="--pp-cor:' + c + '"' : '') + '><h4><a href="' + pgEsc(b) + '">' + pgEsc(t.nome) + (t.sigla ? ' (' + pgEsc(t.sigla) + ')' : '') + '</a>' +
+      '<span class="pg-pp-res">' + pgN(t.total) + (Number(t.total)===1 ? ' processo' : ' processos') + (t.parados ? ' · <a href="' + pgEsc(b + '&parado=' + dias) + '">' + par(t.parados) + '</a>' : '') + '</span></h4>' +
+      (t.roteiro === 'geral' ? '<div class="pg-pp-nota">Usa o roteiro geral (a tese ainda não tem passo a passo próprio).</div>' : '') +
+      '<div class="pg-pp-passos">' + passos + feitos + '</div>' +
+      (resp ? '<div class="pg-pp-quem"><span>Por ' + quem + ':</span>' + resp + '</div>' : '') + '</article>';
+  }).join('') + '</div>' +
+  (teses.length > MOSTRAR ? '<div class="pg-pp-mais"><button type="button" data-pp-todas>' + (pgPP.todas ? 'Mostrar só as ' + MOSTRAR + ' maiores' : 'Ver todas as ' + teses.length + ' teses') + '</button></div>' : '');
+  corpo.innerHTML = h;
+}
+document.addEventListener('click', function(e){
+  var f = e.target.closest('[data-pp-fase]'), dd = e.target.closest('[data-pp-dias]'), t = e.target.closest('[data-pp-todas]');
+  if(f){ var v = f.getAttribute('data-pp-fase'); if(v === pgPP.fase) return; pgPP.fase = v; pgPP.todas = false; pgPPGuardar(); pgPPBotoes(); pgPassos(); return; }
+  if(dd){ var n = Number(dd.getAttribute('data-pp-dias')) || 30; if(n === pgPP.dias) return; pgPP.dias = n; pgPPGuardar(); pgPPBotoes(); pgPassos(); return; }
+  if(t){ pgPP.todas = !pgPP.todas; pgPPPintar(); }
+});
 function pgPintar(){
   var d = pgDados, t = d.tarefas||{}, i = d.intimacoes||null, a = d.agenda||null;
   function num(id, v){ var el=document.getElementById(id); el.classList.remove('skeleton-anim'); el.textContent=pgN(v); }
