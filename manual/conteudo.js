@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.65",
+  versao: "3.66",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.66", data: "24/12/2026", mudou: "Ficha: novo **Gerar contrato** (rol de documentos, contrato de honorários, procuração e declaração de herdeiros no papel timbrado, com os dados da ficha) e a tela **Textos do contrato** do administrador. Permissão nova **Contratos** no Painel de permissões." },
     { versao: "3.65", data: "24/12/2026", mudou: "Capítulo Captação > parte nova **Processos achados pelo robô (no lugar do Escavador)**: busca também pelo nome dos herdeiros e parentes, aba **Processos novos de clientes** do Jurídico (\"É do cliente\" cria a tarefa de cadastrar) e acompanhamento no CNJ do número confirmado." },
     { versao: "3.64", data: "24/12/2026", mudou: "**Passo a passo da tese** na ficha: cada tese tem o seu roteiro de passos (PSS e um roteiro geral para começar), marcado na ficha com quem e quando; o passo atual e há quantos dias o processo está nele; janela **Onde estão os processos desta tese** (quantos em cada passo, parados há mais de N dias, por responsável); **Organizar o passo a passo** (só o administrador)." },
     { versao: "3.63", data: "24/12/2026", mudou: "Capítulo Cartas, buscas, teses, perfis e PDF: parte nova **Cartas por lote** (montar o lote da tese, imprimir do nº N ao nº M com carta, informativo e espelho, etiquetas na mesma ordem e confirmar). Print novo no sistema simulado." },
@@ -744,6 +745,20 @@ window.SAGA_MANUAL = {
             "Clique em [[Baixar Word]] ou [[Baixar PDF]]. O que faltar sai **destacado** (amarelo no Word, laranja no PDF, entre colchetes) para completar. A petição vai para a pasta **Petições** do cliente e fica no Registro de atividades."
           ],
           atencao: ["O que o leitor tira da imagem pode ter erro de leitura: confira cada número.", "O texto lido de um documento da pasta fica guardado no SAGA (não precisa ler de novo) e a Renata usa essa leitura nas petições dela. O CPF lido nunca vale: vale sempre o da ficha."]
+        },
+        { id: "contrato", titulo: "Gerar contrato pela ficha (rol, contrato e procuração)",
+          quando: "Para gerar o pacote de contratação de um cliente já cadastrado (Jurídico, Captação ou quem o administrador liberar em Painel de permissões > Contratos).",
+          passos: [
+            "Na ficha, abra a aba do processo e clique em [[Gerar contrato]] (ao lado de \"Fazer petição\").",
+            "Confira o **Papel timbrado**: VMM é o padrão; Sarmento já vem escolhido quando o cliente veio do parceiro; ANCREF só quando o Dr. Victor pede (o SAGA pergunta antes de gerar).",
+            "Confira o **Tipo de ação** (completa a frase \"medidas cabíveis para a ...\"). Sem ele, o contrato sai com o espaço destacado.",
+            "Escolha a **Forma de pagamento**. O percentual vem do Financeiro do processo e o SAGA escreve por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
+            "Em **Quem assina**, marque as pessoas. Titular falecido: os herdeiros assinam. Com várias pessoas, escolha contrato único com todos ou um pacote para cada uma. Abrindo o nome, dá para completar os dados que faltam na ficha (vale só para este contrato).",
+            "Marque os **documentos do pacote** (a declaração de herdeiros já vem marcada quando há herdeiros) e confira os itens próprios da tese no rol.",
+            "Clique em [[Gerar o pacote em Word]]. O Word é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
+          ],
+          marcas: ["O que faltar na ficha sai destacado em amarelo no Word, para completar antes de mandar ao cliente.", "Local e data: \"Maceió/AL\" e a data de hoje, ou em branco para preencher à mão.", "Nesta etapa sai só em Word (o PDF fica para depois)."],
+          dicas: ["Os textos do contrato (cláusulas, formas de pagamento, poderes da procuração e o tipo de ação padrão de cada tese) só o administrador muda, em [[Textos do contrato]], dentro da mesma janela. Cada salvar vira uma versão nova.", "A declaração de ciência da ANCREF fica de fora do pacote até o texto dela ser guardado."]
         },
         { id: "calculo", titulo: "Cálculo do PSS em 3 passos",
           quando: "Para fazer ou conferir o cálculo do PSS de um processo (só quem faz cálculos: Jurídico e quem o administrador liberar).",
