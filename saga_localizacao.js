@@ -28,7 +28,7 @@
     L.carregando=true;
     const [a,c,h,k]=await Promise.all([
       _sb.from('localizacao_alvos').select('id,nome,parentesco_id,cpf,observacao,ordem,idade').eq('pessoa_id',pid).eq('ativo',true).order('ordem',{ascending:true}).order('criado_em',{ascending:true}),
-      _sb.from('localizacao_contatos').select('id,alvo_id,tipo,valor,logradouro,numero,complemento,bairro,cidade,uf,cep,fonte,status_id,tentativas,observacao,criado_em,atualizado_em,whatsapp,nao_perturbe,qualidade,tipo_endereco').eq('pessoa_id',pid).eq('ativo',true).order('criado_em',{ascending:true}),
+      _sb.from('localizacao_contatos').select('id,alvo_id,tipo,valor,logradouro,numero,complemento,bairro,cidade,uf,cep,fonte,status_id,tentativas,observacao,criado_em,atualizado_em,whatsapp,nao_perturbe,qualidade,tipo_endereco,posicao,consulta_em').eq('pessoa_id',pid).eq('ativo',true).order('criado_em',{ascending:true}),
       _sb.from('localizacao_historico').select('id,contato_id,evento,de_status_id,para_status_id,tentativas,observacao,usuario_id,criado_em').eq('pessoa_id',pid).order('criado_em',{ascending:false}).limit(80),
       _sb.from('etiquetas_catalogo').select('id,nome,cor,categoria,ordem,ativo,acao').in('categoria',['loc_telefone','loc_email','loc_endereco','parentesco','perfil_situacao_funcional','busca_fonte']).order('ordem',{ascending:true})
     ]);
@@ -37,10 +37,11 @@
     if(erro){showToast('Não foi possível carregar a localização: '+((window.sagaErroBanco?window.sagaErroBanco(erro.error):erro.error.message)||''),'error');}
     L.pessoa=pid;L.alvos=a.data||[];L.contatos=c.data||[];L.hist=h.data||[];L.cat=k.data||[];
     const [cf,pb]=await Promise.all([
-      _sb.from('cartas_fila').select('id,contato_id,status').eq('pessoa_id',pid).in('status',['a_enviar','impressa']),
+      _sb.rpc('cartas_ficha',{p_pessoa:pid}),
       _sb.from('pedidos_busca').select('id,alvo_id,nome,cpf,parentesco,fontes,observacao,urgente,situacao,pedido_por_id,criado_em,atendido_por_id,iniciado_em,concluido_em,resposta,leituras,conferido_em,conferido_por_id').eq('pessoa_id',pid).order('criado_em',{ascending:false}).limit(40)
     ]);
-    L.cartas=cf.error?[]:(cf.data||[]);
+    L.ct=cf.error?null:(cf.data||null);L.ctErro=cf.error?((window.sagaErroBanco?window.sagaErroBanco(cf.error):cf.error.message)||'erro sem descrição'):'';
+    L.cartas=(L.ct&&L.ct.cartas)||[];
     L.pedidos=pb.error?[]:(pb.data||[]);
     L.pronto=pid;
   }
@@ -229,8 +230,9 @@
     }else if(c.tipo==='email'){
       acoes+='<a class="loc2-acao" href="mailto:'+e(c.valor)+'" title="Escrever e-mail">E-mail</a>';
     }else if(ed){
-      const naFila=(L.cartas||[]).some(x=>x.contato_id===c.id);
-      acoes+='<button type="button" class="loc2-acao loc2-carta'+(naFila?' na-fila':'')+'" data-l="carta" data-id="'+e(c.id)+'" title="'+(naFila?'Já está na lista de cartas (tela Cartas)':'Enviar carta para este endereço: entra na lista de cartas')+'">'+ICONE_ENVELOPE+(naFila?'Na lista de cartas':'Enviar carta')+'</button>';
+      const aberta=L.cartas.find(x=>x.contato_id===c.id&&CARTA_ABERTA[x.status]);
+      acoes+=aberta?'<a class="loc2-acao loc2-carta na-fila" href="cartas.html" title="Abrir a tela Cartas">'+ICONE_ENVELOPE+e(CARTA_ABERTA[aberta.status])+'</a>'
+        :'<button type="button" class="loc2-acao loc2-carta" data-l="carta" data-id="'+e(c.id)+'" title="Enviar carta para este endereço: entra na fila da tela Cartas">'+ICONE_ENVELOPE+'Enviar carta</button>';
       acoes+='<button type="button" class="loc2-acao" data-l="editar-end" data-id="'+e(c.id)+'" title="Separar rua, número, bairro, cidade, UF e CEP (para a etiqueta da carta)">Editar</button>';
     }
     acoes+='<button type="button" class="loc2-acao" data-l="copiar" data-id="'+e(c.id)+'" title="Copiar">Copiar</button>';
@@ -241,7 +243,7 @@
       +'<button type="button" class="loc2-status" data-l="status" data-id="'+e(c.id)+'"'+(ed?'':' disabled')+'><i></i><span>'+e(s?s.nome:'Sem status')+'</span>'+(ed?'<em>▾</em>':'')+'</button></div>'
       +'<div class="loc2-contato-linha2"><div class="loc2-acoes">'+acoes+'</div>'
       +(ed?'<input type="text" class="loc2-obs" data-l-obs="'+e(c.id)+'" value="'+e(c.observacao||'')+'" placeholder="Observação (Enter para salvar)" maxlength="300">':(c.observacao?'<small class="loc2-obs-ro">'+e(c.observacao)+'</small>':''))
-      +'</div>'+extra+'</article>';
+      +'</div>'+(c.tipo==='endereco'?cartasDoEndereco(c,ed):'')+extra+'</article>';
   }
   const ICONE_ENVELOPE='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
   function selosContato(c){
@@ -259,19 +261,70 @@
     const novo=c.whatsapp===valor?null:valor;
     await atualizar(c,{whatsapp:novo,whatsapp_validado_por_id:novo===null?null:state.usuario.internoId,whatsapp_validado_em:novo===null?null:new Date().toISOString()},novo===null?'Marcação de WhatsApp desfeita.':novo?'Marcado: o WhatsApp chama.':'Marcado: não tem WhatsApp.');
   }
-  async function enviarCarta(id){
+  /* ---------------- cartas (bloco 659): um endereço por vez, por cliente e por tese ---------------- */
+  const CARTA_ABERTA={a_enviar:'Na fila das cartas',em_producao:'Carta em produção',impressa:'Carta pronta para os Correios'};
+  const diaBR=v=>v?new Date(v).toLocaleDateString('pt-BR',{timeZone:'America/Maceio'}):'';
+  const proximoEndereco=()=>{ // o mais recente ainda não usado, só quando a ordem é conhecida e não há carta esperando
+    const ct=L.ct;if(!ct||ct.nao_enviar||L.cartas.some(x=>CARTA_ABERTA[x.status]||x.status==='respondida'))return null;
+    const limite=Date.now()-(ct.dias||30)*86400000;
+    if(L.cartas.some(x=>x.status==='enviada'&&new Date(x.enviada_em).getTime()>limite))return null;
+    const x=(ct.enderecos||[]).find(k=>!L.cartas.some(f=>f.contato_id===k.id));
+    return x&&x.confiavel?x.id:null;
+  };
+  function cartasDoEndereco(c,ed){
+    const l=L.cartas.filter(x=>x.contato_id===c.id&&!CARTA_ABERTA[x.status]);
+    let h=l.map(x=>{
+      const tese=x.sigla||x.tese||'';
+      const tx=x.status==='respondida'?'✓ Respondeu à carta em '+diaBR(x.respondida_em):x.status==='devolvida'?'Carta voltou em '+diaBR(x.devolvida_em):'✓ Carta enviada em '+diaBR(x.enviada_em);
+      return '<div class="loc2-ct st-'+e(x.status)+'"><span><b>'+e(tx)+'</b>'+(tese?' · '+e(tese):'')+(x.a_conferir?' · '+e(x.a_conferir):'')+'</span>'
+        +(ed?(x.status==='enviada'?'<button type="button" class="loc2-acao" data-l="ct-respondida" data-id="'+e(x.id)+'">Respondeu</button><button type="button" class="loc2-acao" data-l="ct-devolvida" data-id="'+e(x.id)+'">Voltou dos Correios</button>'
+          :'<button type="button" class="loc2-acao" data-l="ct-enviada" data-id="'+e(x.id)+'" title="Foi marcado por engano">Desfazer</button>'):'')+'</div>';
+    }).join('');
+    if(proximoEndereco()===c.id)h+='<div class="loc2-ct proximo"><span>'+(L.cartas.length?'Próximo endereço a tentar por carta':'Endereço mais recente: comece por este')+'</span></div>';
+    return h;
+  }
+  async function retornoCarta(id,st){
+    if(st==='enviada'){if(!await sagaConfirmar('Desfazer o retorno','A carta volta para "Enviada".','Desfazer'))return;}
+    let obs=null;
+    const gravar=async()=>{
+      const r=await _sb.rpc('cartas_retorno',{p_carta:id,p_status:st,p_obs:obs});
+      if(r.error){showToast('Não foi possível gravar o retorno: '+e((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return false;}
+      await recarregar();showToast(st==='respondida'?'Retorno anotado: o cliente respondeu.':st==='devolvida'?'Anotado: a carta voltou.':'Retorno desfeito.','success');return true;
+    };
+    if(st==='enviada'){await gravar();return;}
+    janela(st==='respondida'?'O cliente respondeu à carta':'A carta voltou dos Correios',st==='respondida'?'O cliente sai da fila de cartas desta tese.':'Este endereço não recebe outra carta e o próximo fica liberado.',
+      '<div class="form-field"><label>Anotação (opcional)</label><textarea id="loc2CtObs" rows="3" maxlength="1000" placeholder="'+(st==='respondida'?'Ex.: ligou, quer saber dos documentos':'Ex.: mudou-se, número não existe')+'"></textarea></div>','Gravar',async d=>{obs=d.querySelector('#loc2CtObs').value.trim()||null;return gravar();});
+  }
+  function enviarCarta(id){
     const c=L.contatos.find(x=>x.id===id);if(!c)return;
-    if((L.cartas||[]).some(x=>x.contato_id===id)){if(confirm('Este endereço já está na lista de cartas. Abrir a tela Cartas?'))location.href='cartas.html';return;}
-    if(!c.logradouro&&!c.cep){showToast('Separe o endereço em rua, número, bairro, cidade e CEP (botão Editar) antes de mandar para as cartas.','warning');abrirEndereco(c);return;}
-    const pr=await _sb.from('processos').select('id').eq('pessoa_id',L.pessoa).eq('excluido_logico',false).order('criado_em',{ascending:false}).limit(1);
-    const alvo=c.alvo_id?L.alvos.find(a=>a.id===c.alvo_id):null;
-    const linha={pessoa_id:L.pessoa,processo_id:pr.data&&pr.data[0]?pr.data[0].id:null,contato_id:c.id,destinatario:alvo?alvo.nome:((state.cliente&&state.cliente.nome)||''),
-      logradouro:c.logradouro||c.valor,numero:c.numero,complemento:c.complemento,bairro:c.bairro,cidade:c.cidade,uf:c.uf,cep:c.cep};
-    const r=await _sb.from('cartas_fila').insert(linha).select('id,contato_id,status').single();
-    if(r.error){showToast('Não foi possível mandar para as cartas: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}
-    (L.cartas=L.cartas||[]).push(r.data);
-    await recarregar();
-    showToast('Endereço enviado para a lista de cartas'+(alvo?' (em nome de '+e(alvo.nome)+')':'')+'.','success');
+    const ct=L.ct;
+    if(!ct){showToast('Não foi possível ler as cartas deste cliente: '+e(L.ctErro)+'. Atualize a tela e tente de novo.','error');return;}
+    if(ct.nao_enviar){showToast('Este cliente pediu para não receber mais nada ("Não enviar mais").','warning');return;}
+    const procs=(ct.processos||[]).filter(p=>p.tese_id);
+    if(!procs.length){showToast('Nenhum processo deste cliente tem a tese preenchida. Preencha a tese na ficha antes de mandar a carta.','warning');return;}
+    const ativo=typeof getActiveProcess==='function'?getActiveProcess():null;
+    const livre=p=>!L.cartas.some(x=>x.tese_id===p.tese_id&&CARTA_ABERTA[x.status]);
+    const sel=(procs.find(p=>ativo&&p.id===ativo.id&&livre(p))||procs.find(livre)||procs[0]).id;
+    const alvo=c.alvo_id?L.alvos.find(a=>a.id===c.alvo_id):null,prox=proximoEndereco();
+    const outro=prox&&prox!==c.id&&!c.alvo_id;
+    let confirmar=false;
+    janela('Enviar carta','A carta entra na fila da tela Cartas, com o espelho do processo escolhido.',
+      '<p class="loc2-ct-end"><b>'+e(alvo?alvo.nome:((state.cliente&&state.cliente.nome)||'Cliente'))+'</b><br>'+e([c.logradouro?[c.logradouro,c.numero,c.complemento].filter(Boolean).join(', '):c.valor,c.logradouro?c.bairro:'',c.logradouro?[c.cidade,c.uf].filter(Boolean).join('/'):'',c.cep&&c.logradouro?'CEP '+cepFmt(c.cep):''].filter(Boolean).join(' · '))+'</p>'
+      +(outro?'<p class="loc2-ct-aviso">Há um endereço mais recente deste cliente ainda sem carta. Ele aparece marcado na lista.</p>':'')
+      +'<div class="form-field"><label>Tese</label><select id="loc2CtProc" class="pasta-select">'+procs.map(p=>'<option value="'+e(p.id)+'"'+(p.id===sel?' selected':'')+(livre(p)?'':' disabled')+'>'+e(p.tese+' · '+(p.codigo||''))+(livre(p)?'':' (já tem carta em andamento)')+'</option>').join('')+'</select></div>'
+      +'<div class="form-field"><label>Em nome de quem</label><select id="loc2CtIdent" class="pasta-select">'+(ct.identidades||[]).map(i=>'<option value="'+e(i.id)+'">'+e(i.nome)+'</option>').join('')+'</select></div><p class="loc2-ct-aviso" id="loc2CtMsg" hidden></p>',
+      'Pôr na fila',async d=>{
+        const r=await _sb.rpc('cartas_enviar',{p_contato:c.id,p_processo:d.querySelector('#loc2CtProc').value,p_identidade:d.querySelector('#loc2CtIdent').value||null,p_confirmar:confirmar});
+        const msg=d.querySelector('#loc2CtMsg');
+        if(r.error){msg.hidden=false;msg.textContent=(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||'';return false;}
+        const x=r.data||{};
+        if(x.confirmar){msg.hidden=false;msg.textContent=x.confirmar+' Clique de novo para mandar assim mesmo.';d.querySelector('[data-salvar]').textContent='Mandar assim mesmo';confirmar=true;return false;}
+        if(x.separar){showToast('Complete o endereço: a etiqueta precisa da rua, da cidade e do CEP. Depois clique de novo em "Enviar carta".','warning');setTimeout(()=>abrirEndereco(c,x.sugestao),0);return true;}
+        if(!x.ok){msg.hidden=false;msg.textContent='O banco não confirmou a carta. Atualize a tela e confira antes de tentar de novo.';return false;}
+        await recarregar();showToast('Carta na fila'+(alvo?' (em nome de '+e(alvo.nome)+')':'')+'. Ela sai na próxima impressão da tela Cartas.','success');return true;
+      });
+    // trocar a tese pede a conferência de novo
+    document.getElementById('loc2CtProc').addEventListener('change',()=>{confirmar=false;const m=document.getElementById('loc2CtMsg');m.hidden=true;document.querySelector('#loc2Janela [data-salvar]').textContent='Pôr na fila';});
   }
   function desenharHistorico(){
     const itens=L.hist.slice(0,L.histAberto?80:6);
@@ -321,6 +374,7 @@
         else if(a==='remover')remover(id);
         else if(a==='editar-end')abrirEndereco(L.contatos.find(c=>c.id===id));
         else if(a==='carta')enviarCarta(id);
+        else if(a.slice(0,3)==='ct-')retornoCarta(id,a.slice(3));
         else if(a==='wz-sim')marcarWhats(id,true);
         else if(a==='wz-nao')marcarWhats(id,false);
         else if(a==='hist'){L.histAberto=!L.histAberto;desenhar();}
@@ -495,9 +549,11 @@
   }
   function lerEndereco(d){const o={};d.querySelectorAll('[data-f]').forEach(i=>{o[i.dataset.f]=i.value.trim()||null;});if(o.cep)o.cep=digitos(o.cep);return o;}
   function ligarCep(d){const i=d.querySelector('[data-f="cep"]');if(i)i.addEventListener('input',()=>{i.value=cepFmt(i.value);});}
-  function abrirEndereco(c){
+  function abrirEndereco(c,sug){
     if(!c)return;
-    const d=janela('Endereço separado','Os campos separados servem para a etiqueta da carta.',camposEndereco(c),'Salvar',async d=>{
+    // sugestão do banco (endereço que veio numa linha só): preenche só o que está vazio
+    const v=Object.assign({},c);if(sug)['logradouro','numero','complemento','bairro','cidade','uf','cep'].forEach(k=>{if(!v[k]&&sug[k])v[k]=sug[k];});
+    const d=janela('Endereço separado','Os campos separados servem para a etiqueta da carta.',camposEndereco(v),'Salvar',async d=>{
       const o=lerEndereco(d);if(!o.logradouro){showToast('Preencha a rua.','warning');return false;}
       return atualizar(c,o,'Endereço salvo.');
     });
@@ -1255,11 +1311,12 @@
         const r=await _sb.from('localizacao_alvos').insert({pessoa_id:L.pessoa,nome:nome,parentesco_id:par&&par!=='__nova'?par:null,ordem:L.alvos.length+1}).select('id').single();
         if(r.error)throw r.error;alvo=r.data.id;
       }
-      const linhas=[];
+      const linhas=[],quando=new Date().toISOString();
       d.querySelectorAll('[data-rev]:checked').forEach(cb=>{
         const t=cb.dataset.rev;if(t==='ficha'||t==='parente')return;
         const o=dados[t][Number(cb.dataset.i)];
-        linhas.push(Object.assign({pessoa_id:L.pessoa,alvo_id:alvo,tipo:t,fonte:dados.fonte},o));
+        // na Lemit e na Data Solution o 1º endereço da lista é o mais recente: a posição guarda essa ordem
+        linhas.push(Object.assign({pessoa_id:L.pessoa,alvo_id:alvo,tipo:t,fonte:dados.fonte},o,t==='endereco'?{posicao:Number(cb.dataset.i)+1,consulta_em:quando}:null));
       });
       let gravados=0,repetidos=0;const novos={telefone:0,email:0,endereco:0};
       if(linhas.length){
@@ -1320,6 +1377,7 @@
   +'.loc2-ger{display:flex;align-items:center;gap:6px;margin-bottom:6px}.loc2-ger input[type=color]{width:30px;height:28px;padding:0;border:1px solid var(--border-soft);border-radius:6px;background:none}.loc2-ger input[type=text]{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--border-soft);border-radius:7px;background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--text);font:inherit;font-size:11px}.loc2-ger small{color:var(--muted);font-size:9px}.loc2-ger button{width:28px;height:28px;border:1px solid var(--border-soft);border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}.loc2-ger button:disabled{opacity:.3}.loc2-ger button.perigo:hover{color:var(--danger);border-color:var(--danger)}'
   +'.loc2-selo{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;border:1px solid var(--border-soft);color:var(--muted);font-size:9.5px;font-weight:700;vertical-align:1px;text-transform:none}.loc2-selo.wz{color:#16a34a;border-color:color-mix(in srgb,#16a34a 45%,transparent);background:color-mix(in srgb,#16a34a 10%,transparent)}.loc2-selo.sem{color:var(--muted)}.loc2-selo.np{color:var(--danger,#e5484d);border-color:color-mix(in srgb,var(--danger,#e5484d) 45%,transparent)}.loc2-selo.q{font-weight:600}'
   +'.loc2-wz{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);margin-left:2px}.loc2-acao.ativo-sim{border-color:#16a34a;color:#16a34a;background:color-mix(in srgb,#16a34a 10%,transparent)}.loc2-acao.ativo-nao{border-color:var(--danger,#e5484d);color:var(--danger,#e5484d)}'
+  +'.loc2-ct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}.loc2-ct b{color:var(--text);font-weight:600}.loc2-ct.st-devolvida b{color:var(--warning)}.loc2-ct.proximo{color:var(--gold)}.loc2-ct-end{margin:0 0 12px;font-size:13px;line-height:1.5}.loc2-ct-aviso{margin:0 0 12px;font-size:12.5px;color:var(--warning)}'
   +'.loc2-carta{color:var(--gold-light)!important;border-color:color-mix(in srgb,var(--gold) 45%,transparent)!important}.loc2-carta.na-fila{opacity:.75;border-style:dashed!important}'
   +'.loc2-pb-item{position:relative;display:flex;flex-direction:column;gap:7px;margin-top:8px;padding:10px 11px 10px 14px;border:1px solid var(--border-soft);border-radius:11px;background:var(--panel-solid,transparent);transition:border-color .32s cubic-bezier(.22,.78,.25,1),box-shadow .32s cubic-bezier(.22,.78,.25,1)}'
   +'.loc2-pb-item::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--pbc,#8a94a8)}'

@@ -107,7 +107,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
   <div class="page-head">
     <div>
       <h1>Cartas</h1>
-      <p>Em <b>Lotes por tese</b>, monte um lote numerado com os clientes de uma tese e imprima por faixa (carta, informativo e espelho), com as etiquetas na mesma ordem. Em <b>Todas as cartas</b> ficam todas as linhas, inclusive os endereços enviados pela ficha (Localização &gt; ícone de carta).</p>
+      <p>Em <b>Fila e lotes</b> ficam as cartas pedidas na ficha do cliente, prontas para imprimir de 50 em 50 com o espelho do tribunal e as etiquetas na mesma ordem. Em <b>Todas as cartas</b> fica o histórico de cada uma, da fila ao retorno.</p>
     </div>
     <div class="botoes">
       <button class="btn" type="button" id="btnModelos" hidden>Modelos de carta</button>
@@ -121,10 +121,12 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
   <div class="acoes-sel" id="acoesSel" hidden>
     <b id="qtdSel">0 selecionadas</b>
     <button class="btn btn-ouro" type="button" id="btnEtiquetas">Imprimir etiquetas</button>
-    <button class="btn btn-ouro" type="button" id="btnCartas">Imprimir cartas</button>
     <span style="flex:1"></span>
     <span style="color:var(--muted)">Marcar como:</span>
-    <button class="btn" type="button" data-marcar="impressa">Impressa</button>
+    <button class="btn" type="button" id="btnDeNovo" hidden>Tentar de novo</button>
+    <button class="btn" type="button" data-marcar="a_enviar">Pendente</button>
+    <button class="btn" type="button" data-marcar="em_producao">Em produção</button>
+    <button class="btn" type="button" data-marcar="impressa">Pronta</button>
     <button class="btn" type="button" data-marcar="enviada">Enviada</button>
     <button class="btn" type="button" data-marcar="devolvida">Devolvida</button>
     <button class="btn" type="button" data-marcar="respondida">Respondida</button>
@@ -138,7 +140,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
       </tr></thead>
       <tbody id="tbCartas"></tbody>
     </table>
-  </div></div>
+  </div><div id="cartasPag"></div></div>
 </main>
 </div>
 
@@ -158,6 +160,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
     <div class="modelo-grade">
       <div class="modelo-lista" id="modLista"></div>
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="campo"><label for="modIdent">Em nome de quem</label><select id="modIdent"></select></div>
         <div class="campo"><label for="modTitulo">Nome do modelo</label><input id="modTitulo" maxlength="120"></div>
         <div><div class="tit">Marcadores</div><div class="marcadores" id="modMarcadores"></div></div>
         <textarea id="modCorpo" rows="14"></textarea>
@@ -186,9 +189,9 @@ window._sb=_sb;
 /* =====================================================================
    SAGA · Cartas (T102): fila de cartas (cartas_fila, bloco 103), etiquetas e cartas por modelo do tipo de ação
    ===================================================================== */
-var C={linhas:[],status:'a_enviar',tese:'',lote:'',lotesNome:{},etqLista:null,busca:'',sel:{},teses:[],modelos:[],admin:false,colTrf:null,colOrig:null,modAtual:null};
-var STATUS=[['a_enviar','A enviar','#d97706'],['impressa','Impressas','#2563eb'],['enviada','Enviadas','#16a34a'],['devolvida','Devolvidas','#e5484d'],['respondida','Respondidas','#7c3aed'],['cancelada','Fora da lista','#8a94a8'],['todas','Todas','#8a94a8']];
-var NOME_ST={a_enviar:'A enviar',impressa:'Impressa · pronta para envio',enviada:'Enviada',devolvida:'Devolvida',respondida:'Respondida',cancelada:'Fora da lista'};
+var C={linhas:[],status:'a_enviar',tese:'',lote:'',lotesNome:{},etqLista:null,tipo:'',total:0,contagem:{},identidades:[],contatos:[],modIdent:null,busca:'',sel:{},teses:[],modelos:[],admin:false,colTrf:null,colOrig:null,modAtual:null};
+var STATUS=[['a_enviar','Pendentes','#d97706'],['em_producao','Em produção','#0891b2'],['impressa','Prontas','#2563eb'],['enviada','Enviadas','#16a34a'],['devolvida','Devolvidas','#e5484d'],['respondida','Respondidas','#7c3aed'],['cancelada','Fora da lista','#8a94a8'],['todas','Todas','#8a94a8']];
+var NOME_ST={a_enviar:'Pendente',em_producao:'Em produção',impressa:'Pronta para envio',enviada:'Enviada',devolvida:'Devolvida',respondida:'Respondida',cancelada:'Fora da lista'};
 function $(id){return document.getElementById(id);}
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function toast(msg,tipo){var w=$('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},4500);}
@@ -211,7 +214,7 @@ function dadosDe(l){
   var ruaNum=[l.logradouro,l.numero].filter(Boolean).join(', ');
   return {
     nome:l.destinatario||pe.nome_completo||'',cliente:pe.nome_completo||'',parente:l.destinatario&&pe.nome_completo&&norm(l.destinatario)!==norm(pe.nome_completo),
-    cpf:cpfMascarado(pe.cpf),processo:p.numero_processo_cnj||'',processo_originario:C.colOrig?(campos[C.colOrig.id]||''):'',
+    cpf:l.cpf||cpfMascarado(pe.cpf),processo:p.numero_processo_cnj||'',processo_originario:C.colOrig?(campos[C.colOrig.id]||''):'',
     tribunal:trf,tribunal_extenso:tribunalExtenso(trf),tipo_acao:(p.tese||{}).nome||'',tese_id:p.tese_id||null,valor:moeda(p.valor_precatorio_origem),
     rua:ruaNum,complemento:l.complemento||'',bairro:l.bairro||'',cidade:l.cidade||'',uf:l.uf||'',cep:cepFmt(l.cep),
     endereco:[ruaNum,l.complemento,l.bairro,[l.cidade,l.uf].filter(Boolean).join('/'),l.cep?'CEP '+cepFmt(l.cep):''].filter(Boolean).join(' - '),
@@ -221,32 +224,30 @@ function dadosDe(l){
 }
 async function carregar(animar){
   if(!animar)$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Carregando…</td></tr>';
-  var r=await _sb.from('cartas_fila').select('id,status,lote_id,num_lote,origem_endereco,destinatario,logradouro,numero,complemento,bairro,cidade,uf,cep,criado_em,impressa_em,enviada_em,pessoa_id,processo_id,contato_id,pessoa:pessoas(id,nome_completo,cpf),processo:processos(id,numero_processo_cnj,valor_precatorio_origem,campos,tese_id,tese:teses(id,nome))').order('criado_em',{ascending:false}).limit(5000);
-  if(r.error){$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Não foi possível carregar a lista de cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';return;}
-  C.linhas=r.data||[];
-  var tes={};C.linhas.forEach(function(l){var t=l.processo&&l.processo.tese;if(t)tes[t.id]=t.nome;});
-  var sel=$('selTese'),atual=sel.value;
-  sel.innerHTML='<option value="">Todos os tipos de ação</option>'+Object.keys(tes).sort(function(a,b){return tes[a].localeCompare(tes[b]);}).map(function(id){return '<option value="'+id+'">'+esc(tes[id])+'</option>';}).join('');
-  sel.value=atual;
-  await desenhar(animar);
+  if(!C.pag&&window.SagaPaginacao)C.pag=SagaPaginacao.criar({tela:'cartas',rotulo:'cartas',padrao:50,aoMudar:function(){C.sel={};carregar(true);}});
+  var pedido=C.pedido=(C.pedido||0)+1,meta={};
+  function pedir(offset,limite){return _sb.rpc('cartas_listar',{p:{status:C.status,tese:C.tese,lote:C.lote,busca:C.busca,tipo:C.tipo,offset:offset,limite:limite}}).then(function(r){if(r.error)throw r.error;meta=r.data||{};return {linhas:meta.linhas||[],total:meta.total||0};});}
+  try{
+    var linhas=[],off=C.pag?C.pag.offset():0,qt=C.pag?C.pag.quantos():50;
+    while(linhas.length<qt){var x=await pedir(off+linhas.length,Math.min(500,qt-linhas.length));if(pedido!==C.pedido)return;linhas=linhas.concat(x.linhas);if(!x.linhas.length||off+linhas.length>=x.total)break;}
+    C.linhas=linhas;
+  }catch(e){if(pedido!==C.pedido)return;$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Não foi possível carregar a lista de cartas: '+esc(window.sagaErroBanco?window.sagaErroBanco(e):e.message)+'</td></tr>';return;}
+  C.total=meta.total||0;C.contagem=meta.contagem||{};
+  var sel=$('selTese'),teses=meta.teses||[];
+  sel.innerHTML='<option value="">Todos os tipos de ação</option>'+teses.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.nome)+'</option>';}).join('');
+  sel.value=C.tese;
+  await pintar(animar);
+  if(C.pag){C.pag.total(C.total);C.pag.render($('cartasPag'));}
 }
-function filtradas(){
-  var b=norm(C.busca),bd=dig(C.busca);
-  return C.linhas.filter(function(l){
-    if(C.status!=='todas'&&l.status!==C.status)return false;
-    if(C.tese&&!(l.processo&&l.processo.tese_id===C.tese))return false;
-    if(C.lote&&l.lote_id!==C.lote)return false;
-    if(b){var d=dadosDe(l),txt=norm([d.nome,d.cliente,d.cidade,d.uf,d.bairro,d.rua,d.processo,d.tipo_acao].join(' '));
-      if(txt.indexOf(b)<0&&!(bd.length>=3&&(dig(l.cep).indexOf(bd)>=0||dig((l.pessoa||{}).cpf).indexOf(bd)>=0||dig(d.processo).indexOf(bd)>=0)))return false;}
-    return true;
-  }).sort(function(a,b){return C.lote?(a.num_lote||0)-(b.num_lote||0):0;});
-}
+function desenhar(animar){if(C.pag)C.pag.inicio();return carregar(animar);}
+function filtradas(){return C.linhas;}
+var NOME_TIPO={prontas:'Prontas para imprimir',sem_espelho:'Falta o espelho do tribunal',endereco:'Endereço incompleto',problema:'Falharam na impressão',nao_enviar:'Pediram "Não enviar mais"',ja_respondeu:'Já responderam',sem_tese:'Sem a tese',sem_resposta:'Tentar o próximo endereço',a_conferir:'Antigas a conferir'};
 function desenharPills(){
-  var cont={};C.linhas.forEach(function(l){cont[l.status]=(cont[l.status]||0)+1;});
-  $('pillsStatus').innerHTML=STATUS.map(function(s){var n=s[0]==='todas'?C.linhas.length:(cont[s[0]]||0);return '<button class="pill'+(C.status===s[0]?' active':'')+'" type="button" data-st="'+s[0]+'">'+s[1]+'<b>'+n+'</b></button>';}).join('');
+  var tot=0;Object.keys(C.contagem).forEach(function(k){tot+=C.contagem[k];});
+  $('pillsStatus').innerHTML=(C.tipo?'<button class="pill" type="button" data-tirar-tipo title="Tirar este filtro">'+esc(NOME_TIPO[C.tipo]||C.tipo)+' ✕</button>':'')+STATUS.map(function(s){var n=s[0]==='todas'?tot:(C.contagem[s[0]]||0);return '<button class="pill'+(C.status===s[0]?' active':'')+'" type="button" data-st="'+s[0]+'">'+s[1]+'<b>'+n.toLocaleString('pt-BR')+'</b></button>';}).join('');
 }
 var desenhoCartas=0;
-async function desenhar(animar){
+async function pintar(animar){
   var pedido=++desenhoCartas;
   desenharPills();
   var lista=filtradas(),tb=$('tbCartas');
@@ -266,17 +267,17 @@ async function desenhar(animar){
   });
   if(movimentos.length){await Promise.all(movimentos);if(pedido!==desenhoCartas)return;}
   Object.keys(C.sel).forEach(function(id){if(!lista.some(function(l){return l.id===id;}))delete C.sel[id];});
-  if(!lista.length){tb.innerHTML='<tr><td colspan="11" class="vazio"><b>'+(C.linhas.length?'Nenhuma carta corresponde ao filtro.':'Nenhuma carta na lista ainda.')+'</b>'+(C.linhas.length?'':'Na ficha do cliente, em Localização, clique em "Enviar carta" no endereço desejado.')+'</td></tr>';contarSel();return;}
+  if(!lista.length){tb.innerHTML='<tr><td colspan="11" class="vazio"><b>'+(C.busca||C.tese||C.tipo||C.lote||Object.keys(C.contagem).length?'Nenhuma carta corresponde ao filtro.':'Nenhuma carta na lista ainda.')+'</b>'+(C.busca||C.tese||C.tipo||C.lote||Object.keys(C.contagem).length?'':'Na ficha do cliente, em Localização, clique em "Enviar carta" no endereço desejado.')+'</td></tr>';contarSel();return;}
   tb.innerHTML=lista.map(function(l){
     var d=dadosDe(l),cor=(STATUS.find(function(s){return s[0]===l.status;})||[])[2]||'#8a94a8';
     return '<tr data-id="'+l.id+'"><td><input type="checkbox" class="ck" data-ck="'+l.id+'"'+(C.sel[l.id]?' checked':'')+'></td>'+
-      '<td class="quebra"><span class="link-ficha" data-ficha="'+esc(l.pessoa_id)+'">'+esc(d.nome)+'</span>'+(d.parente?'<small>parente de '+esc(d.cliente)+'</small>':'')+(d.cpf&&!d.parente?'<small>CPF '+esc(d.cpf)+'</small>':'')+'</td>'+
+      '<td class="quebra"><span class="link-ficha" data-ficha="'+esc(l.pessoa_id)+'">'+esc(d.nome)+'</span>'+(d.parente?'<small>parente de '+esc(d.cliente)+'</small>':'')+(d.cpf&&!d.parente?'<small>CPF '+esc(d.cpf)+'</small>':'')+(l.a_conferir?'<small style="color:var(--warning,#d97706)">'+esc(l.a_conferir)+'</small>':'')+(l.problema?'<small style="color:var(--danger,#e5484d)">'+esc(l.problema)+'</small>':'')+'</td>'+
       '<td>'+esc(d.tipo_acao||'Não informado')+'</td><td>'+esc(d.processo||'Não informado')+(d.processo_originario?'<small>Processo originário: '+esc(d.processo_originario)+'</small>':'')+'</td>'+
       '<td>'+esc(d.tribunal||'Não informado')+'</td><td>'+esc(d.valor||'Não informado')+'</td>'+
       '<td class="quebra">'+esc(d.rua)+(d.complemento?'<small>'+esc(d.complemento)+'</small>':'')+(d.bairro?'<small>'+esc(d.bairro)+'</small>':'')+'</td>'+
       '<td>'+esc([d.cidade,d.uf].filter(Boolean).join(' / ')||'Não informado')+'</td><td>'+esc(d.cep||'Não informado')+'</td>'+
       '<td><span class="st" style="--c:'+cor+'"><i></i><select data-st-linha="'+l.id+'" aria-label="Situação">'+Object.keys(NOME_ST).map(function(k){return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+NOME_ST[k]+'</option>';}).join('')+'</select></span></td>'+
-      '<td>'+dataBR(l.criado_em)+(l.num_lote?'<small>'+esc((C.lotesNome||{})[l.lote_id]||'Lote')+' · nº '+l.num_lote+'</small>':'')+(l.enviada_em?'<small>enviada '+dataBR(l.enviada_em)+'</small>':l.impressa_em?'<small>impressa '+dataBR(l.impressa_em)+'</small>':'')+'</td></tr>';
+      '<td>'+dataBR(l.criado_em)+(l.num_lote?'<small>'+esc((C.lotesNome||{})[l.lote_id]||'Lote')+' · nº '+l.num_lote+'</small>':'')+(l.respondida_em?'<small>respondeu '+dataBR(l.respondida_em)+'</small>':l.devolvida_em?'<small>voltou '+dataBR(l.devolvida_em)+'</small>':l.enviada_em?'<small>enviada '+dataBR(l.enviada_em)+'</small>':l.impressa_em?'<small>pronta '+dataBR(l.impressa_em)+'</small>':l.producao_em?'<small>em produção '+dataBR(l.producao_em)+'</small>':'')+'</td></tr>';
   }).join('');
   if(mover&&!window.sagaMq().matches)tb.querySelectorAll('tr[data-id]').forEach(function(linha){
     if(!anteriores.has(linha.dataset.id))linha.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,.78,.25,1)'});
@@ -286,6 +287,7 @@ async function desenhar(animar){
 function selecionadas(){return C.linhas.filter(function(l){return C.sel[l.id];});}
 function contarSel(){
   var n=selecionadas().length,box=$('acoesSel');
+  $('btnDeNovo').hidden=!selecionadas().some(function(l){return l.problema&&l.status==='a_enviar';});
   $('qtdSel').textContent=n+(n===1?' selecionada':' selecionadas');
   if(n&&box.hidden){box.hidden=false;if(localStorage.getItem('saga-movimento')!=='reduzido'&&box.animate)box.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.78,.25,1)'});}
   else if(!n)box.hidden=true;
@@ -294,10 +296,11 @@ function contarSel(){
 async function mudarStatus(ids,st){
   if(!ids.length)return;
   if(st==='cancelada'){var ok=window.sagaConfirmar?await sagaConfirmar('Tirar da lista',ids.length+' na seleção. As cartas retiradas ficam em "Fora da lista".','Tirar da lista',true):confirm('Tirar da lista?');if(!ok)return;}
-  var r=await _sb.from('cartas_fila').update({status:st}).in('id',ids);
+  var conf=C.linhas.some(function(l){return ids.indexOf(l.id)>=0&&l.a_conferir;})&&['devolvida','respondida'].indexOf(st)<0;
+  var r=conf?await _sb.rpc('cartas_conferir',{p_ids:ids,p_status:st}):await _sb.from('cartas_fila').update({status:st}).in('id',ids);
   if(r.error){toast('Não foi possível alterar a situação das cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   toast(ids.length+' na seleção. Nova situação: '+NOME_ST[st].toLowerCase()+'.','success');
-  C.sel={};await carregar(true);
+  C.sel={};await carregar(true);if(window.SagaCartasLotes)SagaCartasLotes.atualizar();
 }
 
 /* ----- etiquetas ----- */
@@ -359,53 +362,33 @@ async function imprimirEtiquetas(){
   SagaPdf.imprimir({cru:true,css:css,paginas:[html],arquivo:'Etiquetas - '+itens.length+' cartas'});
   fechar('moEtq');
   C.etqLista=null;
-  if(!doLote)perguntarImpressas();
-  else toast('Etiquetas na mesma ordem do lote. Depois de imprimir as cartas, use "Confirmar" no cartão do lote.','success');
+  if(doLote)toast('Etiquetas na mesma ordem do lote. Depois de imprimir as cartas, use "Confirmar" no cartão do lote.','success');
 }
-async function perguntarImpressas(){
-  var ids=selecionadas().filter(function(l){return l.status==='a_enviar';}).map(function(l){return l.id;});if(!ids.length)return;
-  setTimeout(async function(){var ok=window.sagaConfirmar?await sagaConfirmar('Marcar como impressas?','A impressão deu certo? Total a marcar: '+ids.length+'. A situação das cartas muda para "Impressa".','Marcar'):confirm('Marcar como impressas?');if(ok)mudarStatus(ids,'impressa');},1800);
-}
-
 /* ----- cartas ----- */
-var MARCADORES=[['nome','Nome do destinatário'],['cliente','Nome do titular'],['cpf','CPF com asteriscos'],['processo','Número do processo'],['processo_originario','Processo originário'],['tribunal','Tribunal (ex.: TRF-5 / AL)'],['tribunal_extenso','Tribunal por extenso'],['tipo_acao','Tipo de ação'],['valor','Valor do precatório'],['endereco','Endereço completo'],['cidade','Cidade'],['uf','UF'],['data_hoje','Data de hoje por extenso'],['escritorio','Nome do escritório']];
-function modeloDe(teseId){return C.modelos.find(function(m){return m.ativo&&m.tese_id===teseId;})||C.modelos.find(function(m){return m.ativo&&!m.tese_id;});}
-function preencher(corpo,d){return String(corpo||'').replace(/\{(\w+)\}/g,function(t,k){return d[k]!=null&&d[k]!==''?esc(d[k]):(MARCADORES.some(function(m){return m[0]===k;})?'':t);});}
-var CSS_CARTA='@page{size:A4;margin:22mm 22mm 20mm}body{font-family:Georgia,"Times New Roman",serif;color:#13233a;font-size:11.5pt;line-height:1.55}.carta{break-after:page}.carta:last-child{break-after:auto}'+
-  '.timbre{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #1f3e6d;padding-bottom:8px;margin-bottom:26px}.timbre .n{font-family:"Cormorant Garamond",Georgia,serif;font-size:19pt;font-weight:700;color:#13233a}.timbre .n em{font-style:normal;color:#2c5592}.timbre .s{font-family:Arial,sans-serif;font-size:7.5pt;letter-spacing:1.4px;text-transform:uppercase;color:#5f6f86}.timbre img{height:40px;max-width:200px;object-fit:contain}'+
-  '.dest{font-family:Arial,sans-serif;font-size:9.5pt;line-height:1.35;margin-bottom:26px;color:#13233a}.corpo p{margin:0 0 11px;text-align:justify}.corpo ul,.corpo ol{margin:0 0 11px 20px}';
-function timbre(){var logo='';try{logo=localStorage.getItem('saga-logo')||'';}catch(e){}var nome=(window.SagaPdf&&SagaPdf.nomeEscritorio())||'Victor Morais Advocacia';
-  return '<div class="timbre">'+(logo?'<img src="'+esc(logo)+'" alt="">':'<div><div class="n">VMM<em>ADV</em></div><div class="s">'+esc(nome)+'</div></div>')+'</div>';}
-function paginaCarta(d,corpo){
-  return '<section class="carta">'+timbre()+'<div class="dest"><b>'+esc(d.nome)+'</b><br>'+[esc(d.rua),esc(d.complemento),esc(d.bairro),esc([d.cidade,d.uf].filter(Boolean).join(' / ')),d.cep?'CEP '+esc(d.cep):''].filter(Boolean).join('<br>')+'</div><div class="corpo">'+(window.SagaTexto?SagaTexto.html(preencher(corpo,d)):preencher(corpo,d))+'</div></section>';
-}
-async function imprimirCartas(){
-  var s=selecionadas();if(!s.length)return;
-  var sem=0;var pags=s.map(function(l){var d=dadosDe(l),m=modeloDe(d.tese_id);if(!m){sem++;return '';}return paginaCarta(d,m.corpo);}).filter(Boolean);
-  if(!pags.length){toast('Não foi possível imprimir as cartas. Falta um modelo. Crie um em "Modelos de carta".','error');return;}
-  if(!await registrarImpressao('cartas',pags.length,'cartas avulsas'))return;
-  SagaPdf.imprimir({cru:true,css:CSS_CARTA,paginas:pags,arquivo:'Cartas - '+pags.length});
-  perguntarImpressas();
-}
-
+var MARCADORES=[['nome','Nome do destinatário'],['cliente','Nome do titular'],['cpf','CPF com asteriscos'],['processo','Número do processo'],['processo_originario','Processo originário'],['tribunal','Tribunal (ex.: TRF-5 / AL)'],['tribunal_extenso','Tribunal por extenso'],['tipo_acao','Tipo de ação'],['valor','Valor do precatório'],['endereco','Endereço completo'],['cidade','Cidade'],['uf','UF'],['data_hoje','Data de hoje por extenso'],['escritorio','Nome de quem assina (associação ou escritório)'],['whatsapp','WhatsApp do atendimento (ou o oficial)'],['atendente','Nome da colaboradora do atendimento'],['email','E-mail oficial']];
+function modeloDe(teseId,ident){function a(t,i){return C.modelos.find(function(m){return m.ativo&&(m.tese_id||null)===(t||null)&&(m.identidade_id||null)===(i||null);});}return (ident&&a(teseId,ident))||(ident&&a(null,ident))||a(teseId,null)||a(null,null);}
 /* ----- modelos ----- */
-async function carregarModelos(){var r=await _sb.from('cartas_modelos').select('id,tese_id,titulo,corpo,ativo').eq('ativo',true);C.modelos=r.data||[];}
+async function carregarModelos(){var r=await _sb.from('cartas_modelos').select('id,tese_id,identidade_id,titulo,corpo,ativo').eq('ativo',true);C.modelos=r.data||[];}
 async function abrirModelos(){
   var t=await _sb.from('teses').select('id,nome,ativo').eq('ativo',true).order('nome');C.teses=t.data||[];
   await carregarModelos();
   $('modMarcadores').innerHTML=MARCADORES.map(function(m){return '<button type="button" data-marc="'+m[0]+'" title="'+esc(m[1])+'">{'+m[0]+'}</button>';}).join('');
   if(window.SagaTexto&&!C.editor)C.editor=SagaTexto.ligar($('modCorpo'));
+  if(window.SagaCartasLotes)await SagaCartasLotes.identidades();
+  if(C.modIdent===null)C.modIdent=(C.identidades[0]||{}).id||'';
+  $('modIdent').innerHTML=C.identidades.map(function(i){return '<option value="'+esc(i.id)+'">'+esc(i.nome)+'</option>';}).join('')+'<option value="">Qualquer uma (sem modelo próprio)</option>';$('modIdent').value=C.modIdent;
   escolherModelo(C.modAtual===undefined?null:C.modAtual);
   abrir('moModelos');
 }
+function modeloProprio(t){return C.modelos.find(function(m){return m.ativo&&(m.tese_id||null)===(t||null)&&(m.identidade_id||null)===(C.modIdent||null);});}
 function listarModelos(){
-  var itens=[{id:null,nome:'Modelo padrão',det:'para tipos de ação sem modelo próprio'}].concat(C.teses.map(function(t){return {id:t.id,nome:t.nome,det:modeloDe(t.id)&&modeloDe(t.id).tese_id===t.id?'modelo próprio':'usa o modelo padrão'};}));
+  var itens=[{id:null,nome:'Modelo padrão',det:'para tipos de ação sem modelo próprio'}].concat(C.teses.map(function(t){return {id:t.id,nome:t.nome,det:modeloProprio(t.id)?'modelo próprio':'usa o modelo padrão'};}));
   $('modLista').innerHTML=itens.map(function(i){return '<button type="button" data-mod="'+(i.id||'')+'" class="'+((i.id||null)===C.modAtual?'ativo':'')+'"><b>'+esc(i.nome)+'</b>'+esc(i.det)+'</button>';}).join('');
 }
 function escolherModelo(teseId){
   C.modAtual=teseId||null;
-  var proprio=C.modelos.find(function(m){return m.ativo&&(m.tese_id||null)===C.modAtual;});
-  var base=proprio||modeloDe(C.modAtual);
+  var proprio=modeloProprio(C.modAtual);
+  var base=proprio||modeloDe(C.modAtual,C.modIdent);
   var tese=C.teses.find(function(t){return t.id===C.modAtual;});
   $('modTitulo').value=proprio?proprio.titulo:(tese?'Carta · '+tese.nome:'Modelo padrão');
   $('modCorpo').value=base?base.corpo:'';
@@ -413,15 +396,13 @@ function escolherModelo(teseId){
 }
 async function salvarModelo(){
   var corpo=$('modCorpo').value,titulo=$('modTitulo').value.trim()||'Modelo';
-  var proprio=C.modelos.find(function(m){return m.ativo&&(m.tese_id||null)===C.modAtual;});
-  var r=proprio?await _sb.from('cartas_modelos').update({titulo:titulo,corpo:corpo,atualizado_em:new Date().toISOString()}).eq('id',proprio.id):await _sb.from('cartas_modelos').insert({tese_id:C.modAtual,titulo:titulo,corpo:corpo});
+  var proprio=modeloProprio(C.modAtual);
+  var r=proprio?await _sb.from('cartas_modelos').update({titulo:titulo,corpo:corpo,atualizado_em:new Date().toISOString()}).eq('id',proprio.id):await _sb.from('cartas_modelos').insert({tese_id:C.modAtual,identidade_id:C.modIdent||null,titulo:titulo,corpo:corpo});
   if(r.error){toast('Não foi possível salvar o modelo de carta: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   await carregarModelos();listarModelos();toast('Modelo salvo.','success');
 }
-function previaModelo(){
-  var ex=selecionadas()[0]||C.linhas[0];
-  var d=ex?dadosDe(ex):{nome:'Maria da Silva',cliente:'Maria da Silva',cpf:'***.456.789-**',processo:'0000000-00.0000.4.05.8000',processo_originario:'',tribunal:'TRF-5 / AL',tribunal_extenso:'Tribunal Regional Federal da 5ª Região',tipo_acao:'PSS',valor:'R$ 150.000,00',rua:'Rua Exemplo, 100',complemento:'',bairro:'Centro',cidade:'Maceió',uf:'AL',cep:'57000-000',endereco:'Rua Exemplo, 100 - Centro - Maceió/AL',data_hoje:hojeExtenso(),escritorio:SagaPdf.nomeEscritorio()};
-  SagaPdf.imprimir({cru:true,css:CSS_CARTA,paginas:[paginaCarta(d,$('modCorpo').value)],arquivo:'Prévia da carta'});
+async function previaModelo(){
+  try{await SagaCartasLotes.previa($('modCorpo').value,C.modIdent||(C.identidades[0]||{}).id,C.modAtual);}catch(e){toast('Não foi possível montar a prévia: '+esc(window.sagaErroBanco?window.sagaErroBanco(e):e.message),'error');}
 }
 document.addEventListener('selectionchange',function(){try{var sel=window.getSelection();if(!sel||!sel.rangeCount)return;var r=sel.getRangeAt(0),box=document.getElementById('moModelos');if(box&&box.contains(r.startContainer)&&r.startContainer.parentElement&&r.startContainer.parentElement.closest('[contenteditable="true"]'))C.ultimoCursor=r.cloneRange();}catch(e){}});
 function inserirMarcador(k){
@@ -440,7 +421,13 @@ function inserirMarcador(k){
 
 /* ----- eventos ----- */
 function ligar(){
-  $('pillsStatus').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(!b)return;C.status=b.dataset.st;C.sel={};desenhar(true);});
+  $('btnDeNovo').addEventListener('click',async function(){
+    var r=await _sb.rpc('cartas_tentar_de_novo',{p_ids:selecionadas().filter(function(l){return l.problema;}).map(function(l){return l.id;})});
+    if(r.error){toast('Não foi possível voltar para a fila: '+esc(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
+    toast('As cartas voltaram para a fila de impressão.','success');C.sel={};carregar(true);
+  });
+  $('modIdent').addEventListener('change',function(){C.modIdent=this.value;escolherModelo(C.modAtual);});
+  $('pillsStatus').addEventListener('click',function(e){if(e.target.closest('[data-tirar-tipo]')){C.tipo='';desenhar(true);return;}var b=e.target.closest('[data-st]');if(!b)return;C.status=b.dataset.st;C.sel={};desenhar(true);});
   $('selTese').addEventListener('change',function(){C.tese=this.value;desenhar(true);});
   var tm;$('busca').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){C.busca=v;desenhar(true);},180);});
   $('tbCartas').addEventListener('change',function(e){
@@ -451,7 +438,6 @@ function ligar(){
   $('ckTodos').addEventListener('change',function(){var on=this.checked;filtradas().forEach(function(l){if(on)C.sel[l.id]=1;else delete C.sel[l.id];});desenhar(true);});
   document.querySelectorAll('[data-marcar]').forEach(function(b){b.addEventListener('click',function(){mudarStatus(selecionadas().map(function(l){return l.id;}),b.dataset.marcar);});});
   $('btnEtiquetas').addEventListener('click',abrirEtiquetas);
-  $('btnCartas').addEventListener('click',async function(){await carregarModelos();await imprimirCartas();});
   $('etqCampos').addEventListener('change',previaEtq);
   $('etqImprimir').addEventListener('click',imprimirEtiquetas);
   $('btnModelos').addEventListener('click',abrirModelos);
@@ -473,8 +459,8 @@ async function init(){
   C.admin=res[0].data===true;if(C.admin)$('btnModelos').hidden=false;
   var cols=res[1].data||[];C.colTrf=cols.find(function(c){return /^trf/i.test(norm(c.nome).replace(/[^a-z]/g,''));})||null;C.colOrig=cols.find(function(c){return c.chave==='captacao.processo_originario';})||null;
   if(window.SagaCartasLotes)SagaCartasLotes.iniciar();
+  if(!window.SagaCartasLotes)await carregar();
   await carregarModelos();
-  await carregar();
 }
 init().catch(function(e){toast('Erro ao abrir as cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 </script>
