@@ -12,6 +12,9 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-24',versao:'202612242154',itens:[
+  'Planilha do Jurídico: coluna nova "Passo atual", com o passo da tese em que cada processo está, há quantos dias ele está parado ali e quantos passos já foram feitos. É só de leitura (os passos se marcam na ficha); dá para filtrar, ordenar e organizar o Kanban por ela. Na Captação a coluna começa escondida (mostre em Colunas).',
+  'Painel geral: quadro novo "Passo a passo das teses": para cada tese, quantos processos estão em cada passo, quantos estão parados há mais de 30, 60 ou 90 dias e com quem. Clique em qualquer número para abrir a planilha já filtrada.',
+  'Planilha do Jurídico: nova pílula "Ativos" (todos os ativos, protocolados ou não). Manual do SAGA atualizado (versão 3.71).',
   'Saga IA ao lado: em qualquer tela, o botão com a estrelinha na barra de cima (ou Alt+I) abre o Saga IA num painel à direita, sem sair do que você está fazendo.',
   'Saga IA lê anexos: PDF, foto, print ou texto, lidos no próprio computador (o arquivo não sobe); só o texto vai junto com a pergunta.',
   'Texto selecionado (ao arrastar o mouse para copiar) agora aparece numa faixa na cor do seu tema, com a letra limpa e nítida, em todas as telas, campos e cores, no claro e no escuro. Antes ficava o azul do navegador com a letra borrada.',

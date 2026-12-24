@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.70",
+  versao: "3.71",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.71", data: "24/12/2026", mudou: "Passo a passo da tese na **planilha** (coluna **Passo atual**, com há quantos dias o processo está no passo, e **Dias no passo atual** para filtrar por faixa; filtro, ordem e Kanban **Organizar por**) e no **Painel geral** (quadro **Passo a passo das teses**: por tese, quantos em cada passo, os parados há mais de 30, 60 ou 90 dias e por responsável, com links que abrem a planilha filtrada); pílula **Ativos** no Jurídico." },
     { versao: "3.70", data: "24/12/2026", mudou: "Saga IA, etapa 3: **anexar arquivos** (PDF, foto, print ou texto, lidos neste computador; só o texto vai junto com a pergunta) e o **Saga IA ao lado** (botão com a estrelinha na barra de cima ou Alt+I: abre o chat num painel à direita sem sair da tela)." },
     { versao: "3.69", data: "24/12/2026", mudou: "Ficha > **Gerar contrato**: o pacote sai também em **PDF** no papel timbrado (campo **Formato**: Word, PDF ou Word e PDF)." },
     { versao: "3.68", data: "24/12/2026", mudou: "Saga IA, etapa 2: **mudanças do dia a dia com o cartão Confirmar / Cancelar** (tarefas, intimações, agenda, anotações, situação e campos do processo, etiquetas, listas, dados do cliente, notas); nunca exclui, não mexe em dinheiro e não manda nada para fora; item no menu Meu dia." },
@@ -695,7 +696,10 @@ window.SAGA_MANUAL = {
             "Processo no Jurídico: só o Dr. Victor e a Hevelyn marcam. Os outros veem o passo a passo, sem marcar.",
             "[[Onde estão os processos desta tese]] abre a janela com quantos processos estão em cada passo, quantos estão parados há mais de N dias (você escolhe o número) e por responsável. Clique numa linha para ver os processos; o código abre a ficha.",
             "Só o administrador: [[Organizar o passo a passo]] cria, renomeia, muda a ordem (▲▼) e tira passos (tirar só esconde; volta por **Ver os tirados da lista**). Para uma tese sem roteiro próprio, [[Criar o roteiro próprio]] começa com uma cópia do roteiro geral.",
-            "As listas de verificação livres continuam embaixo, em **Outras listas**."
+            "As listas de verificação livres continuam embaixo, em **Outras listas**.",
+            "Na **planilha** do Jurídico, a coluna **Passo atual** mostra o passo em que cada processo está, há quantos dias (em amarelo a partir de 60) e quantos passos já foram feitos (ex.: 3 de 9). Ela é só de leitura (marca-se na ficha). Pelo cabeçalho dá para filtrar por passo e ordenar (na ordem do roteiro; no mesmo passo, o parado há mais tempo primeiro); no Kanban, [[Organizar por]] **Passo atual** faz uma coluna por passo. Na Captação a coluna existe, mas começa escondida (mostre em [[Colunas]]).",
+            "A coluna **Dias no passo atual** (começa escondida; mostre em [[Colunas]]) filtra por faixa: por exemplo, de 30 até vazio = parados há mais de 30 dias.",
+            "No **Painel geral**, o quadro **Passo a passo das teses** mostra a mesma conta para todas as teses de uma vez (veja o capítulo do Painel geral)."
           ]
         },
         { id: "pastas", titulo: "Pastas do cliente: criar só as que você quer",
@@ -1720,6 +1724,7 @@ window.SAGA_MANUAL = {
             "O administrador vê a faixa dos **robôs** (radar do CNJ, radar de e-mail, andamentos do CNJ, Meta...): verde funcionando, amarelo atenção, vermelho com erro. Clique para abrir a **Saúde do sistema**.",
             "Os cartões **Meu dia**, **Intimações**, **Jurídico**, **Captação**, **Dinheiro**, **Prêmio da Captação** e **Equipe** mostram os números de cada assunto. Cada número é um link: abre a planilha, a tela ou a lista certa (Ctrl+clique abre em outra aba). Cada pessoa só vê o cartão do que já pode ver no sistema.",
             "No Jurídico, **Parados há mais de 30/90 dias**, **Sem data de movimentação** e **Sem o resumo do agente** abrem a janela com a lista dos processos (clique no processo para abrir a ficha; [[Copiar números]] copia os números para mandar ao agente).",
+            "**Passo a passo das teses**: para cada tese, quantos processos estão em cada passo do roteiro, quantos estão **parados** no mesmo passo há mais de [[Parados há 30 dias]], [[60]] ou [[90]] dias e com quem (no Jurídico, o responsável; na Captação, o captador). Escolha [[Jurídico]] ou [[Captação]] (no Jurídico contam só os ativos). Clique na tese, no passo, nos parados ou na pessoa para abrir a **planilha já filtrada**. O SAGA lembra a sua escolha. Só aparece para quem vê os processos.",
             "**Produtividade**: tarefas concluídas, intimações tratadas e processos movimentados por pessoa, nos [[Últimos 7 dias]] ou [[Últimos 30 dias]]. O administrador vê a equipe toda; cada colaborador vê a própria.",
             "**Mais números**, embaixo, começa **recolhido** (o Painel abre mais rápido): clique no título para abrir os gráficos e quadros de antes (período, equipe, processos por situação, distribuição por UF). Eles só são buscados quando você abre, e o SAGA lembra a sua escolha."
           ],

@@ -2487,6 +2487,8 @@ async function init(){
   if(volta&&volta.view)viewSalva=volta.view;
   toggleView(viewSalva==='kanban'?'kanban':'lista',true);
   if(volta&&volta.page)state.page=volta.page;
+  // 24/12 (bloco 675): veio do Painel geral (passo a passo das teses): abre já filtrada pela tese, passo, parados e responsável
+  if(!volta&&window.SagaPlanilha&&SagaPlanilha.doEndereco){try{await SagaPlanilha.doEndereco();}catch(e){console.warn(e);}}
   await carregarProcessos();
   restaurarRolagem(pos);
   if(window.SagaVolta)SagaVolta.registrar('processos',{ler:lerEstadoVolta,aplicar:function(){},rolagem:['main.content','.quadro-kanban','.tabela-scroll']});
@@ -2499,6 +2501,7 @@ function ligarInteracoesSagaUI(){
 init().catch(function(e){showToast('Erro ao inicializar: '+((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'recarregue a página.'),'danger');});
 document.addEventListener('saga-atualizar',function(){
   invalidarBaseProcessos();carregarProcessos();
+  if(window.SagaPlanilha&&SagaPlanilha.recarregarPassos)SagaPlanilha.recarregarPassos();
   showToast('Informações atualizadas.','success');
 });
 </script>
