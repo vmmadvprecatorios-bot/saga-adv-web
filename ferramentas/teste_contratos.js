@@ -48,6 +48,9 @@ const DOCX_BASE = (() => { const z = new PizZip();
   z.file('word/styles.xml', '<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:styleId="corpopetio"><w:name w:val="corpo"/><w:pPr><w:spacing w:after="0" w:line="324" w:lineRule="auto"/></w:pPr></w:style></w:styles>');
   z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>');
   return Buffer.from(z.generate({ type: 'uint8array' })); })();
+const PDFLib = require(path.join(RAIZ, 'vendor/pdf-lib-1.17.1/pdf-lib.min.js'));
+let FUNDO_PDF = null; /* fundo inventado do timbrado: 2 páginas A4 com um retângulo */
+async function fazerFundo() { const d = await PDFLib.PDFDocument.create(); for (let i = 0; i < 2; i++) { const pg = d.addPage([595.3, 841.9]); pg.drawRectangle({ x: 0, y: 800, width: 595, height: 40, color: PDFLib.rgb(0.1, 0.2, 0.5) }); } FUNDO_PDF = Buffer.from(await d.save()); }
 function rpc(nome, corpo) {
   chamadas.push([nome, corpo]);
   switch (nome) {
@@ -80,7 +83,7 @@ async function rotear(route) {
     const t = p.slice(9), unico = /vnd\.pgrst\.object/.test(req.headers()['accept'] || '');
     let l = [];
     if (req.method() === 'POST' && t === 'documentos') { let c = {}; try { c = req.postDataJSON() || {}; } catch (e) {} chamadas.push(['INSERT documentos', Array.isArray(c) ? c[0] : c]); return unico ? json({ id: 'doc1' }) : json([{ id: 'doc1' }]); }
-    if (t === 'timbrados') l = [{ id: 't1', chave: 'vmm', nome: 'VMM', ativo: true, ordem: 1, arquivo_docx: 'vmm.docx' }, { id: 't2', chave: 'ancref', nome: 'ANCREF', ativo: true, ordem: 3, arquivo_docx: 'vmm.docx' }];
+    if (t === 'timbrados') l = [{ id: 't1', chave: 'vmm', nome: 'VMM', ativo: true, ordem: 1, arquivo_docx: 'vmm.docx', fundo_pdf: 'vmm_fundo.pdf', config: { fundo: { pagina_numero: { x_direita: 560, base_caixa: 820 } }, numero: { tamanho: 9 } } }, { id: 't2', chave: 'ancref', nome: 'ANCREF', ativo: true, ordem: 3, arquivo_docx: 'vmm.docx' }];
     if (req.method() === 'POST' && t === 'comentarios') { let c = {}; try { c = req.postDataJSON() || {}; } catch (e) {} const lin = Object.assign({ id: 'cm' + (comentarios.length + 1), criado_em: new Date().toISOString() }, Array.isArray(c) ? c[0] : c); comentarios.push(lin); chamadas.push(['INSERT comentarios', lin]); return json([lin]); }
     if (t === 'usuarios') l = [PERFIL];
     if (t === 'pessoas') l = [PESSOA];
@@ -89,6 +92,7 @@ async function rotear(route) {
     if (unico) return l.length ? json(l[0]) : route.fulfill({ status: 406, headers: Object.assign({ 'Content-Type': 'application/json' }, cab), body: JSON.stringify({ code: 'PGRST116', message: 'sem linhas' }) });
     return json(l, { 'Content-Range': '0-' + Math.max(0, l.length - 1) + '/' + l.length });
   }
+  if (p.startsWith('/storage/v1/object/timbrados/') && /\.pdf$/.test(p)) return route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'application/pdf' }, cab), body: FUNDO_PDF });
   if (p.startsWith('/storage/v1/object/timbrados/')) return route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'application/octet-stream' }, cab), body: DOCX_BASE });
   if (p.startsWith('/storage/v1/object/documentos-clientes/')) { chamadas.push(['UPLOAD', p]); return json({ Key: p.slice(19) }); }
   if (p.startsWith('/storage/')) return json([]);
@@ -119,6 +123,7 @@ async function abrir(browser, base, opc) {
   return { ctx, page, erros };
 }
 (async () => {
+  await fazerFundo();
   const srv = await servidor(); const base = 'http://127.0.0.1:' + srv.address().port;
   const browser = await chromium.launch();
   for (const [nome, opc] of [['computador', { viewport: { width: 1400, height: 900 } }], ['iPhone', devices['iPhone 13']]]) {
@@ -161,11 +166,32 @@ async function abrir(browser, base, opc) {
     ok(ins && ins[1].pasta_id === 'pasta1' && ins[1].processo_id === 'pr1', 'documento registrado na pasta Documentos processuais');
     const rg = chamadas.find(c => c[0] === 'contrato_registrar');
     ok(rg && rg[1].p_documento_id === 'doc1' && rg[1].p_contratantes === 1, 'Registro de atividades (contrato_registrar)');
+    /* PDF: o mesmo pacote por cima do fundo em PDF do timbrado */
+    chamadas = [];
+    ok(await page.inputValue('#ctFormato') === 'docx', 'formato começa em Word');
+    await page.selectOption('#ctFormato', 'ambos');
+    const dls = []; const ouvir = d => dls.push(d); page.on('download', ouvir);
+    await page.click('#ctGerar');
+    await page.waitForFunction(() => { const m = document.querySelector('#ctMsg'); return m && /\.pdf/.test(m.innerText) || (m && m.querySelector('.ct-erro')); }, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(800); page.off('download', ouvir);
+    const msg2 = await page.locator('#ctMsg').innerText().catch(() => '');
+    ok(/\.docx/.test(msg2) && /\.pdf/.test(msg2) && /guardado na ficha/.test(msg2), 'Word e PDF: os dois gerados e guardados (' + msg2.replace(/\s+/g, ' ').slice(0, 200) + ')');
+    const dpdf = dls.find(d => /\.pdf$/.test(d.suggestedFilename()));
+    ok(dls.length === 2 && !!dpdf, 'Word e PDF baixados (' + dls.map(d => d.suggestedFilename()).join(', ') + ')');
+    if (dpdf) {
+      const doc = await PDFLib.PDFDocument.load(fs.readFileSync(await dpdf.path()));
+      ok(doc.getPageCount() >= 4, 'PDF: ' + doc.getPageCount() + ' páginas (4 documentos)');
+      const pg = doc.getPage(0); ok(Math.abs(pg.getWidth() - 595.3) < 1 && Math.abs(pg.getHeight() - 841.9) < 1, 'PDF: página do tamanho do fundo do timbrado');
+    }
+    const insP = chamadas.filter(c => c[0] === 'INSERT documentos');
+    ok(insP.length === 2 && insP.some(c => c[1].tipo_documento === 'pdf' && /\.pdf$/.test(c[1].nome_arquivo)), 'PDF guardado na ficha como PDF');
+    ok(chamadas.filter(c => c[0] === 'contrato_registrar').length === 1, 'um registro só para o pacote');
     /* ANCREF: confirmação e declaração de ciência fora sem texto */
     await page.selectOption('#ctTimbrado', 'ancref');
     ok(await page.locator('#ctDocs input[value=declaracao_ciencia]').isDisabled(), 'ANCREF: declaração de ciência desligada sem texto');
     ok(/fica de fora/.test(await page.locator('#ctDocsAviso').innerText()), 'ANCREF: aviso da declaração de ciência');
     ok(await page.locator('[data-ct-rep]').count() === 2, 'ANCREF: repartição com os dois contratados');
+    ok(await page.inputValue('#ctFormato') === 'docx' && await page.locator('#ctFormato option[value=pdf]').isDisabled() && /fundo em PDF/.test(await page.locator('#ctFormatoNota').innerText()), 'timbrado sem fundo em PDF: só Word, com o motivo');
     if (nome === 'computador') await page.screenshot({ path: '/tmp/claude-0/s/264123685177/scratchpad/ct/janela_contrato.png' }).catch(() => {});
     await page.click('#ctGerar');
     await page.waitForTimeout(500);

@@ -10,11 +10,15 @@
    - Timbrado: VMM (padrão), Sarmento quando o cliente veio do parceiro SCS, ANCREF só quando o Dr. Victor pedir (confirmação).
    - Guardar: Documentos processuais > tese do processo (contrato_pasta) e Registro de atividades (contrato_registrar).
    - Quem usa: permissão contratos.gerar (Jurídico, Captação) e o administrador.
+   - Formato (etapa 2, 24/12): Word, PDF ou os dois. O PDF é o MESMO Word convertido aqui no navegador (SagaWordPdf, sem o
+     cabeçalho/rodapé do Word) e desenhado por cima do FUNDO em PDF do timbrado (timbrados.fundo_pdf), com o número da página
+     como nas petições (config.fundo.pagina_numero). Nada sai do navegador além do que se guarda na ficha.
    Uso: SagaContratos.botaoHtml(processo) + SagaContratos.ligar(raiz, {sb, processoId, pessoaId, teseId, aoGuardar})
         SagaContratos.abrir({sb, processoId, pessoaId, teseId, aoGuardar}); SagaContratos.textos() (só o administrador) */
 window.SagaContratos = (function(){
   'use strict';
   var BUCKET = 'documentos-clientes';
+  var VERSAO = (function(){ var c = document.currentScript, m = c && /[?&]v=(\d+)/.exec(c.src); return m ? m[1] : ''; })();
   var S = { pode: null, admin: false, T: null, versao: null, timbrados: null, ctx: null, dados: null, pessoas: [] };
 
   function esc(v){ return window.sagaEsc ? window.sagaEsc(v) : String(v == null ? '' : v).replace(/[&<>"'`]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;', '`':'&#96;' }[c]; }); }
@@ -400,9 +404,10 @@ window.SagaContratos = (function(){
         + campoP(i, 'cpf', 'CPF') + campoP(i, 'rg', 'RG') + campoP(i, 'endereco', 'Endereço', true) + campoP(i, 'bairro', 'Bairro') + campoP(i, 'cidade_uf', 'Cidade/UF') + campoP(i, 'telefone', 'Telefone') + campoP(i, 'email', 'E-mail') + '</div></details>';
     }).join('') : '<div class="ct-aviso">Nenhuma pessoa viva neste processo para assinar. Cadastre os herdeiros em Partes do processo; enquanto isso o quadro do contratante sai em branco para preencher à mão.</div>';
     conteudo('<h3 id="ctTitulo">Gerar contrato · ' + esc(ps.nome || '') + '</h3>'
-      + '<div class="ct-sub">' + esc(pr.tese || 'Processo sem tese') + (pr.codigo ? ' · ' + esc(pr.codigo) : '') + '. O pacote sai em Word no papel timbrado, com os dados da ficha; o que faltar sai destacado em amarelo. Textos do contrato: versão ' + esc(S.versao) + '.</div>'
+      + '<div class="ct-sub">' + esc(pr.tese || 'Processo sem tese') + (pr.codigo ? ' · ' + esc(pr.codigo) : '') + '. O pacote sai em Word ou PDF no papel timbrado, com os dados da ficha; o que faltar sai destacado em amarelo. Textos do contrato: versão ' + esc(S.versao) + '.</div>'
       + '<div class="ct-grade">'
       + '<div class="ct-campo"><label for="ctTimbrado">Papel timbrado</label><select id="ctTimbrado">' + tims.map(function(t){ return '<option value="' + esc(t.chave) + '"' + (t.chave === sug ? ' selected' : '') + '>' + esc(t.nome) + (t.chave === sug && sug === 'sarmento' ? ' (veio do parceiro)' : '') + (t.chave === 'ancref' ? ' (só quando o Dr. Victor pedir)' : '') + '</option>'; }).join('') + '</select></div>'
+      + '<div class="ct-campo"><label for="ctFormato">Formato</label><select id="ctFormato"><option value="docx">Word</option><option value="pdf">PDF</option><option value="ambos">Word e PDF</option></select><span class="ct-ext" id="ctFormatoNota"></span></div>'
       + '<div class="ct-campo"><label for="ctVersao">Versão</label><select id="ctVersao"><option value="normal">Normal (com as cores do timbrado)</option><option value="impressao">Para impressão (sem as faixas)</option></select></div>'
       + '<div class="ct-campo largo"><label for="ctObjeto">Tipo de ação (objeto do contrato: completa a frase "medidas cabíveis para a ...")</label><input type="text" id="ctObjeto" value="' + esc(objeto) + '" class="' + (objeto ? '' : 'ct-falta') + '" placeholder="Ex.: restituição dos valores descontados a título de PSS sobre o precatório">'
       + (S.admin ? '<label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" id="ctGuardarObjeto"> Guardar este texto como o objeto padrão de ' + esc(pr.tese || 'esta tese') + '</label>' : '') + '</div>'
@@ -420,9 +425,8 @@ window.SagaContratos = (function(){
       + '<label><input type="checkbox" id="ctSemData"> Deixar Local e Data em branco (preencher à mão)</label>'
       + '<label><input type="checkbox" id="ctCamargo"> Procuração também em nome do Dr. Camargo</label>'
       + '<label><input type="checkbox" id="ctGuardar" checked> Guardar na ficha (Documentos processuais > ' + esc(pr.tese_sigla || pr.tese || 'tese') + ')</label></div>'
-      + '<div class="ct-sub" style="margin-top:8px">Sai só em Word nesta etapa (o PDF fica para depois).</div>'
       + '<div id="ctMsg"></div>'
-      + '<div class="ct-botoes">' + (S.admin ? '<button type="button" class="btn-secondary btn-secundario" id="ctTextos">Textos do contrato</button>' : '') + '<button type="button" class="btn-secondary btn-secundario" data-ct-fechar>Fechar</button><button type="button" class="btn-confirmar-bib btn-primario" id="ctGerar">Gerar o pacote em Word</button></div>');
+      + '<div class="ct-botoes">' + (S.admin ? '<button type="button" class="btn-secondary btn-secundario" id="ctTextos">Textos do contrato</button>' : '') + '<button type="button" class="btn-secondary btn-secundario" data-ct-fechar>Fechar</button><button type="button" class="btn-confirmar-bib btn-primario" id="ctGerar">Gerar o pacote</button></div>');
     S.temHerd = temHerd;
     var atualizarDocs = function(){
       var ch = $('ctTimbrado').value, ent = T.entidades[ch] || {}, box = $('ctDocs'), antes = {};
@@ -438,6 +442,10 @@ window.SagaContratos = (function(){
       $('ctDocsAviso').innerHTML = (docs.indexOf('declaracao_ciencia') >= 0 && semCiencia) ? '<div class="ct-aviso">A declaração de ciência da ANCREF fica de fora até o Dr. Victor mandar o texto (o administrador guarda em Textos do contrato).</div>' : '';
       $('ctVersao').disabled = !((S.timbrados || []).filter(function(t){ return t.chave === ch; })[0] || {}).arquivo_docx_impressao;
       if($('ctVersao').disabled) $('ctVersao').value = 'normal';
+      var tim = (S.timbrados || []).filter(function(t){ return t.chave === ch; })[0] || {}, fmt = $('ctFormato');
+      fmt.querySelectorAll('option').forEach(function(o){ o.disabled = o.value !== 'docx' && !tim.fundo_pdf; });
+      if(!tim.fundo_pdf) fmt.value = 'docx';
+      $('ctFormatoNota').textContent = tim.fundo_pdf ? '' : 'O PDF não está disponível: o timbrado ' + (tim.nome || '') + ' não tem o fundo em PDF guardado.';
       reparticao();
     };
     var reparticao = function(){
@@ -531,6 +539,7 @@ window.SagaContratos = (function(){
     }
     var pessoas = lerPessoas(), porParte = (document.querySelector('[name=ctModo]:checked') || {}).value === 'por_parte' && pessoas.length > 1;
     var lotes = porParte ? pessoas.map(function(p){ return [p]; }) : [pessoas];
+    var formato = $('ctFormato').value;
     var querGuardar = $('ctGuardar').checked, D = S.dados, pr = D.processo || {}, ps = D.pessoa || {};
     bt.disabled = true; bt.textContent = 'Gerando...';
     var linhas = [], todosAvisos = [];
@@ -543,18 +552,27 @@ window.SagaContratos = (function(){
         var r = await montarDocx(sp);
         var quem = lotes[i].length === 1 && lotes[i][0].d.nome ? lotes[i][0].d.nome : (ps.nome || 'cliente');
         var nome = SagaTimbrado.nomeArquivo('Contrato ' + (pr.tese_sigla || '') + ' - ' + quem + ' - ' + t.nome + (r.impressao ? ' (impressao)' : '')) + '.docx';
-        var tipo = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-        SagaTimbrado.baixar(r.bytes, nome, tipo);
         todosAvisos = todosAvisos.concat(r.avisos);
-        var linha = '<b>' + esc(nome) + '</b>: ' + esc(r.feitos.map(function(d){ return NOMES_DOC[d]; }).join(', ')) + (r.faltando ? ' · <b>' + r.faltando + '</b> dado(s) da ficha faltando (destacados em amarelo)' : '');
+        var arqs = [];
+        if(formato !== 'pdf') arqs.push({ bytes: r.bytes, nome: nome, tipo: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', td: 'word' });
+        if(formato !== 'docx'){
+          bt.textContent = 'Montando o PDF...';
+          var rp = await pdfDoWord(r.bytes, t, r.impressao, nome.replace(/\.docx$/, ''));
+          todosAvisos = todosAvisos.concat(rp.avisos);
+          arqs.push({ bytes: rp.bytes, nome: nome.replace(/\.docx$/, '.pdf'), tipo: 'application/pdf', td: 'pdf', paginas: rp.paginas });
+        }
+        arqs.forEach(function(a){ SagaTimbrado.baixar(a.bytes, a.nome, a.tipo); });
+        var linha = arqs.map(function(a){ return '<b>' + esc(a.nome) + '</b>' + (a.paginas ? ' (' + a.paginas + ' página' + (a.paginas > 1 ? 's' : '') + ')' : ''); }).join(' e ')
+          + ': ' + esc(r.feitos.map(function(d){ return NOMES_DOC[d]; }).join(', ')) + (r.faltando ? ' · <b>' + r.faltando + '</b> dado(s) da ficha faltando (destacados em amarelo)' : '');
         if(querGuardar){
           try{
             if(!pasta) pasta = await pastaDoContrato();
-            var docId = await guardar(r.bytes, nome, tipo, pasta);
+            var ids = [];
+            for(var a = 0; a < arqs.length; a++) ids.push(await guardar(arqs[a].bytes, arqs[a].nome, arqs[a].tipo, pasta, arqs[a].td));
             var rg = await sb().rpc('contrato_registrar', { p_processo_id: S.ctx.processoId, p_timbrado: ch, p_documentos: r.feitos, p_contratantes: lotes[i].length,
-              p_forma: sp.forma, p_documento_id: docId, p_faltando: r.faltando, p_versao_textos: S.versao });
+              p_forma: sp.forma, p_documento_id: ids[0], p_faltando: r.faltando, p_versao_textos: S.versao });
             linha += ' · guardado na ficha' + (rg.error ? ' (o registro no Registro de atividades falhou: ' + esc(erroTxt(rg.error)) + ')' : '');
-          }catch(e){ linha += '<div class="ct-erro" style="margin-top:6px"><b>Não guardou na ficha:</b> ' + esc(erroTxt(e)) + '. O Word foi baixado.</div>'; }
+          }catch(e){ linha += '<div class="ct-erro" style="margin-top:6px"><b>Não guardou na ficha:</b> ' + esc(erroTxt(e)) + '. O arquivo foi baixado.</div>'; }
         }
         linhas.push(linha);
       }
@@ -567,12 +585,52 @@ window.SagaContratos = (function(){
     bt.disabled = false; bt.textContent = txt;
   }
 
+  /* PDF: o mesmo Word, convertido aqui (sem o cabeçalho e o rodapé do Word), por cima do fundo em PDF do timbrado */
+  async function pdfDoWord(bytesDocx, t, imp, titulo){
+    var cam = imp && t.fundo_pdf_impressao ? t.fundo_pdf_impressao : t.fundo_pdf;
+    if(!cam) throw new Error('o timbrado ' + t.nome + ' não tem o fundo em PDF guardado; gere em Word');
+    var q = VERSAO ? '?v=' + VERSAO : '';
+    if(!window.SagaWordPdf) await carregarScript('saga_word_pdf.js' + q);
+    if(!window.PDFLib) await carregarScript('vendor/pdf-lib-1.17.1/pdf-lib.min.js');
+    if(!window.SagaWordPdf || !window.PDFLib) throw new Error('o conversor de PDF não carregou; atualize a página (F5)');
+    var zip = new window.PizZip(bytesDocx), d = zip.file('word/document.xml').asText();
+    zip.file('word/document.xml', d.replace(/<w:(header|footer)Reference\b[^>]*\/>/g, '').replace(/<w:titlePg\b[^>]*\/>/g, ''));
+    var conv = await SagaWordPdf.converter(zip.generate({ type: 'uint8array' }), { titulo: titulo });
+    var P = window.PDFLib, fundoBytes = await SagaTimbrado.arquivo(sb(), cam);
+    var out = await P.PDFDocument.create(), fundo = await P.PDFDocument.load(fundoBytes), corpo = await P.PDFDocument.load(conv.bytes);
+    out.setTitle(titulo || 'Contrato'); out.setCreator('SAGA ADV'); out.setProducer('SAGA ADV (pdf-lib)');
+    var n = corpo.getPageCount(), nf = fundo.getPageCount(), idx = [];
+    for(var i = 0; i < n; i++) idx.push(i === 0 ? 0 : Math.min(1, nf - 1));
+    var pags = await out.copyPages(fundo, idx), emb = await out.embedPages(corpo.getPages());
+    var cfg = t.config || {}, aj = +cfg.ajuste_topo || 0, pn = (cfg.fundo || {}).pagina_numero, nc = cfg.numero || {}, fNum = null;
+    if(pn && pn.x_direita != null){
+      try{
+        if(window.fontkit) out.registerFontkit(window.fontkit);
+        var arqF = (nc.fonte === 'garamond' || cfg.tipografia === 'garamond') ? 'EBGaramond-Regular.ttf' : 'OpenSans-Regular.ttf';
+        var rf = await fetch('vendor/fontes/' + arqF); if(!rf.ok) throw new Error('fonte ' + rf.status);
+        fNum = await out.embedFont(await rf.arrayBuffer(), { subset: true });
+      }catch(e){ fNum = await out.embedFont(P.StandardFonts.Helvetica); }
+    }
+    var cor = String(nc.cor || '000000').replace('#', ''), rgb = P.rgb(parseInt(cor.slice(0, 2), 16) / 255 || 0, parseInt(cor.slice(2, 4), 16) / 255 || 0, parseInt(cor.slice(4, 6), 16) / 255 || 0);
+    pags.forEach(function(pg, k){
+      out.addPage(pg);
+      var e = emb[k], esc2 = pg.getWidth() / e.width;
+      pg.drawPage(e, { x: 0, y: pg.getHeight() - e.height * esc2 - aj, width: e.width * esc2, height: e.height * esc2 });
+      if(fNum){
+        var tam = nc.tamanho || 9, txt = pn.formato === 'N' ? String(k + 1) : (k + 1) + ' / ' + n;
+        var wn = fNum.widthOfTextAtSize(txt, tam), dsc = fNum.heightAtSize(tam) - fNum.heightAtSize(tam, { descender: false });
+        pg.drawText(txt, { x: pn.x_direita - wn, y: pg.getHeight() - pn.base_caixa + dsc, size: tam, font: fNum, color: rgb });
+      }
+    });
+    return { bytes: await out.save(), paginas: n, avisos: (conv.avisos || []).map(function(a){ return 'PDF: ' + a; }) };
+  }
+
   async function pastaDoContrato(){
     var r = await sb().rpc('contrato_pasta', { p_processo_id: S.ctx.processoId });
     if(r.error) throw new Error('não achei a pasta Documentos processuais (' + erroTxt(r.error) + ')');
     return r.data || null;
   }
-  async function guardar(bytes, nome, tipo, pastaId){
+  async function guardar(bytes, nome, tipo, pastaId, td){
     var D = S.dados, pessoaId = (D.pessoa || {}).id || S.ctx.pessoaId, procId = S.ctx.processoId;
     var perfil = window.sagaPerfil ? await window.sagaPerfil() : null, uid = perfil && perfil.id;
     if(!uid){
@@ -586,7 +644,7 @@ window.SagaContratos = (function(){
     var up = await sb().storage.from(BUCKET).upload(caminho, new Blob([bytes], { type: tipo }), { contentType: tipo });
     if(up.error) throw new Error('o envio do arquivo falhou (' + erroTxt(up.error) + ')');
     var ins = await sb().from('documentos').insert({ processo_id: procId, pessoa_id: pessoaId, usuario_id: uid, nome_arquivo: nome, caminho_storage: caminho,
-      tipo_documento: 'word', tamanho_bytes: bytes.length, pasta_id: pastaId, visivel_portal_cliente: false, excluido_logico: false }).select('id').single();
+      tipo_documento: td || 'word', tamanho_bytes: bytes.length, pasta_id: pastaId, visivel_portal_cliente: false, excluido_logico: false }).select('id').single();
     if(ins.error){
       var rm = await sb().storage.from(BUCKET).remove([caminho]);
       throw new Error(erroTxt(ins.error) + (rm.error ? ' (e o arquivo enviado ficou solto: avise o administrador)' : ''));

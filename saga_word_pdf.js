@@ -6,7 +6,7 @@
      Calibri → Carlito · Cambria → Caladea · Arial/Helvetica → Liberation Sans · Times New Roman → Liberation Serif
      Garamond → EB Garamond · Segoe UI, Verdana, Tahoma e outras sem serifa → Open Sans · outras com serifa → Liberation Serif
    Converte: parágrafos (alinhamento, recuos, espaçamento, entrelinhas), negrito, itálico, sublinhado, tachado,
-   cores, marca-texto, tamanhos, sobrescrito, listas numeradas e com marcador, tabelas (larguras, bordas, fundo,
+   cores, marca-texto, bordas de cima e de baixo do parágrafo (o fio sob os títulos), tamanhos, sobrescrito, listas numeradas e com marcador, tabelas (larguras, bordas, fundo,
    células mescladas na horizontal), imagens (no texto e soltas), quebras de página, cabeçalho e rodapé (com o
    número da página) e o tamanho/margens da página.
    NÃO converte (vira aviso, sempre à vista): caixas de texto, formas, gráficos, equações, comentários, controle
@@ -94,6 +94,7 @@ function lerPPr(p,o){
   if((e=filho(p,'contextualSpacing')))o.contextual=liga(e);
   if((e=filho(p,'numPr'))){var ni=filho(e,'numId'),il=filho(e,'ilvl');o.num={id:ni?at(ni,'val'):null,nivel:il?num(at(il,'val'),0):0};}
   if((e=filho(p,'shd'))){var f=at(e,'fill');if(f&&f!=='auto')o.fundo=f;}
+  if((e=filho(p,'pBdr'))){['top','bottom'].forEach(function(k){var b=filho(e,k);if(b){var v=at(b,'val');o[k==='top'?'bordaCima':'bordaBaixo']=(v&&v!=='nil'&&v!=='none')?{w:Math.max(0.25,num(at(b,'sz'),4)/8),cor:at(b,'color'),esp:num(at(b,'space'),1)}:null;}});}
   if((e=filho(p,'tabs'))){o.tabs=filhos(e,'tab').filter(function(t){return at(t,'val')!=='clear';}).map(function(t){return {pos:num(at(t,'pos'),0)/20,tipo:at(t,'val')||'left',lider:at(t,'leader')};}).sort(function(a,b){return a.pos-b.pos;});}
   return o;
 }
@@ -539,6 +540,8 @@ async function converter(entrada,op){
     if(ctx.paginada&&ctx.y<=ctx.topo+0.5&&ctx.paginaN&&ctx.paginaN()>1)espAntes=0; // no alto de uma página nova o "antes" não conta
     ctx.y+=espAntes;
     var flu=par.flutuantes||[];
+    var bx1=ctx.x0+(pp.esq||0),bx2=ctx.x0+ctx.larg-(pp.dir||0);
+    if(pp.bordaCima&&ctx.cmds){ctx.cmds().push({tipo:'linha',x1:bx1,x2:bx2,y:ctx.y,esp:pp.bordaCima.w,cor:pp.bordaCima.cor});ctx.y+=pp.bordaCima.esp+pp.bordaCima.w;} // o Word reserva o espaço do fio
     var yIniPar=ctx.y;
     for(var i=0;i<linhas.length;i++){
       var l=linhas[i];
@@ -549,6 +552,7 @@ async function converter(entrada,op){
       ctx.y+=l.h;
       if(l.fim==='pagina'&&ctx.paginada)ctx.nova();
     }
+    if(pp.bordaBaixo&&ctx.cmds){ctx.cmds().push({tipo:'linha',x1:bx1,x2:bx2,y:ctx.y+pp.bordaBaixo.esp,esp:pp.bordaBaixo.w,cor:pp.bordaBaixo.cor});ctx.y+=pp.bordaBaixo.esp+pp.bordaBaixo.w;}
     // imagens soltas (ancoradas)
     for(var k=0;k<flu.length;k++){
       var im=flu[k],em=await imagem(im);if(!em)continue;
