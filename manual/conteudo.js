@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.67",
+  versao: "3.68",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.68", data: "24/12/2026", mudou: "Saga IA, etapa 2: **mudanças do dia a dia com o cartão Confirmar / Cancelar** (tarefas, intimações, agenda, anotações, situação e campos do processo, etiquetas, listas, dados do cliente, notas); nunca exclui, não mexe em dinheiro e não manda nada para fora; item no menu Meu dia." },
     { versao: "3.67", data: "24/12/2026", mudou: "Capítulo Captação > **Processos achados pelo robô**: print novo no sistema simulado, com as abas, a faixa do robô, os filtros, o aviso de achado pelo nome de um parente e os botões É este / Não é." },
     { versao: "3.66", data: "24/12/2026", mudou: "Ficha: novo **Gerar contrato** (rol de documentos, contrato de honorários, procuração e declaração de herdeiros no papel timbrado, com os dados da ficha) e a tela **Textos do contrato** do administrador. Permissão nova **Contratos** no Painel de permissões." },
     { versao: "3.65", data: "24/12/2026", mudou: "Capítulo Captação > parte nova **Processos achados pelo robô (no lugar do Escavador)**: busca também pelo nome dos herdeiros e parentes, aba **Processos novos de clientes** do Jurídico (\"É do cliente\" cria a tarefa de cadastrar) e acompanhamento no CNJ do número confirmado." },
@@ -1306,10 +1307,12 @@ window.SAGA_MANUAL = {
         { id: "saga-ia", titulo: "Saga IA: conversar com a inteligência artificial dentro do SAGA",
           quando: "Para perguntar sobre clientes, processos, intimações, tarefas e agenda em português normal, sem sair do SAGA. Na fase de teste, só quem tem a permissão **Usar o Saga IA** (o Dr. Victor e a Hevelyn).",
           passos: [
-            "Abra a tela **Saga IA** (endereço saga_ia.html; o item no menu Meu dia entra em seguida).",
+            "No menu, abra **Meu dia > Saga IA**.",
             "Escreva a pergunta embaixo e aperte **Enter** (Shift+Enter pula linha) ou [[Enviar]]. A resposta aparece aos poucos; enquanto ela consulta o sistema, aparece \"Consultando no SAGA: ...\".",
             "Embaixo de cada resposta, a linha **Consultei** diz o que ela olhou no SAGA (intimações, ficha, agenda...).",
-            "Ela consulta **com o seu login**: só vê o que você já vê. Nesta primeira etapa ela **só consulta**: não cria, não muda e não apaga nada.",
+            "Ela consulta **com o seu login**: só vê o que você já vê.",
+            "**Mudanças:** peça em português normal (ex.: \"crie uma tarefa para a Dra. Hevelyn ligar para a cliente VMM-01234 até segunda\"). Antes de mudar qualquer coisa aparece o cartão **Pedido de mudança**, com a frase do que vai mudar e os detalhes. Só muda se você clicar em [[Confirmar]]; em [[Cancelar]] nada muda. Escreveu outra coisa sem decidir? O cartão vence e nada muda. Depois de confirmar, ela faz a mudança com o seu login (as mesmas permissões e travas da tela) e diz o que fez; se o SAGA recusar, aparece o motivo.",
+            "O que ela muda: tarefas, intimações, agenda e retorno, anotação no processo, situação, campos e etiquetas do processo, listas, dados do cliente, notas e aviso aos colegas. Ela **nunca exclui** nada, não mexe em dinheiro, não manda nada para fora do SAGA e não mexe em permissões. Cada mudança fica no Registro de atividades com a marca **Saga IA**.",
             "As conversas ficam na coluna da esquerda: [[+ Nova conversa]], busca, [[Renomear]], [[Arquivar]] e **Ver arquivadas**. Ninguém vê as suas conversas.",
             "Embaixo da caixa de escrever: o **gasto de hoje** (cada colaborador tem limite por dia; o administrador não) e o modelo em uso.",
             "Administrador: [[Configurar]] (guardar a chave da API, modelo, limite por dia, teto do mês, cotação do dólar, ligar e desligar) e [[Uso e gastos]] (perguntas, custo em dólar e em reais, por pessoa, por dia, por modelo e os erros)."
