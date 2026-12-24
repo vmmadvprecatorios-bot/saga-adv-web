@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612240203"></script>
+<script src="saga_guard.js?v=202612240444"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -96,7 +96,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
 @media(max-width:760px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.modelo-grade{grid-template-columns:1fr}.modelo-lista{flex-direction:row;overflow-x:auto;max-height:none}.modelo-lista button{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612240203">
+<link rel="stylesheet" href="saga_tema.css?v=202612240444">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -107,7 +107,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
   <div class="page-head">
     <div>
       <h1>Cartas</h1>
-      <p>Cada endereço enviado pela ficha aparece em uma linha. Em Localização, use o ícone de carta para enviar um endereço à lista. Marque as linhas que quiser imprimir e escolha o que vai nas etiquetas. Cada carta usa o modelo do tipo de ação.</p>
+      <p>Em <b>Lotes por tese</b>, monte um lote numerado com os clientes de uma tese e imprima por faixa (carta, informativo e espelho), com as etiquetas na mesma ordem. Em <b>Todas as cartas</b> ficam todas as linhas, inclusive os endereços enviados pela ficha (Localização &gt; ícone de carta).</p>
     </div>
     <div class="botoes">
       <button class="btn" type="button" id="btnModelos" hidden>Modelos de carta</button>
@@ -176,16 +176,19 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612240203"></script>
-<script src="saga_texto.js?v=202612240203"></script>
-<script src="saga_pdf.js?v=202612240203"></script>
+<script src="saga_ui.js?v=202612240444"></script>
+<script src="saga_texto.js?v=202612240444"></script>
+<script src="saga_pdf.js?v=202612240444"></script>
+<script src="saga_paginacao.js?v=202612240444"></script>
+<script src="saga_timbrado.js?v=202612240444"></script>
+<script src="saga_cartas_lotes.js?v=202612240444"></script>
 <script>
 /* =====================================================================
    SAGA · Cartas (T102): fila de cartas (cartas_fila, bloco 103), etiquetas e cartas por modelo do tipo de ação
    ===================================================================== */
-var C={linhas:[],status:'a_enviar',tese:'',busca:'',sel:{},teses:[],modelos:[],admin:false,colTrf:null,colOrig:null,modAtual:null};
+var C={linhas:[],status:'a_enviar',tese:'',lote:'',lotesNome:{},etqLista:null,busca:'',sel:{},teses:[],modelos:[],admin:false,colTrf:null,colOrig:null,modAtual:null};
 var STATUS=[['a_enviar','A enviar','#d97706'],['impressa','Impressas','#2563eb'],['enviada','Enviadas','#16a34a'],['devolvida','Devolvidas','#e5484d'],['respondida','Respondidas','#7c3aed'],['cancelada','Fora da lista','#8a94a8'],['todas','Todas','#8a94a8']];
-var NOME_ST={a_enviar:'A enviar',impressa:'Impressa',enviada:'Enviada',devolvida:'Devolvida',respondida:'Respondida',cancelada:'Fora da lista'};
+var NOME_ST={a_enviar:'A enviar',impressa:'Impressa · pronta para envio',enviada:'Enviada',devolvida:'Devolvida',respondida:'Respondida',cancelada:'Fora da lista'};
 function $(id){return document.getElementById(id);}
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function toast(msg,tipo){var w=$('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},4500);}
@@ -212,12 +215,13 @@ function dadosDe(l){
     tribunal:trf,tribunal_extenso:tribunalExtenso(trf),tipo_acao:(p.tese||{}).nome||'',tese_id:p.tese_id||null,valor:moeda(p.valor_precatorio_origem),
     rua:ruaNum,complemento:l.complemento||'',bairro:l.bairro||'',cidade:l.cidade||'',uf:l.uf||'',cep:cepFmt(l.cep),
     endereco:[ruaNum,l.complemento,l.bairro,[l.cidade,l.uf].filter(Boolean).join('/'),l.cep?'CEP '+cepFmt(l.cep):''].filter(Boolean).join(' - '),
+    num_lote:l.num_lote?('nº '+l.num_lote+((C.lotesNome||{})[l.lote_id]?' · '+C.lotesNome[l.lote_id]:'')):'',
     data_hoje:hojeExtenso(),escritorio:(window.SagaPdf&&SagaPdf.nomeEscritorio())||'Victor Morais Advocacia'
   };
 }
 async function carregar(animar){
   if(!animar)$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Carregando…</td></tr>';
-  var r=await _sb.from('cartas_fila').select('id,status,destinatario,logradouro,numero,complemento,bairro,cidade,uf,cep,criado_em,impressa_em,enviada_em,pessoa_id,processo_id,contato_id,pessoa:pessoas(id,nome_completo,cpf),processo:processos(id,numero_processo_cnj,valor_precatorio_origem,campos,tese_id,tese:teses(id,nome))').order('criado_em',{ascending:false}).limit(5000);
+  var r=await _sb.from('cartas_fila').select('id,status,lote_id,num_lote,origem_endereco,destinatario,logradouro,numero,complemento,bairro,cidade,uf,cep,criado_em,impressa_em,enviada_em,pessoa_id,processo_id,contato_id,pessoa:pessoas(id,nome_completo,cpf),processo:processos(id,numero_processo_cnj,valor_precatorio_origem,campos,tese_id,tese:teses(id,nome))').order('criado_em',{ascending:false}).limit(5000);
   if(r.error){$('tbCartas').innerHTML='<tr><td colspan="11" class="vazio">Não foi possível carregar a lista de cartas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';return;}
   C.linhas=r.data||[];
   var tes={};C.linhas.forEach(function(l){var t=l.processo&&l.processo.tese;if(t)tes[t.id]=t.nome;});
@@ -231,10 +235,11 @@ function filtradas(){
   return C.linhas.filter(function(l){
     if(C.status!=='todas'&&l.status!==C.status)return false;
     if(C.tese&&!(l.processo&&l.processo.tese_id===C.tese))return false;
+    if(C.lote&&l.lote_id!==C.lote)return false;
     if(b){var d=dadosDe(l),txt=norm([d.nome,d.cliente,d.cidade,d.uf,d.bairro,d.rua,d.processo,d.tipo_acao].join(' '));
       if(txt.indexOf(b)<0&&!(bd.length>=3&&(dig(l.cep).indexOf(bd)>=0||dig((l.pessoa||{}).cpf).indexOf(bd)>=0||dig(d.processo).indexOf(bd)>=0)))return false;}
     return true;
-  });
+  }).sort(function(a,b){return C.lote?(a.num_lote||0)-(b.num_lote||0):0;});
 }
 function desenharPills(){
   var cont={};C.linhas.forEach(function(l){cont[l.status]=(cont[l.status]||0)+1;});
@@ -271,7 +276,7 @@ async function desenhar(animar){
       '<td class="quebra">'+esc(d.rua)+(d.complemento?'<small>'+esc(d.complemento)+'</small>':'')+(d.bairro?'<small>'+esc(d.bairro)+'</small>':'')+'</td>'+
       '<td>'+esc([d.cidade,d.uf].filter(Boolean).join(' / ')||'Não informado')+'</td><td>'+esc(d.cep||'Não informado')+'</td>'+
       '<td><span class="st" style="--c:'+cor+'"><i></i><select data-st-linha="'+l.id+'" aria-label="Situação">'+Object.keys(NOME_ST).map(function(k){return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+NOME_ST[k]+'</option>';}).join('')+'</select></span></td>'+
-      '<td>'+dataBR(l.criado_em)+(l.enviada_em?'<small>enviada '+dataBR(l.enviada_em)+'</small>':l.impressa_em?'<small>impressa '+dataBR(l.impressa_em)+'</small>':'')+'</td></tr>';
+      '<td>'+dataBR(l.criado_em)+(l.num_lote?'<small>'+esc((C.lotesNome||{})[l.lote_id]||'Lote')+' · nº '+l.num_lote+'</small>':'')+(l.enviada_em?'<small>enviada '+dataBR(l.enviada_em)+'</small>':l.impressa_em?'<small>impressa '+dataBR(l.impressa_em)+'</small>':'')+'</td></tr>';
   }).join('');
   if(mover&&!window.sagaMq().matches)tb.querySelectorAll('tr[data-id]').forEach(function(linha){
     if(!anteriores.has(linha.dataset.id))linha.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,.78,.25,1)'});
@@ -296,12 +301,13 @@ async function mudarStatus(ids,st){
 }
 
 /* ----- etiquetas ----- */
-var CAMPOS_ETQ=[['nome','Nome do destinatário',true],['rua','Rua e número',true],['complemento','Complemento',true],['bairro','Bairro',true],['cidade_uf','Cidade / UF',true],['cep','CEP',true],['tipo_acao','Tipo de ação',false],['processo','Número do processo',false],['cpf','CPF (com asteriscos)',false]];
+var CAMPOS_ETQ=[['nome','Nome do destinatário',true],['rua','Rua e número',true],['complemento','Complemento',true],['bairro','Bairro',true],['cidade_uf','Cidade / UF',true],['cep','CEP',true],['tipo_acao','Tipo de ação',false],['processo','Número do processo',false],['cpf','CPF (com asteriscos)',false],['num_lote','Número no lote (para conferir com a carta)',false]];
 var FORMATOS=[
   {id:'a4_3',nome:'Folha A4 · 3 colunas',det:'Pimaco 6180 / 6280 (30 por folha, 66,7 × 25,4 mm)',cols:3,larg:66.7,alt:25.4,mTopo:12.7,mEsq:4.8,gap:3.2,porFolha:30,fonte:8},
   {id:'a4_2',nome:'Folha A4 · 2 colunas',det:'Pimaco 6181 / 6281 (20 por folha, 101,6 × 25,4 mm)',cols:2,larg:101.6,alt:25.4,mTopo:12.7,mEsq:4,gap:4.8,porFolha:20,fonte:9},
   {id:'a4_14',nome:'Folha A4 · 2 colunas grandes',det:'Pimaco 6183 / 6283 (14 por folha, 101,6 × 38,1 mm)',cols:2,larg:101.6,alt:38.1,mTopo:15.1,mEsq:4,gap:4.8,porFolha:14,fonte:10},
   {id:'rolo62',nome:'Brother · rolo 62 mm',det:'Uma etiqueta por página (62 × 29 mm)',rolo:true,larg:62,alt:29,fonte:7.5},
+  {id:'rolo29x90',nome:'Brother · 29 × 90 mm',det:'DK-11201 (etiqueta de endereço), uma por página',rolo:true,larg:90,alt:29,fonte:7.5},
   {id:'rolo62x100',nome:'Brother · 62 × 100 mm',det:'Uma etiqueta grande por página',rolo:true,larg:100,alt:62,fonte:10.5}
 ];
 function lerPrefEtq(){try{return JSON.parse(localStorage.getItem('saga-cartas-etq')||'null')||{};}catch(e){return {};}}
@@ -314,6 +320,7 @@ function linhasEtq(d,campos){
     else if(k==='tipo_acao'){if(d.tipo_acao)L.push('Ref.: '+esc(d.tipo_acao));}
     else if(k==='processo'){if(d.processo)L.push('Proc. '+esc(d.processo));}
     else if(k==='cpf'){if(d.cpf)L.push('CPF '+esc(d.cpf));}
+    else if(k==='num_lote'){if(d.num_lote)L.push('<small>'+esc(d.num_lote)+'</small>');}
     else if(d[k])L.push(esc(d[k]));
   });
   return L.join('<br>');
@@ -325,11 +332,13 @@ function abrirEtiquetas(){
   previaEtq();abrir('moEtq');
 }
 function camposEscolhidos(){return Array.prototype.map.call(document.querySelectorAll('#etqCampos input:checked'),function(i){return i.value;});}
-function previaEtq(){var s=selecionadas();$('etqPrevia').innerHTML=s.length?linhasEtq(dadosDe(s[0]),camposEscolhidos()):'';}
+function listaEtq(){return C.etqLista||selecionadas();}
+function dadosEtq(l){return C.etqLista&&C.etqDados?C.etqDados(l):dadosDe(l);}
+function previaEtq(){var s=listaEtq();$('etqPrevia').innerHTML=s.length?linhasEtq(dadosEtq(s[0]),camposEscolhidos()):'';}
 function imprimirEtiquetas(){
   var campos=camposEscolhidos(),fid=(document.querySelector('input[name="etqFormato"]:checked')||{}).value||'a4_3',f=FORMATOS.find(function(x){return x.id===fid;});
   try{localStorage.setItem('saga-cartas-etq',JSON.stringify({campos:campos,formato:fid}));}catch(e){}
-  var itens=selecionadas().map(function(l){return linhasEtq(dadosDe(l),campos);});
+  var doLote=!!C.etqLista,itens=listaEtq().map(function(l){return linhasEtq(dadosEtq(l),campos);});
   var css,html;
   if(f.rolo){
     css='@page{size:'+f.larg+'mm '+f.alt+'mm;margin:0}body{font-family:Arial,sans-serif;color:#000}.e{width:'+f.larg+'mm;height:'+f.alt+'mm;padding:2.5mm 3mm;overflow:hidden;font-size:'+f.fonte+'pt;line-height:1.25;break-after:page;display:flex;flex-direction:column;justify-content:center}.e:last-child{break-after:auto}';
@@ -340,7 +349,9 @@ function imprimirEtiquetas(){
   }
   SagaPdf.imprimir({cru:true,css:css,paginas:[html],arquivo:'Etiquetas - '+itens.length+' cartas'});
   fechar('moEtq');
-  perguntarImpressas();
+  C.etqLista=null;
+  if(!doLote)perguntarImpressas();
+  else toast('Etiquetas na mesma ordem do lote. Depois de imprimir as cartas, use "Confirmar" no cartão do lote.','success');
 }
 async function perguntarImpressas(){
   var ids=selecionadas().filter(function(l){return l.status==='a_enviar';}).map(function(l){return l.id;});if(!ids.length)return;
@@ -441,7 +452,8 @@ function ligar(){
   document.querySelectorAll('[data-fechar]').forEach(function(b){b.addEventListener('click',function(){fechar(b.dataset.fechar);});});
   document.querySelectorAll('.mo').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)fechar(m.id);});});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.mo.aberto').forEach(function(m){fechar(m.id);});});
-  document.addEventListener('saga-atualizar',carregar);
+  document.addEventListener('saga-atualizar',function(){carregar();if(window.SagaCartasLotes)SagaCartasLotes.atualizar();});
+  $('moEtq').addEventListener('click',function(e){if(e.target===this||e.target.closest('[data-fechar]'))C.etqLista=null;});
 }
 async function init(){
   ligar();
@@ -450,6 +462,7 @@ async function init(){
   var res=await Promise.all([_sb.rpc('eh_admin_sistema'),_sb.from('lista_colunas').select('id,nome,chave,opcoes')]);
   C.admin=res[0].data===true;if(C.admin)$('btnModelos').hidden=false;
   var cols=res[1].data||[];C.colTrf=cols.find(function(c){return /^trf/i.test(norm(c.nome).replace(/[^a-z]/g,''));})||null;C.colOrig=cols.find(function(c){return c.chave==='captacao.processo_originario';})||null;
+  if(window.SagaCartasLotes)SagaCartasLotes.iniciar();
   await carregarModelos();
   await carregar();
 }

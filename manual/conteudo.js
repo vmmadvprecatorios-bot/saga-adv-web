@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.60",
-  data: "22/12/2026",
+  versao: "3.66",
+  data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,12 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.66", data: "24/12/2026", mudou: "Ficha: novo **Gerar contrato** (rol de documentos, contrato de honorários, procuração e declaração de herdeiros no papel timbrado, com os dados da ficha) e a tela **Textos do contrato** do administrador. Permissão nova **Contratos** no Painel de permissões." },
+    { versao: "3.65", data: "24/12/2026", mudou: "Capítulo Captação > parte nova **Processos achados pelo robô (no lugar do Escavador)**: busca também pelo nome dos herdeiros e parentes, aba **Processos novos de clientes** do Jurídico (\"É do cliente\" cria a tarefa de cadastrar) e acompanhamento no CNJ do número confirmado." },
+    { versao: "3.64", data: "24/12/2026", mudou: "**Passo a passo da tese** na ficha: cada tese tem o seu roteiro de passos (PSS e um roteiro geral para começar), marcado na ficha com quem e quando; o passo atual e há quantos dias o processo está nele; janela **Onde estão os processos desta tese** (quantos em cada passo, parados há mais de N dias, por responsável); **Organizar o passo a passo** (só o administrador)." },
+    { versao: "3.63", data: "24/12/2026", mudou: "Capítulo Cartas, buscas, teses, perfis e PDF: parte nova **Cartas por lote** (montar o lote da tese, imprimir do nº N ao nº M com carta, informativo e espelho, etiquetas na mesma ordem e confirmar). Print novo no sistema simulado." },
+    { versao: "3.62", data: "24/12/2026", mudou: "Capítulo Comunicação: parte nova **Saga IA** (conversar com a inteligência artificial dentro do SAGA, com o seu login e só consultando; conversas, gasto do dia, Configurar e Uso e gastos do administrador)." },
+    { versao: "3.61", data: "24/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: no modo claro, o cabeçalho, as linhas zebradas, a moldura e a linha do total ficam nos **tons da cor do tema** escolhida (no Azul, tons de azul), como já era no escuro. Prints novos do Jurídico e da Captação." },
     { versao: "3.60", data: "22/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: o cabeçalho das colunas fica fixo e mais escuro que as linhas ao rolar, as linhas são zebradas e a caixinha do cabeçalho marca todas. **Busca do alto**: os botões de copiar e de abrir no tribunal em cada resultado. Prints novos no sistema simulado (busca do alto, lista da Captação e lista do Jurídico)." },
     { versao: "3.59", data: "22/12/2026", mudou: "Capítulo Primeiros passos > **Entrar no sistema** refeito com a tela de entrada nova: [[Entrar com o Google]] em cima e a parte **Entrar com e-mail e senha** que abre ao clicar (com **Manter conectado** e **Esqueci a senha** dentro); quem pode entrar pelo Google. Print novo no sistema simulado." },
     { versao: "3.58", data: "22/12/2026", mudou: "Capítulo Financeiro: parte nova **Filtrar por escritório e tipo de ação** (menus **Escritório** e **Tipo de ação** com várias escolhas, coluna de cada escritório, totais do filtro, páginas e [[Limpar filtros]]) e o valor esperado pelos **honorários totais** em R$ quando estão preenchidos. Print novo no sistema simulado." },
@@ -465,7 +471,7 @@ window.SAGA_MANUAL = {
             "**Filtrar**: clique no título de uma coluna. Coluna de valor filtra por faixa (de / até), coluna de data por período (Hoje, Esta semana, Mês passado...); a lista de valores exatos fica embaixo.",
             "**Editar**: dê dois cliques na célula, mude e aperte Enter. Para repetir o valor de cima nas linhas de baixo, selecione as células com Shift e use [[Ctrl+D]] (ou o botão **Copiar o de cima**).",
             "**Colunas**: esconda, mude a ordem e a largura. **Visões**: salve um jeito de ver a lista (filtros + colunas) para usar de novo.",
-            "**Rolar**: o **cabeçalho das colunas fica sempre à vista**, mais escuro que as linhas, como no Excel. As linhas são **zebradas** (uma mais clara, a seguinte mais escura) para não perder a linha de vista.",
+            "**Rolar**: o **cabeçalho das colunas fica sempre à vista**, mais escuro que as linhas, como no Excel. As linhas são **zebradas** (uma mais clara, a seguinte mais escura) para não perder a linha de vista. As cores saem da **cor do tema** que a pessoa escolheu, no claro e no escuro.",
             "**Exportar Excel**: baixa a lista como está na tela.",
             "**Marcar linhas** (caixinha à esquerda; a do **cabeçalho** marca todas as da página): a barra de baixo traz [[Alterar…]] (põe o mesmo valor numa coluna em todas as marcadas; só quem edita processos), [[Exportar marcados]] (Excel só delas) e, para o administrador, Excluir marcados. No Alterar… o valor começa sem escolha; **deixar vazio** é uma opção à parte e pede confirmação. Se algum não puder ser alterado, a janela fica aberta com a lista (cliente, código e o motivo).",
             "**Captador**: [[Sem captador]] mostra os cartões sem captador com login no SAGA (o captador conta no prêmio e não é distribuído sozinho): o Dr. Victor ou a Hevelyn escolhem o captador na própria célula ou em Distribuir fichas, e o cartão sai da lista. O nome que vinha da planilha antiga fica na coluna **Captador anterior (planilha)**.",
@@ -502,6 +508,21 @@ window.SAGA_MANUAL = {
           img: "novo_processo",
           marcas: ["Cliente (procure antes de cadastrar, para não repetir).", "Número do processo, se já houver.", "De onde veio o cliente (rede social, campanha ou indicação)."],
           atencao: ["Antes de cadastrar, procure o CPF na busca do alto: o cliente pode já existir com outro processo.", "Mesmo CPF: o SAGA não deixa criar outra ficha. Use a ficha que já existe.", "Ficha separada de propósito só com o motivo escrito: ele fica no Registro de atividades e a ficha mostra a etiqueta \"Ficha separada de propósito\".", "A mesma janela aparece em \"Nova pessoa\" da ficha, nas partes do processo (herdeiros) e no \"Incorporar\" das Intimações."]
+        },
+        { id: "achados", titulo: "Processos achados pelo robô (no lugar do Escavador)",
+          quando: "Para conferir os números de processo que o robô achou nas publicações públicas, nos cartões sem número e nos clientes do Jurídico.",
+          passos: [
+            "Na **Captação**, clique em [[Processos achados]] (o número ao lado diz quantos esperam a sua conferência). A janela também abre pela **Saúde do sistema**.",
+            "**Como o robô trabalha**: toda noite, das 22h às 6h, ele procura nas publicações do CNJ (pelo nome) e nos precatórios e RPVs do TRF5 (pelo CPF). Não usa senha de tribunal e não passa por nenhuma trava de site.",
+            "**Cartões da Captação sem número**: ele procura pelo nome do cliente e também pelo nome dos **herdeiros e partes** do processo e dos **filhos, cônjuge e netos** cadastrados na Localização. Quando o achado veio pelo nome de um parente, o cartão avisa **\"Achado pelo nome de...\"**: confira se o processo é mesmo deste caso.",
+            "Em cada achado: **Seguro** = o CPF do cliente está no texto; **A conferir** = só o nome bate. Leia o trecho, abra a publicação se precisar e clique em [[É este]] (grava o número no cartão, só se ele estiver vazio) ou [[Não é]] (escreva o motivo: homônimo, outro CPF, outra tese...). Errou no \"Não é\"? Use [[Voltar a conferir]].",
+            "Número confirmado com \"É este\" passa a ter os **andamentos acompanhados no CNJ**, uma vez por mês.",
+            "Aba [[Processos novos de clientes]]: uma vez por mês o robô procura, pelo nome de cada cliente ativo do **Jurídico**, processos da Justiça Federal cujo número **ainda não está no SAGA** (nem como processo, nem como recurso). Quem cuida do processo recebe o aviso no sino.",
+            "Nesses achados, [[É do cliente]] **não cadastra nada sozinho**: cria a tarefa **\"Cadastrar processo achado\"** para o responsável, que cadastra como processo novo ou como recurso do processo de origem. [[Não é]] pede o motivo, como nos outros.",
+            "**Faixa do robô** (no alto da janela): verde = buscando normalmente; amarelo = em pausa ou com erro passageiro (ele tenta de novo sozinho); vermelho = cartão com erro em 3 buscas seguidas (o administrador recebe o aviso no sino). Ali também aparecem as filas da Captação e dos clientes do Jurídico.",
+            "Na **ficha**, o quadro **Processos achados nas fontes públicas** mostra os achados daquele processo, com os mesmos botões, e [[Buscar processos deste cliente]] põe o cartão na frente da fila.",
+            "Aba [[Comparar com o Escavador]]: enquanto o Escavador ainda estiver contratado, registre ali o que ele achou para um cartão, para comparar com o robô."
+          ]
         },
         { id: "planilhas", titulo: "Importar planilha e distribuir fichas",
           quando: "Quando chega uma lista nova de possíveis clientes ou é preciso dividir a lista entre a equipe.",
@@ -657,6 +678,20 @@ window.SAGA_MANUAL = {
           img: "ficha_comentarios",
           marcas: ["Mencionar colega (@).", "Comentar.", "Marcar atendimento com o cliente."]
         },
+        { id: "passo_a_passo", titulo: "Passo a passo da tese",
+          quando: "Para marcar em que passo o processo está (documentos, cálculo, petição, citação, sentença...) e ver quais processos da tese estão parados.",
+          passos: [
+            "No bloco **Listas de verificação** da ficha, o quadro **Passo a passo da tese** mostra o roteiro da tese do processo aberto (se a tese ainda não tem roteiro próprio, aparece o **roteiro geral**).",
+            "Clique no quadradinho do passo quando ele estiver feito. Fica guardado quem marcou e quando. Não precisa seguir a ordem.",
+            "O **passo atual** é o primeiro ainda sem marca; ao lado aparece há quantos dias o processo está nele (em amarelo a partir de 60 dias).",
+            "Depois de marcar, [[+ Registrar o próximo passo]] abre a janela do próximo passo (opcional), como no comentário.",
+            "Marcou por engano? Clique de novo e confirme [[Desmarcar]]. O desmarcado continua no histórico.",
+            "Processo no Jurídico: só o Dr. Victor e a Hevelyn marcam. Os outros veem o passo a passo, sem marcar.",
+            "[[Onde estão os processos desta tese]] abre a janela com quantos processos estão em cada passo, quantos estão parados há mais de N dias (você escolhe o número) e por responsável. Clique numa linha para ver os processos; o código abre a ficha.",
+            "Só o administrador: [[Organizar o passo a passo]] cria, renomeia, muda a ordem (▲▼) e tira passos (tirar só esconde; volta por **Ver os tirados da lista**). Para uma tese sem roteiro próprio, [[Criar o roteiro próprio]] começa com uma cópia do roteiro geral.",
+            "As listas de verificação livres continuam embaixo, em **Outras listas**."
+          ]
+        },
         { id: "pastas", titulo: "Pastas do cliente: criar só as que você quer",
           quando: "Para organizar os documentos do cliente em pastas (pessoais, petições, relatórios...).",
           passos: [
@@ -710,6 +745,20 @@ window.SAGA_MANUAL = {
             "Clique em [[Baixar Word]] ou [[Baixar PDF]]. O que faltar sai **destacado** (amarelo no Word, laranja no PDF, entre colchetes) para completar. A petição vai para a pasta **Petições** do cliente e fica no Registro de atividades."
           ],
           atencao: ["O que o leitor tira da imagem pode ter erro de leitura: confira cada número.", "O texto lido de um documento da pasta fica guardado no SAGA (não precisa ler de novo) e a Renata usa essa leitura nas petições dela. O CPF lido nunca vale: vale sempre o da ficha."]
+        },
+        { id: "contrato", titulo: "Gerar contrato pela ficha (rol, contrato e procuração)",
+          quando: "Para gerar o pacote de contratação de um cliente já cadastrado (Jurídico, Captação ou quem o administrador liberar em Painel de permissões > Contratos).",
+          passos: [
+            "Na ficha, abra a aba do processo e clique em [[Gerar contrato]] (ao lado de \"Fazer petição\").",
+            "Confira o **Papel timbrado**: VMM é o padrão; Sarmento já vem escolhido quando o cliente veio do parceiro; ANCREF só quando o Dr. Victor pede (o SAGA pergunta antes de gerar).",
+            "Confira o **Tipo de ação** (completa a frase \"medidas cabíveis para a ...\"). Sem ele, o contrato sai com o espaço destacado.",
+            "Escolha a **Forma de pagamento**. O percentual vem do Financeiro do processo e o SAGA escreve por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
+            "Em **Quem assina**, marque as pessoas. Titular falecido: os herdeiros assinam. Com várias pessoas, escolha contrato único com todos ou um pacote para cada uma. Abrindo o nome, dá para completar os dados que faltam na ficha (vale só para este contrato).",
+            "Marque os **documentos do pacote** (a declaração de herdeiros já vem marcada quando há herdeiros) e confira os itens próprios da tese no rol.",
+            "Clique em [[Gerar o pacote em Word]]. O Word é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
+          ],
+          marcas: ["O que faltar na ficha sai destacado em amarelo no Word, para completar antes de mandar ao cliente.", "Local e data: \"Maceió/AL\" e a data de hoje, ou em branco para preencher à mão.", "Nesta etapa sai só em Word (o PDF fica para depois)."],
+          dicas: ["Os textos do contrato (cláusulas, formas de pagamento, poderes da procuração e o tipo de ação padrão de cada tese) só o administrador muda, em [[Textos do contrato]], dentro da mesma janela. Cada salvar vira uma versão nova.", "A declaração de ciência da ANCREF fica de fora do pacote até o texto dela ser guardado."]
         },
         { id: "calculo", titulo: "Cálculo do PSS em 3 passos",
           quando: "Para fazer ou conferir o cálculo do PSS de um processo (só quem faz cálculos: Jurídico e quem o administrador liberar).",
@@ -1250,6 +1299,19 @@ window.SAGA_MANUAL = {
           img: "atualizacoes",
           marcas: ["A versão no ar agora.", "Buscar no que mudou ou escolher o mês.", "Uma atualização: número, data, código e o que mudou."],
           dicas: ["Viu algo diferente e não sabe se é de propósito? Procure aqui antes de abrir uma sugestão.", "Se a tela não mostrar a novidade, use o botão Atualizar da barra de cima (ou \"Atualizar agora\" quando aparecer o aviso de versão nova)."]
+        },
+        { id: "saga-ia", titulo: "Saga IA: conversar com a inteligência artificial dentro do SAGA",
+          quando: "Para perguntar sobre clientes, processos, intimações, tarefas e agenda em português normal, sem sair do SAGA. Na fase de teste, só quem tem a permissão **Usar o Saga IA** (o Dr. Victor e a Hevelyn).",
+          passos: [
+            "Abra a tela **Saga IA** (endereço saga_ia.html; o item no menu Meu dia entra em seguida).",
+            "Escreva a pergunta embaixo e aperte **Enter** (Shift+Enter pula linha) ou [[Enviar]]. A resposta aparece aos poucos; enquanto ela consulta o sistema, aparece \"Consultando no SAGA: ...\".",
+            "Embaixo de cada resposta, a linha **Consultei** diz o que ela olhou no SAGA (intimações, ficha, agenda...).",
+            "Ela consulta **com o seu login**: só vê o que você já vê. Nesta primeira etapa ela **só consulta**: não cria, não muda e não apaga nada.",
+            "As conversas ficam na coluna da esquerda: [[+ Nova conversa]], busca, [[Renomear]], [[Arquivar]] e **Ver arquivadas**. Ninguém vê as suas conversas.",
+            "Embaixo da caixa de escrever: o **gasto de hoje** (cada colaborador tem limite por dia; o administrador não) e o modelo em uso.",
+            "Administrador: [[Configurar]] (guardar a chave da API, modelo, limite por dia, teto do mês, cotação do dólar, ligar e desligar) e [[Uso e gastos]] (perguntas, custo em dólar e em reais, por pessoa, por dia, por modelo e os erros)."
+          ],
+          dicas: ["A IA pode errar: confira na ficha o que for importante antes de agir.", "Não deu certo? O motivo aparece na própria conversa, com o código (ex.: erro 529 = serviço sobrecarregado, tente de novo).", "Quando o escritório chega a 70% do teto do mês, o administrador recebe o aviso no sino; no teto, o Saga IA para para todos até o mês virar ou o teto subir."]
         }
       ]
     },
@@ -1268,6 +1330,21 @@ window.SAGA_MANUAL = {
           ],
           img: "cartas",
           marcas: ["Situações da carta (A enviar, Impressas, Enviadas...).", "Modelos de carta.", "Marcar todas as linhas."]
+        },
+        { id: "cartas_lotes", titulo: "Cartas por lote (tese, faixa, etiquetas e confirmação)",
+          quando: "Quando a Captação vai mandar carta para muitos clientes de uma mesma tese, de uma vez, em ordem.",
+          passos: [
+            "Em **Cartas**, fique em **Lotes por tese** e clique em [[+ Montar lote]]: escolha a **tese**, a fase (**Captação** e/ou **Jurídico**), as etapas (nenhuma marcada = todas), a UF e quantos vão no lote (até 2.000).",
+            "Clique em [[Conferir quem entra]]: aparecem quantos vão, de onde vem o endereço (Localização ou ficha) e **por que** os outros ficam fora (já receberam carta da tese, pediram para não receber mais, falecido, sem endereço válido, sem espelho do tribunal). Depois, [[Criar o lote]]: cada cliente ganha um número (nº 1, 2, 3...).",
+            "No cartão do lote, [[Imprimir]]: escolha do nº N ao nº M e o papel (timbrado do escritório; o da ANCREF só quando o Dr. Victor pedir). Sai **um PDF só**, na ordem do lote: para cada cliente, a carta da tese, o informativo e o espelho do tribunal da pasta dele. Quem não tiver tudo fica **fora do PDF** e aparece na lista com o motivo.",
+            "Marque **Frente e verso** para cada cliente começar numa folha nova.",
+            "[[Etiquetas]] (ou [[Etiquetas desta faixa]] depois do PDF): mesma faixa, mesma ordem, com o número no lote. Na Brother escolha **Brother · 29 × 90 mm** (ou 62 mm): uma etiqueta por página; na janela de impressão do navegador, escolha a Brother e o tamanho do rolo.",
+            "Depois de imprimir, [[Confirmar]]: marque **Impressa · pronta para envio** (ou **Enviada pelos Correios**). Desmarque as que deram problema: elas continuam **A enviar**. As que ficaram fora do PDF já vêm desmarcadas.",
+            "[[Ver na lista]] abre **Todas as cartas** só com o lote, na ordem do número. O administrador guarda o PDF do informativo de cada tese em [[Informativos das teses]] (tese sem informativo próprio usa o padrão)."
+          ],
+          img: "cartas_lotes",
+          marcas: ["Lotes por tese ou Todas as cartas.", "Montar lote.", "Informativos das teses (administrador).", "Imprimir do nº N ao nº M.", "Etiquetas da mesma faixa.", "Confirmar o que ficou pronto."],
+          atencao: ["A carta usa o modelo da tese (ou o padrão) de **Modelos de carta**.", "O cliente sem espelho na pasta não entra no lote: guarde o espelho na pasta do cliente e monte outro lote depois."]
         },
         { id: "disparos", titulo: "Disparos de e-mail",
           quando: "Quando a Captação quer mandar e-mail para clientes (um ou vários) com o texto pronto da tese, sem ficar enviando um por um. Quem põe na fila: Captação e administrador (outra pessoa: Painel de permissões > Disparos de e-mail).",

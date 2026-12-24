@@ -716,8 +716,8 @@ const FERRAMENTAS: Ferramenta[] = [
     rpc: "conector_origem_processo", args: (a) => ({ p_processo: exigeUuid(a.processo_id, "o id do processo"), p_origem: texto(a.origem, 120), p_campanha: texto(a.campanha, 120) }),
   },
   {
-    name: "checklist_processo", title: "Marcar item do checklist", muda: true, precisa: ["pessoas.editar"],
-    description: "MUDA O SAGA: marca (feito=true) ou desmarca um item do checklist do processo na ficha, pelo texto do item (ou id); se houver itens iguais em listas diferentes, informe a lista." + PEDIR_OK,
+    name: "checklist_processo", title: "Marcar passo da tese ou item do checklist", muda: true, precisa: ["processos.editar", "pessoas.editar"],
+    description: "MUDA O SAGA: marca (feito=true) ou desmarca, na ficha do processo, um PASSO do 'Passo a passo da tese' (roteiro de cada tese; quem marcou e quando ficam guardados; o passo atual é o 1º sem marca; vale a trava do Jurídico) ou um item das outras listas de verificação, pelo texto (ou id). Procura primeiro no passo a passo (lista 'passo a passo' força só ali); se houver itens iguais em listas diferentes, informe a lista. Para ver os passos e em qual o processo está, use contexto_do_processo ou ver_processo; se o nome não bater, o erro traz a lista dos passos." + PEDIR_OK,
     inputSchema: { type: "object", properties: { processo_id: { type: "string" }, item: { type: "string" }, feito: { type: "boolean" }, lista: { type: "string" } }, required: ["processo_id", "item"], additionalProperties: false },
     rpc: "conector_checklist", args: (a) => ({ p_processo: exigeUuid(a.processo_id, "o id do processo"), p_item: texto(a.item, 300), p_feito: a.feito == null ? true : !!a.feito, p_lista: texto(a.lista, 120) }),
   },

@@ -11,12 +11,29 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-23',versao:'202612240203',itens:[
+{d:'2026-12-24',versao:'202612240444',itens:[
+  'Cartas por lote: na tela Cartas, a vista nova "Lotes por tese" monta lotes numerados com os clientes de uma tese que têm endereço válido e espelho do tribunal. Ficam de fora, com o motivo à vista, quem já recebeu carta da tese, pediu para não receber mais, é falecido ou não tem espelho.',
+  'Cartas por lote: "Imprimir do nº N ao nº M" monta um PDF só com, para cada cliente, a carta da tese no papel timbrado, o informativo da tese e o espelho do tribunal. Quem não tiver tudo fica fora do PDF e aparece na lista com o motivo.',
+  'Cartas por lote: etiquetas da mesma faixa, na mesma ordem e com o número no lote, inclusive na Brother 29 × 90 mm (uma por página).',
+  'Cartas por lote: "Confirmar" marca a faixa como "Impressa · pronta para envio" (ou "Enviada"), deixando de fora as que deram problema.',
+  'Cartas: o administrador guarda o informativo (PDF) de cada tese em "Informativos das teses".',
+  'Tela nova Saga IA (fase de teste, só para quem tem a permissão): converse com a inteligência artificial sem sair do SAGA. Ela consulta o sistema com o seu login, só vê o que você já vê e, por enquanto, só consulta: não muda nada.',
+  'No Saga IA, cada resposta diz o que foi consultado (intimações, ficha, agenda...) e as conversas ficam guardadas só para quem as fez.',
+  'Ficha do cliente: novo botão "Gerar contrato" em cada processo, ao lado de "Fazer petição". Sai em Word, no papel timbrado, o pacote de contratação (rol de documentos, contrato de honorários, procuração e, quando há herdeiros, a declaração de herdeiros), já preenchido com os dados da ficha. O que faltar sai destacado em amarelo e o pacote fica guardado em Documentos processuais do cliente.',
+  'No contrato, o percentual dos honorários vem do Financeiro do processo e sai por extenso sozinho; no papel do Sarmento a repartição entre os contratados já vem preenchida nos casos de sempre. Quem usa: Jurídico e Captação (Painel de permissões > Contratos).',
+  'Robô que procura o número do processo (Captação > Processos achados): agora procura também pelo nome dos herdeiros e das partes do processo, e dos filhos, cônjuge e netos cadastrados na Localização. O achado chega com o aviso de que veio pelo nome do parente.',
+  'Nova aba "Processos novos de clientes": uma vez por mês o robô procura, pelo nome de cada cliente ativo do Jurídico, processos da Justiça Federal que ainda não estão no SAGA. Quem cuida do processo recebe o aviso no sino; nada é cadastrado sozinho: "É do cliente" cria a tarefa de cadastrar.',
+  'Número de processo confirmado num cartão da Captação passa a ter os andamentos acompanhados no CNJ, uma vez por mês.',
+  'Manual do SAGA: parte nova no capítulo Captação explicando a janela "Processos achados" e a aba "Processos novos de clientes".',
+  'Ficha do cliente: novo "Passo a passo da tese" no bloco Listas de verificação. Cada tese tem o seu roteiro (já há o do PSS e um roteiro geral); marque cada passo feito e fica guardado quem marcou e quando, o passo atual e há quantos dias o processo está nele. As listas de antes continuam em "Outras listas".',
+  'Nova janela "Onde estão os processos desta tese": quantos processos estão em cada passo, quantos estão parados e com quem, com a lista que abre a ficha. O Dr. Victor organiza os passos de cada tese ali mesmo. Manual do SAGA atualizado (versão 3.64).'
+]},
+{d:'2026-12-23',versao:'202612240229',itens:[
   'Planilhas do Jurídico e da Captação no modo claro: o cabeçalho e as linhas listradas agora ficam nos tons da cor do tema (no Azul, tons de azul; em cada cor, os tons dela), não mais em branco e cinza.',
   'A moldura e a linha do total da planilha também seguem a cor do tema no claro.',
   'Letras da planilha um pouco mais firmes no claro, e o código do cliente na cor de destaque do tema, mais fácil de ler.',
-  'O modo escuro da planilha não mudou.'
-]},
+  'O modo escuro da planilha não mudou.',
+  'Manual do SAGA atualizado (versão 3.61): explica as cores da planilha no modo claro e traz as imagens novas do Jurídico e da Captação.']},
 {d:'2026-12-22',versao:'202612221936',itens:[
   'Página pública da Política de Privacidade do SAGA, exigida pelo Google para o "Entrar com o Google".',
   'Tela de entrada: link "Política de privacidade" no rodapé.',
