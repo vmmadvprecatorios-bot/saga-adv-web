@@ -34,7 +34,12 @@ const PALETAS=[
   {id:'esmeralda',nome:'Esmeralda',tons:['#071D16','#0E3B2E','#174D38','#2E7D5B','#5EBE97','#D6F7E8']},
   {id:'rosaantigo',nome:'Rosa antigo',tons:['#381A27','#6E2D40','#98546D','#C27C92','#E7A9BA','#F7E4E9']},
   {id:'champanhe',nome:'Champanhe',tons:['#2E1A05','#5C3311','#A66B2E','#D1A450','#F2D7A4','#FFF5E1']},
-  {id:'cobre',nome:'Cobre',tons:['#3B1F0E','#6A2E14','#A14E22','#D2693C','#E8A067','#FCE9D8']}];
+  {id:'cobre',nome:'Cobre',tons:['#3B1F0E','#6A2E14','#A14E22','#D2693C','#E8A067','#FCE9D8']},
+  // 23/12 (Dr. Victor, ideia de 21/12): mais 4 paletas, a partir de um tom de cada (o 4º da lista; os outros saem dele)
+  {id:'petroleo',nome:'Petróleo',tons:['#122526','#1F4142','#2D6567','#3E8B8D','#6FC0C2','#EEF6F7']},
+  {id:'terracota',nome:'Terracota',tons:['#261612','#43251D','#68382B','#B76752','#D6A599','#F7EFEE']},
+  {id:'ameixa',nome:'Ameixa',tons:['#20181F','#382935','#563E51','#886180','#B798B1','#F4F0F3']},
+  {id:'salvia',nome:'Sálvia',tons:['#18201B','#29372E','#3F5546','#8AA994','#C4D5CA','#F0F4F2']}];
 const h2r=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];};
 const hx=c=>'#'+c.map(v=>('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2)).join('').toUpperCase();
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
