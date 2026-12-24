@@ -129,6 +129,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
   .tb td.c-nome,.tb td.c-perfil,.tb td.c-teses{grid-column:1/-1}
   .tb td[data-r]::before{content:attr(data-r);display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 }
+#btnPdf[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612242122">
 </head>
@@ -143,7 +144,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px}
       <h1>Clientes por perfil</h1>
       <p>Encontre clientes por situação funcional, órgão, cargo, idade, ano de ingresso ou de aposentadoria. Para oferecer uma tese, filtre também pelas teses que os clientes já têm ou ainda não têm. Os dados vêm do agente de petições e da seção "Editar dados do cliente", na ficha.</p>
     </div>
-    <div class="botoes"><button class="btn" type="button" id="btnLimpar">Limpar filtros</button><button class="btn" type="button" id="btnPdf">Salvar em PDF</button></div>
+    <div class="botoes"><button class="btn" type="button" id="btnLimpar">Limpar filtros</button><button class="btn" type="button" id="btnPdf" hidden>Salvar em PDF</button></div>
   </div>
   <div class="ctx-tese" id="ctxTese" role="status" hidden></div>
   <div class="barra">
@@ -411,6 +412,14 @@ function descreverFiltros(){
   if(f.tese_nao_tem.length)partes.push('Ainda não tem: '+nomes(f.tese_nao_tem,o.teses,'id'));
   return partes.join(' · ');
 }
+/* LGPD (bloco 678): exportar a lista só o administrador e quem ele autorizar (pessoas.exportar); o CPF sai com asteriscos e cada PDF vai para o Registro de atividades */
+function cpfMascarado(v){var d=String(v||'').replace(/\D/g,'');return d.length===11?'***.'+d.slice(3,6)+'.'+d.slice(6,9)+'-**':'';}
+async function conferirExportar(){
+  var b=$('btnPdf');if(!b)return;
+  var r=await _sb.rpc('exportacao_posso');
+  if(r.error){b.hidden=false;b.title='Não foi possível conferir a permissão de exportar: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message);return;}
+  b.hidden=!r.data;
+}
 async function salvarPdf(){
   var b=$('btnPdf');b.disabled=true;
   try{
@@ -419,11 +428,13 @@ async function salvarPdf(){
     if(r.error){toast('Não foi possível gerar o PDF da busca: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return;}
     var d=r.data||{},ls=d.linhas||[];
     if(!ls.length){toast('Nenhum cliente para pôr no PDF.');return;}
+    var rg=await _sb.rpc('exportacao_registrar',{p_tela:'Clientes por perfil',p_tipo:'PDF',p_linhas:ls.length,p_colunas:['Cliente','CPF (com asteriscos)','Situação','Órgão e cargo','Idade','Ingresso','Aposentadoria','Teses'],p_filtros:descreverFiltros()});
+    if(rg.error){toast('PDF não gerado: '+(window.sagaErroBanco?window.sagaErroBanco(rg.error):rg.error.message),'error');return;}
     var html='<div class="kpis"><div class="forte"><span>Clientes</span><b>'+n(d.total)+'</b></div>'+(d.total>ls.length?'<div><span>No documento</span><b>'+n(ls.length)+' primeiros</b></div>':'')+'</div>'+
       '<div class="obs">'+esc(descreverFiltros())+'</div>'+
       '<table class="tab"><thead><tr><th>Cliente</th><th>CPF</th><th>Situação</th><th>Órgão · cargo</th><th class="num">Idade</th><th class="num">Ingresso</th><th class="num">Aposent.</th><th>Teses</th></tr></thead><tbody>'+
       ls.map(function(l){var pf=l.perfil||{};
-        return '<tr><td>'+esc(l.nome)+(l.situacao_vital==='falecido'?' (falecido)':'')+'</td><td class="num">'+esc(l.cpf?fmtCpf(l.cpf):'')+'</td><td>'+esc(pf.situacao_funcional||'')+'</td><td>'+esc([pf.orgao,pf.cargo||pf.profissao].filter(Boolean).join(' · '))+'</td>'+
+        return '<tr><td>'+esc(l.nome)+(l.situacao_vital==='falecido'?' (falecido)':'')+'</td><td class="num">'+esc(cpfMascarado(l.cpf))+'</td><td>'+esc(pf.situacao_funcional||'')+'</td><td>'+esc([pf.orgao,pf.cargo||pf.profissao].filter(Boolean).join(' · '))+'</td>'+
           '<td class="num">'+(l.idade!=null?l.idade:'')+'</td><td class="num">'+(l.ano_ingresso||'')+'</td><td class="num">'+(l.ano_aposentadoria||'')+'</td>'+
           '<td>'+esc((l.processos||[]).map(function(p){return p.tese||'Sem tese';}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', '))+'</td></tr>';
       }).join('')+'</tbody></table>';
@@ -475,6 +486,7 @@ function ligar(){
     Object.keys(MM).forEach(function(k){MM[k].rotulo();});mudou(0);
   });
   $('btnPdf').addEventListener('click',salvarPdf);
+  conferirExportar();
   // Celular: filtros recolhidos atrás de um botão (movimento do sistema)
   $('btnFiltros').addEventListener('click',function(){var sec=$('filtros');var abrir=sec.hidden;sec.dataset.mexido='1';
     this.setAttribute('aria-expanded',String(abrir));this.firstChild.textContent=abrir?'Ocultar filtros':'Mostrar filtros';
