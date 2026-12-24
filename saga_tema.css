@@ -1181,3 +1181,20 @@ html:is([data-cor="pb"],[data-cor="vidro-pb"]) body :is(img,svg,canvas,video,pic
 html:is([data-cor="pb"],[data-cor="vidro-pb"]) body :is(span,a,b,i,em,small,strong,label,mark,button)[style*="background"],
 html:is([data-cor="pb"],[data-cor="vidro-pb"]) body :is(.etq,.etqs,.etq-tese,.chip,.tag-gestao,.tese-cor,[class*="etiqueta"])[style]{filter:grayscale(1)}
 html:is([data-cor="pb"],[data-cor="vidro-pb"]).vidro-fosco body[data-theme]::before{filter:blur(14px) saturate(115%) grayscale(1)}
+
+/* ===== SELEÇÃO DE TEXTO (24/12/2026, Dr. Victor pelo Diário 8, print do Saga IA no Vidro claro com foto: "quando seleciono o texto
+   está ficando assim, está feio") =====
+   Antes: o fundo AZUL PADRÃO do navegador, translúcido (as faixas de linhas vizinhas se sobrepunham e ficavam irregulares), com o
+   halo e o fio das LETRAS LEGÍVEIS por cima (letra borrada, "duplicada"). Agora, no sistema INTEIRO (telas, janelas, campos de
+   texto, planilha), o texto selecionado ganha uma faixa SÓLIDA na cor do PRÓPRIO TEMA (a cor de destaque misturada ao painel, sem
+   transparência: as linhas não se sobrepõem) e a letra fica LIMPA e nítida: cor do texto do tema, sem halo, sem fio e sem degradê
+   (título metalizado com a letra transparente volta a ter letra sólida enquanto selecionado). Claro e escuro, todas as cores, Vidro,
+   Metalizado e Preto e branco (o filtro do <html> deixa a faixa cinza). Contraste medido: ver a página de continuidade.
+   Só muda a pintura da seleção: nada muda de tamanho nem de lugar. */
+html body ::selection,html body::selection{
+  background-color:color-mix(in srgb,var(--gold) 30%,var(--panel-solid,#fff))!important;
+  color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;
+  text-shadow:none!important;-webkit-text-stroke-width:0!important;-webkit-text-stroke-color:transparent!important}
+html body[data-theme="dark"] ::selection,html body[data-theme="dark"]::selection{
+  background-color:color-mix(in srgb,var(--gold) 30%,var(--panel-solid,#111))!important}
+/* ===== fim da SELEÇÃO DE TEXTO ===== */
