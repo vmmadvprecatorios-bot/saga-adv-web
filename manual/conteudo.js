@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.64",
+  versao: "3.65",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.65", data: "24/12/2026", mudou: "Capítulo Captação > parte nova **Processos achados pelo robô (no lugar do Escavador)**: busca também pelo nome dos herdeiros e parentes, aba **Processos novos de clientes** do Jurídico (\"É do cliente\" cria a tarefa de cadastrar) e acompanhamento no CNJ do número confirmado." },
     { versao: "3.64", data: "24/12/2026", mudou: "**Passo a passo da tese** na ficha: cada tese tem o seu roteiro de passos (PSS e um roteiro geral para começar), marcado na ficha com quem e quando; o passo atual e há quantos dias o processo está nele; janela **Onde estão os processos desta tese** (quantos em cada passo, parados há mais de N dias, por responsável); **Organizar o passo a passo** (só o administrador)." },
     { versao: "3.63", data: "24/12/2026", mudou: "Capítulo Cartas, buscas, teses, perfis e PDF: parte nova **Cartas por lote** (montar o lote da tese, imprimir do nº N ao nº M com carta, informativo e espelho, etiquetas na mesma ordem e confirmar). Print novo no sistema simulado." },
     { versao: "3.62", data: "24/12/2026", mudou: "Capítulo Comunicação: parte nova **Saga IA** (conversar com a inteligência artificial dentro do SAGA, com o seu login e só consultando; conversas, gasto do dia, Configurar e Uso e gastos do administrador)." },
@@ -506,6 +507,21 @@ window.SAGA_MANUAL = {
           img: "novo_processo",
           marcas: ["Cliente (procure antes de cadastrar, para não repetir).", "Número do processo, se já houver.", "De onde veio o cliente (rede social, campanha ou indicação)."],
           atencao: ["Antes de cadastrar, procure o CPF na busca do alto: o cliente pode já existir com outro processo.", "Mesmo CPF: o SAGA não deixa criar outra ficha. Use a ficha que já existe.", "Ficha separada de propósito só com o motivo escrito: ele fica no Registro de atividades e a ficha mostra a etiqueta \"Ficha separada de propósito\".", "A mesma janela aparece em \"Nova pessoa\" da ficha, nas partes do processo (herdeiros) e no \"Incorporar\" das Intimações."]
+        },
+        { id: "achados", titulo: "Processos achados pelo robô (no lugar do Escavador)",
+          quando: "Para conferir os números de processo que o robô achou nas publicações públicas, nos cartões sem número e nos clientes do Jurídico.",
+          passos: [
+            "Na **Captação**, clique em [[Processos achados]] (o número ao lado diz quantos esperam a sua conferência). A janela também abre pela **Saúde do sistema**.",
+            "**Como o robô trabalha**: toda noite, das 22h às 6h, ele procura nas publicações do CNJ (pelo nome) e nos precatórios e RPVs do TRF5 (pelo CPF). Não usa senha de tribunal e não passa por nenhuma trava de site.",
+            "**Cartões da Captação sem número**: ele procura pelo nome do cliente e também pelo nome dos **herdeiros e partes** do processo e dos **filhos, cônjuge e netos** cadastrados na Localização. Quando o achado veio pelo nome de um parente, o cartão avisa **\"Achado pelo nome de...\"**: confira se o processo é mesmo deste caso.",
+            "Em cada achado: **Seguro** = o CPF do cliente está no texto; **A conferir** = só o nome bate. Leia o trecho, abra a publicação se precisar e clique em [[É este]] (grava o número no cartão, só se ele estiver vazio) ou [[Não é]] (escreva o motivo: homônimo, outro CPF, outra tese...). Errou no \"Não é\"? Use [[Voltar a conferir]].",
+            "Número confirmado com \"É este\" passa a ter os **andamentos acompanhados no CNJ**, uma vez por mês.",
+            "Aba [[Processos novos de clientes]]: uma vez por mês o robô procura, pelo nome de cada cliente ativo do **Jurídico**, processos da Justiça Federal cujo número **ainda não está no SAGA** (nem como processo, nem como recurso). Quem cuida do processo recebe o aviso no sino.",
+            "Nesses achados, [[É do cliente]] **não cadastra nada sozinho**: cria a tarefa **\"Cadastrar processo achado\"** para o responsável, que cadastra como processo novo ou como recurso do processo de origem. [[Não é]] pede o motivo, como nos outros.",
+            "**Faixa do robô** (no alto da janela): verde = buscando normalmente; amarelo = em pausa ou com erro passageiro (ele tenta de novo sozinho); vermelho = cartão com erro em 3 buscas seguidas (o administrador recebe o aviso no sino). Ali também aparecem as filas da Captação e dos clientes do Jurídico.",
+            "Na **ficha**, o quadro **Processos achados nas fontes públicas** mostra os achados daquele processo, com os mesmos botões, e [[Buscar processos deste cliente]] põe o cartão na frente da fila.",
+            "Aba [[Comparar com o Escavador]]: enquanto o Escavador ainda estiver contratado, registre ali o que ele achou para um cartão, para comparar com o robô."
+          ]
         },
         { id: "planilhas", titulo: "Importar planilha e distribuir fichas",
           quando: "Quando chega uma lista nova de possíveis clientes ou é preciso dividir a lista entre a equipe.",
