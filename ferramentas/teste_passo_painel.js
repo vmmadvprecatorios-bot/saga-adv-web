@@ -43,6 +43,8 @@ global.RPC_EXTRA = nome => {
   if (nome === 'roteiro_painel_geral') return modo === 'semperm' ? { ok: false, sem_permissao: true } : PAINEL(global.__fase || 'juridico');
   if (nome === 'painel_geral') return modo === 'semperm' ? { tarefas: {} } : { tarefas: {}, juridico: { ativos: 3 }, captacao: { funil: [] } };
   if (nome === 'pode_gerenciar_colunas' || nome === 'verificar_permissao') return true;
+  if (nome === 'exportacao_posso') return global.PODE_EXP !== false;
+  if (nome === 'exportacao_registrar') return { ok: true, registro: 1 };
   return null;
 };
 global.TABELA_EXTRA = t => {
@@ -87,6 +89,11 @@ const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALHOU  ') + m); if (!c) f
     ok(await pg.evaluate(() => !document.querySelector('th[data-sp-col="k9"]')), '"Dias no passo atual" começa escondida');
     ok(await pg.evaluate(() => !document.querySelector('td[data-sp-cel="k8"].sp-editavel')), 'coluna só de leitura');
     if (!cel) {
+      // LGPD (bloco 678): exportar só quem pode, registrado antes do arquivo sair
+      ok(await pg.isVisible('[data-exportar]'), 'LGPD: Exportar Excel à vista para quem exporta');
+      chamadas = [];
+      const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 15000 }), pg.click('[data-exportar]')]);
+      ok(/\.xlsx$/.test(dl.suggestedFilename()) && chamadas.includes('exportacao_registrar'), 'LGPD: Excel baixado e registrado: ' + dl.suggestedFilename());
       // menu de filtro da coluna: nome do passo sem os dias
       await pg.click('th[data-sp-col="k8"] [data-sp-menu]');
       const itens = await pg.evaluate(() => Array.from(document.querySelectorAll('.sp-menu .sp-lista .sp-item span')).map(s => s.textContent));
@@ -108,6 +115,13 @@ const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALHOU  ') + m); if (!c) f
     if (PRINTS) { fs.mkdirSync(PRINTS, { recursive: true }); await pg.screenshot({ path: path.join(PRINTS, 'planilha' + (cel ? '-iphone' : '') + '.png') }); }
     await ctx.close();
 
+    if (!cel) {
+      console.log('Planilha sem a permissão de exportar');
+      global.PODE_EXP = false;
+      ({ ctx, pg, erros } = await abrir('lista_processos_padrao_metalico.html?fase=juridico', cel));
+      ok(!(await pg.isVisible('[data-exportar]')), 'LGPD: sem a permissão o Exportar Excel some');
+      global.PODE_EXP = true; await ctx.close();
+    }
     console.log('Planilha aberta pelo Painel geral' + onde);
     ({ ctx, pg, erros } = await abrir('lista_processos_padrao_metalico.html?fase=juridico&tese=t1&passo=' + encodeURIComponent('Contato com o cliente') + '&parado=30&ativos=1', cel));
     const so = await pg.evaluate(() => Array.from(document.querySelectorAll('#tbodyPrincipal tr[data-sp-proc]')).map(tr => tr.dataset.spProc));

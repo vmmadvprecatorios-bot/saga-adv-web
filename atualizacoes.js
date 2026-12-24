@@ -11,7 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612242220',itens:[
+{d:'2026-12-24',versao:'202612242246',itens:[
+  'Exportar listas de clientes (Excel da planilha do Jurídico e da Captação e PDF de Clientes por perfil) agora fica só com quem tem a autorização de exportar. Quem precisar, peça ao Dr. Victor.',
+  'Clientes por perfil: no PDF o CPF sai com asteriscos.',
+  'Cada exportação de lista e cada impressão de cartas e etiquetas fica anotada no Registro de atividades (seção Exportação).',
   'Planilha do Jurídico: coluna nova "Passo atual", com o passo da tese em que cada processo está, há quantos dias ele está parado ali e quantos passos já foram feitos. É só de leitura (os passos se marcam na ficha); dá para filtrar, ordenar e organizar o Kanban por ela. Na Captação a coluna começa escondida (mostre em Colunas).',
   'Painel geral: quadro novo "Passo a passo das teses": para cada tese, quantos processos estão em cada passo, quantos estão parados há mais de 30, 60 ou 90 dias e com quem. Clique em qualquer número para abrir a planilha já filtrada.',
   'Planilha do Jurídico: nova pílula "Ativos" (todos os ativos, protocolados ou não). Manual do SAGA atualizado (versão 3.71).',

@@ -1268,7 +1268,7 @@ window.SagaPlanilha=(function(){
       '<button type="button" class="btn-secondary sp-btn" data-colunas>Colunas</button>'+
       '<button type="button" class="btn-secondary sp-btn" data-ajustar title="Autoajuste: largura das colunas e altura das linhas, à mão ou automático (como no Excel)">Ajustar ▾</button>'+
       '<button type="button" class="btn-secondary sp-btn" data-visoes title="Guardar e trocar combinações de filtros, ordem e colunas">Visões ▾</button>'+
-      '<button type="button" class="btn-secondary sp-btn" data-exportar title="Baixar em Excel exatamente o que está na tela: colunas visíveis, filtros e ordem (todas as páginas)">Exportar Excel</button>'+
+      '<button type="button" class="btn-secondary sp-btn" data-exportar'+(podeExportar?'':' hidden')+' title="Baixar em Excel exatamente o que está na tela: colunas visíveis, filtros e ordem (todas as páginas)">Exportar Excel</button>'+
       // "+ Filtrar": escolhe qualquer coluna e os valores, também no Kanban (onde os cabeçalhos da planilha não aparecem); os filtros se somam
       '<button type="button" class="btn-secondary sp-btn" data-filtrar title="Filtrar por qualquer coluna da planilha; os filtros se somam">+ Filtrar</button>'+
       idsComFiltro().map(function(id){var c=cols.find(function(x){return x.id===id;});if(!c)return '';var v=filtros[id],q=v?(Array.isArray(v)?v.length:(v&&v.size)||0):0,fx=!v&&faixas[id]?rotuloFaixa(c,faixas[id]):'';
@@ -1497,8 +1497,20 @@ window.SagaPlanilha=(function(){
     var r=await _sb.from('lista_colunas').select('id,nome,tipo,escopo,campo_sistema,opcoes,ordem,ativo,ordem_captacao,nome_captacao,chave').order('ordem');
     if(r.error)throw r.error;cols=r.data||[];
   }
+  /* LGPD (24/12, Dr. Victor; bloco 678): exportar a lista só o administrador e quem ele autorizar (pessoas.exportar);
+     o botão some para os outros e cada exportação vai para o Registro de atividades antes do arquivo sair */
+  var podeExportar=false;
+  function conferirExportar(){
+    try{var st=document.getElementById('spExportarCss');if(!st){st=document.createElement('style');st.id='spExportarCss';st.textContent='[data-exportar][hidden],[data-lote-exportar][hidden]{display:none!important}';document.head.appendChild(st);}}catch(e){}
+    return Promise.resolve(_sb.rpc('exportacao_posso')).then(function(r){
+      podeExportar=!r.error&&r.data===true;
+      if(r.error)console.warn('Planilha: não foi possível conferir a permissão de exportar',r.error);
+      document.querySelectorAll('[data-exportar],[data-lote-exportar]').forEach(function(b){b.hidden=!podeExportar;});
+    },function(e){podeExportar=false;console.warn('Planilha: permissão de exportar',e);});
+  }
   async function iniciar(){
     estilos();
+    conferirExportar();
     try{
       var res=await Promise.all([carregarColunas(),
         _sb.from('etiquetas_catalogo').select('id,nome,cor,ativo,ordem,conta_protocolada,conta_encerrada,acao').eq('categoria','situacao_acao').order('ordem'),
@@ -2433,7 +2445,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     bar.innerHTML='<b>'+n+(n===1?' processo marcado':' processos marcados')+'</b>'+
       (n<total&&n>=naTela&&total>naTela?'<button type="button" class="sp-lote-todos" data-lote-todos>Marcar todos os '+total+' do filtro</button>':'')+
       (state.permissoes.editar?'<button type="button" class="btn-primary sp-btn" data-lote-alterar>Alterar…</button>':'')+
-      '<button type="button" class="btn-secondary sp-btn" data-lote-exportar>Exportar marcados</button>'+
+      '<button type="button" class="btn-secondary sp-btn" data-lote-exportar'+(podeExportar?'':' hidden')+'>Exportar marcados</button>'+
       // 09/11 (Dr. Victor): apagar todos os marcados de uma vez; só o administrador vê (o banco também confere)
       (window.sagaPodeApagar&&sagaPodeApagar()?'<button type="button" class="sp-btn sp-lote-excluir" data-lote-excluir>Excluir marcados</button>':'')+
       '<button type="button" class="btn-secondary sp-btn" data-lote-limpar>Desmarcar</button>';
@@ -2539,10 +2551,12 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     if(c.tipo==='link'&&Array.isArray(v))return {t:v.map(function(l){return l.url;}).join(' ')};
     return {t:exibir(c,texto(p,c,v))||''};
   }
-  function exportarExcel(soMarcados){
+  async function exportarExcel(soMarcados){
     var cs=visiveis(),lista=listaFiltrada();
     if(soMarcados)lista=lista.filter(function(p){return marcados.has(String(p.id));});
     if(!lista.length){aviso('Nada para exportar com os filtros de agora.',true);return;}
+    var rg=await _sb.rpc('exportacao_registrar',{p_tela:'Planilha '+(FASE_FIXA==='captacao'?'da Captação':'do Jurídico'),p_tipo:soMarcados?'Excel (marcados)':'Excel',p_linhas:lista.length,p_colunas:cs.map(function(c){return String(nomeCol(c));}),p_filtros:(idsComFiltro().length?idsComFiltro().length+' filtro(s)':'sem filtro')});
+    if(rg.error){aviso('Excel não gerado: '+(window.sagaErroBanco?sagaErroBanco(rg.error):rg.error.message),true);return;}
     var linhas=['<row r="1">'+cs.map(function(c,i){return '<c r="'+letraCol(i)+'1" t="inlineStr" s="1"><is><t>'+xmlTexto(nomeCol(c))+'</t></is></c>';}).join('')+'</row>'];
     lista.forEach(function(p,k){var r=k+2;
       linhas.push('<row r="'+r+'">'+cs.map(function(c,i){var x=valorExcel(p,c),ref=letraCol(i)+r;
