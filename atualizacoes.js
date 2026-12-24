@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-24',versao:'202612242154',itens:[
+  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
   'Saga IA ao lado: em qualquer tela, o botão com a estrelinha na barra de cima (ou Alt+I) abre o Saga IA num painel à direita, sem sair do que você está fazendo.',
   'Saga IA lê anexos: PDF, foto, print ou texto, lidos no próprio computador (o arquivo não sobe); só o texto vai junto com a pergunta.',
   'Texto selecionado (ao arrastar o mouse para copiar) agora aparece numa faixa na cor do seu tema, com a letra limpa e nítida, em todas as telas, campos e cores, no claro e no escuro. Antes ficava o azul do navegador com a letra borrada.',

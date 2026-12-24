@@ -1198,3 +1198,17 @@ html body ::selection,html body::selection{
 html body[data-theme="dark"] ::selection,html body[data-theme="dark"]::selection{
   background-color:color-mix(in srgb,var(--gold) 30%,var(--panel-solid,#111))!important}
 /* ===== fim da SELEÇÃO DE TEXTO ===== */
+
+/* ===== LOGO VMM (24/12/2026, Dr. Victor: "trocar o escudo pela nova logo do escritório, o monograma VMM; adapte conforme a cor do tema").
+   O monograma é um SVG de um caminho só (saga_ui.js, SAGA_VMM_SVG) pintado com currentColor: herda a cor da .brand-name de cada tema
+   (claro, escuro, todas as cores, Vidro), já no 1º desenho. METALIZADO: o caminho troca a tinta lisa pelo degradê #vmmMetal, feito da
+   PRÓPRIA cor (mais clara em cima, um brilho no meio, mais escura embaixo). VIDRO: SVG não recebe text-shadow; o halo das LETRAS
+   LEGÍVEIS vem por drop-shadow com a mesma cor de halo. PRETO E BRANCO: o filtro do <html> e o grayscale dos svg já valem. ===== */
+#topbarSaga .vmm-mono .vm1{stop-color:color-mix(in srgb,currentColor 52%,#fff)}
+#topbarSaga .vmm-mono .vm2{stop-color:currentColor}
+#topbarSaga .vmm-mono .vm3{stop-color:color-mix(in srgb,currentColor 70%,#fff)}
+#topbarSaga .vmm-mono .vm4{stop-color:color-mix(in srgb,currentColor 72%,#000)}
+html.saga-metal body #topbarSaga .vmm-mono path{fill:url(#vmmMetal)!important}
+html[data-cor^="vidro"] body[data-theme] #topbarSaga .vmm-mono{filter:drop-shadow(0 0 1px var(--saga-halo-cor,transparent))}
+html[data-cor^="vidro"] body[data-theme] #topbarSaga .brand-txt{text-shadow:var(--saga-halo,none)}
+/* ===== fim da LOGO VMM ===== */

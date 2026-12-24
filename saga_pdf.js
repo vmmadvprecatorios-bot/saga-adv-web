@@ -21,6 +21,7 @@ window.SagaPdf=(function(){
     '.pagina{break-after:page}.pagina:last-child{break-after:auto}'+
     '.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:9px;margin-bottom:14px;border-bottom:2px solid #1f3e6d}'+
     '.marca{display:flex;align-items:center;gap:10px}.marca img{height:34px;max-width:170px;object-fit:contain}'+
+    '.marca svg.vmm{height:30px;width:auto;aspect-ratio:2460/960;flex:none;color:#13233a}.marca svg.vmm path{fill:#13233a}.marca .vmm-txt{padding-left:10px;border-left:1px solid #c9d5e6}.marca .vmm-txt .nome{font-size:14pt}.marca .vmm-txt .esc{letter-spacing:2.6px}'+
     '.marca .nome{font-family:"Cormorant Garamond",Georgia,serif;font-size:17pt;font-weight:700;color:#13233a;letter-spacing:.3px}.marca .nome em{font-style:normal;color:#2c5592}'+
     '.marca .esc{font-size:7.5pt;letter-spacing:1.4px;text-transform:uppercase;color:#5f6f86}'+
     '.titulo{text-align:right}.titulo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:18pt;font-weight:700;color:#13233a;line-height:1.1}'+
@@ -61,7 +62,9 @@ window.SagaPdf=(function(){
     '.compacta{line-height:1.22}.compacta .assinaturas{margin-top:14px}.compacta .cab{margin-bottom:8px;padding-bottom:6px}';
   function cabecalho(o){
     var m=marca();
-    var esquerda=m.logo?'<img src="'+esc(m.logo)+'" alt="">':'<div><div class="nome">VMM<em>ADV</em></div><div class="esc">'+esc(m.nome)+'</div></div>';
+    // 24/12/2026: monograma VMM do escritório em azul-marinho (window.SAGA_VMM_SVG do saga_ui.js); sem ele, o nome em texto como antes
+    var vmm=(typeof window!=='undefined'&&window.SAGA_VMM_SVG)?String(window.SAGA_VMM_SVG).replace('class="vmm-mono"','class="vmm"'):'';
+    var esquerda=m.logo?'<img src="'+esc(m.logo)+'" alt="">':(vmm?vmm+'<div class="vmm-txt"><div class="nome">Victor Morais</div><div class="esc">Advocacia</div></div>':'<div><div class="nome">VMM<em>ADV</em></div><div class="esc">'+esc(m.nome)+'</div></div>');
     return '<div class="cab"><div class="marca">'+esquerda+'</div><div class="titulo"><h1>'+esc(o.titulo||'')+'</h1><div class="sub">'+esc(o.subtitulo||'')+(o.subtitulo?' · ':'')+'Gerado em '+agora()+'</div></div></div>';
   }
   function imprimir(o){
