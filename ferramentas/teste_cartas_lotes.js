@@ -53,6 +53,7 @@ function rpc(nome, corpo) {
     case 'cartas_lote_conferir': return { total: 10, prontos: 3, vao: 3, por_endereco: { ficha: 3, localizacao: 0 }, fora: [{ motivo: 'sem_espelho', n: 5 }, { motivo: 'falecido', n: 2 }], lista_fora: [{ pessoa_id: 'x1', codigo: 'VMM-09999', nome: 'Pedro <b>Negrito</b>', motivo: 'sem_espelho' }] };
     case 'cartas_lote_criar': return { id: 'lote1', nome: 'PSS · Lote 1', total: 3 };
     case 'cartas_lote_itens': return ITENS.filter(i => i.num >= corpo.p_de && i.num <= corpo.p_ate);
+    case 'impressao_cartas_registrar': return { ok: true, registro: 1 };
     case 'cartas_lote_marcar': return { mudou: 3 - (corpo.p_fora || []).length };
     default: return null;
   }
@@ -138,6 +139,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   await page.waitForSelector('#clImpRes .cl-msg.ok', { timeout: 30000 });
   const arq = await down.path(); if (PRINTS) fs.copyFileSync(arq, path.join(PRINTS, 'cartas.pdf')); const gerado = await PDFLib.PDFDocument.load(fs.readFileSync(arq));
   confere('PDF tem carta + informativo (2) + espelho = 4 páginas (só o nº 1)', gerado.getPageCount() === 4, gerado.getPageCount());
+  { const rg = chamadas.filter(c => c[0] === 'impressao_cartas_registrar'); confere('LGPD: impressão do lote registrada (só a quantidade)', rg.length === 1 && rg[0][1].p_tipo === 'cartas do lote' && rg[0][1].p_linhas === 1, rg); }
   confere('nome do arquivo com a faixa', /Cartas PSS - Lote 1 - 1 a 3\.pdf/.test(down.suggestedFilename()), down.suggestedFilename());
   const res = await page.textContent('#clImpRes');
   confere('nº 2 fora com o motivo do espelho', /Bruno Costa/.test(res) && /não foi possível abrir o espelho/.test(res), res);
@@ -153,6 +155,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   await page.click('#etqImprimir'); await page.waitForTimeout(300);
   const etq = await page.evaluate(() => window.__etq);
   confere('etiqueta Brother: @page 90mm 29mm, uma por página, só o nº 1', etq && /size:90mm 29mm/.test(etq.css) && (etq.paginas[0].match(/class="e"/g) || []).length === 1, etq && etq.css);
+  { const rg = chamadas.filter(c => c[0] === 'impressao_cartas_registrar' && c[1].p_tipo === 'etiquetas'); confere('LGPD: etiquetas registradas', rg.length === 1 && rg[0][1].p_linhas === 1, rg); }
   confere('etiqueta com HTML escapado', etq && etq.paginas[0].includes('&lt;img'));
   // confirmar (vem com o 2 e o 3 desmarcados)
   await page.click('#clConfFaixa'); await page.waitForSelector('[data-cl-it]');
