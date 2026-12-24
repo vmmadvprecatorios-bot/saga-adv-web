@@ -350,8 +350,11 @@ Deno.serve(async (req) => {
             tools: paraIA,
             messages: mensagens as any,
             output_config: { effort: prep.effort || "medium" } as any,
+            // O raciocínio guardado de uma volta antiga deixa de valer quando o começo da conversa muda (data do dia
+            // nas instruções, pedido sem decisão consertado, outro modelo): a API descarta esse bloco em vez de recusar.
+            thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } } as any,
             cache_control: { type: "ephemeral" },
-            betas: ["server-side-fallback-2026-07-01"],
+            betas: ["server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01"] as any,
             fallbacks: "default",
             metadata: { user_id: String(prep.usuario_id) },
           });
