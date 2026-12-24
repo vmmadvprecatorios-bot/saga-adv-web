@@ -7,6 +7,8 @@
    os limites, chama a IA com as consultas do conector do SAGA e devolve a resposta aos poucos (SSE).
    Etapa 1: consulta. Etapa 2 (bloco 651): mudanças do dia a dia com o cartão Confirmar / Cancelar (a IA nunca muda
    nada sozinha: o pedido aparece aqui e só é feito quando a pessoa confirma; acao 'decidir' na função saga-ia).
+   Etapa 3 (bloco 652): ANEXOS (PDF, foto/print, texto) lidos NESTE computador pelo SagaLeitorDocs (o arquivo não
+   sobe; só o texto vai com a pergunta) e o modo PAINEL AO LADO (saga_ia.html?painel=1, aberto pelo botão da barra de cima).
    Todo texto que vem da IA ou do banco passa pela sagaEsc.
    ===================================================================== */
 (function(){
@@ -22,7 +24,9 @@
   var MUDA={};['anotar_no_processo','criar_tarefa','alterar_tarefa','concluir_tarefa','pessoas_da_tarefa','etiqueta_tarefa','concluir_intimacao','ligar_intimacao_ao_processo','tratar_intimacao','criar_compromisso','alterar_compromisso','concluir_compromisso','agendar_retorno','mudar_situacao_processo','mudar_campo_processo','etiqueta_processo','checklist_processo','mudar_dados_cliente','avisar_colegas','nota','concluir_pedido','corrigir_comentario'].forEach(function(n){MUDA[n]=1;});
   var SIT_PROP={pendente:'Esperando você',executada:'Feito',confirmada:'Fazendo…',cancelada:'Cancelado: nada mudou',expirada:'Não confirmado: nada mudou',erro:'O SAGA recusou'};
   var SUGESTOES=['Quais intimações estão abertas para mim?','O que tenho na agenda esta semana?','Quais tarefas minhas estão atrasadas?','Me dê um resumo do escritório hoje'];
-  var S={sit:null,convs:[],conv:null,msgs:[],enviando:false,arquivadas:false,busca:''};
+  var S={sit:null,convs:[],conv:null,msgs:[],enviando:false,arquivadas:false,busca:'',anexos:[]};
+  var PAINEL=document.documentElement.classList.contains('saga-ia-painel');
+  var ANX_MAX=5,ANX_MB=25,ANX_PAG=60,ANX_LETRAS=40000,ANX_TOTAL=80000;
 
   function $(id){return document.getElementById(id);}
   function esc(v){return window.sagaEsc?window.sagaEsc(v==null?'':String(v)):String(v==null?'':v).replace(/[&<>"'`]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c];});}
@@ -148,14 +152,58 @@
       });
     }
     desenharCab();desenharLista();desenharMsgs(true);
-    try{history.replaceState(history.state,'',location.pathname+'?conversa='+encodeURIComponent(id));}catch(e){}
+    try{history.replaceState(history.state,'',location.pathname+(PAINEL?'?painel=1&':'?')+'conversa='+encodeURIComponent(id));if(PAINEL)sessionStorage.setItem('saga-ia-painel-conv',id);}catch(e){}
     if(window.innerWidth<=900)$('iaLado').classList.add('fechado');
+    if(PAINEL){$('iaLado').classList.remove('aberto-painel');$('iaConvBtn').setAttribute('aria-expanded','false');}
   }
   function novaConversa(){
     if(S.enviando)return;
     S.conv=null;S.msgs=[];desenharCab();desenharLista();desenharMsgs();
-    try{history.replaceState(history.state,'',location.pathname);}catch(e){}
+    try{history.replaceState(history.state,'',location.pathname+(PAINEL?'?painel=1':''));if(PAINEL)sessionStorage.removeItem('saga-ia-painel-conv');}catch(e){}
     $('iaTexto').focus();
+  }
+
+  // ---------- anexos (lidos neste computador) ----------
+  var _leitor=null;
+  function leitor(){
+    if(window.SagaLeitorDocs)return Promise.resolve(window.SagaLeitorDocs);
+    if(!_leitor)_leitor=new Promise(function(ok,falha){
+      var v='';try{var m=(document.querySelector('script[src*="saga_ia.js"]')||{}).src||'';v=(m.match(/[?&]v=(\d+)/)||[])[1]||'';}catch(e){}
+      var sc=document.createElement('script');sc.src='saga_leitor_docs.js'+(v?'?v='+v:'');
+      sc.onload=function(){window.SagaLeitorDocs?ok(window.SagaLeitorDocs):falha(new Error('o leitor de documentos não carregou'));};
+      sc.onerror=function(){_leitor=null;sc.remove();falha(new Error('não foi possível carregar o leitor de documentos (saga_leitor_docs.js)'));};
+      document.head.appendChild(sc);
+    });
+    return _leitor;
+  }
+  function desenharAnexos(){
+    var el=$('iaAnexos');if(!el)return;
+    el.hidden=!S.anexos.length;
+    el.innerHTML=S.anexos.map(function(a){
+      var info=a.estado==='lendo'?(a.msg||'lendo…'):a.estado==='erro'?a.msg:((a.paginas?a.paginas+(a.paginas===1?' página':' páginas'):'')+(a.cortado?' · só o começo':'')+(a.metodo==='imagem'||a.pagImagem?' · lido da imagem':''));
+      return '<span class="ia-anx'+(a.estado==='erro'?' erro':'')+'" data-anx="'+esc(a.id)+'"><span title="'+esc(a.nome)+'">'+esc(a.nome)+'</span><small>'+esc(info)+'</small><button type="button" data-anx-tirar="'+esc(a.id)+'" aria-label="Tirar o anexo '+esc(a.nome)+'">×</button></span>';
+    }).join('');
+  }
+  async function adicionarArquivos(lista){
+    var arqs=Array.prototype.slice.call(lista||[]);
+    for(var i=0;i<arqs.length;i++){
+      var f=arqs[i];
+      if(S.anexos.length>=ANX_MAX){toast('No máximo '+ANX_MAX+' anexos por pergunta.','error');break;}
+      var a={id:'a'+Date.now()+'_'+i,nome:f.name||('print-'+(S.anexos.length+1)+'.png'),estado:'lendo',msg:'lendo…'};
+      S.anexos.push(a);desenharAnexos();
+      try{
+        if(f.size>ANX_MB*1024*1024)throw new Error('o arquivo passa de '+ANX_MB+' MB');
+        var L=await leitor();
+        if(!L.ehDoc(f))throw new Error('tipo não lido: use PDF, foto, print ou .txt');
+        var r=await L.lerArquivo(f,{maxPaginas:ANX_PAG,progresso:function(m){a.msg=String(m||'lendo…');desenharAnexos();}});
+        var t=String(r.texto||'').replace(/\u0000/g,'').trim();
+        a.cortado=t.length>ANX_LETRAS||(r.paginas&&r.paginas.length>=ANX_PAG);
+        if(t.length>ANX_LETRAS)t=t.slice(0,ANX_LETRAS);
+        a.texto=t;a.paginas=(r.paginas&&r.paginas.length)||1;a.metodo=r.metodo||'';a.pagImagem=r.paginas_imagem||0;
+        a.estado=t?'pronto':'erro';if(!t)a.msg='o leitor não achou texto neste arquivo';
+      }catch(e){a.estado='erro';a.msg='não deu para ler: '+((e&&e.message)||String(e));}
+      if(S.anexos.indexOf(a)>=0)desenharAnexos();
+    }
   }
 
   // ---------- enviar (SSE) ----------
@@ -163,11 +211,18 @@
   async function enviar(textoForcado){
     if(S.enviando)return;
     var ta=$('iaTexto');var texto=String(textoForcado!=null?textoForcado:ta.value).trim();
-    if(!texto)return;
+    if(S.anexos.some(function(a){return a.estado==='lendo';})){toast('Espere terminar a leitura dos anexos.','error');return;}
+    var prontos=S.anexos.filter(function(a){return a.estado==='pronto';});
+    if(!texto&&!prontos.length)return;
+    var total=prontos.reduce(function(s,a){return s+a.texto.length;},0);
+    if(total>ANX_TOTAL){toast('Os anexos passam de '+ANX_TOTAL.toLocaleString('pt-BR')+' letras no total: tire um deles.','error');return;}
     ta.value='';ajustarAltura();
     expirarCartoes();
-    S.msgs.push({papel:'user',texto:texto});
-    await fluxo({acao:'enviar',conversa_id:S.conv?S.conv.id:null,texto:texto},texto);
+    var lista=prontos.map(function(a){return a.nome+' ('+a.paginas+(a.paginas===1?' página)':' páginas)');}).join(', ');
+    S.msgs.push({papel:'user',texto:(texto||'Veja o anexo.')+(lista?'\nAnexos: '+lista:'')});
+    var anexos=prontos.map(function(a){return {nome:a.nome,paginas:a.paginas,metodo:a.metodo,texto:a.texto};});
+    S.anexos=[];desenharAnexos();
+    await fluxo({acao:'enviar',conversa_id:S.conv?S.conv.id:null,texto:texto,anexos:anexos.length?anexos:undefined},texto||'Veja o anexo.');
   }
   async function decidir(id,decisao){
     if(S.enviando)return;
@@ -223,7 +278,7 @@
       S.enviando=false;$('iaEnviar').disabled=false;$('iaEnviar').textContent='Enviar';
       try{await situacao();}catch(e){}
       await carregarConversas();desenharCab();
-      if(S.conv){try{history.replaceState(history.state,'',location.pathname+'?conversa='+encodeURIComponent(S.conv.id));}catch(e){}}
+      if(S.conv){try{history.replaceState(history.state,'',location.pathname+(PAINEL?'?painel=1&':'?')+'conversa='+encodeURIComponent(S.conv.id));if(PAINEL)sessionStorage.setItem('saga-ia-painel-conv',S.conv.id);}catch(e){}}
     }
   }
   function ajustarAltura(){var ta=$('iaTexto');ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px';}
@@ -312,7 +367,17 @@
   }
 
   function ligar(){
+    if(PAINEL)$('iaTexto').setAttribute('placeholder','Pergunte ou peça algo… (Enter envia)');
     $('iaEnviar').addEventListener('click',function(){enviar();});
+    $('iaAnexar').addEventListener('click',function(){$('iaArquivo').click();});
+    $('iaArquivo').addEventListener('change',function(){var f=this.files;adicionarArquivos(f).then(function(){});this.value='';});
+    $('iaAnexos').addEventListener('click',function(e){var b=e.target.closest('[data-anx-tirar]');if(!b)return;S.anexos=S.anexos.filter(function(a){return a.id!==b.dataset.anxTirar;});desenharAnexos();});
+    $('iaTexto').addEventListener('paste',function(e){var it=(e.clipboardData&&e.clipboardData.files)||[];if(it.length){e.preventDefault();adicionarArquivos(it);}});
+    var chat=document.querySelector('.ia-chat');
+    chat.addEventListener('dragover',function(e){if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){e.preventDefault();chat.classList.add('soltar');}});
+    chat.addEventListener('dragleave',function(e){if(!chat.contains(e.relatedTarget))chat.classList.remove('soltar');});
+    chat.addEventListener('drop',function(e){if(!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();chat.classList.remove('soltar');adicionarArquivos(e.dataTransfer.files);});
+    $('iaConvBtn').addEventListener('click',function(){var l=$('iaLado'),ab=!l.classList.contains('aberto-painel');l.classList.toggle('aberto-painel',ab);this.setAttribute('aria-expanded',ab?'true':'false');});
     var ta=$('iaTexto');
     ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();enviar();}});
     ta.addEventListener('input',ajustarAltura);
@@ -338,10 +403,14 @@
       else if(b.dataset.j==='renomear')salvarNome();
       else if(b.dataset.j==='config')salvarConfig();
     });
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('iaJanela').classList.contains('aberto'))fecharJanela();});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&$('iaJanela').classList.contains('aberto')){fecharJanela();return;}
+      // painel ao lado: Esc e Alt+I com o foco aqui dentro fecham o painel da tela de fora
+      if(PAINEL&&(e.key==='Escape'||(e.altKey&&!e.ctrlKey&&(e.key==='i'||e.key==='I')))){try{if(window.parent&&window.parent.sagaPainelIA){e.preventDefault();window.parent.sagaPainelIA.fechar();}}catch(x){}}
+    });
   }
 
-  window.SagaIA={estado:function(){return S;},textoIA:textoIA};
+  window.SagaIA={estado:function(){return S;},textoIA:textoIA,adicionarArquivos:adicionarArquivos};
 
   (async function(){
     if(window.SagaUI&&SagaUI.carregar)await SagaUI.carregar('saga_ia');
@@ -354,7 +423,7 @@
     mostrarAviso();
     if(!$('iaCorpo').hidden){
       await carregarConversas();desenharCab();desenharMsgs();
-      var q=null;try{q=new URLSearchParams(location.search).get('conversa');}catch(e){}
+      var q=null;try{q=new URLSearchParams(location.search).get('conversa');if(!q&&PAINEL)q=sessionStorage.getItem('saga-ia-painel-conv');}catch(e){}
       if(q)abrirConversa(q);else $('iaTexto').focus();
     }
   })();

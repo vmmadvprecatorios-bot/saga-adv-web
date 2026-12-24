@@ -418,6 +418,7 @@
       '[data-theme="light"] #topbarSaga .theme-toggle .knob{left:41px !important;background:linear-gradient(135deg,var(--gold-light),var(--gold)) !important;}'+
       '#topbarSaga .avatar{width:34px !important;height:34px !important;border-radius:50% !important;display:grid !important;place-items:center !important;background:linear-gradient(135deg,var(--gold-light),var(--gold)) !important;color:#0a0e1a !important;font-family:"Cormorant Garamond",serif !important;font-weight:700 !important;font-size:13px !important;}'+
       '[data-theme="light"] #topbarSaga .avatar{background:linear-gradient(135deg,var(--gold-light),var(--gold)) !important;}'+
+      '@media(max-width:560px){#topbarSaga #iaBtn{display:none !important}}'+
       '#topbarSaga .popover{display:none;position:absolute !important;right:0 !important;top:calc(100% + 8px) !important;width:300px !important;z-index:600 !important;padding:8px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;border-radius:14px !important;background:linear-gradient(145deg,color-mix(in srgb,var(--panel-solid,#1b2540) 92%,var(--text,#e7eaf0)),var(--panel-solid,#11182c)) !important;color:var(--text,#e7eaf0) !important;box-shadow:0 24px 50px rgba(0,0,0,.5) !important;}'+
       '#topbarSaga .popover.open{display:block;}'+
       '[data-theme="light"] #topbarSaga .popover{background:linear-gradient(145deg,#ffffff,#eef2f7) !important;border-color:rgba(19,38,66,.18) !important;}'+
@@ -1038,6 +1039,9 @@
     +'<button class="icon-btn" id="notifBtn" type="button" aria-label="Notificacoes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 16v-5a6 6 0 10-12 0v5l-2 3h16l-2-3z" stroke="var(--gold)" stroke-width="1.6"/><path d="M9 21a3 3 0 006 0" stroke="var(--gold)" stroke-width="1.6"/></svg><span class="notif-count" id="notifCount" style="display:none">0</span></button>'
     +'<div class="popover notification-pop" id="notifPop"></div>'
     +'</div>'
+    // Saga IA ao lado (24/12/2026, bloco 652, T115 etapa 3): abre o chat num painel à direita (ligarPainelIA); só para quem
+    // tem saga_ia.usar (pintarMenuPermissoes decide, com as permissões guardadas, antes do 1º desenho)
+    +'<button class="icon-btn" id="iaBtn" type="button" hidden aria-expanded="false" aria-label="Abrir o Saga IA ao lado" title="Saga IA ao lado (Alt+I)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7L12 3.5z" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z" stroke="var(--gold)" stroke-width="1.3" stroke-linejoin="round"/></svg></button>'
     // ajuda (21/11, ideia 8 do check-up): "?" abre o Manual na parte da tela aberta (ligarAjuda); Shift+? também
     +'<a class="icon-btn" id="ajudaBtn" href="manual.html" aria-label="Ajuda desta tela (Manual do SAGA)" title="Ajuda desta tela (Manual)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="var(--gold)" stroke-width="1.6"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1" fill="var(--gold)"/></svg></a>'
     // cadeado (17/11, Dr. Victor): travado, o voltar do mouse e a seta do navegador não saem da tela
@@ -2780,7 +2784,14 @@
     }catch(e){}
     return null;
   }
+  function pintarBotaoIA(){
+    var ib=document.getElementById('iaBtn');if(!ib)return;
+    var mostra=false;try{mostra=podeVerTela('saga_ia')&&window.top===window&&!/saga_ia\.html$/i.test(location.pathname);}catch(e){}
+    if(ib.hidden===mostra)ib.hidden=!mostra;
+    if(!mostra)fecharPainelIA(true);
+  }
   function pintarMenuPermissoes(){
+    pintarBotaoIA();
     document.querySelectorAll('#sidebarSaga .nav-item[data-tela]').forEach(function(it){
       it.classList.remove('perm-pendente');
       it.classList.toggle('sem-permissao',!podeVerTela(it.getAttribute('data-tela')));
@@ -3086,6 +3097,61 @@
   // traduz pelo TELA_CAP). Tela sem item no menu (ficha, configurações, editor de planilhas) usa AJUDA_ARQ.
   // É um link: clique abre na mesma aba, Ctrl+clique/botão do meio em outra. Shift+? (fora de campo de texto) abre também.
   var AJUDA_ARQ={'ficha_cliente_padrao_metalico_final.html':'ficha','configuracoes_padrao_metalico.html':'configuracoes','editor_planilha.html':'planilhas','minhas_tarefas.html':'tarefas'};
+  // ===== Saga IA ao lado (bloco 652): painel fixo à direita, abaixo da barra de cima, com saga_ia.html?painel=1 =====
+  // Não mexe no menu nem na barra (fica por cima do conteúdo); aberto/fechado lembrado nesta aba (sessionStorage).
+  function painelIA(){return document.getElementById('sagaIaPainel');}
+  function cssPainelIA(){
+    if(document.getElementById('sagaIaPainelCss'))return;
+    var st=document.createElement('style');st.id='sagaIaPainelCss';
+    st.textContent='#sagaIaPainel{position:fixed;right:12px;bottom:12px;top:76px;width:min(440px,calc(100vw - 24px));z-index:190;border-radius:16px;border:1px solid var(--border);background:var(--panel-solid);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateX(18px);pointer-events:none;visibility:hidden;transition:opacity .32s cubic-bezier(.22,.78,.25,1),transform .32s cubic-bezier(.22,.78,.25,1),visibility 0s .32s}'
+      +'#sagaIaPainel.aberto{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .32s cubic-bezier(.22,.78,.25,1),transform .32s cubic-bezier(.22,.78,.25,1),visibility 0s}'
+      +'#sagaIaPainel.sem-anim,html.sem-movimento #sagaIaPainel{transition:none}'
+      +'#sagaIaPainel .iap-cab{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--border-soft);font-size:13px}'
+      +'#sagaIaPainel .iap-cab b{font-family:\'Cormorant Garamond\',serif;font-size:18px;font-weight:600;margin-right:auto}'
+      +'#sagaIaPainel .iap-cab a{font-size:12px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:999px}'
+      +'#sagaIaPainel .iap-cab a:hover{color:var(--text)}'
+      +'#sagaIaPainel .iap-cab button{width:30px;height:30px;border-radius:50%;font-size:17px;line-height:1;color:var(--muted)}'
+      +'#sagaIaPainel iframe{flex:1;width:100%;border:0;background:transparent}'
+      +'#topbarSaga #iaBtn[aria-expanded="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent) !important;border-color:color-mix(in srgb,var(--gold) 55%,transparent) !important}'
+      +'@media(max-width:700px){#sagaIaPainel{left:8px;right:8px;width:auto;bottom:8px}}';
+    document.head.appendChild(st);
+  }
+  function abrirPainelIA(semAnim){
+    cssPainelIA();
+    var p=painelIA();
+    if(!p){
+      p=document.createElement('aside');p.id='sagaIaPainel';p.setAttribute('aria-label','Saga IA');
+      p.setAttribute('data-saga-sem-trava','');p.setAttribute('data-saga-movimento-proprio','');p.setAttribute('data-saga-sem-placa','');
+      var v='';try{var sc=document.querySelector('script[src*="saga_ui.js"]');v=((sc&&sc.src||'').match(/[?&]v=(\d+)/)||[])[1]||'';}catch(e){}
+      p.innerHTML='<div class="iap-cab"><b>Saga IA</b><a href="saga_ia.html" data-saga-mesma-aba title="Abrir o Saga IA em tela cheia">Tela cheia ↗</a><button type="button" data-iap-fechar aria-label="Fechar o Saga IA">×</button></div>'
+        +'<iframe title="Saga IA" src="saga_ia.html?painel=1'+(v?'&v='+encodeURIComponent(v):'')+'"></iframe>';
+      p.querySelector('[data-iap-fechar]').addEventListener('click',function(){fecharPainelIA();});
+      document.body.appendChild(p);
+    }
+    try{var tb=document.getElementById('topbarSaga');if(tb){var b=Math.round(tb.getBoundingClientRect().bottom);if(b>0)p.style.top=(b+12)+'px';}}catch(e){}
+    if(semAnim)p.classList.add('sem-anim');
+    void p.offsetWidth;p.classList.add('aberto');
+    if(semAnim)setTimeout(function(){p.classList.remove('sem-anim');},50);
+    var ib=document.getElementById('iaBtn');if(ib)ib.setAttribute('aria-expanded','true');
+    try{sessionStorage.setItem('saga-ia-painel','1');}catch(e){}
+  }
+  function fecharPainelIA(soEsconder){
+    var p=painelIA();if(p)p.classList.remove('aberto');
+    var ib=document.getElementById('iaBtn');if(ib)ib.setAttribute('aria-expanded','false');
+    if(!soEsconder){try{sessionStorage.removeItem('saga-ia-painel');}catch(e){}}
+  }
+  function ligarPainelIA(){
+    var ib=document.getElementById('iaBtn');if(!ib||ligarPainelIA._ok)return;ligarPainelIA._ok=true;
+    if(window.top!==window||document.documentElement.classList.contains('saga-embed'))return;
+    ib.addEventListener('click',function(){var p=painelIA();if(p&&p.classList.contains('aberto'))fecharPainelIA();else abrirPainelIA();});
+    document.addEventListener('keydown',function(ev){
+      if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&(ev.key==='i'||ev.key==='I')){var b=document.getElementById('iaBtn');if(b&&!b.hidden){ev.preventDefault();b.click();}}
+      else if(ev.key==='Escape'){var p=painelIA();if(p&&p.classList.contains('aberto')&&!(window.sagaJanelaAberta&&window.sagaJanelaAberta()))fecharPainelIA();}
+    });
+    var lembrado=false;try{lembrado=sessionStorage.getItem('saga-ia-painel')==='1';}catch(e){}
+    if(lembrado&&!ib.hidden)abrirPainelIA(true);
+  }
+  global.sagaPainelIA={abrir:function(){abrirPainelIA();},fechar:function(){fecharPainelIA();try{var b=document.getElementById('iaBtn');if(b)b.focus();}catch(e){}}};
   function ligarAjuda(){
     var a=document.getElementById('ajudaBtn');if(!a)return;
     var arq=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -3180,6 +3246,7 @@
       ligarPrivacidade();
       ligarCadeado();
       ligarAjuda();
+      try{ligarPainelIA();}catch(e){}
       ligarHamburger();
       // depois do ligarHamburger: no celular ele muda o menu de lugar (e mudar de lugar zera a rolagem)
       if(sb)ligarRolagemMenu(sb);
