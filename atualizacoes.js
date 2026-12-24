@@ -25,7 +25,7 @@ window.SAGA_ATUALIZACOES=[
   'Robô que procura o número do processo (Captação > Processos achados): agora procura também pelo nome dos herdeiros e das partes do processo, e dos filhos, cônjuge e netos cadastrados na Localização. O achado chega com o aviso de que veio pelo nome do parente.',
   'Nova aba "Processos novos de clientes": uma vez por mês o robô procura, pelo nome de cada cliente ativo do Jurídico, processos da Justiça Federal que ainda não estão no SAGA. Quem cuida do processo recebe o aviso no sino; nada é cadastrado sozinho: "É do cliente" cria a tarefa de cadastrar.',
   'Número de processo confirmado num cartão da Captação passa a ter os andamentos acompanhados no CNJ, uma vez por mês.',
-  'Manual do SAGA: parte nova no capítulo Captação explicando a janela "Processos achados" e a aba "Processos novos de clientes".',
+  'Manual do SAGA: parte nova no capítulo Captação explicando a janela "Processos achados" e a aba "Processos novos de clientes", agora com a imagem da tela e os números explicados.',
   'Ficha do cliente: novo "Passo a passo da tese" no bloco Listas de verificação. Cada tese tem o seu roteiro (já há o do PSS e um roteiro geral); marque cada passo feito e fica guardado quem marcou e quando, o passo atual e há quantos dias o processo está nele. As listas de antes continuam em "Outras listas".',
   'Nova janela "Onde estão os processos desta tese": quantos processos estão em cada passo, quantos estão parados e com quem, com a lista que abre a ficha. O Dr. Victor organiza os passos de cada tese ali mesmo. Manual do SAGA atualizado (versão 3.64).'
 ]},

@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.66",
+  versao: "3.67",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.67", data: "24/12/2026", mudou: "Capítulo Captação > **Processos achados pelo robô**: print novo no sistema simulado, com as abas, a faixa do robô, os filtros, o aviso de achado pelo nome de um parente e os botões É este / Não é." },
     { versao: "3.66", data: "24/12/2026", mudou: "Ficha: novo **Gerar contrato** (rol de documentos, contrato de honorários, procuração e declaração de herdeiros no papel timbrado, com os dados da ficha) e a tela **Textos do contrato** do administrador. Permissão nova **Contratos** no Painel de permissões." },
     { versao: "3.65", data: "24/12/2026", mudou: "Capítulo Captação > parte nova **Processos achados pelo robô (no lugar do Escavador)**: busca também pelo nome dos herdeiros e parentes, aba **Processos novos de clientes** do Jurídico (\"É do cliente\" cria a tarefa de cadastrar) e acompanhamento no CNJ do número confirmado." },
     { versao: "3.64", data: "24/12/2026", mudou: "**Passo a passo da tese** na ficha: cada tese tem o seu roteiro de passos (PSS e um roteiro geral para começar), marcado na ficha com quem e quando; o passo atual e há quantos dias o processo está nele; janela **Onde estão os processos desta tese** (quantos em cada passo, parados há mais de N dias, por responsável); **Organizar o passo a passo** (só o administrador)." },
@@ -522,7 +523,9 @@ window.SAGA_MANUAL = {
             "**Faixa do robô** (no alto da janela): verde = buscando normalmente; amarelo = em pausa ou com erro passageiro (ele tenta de novo sozinho); vermelho = cartão com erro em 3 buscas seguidas (o administrador recebe o aviso no sino). Ali também aparecem as filas da Captação e dos clientes do Jurídico.",
             "Na **ficha**, o quadro **Processos achados nas fontes públicas** mostra os achados daquele processo, com os mesmos botões, e [[Buscar processos deste cliente]] põe o cartão na frente da fila.",
             "Aba [[Comparar com o Escavador]]: enquanto o Escavador ainda estiver contratado, registre ali o que ele achou para um cartão, para comparar com o robô."
-          ]
+          ],
+          img: "busca_achados",
+          marcas: ["Abas: Conferir achados (cartões da Captação), Processos novos de clientes (Jurídico), Comparar com o Escavador e Número → parte.", "Faixa do robô: situação (verde, amarelo ou vermelho), filas da Captação e dos clientes do Jurídico, horário e botões do administrador.", "Filtros: Para conferir, Seguros, A conferir e Já conferidos.", "Aviso de achado pelo nome de um parente (herdeiro, filho, cônjuge ou neto): confira se o processo é deste caso.", "É este grava o número no cartão; Não é pede o motivo."]
         },
         { id: "planilhas", titulo: "Importar planilha e distribuir fichas",
           quando: "Quando chega uma lista nova de possíveis clientes ou é preciso dividir a lista entre a equipe.",
