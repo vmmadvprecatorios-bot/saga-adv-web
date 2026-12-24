@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612240444',itens:[
+{d:'2026-12-24',versao:'202612241415',itens:[
+  'Cores novas no grupo Paletas: Petróleo, Terracota, Ameixa e Sálvia, cada uma na versão normal e vidro, no claro e no escuro, com o Metalizado. Escolha em Configurações > Preferências.',
   'Cartas por lote: na tela Cartas, a vista nova "Lotes por tese" monta lotes numerados com os clientes de uma tese que têm endereço válido e espelho do tribunal. Ficam de fora, com o motivo à vista, quem já recebeu carta da tese, pediu para não receber mais, é falecido ou não tem espelho.',
   'Cartas por lote: "Imprimir do nº N ao nº M" monta um PDF só com, para cada cliente, a carta da tese no papel timbrado, o informativo da tese e o espelho do tribunal. Quem não tiver tudo fica fora do PDF e aparece na lista com o motivo.',
   'Cartas por lote: etiquetas da mesma faixa, na mesma ordem e com o número no lote, inclusive na Brother 29 × 90 mm (uma por página).',
