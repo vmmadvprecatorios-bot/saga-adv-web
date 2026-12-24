@@ -11,7 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612240257',itens:[
+{d:'2026-12-24',versao:'202612240316',itens:[
+  'Tela nova Saga IA (fase de teste, só para quem tem a permissão): converse com a inteligência artificial sem sair do SAGA. Ela consulta o sistema com o seu login, só vê o que você já vê e, por enquanto, só consulta: não muda nada.',
+  'No Saga IA, cada resposta diz o que foi consultado (intimações, ficha, agenda...) e as conversas ficam guardadas só para quem as fez.',
   'Robô que procura o número do processo (Captação > Processos achados): agora procura também pelo nome dos herdeiros e das partes do processo, e dos filhos, cônjuge e netos cadastrados na Localização. O achado chega com o aviso de que veio pelo nome do parente.',
   'Nova aba "Processos novos de clientes": uma vez por mês o robô procura, pelo nome de cada cliente ativo do Jurídico, processos da Justiça Federal que ainda não estão no SAGA. Quem cuida do processo recebe o aviso no sino; nada é cadastrado sozinho: "É do cliente" cria a tarefa de cadastrar.',
   'Número de processo confirmado num cartão da Captação passa a ter os andamentos acompanhados no CNJ, uma vez por mês.'

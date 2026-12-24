@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.61",
+  versao: "3.62",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.62", data: "24/12/2026", mudou: "Capítulo Comunicação: parte nova **Saga IA** (conversar com a inteligência artificial dentro do SAGA, com o seu login e só consultando; conversas, gasto do dia, Configurar e Uso e gastos do administrador)." },
     { versao: "3.61", data: "24/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: no modo claro, o cabeçalho, as linhas zebradas, a moldura e a linha do total ficam nos **tons da cor do tema** escolhida (no Azul, tons de azul), como já era no escuro. Prints novos do Jurídico e da Captação." },
     { versao: "3.60", data: "22/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: o cabeçalho das colunas fica fixo e mais escuro que as linhas ao rolar, as linhas são zebradas e a caixinha do cabeçalho marca todas. **Busca do alto**: os botões de copiar e de abrir no tribunal em cada resultado. Prints novos no sistema simulado (busca do alto, lista da Captação e lista do Jurídico)." },
     { versao: "3.59", data: "22/12/2026", mudou: "Capítulo Primeiros passos > **Entrar no sistema** refeito com a tela de entrada nova: [[Entrar com o Google]] em cima e a parte **Entrar com e-mail e senha** que abre ao clicar (com **Manter conectado** e **Esqueci a senha** dentro); quem pode entrar pelo Google. Print novo no sistema simulado." },
@@ -1251,6 +1252,19 @@ window.SAGA_MANUAL = {
           img: "atualizacoes",
           marcas: ["A versão no ar agora.", "Buscar no que mudou ou escolher o mês.", "Uma atualização: número, data, código e o que mudou."],
           dicas: ["Viu algo diferente e não sabe se é de propósito? Procure aqui antes de abrir uma sugestão.", "Se a tela não mostrar a novidade, use o botão Atualizar da barra de cima (ou \"Atualizar agora\" quando aparecer o aviso de versão nova)."]
+        },
+        { id: "saga-ia", titulo: "Saga IA: conversar com a inteligência artificial dentro do SAGA",
+          quando: "Para perguntar sobre clientes, processos, intimações, tarefas e agenda em português normal, sem sair do SAGA. Na fase de teste, só quem tem a permissão **Usar o Saga IA** (o Dr. Victor e a Hevelyn).",
+          passos: [
+            "Abra a tela **Saga IA** (endereço saga_ia.html; o item no menu Meu dia entra em seguida).",
+            "Escreva a pergunta embaixo e aperte **Enter** (Shift+Enter pula linha) ou [[Enviar]]. A resposta aparece aos poucos; enquanto ela consulta o sistema, aparece \"Consultando no SAGA: ...\".",
+            "Embaixo de cada resposta, a linha **Consultei** diz o que ela olhou no SAGA (intimações, ficha, agenda...).",
+            "Ela consulta **com o seu login**: só vê o que você já vê. Nesta primeira etapa ela **só consulta**: não cria, não muda e não apaga nada.",
+            "As conversas ficam na coluna da esquerda: [[+ Nova conversa]], busca, [[Renomear]], [[Arquivar]] e **Ver arquivadas**. Ninguém vê as suas conversas.",
+            "Embaixo da caixa de escrever: o **gasto de hoje** (cada colaborador tem limite por dia; o administrador não) e o modelo em uso.",
+            "Administrador: [[Configurar]] (guardar a chave da API, modelo, limite por dia, teto do mês, cotação do dólar, ligar e desligar) e [[Uso e gastos]] (perguntas, custo em dólar e em reais, por pessoa, por dia, por modelo e os erros)."
+          ],
+          dicas: ["A IA pode errar: confira na ficha o que for importante antes de agir.", "Não deu certo? O motivo aparece na própria conversa, com o código (ex.: erro 529 = serviço sobrecarregado, tente de novo).", "Quando o escritório chega a 70% do teto do mês, o administrador recebe o aviso no sino; no teto, o Saga IA para para todos até o mês virar ou o teto subir."]
         }
       ]
     },
