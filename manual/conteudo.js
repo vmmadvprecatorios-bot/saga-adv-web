@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.62",
+  versao: "3.63",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.63", data: "24/12/2026", mudou: "Capítulo Cartas, buscas, teses, perfis e PDF: parte nova **Cartas por lote** (montar o lote da tese, imprimir do nº N ao nº M com carta, informativo e espelho, etiquetas na mesma ordem e confirmar). Print novo no sistema simulado." },
     { versao: "3.62", data: "24/12/2026", mudou: "Capítulo Comunicação: parte nova **Saga IA** (conversar com a inteligência artificial dentro do SAGA, com o seu login e só consultando; conversas, gasto do dia, Configurar e Uso e gastos do administrador)." },
     { versao: "3.61", data: "24/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: no modo claro, o cabeçalho, as linhas zebradas, a moldura e a linha do total ficam nos **tons da cor do tema** escolhida (no Azul, tons de azul), como já era no escuro. Prints novos do Jurídico e da Captação." },
     { versao: "3.60", data: "22/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: o cabeçalho das colunas fica fixo e mais escuro que as linhas ao rolar, as linhas são zebradas e a caixinha do cabeçalho marca todas. **Busca do alto**: os botões de copiar e de abrir no tribunal em cada resultado. Prints novos no sistema simulado (busca do alto, lista da Captação e lista do Jurídico)." },
@@ -1283,6 +1284,21 @@ window.SAGA_MANUAL = {
           ],
           img: "cartas",
           marcas: ["Situações da carta (A enviar, Impressas, Enviadas...).", "Modelos de carta.", "Marcar todas as linhas."]
+        },
+        { id: "cartas_lotes", titulo: "Cartas por lote (tese, faixa, etiquetas e confirmação)",
+          quando: "Quando a Captação vai mandar carta para muitos clientes de uma mesma tese, de uma vez, em ordem.",
+          passos: [
+            "Em **Cartas**, fique em **Lotes por tese** e clique em [[+ Montar lote]]: escolha a **tese**, a fase (**Captação** e/ou **Jurídico**), as etapas (nenhuma marcada = todas), a UF e quantos vão no lote (até 2.000).",
+            "Clique em [[Conferir quem entra]]: aparecem quantos vão, de onde vem o endereço (Localização ou ficha) e **por que** os outros ficam fora (já receberam carta da tese, pediram para não receber mais, falecido, sem endereço válido, sem espelho do tribunal). Depois, [[Criar o lote]]: cada cliente ganha um número (nº 1, 2, 3...).",
+            "No cartão do lote, [[Imprimir]]: escolha do nº N ao nº M e o papel (timbrado do escritório; o da ANCREF só quando o Dr. Victor pedir). Sai **um PDF só**, na ordem do lote: para cada cliente, a carta da tese, o informativo e o espelho do tribunal da pasta dele. Quem não tiver tudo fica **fora do PDF** e aparece na lista com o motivo.",
+            "Marque **Frente e verso** para cada cliente começar numa folha nova.",
+            "[[Etiquetas]] (ou [[Etiquetas desta faixa]] depois do PDF): mesma faixa, mesma ordem, com o número no lote. Na Brother escolha **Brother · 29 × 90 mm** (ou 62 mm): uma etiqueta por página; na janela de impressão do navegador, escolha a Brother e o tamanho do rolo.",
+            "Depois de imprimir, [[Confirmar]]: marque **Impressa · pronta para envio** (ou **Enviada pelos Correios**). Desmarque as que deram problema: elas continuam **A enviar**. As que ficaram fora do PDF já vêm desmarcadas.",
+            "[[Ver na lista]] abre **Todas as cartas** só com o lote, na ordem do número. O administrador guarda o PDF do informativo de cada tese em [[Informativos das teses]] (tese sem informativo próprio usa o padrão)."
+          ],
+          img: "cartas_lotes",
+          marcas: ["Lotes por tese ou Todas as cartas.", "Montar lote.", "Informativos das teses (administrador).", "Imprimir do nº N ao nº M.", "Etiquetas da mesma faixa.", "Confirmar o que ficou pronto."],
+          atencao: ["A carta usa o modelo da tese (ou o padrão) de **Modelos de carta**.", "O cliente sem espelho na pasta não entra no lote: guarde o espelho na pasta do cliente e monte outro lote depois."]
         },
         { id: "disparos", titulo: "Disparos de e-mail",
           quando: "Quando a Captação quer mandar e-mail para clientes (um ou vários) com o texto pronto da tese, sem ficar enviando um por um. Quem põe na fila: Captação e administrador (outra pessoa: Painel de permissões > Disparos de e-mail).",

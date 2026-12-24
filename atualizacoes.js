@@ -11,7 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612240316',itens:[
+{d:'2026-12-24',versao:'202612240338',itens:[
+  'Cartas por lote: na tela Cartas, a vista nova "Lotes por tese" monta lotes numerados com os clientes de uma tese que têm endereço válido e espelho do tribunal. Ficam de fora, com o motivo à vista, quem já recebeu carta da tese, pediu para não receber mais, é falecido ou não tem espelho.',
+  'Cartas por lote: "Imprimir do nº N ao nº M" monta um PDF só com, para cada cliente, a carta da tese no papel timbrado, o informativo da tese e o espelho do tribunal. Quem não tiver tudo fica fora do PDF e aparece na lista com o motivo.',
+  'Cartas por lote: etiquetas da mesma faixa, na mesma ordem e com o número no lote, inclusive na Brother 29 × 90 mm (uma por página).',
+  'Cartas por lote: "Confirmar" marca a faixa como "Impressa · pronta para envio" (ou "Enviada"), deixando de fora as que deram problema.',
+  'Cartas: o administrador guarda o informativo (PDF) de cada tese em "Informativos das teses".',
   'Tela nova Saga IA (fase de teste, só para quem tem a permissão): converse com a inteligência artificial sem sair do SAGA. Ela consulta o sistema com o seu login, só vê o que você já vê e, por enquanto, só consulta: não muda nada.',
   'No Saga IA, cada resposta diz o que foi consultado (intimações, ficha, agenda...) e as conversas ficam guardadas só para quem as fez.',
   'Robô que procura o número do processo (Captação > Processos achados): agora procura também pelo nome dos herdeiros e das partes do processo, e dos filhos, cônjuge e netos cadastrados na Localização. O achado chega com o aviso de que veio pelo nome do parente.',
