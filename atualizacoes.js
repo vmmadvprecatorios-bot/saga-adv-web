@@ -11,8 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612242103',itens:[
+{d:'2026-12-24',versao:'202612242122',itens:[
   'Texto selecionado (ao arrastar o mouse para copiar) agora aparece numa faixa na cor do seu tema, com a letra limpa e nítida, em todas as telas, campos e cores, no claro e no escuro. Antes ficava o azul do navegador com a letra borrada.',
+  'Gerar contrato (ficha do cliente): o pacote de contratação sai também em PDF, no mesmo papel timbrado, pronto para mandar ao cliente. No campo Formato escolha Word, PDF ou os dois.',
+  'Editor de PDF, Word para PDF: o fio fino embaixo de títulos (como os das cláusulas dos contratos) agora aparece no PDF.',
   'Saga IA: depois de criar ou mudar uma tarefa ou intimação, o cartão traz o link para abrir o item; a tarefa nova fica na coluna automática do SAGA.',
   'Saga IA faz mudanças do dia a dia (tarefas, intimações, agenda, anotações no processo): antes de cada uma aparece um cartão e ela só muda se você clicar em Confirmar. Ela nunca exclui nada.',
   'Cores novas no grupo Paletas: Petróleo, Terracota, Ameixa e Sálvia, cada uma na versão normal e vidro, no claro e no escuro, com o Metalizado. Escolha em Configurações > Preferências.',

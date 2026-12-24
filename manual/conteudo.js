@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.68",
+  versao: "3.69",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.69", data: "24/12/2026", mudou: "Ficha > **Gerar contrato**: o pacote sai também em **PDF** no papel timbrado (campo **Formato**: Word, PDF ou Word e PDF)." },
     { versao: "3.68", data: "24/12/2026", mudou: "Saga IA, etapa 2: **mudanças do dia a dia com o cartão Confirmar / Cancelar** (tarefas, intimações, agenda, anotações, situação e campos do processo, etiquetas, listas, dados do cliente, notas); nunca exclui, não mexe em dinheiro e não manda nada para fora; item no menu Meu dia." },
     { versao: "3.67", data: "24/12/2026", mudou: "Capítulo Captação > **Processos achados pelo robô**: print novo no sistema simulado, com as abas, a faixa do robô, os filtros, o aviso de achado pelo nome de um parente e os botões É este / Não é." },
     { versao: "3.66", data: "24/12/2026", mudou: "Ficha: novo **Gerar contrato** (rol de documentos, contrato de honorários, procuração e declaração de herdeiros no papel timbrado, com os dados da ficha) e a tela **Textos do contrato** do administrador. Permissão nova **Contratos** no Painel de permissões." },
@@ -759,9 +760,9 @@ window.SAGA_MANUAL = {
             "Escolha a **Forma de pagamento**. O percentual vem do Financeiro do processo e o SAGA escreve por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
             "Em **Quem assina**, marque as pessoas. Titular falecido: os herdeiros assinam. Com várias pessoas, escolha contrato único com todos ou um pacote para cada uma. Abrindo o nome, dá para completar os dados que faltam na ficha (vale só para este contrato).",
             "Marque os **documentos do pacote** (a declaração de herdeiros já vem marcada quando há herdeiros) e confira os itens próprios da tese no rol.",
-            "Clique em [[Gerar o pacote em Word]]. O Word é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
+            "Escolha o **Formato**: Word (para ajustar o texto), PDF (pronto para mandar ao cliente) ou os dois.", "Clique em [[Gerar o pacote]]. O arquivo é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
           ],
-          marcas: ["O que faltar na ficha sai destacado em amarelo no Word, para completar antes de mandar ao cliente.", "Local e data: \"Maceió/AL\" e a data de hoje, ou em branco para preencher à mão.", "Nesta etapa sai só em Word (o PDF fica para depois)."],
+          marcas: ["O que faltar na ficha sai destacado em amarelo, para completar antes de mandar ao cliente: nesse caso gere em Word, complete e depois salve em PDF.", "Local e data: \"Maceió/AL\" e a data de hoje, ou em branco para preencher à mão.", "PDF só aparece quando o papel timbrado escolhido tem o fundo em PDF guardado no SAGA; se não tiver, o motivo aparece ao lado do campo."],
           dicas: ["Os textos do contrato (cláusulas, formas de pagamento, poderes da procuração e o tipo de ação padrão de cada tese) só o administrador muda, em [[Textos do contrato]], dentro da mesma janela. Cada salvar vira uma versão nova.", "A declaração de ciência da ANCREF fica de fora do pacote até o texto dela ser guardado."]
         },
         { id: "calculo", titulo: "Cálculo do PSS em 3 passos",
