@@ -98,15 +98,18 @@ function hojeMaceio() {
 
 // Como chamar a pessoa (24/12/2026, Dr. Victor): o administrador geral é "Dr." + 1º nome; os outros, como o
 // sagaNomeExibicao do saga_ui.js (título + 1º nome quando o nome já começa com título; senão só o 1º nome).
-function tratamento(nome: string, admin: boolean) {
+// Tratamento escolhido pelo administrador para uma pessoa (configuracoes_sistema.extra.saga_ia.tratamentos =
+// {<id do usuário>: "Dra. Fulana"}) vale antes da regra.
+function tratamento(nome: string, admin: boolean, escolhido?: string) {
+  if (escolhido && String(escolhido).trim()) return String(escolhido).trim().slice(0, 60);
   const p = String(nome || "").trim().split(/\s+/).filter(Boolean);
   if (!p.length) return "";
   if (/^(dr|dra|sr|sra|srta|prof|profa|eng|adv)\.?$/i.test(p[0]) && p[1]) return p[0] + " " + p[1];
   return admin ? "Dr. " + p[0] : p[0];
 }
 
-function instrucoes(nome: string, admin: boolean) {
-  const trat = tratamento(nome, admin);
+function instrucoes(nome: string, admin: boolean, escolhido?: string) {
+  const trat = tratamento(nome, admin, escolhido);
   return [
     "Você é o Saga IA, o assistente de inteligência artificial dentro do SAGA, o sistema do escritório Victor Morais Advocacia (VMMADV), em Maceió/AL.",
     `Quem está conversando com você agora: ${nome}${admin ? " (administrador geral do sistema)" : ""}. Você consulta o SAGA COMO ESSA PESSOA: só aparece o que ela já pode ver na tela.`,
@@ -171,7 +174,12 @@ Deno.serve(async (req) => {
         }
         const nomes = new Map(ferramentas.map((t) => [t.name, t]));
         const mensagens = juntarHistorico(prep.historico);
-        const sistema = instrucoes(prep.nome || "", !!prep.admin) + `\n\nHoje é ${hojeMaceio()} (horário de Maceió).`;
+        let escolhido = "";
+        try {
+          const cfg = await sbServico.from("configuracoes_sistema").select("extra").limit(1).maybeSingle();
+          escolhido = cfg.data?.extra?.saga_ia?.tratamentos?.[String(prep.usuario_id)] || "";
+        } catch { /* sem tratamento escolhido: vale a regra */ }
+        const sistema = instrucoes(prep.nome || "", !!prep.admin, escolhido) + `\n\nHoje é ${hojeMaceio()} (horário de Maceió).`;
 
         for (let volta = 0; volta < VOLTAS_MAX; volta++) {
           const fluxo = cliente.beta.messages.stream({
