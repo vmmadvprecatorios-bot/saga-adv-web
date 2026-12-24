@@ -359,7 +359,11 @@
     progresso(total, total, 'gravando o arquivo…');
     var nome = 'Cartas ' + o.lote.nome.replace(/[\\/:*?"<>|]/g, '-').replace(/\s*·\s*/g, ' - ') + ' - ' + (o.itens[0] ? o.itens[0].num : '') + ' a ' + (o.itens.length ? o.itens[o.itens.length - 1].num : '') + '.pdf';
     var bytes = null;
-    if(ok.length){ bytes = await doc.save(); baixar(bytes, nome); }
+    if(ok.length){
+      /* LGPD (bloco 678): registra a impressão (só a quantidade e a faixa); se o banco recusar, o arquivo não sai */
+      if(window.registrarImpressao && !(await window.registrarImpressao('cartas do lote', ok.length, o.lote.nome + ' · nº ' + (o.itens[0] ? o.itens[0].num : '') + ' a ' + (o.itens.length ? o.itens[o.itens.length - 1].num : '')))) return { ok: [], falhas: falhas, avisos: avisos.concat(['O banco não registrou a impressão: o PDF não foi gerado.']), bytes: null, nome: nome, paginas: 0 };
+      bytes = await doc.save(); baixar(bytes, nome);
+    }
     return { ok: ok, falhas: falhas, avisos: avisos, bytes: bytes, nome: nome, paginas: ok.length ? doc.getPageCount() : 0 };
   }
   async function desenharCarta(doc, P, F, g, d, pars, n, lote){

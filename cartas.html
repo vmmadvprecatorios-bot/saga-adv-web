@@ -335,10 +335,19 @@ function camposEscolhidos(){return Array.prototype.map.call(document.querySelect
 function listaEtq(){return C.etqLista||selecionadas();}
 function dadosEtq(l){return C.etqLista&&C.etqDados?C.etqDados(l):dadosDe(l);}
 function previaEtq(){var s=listaEtq();$('etqPrevia').innerHTML=s.length?linhasEtq(dadosEtq(s[0]),camposEscolhidos()):'';}
-function imprimirEtiquetas(){
+/* LGPD (bloco 678): cada impressão de cartas e etiquetas vai para o Registro de atividades (só a quantidade); se o banco recusar, nada é impresso */
+async function registrarImpressao(tipo,n,det){
+  var r=await _sb.rpc('impressao_cartas_registrar',{p_tipo:tipo,p_linhas:n,p_detalhe:det||null});
+  if(r.error){toast('Não foi possível imprimir: '+(window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message),'error');return false;}
+  return true;
+}
+window.registrarImpressao=registrarImpressao;
+async function imprimirEtiquetas(){
   var campos=camposEscolhidos(),fid=(document.querySelector('input[name="etqFormato"]:checked')||{}).value||'a4_3',f=FORMATOS.find(function(x){return x.id===fid;});
   try{localStorage.setItem('saga-cartas-etq',JSON.stringify({campos:campos,formato:fid}));}catch(e){}
   var doLote=!!C.etqLista,itens=listaEtq().map(function(l){return linhasEtq(dadosEtq(l),campos);});
+  if(!itens.length)return;
+  if(!await registrarImpressao('etiquetas',itens.length,(f&&f.nome)||fid))return;
   var css,html;
   if(f.rolo){
     css='@page{size:'+f.larg+'mm '+f.alt+'mm;margin:0}body{font-family:Arial,sans-serif;color:#000}.e{width:'+f.larg+'mm;height:'+f.alt+'mm;padding:2.5mm 3mm;overflow:hidden;font-size:'+f.fonte+'pt;line-height:1.25;break-after:page;display:flex;flex-direction:column;justify-content:center}.e:last-child{break-after:auto}';
@@ -370,10 +379,11 @@ function timbre(){var logo='';try{logo=localStorage.getItem('saga-logo')||'';}ca
 function paginaCarta(d,corpo){
   return '<section class="carta">'+timbre()+'<div class="dest"><b>'+esc(d.nome)+'</b><br>'+[esc(d.rua),esc(d.complemento),esc(d.bairro),esc([d.cidade,d.uf].filter(Boolean).join(' / ')),d.cep?'CEP '+esc(d.cep):''].filter(Boolean).join('<br>')+'</div><div class="corpo">'+(window.SagaTexto?SagaTexto.html(preencher(corpo,d)):preencher(corpo,d))+'</div></section>';
 }
-function imprimirCartas(){
+async function imprimirCartas(){
   var s=selecionadas();if(!s.length)return;
   var sem=0;var pags=s.map(function(l){var d=dadosDe(l),m=modeloDe(d.tese_id);if(!m){sem++;return '';}return paginaCarta(d,m.corpo);}).filter(Boolean);
   if(!pags.length){toast('Não foi possível imprimir as cartas. Falta um modelo. Crie um em "Modelos de carta".','error');return;}
+  if(!await registrarImpressao('cartas',pags.length,'cartas avulsas'))return;
   SagaPdf.imprimir({cru:true,css:CSS_CARTA,paginas:pags,arquivo:'Cartas - '+pags.length});
   perguntarImpressas();
 }
@@ -441,7 +451,7 @@ function ligar(){
   $('ckTodos').addEventListener('change',function(){var on=this.checked;filtradas().forEach(function(l){if(on)C.sel[l.id]=1;else delete C.sel[l.id];});desenhar(true);});
   document.querySelectorAll('[data-marcar]').forEach(function(b){b.addEventListener('click',function(){mudarStatus(selecionadas().map(function(l){return l.id;}),b.dataset.marcar);});});
   $('btnEtiquetas').addEventListener('click',abrirEtiquetas);
-  $('btnCartas').addEventListener('click',async function(){await carregarModelos();imprimirCartas();});
+  $('btnCartas').addEventListener('click',async function(){await carregarModelos();await imprimirCartas();});
   $('etqCampos').addEventListener('change',previaEtq);
   $('etqImprimir').addEventListener('click',imprimirEtiquetas);
   $('btnModelos').addEventListener('click',abrirModelos);
