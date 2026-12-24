@@ -83,6 +83,7 @@
     var h='<div class="ia-cartao sit-'+esc(sit)+'" data-prop="'+esc(p.id)+'"><div class="ia-cartao-tit"><span>Pedido de mudança</span><span class="ia-cartao-sit">'+esc(SIT_PROP[sit]||sit)+'</span></div>';
     h+='<p class="ia-cartao-frase">'+esc(p.frase||p.titulo||'')+'</p>';
     if(p.detalhes&&p.detalhes.length)h+='<dl class="ia-cartao-det">'+p.detalhes.map(function(d){return '<dt>'+esc(d[0])+'</dt><dd>'+esc(d[1])+'</dd>';}).join('')+'</dl>';
+    if(p.link&&sit==='executada'&&/^[a-z_]+\.html\?(tarefa|intimacao)=[0-9a-f-]{36}$/.test(p.link))h+='<div class="ia-cartao-link"><a href="'+esc(p.link)+'">'+esc(p.link_nome||'Abrir')+' ↗</a></div>';
     if(p.resultado&&sit==='erro')h+='<div class="ia-cartao-res">'+esc(p.resultado)+'</div>';
     if(sit==='pendente')h+='<div class="ia-cartao-bot"><button type="button" class="btn btn-primary" data-decidir="confirmar">Confirmar</button><button type="button" class="btn" data-decidir="cancelar">Cancelar</button><small>Nada muda no SAGA antes de você confirmar.</small></div>';
     return h+'</div>';
@@ -201,7 +202,7 @@
           if(ev==='inicio'&&d.conversa_id&&!S.conv){S.conv={id:d.conversa_id,titulo:(texto||'').slice(0,80)};desenharCab();}
           else if(ev==='texto'){resp.texto+=d.t||'';resp.andando='';agendar();}
           else if(ev==='ferramenta'){resp.ferramentas.push(d.nome);resp.andando=(cartao&&!resp.texto&&resp.ferramentas.length===1?'Fazendo a mudança no SAGA…':'Consultando no SAGA: '+(NOME_FERR[d.nome]||d.nome)+'…');agendar();}
-          else if(ev==='mudanca'&&cartao){cartao.proposta.situacao=d.ok?'executada':(d.cancelada?'cancelada':'erro');if(!d.ok&&!d.cancelada)cartao.proposta.resultado=String(d.texto||'');resp.andando=d.ok?'Feito. Conferindo…':resp.andando;agendar();}
+          else if(ev==='mudanca'&&cartao){cartao.proposta.situacao=d.ok?'executada':(d.cancelada?'cancelada':'erro');if(!d.ok&&!d.cancelada)cartao.proposta.resultado=String(d.texto||'');if(d.ok&&d.link){cartao.proposta.link=String(d.link);cartao.proposta.link_nome=String(d.link_nome||'Abrir');}resp.andando=d.ok?'Feito. Conferindo…':resp.andando;agendar();}
           else if(ev==='proposta'){prop={papel:'cartao',proposta:{id:d.id,situacao:'pendente',frase:d.frase,titulo:d.titulo,detalhes:d.detalhes||[]}};resp.andando='';}
           else if(ev==='erro'){erroSSE=d.erro||'Erro sem motivo';}
           else if(ev==='fim'){fim=d;}

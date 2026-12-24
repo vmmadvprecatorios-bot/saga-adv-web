@@ -67,7 +67,7 @@ async function banco(route) {
     if (!/^Bearer .+/.test(auth)) return json({ ok: false, erro: 'sem login' }, 401);
     if (corpoFunc.acao === 'decidir') {
       let d = sse('inicio', { conversa_id: '22222222-2222-4222-8222-222222222222' });
-      if (corpoFunc.decisao === 'confirmar') d += sse('ferramenta', { nome: 'criar_tarefa', titulo: 'Fazendo a mudança' }) + sse('mudanca', { ok: true, texto: 'Feito.' }) + sse('texto', { t: 'Pronto: criei a tarefa.' });
+      if (corpoFunc.decisao === 'confirmar') d += sse('ferramenta', { nome: 'criar_tarefa', titulo: 'Fazendo a mudança' }) + sse('mudanca', { ok: true, texto: 'Feito.', link: 'minhas_tarefas.html?tarefa=55555555-5555-4555-8555-555555555555', link_nome: 'Abrir a tarefa' }) + sse('texto', { t: 'Pronto: criei a tarefa.' });
       else d += sse('mudanca', { ok: false, cancelada: true, texto: 'Cancelado' }) + sse('texto', { t: 'Tudo bem, não mudei nada.' });
       d += sse('fim', { situacao: 'ok' });
       return route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'text/event-stream; charset=utf-8' }, cab), body: d });
@@ -159,6 +159,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   await page.click('[data-decidir="confirmar"]'); await page.waitForTimeout(1000);
   confere('decisão confirmar vai à função', corpoFunc.acao === 'decidir' && corpoFunc.proposta_id === '33333333-3333-4333-8333-333333333331' && corpoFunc.decisao === 'confirmar', corpoFunc);
   confere('cartão fica Feito e sem botões', await page.isVisible('.ia-cartao.sit-executada') && !(await page.$('.ia-cartao [data-decidir]')));
+  confere('link Abrir a tarefa no cartão', (await page.getAttribute('.ia-cartao-link a', 'href')) === 'minhas_tarefas.html?tarefa=55555555-5555-4555-8555-555555555555');
   confere('resposta depois da mudança', /Pronto: criei a tarefa/.test(await page.textContent('#iaMsgs')));
   await foto(page, '2c_feito');
   await page.fill('#iaTexto', 'Outra'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
