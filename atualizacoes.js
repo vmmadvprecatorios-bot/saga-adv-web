@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-24',versao:'202612241912',itens:[
+  'Texto selecionado (ao arrastar o mouse para copiar) agora aparece numa faixa na cor do seu tema, com a letra limpa e nítida, em todas as telas, campos e cores, no claro e no escuro. Antes ficava o azul do navegador com a letra borrada.',
   'Saga IA faz mudanças do dia a dia (tarefas, intimações, agenda, anotações no processo): antes de cada uma aparece um cartão e ela só muda se você clicar em Confirmar. Ela nunca exclui nada.',
   'Cores novas no grupo Paletas: Petróleo, Terracota, Ameixa e Sálvia, cada uma na versão normal e vidro, no claro e no escuro, com o Metalizado. Escolha em Configurações > Preferências.',
   'Cartas por lote: na tela Cartas, a vista nova "Lotes por tese" monta lotes numerados com os clientes de uma tese que têm endereço válido e espelho do tribunal. Ficam de fora, com o motivo à vista, quem já recebeu carta da tese, pediu para não receber mais, é falecido ou não tem espelho.',
