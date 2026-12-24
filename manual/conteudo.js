@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.63",
+  versao: "3.64",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.64", data: "24/12/2026", mudou: "**Passo a passo da tese** na ficha: cada tese tem o seu roteiro de passos (PSS e um roteiro geral para começar), marcado na ficha com quem e quando; o passo atual e há quantos dias o processo está nele; janela **Onde estão os processos desta tese** (quantos em cada passo, parados há mais de N dias, por responsável); **Organizar o passo a passo** (só o administrador)." },
     { versao: "3.63", data: "24/12/2026", mudou: "Capítulo Cartas, buscas, teses, perfis e PDF: parte nova **Cartas por lote** (montar o lote da tese, imprimir do nº N ao nº M com carta, informativo e espelho, etiquetas na mesma ordem e confirmar). Print novo no sistema simulado." },
     { versao: "3.62", data: "24/12/2026", mudou: "Capítulo Comunicação: parte nova **Saga IA** (conversar com a inteligência artificial dentro do SAGA, com o seu login e só consultando; conversas, gasto do dia, Configurar e Uso e gastos do administrador)." },
     { versao: "3.61", data: "24/12/2026", mudou: "**Planilhas do Jurídico e da Captação**: no modo claro, o cabeçalho, as linhas zebradas, a moldura e a linha do total ficam nos **tons da cor do tema** escolhida (no Azul, tons de azul), como já era no escuro. Prints novos do Jurídico e da Captação." },
@@ -659,6 +660,20 @@ window.SAGA_MANUAL = {
           ],
           img: "ficha_comentarios",
           marcas: ["Mencionar colega (@).", "Comentar.", "Marcar atendimento com o cliente."]
+        },
+        { id: "passo_a_passo", titulo: "Passo a passo da tese",
+          quando: "Para marcar em que passo o processo está (documentos, cálculo, petição, citação, sentença...) e ver quais processos da tese estão parados.",
+          passos: [
+            "No bloco **Listas de verificação** da ficha, o quadro **Passo a passo da tese** mostra o roteiro da tese do processo aberto (se a tese ainda não tem roteiro próprio, aparece o **roteiro geral**).",
+            "Clique no quadradinho do passo quando ele estiver feito. Fica guardado quem marcou e quando. Não precisa seguir a ordem.",
+            "O **passo atual** é o primeiro ainda sem marca; ao lado aparece há quantos dias o processo está nele (em amarelo a partir de 60 dias).",
+            "Depois de marcar, [[+ Registrar o próximo passo]] abre a janela do próximo passo (opcional), como no comentário.",
+            "Marcou por engano? Clique de novo e confirme [[Desmarcar]]. O desmarcado continua no histórico.",
+            "Processo no Jurídico: só o Dr. Victor e a Hevelyn marcam. Os outros veem o passo a passo, sem marcar.",
+            "[[Onde estão os processos desta tese]] abre a janela com quantos processos estão em cada passo, quantos estão parados há mais de N dias (você escolhe o número) e por responsável. Clique numa linha para ver os processos; o código abre a ficha.",
+            "Só o administrador: [[Organizar o passo a passo]] cria, renomeia, muda a ordem (▲▼) e tira passos (tirar só esconde; volta por **Ver os tirados da lista**). Para uma tese sem roteiro próprio, [[Criar o roteiro próprio]] começa com uma cópia do roteiro geral.",
+            "As listas de verificação livres continuam embaixo, em **Outras listas**."
+          ]
         },
         { id: "pastas", titulo: "Pastas do cliente: criar só as que você quer",
           quando: "Para organizar os documentos do cliente em pastas (pessoais, petições, relatórios...).",
