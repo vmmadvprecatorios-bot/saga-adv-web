@@ -1046,10 +1046,10 @@ function renderEscritorios(){
   }).join('');
   // avisos: sem valor da causa, e partes que passam do total
   var semCausa=L.filter(function(p){return !(Number(p.valor_causa)>0);}).length;
-  var passa=L.filter(function(p){if(p.pct_total==null)return false;var soma=['pct_vmm','pct_sarmento','pct_ancref','pct_parceiros','pct_equipe'].reduce(function(s,k){return s+(Number(p[k])||0);},0);return soma>Number(p.pct_total)+0.001;});
+  var passa=L.filter(function(p){if(p.pct_total==null)return false;var soma=['pct_vmm','pct_sarmento','pct_ancref','pct_parceiros'].reduce(function(s,k){return s+(Number(p[k])||0);},0);return soma>Number(p.pct_total)+0.001;});
   var av='';
   if(semCausa)av+='<div class="aviso">⚠ '+semCausa+(semCausa===1?' processo':' processos')+' com percentual, mas sem valor da causa: '+(semCausa===1?'entra':'entram')+' com R$ 0,00. Preencha o valor da causa na planilha ou na ficha.</div>';
-  if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+(passa.length===1?' processo':' processos')+', a soma das partes (VMM, Sarmento, ANCREF, Parceiros, Equipe) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'. Confira os percentuais nos processos indicados.</div>';
+  if(passa.length)av+='<div class="aviso">⚠ Em '+passa.length+(passa.length===1?' processo':' processos')+', a soma das partes (VMM, Sarmento, ANCREF, Parceiros; a Equipe já está dentro da parte do VMM) passa dos honorários totais: '+passa.slice(0,5).map(function(p){return esc(p.cliente);}).join(', ')+(passa.length>5?'…':'')+'. Confira os percentuais nos processos indicados.</div>';
   if(!state.escritorios.length)av+='<div class="aviso">Nenhum processo com honorários em percentual ainda. Preencha as colunas "Honorários - Totais", "Honorários - VMM" etc. na planilha do Jurídico ou da Captação.</div>';
   document.getElementById('avisoEscritorios').innerHTML=av;
   // tabela por tipo de ação

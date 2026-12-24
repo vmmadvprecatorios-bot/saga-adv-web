@@ -29,7 +29,8 @@ window.SAGA_ATUALIZACOES=[
   'Número de processo confirmado num cartão da Captação passa a ter os andamentos acompanhados no CNJ, uma vez por mês.',
   'Manual do SAGA: parte nova no capítulo Captação explicando a janela "Processos achados" e a aba "Processos novos de clientes", agora com a imagem da tela e os números explicados.',
   'Ficha do cliente: novo "Passo a passo da tese" no bloco Listas de verificação. Cada tese tem o seu roteiro (já há o do PSS e um roteiro geral); marque cada passo feito e fica guardado quem marcou e quando, o passo atual e há quantos dias o processo está nele. As listas de antes continuam em "Outras listas".',
-  'Nova janela "Onde estão os processos desta tese": quantos processos estão em cada passo, quantos estão parados e com quem, com a lista que abre a ficha. O Dr. Victor organiza os passos de cada tese ali mesmo. Manual do SAGA atualizado (versão 3.64).'
+  'Nova janela "Onde estão os processos desta tese": quantos processos estão em cada passo, quantos estão parados e com quem, com a lista que abre a ficha. O Dr. Victor organiza os passos de cada tese ali mesmo. Manual do SAGA atualizado (versão 3.64).',
+  'Financeiro, quadros dos escritórios: o aviso de que a soma das partes passa dos honorários totais não soma mais a Equipe, porque a parte da Equipe já sai de dentro da parte do VMM.'
 ]},
 {d:'2026-12-23',versao:'202612240229',itens:[
   'Planilhas do Jurídico e da Captação no modo claro: o cabeçalho e as linhas listradas agora ficam nos tons da cor do tema (no Azul, tons de azul; em cada cor, os tons dela), não mais em branco e cinza.',
