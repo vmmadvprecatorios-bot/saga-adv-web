@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.69",
+  versao: "3.70",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.70", data: "24/12/2026", mudou: "Saga IA, etapa 3: **anexar arquivos** (PDF, foto, print ou texto, lidos neste computador; só o texto vai junto com a pergunta) e o **Saga IA ao lado** (botão com a estrelinha na barra de cima ou Alt+I: abre o chat num painel à direita sem sair da tela)." },
     { versao: "3.69", data: "24/12/2026", mudou: "Ficha > **Gerar contrato**: o pacote sai também em **PDF** no papel timbrado (campo **Formato**: Word, PDF ou Word e PDF)." },
     { versao: "3.68", data: "24/12/2026", mudou: "Saga IA, etapa 2: **mudanças do dia a dia com o cartão Confirmar / Cancelar** (tarefas, intimações, agenda, anotações, situação e campos do processo, etiquetas, listas, dados do cliente, notas); nunca exclui, não mexe em dinheiro e não manda nada para fora; item no menu Meu dia." },
     { versao: "3.67", data: "24/12/2026", mudou: "Capítulo Captação > **Processos achados pelo robô**: print novo no sistema simulado, com as abas, a faixa do robô, os filtros, o aviso de achado pelo nome de um parente e os botões É este / Não é." },
@@ -1314,6 +1315,8 @@ window.SAGA_MANUAL = {
             "Ela consulta **com o seu login**: só vê o que você já vê.",
             "**Mudanças:** peça em português normal (ex.: \"crie uma tarefa para a Dra. Hevelyn ligar para a cliente VMM-01234 até segunda\"). Antes de mudar qualquer coisa aparece o cartão **Pedido de mudança**, com a frase do que vai mudar e os detalhes. Só muda se você clicar em [[Confirmar]]; em [[Cancelar]] nada muda. Escreveu outra coisa sem decidir? O cartão vence e nada muda. Depois de confirmar, ela faz a mudança com o seu login (as mesmas permissões e travas da tela) e diz o que fez; se o SAGA recusar, aparece o motivo.",
             "O que ela muda: tarefas, intimações, agenda e retorno, anotação no processo, situação, campos e etiquetas do processo, listas, dados do cliente, notas e aviso aos colegas. Ela **nunca exclui** nada, não mexe em dinheiro, não manda nada para fora do SAGA e não mexe em permissões. Cada mudança fica no Registro de atividades com a marca **Saga IA**.",
+            "**Anexar arquivo:** clique no clipe ao lado da caixa de escrever, solte o arquivo na conversa ou cole um print com Ctrl+V (até 5 por pergunta; PDF até 60 páginas). O arquivo é lido **neste computador** e não sobe para lugar nenhum: só o texto lido vai junto com a pergunta. Enquanto lê, o anexo mostra \"lendo…\"; arquivo que não deu para ler aparece em vermelho com o motivo (× tira).",
+            "**Saga IA ao lado:** em qualquer tela, o botão com a estrelinha na barra de cima (ou **Alt+I**) abre o Saga IA num painel à direita, sem sair do que você está fazendo; [[Conversas]] mostra as conversas, [[Tela cheia]] abre a tela inteira e × (ou Esc) fecha. Trocando de tela, o painel continua aberto na mesma conversa. No celular, use o item do menu.",
             "As conversas ficam na coluna da esquerda: [[+ Nova conversa]], busca, [[Renomear]], [[Arquivar]] e **Ver arquivadas**. Ninguém vê as suas conversas.",
             "Embaixo da caixa de escrever: o **gasto de hoje** (cada colaborador tem limite por dia; o administrador não) e o modelo em uso.",
             "Administrador: [[Configurar]] (guardar a chave da API, modelo, limite por dia, teto do mês, cotação do dólar, ligar e desligar) e [[Uso e gastos]] (perguntas, custo em dólar e em reais, por pessoa, por dia, por modelo e os erros)."

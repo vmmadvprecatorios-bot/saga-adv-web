@@ -119,7 +119,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
     const page = await ctx.newPage(); const erros = [];
     page.on('pageerror', e => erros.push(String(e.message || e)));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon|WebSocket connection|status of 40/.test(m.text())) erros.push('console: ' + m.text().slice(0, 200)); });
-    await page.goto(base + 'saga_ia.html' + (opc.q || ''), { waitUntil: 'load' });
+    await page.goto(base + (opc.pagina || 'saga_ia.html') + (opc.q || ''), { waitUntil: 'load' });
     await page.waitForTimeout(1500);
     return { ctx, page, erros };
   }
@@ -149,6 +149,19 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   // segunda pergunta na mesma conversa
   await page.fill('#iaTexto', 'E as tarefas?'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
   confere('segunda pergunta vai na mesma conversa', corpoFunc.conversa_id === '22222222-2222-4222-8222-222222222222');
+  // etapa 3: anexo lido no navegador (texto inventado, com HTML)
+  await page.setInputFiles('#iaArquivo', { name: 'nota <b>fiscal</b>.txt', mimeType: 'text/plain', buffer: Buffer.from('Processo 0000000-00.2026.4.05.8000 <img src=x onerror="window.__xss3=1"> valor inventado') });
+  await page.waitForTimeout(800);
+  confere('anexo aparece pronto, nome como texto', /nota <b>fiscal<\/b>\.txt/.test(await page.textContent('#iaAnexos')) && /1 página/.test(await page.textContent('#iaAnexos')));
+  await foto(page, '2a_anexo');
+  await page.fill('#iaTexto', 'Resuma o anexo'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
+  confere('anexo vai com a pergunta (só o texto)', Array.isArray(corpoFunc.anexos) && corpoFunc.anexos.length === 1 && /0000000-00/.test(corpoFunc.anexos[0].texto) && corpoFunc.anexos[0].paginas === 1, corpoFunc);
+  confere('mensagem mostra a linha Anexos e some o chip', /Anexos: nota <b>fiscal<\/b>\.txt \(1 página\)/.test(await page.textContent('#iaMsgs')) && await page.isHidden('#iaAnexos') && !(await page.evaluate(() => window.__xss3)));
+  await page.setInputFiles('#iaArquivo', { name: 'planilha.xlsx', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from('x') });
+  await page.waitForTimeout(600);
+  confere('tipo não lido aparece com o motivo', /tipo não lido/.test(await page.textContent('#iaAnexos .ia-anx.erro')));
+  await page.click('[data-anx-tirar]'); await page.waitForTimeout(200);
+  confere('tirar o anexo', await page.isHidden('#iaAnexos'));
   // etapa 2: cartão de mudança
   MODO_FUNC = 'proposta'; await page.fill('#iaTexto', 'Crie uma tarefa para ligar'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
   confere('cartão de mudança aparece com Confirmar e Cancelar', await page.isVisible('.ia-cartao.sit-pendente [data-decidir="confirmar"]') && await page.isVisible('.ia-cartao.sit-pendente [data-decidir="cancelar"]'));
@@ -241,6 +254,30 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   await foto(page, '6_claro');
   await ctx.close();
 
+  console.log('Painel ao lado:');
+  ({ ctx, page, erros } = await contexto({ q: '?painel=1' }));
+  await page.waitForSelector('#iaCorpo:not([hidden])', { timeout: 15000 });
+  confere('modo painel: sem barra e sem menu do SAGA', await page.isHidden('#sidebarSaga') && await page.isHidden('#topbarSaga') && await page.isVisible('#iaConvBtn'));
+  await page.click('#iaConvBtn'); await page.waitForTimeout(300);
+  confere('Conversas abre a lista no painel', await page.isVisible('#iaLista'));
+  await ctx.close();
+  ({ ctx, page, erros } = await contexto({ pagina: 'atualizacoes.html' }));
+  await page.waitForTimeout(1500);
+  confere('botão do Saga IA na barra de cima', await page.isVisible('#iaBtn'));
+  await page.click('#iaBtn'); await page.waitForTimeout(700);
+  const pn = await page.$eval('#sagaIaPainel', e => { const r = e.getBoundingClientRect(); return { top: r.top, right: innerWidth - r.right, w: r.width, src: e.querySelector('iframe').getAttribute('src') }; });
+  confere('painel abre à direita, abaixo da barra, com o Saga IA dentro', pn.top >= 64 && pn.w > 300 && /saga_ia\.html\?painel=1/.test(pn.src), pn);
+  const fr = page.frame({ url: /saga_ia\.html\?painel=1/ });
+  await page.waitForTimeout(1500);
+  confere('dentro do painel o chat abre', fr && await fr.isVisible('#iaTexto'));
+  await foto(page, '6b_painel');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  confere('Esc fecha o painel', !(await page.isVisible('#sagaIaPainel.aberto')) && (await page.getAttribute('#iaBtn', 'aria-expanded')) === 'false');
+  await page.keyboard.press('Alt+i'); await page.waitForTimeout(500);
+  confere('Alt+I abre de novo', await page.isVisible('#sagaIaPainel.aberto'));
+  confere('sem erro de página com o painel', erros.length === 0, erros);
+  await ctx.close();
+
   console.log('iPhone:');
   ({ ctx, page, erros } = await contexto({ dev: devices['iPhone 13'] }));
   await page.waitForSelector('#iaCorpo:not([hidden])', { timeout: 15000 });
@@ -249,6 +286,12 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   confere('não rola para o lado', larg.s <= larg.w + 1, larg);
   await foto(page, '7_iphone');
   confere('sem erro de página no iPhone', erros.length === 0, erros);
+  await ctx.close();
+  ({ ctx, page, erros } = await contexto({ dev: devices['iPhone 13'], pagina: 'atualizacoes.html' }));
+  await page.waitForTimeout(1500);
+  const bb = await page.evaluate(() => { const b = document.getElementById('iaBtn'); const r = b && b.getBoundingClientRect(); return { s: document.documentElement.scrollWidth, w: innerWidth, vis: !!(r && r.width), dir: r ? r.right : 0 }; });
+  confere('iPhone: botão do Saga IA não aperta a barra (fica só no menu)', bb.s <= bb.w + 1 && !bb.vis, bb);
+  if (bb.vis) { await page.click('#iaBtn'); await page.waitForTimeout(700); const pw = await page.$eval('#sagaIaPainel', e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: innerWidth }; }); confere('iPhone: painel ocupa a largura sem passar', pw.l >= 0 && pw.r <= pw.w + 1, pw); await foto(page, '7b_iphone_painel'); }
   await ctx.close();
 
   await nav.close(); srv.close();

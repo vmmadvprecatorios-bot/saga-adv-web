@@ -11,7 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612242137',itens:[
+{d:'2026-12-24',versao:'202612242154',itens:[
+  'Saga IA ao lado: em qualquer tela, o botão com a estrelinha na barra de cima (ou Alt+I) abre o Saga IA num painel à direita, sem sair do que você está fazendo.',
+  'Saga IA lê anexos: PDF, foto, print ou texto, lidos no próprio computador (o arquivo não sobe); só o texto vai junto com a pergunta.',
   'Texto selecionado (ao arrastar o mouse para copiar) agora aparece numa faixa na cor do seu tema, com a letra limpa e nítida, em todas as telas, campos e cores, no claro e no escuro. Antes ficava o azul do navegador com a letra borrada.',
   'Gerar contrato (ficha do cliente): o pacote de contratação sai também em PDF, no mesmo papel timbrado, pronto para mandar ao cliente. No campo Formato escolha Word, PDF ou os dois.',
   'Editor de PDF, Word para PDF: o fio fino embaixo de títulos (como os das cláusulas dos contratos) agora aparece no PDF.',
