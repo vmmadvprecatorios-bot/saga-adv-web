@@ -11,6 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-23',versao:'202612240203',itens:[
+  'Planilhas do Jurídico e da Captação no modo claro: o cabeçalho e as linhas listradas agora ficam nos tons da cor do tema (no Azul, tons de azul; em cada cor, os tons dela), não mais em branco e cinza.',
+  'A moldura e a linha do total da planilha também seguem a cor do tema no claro.',
+  'Letras da planilha um pouco mais firmes no claro, e o código do cliente na cor de destaque do tema, mais fácil de ler.',
+  'O modo escuro da planilha não mudou.'
+]},
 {d:'2026-12-22',versao:'202612221936',itens:[
   'Página pública da Política de Privacidade do SAGA, exigida pelo Google para o "Entrar com o Google".',
   'Tela de entrada: link "Política de privacidade" no rodapé.',

@@ -1368,7 +1368,17 @@ window.SagaPlanilha=(function(){
       // 22/12 (Dr. Victor): cabeçalho OPACO e um tom MAIS ESCURO que o corpo (como no Excel): ao rolar, nada aparece por trás;
       // linhas ZEBRADAS (uma mais clara, a seguinte mais escura) em todas as cores, claro e escuro; no Vidro um pouco translúcidas.
       // Cores pela cor de fundo (background-color): a cor da linha e a cruz do foco ficam por cima (camada de imagem).
-      '.sp-tabela{--sp-base:var(--panel-solid,var(--panel));--sp-z1:color-mix(in srgb,var(--sp-base) 72%,#fff);--sp-z2:color-mix(in srgb,var(--sp-base) 92%,var(--text));--sp-cab:color-mix(in srgb,var(--sp-base) 80%,var(--text))}'+
+      // 23/12 (Dr. Victor: "no claro está branca e cinza, não está das cores do tema"): no CLARO as três cores saem da
+      // cor de destaque do próprio tema (--gold) misturada ao painel, nunca de branco ou do texto (que lavavam a cor):
+      // no Azul, tons de azul; em cada cor (normal, vidro, paleta, campanha), os tons dela. O escuro não mudou.
+      '.sp-tabela{--sp-base:var(--panel-solid,var(--panel));--sp-z1:color-mix(in srgb,var(--sp-base) 80%,color-mix(in srgb,var(--gold) 12%,#fff));--sp-z2:color-mix(in srgb,var(--sp-base) 89%,var(--gold));--sp-cab:color-mix(in srgb,var(--sp-base) 74%,var(--gold))}'+
+      'body[data-theme="light"] .sp-codigo{color:var(--gold)}'+
+      'body[data-theme="light"] #listaView .sp-tabela thead th{color:var(--text)!important}'+
+      // no claro, com o fundo tingido, a letra da planilha fica um pouco mais firme (texto e apagado), como pede LETRAS LEGÍVEIS
+      'body[data-theme="light"] #listaView .sp-tabela{--sp-tx:var(--text);--sp-mu:var(--muted)}body[data-theme="light"] #listaView .sp-tabela>tbody,body[data-theme="light"] #listaView .sp-tabela>tfoot{--text:color-mix(in srgb,var(--sp-tx) 70%,#000);--muted:color-mix(in srgb,var(--sp-mu) 72%,var(--sp-tx));color:var(--text)}'+
+      'body[data-theme="light"] #listaView .tabela-wrap{background:color-mix(in srgb,var(--panel-solid,var(--panel)) 90%,var(--gold))}'+
+      '@media(max-width:760px){body[data-theme="light"]:not(.sp-ver-tabela) #listaView .tabela-wrap{background:none}}'+
+      'body[data-theme="light"] .sp-tabela tfoot td{background:var(--sp-cab)}'+
       'body:not([data-theme="light"]) .sp-tabela{--sp-z1:color-mix(in srgb,var(--sp-base) 88%,var(--text));--sp-z2:color-mix(in srgb,var(--sp-base) 97%,var(--text));--sp-cab:color-mix(in srgb,var(--sp-base) 55%,#000)}'+
       '.sp-tabela{--sp-zh:color-mix(in srgb,var(--gold) 13%,var(--sp-z1))}'+
       '#listaView .sp-tabela thead th,#listaView .sp-tabela thead th.sp-fixa{background:linear-gradient(var(--border),var(--border)) 0 100%/100% 1px no-repeat var(--sp-cab);color:color-mix(in srgb,var(--muted) 30%,var(--text))!important}'+
