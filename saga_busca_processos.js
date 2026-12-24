@@ -11,6 +11,11 @@
      ?busca_processos=1 abre direto (link da Saúde do sistema).
    - Ficha: quadro "Processos achados nas fontes públicas" no bloco de dados do processo, com os mesmos botões e
      "Buscar processos deste cliente" (põe o cartão na frente da fila).
+   ETAPA 2 (24/12/2026, Dr. Victor; blocos 653 a 655): (1) nos cartões da Captação o DJEN também é buscado pelo nome
+     dos herdeiros/partes do processo e dos filhos, cônjuge e netos da Localização (achado com o aviso "Achado pelo nome de...");
+     (2) aba "Processos novos de clientes": 1 vez por mês, pelo nome de cada cliente ativo do Jurídico, processos da Justiça
+     Federal cujo número ainda não está no SAGA (nem como recurso); "É do cliente" cria a tarefa de cadastrar (nada é
+     cadastrado sozinho) e o responsável recebe o aviso no sino; (3) número confirmado na Captação entra no DataJud (30 dias).
    Carregado por 1 linha no fim de cada tela. Textos de fora sempre pela sagaEsc; links pela sagaUrlSegura.
    ===================================================================== */
 (function(){
@@ -122,7 +127,7 @@
     var b = e.target.closest('[data-bp]'); if(!b) return;
     var a = b.getAttribute('data-bp'), card = b.closest('[data-achado]'), id = card && card.getAttribute('data-achado');
     if(a === 'fechar'){ fechar(); return; }
-    if(a === 'aba'){ S.aba = b.getAttribute('data-v'); if(S.aba === 'numeros') carregarNumeros(); else carregar(); return; }
+    if(a === 'aba'){ S.aba = b.getAttribute('data-v'); S.pagina = 1; if(S.aba === 'numeros') carregarNumeros(); else carregar(); return; }
     if(a.indexOf('num_') === 0){ cliqueNumeros(a, b); return; }
     if(a === 'filtro'){ S.filtro = b.getAttribute('data-v'); S.pagina = 1; carregar(); return; }
     if(a === 'buscar'){ var t = $('bpBuscaTxt'); S.busca = t ? t.value : ''; S.pagina = 1; carregar(); return; }
@@ -144,7 +149,7 @@
       // sem ele continua de 30 em 30 com Anterior/Próximos.
       var P = pag(); P.pagina = S.pagina || 1; var extra = null, meu = S.pedidoLista = (S.pedidoLista || 0) + 1;
       var r = await SagaPaginacao.buscarEmPartes(function(off, lim){
-        return sb().rpc('busca_proc_painel', { p: { filtro: S.filtro, busca: S.busca || null, pagina: Math.floor(off / lim) + 1, limite: lim, comparacao: S.aba === 'comparar' && !extra } }).then(function(x){
+        return sb().rpc('busca_proc_painel', { p: { tipo: S.aba === 'novos' ? 'juridico' : 'captacao', filtro: S.filtro, busca: S.busca || null, pagina: Math.floor(off / lim) + 1, limite: lim, comparacao: S.aba === 'comparar' && !extra } }).then(function(x){
           if(x.error) return x; var d = x.data || {}; var ach = d.achados || [];
           if(d.total != null && ach.length > lim) ach = ach.slice(0, lim);   // a função manda 1 a mais para saber se há outra página
           if(!extra) extra = d; return { linhas: ach, total: d.total != null ? d.total : ach.length };
@@ -172,6 +177,7 @@
     var fila = ['na_fila', 'buscando', 'feito', 'erro', 'tem_numero'].filter(function(k){ return f[k]; }).map(function(k){ return (f[k] || 0).toLocaleString('pt-BR') + ' ' + SIT[k]; }).join(' · ');
     var h = '<div class="bp-robo ' + sit + '"><span class="bp-bola"></span><div><b>' + esc(txt) + '</b>'
       + '<div class="bp-sub">Cartões: ' + esc(fila || 'nenhum na fila') + (r.com_aviso ? ' · ' + r.com_aviso + ' com nome muito comum (busca só nos TRFs)' : '')
+      + (r.fila_juridico ? ' · Clientes do Jurídico (processos novos, 1 vez por mês): ' + ['na_fila', 'buscando', 'feito', 'erro'].filter(function(k){ return r.fila_juridico[k]; }).map(function(k){ return (r.fila_juridico[k] || 0).toLocaleString('pt-BR') + ' ' + SIT[k]; }).join(' · ') : '')
       + ' · Últimas 24 h: ' + (r.pedidos_24h || 0) + ' consulta(s), ' + (r.erros_24h || 0) + ' com erro · Última resposta: ' + dataHora(r.ultima_resposta) + '</div>';
     if(r.ultimo_erro && r.ultimo_erro.erro) h += '<div class="bp-sub">Último erro (' + dataHora(r.ultimo_erro.quando) + '): ' + esc(r.ultimo_erro.erro) + '</div>';
     if(erros.length) h += '<details class="bp-erros"><summary class="bp-sub" style="cursor:pointer">Ver os cartões com erro (' + erros.length + ')</summary>' + erros.map(function(e){
@@ -194,10 +200,12 @@
   function desenhar(){
     var c = $('bpCorpo'), d = S.dados || {}, k = d.contagem || {};
     var h = '<div class="bp-abas"><button class="bp-btn' + (S.aba === 'conferir' ? ' active' : '') + '" type="button" data-bp="aba" data-v="conferir">Conferir achados<b>' + (k.pendentes || 0) + '</b></button>'
+      + '<button class="bp-btn' + (S.aba === 'novos' ? ' active' : '') + '" type="button" data-bp="aba" data-v="novos" title="Processos dos clientes do Jurídico que apareceram nas publicações do CNJ e ainda não estão no SAGA">Processos novos de clientes<b>' + ((d.novos_clientes && d.novos_clientes.pendentes) || 0) + '</b></button>'
       + '<button class="bp-btn' + (S.aba === 'comparar' ? ' active' : '') + '" type="button" data-bp="aba" data-v="comparar">Comparar com o Escavador</button>'
       + '<button class="bp-btn' + (S.aba === 'numeros' ? ' active' : '') + '" type="button" data-bp="aba" data-v="numeros" title="Tenho o número do precatório ou processo: quem é a parte?">Número → parte</button></div>';
     h += htmlRobo(d);
     if(S.aba === 'comparar'){ c.innerHTML = h + htmlComparar(d); return; }
+    if(S.aba === 'novos') h += '<div class="bp-sub" style="margin:6px 0 10px">Uma vez por mês o robô procura, pelo nome de cada cliente ativo do Jurídico, processos nas publicações do CNJ (Justiça Federal) cujo número ainda não está no SAGA, nem como processo nem como recurso. Nada é cadastrado sozinho: "É do cliente" cria a tarefa de cadastrar para o responsável do processo.</div>';
     h += '<div class="bp-filtros">' + [['pendentes', 'Para conferir', k.pendentes], ['seguro', 'Seguros', k.seguro], ['conferir', 'A conferir', k.conferir], ['decididos', 'Já conferidos', k.decididos]].concat(k.individuais ? [['individuais', 'Nome comum: individuais', k.individuais]] : []).map(function(f){
       return '<button class="bp-btn' + (S.filtro === f[0] ? ' active' : '') + '" type="button" data-bp="filtro" data-v="' + f[0] + '">' + f[1] + '<b>' + (f[2] || 0) + '</b></button>';
     }).join('') + '</div>';
@@ -239,6 +247,7 @@
     var c = $('bpCorpo'), d = S.nd || {}, k = d.contagem || {}, lista = d.lista || [], total = d.total || 0;
     if(lista.length > S.n.limite) lista = lista.slice(0, S.n.limite);
     var h = '<div class="bp-abas"><button class="bp-btn" type="button" data-bp="aba" data-v="conferir">Conferir achados</button>'
+      + '<button class="bp-btn" type="button" data-bp="aba" data-v="novos">Processos novos de clientes</button>'
       + '<button class="bp-btn" type="button" data-bp="aba" data-v="comparar">Comparar com o Escavador</button>'
       + '<button class="bp-btn active" type="button" data-bp="aba" data-v="numeros">Número → parte</button></div>';
     if(S.dados) h += htmlRobo(S.dados);
@@ -335,11 +344,15 @@
       + (link ? '<div class="bp-info"><a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Ver a publicação ↗</a></div>' : '');
     if(a.ja_no_saga) h += '<div class="bp-alerta">Este número já está no cartão ' + esc(a.ja_no_saga_codigo || '') + ' do SAGA.</div>';
     if(pend && a.individual_nome_comum) h += '<div class="bp-alerta">Nome muito comum e ação individual (1 autor): na maioria das vezes é outra pessoa com o mesmo nome. Confira com cuidado.</div>';
-    if(pend && a.numero_atual) h += '<div class="bp-alerta">O cartão já tem o número ' + esc(a.numero_atual) + ': "É este" não troca número; confira na ficha.</div>';
+    var novo = a.tipo === 'juridico_novo';
+    if(a.pelo_nome) h += '<div class="bp-alerta">Achado pelo nome de ' + esc(a.pelo_nome) + ', não do titular' + (a.titular ? ' (' + esc(a.titular) + ')' : '') + ': confira se o processo é deste caso.</div>';
+    if(novo && a.tarefa_id) h += '<div class="bp-info"><a href="minhas_tarefas.html?tarefa=' + encodeURIComponent(a.tarefa_id) + '">Tarefa de cadastrar ↗</a></div>';
+    if(pend && a.numero_atual && !novo) h += '<div class="bp-alerta">O cartão já tem o número ' + esc(a.numero_atual) + ': "É este" não troca número; confira na ficha.</div>';
     if(a.decisao === 'nao_e' && a.motivo_nao) h += '<div class="bp-info">Motivo: ' + esc(a.motivo_nao) + '</div>';
     if(S.pode.editar){
       if(pend){
-        h += '<div class="bp-dec"><button class="bp-btn principal" type="button" data-bp="e_este"' + (a.numero_atual ? ' disabled' : '') + ' title="Grava este número no cartão (com registro)">É este</button>'
+        h += '<div class="bp-dec">' + (novo ? '<button class="bp-btn principal" type="button" data-bp="e_este" title="Cria a tarefa de cadastrar este processo (novo ou recurso) para o responsável">É do cliente</button>'
+            : '<button class="bp-btn principal" type="button" data-bp="e_este"' + (a.numero_atual ? ' disabled' : '') + ' title="Grava este número no cartão (com registro)">É este</button>')
           + '<button class="bp-btn" type="button" data-bp="nao_abrir">Não é</button></div>'
           + '<div class="bp-nao"><input type="text" maxlength="300" placeholder="Motivo (obrigatório)" aria-label="Motivo">'
           + ['Homônimo', 'Outro CPF', 'Outra tese', 'Processo de outra pessoa da família'].map(function(m){ return '<button class="bp-btn" type="button" data-bp="nao_motivo" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join('')
@@ -360,7 +373,7 @@
     try{
       if(decisao !== 'voltar' && window.sagaRiscar && card) await window.sagaRiscar(card, { esperar: p });
       var d = await p;
-      toast(decisao === 'e_este' ? 'Número ' + (d && d.numero || '') + ' gravado no cartão.' : decisao === 'nao_e' ? 'Marcado como "Não é".' : 'Voltou para conferir.', 'success');
+      toast(decisao === 'e_este' ? (d && d.tarefa ? 'Tarefa de cadastrar o processo ' + (d.numero || '') + ' criada.' : 'Número ' + (d && d.numero || '') + ' gravado no cartão.') : decisao === 'nao_e' ? 'Marcado como "Não é".' : 'Voltou para conferir.', 'success');
     }catch(e){
       toast('Não gravou: ' + erroTxt(e), 'error');
     }
@@ -424,7 +437,7 @@
     try{
       var r = await sb().rpc('busca_proc_painel', { p: { so_contagem: true } });
       if(r.error) throw r.error;
-      var n = (r.data && r.data.contagem && r.data.contagem.pendentes) || 0;
+      var n = ((r.data && r.data.contagem && r.data.contagem.pendentes) || 0) + ((r.data && r.data.novos_clientes && r.data.novos_clientes.pendentes) || 0);
       b.querySelector('.bp-qtd').textContent = n.toLocaleString('pt-BR');
       b.hidden = false;
     }catch(e){
@@ -440,7 +453,7 @@
     ref.insertAdjacentHTML('beforebegin', '<button class="btn-secondary" type="button" id="bpBotao" hidden title="Números de processo achados pelo robô no DJEN do CNJ e no Portal de Precatórios do TRF5, esperando a sua conferência">Processos achados<span class="bp-qtd">…</span></button>');
     $('bpBotao').addEventListener('click', function(){ abrir(); });
     contar();
-    var qa = /[?&]busca_processos=([a-z0-9]+)/.exec(location.search); if(qa) abrir(qa[1] === 'numeros' ? 'numeros' : null);
+    var qa = /[?&]busca_processos=([a-z0-9]+)/.exec(location.search); if(qa) abrir(qa[1] === 'numeros' || qa[1] === 'novos' ? qa[1] : null);
   }
 
   /* ---------------- quadro na ficha ---------------- */

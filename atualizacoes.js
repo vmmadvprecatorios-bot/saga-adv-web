@@ -11,6 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-24',versao:'202612240257',itens:[
+  'Robô que procura o número do processo (Captação > Processos achados): agora procura também pelo nome dos herdeiros e das partes do processo, e dos filhos, cônjuge e netos cadastrados na Localização. O achado chega com o aviso de que veio pelo nome do parente.',
+  'Nova aba "Processos novos de clientes": uma vez por mês o robô procura, pelo nome de cada cliente ativo do Jurídico, processos da Justiça Federal que ainda não estão no SAGA. Quem cuida do processo recebe o aviso no sino; nada é cadastrado sozinho: "É do cliente" cria a tarefa de cadastrar.',
+  'Número de processo confirmado num cartão da Captação passa a ter os andamentos acompanhados no CNJ, uma vez por mês.'
+]},
 {d:'2026-12-23',versao:'202612240229',itens:[
   'Planilhas do Jurídico e da Captação no modo claro: o cabeçalho e as linhas listradas agora ficam nos tons da cor do tema (no Azul, tons de azul; em cada cor, os tons dela), não mais em branco e cinza.',
   'A moldura e a linha do total da planilha também seguem a cor do tema no claro.',
