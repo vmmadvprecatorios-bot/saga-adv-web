@@ -5,13 +5,22 @@
    saga_ia_chave_salvar e saga_ia_config_salvar (só o administrador), saga_ia_uso_painel.
    A pergunta vai para a função do servidor saga-ia (com o login da pessoa), que confere a permissão,
    os limites, chama a IA com as consultas do conector do SAGA e devolve a resposta aos poucos (SSE).
-   Etapa 1: só consulta. Todo texto que vem da IA ou do banco passa pela sagaEsc.
+   Etapa 1: consulta. Etapa 2 (bloco 651): mudanças do dia a dia com o cartão Confirmar / Cancelar (a IA nunca muda
+   nada sozinha: o pedido aparece aqui e só é feito quando a pessoa confirma; acao 'decidir' na função saga-ia).
+   Todo texto que vem da IA ou do banco passa pela sagaEsc.
    ===================================================================== */
 (function(){
   'use strict';
   var FUNC='https://fmoskdxgjulagedzjxxk.supabase.co/functions/v1/saga-ia';
   var NOME_MODELO={'claude-sonnet-5-6':'Sonnet 5.6','claude-haiku-5-5':'Haiku 5.5','claude-opus-5-6':'Opus 5.6','claude-sonnet-5':'Sonnet 5','claude-sonnet-5-5':'Sonnet 5.5'};
-  var NOME_FERR={buscar:'busca',ver_cliente:'ficha do cliente',ver_processo:'processo',listar_intimacoes:'intimações',listar_tarefas:'tarefas',ver_agenda:'agenda',resumo_escritorio:'resumo do escritório',resumo_marketing:'marketing',equipe_e_opcoes:'equipe e opções',meus_pedidos_pendentes:'pedidos do Saga IA',ver_financeiro_processo:'financeiro do processo',ver_pagamentos_cliente:'pagamentos',contexto_do_processo:'contexto do processo',leituras_dos_documentos:'leituras dos documentos',contestacoes:'contestações',pastas_e_documentos:'pastas e documentos',localizacao_do_cliente:'localização',documentos_que_faltam:'documentos que faltam',horarios_de_atendimento:'horários de atendimento',premio_da_captacao:'prêmio',base_de_dados_das_teses:'base das teses',para_aprovar:'Para aprovar',ver_entrega_das_agentes:'entrega das agentes'};
+  var NOME_FERR={buscar:'busca',ver_cliente:'ficha do cliente',ver_processo:'processo',listar_intimacoes:'intimações',listar_tarefas:'tarefas',ver_agenda:'agenda',resumo_escritorio:'resumo do escritório',resumo_marketing:'marketing',equipe_e_opcoes:'equipe e opções',meus_pedidos_pendentes:'pedidos do Saga IA',ver_financeiro_processo:'financeiro do processo',ver_pagamentos_cliente:'pagamentos',contexto_do_processo:'contexto do processo',leituras_dos_documentos:'leituras dos documentos',contestacoes:'contestações',pastas_e_documentos:'pastas e documentos',localizacao_do_cliente:'localização',documentos_que_faltam:'documentos que faltam',horarios_de_atendimento:'horários de atendimento',premio_da_captacao:'prêmio',base_de_dados_das_teses:'base das teses',para_aprovar:'Para aprovar',ver_entrega_das_agentes:'entrega das agentes',
+    anotar_no_processo:'anotação no processo',criar_tarefa:'tarefa nova',alterar_tarefa:'tarefa',concluir_tarefa:'concluir tarefa',pessoas_da_tarefa:'pessoas da tarefa',etiqueta_tarefa:'etiqueta da tarefa',
+    concluir_intimacao:'concluir intimação',ligar_intimacao_ao_processo:'ligar intimação',tratar_intimacao:'intimação',criar_compromisso:'compromisso novo',alterar_compromisso:'compromisso',
+    concluir_compromisso:'concluir compromisso',agendar_retorno:'retorno do processo',mudar_situacao_processo:'situação do processo',mudar_campo_processo:'dados do processo',
+    etiqueta_processo:'etiqueta do processo',checklist_processo:'lista do processo',mudar_dados_cliente:'dados do cliente',avisar_colegas:'aviso aos colegas',nota:'nota',
+    concluir_pedido:'concluir pedido',corrigir_comentario:'corrigir comentário'};
+  var MUDA={};['anotar_no_processo','criar_tarefa','alterar_tarefa','concluir_tarefa','pessoas_da_tarefa','etiqueta_tarefa','concluir_intimacao','ligar_intimacao_ao_processo','tratar_intimacao','criar_compromisso','alterar_compromisso','concluir_compromisso','agendar_retorno','mudar_situacao_processo','mudar_campo_processo','etiqueta_processo','checklist_processo','mudar_dados_cliente','avisar_colegas','nota','concluir_pedido','corrigir_comentario'].forEach(function(n){MUDA[n]=1;});
+  var SIT_PROP={pendente:'Esperando você',executada:'Feito',confirmada:'Fazendo…',cancelada:'Cancelado: nada mudou',expirada:'Não confirmado: nada mudou',erro:'O SAGA recusou'};
   var SUGESTOES=['Quais intimações estão abertas para mim?','O que tenho na agenda esta semana?','Quais tarefas minhas estão atrasadas?','Me dê um resumo do escritório hoje'];
   var S={sit:null,convs:[],conv:null,msgs:[],enviando:false,arquivadas:false,busca:''};
 
@@ -69,18 +78,32 @@
     $('iaRenomear').hidden=!S.conv;$('iaArquivar').hidden=!S.conv;
     $('iaArquivar').textContent=S.conv&&S.conv.arquivada?'Desarquivar':'Arquivar';
   }
+  function htmlCartao(m){
+    var p=m.proposta,sit=p.situacao||'pendente';
+    var h='<div class="ia-cartao sit-'+esc(sit)+'" data-prop="'+esc(p.id)+'"><div class="ia-cartao-tit"><span>Pedido de mudança</span><span class="ia-cartao-sit">'+esc(SIT_PROP[sit]||sit)+'</span></div>';
+    h+='<p class="ia-cartao-frase">'+esc(p.frase||p.titulo||'')+'</p>';
+    if(p.detalhes&&p.detalhes.length)h+='<dl class="ia-cartao-det">'+p.detalhes.map(function(d){return '<dt>'+esc(d[0])+'</dt><dd>'+esc(d[1])+'</dd>';}).join('')+'</dl>';
+    if(p.resultado&&sit==='erro')h+='<div class="ia-cartao-res">'+esc(p.resultado)+'</div>';
+    if(sit==='pendente')h+='<div class="ia-cartao-bot"><button type="button" class="btn btn-primary" data-decidir="confirmar">Confirmar</button><button type="button" class="btn" data-decidir="cancelar">Cancelar</button><small>Nada muda no SAGA antes de você confirmar.</small></div>';
+    return h+'</div>';
+  }
   function htmlMsg(m){
+    if(m.proposta)return htmlCartao(m);
     if(m.papel==='user')return '<div class="ia-msg eu">'+esc(m.texto)+'</div>';
     if(m.papel==='erro')return '<div class="ia-erro"><b>Não deu certo.</b> '+esc(m.texto)+'</div>';
     var h='<div class="ia-msg ia"><div class="ia-quem">Saga IA</div><div class="ia-corpo">'+(m.texto?textoIA(m.texto):'')+'</div>';
     if(m.andando)h+='<div class="ia-andando">'+esc(m.andando)+'</div>';
-    if(m.ferramentas&&m.ferramentas.length)h+='<div class="ia-consultei">Consultei: '+esc(nomesFerr(m.ferramentas))+'</div>';
+    if(m.ferramentas&&m.ferramentas.length){
+      var mud=m.ferramentas.filter(function(n){return MUDA[n];}),con=m.ferramentas.filter(function(n){return !MUDA[n];});
+      if(con.length)h+='<div class="ia-consultei">Consultei: '+esc(nomesFerr(con))+'</div>';
+      if(mud.length)h+='<div class="ia-consultei">Mudei (com a sua confirmação): '+esc(nomesFerr(mud))+'</div>';
+    }
     return h+'</div>';
   }
   function desenharMsgs(rolar){
     var el=$('iaMsgs');
     if(!S.msgs.length){
-      el.innerHTML='<div class="ia-vazio"><b>Como posso ajudar?</b>Pergunte em português normal. Eu consulto o SAGA com o seu login e respondo aqui. Por enquanto só consulto: não mudo nada no sistema.<div class="ia-sugs">'+
+      el.innerHTML='<div class="ia-vazio"><b>Como posso ajudar?</b>Pergunte em português normal. Eu consulto o SAGA com o seu login e respondo aqui. Também faço mudanças do dia a dia (tarefas, intimações, agenda, anotações): antes de qualquer mudança aparece um cartão, e só mudo se você clicar em Confirmar. Nunca excluo nada.<div class="ia-sugs">'+
         SUGESTOES.map(function(s){return '<button type="button" class="btn btn-sm" data-sug="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div></div>';
       return;
     }
@@ -114,7 +137,15 @@
     if(r.error){toast('Não foi possível abrir a conversa: '+erroTxt(r.error),'error');return;}
     var d=r.data||{};
     if(!d.conversa){toast('Conversa não encontrada.','error');return;}
-    S.conv=d.conversa;S.msgs=(d.mensagens||[]).map(function(m){return {papel:m.papel,texto:m.texto,ferramentas:m.ferramentas};});
+    S.conv=d.conversa;S.msgs=(d.mensagens||[]).map(function(m){return {papel:m.papel,texto:m.texto,ferramentas:m.ferramentas,criado_em:m.criado_em};});
+    var rp=await _sb.rpc('saga_ia_propostas',{p_conversa:id});
+    if(!rp.error&&Array.isArray(rp.data)){
+      rp.data.forEach(function(p){
+        var c={papel:'cartao',criado_em:p.criado_em,proposta:{id:p.id,situacao:p.situacao,frase:p.titulo,titulo:p.titulo,resultado:p.resultado}};
+        var i=S.msgs.length;while(i>0&&S.msgs[i-1].criado_em&&S.msgs[i-1].criado_em>p.criado_em)i--;
+        S.msgs.splice(i,0,c);
+      });
+    }
     desenharCab();desenharLista();desenharMsgs(true);
     try{history.replaceState(history.state,'',location.pathname+'?conversa='+encodeURIComponent(id));}catch(e){}
     if(window.innerWidth<=900)$('iaLado').classList.add('fechado');
@@ -127,33 +158,39 @@
   }
 
   // ---------- enviar (SSE) ----------
+  function expirarCartoes(){S.msgs.forEach(function(m){if(m.proposta&&m.proposta.situacao==='pendente')m.proposta.situacao='expirada';});}
   async function enviar(textoForcado){
     if(S.enviando)return;
     var ta=$('iaTexto');var texto=String(textoForcado!=null?textoForcado:ta.value).trim();
     if(!texto)return;
-    S.enviando=true;$('iaEnviar').disabled=true;$('iaEnviar').textContent='Pensando…';
     ta.value='';ajustarAltura();
+    expirarCartoes();
     S.msgs.push({papel:'user',texto:texto});
-    var resp={papel:'assistant',texto:'',andando:'Pensando…',ferramentas:[]};S.msgs.push(resp);
+    await fluxo({acao:'enviar',conversa_id:S.conv?S.conv.id:null,texto:texto},texto);
+  }
+  async function decidir(id,decisao){
+    if(S.enviando)return;
+    var c=S.msgs.filter(function(m){return m.proposta&&m.proposta.id===id;})[0];
+    if(!c||c.proposta.situacao!=='pendente')return;
+    c.proposta.situacao=decisao==='confirmar'?'confirmada':'cancelada';
+    await fluxo({acao:'decidir',proposta_id:id,decisao:decisao},null,c);
+  }
+  async function fluxo(corpo,texto,cartao){
+    S.enviando=true;$('iaEnviar').disabled=true;$('iaEnviar').textContent='Pensando…';
+    var resp={papel:'assistant',texto:'',andando:cartao?'Fazendo…':'Pensando…',ferramentas:[]};S.msgs.push(resp);
     desenharMsgs(true);
-    var corpoEl=null;
-    function atualizar(){
-      var nos=$('iaMsgs').querySelectorAll('.ia-msg.ia');var no=nos[nos.length-1];
-      if(!no){desenharMsgs(true);return;}
-      no.outerHTML=htmlMsg(resp);rolarFim();
-    }
+    function atualizar(){desenharMsgs(true);}
     var pend=false;function agendar(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;atualizar();});}
     try{
       var ses=await _sb.auth.getSession();var tok=ses.data&&ses.data.session&&ses.data.session.access_token;
       if(!tok)throw new Error('O seu login venceu: entre de novo no SAGA');
-      var r=await fetch(FUNC,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:SUPABASE_KEY},
-        body:JSON.stringify({acao:'enviar',conversa_id:S.conv?S.conv.id:null,texto:texto})});
+      var r=await fetch(FUNC,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:SUPABASE_KEY},body:JSON.stringify(corpo)});
       var tipo=r.headers.get('content-type')||'';
       if(!r.ok||tipo.indexOf('text/event-stream')<0){
         var t=await r.text(),d=null;try{d=JSON.parse(t);}catch(e){}
         throw new Error((d&&(d.erro||d.message||d.msg))||('A função do Saga IA respondeu '+r.status));
       }
-      var leitor=r.body.getReader(),dec=new TextDecoder(),buf='',fim=null,erroSSE=null;
+      var leitor=r.body.getReader(),dec=new TextDecoder(),buf='',fim=null,erroSSE=null,prop=null;
       while(true){
         var p=await leitor.read();if(p.done)break;
         buf+=dec.decode(p.value,{stream:true});
@@ -161,20 +198,27 @@
         partes.forEach(function(bl){
           var ev='',dados='';bl.split('\n').forEach(function(l){if(l.indexOf('event: ')===0)ev=l.slice(7);else if(l.indexOf('data: ')===0)dados+=l.slice(6);});
           var d={};try{d=JSON.parse(dados||'{}');}catch(e){}
-          if(ev==='inicio'&&d.conversa_id&&!S.conv){S.conv={id:d.conversa_id,titulo:texto.slice(0,80)};desenharCab();}
+          if(ev==='inicio'&&d.conversa_id&&!S.conv){S.conv={id:d.conversa_id,titulo:(texto||'').slice(0,80)};desenharCab();}
           else if(ev==='texto'){resp.texto+=d.t||'';resp.andando='';agendar();}
-          else if(ev==='ferramenta'){resp.ferramentas.push(d.nome);resp.andando='Consultando no SAGA: '+(NOME_FERR[d.nome]||d.nome)+'…';agendar();}
+          else if(ev==='ferramenta'){resp.ferramentas.push(d.nome);resp.andando=(cartao&&!resp.texto&&resp.ferramentas.length===1?'Fazendo a mudança no SAGA…':'Consultando no SAGA: '+(NOME_FERR[d.nome]||d.nome)+'…');agendar();}
+          else if(ev==='mudanca'&&cartao){cartao.proposta.situacao=d.ok?'executada':(d.cancelada?'cancelada':'erro');if(!d.ok&&!d.cancelada)cartao.proposta.resultado=String(d.texto||'');resp.andando=d.ok?'Feito. Conferindo…':resp.andando;agendar();}
+          else if(ev==='proposta'){prop={papel:'cartao',proposta:{id:d.id,situacao:'pendente',frase:d.frase,titulo:d.titulo,detalhes:d.detalhes||[]}};resp.andando='';}
           else if(ev==='erro'){erroSSE=d.erro||'Erro sem motivo';}
           else if(ev==='fim'){fim=d;}
         });
       }
       resp.andando='';
-      if(erroSSE){if(!resp.texto)S.msgs.pop();S.msgs.push({papel:'erro',texto:erroSSE});desenharMsgs(true);}
-      else if(!fim){resp.texto+=(resp.texto?'\n\n':'')+'(A ligação caiu antes do fim da resposta. Tente de novo.)';atualizar();}
-      else atualizar();
+      if(!resp.texto&&!resp.ferramentas.length||(!resp.texto&&prop))S.msgs.splice(S.msgs.indexOf(resp),1);
+      if(prop)S.msgs.push(prop);
+      if(erroSSE){S.msgs.push({papel:'erro',texto:erroSSE});}
+      else if(!fim){S.msgs.push({papel:'erro',texto:'A ligação caiu antes do fim da resposta. Tente de novo.'});}
+      desenharMsgs(true);
     }catch(e){
-      S.msgs.pop();S.msgs.push({papel:'erro',texto:(e&&e.message)||String(e)});desenharMsgs(true);
+      var i=S.msgs.indexOf(resp);if(i>=0)S.msgs.splice(i,1);
+      if(cartao&&(cartao.proposta.situacao==='confirmada'||cartao.proposta.situacao==='cancelada'))cartao.proposta.situacao='pendente';
+      S.msgs.push({papel:'erro',texto:(e&&e.message)||String(e)});desenharMsgs(true);
     }finally{
+      if(cartao&&cartao.proposta.situacao==='confirmada')cartao.proposta.situacao='executada';
       S.enviando=false;$('iaEnviar').disabled=false;$('iaEnviar').textContent='Enviar';
       try{await situacao();}catch(e){}
       await carregarConversas();desenharCab();
@@ -273,7 +317,10 @@
     ta.addEventListener('input',ajustarAltura);
     $('iaNova').addEventListener('click',novaConversa);
     $('iaLista').addEventListener('click',function(e){var b=e.target.closest('[data-conv]');if(b)abrirConversa(b.dataset.conv);});
-    $('iaMsgs').addEventListener('click',function(e){var b=e.target.closest('[data-sug]');if(b)enviar(b.dataset.sug);});
+    $('iaMsgs').addEventListener('click',function(e){
+      var b=e.target.closest('[data-sug]');if(b){enviar(b.dataset.sug);return;}
+      var d=e.target.closest('[data-decidir]');if(d){var c=d.closest('[data-prop]');if(c)decidir(c.dataset.prop,d.dataset.decidir);}
+    });
     var tm=null;$('iaBusca').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){S.busca=v.trim();carregarConversas();},300);});
     $('iaArqBtn').addEventListener('click',function(){S.arquivadas=!S.arquivadas;carregarConversas();});
     $('iaRenomear').addEventListener('click',renomear);

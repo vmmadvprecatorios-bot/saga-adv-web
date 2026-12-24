@@ -1926,10 +1926,14 @@ for (const f of FERRAMENTAS) {
   }
 }
 
-async function chamarFerramenta(nome: string, args: Args, token: string) {
+// origem 'saga-ia' (24/12/2026, bloco 651): o pedido veio do Saga IA (a função saga-ia, com o login da pessoa);
+// o cabeçalho segue para o banco e o conector_registrar marca "Saga IA" no Registro de atividades.
+async function chamarFerramenta(nome: string, args: Args, token: string, origem = "") {
   const f = FERRAMENTAS.find((x) => x.name === nome);
   if (!f) return null;
-  const cliente = createClient(URL_SB, ANON, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const cab: Record<string, string> = { Authorization: `Bearer ${token}` };
+  if (origem) cab["x-saga-origem"] = origem;
+  const cliente = createClient(URL_SB, ANON, { global: { headers: cab }, auth: { persistSession: false, autoRefreshToken: false } });
   if (f.especial === "arquivo") return await guardarArquivo(args || {}, cliente);
   if (f.especial === "posso") return await oQuePossoFazer(cliente);
   if (f.especial === "envio") return await prepararEnvio(args || {}, cliente);
@@ -1959,7 +1963,7 @@ async function chamarFerramenta(nome: string, args: Args, token: string) {
   return { content: [{ type: "text", text: JSON.stringify(r.data ?? null) }] };
 }
 
-async function tratar(msg: any, token: string): Promise<unknown | null> {
+async function tratar(msg: any, token: string, origem = ""): Promise<unknown | null> {
   if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
     return msg && typeof msg === "object" && ("result" in msg || "error" in msg) ? null : erroRpc(msg?.id, -32600, "Pedido inválido.");
   }
@@ -1972,7 +1976,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.35" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.36" },
         instructions: INSTRUCOES,
       });
     }
@@ -1980,7 +1984,7 @@ async function tratar(msg: any, token: string): Promise<unknown | null> {
     case "tools/list":
       return resultado(id, { tools: FERRAMENTAS.map((f) => ({ name: f.name, title: f.title, description: f.description, inputSchema: f.inputSchema, annotations: { title: f.title, ...(f.exclui ? EXCLUI : f.muda ? MUDA : SO_LEITURA) } })) });
     case "tools/call": {
-      const r = await chamarFerramenta(String(p.name || ""), (p.arguments || {}) as Args, token);
+      const r = await chamarFerramenta(String(p.name || ""), (p.arguments || {}) as Args, token, origem);
       if (!r) return erroRpc(id, -32602, `Ferramenta desconhecida: ${String(p.name || "")}`);
       return resultado(id, r);
     }
@@ -2005,6 +2009,7 @@ Deno.serve(async (req) => {
   const m = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "");
   if (!m) return semLogin(false, "", end.metadados);
   const token = m[1].trim();
+  const origem = (req.headers.get("x-saga-origem") || "").toLowerCase() === "saga-ia" ? "saga-ia" : "";
   const u = await sbPublico.auth.getUser(token);
   if (u.error || !u.data || !u.data.user) return semLogin(true, String(u.error?.message || u.error?.code || "usuário não encontrado"), end.metadados);
   let corpo: any;
@@ -2013,10 +2018,10 @@ Deno.serve(async (req) => {
     if (Array.isArray(corpo)) {
       if (!corpo.length) return json(erroRpc(null, -32600, "Pedido vazio."), 400);
       if (corpo.length > 10) return json(erroRpc(null, -32600, "No máximo 10 pedidos de uma vez."), 400);
-      const respostas = (await Promise.all(corpo.map((x) => tratar(x, token)))).filter((x) => x !== null);
+      const respostas = (await Promise.all(corpo.map((x) => tratar(x, token, origem)))).filter((x) => x !== null);
       return respostas.length ? json(respostas) : new Response(null, { status: 202, headers: CORS });
     }
-    const r = await tratar(corpo, token);
+    const r = await tratar(corpo, token, origem);
     return r === null ? new Response(null, { status: 202, headers: CORS }) : json(r);
   } catch (e) {
     return json(erroRpc(corpo && !Array.isArray(corpo) ? corpo.id : null, -32603, textoErro((e as Error).message || String(e))), 500);

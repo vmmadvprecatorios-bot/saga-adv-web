@@ -2,7 +2,9 @@
    node ferramentas/teste_saga_ia.js [--prints pasta]
    Confere: sem permissão (aviso), sem chave (aviso ao administrador), conversa nova com resposta aos poucos (SSE simulado),
    linha "Consultei", texto da IA com HTML aparecendo como texto, links só https, erro da função à vista, lista de conversas,
-   abrir conversa antiga, renomear, arquivar, Configurar (chave nunca volta para a tela), Uso e gastos, claro e iPhone. */
+   abrir conversa antiga, renomear, arquivar, Configurar (chave nunca volta para a tela), Uso e gastos, claro e iPhone.
+   Etapa 2 (bloco 651): cartão de mudança (Confirmar / Cancelar), texto do cartão com HTML como texto, decisão mandada
+   à função, cartão que vence quando a pessoa escreve outra coisa, cartões ao reabrir a conversa. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
@@ -28,7 +30,8 @@ let SIT = { pode: true, admin: true, ativo: true, chave: true, chave_final: 'AbC
   config: { ativo: true, modelo: 'claude-sonnet-5-6', modelos: ['claude-sonnet-5-6', 'claude-haiku-5-5'], limite_dia_usd: 1, teto_mes_usd: 150, aviso_pct: 70, cotacao_usd: 5.5, chave_final: 'AbCd' } };
 const CONVS = [{ id: '11111111-1111-4111-8111-111111111111', titulo: 'Intimações de ontem', arquivada: false, atualizado_em: new Date(Date.now() - 86400000 * 2).toISOString() }];
 const MSGS = { '11111111-1111-4111-8111-111111111111': [{ papel: 'user', texto: 'Quais intimações chegaram?' }, { papel: 'assistant', texto: 'Chegaram **2** intimações:\n\n- VMM-00001-PSS\n- VMM-00002-IRRRA', ferramentas: ['listar_intimacoes'] }] };
-let MODO_FUNC = 'ok';
+let MODO_FUNC = 'ok', NPROP = 0;
+const PROPS = { '11111111-1111-4111-8111-111111111111': [{ id: '44444444-4444-4444-8444-444444444444', titulo: 'Concluir a tarefa "Ligar <b>y</b>"', situacao: 'executada', criado_em: new Date(Date.now() - 86400000).toISOString() }] };
 const chamadas = [];
 function rpc(nome, c) {
   chamadas.push([nome, c]);
@@ -45,6 +48,7 @@ function rpc(nome, c) {
     case 'saga_ia_conversa_salvar': { const cv = CONVS.find(x => x.id === c.p_conversa); if (c.p_titulo) cv.titulo = c.p_titulo; if (c.p_arquivada != null) cv.arquivada = c.p_arquivada; return { ok: true }; }
     case 'saga_ia_chave_salvar': if (!/^sk-ant-/.test(c.p_chave)) return { __erro: { message: 'Essa chave não parece uma chave de API da Anthropic' } }; SIT.chave = true; SIT.chave_final = c.p_chave.slice(-4); return SIT;
     case 'saga_ia_config_salvar': Object.assign(SIT.config, c.p_cfg); SIT.modelo = c.p_cfg.modelo; SIT.ativo = c.p_cfg.ativo; return SIT;
+    case 'saga_ia_propostas': return PROPS[c.p_conversa] || [];
     case 'saga_ia_uso_painel': return { cotacao_usd: 5.5, total: { perguntas: 3, custo_usd: 0.27, erros: 1, tokens_entrada: 9000, tokens_saida: 900, cache_lido: 20000, cache_gravado: 3000 },
       por_pessoa: [{ nome: 'Pessoa <b>de</b> Teste', perguntas: 3, custo_usd: 0.27 }], por_dia: [{ dia: new Date().toISOString().slice(0, 10), perguntas: 3, custo_usd: 0.27 }],
       por_modelo: [{ modelo: 'claude-sonnet-5-6', perguntas: 3, custo_usd: 0.27 }], erros: [{ quando: new Date().toISOString(), situacao: 'erro', erro: 'A Anthropic está sobrecarregada (erro 529)', nome: 'Pessoa de Teste' }] };
@@ -61,6 +65,19 @@ async function banco(route) {
   if (p === '/functions/v1/saga-ia') {
     corpoFunc = req.postDataJSON(); const auth = req.headers()['authorization'] || '';
     if (!/^Bearer .+/.test(auth)) return json({ ok: false, erro: 'sem login' }, 401);
+    if (corpoFunc.acao === 'decidir') {
+      let d = sse('inicio', { conversa_id: '22222222-2222-4222-8222-222222222222' });
+      if (corpoFunc.decisao === 'confirmar') d += sse('ferramenta', { nome: 'criar_tarefa', titulo: 'Fazendo a mudança' }) + sse('mudanca', { ok: true, texto: 'Feito.' }) + sse('texto', { t: 'Pronto: criei a tarefa.' });
+      else d += sse('mudanca', { ok: false, cancelada: true, texto: 'Cancelado' }) + sse('texto', { t: 'Tudo bem, não mudei nada.' });
+      d += sse('fim', { situacao: 'ok' });
+      return route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'text/event-stream; charset=utf-8' }, cab), body: d });
+    }
+    if (MODO_FUNC === 'proposta') {
+      let d = sse('inicio', { conversa_id: corpoFunc.conversa_id }) + sse('ferramenta', { nome: 'buscar', titulo: 'Buscar' }) + sse('texto', { t: 'Vou criar a tarefa.' });
+      NPROP++; d += sse('proposta', { id: '33333333-3333-4333-8333-33333333333' + NPROP, ferramenta: 'criar_tarefa', titulo: 'Criar tarefa', frase: 'Criar a tarefa "Ligar <img src=x onerror=window.__xss2=1>" no processo VMM-00007-PSS.', detalhes: [['titulo', 'Ligar <b>x</b>'], ['prazo', '2026-12-30']] });
+      d += sse('fim', { situacao: 'ok' });
+      return route.fulfill({ status: 200, headers: Object.assign({ 'Content-Type': 'text/event-stream; charset=utf-8' }, cab), body: d });
+    }
     if (MODO_FUNC === 'limite') return json({ ok: false, erro: 'Você chegou ao limite de hoje do Saga IA (US$ 1).' }, 400);
     const id = corpoFunc.conversa_id || '22222222-2222-4222-8222-222222222222';
     if (!corpoFunc.conversa_id && !CONVS.find(x => x.id === id)) CONVS.unshift({ id, titulo: corpoFunc.texto.slice(0, 80), arquivada: false, atualizado_em: new Date().toISOString() });
@@ -132,6 +149,24 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   // segunda pergunta na mesma conversa
   await page.fill('#iaTexto', 'E as tarefas?'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
   confere('segunda pergunta vai na mesma conversa', corpoFunc.conversa_id === '22222222-2222-4222-8222-222222222222');
+  // etapa 2: cartão de mudança
+  MODO_FUNC = 'proposta'; await page.fill('#iaTexto', 'Crie uma tarefa para ligar'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
+  confere('cartão de mudança aparece com Confirmar e Cancelar', await page.isVisible('.ia-cartao.sit-pendente [data-decidir="confirmar"]') && await page.isVisible('.ia-cartao.sit-pendente [data-decidir="cancelar"]'));
+  const tc = await page.textContent('.ia-cartao');
+  confere('frase e detalhes do cartão como texto', tc.includes('<img src=x') && tc.includes('Ligar <b>x</b>') && !(await page.evaluate(() => window.__xss2)), tc);
+  confere('texto antes do cartão continua', /Vou criar a tarefa/.test(await page.textContent('#iaMsgs')));
+  await foto(page, '2b_cartao');
+  await page.click('[data-decidir="confirmar"]'); await page.waitForTimeout(1000);
+  confere('decisão confirmar vai à função', corpoFunc.acao === 'decidir' && corpoFunc.proposta_id === '33333333-3333-4333-8333-333333333331' && corpoFunc.decisao === 'confirmar', corpoFunc);
+  confere('cartão fica Feito e sem botões', await page.isVisible('.ia-cartao.sit-executada') && !(await page.$('.ia-cartao [data-decidir]')));
+  confere('resposta depois da mudança', /Pronto: criei a tarefa/.test(await page.textContent('#iaMsgs')));
+  await foto(page, '2c_feito');
+  await page.fill('#iaTexto', 'Outra'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
+  await page.click('.ia-cartao.sit-pendente [data-decidir="cancelar"]'); await page.waitForTimeout(1000);
+  confere('cancelar vai à função e o cartão fica Cancelado', corpoFunc.decisao === 'cancelar' && await page.isVisible('.ia-cartao.sit-cancelada') && /não mudei nada/.test(await page.textContent('#iaMsgs')));
+  await page.fill('#iaTexto', 'Mais outra'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
+  MODO_FUNC = 'ok'; await page.fill('#iaTexto', 'Esqueça'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
+  confere('escrever outra coisa vence o cartão aberto', await page.isVisible('.ia-cartao.sit-expirada') && !(await page.$('.ia-cartao [data-decidir]')));
   // erro da função
   MODO_FUNC = 'erro'; await page.fill('#iaTexto', 'De novo'); await page.click('#iaEnviar'); await page.waitForTimeout(1000);
   confere('erro da IA à vista com o motivo e o código', /erro 529/.test(await page.textContent('#iaMsgs .ia-erro')));
@@ -143,6 +178,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   // abrir antiga
   await page.click('#iaLista [data-conv="11111111-1111-4111-8111-111111111111"]'); await page.waitForTimeout(700);
   confere('abre a conversa antiga com as mensagens', /Chegaram 2 intimações/.test(await page.textContent('#iaMsgs')) && (await page.textContent('#iaTitulo')) === 'Intimações de ontem');
+  confere('cartão já decidido aparece ao reabrir (texto)', await page.isVisible('.ia-cartao.sit-executada') && /Ligar <b>y<\/b>/.test(await page.textContent('.ia-cartao')));
   // renomear
   await page.click('#iaRenomear'); await page.waitForTimeout(400);
   await page.fill('#iaJNome', 'Intimações <b>x</b>'); await page.click('[data-j="renomear"]'); await page.waitForTimeout(600);
