@@ -441,7 +441,7 @@
   function nomeAg(a){ return 'Renata'; } /* 15/12/2026: todo "Fazer agora" é da Renata */
   function caixaAgora(id, quem, ligado){
     if(ligado === false) return '<div class="sa-det" style="margin-top:6px">O "Fazer agora" da ' + nomeAg(quem) + ' não está ligado: ela faz na rodada normal.</div>';
-    return '<label class="sa-det sa-agora-cx" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="' + id + '" style="height:auto;margin-top:2px">' +
+    return '<label class="sa-det sa-agora-cx" style="display:flex;gap:6px;align-items:flex-start;margin-top:8px;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="' + id + '" style="flex:none;width:16px;height:16px;padding:0;margin:2px 0 0">' +
       '<span>Fazer agora: chamar a ' + nomeAg(quem) + ' na hora (gasta da cota do Claude; se ela estiver ocupada, entra na fila e começa assim que terminar). Sem marcar, ela faz na rodada normal.</span></label>';
   }
   function avisoChamada(x, quem){

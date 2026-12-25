@@ -39,7 +39,10 @@
       '.agp-ped .t{font-size:13px;font-weight:600}.agp-ped .d{font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}' +
       '.agp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.agp-form .larga{grid-column:1/-1}' +
       '.agp-form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}' +
-      '.agp-form select,.agp-form input,.agp-form textarea{height:36px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:0 10px;font:inherit;font-size:12.5px;color:var(--text);text-transform:none;letter-spacing:0}' +
+      '.agp-form select,.agp-form input:not([type="checkbox"]),.agp-form textarea{width:100%;box-sizing:border-box;height:36px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:0 10px;font:inherit;font-weight:400;font-size:12.5px;color:var(--text);text-transform:none;letter-spacing:0}' +
+      '.agp-form label.sa-agora-cx{flex-direction:row}.agp-form .agp-nota{font-size:12px;line-height:1.5;color:var(--muted)}' +
+      '#agpJanela .md{max-height:100%}#agpJanela .md-corpo{overflow-y:auto;min-height:0}#agpJanela .md-rod{border-top:1px solid var(--border-soft);padding-top:12px}#agpJanela .md-cab{position:relative;padding-right:58px}' +
+      '#agpJanela .agp-x{position:absolute;top:14px;right:16px;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:14px;line-height:1;color:var(--muted);background:none;border:1px solid var(--border-soft);border-radius:50%;cursor:pointer}#agpJanela .agp-x:hover{color:var(--text);border-color:var(--gold)}@media(max-width:760px){#agpJanela .agp-x{width:40px;height:40px;top:9px;right:10px}}' +
       '.agp-form textarea{height:auto;min-height:90px;padding:8px 10px;resize:vertical}' +
       '.agp-esc{display:flex;flex-wrap:wrap;gap:6px}.agp-esc span{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--border-soft)}' +
       '.agp-res{max-height:180px;overflow:auto;border:1px solid var(--border-soft);border-radius:10px}.agp-res button{display:block;width:100%;text-align:left;padding:7px 10px;font-size:12.5px;border-bottom:1px solid var(--border-soft)}.agp-res button:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}' +
@@ -276,7 +279,7 @@
     if(!mo){
       mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'agpJanela'; mo.setAttribute('role', 'dialog'); mo.setAttribute('aria-modal', 'true');
       mo.setAttribute('data-saga-movimento-proprio', '');
-      mo.innerHTML = '<div class="md"><div class="md-cab"><h2 id="agpJT"></h2><p id="agpJS"></p></div><div class="md-corpo" id="agpJC"></div>' +
+      mo.innerHTML = '<div class="md"><div class="md-cab"><h2 id="agpJT"></h2><p id="agpJS"></p><button class="agp-x" type="button" data-agp-fechar aria-label="Fechar">✕</button></div><div class="md-corpo" id="agpJC"></div>' +
         '<div class="md-rod"><button class="btn" type="button" data-agp-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="agpJOk"></button></div></div>';
       document.body.appendChild(mo);
       mo.addEventListener('click', function(e){ if(e.target === mo || e.target.closest('[data-agp-fechar]')) fechar(); });
@@ -301,11 +304,11 @@
   async function abrirPedido(){
     var ts = await teses(); ESC = [];
     var corpo = '<div class="agp-form">' +
-      '<label>Para quem<select id="agpAg"><option value="renata">Renata (levantamentos, relatórios, autos e documentos)</option></select></label>' +
+      '<label class="larga">Para quem<select id="agpAg"><option value="renata">Renata (levantamentos, relatórios e autos)</option></select></label>' +
       (window.SagaAutos && SagaAutos.quemFazHtml ? '<div class="larga" id="agpQuem">' + SagaAutos.quemFazHtml('renata') + '<div id="agpQuemAv"></div></div>' : '') +
-      '<label>O que pedir<select id="agpTipo"><option value="livre">Pedido livre (escreva o que quer)</option><option value="nao_protocolado">Modelo pronto: por que não foi protocolado</option><option value="documentacao">Modelo pronto: documentação e quem é quem</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
+      '<label class="larga">O que pedir<select id="agpTipo"><option value="livre">Pedido livre (escreva o que quer)</option><option value="nao_protocolado">Modelo pronto: por que não foi protocolado</option><option value="documentacao">Modelo pronto: documentação e quem é quem</option><option value="relatorio_cliente">Relatório para o cliente (1 processo)</option></select></label>' +
       '<label class="larga" id="agpTxtL">O que levantar<textarea id="agpTxt" maxlength="4000" placeholder="Ex.: me tragam 5 processos do Jurídico não protocolados e vejam se a documentação está completa."></textarea></label>' +
-      '<div class="larga det" id="agpFiltroT" style="margin:2px 0 -4px">Se você não escolher os clientes lá embaixo, a agente pega os processos por este filtro:</div>' +
+      '<div class="larga agp-nota" id="agpFiltroT" style="margin:2px 0 -4px">Se você não escolher os clientes lá embaixo, a agente pega os processos por este filtro:</div>' +
       '<div class="larga" id="agpFiltro" style="display:contents">' +
         '<label>Fase<select id="agpFase"><option value="juridico">Jurídico</option><option value="captacao">Captação</option><option value="">Todas</option></select></label>' +
         '<label>Tese<select id="agpTese"><option value="">Todas</option>' + ts.map(function(t){ return '<option value="' + esc(t.id) + '"' + (t.sigla === 'PSS' ? ' selected' : '') + '>' + esc(t.nome) + (t.sigla ? ' (' + esc(t.sigla) + ')' : '') + '</option>'; }).join('') + '</select></label>' +

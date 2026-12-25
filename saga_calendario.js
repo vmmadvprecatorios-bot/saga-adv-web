@@ -14,6 +14,7 @@
    setas = dia/semana, PageUp/PageDown = mês, Shift+PageUp/PageDown = ano, Home/End = início/fim da semana,
    Enter = escolher, Esc = fechar (sem fechar a janela de trás), Alt+↓ ou ↓ = abrir.
    Celular: painel embaixo, toques de 40 px, sem teclado (botão "Digitar" abre o teclado numérico).
+   - input[type=time]           -> campo hh:mm com máscara (25/12: o MESMO campo; value continua HH:MM, ou vazio se incompleto)
    Campo que deve ficar com o do navegador: atributo data-saga-data-nativo. */
 (function(global){
   'use strict';
@@ -49,6 +50,7 @@
     '.saga-cal-caixa>input.saga-cal-vis{padding-right:36px!important;box-sizing:border-box}'+
     '.saga-cal-caixa.sc-cheio>input.saga-cal-vis{width:100%!important}'+
     '.saga-cal-caixa>input.saga-cal-vis.saga-data-invalida{border-color:#d9534f!important;box-shadow:0 0 0 2px color-mix(in srgb,#d9534f 25%,transparent)!important}'+
+    'input.saga-hora{font-variant-numeric:lining-nums tabular-nums}.sat-faixa input.saga-hora{width:78px}input.saga-hora.saga-data-invalida{border-color:#d9534f!important;box-shadow:0 0 0 2px color-mix(in srgb,#d9534f 25%,transparent)!important}'+
     '.saga-cal-caixa .saga-cal-btn{position:absolute!important;right:3px;top:50%;transform:translateY(-50%);width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;'+
       'display:inline-flex!important;align-items:center;justify-content:center;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;'+
       'color:var(--muted,var(--text))!important;cursor:pointer;opacity:.85;transition:background-color .2s '+CURVA+',color .2s '+CURVA+',opacity .2s '+CURVA+'}'+
@@ -393,7 +395,7 @@
       var cs=getComputedStyle(orig),pw=orig.parentElement?orig.parentElement.clientWidth:0;
       var pcs=orig.parentElement&&getComputedStyle(orig.parentElement),flex=pcs&&/flex/.test(pcs.display),grade=pcs&&/grid/.test(pcs.display);
       if(/%$/.test(orig.style.width)||/%$/.test(cs.width))cheio=true;
-      else if(flex){cheio=false;}
+      else if(flex){cheio=/column/.test(pcs.flexDirection)&&/^(normal|stretch)$/.test(pcs.alignItems)&&/^(auto|normal|stretch)$/.test(cs.alignSelf)&&(orig.offsetWidth?orig.offsetWidth>=pw-4:!/px$/.test(cs.width));} // coluna (rótulo em cima): ocupa a linha
       else if(grade){cheio=true;}
       else if(cs.display==='block'||cs.display==='flex')cheio=true;
       else if(orig.offsetWidth&&pw&&orig.offsetWidth>=pw-4)cheio=true;
@@ -548,6 +550,36 @@
     return inp;
   }
 
+  // hora: 24 h, hh:mm, só os números; 8 vira 08:00 e 830 vira 08:30 ao sair do campo
+  function prepararHora(inp){
+    estilos();
+    var desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),lerBruto=function(){return desc.get.call(inp)||'';};
+    function mascara(t){var d=t.replace(/\D/g,'');if(d&&+d[0]>2)d='0'+d;d=d.slice(0,4);return d.length>2?d.slice(0,2)+':'+d.slice(2):d;}
+    function limpa(v){var m=/^(\d{2}):(\d{2})/.exec(v==null?'':String(v));return m&&horaOk(m[1]+':'+m[2])?m[1]+':'+m[2]:'';}
+    var ini=limpa(lerBruto()||inp.getAttribute('value'));
+    inp.type='text';inp.inputMode='numeric';inp.maxLength=5;inp.autocomplete='off';inp.spellcheck=false;
+    if(!inp.getAttribute('placeholder'))inp.placeholder='hh:mm';
+    inp.classList.add('saga-hora');
+    Object.defineProperty(inp,'value',{configurable:true,get:function(){return limpa(lerBruto());},set:function(v){desc.set.call(inp,limpa(v));inp.classList.remove('saga-data-invalida');}});
+    desc.set.call(inp,ini);
+    inp.addEventListener('input',function(){
+      var t=lerBruto(),r=mascara(t);
+      if(r!==t){var fim=inp.selectionStart===t.length;var pos=inp.selectionStart;desc.set.call(inp,r);if(!fim)try{inp.setSelectionRange(pos,pos);}catch(e){}}
+      inp.classList.toggle('saga-data-invalida',r.length===5&&!limpa(r));
+    },true);
+    // roda ANTES do "change" da tela: completa o que falta (8 -> 08:00)
+    function completar(){
+      var t=lerBruto(),d=t.replace(/\D/g,'');if(!d||t.length===5&&limpa(t))return false;
+      if(d.length===1)d='0'+d;var v=limpa((d+'00').slice(0,2)+':'+(d+'00').slice(2,4));
+      if(d.length!==3&&v){desc.set.call(inp,v);inp.classList.remove('saga-data-invalida');return true;}
+      inp.classList.add('saga-data-invalida');return false;
+    }
+    // hora que não existe não é avisada à tela (senão ela gravaria vazio por cima, ex.: abono do Ponto): fica em vermelho
+    inp.addEventListener('change',function(e){completar();if(lerBruto()&&!limpa(lerBruto()))e.stopImmediatePropagation();},true);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')completar();},true);
+    return inp;
+  }
+
   function ligarCampo(c){
     var vis=c.vis;vis._sagaCal=c;
     vis.setAttribute('aria-haspopup','dialog');vis.setAttribute('aria-expanded','false');
@@ -569,10 +601,11 @@
     if(!inp.parentNode)return inp;
     var tipo=(inp.getAttribute('type')||'').toLowerCase();
     if(MODOS[tipo]){inp.dataset.sagaData='1';return prepararTroca(inp);}
+    if(tipo==='time'){inp.dataset.sagaData='1';return prepararHora(inp);}
     if((tipo===''||tipo==='text')&&/^dd\/mm\/aaaa/i.test(inp.getAttribute('placeholder')||'')&&!inp.classList.contains('saga-cal-vis')){inp.dataset.sagaData='1';return prepararTexto(inp);}
     return inp;
   }
-  var SELETOR='input[type="date"],input[type="datetime-local"],input[type="month"],input[placeholder^="dd/mm/aaaa"]';
+  var SELETOR='input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[placeholder^="dd/mm/aaaa"]';
   function varrer(r){
     if(!r||r.nodeType!==1)return;
     if(r.matches&&r.matches(SELETOR))preparar(r);

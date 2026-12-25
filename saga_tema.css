@@ -1287,3 +1287,17 @@ html.saga-sem-movimento .saga-sit.carregando{animation:none;opacity:1}
 html.saga-sem-movimento .saga-sit.carregando i{animation:none}
 @media(max-width:760px){.saga-sit .saga-sit-de-novo{min-height:40px}}
 html body .client-contact-value.cc-falha:not(#_a){white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+
+/* POLIMENTO, rodada 4 (25/12/2026, Dr. Victor): JANELAS E CAMPOS.
+   1) UM rótulo só em todo formulário (maiúsculas pequenas, na cor apagada do tema); rótulo de caixinha de marcar fica de fora.
+   2) UMA seta só em todo menu suspenso, igual à do <select>, sempre encostada à direita. */
+html body :is(.campo-tf>label,.campo-modal>label,.form-field>label,.form-field .so-rot,.field-group>label,.modal-campo-bib>label,.modal-campo-dash>label,.md-campo>label,.sd-campo>label,.sat-campo>label,.sat-campo>.sat-rot,.st-par .st-label,.agp-form>label,.agp-form>div>label,:is(.mo,.modal,.modal-overlay,[role=dialog],dialog) .campo>label):not(:has(input[type=checkbox],input[type=radio])){
+  font-size:10.5px;font-weight:600;letter-spacing:.5px;line-height:1.4;text-transform:uppercase;color:var(--muted)}
+html body :is(.chevron-dd,.seta-dropdown,.dropdown-tipo-seta,.select-custom-tf-seta){box-sizing:content-box;flex:0 0 auto;width:5px;height:5px;margin:0 3px 0 auto;border:0;border-right:1.6px solid var(--text);border-bottom:1.6px solid var(--text);transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.22,.78,.25,1)}
+html body :is(.dropdown-custom,.dropdown-tipo,.select-custom-tf).aberto :is(.chevron-dd,.seta-dropdown,.dropdown-tipo-seta,.select-custom-tf-seta){transform:translateY(1px) rotate(-135deg)}
+html body :is(.st-trigger>i,.se-botao>.se-seta){font-size:0;margin-left:auto;flex:0 0 auto}
+html body :is(.st-trigger>i,.se-botao>.se-seta)::before{content:"";display:block;box-sizing:content-box;width:5px;height:5px;margin-right:3px;border-right:1.6px solid var(--text);border-bottom:1.6px solid var(--text);transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.22,.78,.25,1)}
+html body :is(.st-trigger[aria-expanded="true"]>i,.se-botao[aria-expanded="true"]>.se-seta)::before{transform:translateY(1px) rotate(-135deg)}
+html body .perfil-dd-btn svg{color:var(--text)}
+html body .st-par{row-gap:12px}
+html.saga-sem-movimento body :is(.chevron-dd,.seta-dropdown,.dropdown-tipo-seta,.select-custom-tf-seta),html.saga-sem-movimento body :is(.st-trigger>i,.se-botao>.se-seta)::before{transition:none}

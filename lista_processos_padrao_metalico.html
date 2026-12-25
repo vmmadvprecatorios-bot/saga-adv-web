@@ -344,6 +344,13 @@ input[type="checkbox"]{accent-color:var(--gold);width:14px;height:14px;cursor:po
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:19px 20px 14px;border-bottom:1px solid var(--border-soft);}
 .modal-head h3{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:600;}
 .modal-head p{color:var(--muted);font-size:10px;margin-top:4px;line-height:1.45;}
+/* 25/12 (polimento, rodada 4): Novo processo com o rodapé sempre à vista; o meio rola */
+#modalNovoProcesso{overflow:hidden;}
+#modalNovoProcesso .modal{display:flex;flex-direction:column;max-height:100%;}
+#modalNovoProcesso .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;}
+#modalNovoProcesso .modal-foot{flex:0 0 auto;}
+#modalNovoProcesso .dropdown-custom-valor{color:var(--text);background:var(--panel);}
+@media(max-width:760px){#modalNovoProcesso .modal-foot button{min-height:40px;}}
 .modal-close{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-soft);border-radius:9px;color:var(--muted);flex:0 0 auto;}
 .modal-close:hover{border-color:var(--gold);color:var(--gold);}
 .modal-body{padding:18px 20px;}
@@ -1212,7 +1219,7 @@ function valorMoedaParaNumero(texto){
 function toggleDropdown(id){
   var el=document.getElementById(id);var j=el.classList.contains('aberto');
   document.querySelectorAll('.dropdown-custom.aberto').forEach(function(d){d.classList.remove('aberto');});
-  if(!j)el.classList.add('aberto');
+  if(!j){el.classList.add('aberto');var l=el.closest('#modalNovoProcesso')&&el.querySelector('.dropdown-custom-lista');if(l)l.scrollIntoView({block:'nearest',behavior:document.documentElement.classList.contains('saga-sem-movimento')?'auto':'smooth'});}
 }
 function fecharTodosDropdowns(){document.querySelectorAll('.dropdown-custom.aberto').forEach(function(d){d.classList.remove('aberto');});}
 document.addEventListener('click',function(e){
