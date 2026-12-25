@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250357',itens:[
+{d:'2026-12-25',versao:'202612250417',itens:[
   'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
   'Menu lateral pelo teclado: com a tecla Tab dá para andar pelos itens do menu e abrir a tela com Enter.',
   'Menu da foto pelo teclado: Enter abre, o Tab escolhe a opção e Esc fecha.',
@@ -20,7 +20,8 @@ window.SAGA_ATUALIZACOES=[
   'Quem ligou "reduzir movimento" no computador ou no celular e ainda não escolheu em Preferências já fica com os efeitos de movimento reduzidos.',
   'Cartas para herdeiros: quando o cliente já faleceu, a carta ao parente sai com um texto próprio para a família, em nome da ANCREF, do Sarmento ou da Victor Morais. O texto fica em Modelos de carta, no campo "Para quem vai a carta".',
   'Clientes falecidos com carta na fila: toda segunda-feira entram pedidos em Pedidos de busca para localizar os herdeiros. Achou o herdeiro com endereço, é só usar "Enviar carta" na ficha.',
-  'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.'
+  'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.',
+  'Manual do SAGA em dia (versão 3.76): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
