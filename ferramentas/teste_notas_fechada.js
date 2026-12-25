@@ -2,6 +2,8 @@
 /* NOTA FECHADA SÓ PARA VER (25/12/2026, Dr. Victor: "nas notas, quero poder editar ou clicar apenas se a nota estiver aberta;
    se não estiver, não posso alterar nada e nem clicar nos check box"). Com o banco SIMULADO (ferramentas/prints_aparencia.js):
    (1) clique, teclado (Tab/Espaço) e toque na caixa do cartão FECHADO não mudam nada e nada é gravado; o clique abre a nota;
+   (1b) o cartão fechado não tem botão nem link (ações rápidas tiradas: Dr. Victor, "Tira"); Fixar, Compartilhar, Arquivar,
+   Apagar, Parar de ver, copiar e WhatsApp ficam na nota aberta;
    (2) com a nota ABERTA a caixa muda como antes; (3) vale para a nota compartilhada; computador e iPhone, claro e escuro.
    Uso: node ferramentas/teste_notas_fechada.js [--prints=pasta]  (sai com 1 se falhar) */
 'use strict';
@@ -12,6 +14,7 @@ const PRINTS = arg('prints');
 const agora = new Date().toISOString();
 const NOTAS = [
   { id: 'n1', dono_id: 'p1', tipo: 'lista', titulo: 'Lista de teste', conteudo: '', itens: [{ texto: 'Primeiro item', ok: false }, { texto: 'Segundo item', ok: true }], cor: 'azul', fixada: false, arquivada: false, etiquetas: ['Teste'], ordem: 1, criado_em: agora, atualizado_em: agora, pessoa_id: null, processo_id: null },
+  { id: 'n3', dono_id: 'p1', tipo: 'telefones', titulo: 'Números', conteudo: '', itens: [{ numero: '(82) 99999-0000', responsavel_id: null, descricao: 'Inventado' }], cor: 'azul', fixada: false, arquivada: false, etiquetas: [], ordem: 3, criado_em: agora, atualizado_em: agora, pessoa_id: null, processo_id: null },
   { id: 'n2', dono_id: 'p2', tipo: 'lista', titulo: 'Lista compartilhada', conteudo: '', itens: [{ texto: 'Item da colega', ok: false }], cor: 'verde', fixada: false, arquivada: false, etiquetas: [], ordem: 2, criado_em: agora, atualizado_em: agora, pessoa_id: null, processo_id: null }
 ];
 global.TABELA_EXTRA = t => t === 'notas' ? NOTAS : t === 'notas_compartilhadas' ? [{ nota_id: 'n2', usuario_id: 'p1', pode_editar: true }] : null;
@@ -36,6 +39,17 @@ const ok = (c, t) => { if (!c) falhas++; linhas.push((c ? 'OK     ' : 'FALHOU ')
     const aberta = () => p.evaluate(() => document.getElementById('moNota').classList.contains('aberto'));
     const marcada = (id, i) => p.evaluate(([id, i]) => document.querySelector('.nota[data-id="' + id + '"] .it input[data-it="' + i + '"]').checked, [id, i]);
     if (PRINTS) await p.screenshot({ path: PRINTS + '/fechada-' + nomeCaso.replace(/ /g, '-') + '.png' });
+    for (const id of ['n1', 'n2', 'n3']) {
+      const n = await p.evaluate(id => document.querySelectorAll('.nota[data-id="' + id + '"] button, .nota[data-id="' + id + '"] a, .nota[data-id="' + id + '"] [data-a]').length, id);
+      ok(n === 0, nomeCaso + ' ' + id + ': cartão fechado sem botões nem links' + (n ? ' (' + n + ')' : ''));
+    }
+    // telefones: clicar no número só abre; na nota aberta tem copiar e WhatsApp
+    await p.locator('.nota[data-id="n3"] .tel span').first().click();
+    await p.waitForTimeout(700);
+    ok(await aberta() && await p.locator('#mdNota [data-tcp="0"]').count() === 1 && await p.locator('#mdNota [data-twa="0"]').count() === 1, nomeCaso + ' n3: clicar no número abre a nota, com Copiar e WhatsApp dentro');
+    ok(await p.locator('#btFixar').count() === 1, nomeCaso + ' n3: "Fixar no topo" fica na nota aberta (dona)');
+    await p.evaluate(() => { if (S.ed) S.ed.sujo = false; }); await p.evaluate(() => fecharNota()); await p.waitForTimeout(500);
+    ok(!gravou.length, nomeCaso + ': nada gravado ao abrir e fechar');
     for (const id of ['n1', 'n2']) {
       const cx = p.locator('.nota[data-id="' + id + '"] .it input[data-it="0"]');
       const antes = await marcada(id, 0);
@@ -54,6 +68,7 @@ const ok = (c, t) => { if (!c) falhas++; linhas.push((c ? 'OK     ' : 'FALHOU ')
       const antesEd = await ed.isChecked();
       if (cel) await ed.tap(); else await ed.click();
       ok(await ed.isChecked() !== antesEd, nomeCaso + ' ' + id + ': com a nota aberta a caixa muda');
+      ok(await p.locator('#btFixar').count() === (id === 'n1' ? 1 : 0) && await p.locator('#btSair').count() === (id === 'n2' ? 1 : 0), nomeCaso + ' ' + id + ': na nota aberta, ' + (id === 'n1' ? 'Fixar no topo (dona)' : 'Parar de ver (compartilhada)'));
       if (PRINTS && id === 'n1') await p.screenshot({ path: PRINTS + '/aberta-' + nomeCaso.replace(/ /g, '-') + '.png' });
       // fecha sem salvar
       await p.evaluate(() => { S.ed.sujo = false; }); await p.evaluate(() => fecharNota()); await p.waitForTimeout(500);
