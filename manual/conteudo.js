@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.78",
+  versao: "3.79",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.79", data: "25/12/2026", mudou: "Imagens novas de **Minhas Tarefas** e do **Financeiro** (botões do alto à direita do título, na mesma linha) e das listas do **Jurídico** e da **Captação** (o filtro de área do direito fica só nas abas de cima)." },
     { versao: "3.78", data: "25/12/2026", mudou: "Capítulo novo **Fluxogramas**: ver, procurar, desenhar, salvar versões, publicar e exportar em PNG/PDF. Prints novos." },
     { versao: "3.77", data: "25/12/2026", mudou: "Manual em dia com as novidades de dezembro: **barra de cima com a logo VMM** (prints novos) e a estrelinha do Saga IA; **Para aprovar** com a Renata fazendo tudo o que não é marketing (sem a coluna Com a Luísa, Pedir às agentes e Recados para a Renata, Quem faz o quê, selo **Conferida pelo sistema**), parte nova **Para aprovar, Intimações e Tarefas fecham juntos** e **Relatórios da Renata**; Intimações com a linha **Triagem**; ficha: **Próximo passo do processo (opcional)** e a caixa de comentários com **+ Próximo passo e tarefa (opcional)**; **Filtrar os eventos da Agenda**; capítulo **WhatsApp da equipe**; **Radar de oportunidades**; Clientes por perfil com o **menu de várias escolhas** (cargo ou profissão) e a autorização **Exporta listas de clientes**; parte nova **Usar o SAGA pelo teclado**; novidades de dezembro que faltavam: Política de privacidade no login, cores **Preto e branco**, Petróleo, Terracota, Ameixa e Sálvia, **Notificações neste aparelho**, cartão do processo em **3 colunas**, **excluir cliente sem apagar nada** e o código que acompanha a tese, pílula **Ativos** do Jurídico, etiquetas no Kanban da Captação, Chat com **responder, reagir, favoritar, encaminhar e áudio**, quem saiu marcado **(saiu)**, Ponto **Sem controle** antes de 23/11 e avisos do **PROJUDI**; ficha: **divisória** entre o Processo e o Painel lateral para regular a largura das duas colunas (arrastar; dois cliques voltam ao padrão) e **movimento** ao recolher e abrir os módulos; **Outras listas**: renomear, ordem e tirar só com o administrador, sem perder nada. Prints novos no sistema simulado." },
     { versao: "3.76", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: **padrão por tipo de ação** a partir de 01/01/2027 (forma de pagamento e percentual escolhidos sozinhos pela tese; o percentual combinado no Financeiro continua valendo), formas novas (previdenciário, tributário, honorários iniciais de R$ 4.500, alvará) e a repartição de 30% com o Sarmento e a ANCREF." },
