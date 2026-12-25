@@ -92,6 +92,8 @@ async function rodada(browser, base, nome, opc) {
   });
   ok(r1.todos, 'menu lateral: todo item é link para o leitor de tela e alcançável pelo Tab');
   ok(r1.atual === 'page', 'menu lateral: a tela aberta marcada (aria-current)');
+  const semNome = await page.evaluate(() => Array.from(document.querySelectorAll('#topbarSaga button,#topbarSaga a[href],#topbarSaga [role=button]')).filter(b => b.getClientRects().length && !(b.textContent||'').trim() && !b.getAttribute('aria-label') && !b.getAttribute('aria-labelledby')).map(b => b.id || b.className));
+  ok(!semNome.length, 'barra de cima: todo botão à vista tem nome' + (semNome.length ? ': ' + semNome.join(', ') : ''));
   ok(r1.nav === 'Menu do SAGA' && r1.av === 'button', 'menu com nome e foto como botão');
   // janela
   const r2 = await page.evaluate(() => new Promise(res => {
