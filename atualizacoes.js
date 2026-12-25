@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250523',itens:[
+{d:'2026-12-25',versao:'202612250557',itens:[
   'Aparência mais organizada: os painéis vizinhos (gráficos e quadros de números) ficaram com o mesmo espaço entre eles em todas as telas, sem nenhum encostado no outro.',
   'Botões de escolha no mesmo padrão: as abas de área da planilha do Jurídico e da Captação, Abertas/Concluídas das Intimações, as visões das Teses e do Marketing e as pastas do Marketing mostram o escolhido numa pílula fina e os outros só com o nome.',
   'O nome do escritório ao lado do monograma, na barra de cima, voltou a aparecer bem no modo claro no Jurídico, na Captação e em Minhas Tarefas.',
@@ -30,6 +30,8 @@ window.SAGA_ATUALIZACOES=[
   'Clientes falecidos com carta na fila: toda segunda-feira entram pedidos em Pedidos de busca para localizar os herdeiros. Achou o herdeiro com endereço, é só usar "Enviar carta" na ficha.',
   'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.',
   'Políticas de privacidade novas: a da equipe explica o que o SAGA guarda de cada colaborador e os cuidados obrigatórios com os dados dos clientes; a dos clientes, nova, explica em linguagem simples que dados o escritório guarda e como o cliente pede uma cópia ou uma correção. As duas ficam no link do rodapé da entrada do SAGA.',
+  'Ficha do cliente: entre o Processo e o Painel lateral há uma divisória. Passe o mouse no espaço entre os dois, arraste e deixe um mais largo e o outro mais estreito; dois cliques voltam ao tamanho de sempre. A largura escolhida fica guardada e vale também nos outros aparelhos (no celular os módulos continuam um embaixo do outro).',
+  'Ficha do cliente: recolher ou abrir o Processo ou o Painel lateral agora tem movimento: a coluna que fecha encolhe e some aos poucos e a outra cresce junto; ao abrir de novo, o caminho inverso.',
   'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
