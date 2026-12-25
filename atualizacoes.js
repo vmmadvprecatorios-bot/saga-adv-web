@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612251940',itens:[
+{d:'2026-12-25',versao:'202612252018',itens:[
   'Janelas arrumadas: em Nova tarefa, Novo compromisso, Novo processo e Pedir às agentes, os botões Cancelar e Salvar ficam sempre à vista, à direita.',
   'Os títulos dos campos e as setas dos menus ficaram iguais nas janelas, e as janelas seguem a cor do tema.',
   'Campos de hora: digite só os números (830 vira 08:30).',
@@ -63,7 +63,8 @@ window.SAGA_ATUALIZACOES=[
   'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
   'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.',
   'Teses e oportunidades (administrador): o Mapa dos servidores e a Base única ganharam o filtro por carreira ou cargo e por faixa de salário, com o cargo e o salário também na lista e nos arquivos exportados; o Mapa lembra os filtros ao sair e voltar.',
-  'Manual do SAGA (versão 3.81): parte nova sobre como filtrar a Base única por carreira e salário.'
+  'Manual do SAGA (versão 3.81): parte nova sobre como filtrar a Base única por carreira e salário.',
+  'As letras do SAGA agora vêm do próprio site, sem buscar nada no Google a cada tela: as telas abrem um pouco mais rápido e menos dados saem do sistema.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',

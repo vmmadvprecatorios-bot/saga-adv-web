@@ -28,8 +28,9 @@ var F={azul:['#172234','#f3f5f8'],grafite:['#1A1A1A','#F3F2EF'],novembro:['#0B1B
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>VMMADV | Ligar o SAGA ao Claude</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fontes-google/fontes.css">
 <style>
 :root{--radius:16px;--curva:cubic-bezier(.22,.78,.25,1)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -70,7 +71,7 @@ h1{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-he
 @keyframes gira{to{transform:rotate(360deg)}}
 @media(max-width:520px){.quem{flex-wrap:wrap}.quem>div{flex:1;min-width:0}.link-troca{margin-left:48px;width:100%;text-align:left}.cartao{padding:20px 18px 18px}h1{font-size:24px}.botoes{flex-direction:column-reverse}.botoes button{width:100%}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612251940">
+<link rel="stylesheet" href="saga_tema.css?v=202612252018">
 </head>
 <body>
 <main class="cartao" id="cartao" aria-live="polite">
