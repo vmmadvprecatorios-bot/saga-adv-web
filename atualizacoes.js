@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250814',itens:[
+{d:'2026-12-25',versao:'202612250832',itens:[
   'Cartas: novo botão "Informativo aos clientes" (só o administrador) para mandar aos clientes com processo ativo o aviso dos honorários de 2027. Quem tem e-mail recebe pelo Disparos de e-mail; quem não tem recebe carta no papel timbrado, com o nome da pessoa, impressa de 50 em 50 com as etiquetas na mesma ordem. Nada sai sem o clique do administrador.',
   'Papel timbrado da ANCREF: o rodapé agora traz só o e-mail de contato da associação.',
   'Minhas Tarefas e Financeiro: os botões do alto (Quadro/Lista, Mostrar resumo, Nova tarefa; Ler extrato, Atualizar, Lançamento avulso) ficam à direita do título, na mesma linha, como em Intimações e na Agenda.',
