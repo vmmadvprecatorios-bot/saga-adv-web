@@ -218,7 +218,7 @@ document.addEventListener('click',async function(e){
   if(t.dataset.abrir){var id=t.dataset.abrir,el=$('cli-'+id),ab=!P.abertos[id];P.abertos[id]=ab;t.textContent=ab?'Ocultar clientes':'Ver clientes';t.setAttribute('aria-expanded',String(ab));
     if(window.sagaRecolher)window.sagaRecolher(el,!ab);else el.hidden=!ab;return;}
   if(t.dataset.renomear){abrirJanela(achar(t.dataset.renomear));return;}
-  if(t.dataset.tirar){var p=achar(t.dataset.tirar);if(!confirm('Tirar "'+p.nome+'" da lista? Os processos já vinculados continuam com o parceiro. Ele deixa de aparecer nas opções para novos vínculos.'))return;if(await mudar(p,{p_ativo:false},'Tirado da lista.'))carregar();return;}
+  if(t.dataset.tirar){var p=achar(t.dataset.tirar);if(!await window.sagaConfirmar('Tirar da lista?','"'+p.nome+'" deixa de aparecer nas opções para novos vínculos. Os processos já vinculados continuam com o parceiro.','Tirar da lista'))return;if(await mudar(p,{p_ativo:false},'Tirado da lista.'))carregar();return;}
   if(t.dataset.voltar){if(await mudar(achar(t.dataset.voltar),{p_ativo:true},'De volta à lista.'))carregar();return;}
   if(t.dataset.subir!=null){trocarOrdem(+t.dataset.subir,+t.dataset.subir-1);return;}
   if(t.dataset.descer!=null){trocarOrdem(+t.dataset.descer,+t.dataset.descer+1);return;}

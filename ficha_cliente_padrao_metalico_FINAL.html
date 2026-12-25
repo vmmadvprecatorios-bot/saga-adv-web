@@ -4638,7 +4638,7 @@ async function preencherPerfilModal(row){
   sel.value=escolhido;sel.dataset.ant=escolhido;
   if(!sel.dataset.pfLigado){sel.dataset.pfLigado='1';sel.addEventListener('change',async()=>{
     if(sel.value!=='__nova'){sel.dataset.ant=sel.value;return;}
-    const nome=(window.prompt('Nome da nova situação funcional (ex.: Anistiado):')||'').trim();
+    const nome=(await window.sagaPerguntar('Nova situação funcional','',{botao:'Criar',dica:'Ex.: Anistiado',obrigatorio:true})||'').trim();
     if(!nome){sel.value=sel.dataset.ant||'';return;}
     const existe=Array.from(sel.options).find(o=>o.value!=='__nova'&&pfNorm(o.value)===pfNorm(nome));
     if(existe){sel.value=existe.value;sel.dataset.ant=existe.value;return;}

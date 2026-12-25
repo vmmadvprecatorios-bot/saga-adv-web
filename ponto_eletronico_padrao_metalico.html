@@ -1254,7 +1254,7 @@ async function carregarAparelhos(){
 async function autorizarEsteComputador(){
   var cod=window.sagaAparelhoCodigo?sagaAparelhoCodigo():null;
   if(!cod){showToast('Este navegador não guardou o código do computador. Recarregue a página.','error');return;}
-  var apelido=window.prompt('Apelido deste computador (ex.: Recepção 1):','');if(apelido===null)return;
+  var apelido=await window.sagaPerguntar('Autorizar este computador','',{rotulo:'Apelido (opcional)',dica:'Ex.: Recepção 1',botao:'Autorizar'});if(apelido===null)return;
   var r=await _sb.rpc('aparelho_autorizar_este',{p_codigo:cod,p_apelido:apelido||null,p_navegador:(navigator.userAgent||'').slice(0,300)});
   if(r.error){showToast('Não foi possível autorizar: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   showToast('Este computador foi autorizado'+(r.data&&r.data.apelido?' ('+esc(r.data.apelido)+')':'')+'. Quem bater o ponto nele estará no escritório.','success');carregarAparelhos();

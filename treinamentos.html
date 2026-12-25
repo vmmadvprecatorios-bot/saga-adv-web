@@ -412,7 +412,7 @@ async function excluirItem(id){
 
 /* ---------------- áreas (menu com criar / renomear / reordenar / remover) ---------------- */
 async function novaArea(){
-  var nome=window.prompt('Nome da nova área:');if(!nome||!nome.trim())return null;
+  var nome=await window.sagaPerguntar('Nova área','',{botao:'Criar',obrigatorio:true});if(!nome||!nome.trim())return null;
   var r=await _sb.from('treinamentos_areas').insert({nome:nome.trim(),ordem:areasAtivas().length+1}).select('id').single();
   if(r.error){toast('Não foi possível criar a área: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return null;}
   await carregar();return r.data.id;

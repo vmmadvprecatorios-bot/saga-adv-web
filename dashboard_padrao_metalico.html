@@ -2007,8 +2007,9 @@ function fecharJanelaParados(){
     var nums = jpListaAtual().map(function(p){ return p.numero; }).filter(Boolean);
     var txt = nums.join('\n');
     var ok = function(){ showToast(numBR(nums.length) + (nums.length === 1 ? ' número copiado.' : ' números copiados.'), 'sucesso'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Copie os números:', txt); });
-    else prompt('Copie os números:', txt);
+    var copiarAMao = function(){ window.sagaPerguntar('Copie os números', 'O navegador não deixou copiar sozinho. Os números já estão selecionados: use Ctrl+C.', { copiar: true, linhas: 8, valor: txt, rotulo: 'Números dos processos' }); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, copiarAMao);
+    else copiarAMao();
   });
 })();
 async function carregarSemMovimentacao() {

@@ -391,9 +391,9 @@
     S.avisosTela.push({ tipo: 'atencao', titulo: 'O cálculo do PSS deste processo mudou depois que esta planilha foi montada (agora versão ' + atual.versao + ').',
       texto: 'O que você mudou à mão nesta planilha fica nas versões anteriores; ao salvar, a montagem nova vira a versão mais nova.',
       acao: { rotulo: 'Montar de novo com o cálculo atual', fazer: async function(){
-        if(S.pendente && !confirm('Há alterações não salvas. Montar de novo mesmo assim?')) return;
+        if(S.pendente && !(await window.sagaConfirmar('Montar de novo?','Há alterações não salvas nesta planilha. Elas se perdem na montagem nova.','Montar de novo'))) return;
         try{ var m = await montar({ sb: o.sb, processoId: S.doc.processo_id }); S.avisosTela = (S.avisosTela || []).filter(function(a){ return !a.acao; }); o.aplicar(m.pasta, m.calculo_id); }
-        catch(e){ alert('Não consegui montar de novo: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e)); }
+        catch(e){ window.sagaAviso('Não consegui montar de novo: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'error'); }
       } } });
   }
 

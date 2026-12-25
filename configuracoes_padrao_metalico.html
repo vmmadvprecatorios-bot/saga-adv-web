@@ -1018,7 +1018,7 @@ function desfazerCorTema(){
 /* ----- Vidro tecnológico (T151): fundo, imagem própria e "mais fosco"; vale na hora e acompanha a conta (bloco 270, sagaSinc no saga_guard.js) ----- */
 // 19/11: "Usar as escolhas deste aparelho em todos": o que está aqui (inclusive a foto) passa a valer na conta agora
 document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('#prSincUsarEste');if(!b||!window.sagaSinc||!sagaSinc.usarEsteAparelho)return;
-  if(!confirm('As escolhas DESTE aparelho (cores, Vidro e foto de fundo, efeitos, menu, ficha, visões) vão valer também no celular e nos outros computadores. Continuar?'))return;
+  if(!await window.sagaConfirmar('Usar as escolhas deste aparelho em todos?','As cores, o Vidro e a foto de fundo, os efeitos, o menu, a ficha e as visões daqui passam a valer também no celular e nos outros computadores.','Usar em todos',false))return;
   var m=document.getElementById('prSincMsg');b.disabled=true;if(m)m.textContent='Guardando na sua conta…';
   try{await sagaSinc.usarEsteAparelho();await new Promise(function(ok){setTimeout(ok,2600);});
     var er=sagaSinc.ultimoErro||sagaSinc.fotoErro;
@@ -1408,7 +1408,10 @@ async function armCarregar(){
   var bt=document.getElementById('armAtualizar');bt.disabled=true;
   try{var r=await _sb.rpc('armazenamento_painel');
     if(r.error){document.getElementById('armLido').textContent='Não foi possível consultar o espaço usado. Clique em Atualizar agora para tentar de novo. Detalhes: '+erroTexto(r.error);return;}
-    armMostrar(r.data||{});
+    // 25/12 (rodada 6): resposta sem os tamanhos não vira "NaN% usado"
+    if(!r.data||!r.data.banco||!isFinite(Number(r.data.banco.bytes))||!r.data.arquivos||!isFinite(Number(r.data.arquivos.bytes))){document.getElementById('armLido').textContent='O banco respondeu, mas sem o tamanho usado. A tela tenta de novo em 1 minuto; se continuar, avise quem cuida do sistema.';
+      if(!arm.dados)['armBancoUsado','armArqUsado','armBancoPct','armArqPct'].forEach(function(id){document.getElementById(id).textContent='—';});return;}
+    armMostrar(r.data);
   }finally{arm.lendo=false;bt.disabled=false;}
 }
 function armLigarTimer(ligar){

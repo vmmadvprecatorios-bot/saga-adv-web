@@ -88,7 +88,7 @@
       d = r.data;
     }
     var titulo = d ? d.titulo : 'Texto livre';
-    if(!d){ var nome = prompt('Nome do texto (ex.: Declaração, Requerimento, Ofício):', 'Texto livre'); if(nome === null) return; titulo = nome.trim() || 'Texto livre'; }
+    if(!d){ var nome = await window.sagaPerguntar('Novo texto livre', '', { rotulo: 'Nome do texto', dica: 'Ex.: Declaração, Requerimento, Ofício', valor: 'Texto livre', botao: 'Criar' }); if(nome === null) return; titulo = nome.trim() || 'Texto livre'; }
     var blocos = (d && d.conteudo && d.conteudo.blocos) || [{ tipo: 'titulo_peca', texto: titulo.toUpperCase() }, { tipo: 'paragrafo', texto: '' }, { tipo: 'fecho', cidade: 'Maceió/AL', data: '' }, { tipo: 'assinatura' }];
     var versoes = [];
     if(d){ try{ var v = await sb().from('documentos_editaveis_versoes').select('versao,salvo_em').eq('editavel_id', d.id).order('versao', { ascending: true }).limit(30); versoes = (v.data || []).map(function(x){ return { versao: x.versao, origem: 'pessoa', em: x.salvo_em }; }); }catch(e){} }

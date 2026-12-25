@@ -698,7 +698,7 @@ async function lerPost(id){
 function opcoesSel(cat,atual,vazio){return (vazio?'<option value="">'+vazio+'</option>':'')+opcoes(cat).map(function(c){return '<option value="'+c.id+'"'+(c.id===atual?' selected':'')+'>'+esc(c.nome)+'</option>';}).join('')+(T.perm.admin?'<option value="__nova">+ Nova opção...</option>':'');}
 async function novaOpcao(sel,cat){
   if(sel.value!=='__nova')return;
-  var nome=prompt('Nome da nova opção:');sel.value='';if(!nome||!nome.trim())return;
+  sel.value='';var nome=await window.sagaPerguntar('Nova opção','',{botao:'Criar',obrigatorio:true});if(!nome||!nome.trim())return;
   var r=await _sb.from('etiquetas_catalogo').insert({categoria:cat,nome:nome.trim(),cor:'#8a94a8',ordem:opcoes(cat).length+1}).select('id,nome,cor,categoria,ordem,ativo').single();
   if(r.error){toast('Não foi possível criar a opção. Confira o nome e tente de novo. Motivo: '+motivoErroTese(r.error));return;}
   T.cat.push(r.data);var at=r.data.id;sel.innerHTML=opcoesSel(cat,at,sel.dataset.vazio||'');sel.value=at;montarFiltros();

@@ -12,6 +12,9 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612252100',itens:[
+  'As perguntas que apareciam na caixinha do navegador (criar uma opção, tirar da lista, copiar números) agora abrem na janela do próprio SAGA, no computador e no celular.',
+  'Textos corrigidos: exemplo do campo de busca do Jurídico e da Captação mais curto, aviso do prêmio sem frase incompleta e o espaço usado do Armazenamento com traço quando não há leitura.',
+  'Tela de entrada: a caixinha "Manter conectado" ficou no mesmo desenho das outras telas.',
   'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',
   'Intimações: ações numa linha, filtros do dia a dia na outra e o resto em "Mais filtros". Teses e oportunidades: as bases do administrador agora ficam no menu "Bases".',
   'Gráficos sem nenhum dado ficam recolhidos sozinhos, e Minhas Tarefas vazia avisa e já oferece "+ Nova tarefa". No Financeiro e no Marketing, as abas subiram para logo abaixo do título.',

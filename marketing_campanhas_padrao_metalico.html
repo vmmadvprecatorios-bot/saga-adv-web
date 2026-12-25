@@ -1431,7 +1431,7 @@ function ligarSelectCanal(sel){
     if(sel.value==='__gerenciar'){sel.value=anterior||'';abrirOpcoes(sel.id);return;}
     if(sel.value==='__nova'){
       sel.value=anterior||'';
-      var nome=(window.prompt('Nome da nova opção (ex.: TikTok):')||'').trim();if(!nome)return;
+      var nome=(await window.sagaPerguntar('Nova opção','',{botao:'Criar',dica:'Ex.: TikTok',obrigatorio:true})||'').trim();if(!nome)return;
       if(state.canais.some(function(c){return c.ativo!==false&&c.nome.toLowerCase()===nome.toLowerCase();})){showToast('Já existe uma opção com esse nome.','warning');return;}
       var ordem=state.canais.reduce(function(mx,c){return Math.max(mx,c.ordem||0);},0)+1;
       var r=await _sb.from('etiquetas_catalogo').insert({categoria:'mkt_canal',nome:nome.slice(0,60),cor:'#8a94a8',ordem:ordem,ativo:true}).select('id,nome,cor,ordem,ativo,categoria').single();
@@ -1666,8 +1666,8 @@ function renderLinkCampanha(){
   var b=document.getElementById('mcCopiarLink');
   if(b&&cod)b.onclick=function(){
     if(typeof window.sagaCopiar==='function')window.sagaCopiar(url,'Link da campanha');
-    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){showToast('Link copiado.','success');},function(){window.prompt('Copie o link:',url);});
-    else window.prompt('Copie o link:',url);
+    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){showToast('Link copiado.','success');},function(){window.sagaPerguntar('Copie o link','O navegador não deixou copiar sozinho. O link já está selecionado: use Ctrl+C.',{copiar:true,valor:url,rotulo:'Link'});});
+    else window.sagaPerguntar('Copie o link','O navegador não deixou copiar sozinho. O link já está selecionado: use Ctrl+C.',{copiar:true,valor:url,rotulo:'Link'});
   };
 }
 function ligarOrigemCampanha(){
@@ -1686,7 +1686,7 @@ function ligarOrigemCampanha(){
   lista.addEventListener('click',async function(e){
     var nova=e.target.closest('[data-r-nova]');
     if(nova){
-      var nome=(window.prompt('Nome da nova opção:')||'').trim();if(!nome)return;
+      var nome=(await window.sagaPerguntar('Nova opção','',{botao:'Criar',obrigatorio:true})||'').trim();if(!nome)return;
       var cat=nova.dataset.rNova,os=SagaOrigem.dados().origens.filter(function(x){return x.categoria===cat;});
       if(os.some(function(x){return x.ativo!==false&&x.nome.toLowerCase()===nome.toLowerCase();})){showToast('Já existe uma opção com esse nome.','warning');return;}
       var ordem=os.reduce(function(mx,x){return Math.max(mx,x.ordem||0);},0)+1;
@@ -2286,7 +2286,7 @@ function ligarEventos(){
   });
   // opções de "Onde vai sair"
   document.getElementById('moNova').addEventListener('click',async function(){
-    var nome=(window.prompt('Nome da nova opção (ex.: TikTok):')||'').trim();if(!nome)return;
+    var nome=(await window.sagaPerguntar('Nova opção','',{botao:'Criar',dica:'Ex.: TikTok',obrigatorio:true})||'').trim();if(!nome)return;
     if(state.canais.some(function(c){return c.ativo!==false&&c.nome.toLowerCase()===nome.toLowerCase();})){showToast('Já existe uma opção com esse nome.','warning');return;}
     var ordem=state.canais.reduce(function(mx,c){return Math.max(mx,c.ordem||0);},0)+1;
     var r=await _sb.from('etiquetas_catalogo').insert({categoria:'mkt_canal',nome:nome.slice(0,60),cor:'#8a94a8',ordem:ordem,ativo:true}).select('id,nome,cor,ordem,ativo,categoria').single();

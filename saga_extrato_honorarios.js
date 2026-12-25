@@ -420,7 +420,7 @@
     try{
       if(c.arquivo && c.guardar !== false && !docId){
         try{ docId = await guardarExtrato(c.arquivo, p); c.documentoId = docId; }
-        catch(e){ avisoDoc = 'O extrato NÃO foi guardado na pasta (' + erroTxt(e) + '). '; if(!confirm('Não consegui guardar o extrato na pasta do cliente:\n' + erroTxt(e) + '\n\nLançar os valores mesmo assim, sem o arquivo?')){ res.innerHTML = '<div class="xh-erro">' + esc(avisoDoc) + 'Nada foi lançado.</div>'; btn.disabled = false; return; } }
+        catch(e){ avisoDoc = 'O extrato NÃO foi guardado na pasta (' + erroTxt(e) + '). '; if(!(await window.sagaConfirmar('Lançar sem o arquivo?', 'Não consegui guardar o extrato na pasta do cliente. Motivo: ' + erroTxt(e) + '\n\nOs valores podem ser lançados mesmo assim, sem o arquivo.', 'Lançar sem o arquivo', false))){ res.innerHTML = '<div class="xh-erro">' + esc(avisoDoc) + 'Nada foi lançado.</div>'; btn.disabled = false; return; } }
       }
       var r = await sb().rpc('extrato_honorarios_lancar', { p_processo: p.processo_id, p_dados: dadosParaBanco(c), p_documento: docId, p_modo: c.modo === 'substituir' ? 'substituir' : 'somar', p_extrato: c.extratoId || null, p_forcar: !!c.forcar });
       if(r.error) throw r.error;
@@ -489,7 +489,7 @@
     $('xhAnexo').onchange = function(){ var f = this.files && this.files[0]; c.arquivo = f || null; if(f) c.arquivo_nome = f.name; };
   }
   async function tirarDaLista(x){
-    var m = prompt('Tirar este pagamento da lista "Sem processo" (' + moeda(x.valor_bruto || x.valor_liquido) + '). Ele não é apagado: fica guardado com o motivo.\n\nMotivo:');
+    var m = await window.sagaPerguntar('Tirar da lista "Sem processo"?', 'O pagamento de ' + moeda(x.valor_bruto || x.valor_liquido) + ' não é apagado: fica guardado com o motivo.', { rotulo: 'Motivo', linhas: 3, botao: 'Tirar da lista', obrigatorio: true });
     if(m == null) return;
     var r = await sb().rpc('extrato_honorarios_descartar', { p_extrato: x.id, p_motivo: m });
     if(r.error){ toast('Não tirei da lista: ' + erroTxt(r.error), 'error'); return; }
