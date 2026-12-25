@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.75",
+  versao: "3.79",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,10 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.79", data: "25/12/2026", mudou: "Imagens novas de **Minhas Tarefas** e do **Financeiro** (botões do alto à direita do título, na mesma linha) e das listas do **Jurídico** e da **Captação** (o filtro de área do direito fica só nas abas de cima)." },
+    { versao: "3.78", data: "25/12/2026", mudou: "Capítulo novo **Fluxogramas**: ver, procurar, desenhar, salvar versões, publicar e exportar em PNG/PDF. Prints novos." },
+    { versao: "3.77", data: "25/12/2026", mudou: "Manual em dia com as novidades de dezembro: **barra de cima com a logo VMM** (prints novos) e a estrelinha do Saga IA; **Para aprovar** com a Renata fazendo tudo o que não é marketing (sem a coluna Com a Luísa, Pedir às agentes e Recados para a Renata, Quem faz o quê, selo **Conferida pelo sistema**), parte nova **Para aprovar, Intimações e Tarefas fecham juntos** e **Relatórios da Renata**; Intimações com a linha **Triagem**; ficha: **Próximo passo do processo (opcional)** e a caixa de comentários com **+ Próximo passo e tarefa (opcional)**; **Filtrar os eventos da Agenda**; capítulo **WhatsApp da equipe**; **Radar de oportunidades**; Clientes por perfil com o **menu de várias escolhas** (cargo ou profissão) e a autorização **Exporta listas de clientes**; parte nova **Usar o SAGA pelo teclado**; novidades de dezembro que faltavam: Política de privacidade no login, cores **Preto e branco**, Petróleo, Terracota, Ameixa e Sálvia, **Notificações neste aparelho**, cartão do processo em **3 colunas**, **excluir cliente sem apagar nada** e o código que acompanha a tese, pílula **Ativos** do Jurídico, etiquetas no Kanban da Captação, Chat com **responder, reagir, favoritar, encaminhar e áudio**, quem saiu marcado **(saiu)**, Ponto **Sem controle** antes de 23/11 e avisos do **PROJUDI**; ficha: **divisória** entre o Processo e o Painel lateral para regular a largura das duas colunas (arrastar; dois cliques voltam ao padrão) e **movimento** ao recolher e abrir os módulos; **Outras listas**: renomear, ordem e tirar só com o administrador, sem perder nada. Prints novos no sistema simulado." },
+    { versao: "3.76", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: **padrão por tipo de ação** a partir de 01/01/2027 (forma de pagamento e percentual escolhidos sozinhos pela tese; o percentual combinado no Financeiro continua valendo), formas novas (previdenciário, tributário, honorários iniciais de R$ 4.500, alvará) e a repartição de 30% com o Sarmento e a ANCREF." },
     { versao: "3.75", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: pelo **SAGA no Claude** (ferramenta contrato_da_ficha), o Claude diz o que falta na ficha para o contrato e manda o link que abre a janela **Gerar contrato** já pronta; o contrato continua sendo gerado e conferido na tela." },
     { versao: "3.74", data: "25/12/2026", mudou: "Modelos > **Cálculos**: duas **calculadoras tributárias** no alto da tela, **Simples Nacional** (DAS do mês, Fator R e tabelas de 2027) e **CBS e IBS** (2027, comparação com o PIS e a Cofins e a transição até 2033). O que for digitado não é gravado. Print novo." },
     { versao: "3.73", data: "25/12/2026", mudou: "Cartas: texto próprio para **herdeiros** de cliente falecido (Modelos de carta > **Para quem vai a carta**) e pedidos de busca semanais para localizar os herdeiros." },
@@ -170,7 +174,8 @@ window.SAGA_MANUAL = {
             "**Manter conectado** (dentro da parte de e-mail e senha): marque a caixinha só no SEU computador ou celular; a escolha vale também quando você entra pelo Google. Para o administrador e para quem é liberado do login diário, o SAGA não sai mais sozinho por tempo sem uso naquele aparelho (só pelo Sair ou por \"Sair de todos os aparelhos\"). Para os outros colaboradores continuam as regras do escritório (saída às 20h e 30 minutos sem uso fora do horário).",
             "O SAGA abre sempre no **Ponto**: aproveite e bata o ponto.",
             "Se algo estiver errado (e-mail ou senha que não conferem, sem internet), o motivo aparece em vermelho logo acima do botão [[Entrar]]; o erro do Google aparece embaixo do botão do Google.",
-            "Esqueceu a senha? Abra **Entrar com e-mail e senha**, clique em **Esqueci a senha**, confira o e-mail e siga o link que chega (veja também o spam)."
+            "Esqueceu a senha? Abra **Entrar com e-mail e senha**, clique em **Esqueci a senha**, confira o e-mail e siga o link que chega (veja também o spam).",
+            "No rodapé da tela de entrada ficam os links **Política de privacidade** (da equipe: o que o SAGA guarda de cada colaborador e os cuidados com os dados dos clientes) e **para os clientes** (que dados o escritório guarda e como o cliente pede uma cópia ou uma correção)."
           ],
           img: "login",
           marcas: ["Entrar com o Google (escolha a conta do seu e-mail cadastrado).", "Entrar com e-mail e senha: clique para abrir a parte de baixo.", "E-mail de acesso.", "Senha (pessoal, não empreste; Mostrar deixa ver o que foi digitado).", "Manter conectado (só no seu aparelho; vale também para o Google).", "Esqueci a senha: manda o e-mail para criar uma senha nova.", "Entrar."],
@@ -181,14 +186,14 @@ window.SAGA_MANUAL = {
           quando: "Para se localizar em qualquer tela do SAGA: a barra do alto e o menu da esquerda são sempre os mesmos.",
           passos: [
             "No **menu da esquerda**, no alto, fica o **Painel geral** (a visão do escritório inteiro). Abaixo, as telas em grupos que abrem e fecham: **Meu dia** (Ponto, Minhas Tarefas, Intimações, Agenda, Pedidos do Saga IA, Para aprovar, Notas, Meus honorários), **Processos** (Jurídico, Captação, Precatórios e RPV, Clientes por perfil, Teses e oportunidades, Relatórios, Parceiros, Pedidos de busca, Autos para baixar, Cartas, Disparos de e-mail), **Gestão** (Financeiro, Marketing, Colaboradores, Modelos, Editor de PDF), **Comunicação** (Chat, Normas e prêmio, Treinamentos, Manual, Sugestões) e **Administração** (só o administrador). Só aparece o que você tem permissão para ver. Clique no nome do grupo para abrir ou fechar; com o menu **recolhido** (só os ícones), cada grupo vira uma linha fina com a setinha, que também abre e fecha o grupo. A escolha fica guardada neste navegador.",
-            "No alto, da esquerda para a direita: o botão do menu, a **busca**, quem está online, o **sino**, o **cadeado** (trava contra voltar sem querer), o **olho** (modo privacidade), atualizar, o **?** (ajuda), o **tema** (claro ou escuro) e a sua **foto**.",
+            "No alto, da esquerda para a direita: o botão do menu, a **logo do escritório** (o monograma VMM e \"Victor Morais · Advocacia\", na cor do seu tema; no celular aparece só o monograma), a **busca**, quem está online, o **sino**, a **estrelinha do Saga IA** (abre o Saga IA ao lado, sem sair da tela; também com Alt+I), o **?** (ajuda), o **cadeado** (trava contra voltar sem querer), o **olho** (modo privacidade), atualizar, o **tema** (claro ou escuro) e a sua **foto**.",
             "**Ajuda da tela**: o botão **?** no alto (ou as teclas Shift + ?) abre este Manual já na parte da tela em que você está. Ctrl+clique abre o Manual em outra aba.",
             "Os números ao lado dos itens do menu (Agenda, Minhas Tarefas, Chat) mostram o que há para hoje ou o que não foi lido.",
             "O menu da esquerda **fica no lugar** quando você troca de tela (não volta para o topo). Com o mouse em cima dele, a roda do mouse rola só o menu, sem mexer na página.",
             "**Botões** (desde 03/12): os botões são **só o nome**, sem caixa (ganham um fundo leve ao passar o mouse). O botão **escolhido** (aba, filtro, visão) fica dentro de uma **pílula fina** na cor do tema. Botão de **perigo** (excluir, reprovar, descartar) fica em vermelho. Alguns prints deste Manual ainda mostram os botões com caixa, do visual anterior: a posição e o nome são os mesmos."
           ],
           img: "topo",
-          marcas: ["Abre e fecha o menu da esquerda (no celular, o menu fica escondido aqui).", "Busca: cliente, CPF, processo, telefone, e-mail ou endereço.", "Sino: os seus avisos.", "Olho: modo privacidade (esconde nomes, CPF, números e valores para gravar a tela). Ao lado dele fica o cadeado (trava contra voltar sem querer).", "Tema claro ou escuro.", "Sua foto: menu com perfil, preferências, sugestões e sair."]
+          marcas: ["Abre e fecha o menu da esquerda (no celular, o menu fica escondido aqui).", "Logo do escritório (monograma VMM), na cor do tema.", "Busca: cliente, CPF, processo, telefone, e-mail ou endereço.", "Sino: os seus avisos.", "Saga IA ao lado (Alt+I).", "Ajuda: abre este Manual na parte da tela.", "Cadeado (trava contra voltar sem querer) e olho (modo privacidade: esconde nomes, CPF, números e valores para gravar a tela).", "Tema claro ou escuro.", "Sua foto: menu com perfil, preferências e sair."]
         },
         { id: "calendario_campos", titulo: "Usar o calendário nos campos de data",
           quando: "Para preencher ou mudar uma data em qualquer tela do SAGA, inclusive se o campo também pedir a hora.",
@@ -272,7 +277,7 @@ window.SAGA_MANUAL = {
             "Menu da foto > **Preferências** (ou Configurações > Preferências).",
             "As Preferências ficam em **abas** no alto: **Aparência** (tema, cor e tamanho da letra), **Vidro** (aparece só quando uma cor de vidro está escolhida), **Tela** (efeitos de movimento, cadeado, tela inicial e as escolhas que acompanham a conta), **Avisos e sons** (sons e avisos no sino) e, só para o administrador, **Equipe** (cores da equipe). O SAGA lembra a última aba aberta.",
             "**Tema**: Claro ou Escuro (também pelo botão sol/lua no alto).",
-            "**Cor do tema**: um cartão por cor, em grupos: **Clássicos** (Azul, que é o padrão, Grafite e **Ônix**, preto e cinza), **Tecnológicos** (Azul profundo, Ciano holográfico, Âmbar de reator e Aurora violeta), **Paletas** (vermelhos, rosas, laranjas e terrosos, dourados, verdes, azuis e roxos: Rubi, Rubi intenso, Bordô, Marsala, Rosa antigo, Pêssego, Cobre, Café, Ouro, Mel, Champanhe, Lima, Oliva, Esmeralda, Aço, Azul glacial, Água tropical, Ciano elétrico, Lavanda...) e **Campanhas** (Novembro Azul, Rosa e Natal). Cada cor tem claro e escuro. (A opção \"Vidro: A sua cor\" saiu em 01/12: quem usava passou para o Azul · vidro.)",
+            "**Cor do tema**: um cartão por cor, em grupos: **Clássicos** (Azul, que é o padrão, Grafite, **Ônix**, preto e cinza, e **Preto e branco**, que tira a cor de tudo, inclusive da foto de fundo), **Tecnológicos** (Azul profundo, Ciano holográfico, Âmbar de reator e Aurora violeta), **Paletas** (vermelhos, rosas, laranjas e terrosos, dourados, verdes, azuis e roxos: Rubi, Rubi intenso, Bordô, Marsala, Rosa antigo, Pêssego, Cobre, Café, Ouro, Mel, Champanhe, Lima, Oliva, Esmeralda, Aço, Azul glacial, Água tropical, Ciano elétrico, Lavanda, Petróleo, Terracota, Ameixa, Sálvia...) e **Campanhas** (Novembro Azul, Rosa e Natal). Cada cor tem claro e escuro. (A opção \"Vidro: A sua cor\" saiu em 01/12: quem usava passou para o Azul · vidro.)",
             "Em cada cartão escolha a versão: **Normal** (telas lisas) ou **Vidro** (placas de vidro sobre um fundo). Clique no cartão ou em Normal/Vidro para ver como fica; a cor só vale para todas as telas quando você clica em [[Salvar cor do tema]] ([[Cancelar]] volta para a anterior).",
             "**Efeitos de movimento**: Ligados (janelas abrem e fecham suaves) ou Desligados (troca na hora).",
             "**Cadeado contra voltar sem querer**: Automático (trava sozinho depois de alguns segundos na tela; você escolhe quantos, padrão 20), Manual (só trava quando você clica no cadeado) ou Desligado. A escolha vale neste e nos outros computadores.",
@@ -281,7 +286,8 @@ window.SAGA_MANUAL = {
             "**Modo claro com a cor**: no tema Claro, o fundo, os painéis e o menu ficam tingidos da cor escolhida (**papel tingido**, desde 02/12: painéis num tom da cor, mais firme que o branco, e contornos visíveis), e o claro é o inverso do escuro: a barra de cima fica escura na cor do tema e o menu lateral fica claro, com a letra escura.",
             "**Letras legíveis** (03/12): no Vidro, toda letra ganha um contorno fino da cor oposta, para ler bem sobre a foto de fundo; com foto no tema claro, os painéis ficam quase sólidos. Letra pequena e apagada ficou um pouco mais forte em todas as cores.",
             "**Tamanho da letra**: Normal, Grande ou Maior.",
-            "**Vale em todos os aparelhos** (19/11): tudo o que você escolhe aqui e nas telas (claro/escuro, cor, Vidro e foto de fundo, efeitos, grupos do menu, blocos da ficha, visões e gráficos das telas) fica guardado na sua conta e aparece igual no celular e em outro computador. Só ficam no aparelho: o menu recolhido do computador, a largura das colunas e o modo da planilha no celular. Para mandar de uma vez tudo o que está num aparelho para os outros: [[Usar as escolhas deste aparelho em todos]]."
+            "**Vale em todos os aparelhos** (19/11): tudo o que você escolhe aqui e nas telas (claro/escuro, cor, Vidro e foto de fundo, efeitos, grupos do menu, blocos da ficha, visões e gráficos das telas) fica guardado na sua conta e aparece igual no celular e em outro computador. Só ficam no aparelho: o menu recolhido do computador, a largura das colunas e o modo da planilha no celular. Para mandar de uma vez tudo o que está num aparelho para os outros: [[Usar as escolhas deste aparelho em todos]].",
+            "**Notificações neste aparelho** (aba **Avisos e sons**): clique em [[Ativar]] e permita quando o navegador perguntar; os avisos do sino passam a chegar também como notificação do computador ou do celular, mesmo com o SAGA fechado. [[Enviar um teste para mim]] confere se está chegando. Escolha quais avisos (os mesmos do sino, ou por grupo) e veja **Meus aparelhos** (Desligar um aparelho). No iPhone, a notificação só funciona com o SAGA instalado na Tela de Início (Safari > Compartilhar > Adicionar à Tela de Início): a tela mostra o passo a passo."
           ],
           img: "preferencias_cores",
           marcas: ["Abas das Preferências: Aparência, Vidro, Tela, Avisos e sons e Equipe.", "Tema claro ou escuro.", "Cor do tema: um cartão por cor, em grupos.", "Normal ou Vidro e a chavinha Metalizado, dentro do cartão."],
@@ -349,6 +355,17 @@ window.SAGA_MANUAL = {
             "**Ctrl+F** acha a palavra em todas as páginas do PDF (até 150 páginas), logo ao abrir.",
             "Página escaneada (só imagem) não tem texto: aparece o aviso discreto **página só em imagem (escaneada): sem texto para copiar**. Para tirar dados dela, use os leitores do SAGA (Ler consulta, Ler os documentos, Ler documentos do cliente), que leem a imagem."
           ]
+        },
+        { id: "teclado", titulo: "Usar o SAGA pelo teclado (e com leitor de tela)",
+          quando: "Para quem prefere o teclado ao mouse, usa leitor de tela ou ligou \"reduzir movimento\" no computador ou no celular.",
+          passos: [
+            "**Menu da esquerda**: aperte **Tab** para andar pelos itens e **Enter** (ou Espaço) para abrir a tela. O item da tela aberta é anunciado pelo leitor de tela.",
+            "**Menu da foto**: com o foco na foto, **Enter** abre o menu e já põe o foco na primeira opção; **Tab** escolhe a opção e **Esc** fecha e volta para a foto.",
+            "**Janelas**: quando uma janela abre, o teclado fica **dentro dela** (Tab e Shift+Tab não saem para a tela de trás). **Esc** fecha a janela e o foco volta para onde estava antes.",
+            "Botões que só têm ícone (sino, ajuda, cadeado, olho, atualizar) têm nome para o leitor de tela.",
+            "**Reduzir movimento**: quem ligou essa opção no computador ou no celular e ainda não escolheu **Efeitos de movimento** em Preferências já fica com os efeitos reduzidos. A escolha feita em Preferências sempre vale mais."
+          ],
+          dicas: ["Nada muda de lugar nem de aparência: são só atalhos e nomes a mais."]
         }
       ]
     },
@@ -363,7 +380,8 @@ window.SAGA_MANUAL = {
             "Abra **Ponto Eletrônico** (o SAGA já abre nele depois do login).",
             "Clique em [[ENTRADA]] ao chegar, [[INÍCIO DA PAUSA]] ao sair para a pausa ou o almoço, [[FIM DA PAUSA]] ao voltar e [[SAÍDA]] ao ir embora. O botão da próxima marcação fica destacado.",
             "Se o navegador pedir a sua **localização**, permita: ela confirma de onde o ponto foi batido.",
-            "Confira as marcações de hoje logo abaixo dos botões e o **Resumo do mês** ao lado (horas, saldo, atrasos e faltas)."
+            "Confira as marcações de hoje logo abaixo dos botões e o **Resumo do mês** ao lado (horas, saldo, atrasos e faltas).",
+            "O ponto vale no SAGA desde **23/11/2026**. Dias antes disso aparecem como **Sem controle**: as batidas ficam à vista, mas não contam saldo, falta nem banco de horas."
           ],
           img: "ponto_colab",
           marcas: ["ENTRADA: ao chegar.", "INÍCIO DA PAUSA: ao sair para a pausa ou o almoço.", "FIM DA PAUSA: ao voltar.", "SAÍDA: ao ir embora."],
@@ -467,7 +485,8 @@ window.SAGA_MANUAL = {
             "No alto, o painel **Retornos da Captação** mostra os retornos combinados com os clientes: de hoje, atrasados e dos próximos dias. Clique numa ficha para abrir.",
             "Escolha como ver a lista: **Lista** (planilha) ou **Kanban** (cartões por etapa).",
             "Na 1ª vez (ou depois de [[Limpar filtros]]) a lista abre limpa: 50 por página, sem filtro, na ordem de cadastro. Saiu pelo menu e voltou, ou apertou F5? Ela volta como você deixou.",
-            "[[Modo planilha]] (no alto, ao lado de Lista e Kanban): esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha e os filtros. [[Filtros]] recolhe também os filtros e a barra da planilha (Ajustar, Visões, Exportar), ficando só a planilha. Para sair, clique em [[Sair do modo planilha]]. A escolha fica lembrada."
+            "[[Modo planilha]] (no alto, ao lado de Lista e Kanban): esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha e os filtros. [[Filtros]] recolhe também os filtros e a barra da planilha (Ajustar, Visões, Exportar), ficando só a planilha. Para sair, clique em [[Sair do modo planilha]]. A escolha fica lembrada.",
+            "No **Kanban**, cada cartão mostra a etiqueta de **Contato** (Ligar, Enviar WhatsApp, Carta enviada...) e a de **Localização**, na cor da opção, sem precisar abrir a ficha."
           ],
           img: "captacao_topo",
           marcas: ["Novo Processo: cadastra cliente e processo.", "Ver em Lista (planilha).", "Ver em Kanban (cartões por etapa).", "Retornos combinados com os clientes."]
@@ -583,7 +602,7 @@ window.SAGA_MANUAL = {
           quando: "Todo dia, para ver os processos do escritório e o que está parado.",
           passos: [
             "Abra **Jurídico** no menu. A lista funciona como a da Captação (busca, filtros, colunas, visões, Kanban).",
-            "Use os grupos: **Todos**, **Protocolados**, **Não protocolados**, **Encerrados** e **Sacados**.",
+            "Use os grupos: **Todos**, **Ativos** (todos os ativos, protocolados ou não), **Protocolados**, **Não protocolados**, **Encerrados** e **Sacados**.",
             "Cada processo está em um grupo só: **sacado** (o recebido no Financeiro cobre o esperado) > **encerrado** (situação Encerrada ou Inviável) > **ativo**.",
             "O painel **Processos parados** mostra há quanto tempo cada processo está sem movimento no escritório. O responsável recebe tarefa e aviso automáticos.",
             "O selo **sem resumo** ao lado do nome marca o processo ativo que o agente ainda não leu (sem o resumo estratégico). [[Sem resumo do agente]] mostra só esses processos; os números para baixar os autos estão no **Painel geral** (Copiar números).",
@@ -625,30 +644,38 @@ window.SAGA_MANUAL = {
           ],
           img: "ficha_topo",
           marcas: ["Cartão Cliente: clique no título para recolher (fica uma linha com nome e código; as abas dos processos continuam à vista).", "Código do cliente, com o botão de copiar.", "Contatos: Recolher todos / Abrir todos e Ler consulta (PDF ou captura de tela).", "Cada grupo (Telefones, E-mails, Endereços) abre e recolhe pelo título; o número é quantos há.", "Abas dos processos e a Localização.", "+ Novo Processo e + Recurso."],
-          dicas: ["Telefone confirmado com o cliente? Clique em validar (✓): ele vira o contato principal de confiança.", "A escolha dos cartões recolhidos fica guardada na sua conta e vale em qualquer aparelho."]
+          dicas: ["Telefone confirmado com o cliente? Clique em validar (✓): ele vira o contato principal de confiança.", "A escolha dos cartões recolhidos fica guardada na sua conta e vale em qualquer aparelho."],
+          atencao: ["**Excluir cliente** (só o administrador, botão da ficha): nada é apagado. A ficha e todos os processos dela saem das listas, mas ficam guardados com quando, quem e o motivo; o administrador continua vendo a ficha com uma faixa vermelha e pode **restaurar** (volta a ficha e os mesmos processos). Não dá para excluir quem é parte em processo de outro cliente."]
         },
         { id: "blocos", titulo: "Organizar a ficha: recolher blocos, colunas e a ordem",
           quando: "Quando a ficha tem informação demais na tela e você quer ver só o que usa.",
           passos: [
             "O **cartão de cima** (nome, código, contatos e as abas dos processos) fica sempre fixo. Todo o resto é dividido em **blocos**.",
             "Clique no **título de um bloco** (ou na setinha) para **recolher**; clique de novo para **abrir**. Fechado, o título mostra um resumo (ex.: \"2 itens abertos\", \"3 comentários\", o nome do responsável).",
-            "Na barra **Blocos da ficha**: [[Abrir tudo]] e [[Recolher tudo]].",
-            "**Colunas**: [[As duas]], [[Só a do meio]] ou [[Só a lateral]]. A coluna que fica ocupa a largura toda; a faixa fina do lado traz a outra de volta.",
-            "[[Organizar blocos]]: marque quais blocos aparecem, mude a **ordem** (▲▼) e a **coluna** de cada um (**Meio** ou **Lado**). [[Voltar ao padrão]] desfaz tudo.",
-            "A escolha fica guardada **neste navegador** e vale para todas as fichas. Link que leva a um bloco (ex.: aviso de parcela vencida, andamento novo, menção num comentário) abre o bloco sozinho."
+            "[[Organizar a ficha]] (no canto do cartão **Cliente**): **Abrir todos os blocos** e **Recolher todos os blocos** da ficha inteira.",
+            "No título de cada cartão (**Processo** e **Painel lateral**): [[Abrir tudo]] e [[Recolher tudo]] só dos blocos daquele cartão, e a chavinha **Um de cada vez** (abrir um bloco fecha o que estava aberto naquele cartão).",
+            "**Colunas** (dentro de [[Organizar a ficha]]): [[As duas]], [[Só a do meio]] ou [[Só a lateral]]. A coluna que fica ocupa a largura toda; a faixa fina do lado traz a outra de volta.",
+            "**Largura das colunas** (computador): passe o mouse no espaço entre o **Processo** e o **Painel lateral**; aparece a divisória. **Arraste** para deixar um mais largo e o outro mais estreito. **Dois cliques** na divisória voltam ao tamanho de sempre. Pelo teclado: Tab até a divisória e as setas ← →. A largura fica guardada na sua conta.",
+                        "A escolha fica guardada **na sua conta** e vale para todas as fichas. A ordem e a coluna de cada bloco são as do sistema. Link que leva a um bloco (ex.: aviso de parcela vencida, andamento novo, menção num comentário) abre o bloco sozinho."
           ],
           img: "ficha_blocos",
-          marcas: ["Abrir tudo e Recolher tudo.", "Colunas: as duas, só a do meio ou só a lateral.", "Organizar blocos: quais aparecem, a ordem e a coluna.", "Cartão Processo: o título recolhe o cartão inteiro.", "Cartão Painel lateral: recolhido, o Processo ocupa a largura toda.", "Bloco recolhido: o título mostra um resumo; clique para abrir."],
-          dicas: ["No celular as colunas ficam uma embaixo da outra; recolher e organizar funcionam igual.", "Recolher não apaga nada: é só a forma de ver a ficha."]
+          marcas: ["Organizar a ficha (canto do cartão Cliente): Abrir todos os blocos e Recolher todos os blocos.", "Colunas: as duas, só a do meio ou só a lateral.", "No título de cada cartão: Abrir tudo e Recolher tudo só daquele cartão, e a chavinha Um de cada vez.", "Cartão Processo: o título recolhe o cartão inteiro.", "Cartão Painel lateral: recolhido, o Processo ocupa a largura toda.", "Bloco recolhido: o título mostra um resumo; clique para abrir."],
+          dicas: ["No celular as colunas ficam uma embaixo da outra (sem divisória); recolher e organizar funcionam igual.",
+            "Recolher não apaga nada: é só a forma de ver a ficha.",
+            "Ao recolher ou abrir o Processo ou o Painel lateral, a coluna encolhe ou cresce com movimento; com \"Efeitos de movimento\" desligado em Preferências, a troca é na hora."]
         },
         { id: "processo", titulo: "Trabalhar dentro de um processo",
           quando: "Para registrar o que aconteceu com o processo e com o cliente.",
           passos: [
+            "O cartão de cada processo fica em **3 colunas**: **Identificação e acesso** (tribunal, como chegou, petição e cálculo), **Andamento** (fase, etapa, situação da ação) e **Etiquetas**; no celular, uma embaixo da outra. O código e o nome do processo ficam na mesma linha, no alto.",
             "**Ver no tribunal**: copia o número e abre a consulta do tribunal certo.",
             "**Como chegou**: de onde veio o cliente (rede social, campanha, indicação).",
             "[[Registrar contato com a cliente]]: escreva o que foi conversado e, se mudou, a situação depois do contato. Use em TODA ligação ou mensagem.",
             "**Etiquetas** (+ etiqueta), **situação da ação** e a fase **Captação | Jurídico**.",
             "Na direita: **Retorno agendado** (quando falar de novo com o cliente), **Partes do processo** (herdeiros), **Responsável**, **Pastas do cliente**, **Tarefas**, **Intimações**, **Agente de petições** e **Notas**."
+          ],
+          dicas: [
+            "**Trocou o Tipo de ação (tese)?** O código do processo passa para a sigla nova (ex.: de VMM-00026-PSS para VMM-00026-IRRRA). O código antigo continua achando o processo na busca e aparece como \"antes: ...\"."
           ],
           img: "ficha_processo",
           marcas: ["Ver no tribunal (copia o número e abre a consulta).", "Como chegou (origem do cliente).", "Registrar contato com o cliente.", "Colocar etiqueta."]
@@ -679,15 +706,32 @@ window.SAGA_MANUAL = {
           marcas: ["Tipos: clique para ver só intimações, andamentos, comentários... (vários de uma vez).", "Só o importante.", "Busca na linha do tempo.", "Um acontecimento: ícone do tipo, título, data, quem fez e o resumo.", "Ver mais: os 50 anteriores."]
         },
         { id: "comentarios", titulo: "Comentários, menções e atendimentos",
-          quando: "Para deixar um recado para a equipe sobre o processo, chamar um colega ou marcar atendimento com o cliente.",
+          quando: "Para deixar um recado para a equipe sobre o processo, contar o que foi feito, chamar um colega ou marcar atendimento com o cliente.",
           passos: [
-            "Em **Comentários e histórico**, escreva o comentário. Para chamar um colega, digite **@** e o nome (ou clique em **Mencionar colega**): ele recebe o aviso no sino.",
-            "Clique em [[Comentar]]. O histórico mostra também as mudanças de situação (quem e quando).",
+            "Em **Comentários e histórico**, escreva o comentário (ou o que foi feito). Para chamar um colega, digite **@** e o nome (ou clique em **Mencionar colega**): ele recebe o aviso no sino.",
+            "O comentário é **livre**: não precisa escrever o próximo passo. Se quiser, abra a linha discreta **+ Próximo passo e tarefa (opcional)** embaixo da caixa (veja a parte seguinte). Fechada, ela não muda nada.",
+            "Clique em [[Registrar]]. O histórico mostra também as mudanças de situação (quem e quando).",
             "Em **Atendimentos**, [[+ Marcar atendimento]] marca uma reunião com este cliente (veja o capítulo Agenda). A conversa do atendimento aparece aqui e na agenda.",
             "Em **Listas de verificação**, marque o que já foi feito (documentos, etapas)."
           ],
           img: "ficha_comentarios",
-          marcas: ["Mencionar colega (@).", "Comentar.", "Marcar atendimento com o cliente."]
+          marcas: ["+ Próximo passo e tarefa (opcional): abre e fecha.", "Próximo passo, prazo, quem faz e criar a tarefa.", "Mencionar colega (@).", "Registrar."]
+        },
+        { id: "proximo_passo", titulo: "Próximo passo do processo (opcional)",
+          quando: "Para deixar combinado o que vem agora no processo, com prazo e quem faz, e transformar isso numa tarefa se quiser.",
+          passos: [
+            "No alto do cartão **Processo**, o quadro **➜ Próximo passo deste processo** mostra o passo combinado, o prazo (em dias úteis: quanto falta), quem faz, se **virou tarefa** (o link abre a tarefa) e quem definiu, quando e depois de quê.",
+            "Sem passo definido, o quadro diz **ainda não definido** e mostra a sugestão (a tarefa aberta ou o resumo do agente).",
+            "Chegou **intimação nova** ou **andamento importante do CNJ** depois do passo: o quadro fica amarelo com o aviso para conferir se ele continua valendo. Os robôs nunca trocam o passo, só avisam.",
+            "[[Feito · registrar o que foi feito]] abre a janela para contar o que foi feito (o próximo passo é opcional). [[Mudar o próximo passo]] troca só o passo (não conta como movimentação do processo). [[Histórico]] mostra os passos anteriores.",
+            "Na caixa de comentários, **+ Próximo passo e tarefa (opcional)** abre: **Próximo passo**, **Prazo**, **Quem faz**, **Criar a tarefa com esse prazo** (marca sozinha ao pôr o prazo), o atalho **⏳ Aguardando o tribunal · conferir em 30 dias** e **O próximo passo continua o mesmo**. Clique de novo para fechar.",
+            "**Nada abre sozinho**: mudar a situação ou a fase, registrar contato, concluir tarefa ou intimação não abre janela de próximo passo. Em Intimações, depois de concluir, o aviso traz o link discreto **Registrar o que foi feito**.",
+            "A coluna **Próxima providência** da planilha mostra o passo combinado (\"A revisar: ...\" quando marcado para conferir); sem passo, continua a regra das tarefas.",
+            "Comentário escrito com **Próximo passo:** num parágrafo próprio (pelas agentes, pelo Claude ou à mão) vira o passo do processo sozinho; \"· até dd/mm/aaaa\" no fim vira o prazo."
+          ],
+          img: "ficha_proximo_passo",
+          marcas: ["O próximo passo combinado.", "Prazo, quem faz, virou tarefa e quem definiu.", "Aviso amarelo: chegou novidade depois do passo.", "Feito, Mudar o próximo passo e Histórico."],
+          atencao: ["Processo no Jurídico: só quem pode alterar o processo muda o próximo passo (trava do Jurídico). Os outros continuam comentando."]
         },
         { id: "passo_a_passo", titulo: "Passo a passo da tese",
           quando: "Para marcar em que passo o processo está (documentos, cálculo, petição, citação, sentença...) e ver quais processos da tese estão parados.",
@@ -700,7 +744,7 @@ window.SAGA_MANUAL = {
             "Processo no Jurídico: só o Dr. Victor e a Hevelyn marcam. Os outros veem o passo a passo, sem marcar.",
             "[[Onde estão os processos desta tese]] abre a janela com quantos processos estão em cada passo, quantos estão parados há mais de N dias (você escolhe o número) e por responsável. Clique numa linha para ver os processos; o código abre a ficha.",
             "Só o administrador: [[Organizar o passo a passo]] cria, renomeia, muda a ordem (▲▼) e tira passos (tirar só esconde; volta por **Ver os tirados da lista**). Para uma tese sem roteiro próprio, [[Criar o roteiro próprio]] começa com uma cópia do roteiro geral.",
-            "As listas de verificação livres continuam embaixo, em **Outras listas**.",
+            "As listas de verificação livres continuam embaixo, em **Outras listas**: renomeie a lista pelo botão ⋯ e o item pelo lápis; ▲▼ trocam a ordem. Tirar uma lista ou um item é só com o administrador, e nada se perde: o que sai fica em 'Ver as tiradas da lista' e volta com 'Voltar à lista'. Num processo do Jurídico, só o Dr. Victor e a Hevelyn alteram as listas. Cada mudança fica no Registro de atividades.",
             "Na **planilha** do Jurídico, a coluna **Passo atual** mostra o passo em que cada processo está, há quantos dias (em amarelo a partir de 60) e quantos passos já foram feitos (ex.: 3 de 9). Ela é só de leitura (marca-se na ficha). Pelo cabeçalho dá para filtrar por passo e ordenar (na ordem do roteiro; no mesmo passo, o parado há mais tempo primeiro); no Kanban, [[Organizar por]] **Passo atual** faz uma coluna por passo. Na Captação a coluna existe, mas começa escondida (mostre em [[Colunas]]).",
             "A coluna **Dias no passo atual** (começa escondida; mostre em [[Colunas]]) filtra por faixa: por exemplo, de 30 até vazio = parados há mais de 30 dias.",
             "No **Painel geral**, o quadro **Passo a passo das teses** mostra a mesma conta para todas as teses de uma vez (veja o capítulo do Painel geral)."
@@ -745,7 +789,7 @@ window.SAGA_MANUAL = {
             "[[Tirar desta aba]] só desfaz a ligação: o documento continua na ficha, nas abas da pessoa dona. Para ele voltar a ser do processo, clique de novo no cartão de identidade e em [[Voltar a ser do processo]]."
           ],
           img: "ficha_docs_pessoais",
-          marcas: ["Quadro Documentos pessoais (aparece em todas as abas em que a pessoa é parte).", "Puxar de outra pessoa (sem copiar o arquivo).", "Botão do cartão de identidade: marcar como pessoal, trocar o dono ou voltar a ser do processo.", "Tirar desta aba (só desfaz a ligação).", "Documentos do processo desta aba."],
+          marcas: ["Quadro Documentos pessoais (aparece em todas as abas em que a pessoa é parte).", "Puxar de outra pessoa (sem copiar o arquivo).", "Botão do cartão de identidade: marcar como pessoal, trocar o dono ou voltar a ser do processo.", "Tirar desta aba (só desfaz a ligação).", "Documentos do processo desta aba: nas pastas e em Fora das pastas."],
           dicas: ["Quem organiza (marca, puxa, tira): quem pode anexar documentos. Os outros só veem.", "Tudo fica no Registro de atividades."]
         },
         { id: "peticao", titulo: "Fazer petição pela ficha (e ler os documentos do cliente)",
@@ -766,7 +810,7 @@ window.SAGA_MANUAL = {
             "Na ficha, abra a aba do processo e clique em [[Gerar contrato]] (ao lado de \"Fazer petição\").",
             "Confira o **Papel timbrado**: VMM é o padrão; Sarmento já vem escolhido quando o cliente veio do parceiro; ANCREF só quando o Dr. Victor pede (o SAGA pergunta antes de gerar).",
             "Confira o **Tipo de ação** (completa a frase \"medidas cabíveis para a ...\"). Sem ele, o contrato sai com o espaço destacado.",
-            "Escolha a **Forma de pagamento**. O percentual vem do Financeiro do processo e o SAGA escreve por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
+            "Escolha a **Forma de pagamento**. A partir de 01/01/2027 o SAGA já escolhe a forma e o percentual padrão do tipo de ação (servidor público e tributário 30%, previdenciário 30% dos atrasados + 6 parcelas, reexpedição 25%, habilitação 12%, ação sem valor R$ 4.500 em até 3 parcelas, alvará 2,5 salários mínimos); se o Financeiro do processo já tem o percentual combinado, ele vale e o padrão aparece ao lado. O SAGA escreve o percentual por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
             "Em **Quem assina**, marque as pessoas. Titular falecido: os herdeiros assinam. Com várias pessoas, escolha contrato único com todos ou um pacote para cada uma. Abrindo o nome, dá para completar os dados que faltam na ficha (vale só para este contrato).",
             "Marque os **documentos do pacote** (a declaração de herdeiros já vem marcada quando há herdeiros) e confira os itens próprios da tese no rol.",
             "Escolha o **Formato**: Word (para ajustar o texto), PDF (pronto para mandar ao cliente) ou os dois.", "Clique em [[Gerar o pacote]]. O arquivo é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
@@ -860,14 +904,14 @@ window.SAGA_MANUAL = {
           quando: "Todo dia, ao começar e ao longo do dia.",
           passos: [
             "Abra **Intimações**. No alto: chegaram ou publicadas hoje, abertas, prazos vencidos, **Prazo vencendo (até 3 dias úteis)** e fora do SAGA. Clique num número para filtrar.",
-            "No cartão, a linha da **Luísa** (a agente que classifica as intimações) diz o que é a intimação, o prazo em **dias úteis** e até quando, e quanto falta: **verde** mais de 3 dias úteis, **amarelo** de 1 a 3, **vermelho** vencendo ou vencido. **(sugestão)** quer dizer que a classificação ainda espera a aprovação do Dr. Victor em Para aprovar; o prazo posto pela equipe vale sobre o dela (aparece \"da equipe\").",
+            "No cartão, a linha **Triagem** (a classificação feita pelas agentes) diz o que é a intimação, o prazo em **dias úteis** e até quando, e quanto falta: **verde** mais de 3 dias úteis, **amarelo** de 1 a 3, **vermelho** vencendo ou vencido. **(sugestão)** quer dizer que a classificação ainda espera a aprovação do Dr. Victor em Para aprovar; o prazo posto pela equipe vale sobre o da triagem (aparece \"da equipe\").",
             "Veja em **Kanban** (uma coluna por tribunal) ou **Lista**. Use **Só as novas** para ver o que ainda não foi tratado.",
             "A **Justiça Federal** fica na coluna do **TRF** da região, com a **etiqueta do estado** no cartão (ex.: no TRF-2, **RJ** ou **ES**). Tribunal sem intimação aberta fica **oculto** (veja a parte seguinte).",
             "Filtros: situação, período, tribunal, OAB, triagem e a busca (processo, parte, vara, etiqueta ou texto).",
             "[[Trazer para o SAGA em lote]]: cadastra de uma vez os processos das intimações que estão fora do SAGA (um por número)."
           ],
           img: "intimacoes",
-          marcas: ["Prazo vencendo (até 3 dias úteis): clique para filtrar.", "Linha da Luísa: o que é, prazo em dias úteis, até quando e quanto falta (verde, amarelo ou vermelho).", "(sugestão): a classificação ainda espera a aprovação do Dr. Victor.", "Trazer para o SAGA em lote."]
+          marcas: ["Prazo vencendo (até 3 dias úteis): clique para filtrar.", "Linha Triagem: o que é, prazo em dias úteis, até quando e quanto falta (verde, amarelo ou vermelho). (sugestão) = ainda espera a aprovação do Dr. Victor.", "Trazer para o SAGA em lote."]
         },
         { id: "colunas", titulo: "Tribunais, estados e colunas ocultas",
           quando: "Para achar rápido as intimações de cada tribunal e saber de qual estado elas vêm.",
@@ -883,7 +927,7 @@ window.SAGA_MANUAL = {
         { id: "tratar", titulo: "Tratar uma intimação (triagem, prazo e tarefa)",
           quando: "Para cada intimação nova.",
           passos: [
-            "Clique no cartão. Leia o texto: o SAGA **organiza o texto do tribunal** só na tela (cabeçalho com um rótulo por linha e em negrito, o título do ato destacado, itens e seções como RELATÓRIO, FUNDAMENTAÇÃO e DISPOSITIVO em parágrafos próprios, o fecho com local, data e juiz no fim) e destaca o prazo e o \"intime-se\". O cartão mostra só o ato, sem o cabeçalho. O mesmo vale na janela da intimação dentro da ficha. O quadro **Classificação da Luísa** mostra o que ela entendeu: o que é, o que fazer, o prazo em dias úteis e, se for o caso, a petição pedida à Renata.",
+            "Clique no cartão. Leia o texto: o SAGA **organiza o texto do tribunal** só na tela (cabeçalho com um rótulo por linha e em negrito, o título do ato destacado, itens e seções como RELATÓRIO, FUNDAMENTAÇÃO e DISPOSITIVO em parágrafos próprios, o fecho com local, data e juiz no fim) e destaca o prazo e o \"intime-se\". O cartão mostra só o ato, sem o cabeçalho. O mesmo vale na janela da intimação dentro da ficha. O quadro **Classificação da triagem** mostra o que foi entendido: o que é, o que fazer, o prazo em dias úteis e, se for o caso, a petição pedida à Renata.",
             "A mesma intimação pode chegar duas vezes: pelo **e-mail do tribunal** e pelo **CNJ (Diário eletrônico)**. A do CNJ que repete uma do e-mail não vira outro cartão: fica ligada à do e-mail, em **Também chegou pelo CNJ** (com o link do documento oficial), sem tarefa nem aviso novo.",
             "**Triagem**: tem algo a fazer? Clique em [[Criar tarefa]]. Não exige nada? Clique em [[Vista (nada a fazer)]].",
             "**Prazo**: o SAGA sugere pelo texto (ex.: 15 dias) e conta em **dias úteis** (sem sábados, domingos, feriados do escritório e o recesso de 20/12 a 20/01). Use os atalhos 5, 10, 15, 30 ou escolha a data.",
@@ -919,14 +963,14 @@ window.SAGA_MANUAL = {
 
     /* ----------------------------------------------------------------- */
     { id: "agentes", titulo: "Para aprovar (Escritório de agentes)", quem: "Dr. Victor e Hevelyn (permissão Aprova o trabalho dos agentes)",
-      resumo: "O escritório tem duas agentes que trabalham dentro do SAGA: a LUÍSA lê e organiza (classifica o que chega, analisa os autos, faz levantamentos e relatórios ao cliente e revisa as petições) e a RENATA escreve as petições. Tudo o que elas fazem chega em Meu dia > Para aprovar, organizado por CASO (cada processo é um caso). Nada sai para fora sem aprovação de uma pessoa.",
+      resumo: "Desde 15/12/2026 a RENATA faz tudo o que não é marketing: a triagem das intimações, a análise dos autos, os levantamentos, os relatórios ao cliente, o grupo de documentos do Chat e as petições. A LUÍSA cuida só do Marketing (o trabalho antigo dela continua aparecendo com o nome dela). Tudo o que a Renata faz chega em Meu dia > Para aprovar, organizado por CASO (cada processo é um caso). Nada sai para fora sem aprovação de uma pessoa.",
       secoes: [
         { id: "aprovar", titulo: "Para aprovar: cada processo é um caso",
           quando: "Todo dia, e sempre que o número aparecer ao lado de Para aprovar no menu (vermelho = prazo em até 2 dias ou urgente).",
           passos: [
             "Abra **Meu dia > Para aprovar**. A tela mostra **casos**: cada processo é um cartão só, com tudo o que as agentes fizeram nele (classificação da intimação, análise dos autos, petição, relatório ao cliente).",
             "No alto, escolha o que ver: **Esperando você** (o que precisa da sua decisão; abre aqui), **Com as agentes** (fazendo agora ou na fila), **Para protocolar** (pasta pronta, falta você protocolar) ou **Sem processo** (levantamentos, conferência do sistema e recados gerais). O número grande mostra quantos casos há em cada um.",
-            "Escolha a forma de ver: **Por caso** (cartões), **Lista** (tabela compacta) ou **Quadro** (colunas Esperando você, Com a Luísa, Com a Renata e Para protocolar). O SAGA lembra a sua escolha. [[Mostrar gráficos]] mostra as roscas **Com quem está** e **Em que etapa**: clicar numa fatia filtra os casos.",
+            "Escolha a forma de ver: **Por caso** (cartões), **Lista** (tabela compacta) ou **Quadro** (colunas Esperando você, Com a Renata e Para protocolar). O SAGA lembra a sua escolha. [[Mostrar gráficos]] mostra as roscas **Com quem está** e **Em que etapa**: clicar numa fatia filtra os casos.",
             "A **busca** acha o caso pelo nome do cliente, pelo código VMM ou pelo número do processo. No cartão, ao lado do nome e do número, ficam o botão de **copiar** e o botão do **tribunal**.",
             "Cada cartão mostra, em azul, **o que o caso espera** (ex.: Ler e aprovar a petição), quem entregou e quando, o prazo e uma faixinha das etapas.",
             "Os botões **Mais**, [[Pedir às agentes]] e [[+ Novo caso]] ficam no alto (veja as partes seguintes)."
@@ -947,13 +991,26 @@ window.SAGA_MANUAL = {
             "[[Reprovar]]: escreva o motivo; a entrega para e o motivo ensina a agente. Entrega que voltou para ajuste e não precisa mais: [[Não precisa mais]] ou [[Reprovar]].",
             "**Estratégia da petição** (pedido para a Renata): leia o plano (que peça, o que pede, a quem, o modelo e o timbrado) e use [[Aprovar a estratégia (Pode fazer)]], [[Depois]] (guarda o pedido para depois) ou [[Não fazer]] (cancela; nada é apagado).",
             "Faltou documento ou os autos para a agente? [[Anexar autos e refazer]] (ou [[Anexar autos]] no alto do caso): suba o PDF dos autos ou de uma peça e a agente refaz com eles.",
-            "Mais embaixo: **Com as agentes** (o que a Luísa e a Renata estão fazendo neste caso) e **Já decidido** (o que foi decidido nos últimos 60 dias)."
+            "Mais embaixo: **Com as agentes** (o que a Renata está fazendo neste caso) e **Já decidido** (o que foi decidido nos últimos 60 dias)."
           ],
           img: "agentes_caso",
           marcas: ["A trilha do caso: Autos, Estratégia, Petição, Protocolo e Relatório.", "Para você decidir: o que espera a sua decisão neste caso.", "Ler e corrigir a petição.", "Aprovar, Mandar ajustar, Reprovar e Anexar autos e refazer."],
           atencao: ["**Petições da Renata pausadas**: enquanto o Dr. Victor deixar as petições da Renata paradas, o pedido de petição aparece com esse selo e só tem [[Não fazer]]. Levantamentos, relatórios e documentos ela continua fazendo."],
-          dicas: ["Intimação sobre algo que já está em andamento (peça com a Renata, autos na análise): a Luísa **junta** no caso e mostra o selo \"Intimação de dd/mm ligada\" e o aviso **Já em andamento**, sem pedir decisão. Se não devia juntar, [[Separar]] devolve a intimação para a triagem.",
+          dicas: ["Intimação sobre algo que já está em andamento (peça com a Renata, autos na análise): a triagem **junta** no caso e mostra o selo \"Intimação de dd/mm ligada\" e o aviso **Já em andamento**, sem pedir decisão. Se não devia juntar, [[Separar]] devolve a intimação para a triagem.",
                   "Item que está **com as agentes** parado há mais de 24 horas ganha o botão [[Descartar]] (petição travada, autos na fila, pedido ou recado sem resposta). Não apaga nada: cancela (ou arquiva o recado) e guarda o motivo no histórico."]
+        },
+        { id: "fecham_juntos", titulo: "Para aprovar, Intimações e Tarefas fecham juntos",
+          quando: "Para saber o que acontece nas outras telas quando você decide um caso (ou conclui uma intimação ou tarefa por fora).",
+          passos: [
+            "**Decisão final em Para aprovar** ([[Reprovar]], [[Não precisa mais]], [[Não fazer]], [[Descartar]]): a intimação daquela entrega é concluída, a tarefa que nasceu dela também, o que ainda esperava em Para aprovar sobre a mesma intimação sai da lista e a petição da Renata que ainda não tinha começado é cancelada. Petição que ela **já está escrevendo** continua.",
+            "**Aprovar a triagem**: como antes, a intimação é concluída e vira tarefa ou só ciência; as intimações ligadas a ela fecham junto.",
+            "**Aprovar uma petição**: nada fecha até o [[Já protocolei]]. No protocolo fecham a tarefa, a intimação e as ligadas.",
+            "**Concluiu a intimação por fora** (em Intimações, na ficha ou pelo Claude): ela sai de Para aprovar e a petição ainda não começada é cancelada; a **tarefa** criada dela continua, porque é o trabalho a fazer.",
+            "**Concluiu a tarefa**: a intimação ligada é concluída e sai de Para aprovar.",
+            "[[Mandar ajustar]], [[Depois]], [[Pode fazer]], [[Separar]] e reabrir **não** fecham nem reabrem nada nas outras telas.",
+            "Toda decisão que fecha algo escreve **uma linha no cartão do cliente** (comentário do processo): quem decidiu, o motivo e o que fechou junto. Essa linha não conta como movimentação do processo. Nada é apagado."
+          ],
+          dicas: ["Antes de uma decisão final, a janela avisa o que vai fechar junto."]
         },
         { id: "emails", titulo: "E-mails que o robô não entendeu",
           quando: "Quando o robô do e-mail das intimações recebe um e-mail de tribunal que não consegue ler sozinho (formato novo, sem número do processo, número no formato antigo).",
@@ -967,7 +1024,8 @@ window.SAGA_MANUAL = {
           img: "agentes_emails",
           marcas: ["Sem processo: os e-mails sem processo achado ficam aqui.", "O trecho do e-mail (sem CPF).", "Abrir no Gmail, É intimação: lançar, Não é intimação e Ver depois."],
           dicas: ["Decidir aqui ou no botão **Radar do e-mail** das Intimações é a mesma coisa: o e-mail sai das duas listas. Nada é apagado e cada decisão fica no Registro de atividades.",
-                  "Só quem aprova as agentes (Dr. Victor e Hevelyn) vê esses cartões."]
+                  "Só quem aprova as agentes (Dr. Victor e Hevelyn) vê esses cartões.",
+            "**Avisos do PROJUDI** (tribunais estaduais) trazem só o número curto do processo: o robô acha o processo pelo número curto e pelo tribunal. Se a intimação já chegou pelo CNJ, ele marca como já recebida; se ainda não chegou, espera até 48 horas e, depois disso, o cartão aparece aqui com o número completo para lançar."]
         },
         { id: "emails_lancar", titulo: "Lançar o e-mail como intimação",
           quando: "Quando o e-mail que o robô não entendeu é mesmo uma intimação.",
@@ -995,9 +1053,9 @@ window.SAGA_MANUAL = {
                   "A escolha continua ao atualizar a tela e ao sair e voltar para Para aprovar."]
         },
         { id: "renata_peticao", titulo: "A petição da Renata: ler, corrigir, aprovar e protocolar",
-          quando: "Quando o caso mostra \"Ler e aprovar a petição\" (já revisada pela Luísa).",
+          quando: "Quando o caso mostra \"Ler e aprovar a petição\" (já conferida pelo sistema).",
           passos: [
-            "Antes de chegar a você, a **Luísa revisa** a petição: confere nome, número do processo (com pontos e traço), vara, partes, CPF da ficha, campos vazios, valores do cálculo do PSS e o timbrado. Se achar problema, devolve para a Renata corrigir (até 2 voltas). O selo **Revisada** mostra o que foi conferido; **Não revisada** quer dizer que o prazo estava curto: confira com mais cuidado.",
+            "Antes de chegar a você, o **sistema confere** a petição sozinho (conferência automática): nome, número do processo (com pontos e traço), vara, partes, CPF da ficha, campos vazios, travessão, valores do cálculo do PSS e o timbrado. Sem problema, ela chega com o selo **Conferida pelo sistema** (o senhor revisa ao aprovar). Com problema, volta **uma vez** para a Renata corrigir; se continuar, ou se o prazo estiver curto, chega com os **pontos pendentes** à vista: confira com mais cuidado. A Renata nunca confere a própria petição.",
             "[[Ler e corrigir]]: abre o texto numa folha. Corrija e clique em [[Salvar correções]] (cada salvar é uma versão nova). [[Ver como vai sair]] mostra a petição no papel timbrado.",
             "Os avisos de revisão (\"TÓPICO NOVO (conferir)\", valores \"(a conferir)\") aparecem **só** em Ler e corrigir. O Word e o PDF **finais** saem limpos; só o dado que faltou na ficha continua destacado de propósito, para completar.",
             "[[Aprovar]]: o SAGA monta o **Word final** no papel timbrado, guarda na pasta **Petições** do cliente e cria para você a tarefa **Protocolar** (com o prazo). O quadro **Onde está a petição aprovada** mostra o Word e o PDF ([[Abrir o Word]], [[Abrir o PDF]], [[Abrir a pasta na ficha]]), a pasta **Para protocolar** e a tarefa.",
@@ -1012,17 +1070,17 @@ window.SAGA_MANUAL = {
           ]
         },
         { id: "pedir", titulo: "Pedir às agentes (levantamento, relatório ao cliente, documentos)",
-          quando: "Para pedir à Luísa ou à Renata um levantamento (ex.: 5 processos não protocolados e se a documentação está completa), um relatório ao cliente ou uma conferência de documentos.",
+          quando: "Para pedir à Renata um levantamento (ex.: 5 processos não protocolados e se a documentação está completa), um relatório ao cliente ou uma conferência de documentos.",
           passos: [
             "No alto de Para aprovar, clique em [[Pedir às agentes]] (ou **+ Novo caso > Pedir uma petição, relatório ou levantamento**).",
-            "**Para quem**: Luísa ou Renata. **Quem faz o quê** (abre ali mesmo) lembra o que cada uma faz.",
+            "**Para quem**: a Renata (todo pedido jurídico é com ela). **Quem faz o quê** (abre ali mesmo) lembra o que cada uma faz. Enquanto as petições dela estiverem pausadas, aparece o aviso amarelo; levantamentos, relatórios e documentos ela continua fazendo.",
             "**O que pedir**: **Pedido livre** (escreva o que quer) ou um **modelo pronto** (por que não foi protocolado, documentos que faltam, relatório ao cliente...).",
             "Escolha os clientes pela busca (nome, código VMM ou número do processo) ou deixe em branco: a agente pega os processos pelo filtro **Fase**, **Tese**, **Situação** e **Quantos clientes**. Para o relatório ao cliente, escolha 1.",
             "**Prazo** (opcional) e **Fazer agora** (marcado = chama a agente na hora; desmarcado = ela faz na próxima rodada). Clique em [[Pedir]].",
             "A resposta chega em **Sem processo > Levantamentos** (um cartão por cliente) ou, no relatório, dentro do caso do processo, para aprovar."
           ],
           img: "agentes_pedir",
-          marcas: ["Para quem: Luísa ou Renata.", "O que pedir: livre ou modelo pronto.", "Escolher os clientes (ou deixar a agente escolher pelo filtro).", "Fazer agora."],
+          marcas: ["Para quem: a Renata.", "O que pedir: livre ou modelo pronto.", "Escolher os clientes (ou deixar a agente escolher pelo filtro).", "Fazer agora."],
           dicas: ["**Relatório ao cliente**: aprovado, sai no padrão do escritório (o mesmo papel timbrado das petições): quadro do processo (cliente, código, número, juízo, assunto, parte contrária), os tópicos \"Do que trata o processo\", \"O que já foi decidido\" (tabela data e andamento), \"Fase atual\" (tabela de valores) e \"Próximos passos\", a ressalva e a assinatura do Dr. Victor e da Hevelyn.",
                   "Um pedido escrito por quem aprova (aqui, num recado ou no \"Mandar ajustar\") vale como **ordem** para a agente agir no processo em nome de quem mandou, com as mesmas permissões e travas. Excluir, mandar algo para fora, senhas, permissões e dinheiro recebido continuam proibidos."]
         },
@@ -1036,23 +1094,32 @@ window.SAGA_MANUAL = {
           ]
         },
         { id: "recados", titulo: "Recados para as agentes e Relatório (PDF)",
-          quando: "Para dar uma orientação à Luísa ou à Renata, perguntar algo a elas, ou tirar o relatório do trabalho delas.",
+          quando: "Para dar uma orientação à Renata, perguntar algo a ela, ou tirar o relatório do trabalho das agentes.",
           passos: [
             "Em Para aprovar, abra **Mais > Todos os recados** (no jeito antigo, o botão [[Recados]] no alto; o número mostra as respostas novas).",
-            "Escolha **Para**: Luísa ou Renata. O recado pode ser geral, ligado a um processo (busca pelo nome, código ou número) ou a uma entrega (botão **Recado** dentro de cada entrega). Escreva e clique em [[Enviar recado]].",
+            "O recado vai para a **Renata** (recado que fosse para a Luísa também vai para ela). Pode ser geral, ligado a um processo (busca pelo nome, código ou número) ou a uma entrega (botão **Recado** dentro de cada entrega). Escreva e clique em [[Enviar recado]].",
             "A agente lê na próxima rodada dela e responde. A resposta aparece na conversa (em balões, com \"ela já leu\" ou \"ainda não leu\") e no **sino** de quem escreveu; o clique no aviso abre a conversa.",
             "Para continuar a conversa, escreva embaixo e [[Enviar]]. [[Arquivar]] tira da lista (nada é apagado; veja em **Arquivadas**).",
-            "**Mais > Relatório das agentes (PDF)**: escolha o período (Últimos 7 dias, Esta semana, Semana passada, Este mês, Mês passado ou datas livres) e clique em [[Gerar PDF]]. Sai no papel do escritório, sem CPF: rodadas certas e com falha (com o motivo), triagem, entregas por tipo, aprovadas, aprovadas de primeira, ajustes, reprovadas, tempo até aprovar, petições, revisão da Luísa, recados e o que ficou pendente."
+            "**Mais > Relatório das agentes (PDF)**: escolha o período (Últimos 7 dias, Esta semana, Semana passada, Este mês, Mês passado ou datas livres) e clique em [[Gerar PDF]]. Sai no papel do escritório, sem CPF: rodadas certas e com falha (com o motivo), triagem, entregas por tipo, aprovadas, aprovadas de primeira, ajustes, reprovadas, tempo até aprovar, petições, revisão das petições, recados e o que ficou pendente."
           ],
           dicas: ["O recado vale como pedido do Dr. Victor, mas as regras de sempre continuam (a agente não assina, não protocola e não manda nada para fora)."]
         },
+        { id: "relatorios_renata", titulo: "Relatórios da Renata (do dia e da semana)",
+          quando: "Para ler, como de uma colaboradora, o que a Renata fez no dia ou na semana e o que ficou esperando pelo senhor.",
+          passos: [
+            "Em Para aprovar, abra **Mais > Relatórios da Renata**. Sai um relatório no fim de cada dia útil (18h) e um da semana no último dia útil (18h05).",
+            "O texto vem na primeira pessoa da Renata, uma frase por parágrafo: petições, peças devolvidas e o motivo, documentos do grupo do Chat, recados, triagem, decisões de quem aprova, falhas das rodadas e **o que espera pelo senhor** (com o link do caso). Cliente só pelo código VMM.",
+            "[[Salvar em PDF]] guarda o relatório. [[Gerar de novo]] refaz com os números de agora (o aviso não se repete).",
+            "Dia sem nada feito nem falha não gera aviso. Erro na montagem aparece em vermelho, com o motivo, aqui e na Saúde do sistema."
+          ]
+        },
         { id: "uso", titulo: "Uso das agentes (tokens e custo)",
-          quando: "Para acompanhar quanto a Luísa e a Renata usam do Claude e se alguma rotina está gastando demais (Dr. Victor e Hevelyn).",
+          quando: "Para acompanhar quanto as agentes usam do Claude e se alguma rotina está gastando demais (Dr. Victor e Hevelyn).",
           passos: [
             "Em Para aprovar, abra **Mais > Uso das agentes** (no jeito antigo, o botão ao lado do Relatório).",
             "Escolha o período: **Hoje**, **7 dias**, **30 dias**, **Este mês**, **Mês passado** ou as datas **De / Até**.",
             "Os quadros mostram os **tokens** (os pedaços de texto que o Claude lê e escreve) e o **custo equivalente** em reais e em dólar, hoje e nos últimos 7 dias (com a barra até o limite de aviso), e de que são feitos: escrito, cache lido (releitura, barato), cache gravado e entrada nova.",
-            "Os **gráficos** mostram os tokens por agente, o custo por rotina e a linha **Tokens por dia** (Luísa e Renata).",
+            "Os **gráficos** mostram os tokens por agente, o custo por rotina e a linha **Tokens por dia** (a Luísa aparece só nos dias em que ainda trabalhou nas rotinas antigas).",
             "**Por rotina** mostra cada rotina com o **modelo** que ela usa agora (o mais caro aparece em amarelo, com a sugestão de testar um mais econômico). Abaixo: **as rodadas mais caras** e **todas as rodadas** (filtros por agente, rotina e ordem).",
             "[[Salvar em PDF]] tira o relatório do período. O administrador muda a cotação do dólar, os preços por modelo e os limites de aviso no fim da janela."
           ],
@@ -1071,7 +1138,7 @@ window.SAGA_MANUAL = {
             "Não precisa baixar? [[Dispensar]] com o motivo. Errou? [[Voltar à fila]].",
             "Quando o resumo do agente chega ao SAGA, o processo **sai da fila sozinho**.",
             "**Buscar**: a caixa do alto acha o processo pelo **número** (com ou sem pontos, inteiro ou um pedaço), pelo **código** (VMM-01234, vmm01234 ou só 01234), pelo **nome** (palavras soltas, sem precisar de \"da/de/do\") ou pelo **CPF** (com ou sem pontos; o CPF nunca aparece na tela). Com a busca, os grupos recolhidos se abrem sozinhos.",
-            "**Subir autos**: em cada processo, suba o PDF dos **autos inteiros** ou de **uma peça**. O PDF é lido no seu computador, o número do processo é conferido (se for outro, só segue com \"Conferi\") e o arquivo vai para a pasta **Autos** do cliente. [[Analisar agora]] chama a Luísa para analisar na hora (gasta do uso da assinatura); a proposta dela chega em Para aprovar, no caso do processo.",
+            "**Subir autos**: em cada processo, suba o PDF dos **autos inteiros** ou de **uma peça**. O PDF é lido no seu computador, o número do processo é conferido (se for outro, só segue com \"Conferi\") e o arquivo vai para a pasta **Autos** do cliente. [[Analisar agora]] chama a Renata para analisar na hora (gasta do uso da assinatura); a proposta dela chega em Para aprovar, no caso do processo.",
             "[[+ Pedido imediato]]: ache o processo pelo nome, CPF, código ou número e peça à agente o que fazer nele; a resposta chega em Para aprovar."
           ],
           img: "autos_baixar",
@@ -1081,13 +1148,13 @@ window.SAGA_MANUAL = {
         { id: "regras", titulo: "Regras do Escritório de agentes",
           quando: "Para saber o que as agentes podem e não podem fazer.",
           passos: [
-            "**Quem faz o quê** (Para aprovar > Mais > Quem faz o quê): a **LUÍSA** lê e organiza (triagem das intimações, análise dos autos, levantamentos, relatório ao cliente e revisão das petições); a **RENATA** escreve as petições (impulso, manifestação, inicial do PSS, cumprimento de sentença e **recursos**: apelação, agravo, embargos, contrarrazões, memoriais) e também faz levantamentos, relatórios e a conferência dos documentos que faltam. Nenhuma das duas assina, protocola ou manda algo para fora.",
+            "**Quem faz o quê** (Para aprovar > Mais > Quem faz o quê): a **RENATA** faz tudo o que não é marketing: triagem das intimações, análise dos autos, levantamentos, relatório ao cliente, grupo de documentos do Chat e **todas as petições** (impulso, manifestação, inicial do PSS, cumprimento de sentença e recursos; hoje pausadas). A **LUÍSA** cuida do **Marketing** (artes e textos das campanhas); não vê clientes nem processos e não aprova nada. Nenhuma das duas assina, protocola ou manda algo para fora.",
             "Nada sai para fora (protocolo, e-mail, WhatsApp, cliente) sem aprovação de uma pessoa. Nenhuma petição começa sem o \"Pode fazer\" do Dr. Victor. Sem os autos no SAGA, a Renata devolve dizendo exatamente o que subir.",
             "No protocolo, a agente deixa tudo pronto no sistema do tribunal e **para na tela da assinatura**: só o Dr. Victor (ou a Hevelyn) põe o token e assina.",
             "Senhas dos tribunais ficam só no gerenciador de senhas do Chrome/Google de quem usa; nunca no chat, no SAGA, nas Notas ou no conector. O código do autenticador e o token ficam com quem assina.",
             "As agentes não apagam nada (só o administrador apaga) e cada coisa que fazem fica no Registro de atividades com o nome delas.",
             "O administrador escolhe, em **Mais > O que roda sozinho**, o que pode rodar sem aprovação (por exemplo, atualizar o resumo interno); o resto passa pela aprovação.",
-            "A **manutenção** da Luísa só lê: aponta dados errados e não conserta nada. O que a equipe precisa completar (cliente sem CPF, processo protocolado sem número, número CNJ com dígito errado) vira UMA tarefa por responsável, **Manutenção: completar dados (N)**, refeita todo dia às 6h40 e concluída sozinha quando a lista zera.",
+            "A **manutenção** do SAGA só lê: aponta dados errados e não conserta nada. O que a equipe precisa completar (cliente sem CPF, processo protocolado sem número, número CNJ com dígito errado) vira UMA tarefa por responsável, **Manutenção: completar dados (N)**, refeita todo dia às 6h40 e concluída sozinha quando a lista zera.",
             "Antes de agir num processo, as agentes leem o **contexto** dele no SAGA (resumo do agente, intimações, andamentos, comentários, tarefas, documentos já lidos, cálculo). Processo sem resumo ou com resumo velho vai para **Autos para baixar**.",
             "As agentes aparecem na **Saúde do sistema** (Configurações): verde funcionando, amarelo erro passageiro, vermelho parado ou com erro repetido (avisa o administrador no sino)."
           ]
@@ -1107,7 +1174,7 @@ window.SAGA_MANUAL = {
             "Logo abaixo fica a **barra de filtros**: busca, [[Etiqueta]], responsável e prazo. Os outros (tipo, situação, prioridade, tribunal e fase) ficam em [[Mais filtros]]; o número no botão mostra quantos estão ligados lá dentro. Cada filtro ligado aparece como uma etiqueta clicável embaixo (o × tira) e [[Limpar filtros]] tira todos.",
             "No cartão aparece só o essencial: etiqueta, título, situação (Nova, Em andamento...), cliente, **número do processo** (sempre à vista, com o botão do tribunal; o Ctrl+F do navegador acha o processo pelo número), subtarefas, responsável e prazo (a prioridade só quando é alta ou urgente). Passar o mouse não aumenta o cartão (ele fica sempre do mesmo tamanho): o resto (tipo, quem passou a tarefa, compartilhamento e os atalhos [[Ficha]] e [[Intimações]]) aparece ao clicar no cartão, na janela da tarefa.",
             "As tarefas de **dar impulso processual** (que o SAGA cria nos processos parados) têm a **etiqueta** \"Dar impulso processual\": escolha no menu [[Etiqueta]] como qualquer outra. Os **Pedidos do Saga IA** ficam como atalho no alto do mesmo menu. No filtro **Tipo** (em Mais filtros) há também **Sem as de impulso**.",
-            "**Manutenção: completar dados (N)**: tarefa que a Luísa (manutenção do SAGA) cria todo dia às 6h40 para cada responsável, com a lista do que falta completar nos processos dele (cliente sem CPF, processo protocolado sem número, número com dígito errado). Completou tudo? Ela se conclui sozinha no dia seguinte.",
+            "**Manutenção: completar dados (N)**: tarefa que a manutenção do SAGA cria todo dia às 6h40 para cada responsável, com a lista do que falta completar nos processos dele (cliente sem CPF, processo protocolado sem número, número com dígito errado). Completou tudo? Ela se conclui sozinha no dia seguinte.",
             "**No celular**, os filtros ficam guardados no botão [[Filtros]] ao lado da busca (assim os cartões aparecem logo). Um ponto no botão avisa que há filtro ligado.",
             "No Kanban, cada tarefa de processo fica na **coluna do tribunal** daquele processo (veja a parte seguinte)."
           ],
@@ -1186,6 +1253,21 @@ window.SAGA_MANUAL = {
           img: "agenda",
           marcas: ["Novo compromisso.", "Marcar atendimento.", "Meus horários.", "Agenda do escritório."]
         },
+        { id: "filtros", titulo: "Filtrar os eventos da Agenda",
+          quando: "Para ver só um tipo de evento (ex.: só os retornos abertos), achar um compromisso pelo cliente ou pelo número do processo, ou separar o particular do escritório.",
+          passos: [
+            "Na barra da Agenda, clique em [[Filtros]]. O número no botão mostra quantos filtros estão em uso.",
+            "**Busca**: título, observação, local, nome do cliente, **código VMM**, número do processo (com ou sem pontos) ou pessoa. Não precisa de acento.",
+            "**Tipo**: as categorias que existem no mês (Audiência, Reunião, Perícia, Atendimento, Retorno, Minhas tarefas; na Agenda do escritório também **Prazos de intimação**). Dá para marcar vários; o número ao lado é a quantidade no período.",
+            "**Situação**: Todos, Abertos ou Concluídos. **Quem vê** (só na Minha agenda): Particulares ou Do escritório.",
+            "A linha **Mostrando N de M eventos** diz quanto ficou. O filtro vale no Mês, na Semana, no Dia, na Lista e nos gráficos.",
+            "Com o painel fechado, fica uma linha com os filtros em uso (o **×** tira um). [[Limpar filtros]] tira todos.",
+            "Ao voltar para a Agenda (pelo menu, pela seta ou F5) os filtros voltam como estavam."
+          ],
+          img: "agenda_filtros",
+          marcas: ["Filtros (com o número em uso).", "Busca: título, cliente, código VMM, nº do processo, local ou pessoa.", "Tipo: vários de uma vez, com a quantidade.", "Situação: abertos ou concluídos.", "Quem vê: particulares ou do escritório.", "Limpar filtros."],
+          dicas: ["Na Agenda do escritório, **Perfil** e **pessoa** continuam nos menus da barra."]
+        },
         { id: "compromisso", titulo: "Marcar um compromisso",
           quando: "Audiência, reunião, perícia, prazo ou qualquer compromisso.",
           passos: [
@@ -1239,7 +1321,9 @@ window.SAGA_MANUAL = {
             "Escreva e envie. Use **@nome** para chamar alguém e anexe arquivos quando precisar.",
             "Cada conversa mostra quantas mensagens você ainda não leu e um **@** vermelho quando alguém marcou você. As abas **Não lidas** e **Marcações** (com o número) separam essas conversas. Ao abrir a conversa com marcação, a tela vai até a mensagem que marcou você e ela acende de leve; o aviso do sino sai sozinho.",
             "Assunto de cliente ou processo: registre também na ficha (comentário), para ficar no histórico do processo.",
-            "Grupo de documentos **Envio de Documentos**: os arquivos que chegam aparecem com o selo **Documento** e o botão [[Salvar na ficha]]: escolha o cliente, o processo (cartão) e a pasta, e o arquivo é copiado para a ficha. Não é documento de cliente? Marque e ele sai da fila. Guardar o 1º documento num cartão da Captação passa o cartão para o Jurídico (veja o capítulo Captação)."
+            "Grupo de documentos **Envio de Documentos**: os arquivos que chegam aparecem com o selo **Documento** e o botão [[Salvar na ficha]]: escolha o cliente, o processo (cartão) e a pasta, e o arquivo é copiado para a ficha. Não é documento de cliente? Marque e ele sai da fila. Guardar o 1º documento num cartão da Captação passa o cartão para o Jurídico (veja o capítulo Captação).",
+            "**Responder, reagir e mais, como no WhatsApp**: passe o mouse na mensagem e clique na setinha ▾ do canto (no celular ela fica sempre à vista; também vale o clique direito ou tocar e segurar). O menu traz as reações rápidas (👍 😀 ❤️ 😂 🙏 e o + com mais), **Responder** (a mensagem original aparece citada em cima; clicar na citação leva até ela), **Copiar texto**, **Favoritar** (a estrela; o botão **Favoritas** no alto mostra só as marcadas), **Encaminhar** para outra conversa (os arquivos vão como cópia), **Editar** (só a sua) e **Excluir** (só o administrador). Quem escreveu recebe um aviso discreto no sino quando alguém reage.",
+            "**Áudio**: com o campo vazio, o botão de enviar vira o **microfone**. Grave (até 5 minutos), ouça antes de mandar e envie, ou descarte."
           ],
           img: "chat",
           marcas: ["Buscar conversa.", "Nova conversa ou grupo."]
@@ -1278,6 +1362,33 @@ window.SAGA_MANUAL = {
             "Não repita CPF à toa no grupo: basta uma vez para ela achar o cliente; o código VMM é ainda melhor."
           ]
         },
+        { id: "whatsapp", titulo: "WhatsApp da equipe (só leitura)",
+          quando: "Para acompanhar as conversas dos números de trabalho do escritório: quem está esperando resposta, há quanto tempo, e em que etapa está cada cliente.",
+          passos: [
+            "Abra **Comunicação > WhatsApp da equipe** (quem tem a permissão; cada pessoa vê os números liberados para ela).",
+            "No alto: **clientes esperando resposta**, **esperando há mais tempo**, **tempo médio de resposta hoje**, conversas de hoje e **números conectados**. Número desconectado aparece num aviso com o motivo.",
+            "Escolha como ver: **Por colaboradora** (uma coluna por número), **Funil** (as etapas, como na Captação; arrastar o cartão muda a etapa) ou **Lista** (com páginas). As pílulas ao lado filtram um número só.",
+            "Filtros: busca (cliente, código VMM ou telefone), **Todas as conversas / Esperando resposta**, etapa, etiqueta, **Com e sem ficha** e o período. O \"esperando há\" fica verde até 30 minutos, amarelo até 2 horas e vermelho acima.",
+            "Clique no cartão: a **conversa** abre ao lado, só leitura (fotos, áudios e documentos; mídia que não baixou aparece com o motivo). Ali: [[Abrir a ficha ↗]], [[Trocar a ficha]] (ou [[Ligar a uma ficha]] / [[Cadastrar cliente]] quando o telefone não acha ninguém), a **etapa** e as **etiquetas** da conversa.",
+            "[[Responder]] copia o telefone e abre o **WhatsApp Web**: **Pelo número de** (a colaboradora, no perfil do Chrome dela) ou **Pelo meu WhatsApp** (o cliente vê o SEU número). Nada é enviado pelo SAGA.",
+            "Quem gerencia (botão [[Números e chaves]]): **Números**, **Computador do escritório**, **Quem vê** (liberar o número de uma colaboradora para outra pessoa, com prazo), **Etapas do funil**, **Etiquetas**, **Chaves da Meta** e **Situação** (erros e o último recebimento)."
+          ],
+          img: "whatsapp_equipe",
+          marcas: ["Por colaboradora, Funil ou Lista.", "Esperando resposta, há quanto tempo e tempo médio.", "Uma coluna por número, com os cartões das conversas.", "Busca e filtros."],
+          atencao: ["As conversas são dado sensível dos clientes: ficam só no SAGA. Grupos, chamadas e o que é mandado pelo aplicativo do WhatsApp para Windows não chegam (use o WhatsApp Web no navegador).",
+                    "Por enquanto é só leitura: as respostas continuam pelo celular ou pelo WhatsApp Web."]
+        },
+        { id: "whatsapp_conversa", titulo: "WhatsApp da equipe: a conversa aberta",
+          quando: "Para ler a conversa de um cliente, mudar a etapa, pôr etiquetas e responder pelo WhatsApp Web.",
+          passos: [
+            "A conversa mostra as mensagens do cliente e da equipe, a mensagem respondida (citada) e as reações.",
+            "Toque numa **etiqueta** para ligar ou desligar (dá para várias). A **etapa** muda pelo menu.",
+            "O rodapé lembra que é só leitura e mostra a última mudança de etapa (quem e quando).",
+            "**Esc** fecha a conversa."
+          ],
+          img: "whatsapp_conversa",
+          marcas: ["As mensagens (foto, áudio, documento).", "Etiquetas da conversa.", "Responder pelo WhatsApp Web.", "Só leitura e a última mudança de etapa."]
+        },
         { id: "notas", titulo: "Notas, listas de verificação e senhas",
           quando: "Para guardar uma anotação, uma lista de verificação ou um login/senha de sistema.",
           passos: [
@@ -1287,7 +1398,7 @@ window.SAGA_MANUAL = {
             "Veja **Todas**, **Minhas**, **Compartilhadas comigo** ou **Arquivadas**, em Cartões ou Lista."
           ],
           img: "notas",
-          marcas: ["Nova nota (nota, lista de verificação ou senha).", "Cartões ou lista.", "Notas compartilhadas com você."],
+          marcas: ["Nova nota (nota, lista de verificação, senha / link, e-mails funcionais ou telefones).", "Cartões ou lista.", "Notas compartilhadas com você."],
           atencao: ["Senha de sistema do escritório só em nota do tipo **Senha / link** (fica protegida). Nunca em comentário ou chat."]
         },
         { id: "sugestoes", titulo: "Sugerir uma melhoria ou uma aba nova",
@@ -1295,12 +1406,12 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Sugestões de melhoria** no menu da esquerda (em Comunicação).",
             "Clique em [[+ Nova sugestão]], escolha a aba do sistema, escreva e cole até 6 prints (Ctrl+V).",
-            "Veja as sugestões em **Cartões**, **Kanban** (uma coluna por situação) ou **Lista**. Todos comentam e apoiam (**Também quero**).",
+            "Veja as sugestões em **Cartões**, **Por situação** (uma coluna por situação, como um Kanban) ou **Lista**. Todos comentam e apoiam (**Também quero**).",
             "Filtre pelos atalhos do alto (**Pendentes** = ainda não feitas, Aprovada, **Concluída** = ajuste feito, **Não aprovada** = recusada...), pela aba, por **quem sugeriu** ou pela busca.",
             "O Dr. Victor muda a situação, responde e arquiva. Quem sugeriu e quem apoiou recebem o aviso no sino."
           ],
           img: "sugestoes",
-          marcas: ["Nova sugestão.", "Ver em Cartões, Kanban ou Lista.", "Atalhos por situação (Pendentes = ainda não feitas).", "Quem sugeriu (cada colaborador ou só as minhas)."]
+          marcas: ["Nova sugestão.", "Ver em Cartões, Por situação ou Lista.", "Atalhos por situação (Pendentes = ainda não feitas).", "Quem sugeriu (cada colaborador ou só as minhas)."]
         },
         { id: "atualizacoes", titulo: "Atualizações do SAGA: o que mudou no sistema",
           quando: "Para saber o que mudou no SAGA, dia a dia, em linguagem simples.",
@@ -1417,7 +1528,7 @@ window.SAGA_MANUAL = {
           quando: "Quem pede: precisa de telefone ou endereço do cliente/parente. Quem atende (Administrativo): faz a consulta.",
           passos: [
             "**Pedir**: na ficha > Localização > [[Pedir busca]], escolha o cliente e/ou os parentes e a fonte.",
-            "**Atender**: em **Pedidos de busca** > **Para atender**, pegue o pedido (A fazer > Em andamento), faça a consulta e clique em [[Ler consulta (PDF ou print)]]: solte o PDF ou cole os prints da tela (Win+Shift+S e depois Ctrl+V; vários de uma vez) e clique em [[Ler]]. Só as informações lidas vão para o pedido: o PDF e os prints não são guardados. Também dá para soltar o PDF ou as imagens em cima do cartão do pedido.",
+            "**Atender**: em **Pedidos de busca** > **Para atender**, pegue o pedido (A fazer > Em andamento), faça a consulta e clique em [[Ler consulta (PDF ou captura de tela)]]: solte o PDF ou cole os prints da tela (Win+Shift+S e depois Ctrl+V; vários de uma vez) e clique em [[Ler]]. Só as informações lidas vão para o pedido: o PDF e os prints não são guardados. Também dá para soltar o PDF ou as imagens em cima do cartão do pedido.",
             "Devolva **pronto** ou **não encontrado** (com o motivo).",
             "**Conferir**: quem pediu recebe o aviso no sino, abre a ficha na Localização, confere e grava. Veio errado? **Devolver**."
           ],
@@ -1431,16 +1542,29 @@ window.SAGA_MANUAL = {
             "**Atualizações de teses**: novidades de cada tese (julgamentos, mudanças), em Blog, Linha do tempo, Por tese ou Lista.",
             "**Prateleira de produtos**: os produtos jurídicos que o escritório oferece, em **Cartões**, **Lista** ou **Kanban** (por situação), com filtros por situação, área do direito, **esfera** (federal, estadual, municipal) e **pessoa** (física ou empresa). Clique no produto para abrir a pasta: resumo, quem tem direito, documentos, fundamento, **explicação completa**, **público da tese**, **vídeos, áudios e links** (abrem em outra aba) e os arquivos.",
             "**Público da tese** (no cartão da tese, botão [[Editar público]] ao lado do público, ou em [[Editar]] do produto; vale também para as teses já criadas): corrija ou marque a esfera, pessoa física ou empresa, a situação (ativo, aposentado, pensionista), os órgãos, cargos e UFs, os anos de ingresso e de aposentadoria, \"aposentado há menos de N anos\", a idade, o que a pessoa precisa ter (precatório, dívida com o fisco...), quem não pode, o prazo e onde achar. Vídeo grande ou do NotebookLM entra por link do Google Drive ou do YouTube em [[+ Adicionar vídeo ou link]].",
-            "**Radar de oportunidades**: teses que podem render ações novas.",
+            "**Radar de oportunidades**: julgamentos e normas que podem render ações novas (veja a parte seguinte).",
             "[[Mostrar gráficos]] (nas três abas): barras e meses que resumem o que está na tela; clicar numa barra filtra por ela (clicar de novo tira o filtro). A escolha de mostrar ou esconder fica neste navegador.",
             "Cada produto tem a **Classificação** (viabilidade, ticket e escalável: menus que o administrador organiza em [[Organizar opções]]) e, quando houver, a **Página do site**, a **Página 3Pj** e a **Pasta no Google Drive** com os materiais (áudio, vídeo, mapa mental, slides, resumo e versão para WhatsApp). Os links do Drive só abrem para quem tem acesso à pasta no Drive.",
             "Clique numa tese da Prateleira para abrir o **cartão** dela: resumo em destaque e o texto à esquerda; à direita o **prazo** (amarelo), **quem não pode** (vermelho), o público, os vídeos e os **anexos** ([[+ Anexar documento]] ou arrastar). Em [[Editar]] há a **cor da tese**, usada também para achar os aptos na Base de dados.",
-            "[[Achar clientes para uma tese]]: escolha a tese e o SAGA abre **Clientes por perfil** com os clientes do Jurídico que ainda não têm essa tese e, quando o produto tem o público preenchido, já com a situação, o órgão, o cargo, a UF, os anos e a idade aplicados. O mesmo botão aparece na tese escolhida no Blog, em cada cartão do \"Por tese\", na leitura de uma atualização e na pasta do produto.",
+            "[[Encontrar clientes para uma tese]]: escolha a tese e o SAGA abre **Clientes por perfil** com os clientes do Jurídico que ainda não têm essa tese e, quando o produto tem o público preenchido, já com a situação, o órgão, o cargo, a UF, os anos e a idade aplicados. O mesmo botão aparece na tese escolhida no Blog, em cada cartão do \"Por tese\", na leitura de uma atualização e na pasta do produto.",
             "Quem pode publica com [[+ Nova atualização]]."
           ],
           img: "teses",
-          marcas: ["Atualizações de teses.", "Prateleira de produtos.", "Radar de oportunidades.", "Achar clientes para uma tese.", "Nova atualização."],
+          marcas: ["Atualizações de teses.", "Prateleira de produtos.", "Radar de oportunidades.", "Encontrar clientes para uma tese.", "Nova atualização."],
           dicas: ["Ctrl+clique no botão abre os clientes em outra aba, e a tela de Teses continua aberta."]
+        },
+        { id: "radar", titulo: "Radar de oportunidades",
+          quando: "Para acompanhar julgamentos (STF, STJ e outros tribunais), projetos e normas que podem render ações novas ou exigir atenção do escritório.",
+          passos: [
+            "Em **Teses e oportunidades**, abra a aba **Radar de oportunidades**. O radar chega sozinho todo dia útil (o mesmo do e-mail \"Radar VMM\").",
+            "No alto, os números: **Já julgados**, **Ainda não julgados**, **Julgamento em 7 dias**, **Oportunidades positivas** e **Atenção (negativos)**. Clique num número para filtrar.",
+            "Situação: **Novos**, **Em análise**, **Incorporados**, **Descartados** ou **Todos** (com a quantidade).",
+            "Filtros: busca (tema, tribunal, assunto), **Julgamento** (já julgado, ainda não julgado, marcado, em andamento, norma), **Impacto**, **Tipo** (oportunidade, em observação, atenção), **Área**, **Tribunal ou órgão**, **Precedente qualificado** e a pílula **Reforma tributária**. [[Limpar filtros]] tira todos.",
+            "Embaixo da barra, os **atalhos de tribunal** (STF, STJ, outros tribunais, Câmara, Senado, Congresso, Receita...) com a quantidade de cada um: um clique filtra.",
+            "Em cada item: [[Fonte original]], [[Em análise]], [[Incorporar à prateleira]] (vira produto da Prateleira), [[Descartar]] (volta por [[Voltar para novos]]) e [[Editar]]. Clique no item para ler o resumo e os **fatos novos** dos radares seguintes.",
+            "Quem pode cria um item à mão em [[+ Novo item no radar]]."
+          ],
+          atencao: ["É material informativo: valide com o advogado antes de oferecer ao cliente. Só o administrador exclui um item."]
         },
         { id: "mapa", titulo: "Mapa dos servidores (só o administrador)",
           quando: "Para ver, mês a mês, o que aconteceu com os servidores federais, aposentados e pensionistas do Portal da Transparência (quem se aposentou, faleceu, ganhou pensão, teve abate-teto, PSS ou IR que parou) e achar as oportunidades, principalmente entre os clientes do SAGA.",
@@ -1491,14 +1615,26 @@ window.SAGA_MANUAL = {
           quando: "Para achar clientes de um perfil (ex.: servidores aposentados de um órgão) e oferecer uma tese que eles ainda não têm.",
           passos: [
             "Abra **Clientes por perfil**, ou venha de **Teses e oportunidades** pelo botão [[Achar clientes para esta tese]]: a tela já abre com os clientes do Jurídico que ainda não têm a tese, e um aviso no alto diz qual é o filtro.",
-            "Filtre por situação funcional, órgão, cargo, UF, idade, ano de ingresso e de aposentadoria.",
+            "Filtre por situação funcional, órgão, **cargo ou profissão**, UF, idade, ano de ingresso e de aposentadoria.",
+            "Situação, órgão, cargo, UF e teses são **menus de várias escolhas**: clique, digite para procurar dentro do menu (sem acento) e marque um ou vários; ao lado de cada opção aparece quantos clientes têm aquele valor. No cargo, o que você digitar e não estiver na lista também vale: clique em **+ Usar \"...\"** (procura por \"contém\"). [[Pronto]] fecha; [[Limpar]] tira as escolhas daquele menu.",
             "Use **Já tem a tese** e **Ainda não tem a tese** para achar quem pode receber a oferta. **Com perfil preenchido** ou **Todos os clientes**, e **Jurídico**, **Captação** ou os dois, mudam de onde vêm os clientes.",
             "Vindo de uma tese com **público** preenchido, o aviso do alto mostra o que foi aplicado; [[Tirar o público da tese]] volta aos filtros de antes. Só aparecem clientes com esses dados no perfil: quem está com o perfil vazio fica de fora.",
             "[[Ver sem esta tese]] tira o filtro da tese; [[Limpar filtros]] volta tudo ao começo.",
-            "[[Salvar em PDF]] para levar a lista."
+            "[[Salvar em PDF]] para levar a lista: só aparece para quem tem a autorização **Exporta listas de clientes** (peça ao Dr. Victor). No PDF o CPF sai com asteriscos e cada exportação fica no Registro de atividades (seção Exportação).",
+            "O mesmo menu de várias escolhas aparece no [[Editar público]] da tese (Teses e oportunidades), para Órgãos, Cargos e UFs."
           ],
           img: "clientes_perfil",
           marcas: ["Aviso: de qual tese são os clientes mostrados.", "Ainda não tem a tese.", "Jurídico, Captação ou os dois.", "Salvar em PDF."]
+        },
+        { id: "perfil_menu", titulo: "Clientes por perfil: escolher vários cargos de uma vez",
+          quando: "Para achar, numa busca só, clientes de cargos parecidos (ex.: todos os técnicos).",
+          passos: [
+            "Clique no menu **Cargo ou profissão**. Digite parte do nome (ex.: tecnico) para filtrar a lista.",
+            "Marque os que quer. O botão do menu passa a mostrar o que está escolhido e a contagem de filtros sobe.",
+            "Não achou na lista? **+ Usar \"...\"** usa o que você digitou (procura por \"contém\")."
+          ],
+          img: "perfil_menu_varios",
+          marcas: ["O menu mostra o que está escolhido.", "Procurar dentro do menu.", "Vários marcados, com quantos clientes cada um."]
         },
         { id: "editorpdf", titulo: "Editor de PDF: escolher o que fazer (cartões)",
           quando: "Para juntar, separar, tirar ou girar páginas, numerar, tapar dado sigiloso, comprimir, transformar Word ou fotos do celular em PDF e PDF em imagem. Use SEMPRE este editor em vez de sites de PDF da internet (LGPD): o arquivo não sai do computador.",
@@ -1566,7 +1702,7 @@ window.SAGA_MANUAL = {
             "Clique em [[Conectar]]: abre o SAGA. Entre com o SEU e-mail e senha (ou Google). A página mostra \"Você está conectando o Claude como: seu nome\"; confira e clique em [[Autorizar]].",
             "Pronto: numa conversa, peça, por exemplo, \"No SAGA, quais são minhas tarefas de hoje?\". Antes de mudar qualquer coisa, o Claude diz o que vai mudar e espera o seu OK.",
             "Ferramentas novas (novembro): **contexto do processo** (tudo o que o SAGA sabe de um processo numa leitura só: resumo do agente e se está em dia, intimações, andamentos do CNJ, comentários, tarefas, documentos, cálculo e petições com a Renata); **autos para baixar** (a fila da tela Autos para baixar: ver, pegar, marcar baixado ou dispensar); **leituras dos documentos** (o que o SAGA já leu dos documentos da pasta do cliente, com de onde veio cada dado do cálculo do PSS, sem CPF; o que ainda não foi lido se lê na tela); **relatório do cliente** (quando foi o último relatório, pedir, preparar e registrar o envio); **disparo de e-mail** (pôr cliente na fila da Captação, com prévia); **prêmio da Captação** e **validar para o prêmio**.",
-            "As ferramentas das agentes (triagem, petições da Renata, revisão da Luísa, recados) só funcionam com o login delas.",
+            "As ferramentas das agentes (triagem, petições da Renata, recados) só funcionam com o login delas.",
             "**Guardar um documento da conversa na pasta do cliente**: diga, por exemplo, \"guarde este contracheque na pasta Contracheques do cliente VMM-01234\". O Claude confirma e manda um **link do SAGA**: toque nele, entre com o seu login se pedir e clique em [[Escolher arquivo]] (no celular: galeria, câmera ou arquivos; no computador: escolha ou arraste). O arquivo vai do seu aparelho direto para a ficha, na pasta escolhida (dá para trocar a pasta na própria página), até 50 MB por arquivo, vários de uma vez. Depois diga ao Claude \"enviei\": ele confere se chegou. O link vale 24 h e só para você."
           ],
           atencao: ["O Claude age COMO VOCÊ: só vê e só muda o que você já vê e muda na tela. Colaborador não apaga nada (só o administrador, e sempre com o OK dele na conversa).", "Tudo o que o Claude consulta ou muda fica no Registro de atividades com o seu nome (módulo \"SAGA no Claude\"), com o antes e o depois.", "Apareceu \"Seu usuário não tem a permissão do conector\"? Peça ao administrador (Painel de permissões > SAGA no Claude)."],
@@ -1681,7 +1817,7 @@ window.SAGA_MANUAL = {
           ],
           img: "colaboradores",
           marcas: ["Convidar colaborador.", "Equipe e convites.", "Controle de acesso."],
-          atencao: ["Quem sai do escritório: suspenda o acesso no mesmo dia."]
+          atencao: ["Quem sai do escritório: suspenda o acesso no mesmo dia.", "Quem foi desligado não aparece mais para escolher em nenhum menu (responsável, compartilhar, @ do Chat, membros, filtros de atribuir). O que a pessoa já escreveu ou fez continua com o nome dela, marcado **(saiu)**; tarefa antiga dela não troca de dono sozinha: fica com ela até alguém escolher outra pessoa."]
         },
         { id: "permissoes", titulo: "Permissões",
           quando: "Para liberar ou tirar o acesso a uma tela ou a uma ação.",
@@ -1689,6 +1825,7 @@ window.SAGA_MANUAL = {
             "Abra **Painel de permissões** (Configurações).",
             "**Por Colaborador**: tudo o que uma pessoa pode. **Por Módulo**: quem pode cada coisa (ex.: Pedidos de busca > Editar). **Perfis**: o pacote de cada perfil (Jurídico, Captação, Administrativo, Marketing...).",
             "Exemplos: atender pedidos de busca, aprovar artes do Marketing, responder sugestões, atender clientes na agenda, usar o SAGA no Claude, **Petições e cálculos** (fazer petição e o cálculo do PSS: Jurídico e Estagiário), **Aprova o trabalho dos agentes** (tela Para aprovar) e **Validar para o prêmio**.",
+            "**Exporta listas de clientes** (chavinha da Lista): sem ela, os botões de exportar lista de clientes (Excel da planilha do Jurídico e da Captação, PDF de Clientes por perfil) não aparecem. Cada exportação e cada impressão de cartas e etiquetas fica no **Registro de atividades** (seção Exportação), só com a quantidade, as colunas e os filtros.",
             "**Acesso total às tarefas** e **Acesso total às intimações** (chavinhas da Lista): a pessoa vê e trata TODAS as tarefas (inclusive as particulares) e todas as intimações, como o administrador, menos apagar."
           ],
           img: "permissoes",
@@ -1827,6 +1964,40 @@ window.SAGA_MANUAL = {
             "Abra **Configurações > Armazenamento**. Duas barras, como no iPhone: o **banco** (dados, por grupo de tabelas) e os **arquivos** (por tipo e por lugar, com a quantidade), cada uma com o espaço livre até o limite do plano.",
             "[[Atualizar agora]] lê de novo (com a aba aberta, lê sozinho a cada minuto).",
             "Os limites do plano ficam na mesma tela (o escritório está no plano **Pro**: 8 GB de banco e 100 GB de arquivos). Aviso colorido a 70% e 90%; acima de 80%, aviso no sino uma vez por dia."
+          ]
+        }
+      ]
+    },
+    { id: "fluxogramas", titulo: "Fluxogramas", quem: "Todos (desenhar: administrador e quem tiver a permissão)",
+      resumo: "Quadro para desenhar o passo a passo do escritório com caixas, decisões e setas: cada fluxo guarda as versões e sai em PNG ou PDF.",
+      secoes: [
+        { id: "lista", titulo: "Ver e procurar os fluxogramas",
+          quando: "Para consultar como um trabalho do escritório é feito, passo a passo.",
+          passos: [
+            "Abra **Gestão > Fluxogramas**. Cada cartão mostra o desenho em miniatura, o nome, a tese (se houver) e se está **Publicado** ou em **Rascunho**.",
+            "Procure pelo nome ou pela descrição (sem precisar de acento) e filtre por situação e por tese. [[Limpar filtros]] volta tudo; a tela lembra os filtros quando você volta a ela.",
+            "Clique no cartão para abrir. Ctrl+clique abre numa aba nova.",
+            "Todos veem os fluxogramas **publicados**. O rascunho só aparece para quem o criou e para o administrador."
+          ],
+          img: "fluxogramas_lista",
+          dicas: ["No celular o fluxograma abre só para ver (arraste para andar e use dois dedos para aproximar)."]
+        },
+        { id: "editor", titulo: "Desenhar e salvar um fluxograma",
+          quando: "Para criar ou mudar um fluxograma (administrador e quem tem a permissão Fluxogramas > Editar).",
+          passos: [
+            "[[+ Novo fluxograma]]: comece em branco ou a partir de uma cópia de outro.",
+            "Na barra de cima: **Caixa**, **Decisão** (losango), **Início/fim** e **Texto**. A forma entra no meio da tela; arraste para o lugar.",
+            "Para ligar: passe o mouse na caixa, puxe uma das bolinhas até a outra caixa. A seta acompanha quando as caixas mudam de lugar. Na seta que sai de uma decisão, escolha **Sim** ou **Não** no painel da direita.",
+            "Clique numa caixa para escrever o texto e trocar a cor no painel da direita. O canto de baixo muda o tamanho. Shift+clique escolhe várias; Shift+arrastar no fundo marca uma área.",
+            "Roda do mouse aproxima e afasta; arrastar o fundo anda pelo quadro; [[Ajustar]] mostra o desenho inteiro.",
+            "Atalhos: Ctrl+Z desfaz, Ctrl+Y refaz, Ctrl+C / Ctrl+V copia e cola, Ctrl+D duplica, Delete tira, setas movem (Shift: passos maiores), Ctrl+S salva.",
+            "[[Salvar]] guarda uma versão nova; [[Publicar]] deixa o fluxograma à vista de todos. [[Versões]] mostra as anteriores e abre qualquer uma.",
+            "[[Exportar]]: **Imagem PNG** baixa o desenho e **PDF** sai no papel do escritório. [[Voltar a rascunho]] tira da vista de todos sem apagar."
+          ],
+          img: "fluxogramas_editor",
+          atencao: [
+            "Se outra pessoa salvou o mesmo fluxograma depois que você abriu, o SAGA não deixa sobrescrever: abra de novo e refaça a mudança.",
+            "Tirar um fluxograma da lista é só com o administrador, e nada se apaga: ele pode voltar."
           ]
         }
       ]

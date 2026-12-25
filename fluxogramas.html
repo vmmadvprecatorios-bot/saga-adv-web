@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="saga_guard.js?v=202612250832"></script>
+<meta charset="UTF-8">
+<!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="application-name" content="SAGA">
+<meta name="apple-mobile-web-app-title" content="SAGA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VMMADV | Fluxogramas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy-2) 50%,var(--navy-3));color:var(--text);font-family:Montserrat,Arial,sans-serif;overflow-x:hidden}
+.app{display:flex;position:relative;z-index:1}
+.content{flex:1;padding:27px 28px 42px;min-width:0;min-height:calc(100vh - 64px)}
+.overlay{display:none}.overlay.aberto{display:block}
+/* ===== Fluxogramas (25/12/2026, T37 etapa 1; bloco 687) ===== */
+#fxTela [hidden]{display:none!important}
+.fx-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:var(--saga-espaco-blocos,14px)}
+.fx-cab h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
+.fx-cab p{color:var(--muted);font-size:12px;margin-top:4px;max-width:86ch;line-height:1.5}
+.fx-acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fx-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.fx-ent{height:36px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel-solid);padding:0 11px;font-size:12.5px;outline:0;flex:1;min-width:220px}
+.fx-sel{height:36px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel-solid);padding:0 8px;font-size:12.5px;max-width:240px}
+.fx-ent:focus,.fx-sel:focus{border-color:var(--gold)}
+.fx-resumo{font-size:11.5px;color:var(--muted);margin:2px 2px 10px}
+.fx-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--saga-espaco-blocos,14px)}
+.fx-cartao{display:flex;flex-direction:column;border:1px solid var(--border-soft);border-radius:14px;background:var(--panel);overflow:hidden;cursor:pointer;text-align:left;transition:border-color .26s cubic-bezier(.22,.78,.25,1)}
+.fx-cartao:hover,.fx-cartao:focus-visible{border-color:color-mix(in srgb,var(--gold) 50%,var(--border-soft));outline:0}
+.fx-mini{height:150px;background:var(--panel-solid);border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center}
+.fx-mini svg{width:100%;height:100%}
+.fx-cartao-corpo{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fx-cartao-corpo b{font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.fx-cartao-corpo small{font-size:11.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.fx-selos{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.fx-selo{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--border-soft);white-space:nowrap;font-weight:500}
+.fx-selo::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--fx-c,var(--muted))}
+.fx-s-publicado{--fx-c:var(--success,#16a34a)}.fx-s-rascunho{--fx-c:var(--warning,#d9a400)}.fx-s-modelo{--fx-c:var(--gold)}.fx-s-tirado{--fx-c:var(--danger,#e5484d)}
+.vazio{padding:36px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6;border:1px dashed var(--border-soft);border-radius:14px}
+.vazio b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+.erro-caixa{padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--danger,#e5484d) 55%,transparent);background:color-mix(in srgb,var(--danger,#e5484d) 9%,transparent);font-size:12.5px;line-height:1.55;margin-bottom:12px}
+.erro-caixa b{display:block;margin-bottom:3px}
+/* Editor */
+.content.fx-modo-editor{padding:14px 16px 16px}
+.fx-ed{display:flex;flex-direction:column;height:calc(100vh - 64px - 30px);min-height:460px;border:1px solid var(--border-soft);border-radius:14px;background:var(--panel);overflow:hidden}
+.fx-ed-topo{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border-soft);flex-wrap:wrap}
+.fx-ed-titulo{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;line-height:1.15;margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.fx-ed-titulo small{font-family:Montserrat,Arial,sans-serif;font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+.fx-ferr{display:flex;align-items:center;gap:3px;padding:6px 8px;border-bottom:1px solid var(--border-soft);flex-wrap:wrap;background:color-mix(in srgb,var(--panel-solid) 60%,transparent)}
+.fx-sep{width:1px;height:20px;background:var(--border-soft);margin:0 4px}
+.fx-cores{display:flex;gap:4px;align-items:center}
+.fx-cor{width:20px;height:20px;border-radius:50%;border:2px solid var(--panel-solid);cursor:pointer;flex:0 0 auto}
+.fx-cor.active{outline:2px solid var(--gold);outline-offset:1px}
+.fx-zoom{font-size:11.5px;color:var(--muted);min-width:44px;text-align:center;font-variant-numeric:lining-nums tabular-nums}
+.fx-area{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0}
+.fx-area.sem-lado{grid-template-columns:minmax(0,1fr)}
+.fx-cv{position:relative;min-width:0;min-height:0;overflow:hidden}
+svg.fx-svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+ background:radial-gradient(circle,color-mix(in srgb,var(--muted) 30%,transparent) 1px,transparent 1.2px) 0 0/20px 20px}
+svg.fx-svg.ligando{cursor:crosshair}
+.fx-no text{font-size:13px;fill:var(--text);pointer-events:none;font-weight:600;font-family:Montserrat,Arial,sans-serif}
+.fx-no .fx-f{stroke-width:1.6}
+.fx-no.sel .fx-f{stroke:var(--gold)!important;stroke-width:2.8}
+.fx-no{cursor:move}
+.fx-ro .fx-no{cursor:default}
+.fx-lig path.fx-l{fill:none;stroke:var(--muted);stroke-width:1.8}
+.fx-lig.sel path.fx-l{stroke:var(--gold);stroke-width:2.6}
+.fx-lig .fx-toque{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+.fx-lig text{font-size:12px;fill:var(--text);font-weight:700;paint-order:stroke;stroke:var(--panel-solid);stroke-width:4px;pointer-events:none;font-family:Montserrat,Arial,sans-serif}
+.fx-alca{fill:var(--panel-solid);stroke:var(--gold);stroke-width:1.6;cursor:crosshair}
+.fx-alca:hover{fill:var(--gold)}
+.fx-tam{fill:var(--gold);cursor:nwse-resize}
+.fx-retang{fill:color-mix(in srgb,var(--gold) 10%,transparent);stroke:var(--gold);stroke-dasharray:4 3}
+.fx-temp{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:5 4}
+.fx-lado{border-left:1px solid var(--border-soft);padding:12px;overflow-y:auto;font-size:12.5px;line-height:1.5;min-height:0}
+.fx-lado h3{font-size:12.5px;font-weight:600;margin-bottom:6px}
+.fx-lado label{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;margin:10px 0 4px}
+.fx-lado input[type=text],.fx-lado textarea,.fx-lado select{width:100%;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel-solid);padding:7px 9px;font-size:13px;outline:0}
+.fx-lado textarea{min-height:76px;resize:vertical;line-height:1.45}
+.fx-lado :is(input,textarea,select):focus{border-color:var(--gold)}
+.fx-lado .fx-dica{color:var(--muted);font-size:11.5px;margin-top:8px}
+.fx-lado ul{padding-left:18px;color:var(--muted);font-size:11.5px}
+.fx-lado .fx-lin{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fx-estado{display:flex;gap:14px;flex-wrap:wrap;padding:5px 10px;border-top:1px solid var(--border-soft);font-size:11px;color:var(--muted)}
+.fx-estado .sujo{color:color-mix(in srgb,var(--warning,#d9a400) 70%,var(--text))}
+.fx-aviso-ro{padding:6px 10px;font-size:11.5px;border-bottom:1px solid var(--border-soft);color:var(--muted)}
+.fx-menu{position:relative;display:inline-block}
+.fx-menu-lista{position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:210px;padding:5px;border-radius:12px;border:1px solid var(--border);background:var(--panel-solid);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.fx-menu-lista button{text-align:left;padding:8px 10px;border-radius:8px;font-size:12.5px}
+.fx-menu-lista button:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.fx-menu-lista .perigo{color:var(--danger,#e5484d)}
+/* Janela */
+.mo{position:fixed;inset:0;z-index:2500;display:flex;align-items:safe center;justify-content:center;padding:18px;background:rgba(6,10,20,.6);backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s cubic-bezier(.22,.78,.25,1),visibility 0s linear .26s;overflow-y:auto}
+.mo.aberto{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .26s cubic-bezier(.22,.78,.25,1),visibility 0s}
+html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
+.md{width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;border-radius:18px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);transform:translateY(10px) scale(.985);transition:transform .34s cubic-bezier(.22,.78,.25,1)}
+.mo.aberto .md{transform:none}
+.md-cab{padding:16px 18px 10px;border-bottom:1px solid var(--border-soft)}
+.md-cab h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;line-height:1.2}
+.md-cab p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.md-corpo{padding:14px 18px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+.md-campo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.md-campo label{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.md-campo input,.md-campo select{height:38px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:0 10px;font-size:13px;outline:0;width:100%}
+.md-campo textarea{min-height:70px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:9px 10px;font-size:12.5px;outline:0;resize:vertical;width:100%}
+.md-campo :is(input,select,textarea):focus{border-color:var(--gold)}
+.md-erro{color:var(--danger,#e5484d);font-size:12px;min-height:16px}
+.md-rod{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:10px 18px 16px;border-top:1px solid var(--border-soft)}
+.md-rod .esq{margin-right:auto}
+.fx-ver{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border-soft);font-size:12.5px}
+.fx-ver:first-child{border-top:0}
+.fx-ver div{flex:1;min-width:0}
+.fx-ver small{display:block;color:var(--muted);font-size:11px}
+.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 14px;border-radius:11px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);font-size:12px;max-width:360px}
+.toast.error{border-color:color-mix(in srgb,#e5484d 60%,var(--border))}
+@media(max-width:899px){
+  .fx-area{grid-template-columns:minmax(0,1fr)}
+  .fx-lado{display:none}
+  .fx-ed{height:calc(100vh - 64px - 24px)}
+}
+@media(max-width:760px){
+  .content{padding:18px 14px 34px}.content.fx-modo-editor{padding:8px}
+  .fx-cab h1{font-size:27px}
+  .fx-ent{min-width:0;width:100%;flex-basis:100%}.fx-sel{flex:1 1 calc(50% - 4px);max-width:none;min-width:0}
+}
+</style>
+<link rel="stylesheet" href="saga_tema.css?v=202612250832">
+</head>
+<body data-theme="dark">
+<header class="topbar" id="topbarSaga"></header>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+<div class="sidebar" id="sidebarSaga"></div>
+<main class="content" id="fxTela">
+  <section id="fxLista" hidden>
+    <div class="fx-cab">
+      <div>
+        <h1>Fluxogramas</h1>
+        <p>Os fluxos de trabalho do escritório desenhados em caixas, decisões e setas. Todos veem os publicados; o rascunho fica só com quem está fazendo. Não ponha nome nem CPF de cliente: fluxograma é de procedimento.</p>
+      </div>
+      <div class="fx-acoes"><button class="btn btn-ouro" type="button" id="fxNovo" hidden>+ Novo fluxograma</button></div>
+    </div>
+    <div class="fx-barra">
+      <input class="fx-ent" id="fxBusca" type="search" autocomplete="off" placeholder="Buscar pelo nome ou pela descrição" aria-label="Buscar">
+      <select class="fx-sel" id="fxSit" aria-label="Situação"><option value="">Todos</option><option value="publicado">Publicados</option><option value="rascunho">Rascunhos</option><option value="modelo">Modelos</option></select>
+      <select class="fx-sel" id="fxTese" aria-label="Tese"><option value="">Todas as teses</option></select>
+      <select class="fx-sel" id="fxTirados" aria-label="Tirados da lista" hidden><option value="">Na lista</option><option value="1">Tirados da lista</option></select>
+      <button class="btn" type="button" id="fxLimpar">Limpar filtros</button>
+    </div>
+    <div class="fx-resumo" id="fxResumo">Carregando…</div>
+    <div id="fxErro"></div>
+    <div id="fxGrade"></div>
+    <div id="fxPag"></div>
+  </section>
+  <section id="fxEditor" hidden></section>
+</main>
+</div>
+<div class="mo" id="fxJanela" role="dialog" aria-modal="true" aria-labelledby="fxJTitulo" data-saga-movimento-proprio><div class="md" id="fxJCaixa"></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="vendor/supabase-js-2.118.0.js"></script>
+<script>
+var SUPABASE_URL='https://fmoskdxgjulagedzjxxk.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtb3NrZHhnanVsYWdlZHpqeHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NzIyOTEsImV4cCI6MjA5NzQ0ODI5MX0.HstSu8-hw9GC7k3wZPhybYi-gA3W4bmQpeeVcoGqYq8';
+var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window._sb=_sb;
+</script>
+<script src="saga_ui.js?v=202612250832"></script>
+<script src="saga_paginacao.js?v=202612250832"></script>
+<script src="saga_pdf.js?v=202612250832"></script>
+<script src="saga_fluxogramas.js?v=202612250832"></script>
+</body>
+</html>

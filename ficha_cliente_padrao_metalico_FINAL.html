@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612250557"></script>
+<script src="saga_guard.js?v=202612250832"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -134,6 +134,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus
 .checklist-menu button,.checklist-mais,.checklist-item-acoes button,.checklist-editor button{padding:5px 7px;border:1px solid var(--border-soft);border-radius:7px;color:var(--muted);background:var(--panel);font:inherit;font-size:11px;cursor:pointer;transition:transform .15s,color .15s}.checklist-menu button:hover,.checklist-item-acoes button:hover{color:var(--gold)}.checklist-menu button:active,.checklist-mais:active,.checklist-item-acoes button:active,.checklist-editor button:active{transform:scale(.92)}
 .checklist-menu button:disabled,.checklist-item-acoes button:disabled{opacity:.35;cursor:default}.checklist-item-acoes{display:flex;gap:3px;opacity:0;flex:0 0 auto;transition:opacity .15s}.checklist-item:hover .checklist-item-acoes,.checklist-item:focus-within .checklist-item-acoes{opacity:1}.checklist-editor{display:flex;gap:4px;min-width:0;align-items:center;text-decoration:none}.checklist-editor input{width:100%;min-width:0;border:1px solid var(--gold);border-radius:7px;padding:6px;background:var(--panel-solid);color:var(--text);font:inherit;box-sizing:border-box}.checklist-editor button{flex:0 0 auto}
 .checklist-item{min-width:0;box-sizing:border-box}#checklistDesfazerArea{position:fixed;z-index:2100;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;max-width:calc(100vw - 32px)}.checklist-desfazer{display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--panel-solid);color:var(--text);box-shadow:var(--shadow);font-size:12px}.checklist-desfazer button{color:var(--gold);font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}.checklist-desfazer button:active{scale:.95}
+/* T82: tiradas da lista (só o administrador) e aviso da trava */
+.checklist-aviso-trava{margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--warning);border-radius:8px;background:color-mix(in srgb,var(--warning) 9%,transparent);color:var(--text);font-size:11.5px}
+.checklist-tiradas{margin-top:12px}.checklist-tiradas-btn{color:var(--muted);font:inherit;font-size:11px;cursor:pointer}.checklist-tiradas-btn:hover{color:var(--gold)}
+.checklist-tiradas-lista{display:flex;flex-direction:column;gap:6px;margin-top:8px}.checklist-tirada{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 10px;border:1px dashed var(--border-soft);border-radius:9px;font-size:11.5px;color:var(--muted)}
+.checklist-tirada>span{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}.checklist-tirada small{font-size:10.5px}.checklist-tirada button{flex:0 0 auto;padding:5px 9px;border-radius:999px;color:var(--gold);font:inherit;font-size:11px;cursor:pointer}
 @keyframes checklistMola{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
 @media(hover:none),(max-width:600px){.checklist-item-acoes{opacity:1}.checklist-item{flex-wrap:wrap}.checklist-item-acoes{margin-left:auto}.checklist-texto{flex-basis:calc(100% - 30px)}.checklist-item-acoes button{min-width:28px;min-height:28px}}
 @media (min-resolution:100000dppx){.checklist-menu{animation:none}}
@@ -502,27 +507,27 @@ span.ps-origem-btn{cursor:default}
 }
 </style>
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612250557"></script>
-<script src="saga_paginacao.js?v=202612250557"></script>
-<script src="saga_fichas.js?v=202612250557"></script>
-<script src="saga_teses.js?v=202612250557"></script>
-<script src="saga_mencoes.js?v=202612250557"></script>
-<script src="saga_texto.js?v=202612250557"></script>
-<script src="saga_partes.js?v=202612250557"></script>
-<script src="saga_etiquetas.js?v=202612250557"></script>
-<script src="saga_origem.js?v=202612250557"></script>
-<script src="saga_planilha.js?v=202612250557"></script>
-<script src="saga_recursos.js?v=202612250557"></script>
-<script src="saga_andamentos.js?v=202612250557"></script>
-<script src="saga_tribunais.js?v=202612250557"></script>
-<script src="saga_atendimentos.js?v=202612250557"></script>
-<script src="saga_pagamentos.js?v=202612250557"></script>
-<script src="saga_disparos.js?v=202612250557"></script>
-<script src="saga_relatorios.js?v=202612250557"></script>
-<script src="saga_timbrado.js?v=202612250557"></script>
-<script src="saga_peticoes.js?v=202612250557"></script>
-<script src="saga_visor.js?v=202612250557"></script>
-<link rel="stylesheet" href="saga_tema.css?v=202612250557">
+<script src="saga_ui.js?v=202612250832"></script>
+<script src="saga_paginacao.js?v=202612250832"></script>
+<script src="saga_fichas.js?v=202612250832"></script>
+<script src="saga_teses.js?v=202612250832"></script>
+<script src="saga_mencoes.js?v=202612250832"></script>
+<script src="saga_texto.js?v=202612250832"></script>
+<script src="saga_partes.js?v=202612250832"></script>
+<script src="saga_etiquetas.js?v=202612250832"></script>
+<script src="saga_origem.js?v=202612250832"></script>
+<script src="saga_planilha.js?v=202612250832"></script>
+<script src="saga_recursos.js?v=202612250832"></script>
+<script src="saga_andamentos.js?v=202612250832"></script>
+<script src="saga_tribunais.js?v=202612250832"></script>
+<script src="saga_atendimentos.js?v=202612250832"></script>
+<script src="saga_pagamentos.js?v=202612250832"></script>
+<script src="saga_disparos.js?v=202612250832"></script>
+<script src="saga_relatorios.js?v=202612250832"></script>
+<script src="saga_timbrado.js?v=202612250832"></script>
+<script src="saga_peticoes.js?v=202612250832"></script>
+<script src="saga_visor.js?v=202612250832"></script>
+<link rel="stylesheet" href="saga_tema.css?v=202612250832">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -1318,6 +1323,20 @@ function renderProcessData(){
 }
 let checklistsSalvando=false;
 function podeEditarChecklists(){return perms.pessoasEditar===true&&perms.processosEditar!==false&&state.travaJur!==true&&!checklistsSalvando;}
+/* T82: listas e itens tirados da lista ficam guardados (ativo:false); só o administrador tira e volta. */
+const clAtivo=x=>x&&x.ativo!==false;
+const clPodeTirar=()=>!!(window.sagaPodeApagar&&sagaPodeApagar());
+function clNomeEu(){return (state.usuario&&(state.usuario.nome||state.usuario.nome_completo))||'';}
+/* movimento do sistema ao trocar de lugar (FLIP): o bloco desliza da posição antiga para a nova */
+function clGuardarPosicoes(){const m=new Map();document.querySelectorAll('#checklistList [data-checklist-id],#checklistList [data-checklist-item-id]').forEach(el=>m.set((el.dataset.checklistItemId?'i:':'l:')+(el.dataset.checklistItemId||el.dataset.checklistId),el.getBoundingClientRect().top));return m;}
+function clDeslizar(m){
+  if(!m||localStorage.getItem('saga-movimento')==='reduzido')return;
+  document.querySelectorAll('#checklistList [data-checklist-id],#checklistList [data-checklist-item-id]').forEach(el=>{
+    const k=(el.dataset.checklistItemId?'i:':'l:')+(el.dataset.checklistItemId||el.dataset.checklistId);
+    if(!m.has(k))return;const d=m.get(k)-el.getBoundingClientRect().top;
+    if(Math.abs(d)>1)el.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.22,.78,.25,1)'});
+  });
+}
 /* TRAVA DO JURÍDICO (02/12/2026, bloco 504): processo na fase Jurídico só é alterado pelo administrador e por quem tem
    processos.editar_juridico; os outros veem só para ler (comentar, pedir relatório, pôr documento e as próprias tarefas
    continuam). O banco recusa de qualquer jeito; aqui a tela só esconde os botões e mostra o aviso. */
@@ -1350,10 +1369,12 @@ async function alterarChecklists(ctx,alterar){
   if(!processo||!podeEditarChecklists())return false;
   const antes=JSON.parse(JSON.stringify(processo.checklists));
   checklistsSalvando=true;
+  let salvo=false;
   try{
     alterar(processo);
     renderChecklists();
-    const salvo=await salvarChecklistsDaPessoa(processo);
+    if(state.clPosicoes){clDeslizar(state.clPosicoes);state.clPosicoes=null;state.clAnimAte=performance.now()+340;}
+    salvo=await salvarChecklistsDaPessoa(processo);
     if(!salvo)processo.checklists=antes;
     return salvo;
   }catch(erro){
@@ -1361,6 +1382,9 @@ async function alterarChecklists(ctx,alterar){
     showToast('Não foi possível salvar as listas de verificação desta pessoa.','error');
     return false;
   }finally{
+    /* deixa o deslize terminar antes de redesenhar (regra de 08/11: redesenhar só depois do movimento) */
+    const falta=salvo&&state.clAnimAte?state.clAnimAte-performance.now():0;
+    if(falta>0)await new Promise(r=>setTimeout(r,falta));
     checklistsSalvando=false;
     renderChecklists();
   }
@@ -1368,7 +1392,7 @@ async function alterarChecklists(ctx,alterar){
 function avisoDesfazerChecklist(ctx,listId,itemId,removido,posicao){
   const aviso=document.createElement('div');
   aviso.className='checklist-desfazer';aviso.setAttribute('role','status');
-  const texto=document.createElement('span');texto.textContent=itemId?'Item excluído.':'Lista de verificação excluída.';
+  const texto=document.createElement('span');texto.textContent=itemId?'Item tirado da lista.':'Lista de verificação tirada.';
   const botao=document.createElement('button');botao.type='button';botao.textContent='Desfazer';
   let area=document.getElementById('checklistDesfazerArea');
   if(!area){area=document.createElement('div');area.id='checklistDesfazerArea';document.body.appendChild(area);}
@@ -1379,11 +1403,12 @@ function avisoDesfazerChecklist(ctx,listId,itemId,removido,posicao){
     if(!processo){showToast('Volte à ficha de origem para desfazer.','warning');return;}
     if(!podeEditarChecklists())return;
     const lista=itemId?processo.checklists.find(l=>l.id===listId):null;
-    if(itemId&&!lista){showToast('Restaure a lista de verificação antes de desfazer a exclusão do item.','warning');return;}
+    if(itemId&&(!lista||!clAtivo(lista))){showToast('Volte a lista de verificação antes de voltar o item.','warning');return;}
     botao.disabled=true;clearTimeout(timer);
     const salvo=await alterarChecklists(ctx,p=>{
       const itens=itemId?p.checklists.find(l=>l.id===listId).itens:p.checklists;
-      if(!itens.some(i=>i.id===removido.id))itens.splice(Math.min(posicao,itens.length),0,JSON.parse(JSON.stringify(removido)));
+      const alvo=itens.find(i=>i.id===removido.id);
+      if(alvo){alvo.ativo=true;delete alvo.removido_em;delete alvo.removido_por;delete alvo.removido_por_id;}
     });
     if(salvo){aviso.remove();if(state.activeProcessId===ctx.processoId)animarEntradaChecklist(listId,itemId);}
     else{botao.disabled=false;setTimeout(()=>aviso.remove(),8000);}
@@ -1391,14 +1416,16 @@ function avisoDesfazerChecklist(ctx,listId,itemId,removido,posicao){
 }
 async function excluirChecklist(listId,itemId){
   if(!podeEditarChecklists())return;
+  if(!clPodeTirar()){showToast('Só o administrador tira listas e itens das listas de verificação.','warning');return;}
   const ctx=contextoChecklist(),processo=processoDoChecklist(ctx);
   const lista=processo?.checklists.find(l=>l.id===listId);
   const itens=itemId?lista?.itens:processo?.checklists;
   const posicao=itens?.findIndex(i=>i.id===(itemId||listId));
   if(posicao==null||posicao<0)return;
   const removido=JSON.parse(JSON.stringify(itens[posicao]));
-  const mensagem=itemId?'Excluir este item da lista de verificação?':'Excluir a lista de verificação "'+rotuloListaVerificacao(lista.nome)+'"? '+(lista.itens.length===1?'Será removido 1 item.':'Serão removidos '+lista.itens.length+' itens.');
-  if(!(await sagaConfirmar(itemId?'Excluir item':'Excluir lista de verificação',mensagem,'Excluir')))return;
+  const nAtivos=lista.itens.filter(clAtivo).length;
+  const mensagem=itemId?'Tirar este item da lista de verificação? Ele fica guardado em "Ver as tiradas da lista" e pode voltar.':'Tirar a lista de verificação "'+rotuloListaVerificacao(lista.nome)+'"? '+(nAtivos===1?'1 item sai junto.':nAtivos+' itens saem junto.')+' Ela fica guardada em "Ver as tiradas da lista" e pode voltar.';
+  if(!(await sagaConfirmar(itemId?'Tirar item da lista':'Tirar lista de verificação',mensagem,'Tirar da lista')))return;
   if(!podeEditarChecklists()||!processoDoChecklist(ctx)||state.activeProcessId!==ctx.processoId)return;
   const el=elementoChecklist(listId,itemId);
   // Bloqueia novos comandos durante a saída, antes de iniciar a gravação.
@@ -1409,9 +1436,8 @@ async function excluirChecklist(listId,itemId){
   }
   checklistsSalvando=false;
   const salvo=await alterarChecklists(ctx,p=>{
-    const alvo=itemId?p.checklists.find(l=>l.id===listId).itens:p.checklists;
-    const indice=alvo.findIndex(i=>i.id===(itemId||listId));
-    if(indice>=0)alvo.splice(indice,1);
+    const alvo=(itemId?p.checklists.find(l=>l.id===listId).itens:p.checklists).find(i=>i.id===(itemId||listId));
+    if(alvo){alvo.ativo=false;alvo.removido_em=new Date().toISOString();alvo.removido_por_id=state.usuario.internoId||null;alvo.removido_por=clNomeEu();}
   });
   if(salvo)avisoDesfazerChecklist(ctx,listId,itemId,removido,posicao);
 }
@@ -1446,7 +1472,7 @@ function editarTextoChecklist(listId,itemId){
 }
 function renderControlesChecklist(){
   const criar=document.getElementById('btnAddChecklist');
-  if(criar){criar.hidden=!perms.pessoasEditar||!getActiveProcess();criar.disabled=checklistsSalvando;}
+  if(criar){criar.hidden=!perms.pessoasEditar||state.travaJur===true||!getActiveProcess();criar.disabled=checklistsSalvando;}
   if(!perms.pessoasEditar)document.getElementById('dropdownModelos')?.classList.remove('aberto');
   document.querySelectorAll('#checklistList button').forEach(b=>{if(checklistsSalvando)b.disabled=true;});
 }
@@ -1455,20 +1481,36 @@ function renderChecklists(){
   const root=document.getElementById('checklistList');
   renderControlesChecklist();
   if(!process||!root)return;
-  const editar=perms.pessoasEditar===true;
+  /* T82: trava do Jurídico esconde os botões (o banco também recusa); tirar/voltar só o administrador */
+  const editar=perms.pessoasEditar===true&&state.travaJur!==true;
+  const tirar=editar&&clPodeTirar();
   const botao=(acao,texto,titulo,desativado=false)=>'<button type="button" data-cl-acao="'+acao+'" aria-label="'+titulo+'" title="'+titulo+'"'+(desativado||checklistsSalvando?' disabled':'')+'>'+texto+'</button>';
-  if(!process.checklists.length){
-    root.innerHTML=emptyState('Nenhuma lista de verificação criada',editar?'Adicione um modelo ou crie uma lista de verificação específica para este processo.':'Este processo ainda não tem listas de verificação.');
-  }else root.innerHTML=process.checklists.map((list,li)=>{
-    const total=list.itens.length,done=list.itens.filter(item=>item.feito).length,pct=total?Math.round(done/total*100):0;
+  const listas=process.checklists.filter(clAtivo);
+  const aviso=(perms.pessoasEditar===true&&state.travaJur===true)?'<p class="checklist-aviso-trava" role="note">Processo no Jurídico: só o Dr. Victor e a Hevelyn alteram as listas de verificação.</p>':'';
+  let html;
+  if(!listas.length){
+    html=emptyState('Nenhuma lista de verificação criada',editar?'Adicione um modelo ou crie uma lista de verificação específica para este processo.':'Este processo ainda não tem listas de verificação.');
+  }else html=listas.map((list,li)=>{
+    const itens=list.itens.filter(clAtivo);
+    const total=itens.length,done=itens.filter(item=>item.feito).length,pct=total?Math.round(done/total*100):0;
     return '<div class="checklist-bloco" data-checklist-id="'+esc(list.id)+'"><div class="checklist-cabecalho"><div class="checklist-titulo-grupo"><span class="checklist-nome">'+esc(rotuloListaVerificacao(list.nome))+'</span></div><span class="checklist-progresso-texto">'+done+'/'+total+'</span>'+
       (editar?'<button type="button" class="checklist-mais" data-cl-acao="menu" aria-label="Opções da lista de verificação" aria-expanded="false">⋯</button>':'')+'</div>'+
-      (editar?'<div class="checklist-menu" role="group" aria-label="Opções da lista de verificação" hidden>'+botao('editar','Renomear','Renomear lista de verificação')+botao('subir','↑ Subir','Subir lista de verificação',li===0)+botao('descer','↓ Descer','Descer lista de verificação',li===process.checklists.length-1)+botao('excluir','Excluir lista de verificação','Excluir lista de verificação')+'</div>':'')+
-      '<div class="barra-progresso-wrap"><div class="barra-progresso-fill" style="width:'+pct+'%"></div></div>'+list.itens.map((item,i)=>
+      (editar?'<div class="checklist-menu" role="group" aria-label="Opções da lista de verificação" hidden>'+botao('editar','Renomear','Renomear lista de verificação')+botao('subir','▲ Subir','Subir lista de verificação',li===0)+botao('descer','▼ Descer','Descer lista de verificação',li===listas.length-1)+(tirar?botao('excluir','Tirar da lista','Tirar a lista de verificação (fica guardada)'):'')+'</div>':'')+
+      '<div class="barra-progresso-wrap"><div class="barra-progresso-fill" style="width:'+pct+'%"></div></div>'+itens.map((item,i)=>
         '<div class="checklist-item '+(item.feito?'concluido':'')+'" data-checklist-item-id="'+esc(item.id)+'"><button type="button" class="checklist-checkbox '+(item.feito?'marcado':'')+'" data-cl-acao="marcar" aria-label="'+(item.feito?'Desmarcar item':'Concluir item')+'"'+(!editar||checklistsSalvando?' disabled':'')+'>'+(item.feito?checkboxIcon():'')+'</button><span class="checklist-texto">'+esc(item.texto)+'</span>'+
-        (editar?'<div class="checklist-item-acoes">'+botao('editar','✎','Editar texto')+botao('subir','↑','Subir item',i===0)+botao('descer','↓','Descer item',i===total-1)+botao('excluir','✕','Excluir item')+'</div>':'')+'</div>').join('')+
+        (editar?'<div class="checklist-item-acoes">'+botao('editar','✎','Renomear item')+botao('subir','▲','Subir item',i===0)+botao('descer','▼','Descer item',i===total-1)+(tirar?botao('excluir','✕','Tirar item da lista (fica guardado)'):'')+'</div>':'')+'</div>').join('')+
       (editar?'<button type="button" class="btn-add-item-checklist" data-cl-acao="adicionar"'+(checklistsSalvando?' disabled':'')+'>+ Adicionar item</button>':'')+'</div>';
   }).join('');
+  /* tiradas da lista: só o administrador vê e volta */
+  const tiradas=[];
+  process.checklists.forEach(l=>{if(!clAtivo(l))tiradas.push({l,i:null});else (l.itens||[]).forEach(i=>{if(!clAtivo(i))tiradas.push({l,i});});});
+  if(tirar&&tiradas.length){
+    const quando=x=>x.removido_em?' · tirado em '+new Date(x.removido_em).toLocaleDateString('pt-BR')+(x.removido_por?' por '+esc(x.removido_por):''):'';
+    html+='<div class="checklist-tiradas"><button type="button" class="checklist-tiradas-btn" data-cl-acao="tiradas" aria-expanded="'+(state.clTiradasAbertas?'true':'false')+'">'+(state.clTiradasAbertas?'Esconder as tiradas da lista':'Ver as tiradas da lista ('+tiradas.length+')')+'</button>'+
+      '<div class="checklist-tiradas-lista"'+(state.clTiradasAbertas?'':' hidden')+'>'+tiradas.map(t=>{const x=t.i||t.l;
+        return '<div class="checklist-tirada" data-cl-lista="'+esc(t.l.id)+'"'+(t.i?' data-cl-item="'+esc(t.i.id)+'"':'')+'><span>'+(t.i?esc(t.i.texto)+' <small>(lista "'+esc(rotuloListaVerificacao(t.l.nome))+'")</small>':'<b>Lista: '+esc(rotuloListaVerificacao(t.l.nome))+'</b>')+'<small>'+quando(x)+'</small></span>'+botao('voltar','Voltar à lista','Voltar à lista')+'</div>';}).join('')+'</div></div>';
+  }
+  root.innerHTML=aviso+html;
   root.onkeydown=event=>{
     if(event.key!=='Escape'||event.target.closest('.checklist-editor'))return;
     const bloco=event.target.closest('[data-checklist-id]'),menu=bloco?.querySelector('.checklist-menu');
@@ -1476,8 +1518,25 @@ function renderChecklists(){
   };
   root.onclick=async event=>{
     const b=event.target.closest('[data-cl-acao]');if(!b||b.disabled||!podeEditarChecklists())return;
+    const acao=b.dataset.clAcao;
+    if(acao==='tiradas'){
+      state.clTiradasAbertas=!state.clTiradasAbertas;const box=root.querySelector('.checklist-tiradas-lista');
+      b.setAttribute('aria-expanded',String(state.clTiradasAbertas));
+      b.textContent=state.clTiradasAbertas?'Esconder as tiradas da lista':'Ver as tiradas da lista ('+tiradas.length+')';
+      if(window.sagaRecolher)sagaRecolher(box,!state.clTiradasAbertas);else box.hidden=!state.clTiradasAbertas;return;
+    }
+    if(acao==='voltar'){
+      if(!clPodeTirar())return;
+      const t=b.closest('.checklist-tirada'),lid=t.dataset.clLista,iid=t.dataset.clItem;
+      const salvo=await alterarChecklists(contextoChecklist(),p=>{
+        const l=p.checklists.find(x=>x.id===lid),alvo=iid?l?.itens.find(x=>x.id===iid):l;
+        if(alvo){alvo.ativo=true;delete alvo.removido_em;delete alvo.removido_por;delete alvo.removido_por_id;}
+      });
+      if(salvo){animarEntradaChecklist(lid,iid||undefined);showToast(iid?'Item voltou à lista.':'Lista de verificação voltou.','success');}
+      return;
+    }
     const bloco=b.closest('[data-checklist-id]'),listId=bloco?.dataset.checklistId;
-    const itemId=b.closest('[data-checklist-item-id]')?.dataset.checklistItemId,acao=b.dataset.clAcao;
+    const itemId=b.closest('[data-checklist-item-id]')?.dataset.checklistItemId;
     if(acao==='menu'){
       const menu=bloco.querySelector('.checklist-menu'),abrir=menu.hidden;
       root.querySelectorAll('.checklist-menu').forEach(m=>{m.hidden=true;});
@@ -1493,12 +1552,21 @@ function renderChecklists(){
       bloco.querySelector('.checklist-mais')?.setAttribute('aria-expanded','false');
       editarTextoChecklist(listId,itemId);return;
     }
-    await alterarChecklists(contextoChecklist(),p=>{
+    const posicoes=(acao==='subir'||acao==='descer')?clGuardarPosicoes():null;
+    state.clPosicoes=posicoes;
+    const ctx=contextoChecklist();
+    let mudou=false;
+    const salvo=await alterarChecklists(ctx,p=>{
       const lista=p.checklists.find(l=>l.id===listId),item=lista?.itens.find(i=>i.id===itemId);
-      if(acao==='marcar'){if(item)item.feito=!item.feito;return;}
-      const itens=itemId?lista.itens:p.checklists,indice=itens.findIndex(i=>i.id===(itemId||listId)),destino=indice+(acao==='subir'?-1:1);
-      if(indice>=0&&destino>=0&&destino<itens.length)[itens[indice],itens[destino]]=[itens[destino],itens[indice]];
+      if(acao==='marcar'){if(item){item.feito=!item.feito;mudou=true;}return;}
+      /* subir/descer só entre os que estão à vista: os tirados da lista ficam onde estão */
+      const itens=itemId?lista.itens:p.checklists;
+      const vis=itens.map((x,k)=>clAtivo(x)?k:-1).filter(k=>k>=0);
+      const pos=vis.indexOf(itens.findIndex(i=>i.id===(itemId||listId))),alvo=pos+(acao==='subir'?-1:1);
+      if(pos>=0&&alvo>=0&&alvo<vis.length){const a=vis[pos],c=vis[alvo];[itens[a],itens[c]]=[itens[c],itens[a]];mudou=true;}
     });
+    state.clPosicoes=null;
+    if(salvo&&posicoes&&mudou){const sel=itemId?'[data-checklist-item-id="'+CSS.escape(itemId)+'"] [data-cl-acao="'+acao+'"]':'[data-checklist-id="'+CSS.escape(listId)+'"] .checklist-mais';const f=root.querySelector(sel);if(f&&!f.disabled)f.focus({preventScroll:true});}
   };
 }
 /* ---------- T55: pastas do cliente (árvore na lateral direita) ---------- */
@@ -4270,36 +4338,21 @@ async function recarregarProcessoAtivo(){
   renderActiveProcess();
   return getActiveProcess()||null;
 }
+/* T82 (25/12/2026, bloco 685): as listas gravam pela checklist_gravar, que confere quem chama, a trava do Jurídico,
+   que nada some (tirar da lista e voltar só o administrador) e escreve no Registro de atividades o que mudou. */
 async function salvarChecklistsDaPessoa(processo=getActiveProcess()){
   const pessoaId=state.pessoaRow&&state.pessoaRow.id;
   if(!processo||!pessoaId)return false;
-  const permitido=await checkPerm('pessoas','editar');
-  if(!permitido){
-    showToast('Você não possui permissão para salvar as listas de verificação desta pessoa.','warning');
+  const listas=JSON.parse(JSON.stringify(Array.isArray(processo.checklists)?processo.checklists:[]));
+  const r=await _sb.rpc('checklist_gravar',{p_processo:processo.id,p_listas:listas});
+  if(r.error){
+    showToast('Não foi possível salvar as listas de verificação: '+esc(window.sagaErroBanco?sagaErroBanco(r.error):(r.error.message||'erro')),'error');
     return false;
   }
-  try{
-    const leitura=await _sb.from('pessoas').select('dados_extra').eq('id',pessoaId).maybeSingle();
-    if(leitura.error||!leitura.data)throw leitura.error||new Error('Pessoa não encontrada.');
-    const dadosAtuais=leitura.data.dados_extra&&typeof leitura.data.dados_extra==='object'&&!Array.isArray(leitura.data.dados_extra)
-      ? Object.assign({},leitura.data.dados_extra)
-      : {};
-    const checklistsPorProcesso=dadosAtuais.checklists_por_processo&&typeof dadosAtuais.checklists_por_processo==='object'&&!Array.isArray(dadosAtuais.checklists_por_processo)
-      ? Object.assign({},dadosAtuais.checklists_por_processo)
-      : {};
-    checklistsPorProcesso[processo.id]=JSON.parse(JSON.stringify(Array.isArray(processo.checklists)?processo.checklists:[]));
-    dadosAtuais.checklists_por_processo=checklistsPorProcesso;
-    const resposta=await _sb.from('pessoas').update({
-      dados_extra:dadosAtuais,
-      atualizado_em:new Date().toISOString()
-    }).eq('id',pessoaId);
-    if(resposta.error)throw resposta.error;
-    state.pessoaRow.dados_extra=dadosAtuais;
-    return true;
-  }catch(erro){
-    showToast('Não foi possível salvar as listas de verificação desta pessoa.','error');
-    return false;
-  }
+  const dx=state.pessoaRow.dados_extra&&typeof state.pessoaRow.dados_extra==='object'?state.pessoaRow.dados_extra:{};
+  const cpp=dx.checklists_por_processo&&typeof dx.checklists_por_processo==='object'&&!Array.isArray(dx.checklists_por_processo)?dx.checklists_por_processo:{};
+  cpp[processo.id]=listas;dx.checklists_por_processo=cpp;state.pessoaRow.dados_extra=dx;
+  return true;
 }
 function lerEtiquetasDoProcesso(processoId){
   const dadosExtra=state.pessoaRow&&state.pessoaRow.dados_extra&&typeof state.pessoaRow.dados_extra==='object'&&!Array.isArray(state.pessoaRow.dados_extra)?state.pessoaRow.dados_extra:{};
@@ -5551,21 +5604,21 @@ init().catch(function(erro){showToast('Erro ao inicializar a ficha: recarregue a
 
 </script>
 
-<script src="saga_localizacao.js?v=202612250557"></script>
-<script src="saga_ficha_blocos.js?v=202612250557"></script>
-<script src="saga_ficha_docs.js?v=202612250557"></script>
-<script src="saga_ficha_modulos.js?v=202612250557"></script>
-<script src="saga_texto_intimacao.js?v=202612250557"></script>
-<script src="saga_ficha_atividades.js?v=202612250557"></script>
-<script src="saga_editaveis_ficha.js?v=202612250557"></script>
-<script src="saga_ficha_passo.js?v=202612250557"></script>
-<script src="saga_linha_tempo.js?v=202612250557"></script>
+<script src="saga_localizacao.js?v=202612250832"></script>
+<script src="saga_ficha_blocos.js?v=202612250832"></script>
+<script src="saga_ficha_docs.js?v=202612250832"></script>
+<script src="saga_ficha_modulos.js?v=202612250832"></script>
+<script src="saga_texto_intimacao.js?v=202612250832"></script>
+<script src="saga_ficha_atividades.js?v=202612250832"></script>
+<script src="saga_editaveis_ficha.js?v=202612250832"></script>
+<script src="saga_ficha_passo.js?v=202612250832"></script>
+<script src="saga_linha_tempo.js?v=202612250832"></script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}
 function ini(){ap(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(ap);});}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();})();</script>
-<script src="saga_busca_processos.js?v=202612250557"></script>
-<script src="saga_ficha_listas.js?v=202612250557"></script>
-<script src="saga_contratos.js?v=202612250557"></script>
+<script src="saga_busca_processos.js?v=202612250832"></script>
+<script src="saga_ficha_listas.js?v=202612250832"></script>
+<script src="saga_contratos.js?v=202612250832"></script>
 </body>
 </html>
