@@ -1673,7 +1673,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Processos > Editor de PDF**. A tela mostra todas as funções em cartões: clique no que quer fazer e escolha o arquivo.",
             "**Organizar**: [[Juntar PDFs]], [[Separar PDF]], [[Extrair páginas]], [[Tirar páginas]], [[Girar páginas]] e [[Reordenar páginas]]. **Editar**: [[Numerar páginas]] e [[Escrever ou tapar]]. **Otimizar**: [[Comprimir PDF]].",
-            "**Converter**: [[Word para PDF]] (arquivo .docx, convertido aqui mesmo, com cabeçalho, rodapé, número da página, tabelas, listas e imagens), [[Imagens para PDF]] (fotos do celular, JPG e PNG; dá para mudar a ordem, o tamanho da página e a margem) e [[PDF para imagem]] (JPG ou PNG; várias vêm num .zip).",
+            "**Converter**: [[Word para PDF]] (arquivo .docx, convertido aqui mesmo, com cabeçalho, rodapé, número da página, tabelas, listas e imagens), [[Imagens para PDF]] (fotos do celular, JPG e PNG; dá para mudar a ordem, o tamanho da página e a margem) [[PDF para imagem]] (JPG ou PNG; várias vêm num .zip) e [[PDF ou foto para Word]] (o texto do PDF, da foto ou do print vira um Word organizado; veja a parte própria).",
             "Também dá para arrastar PDFs, fotos ou um Word para a área de baixo: o SAGA entende o tipo sozinho.",
             "[[Comprimir PDF]]: escolha o nível (Recomendada já vem marcada), clique em [[Calcular]] e veja antes e depois. O texto continua texto; só as fotos e os escaneados de dentro do PDF diminuem. Se não diminuir, aparece \"Este arquivo já está otimizado\" e fica o ORIGINAL."
           ],
@@ -1706,6 +1706,20 @@ window.SAGA_MANUAL = {
           img: "editor_pdf_resultado",
           marcas: ["Nome e tamanho do arquivo pronto.", "Guardar na pasta do cliente.", "Baixar.", "Compartilhar: aplicativo ou link com prazo.", "Continuar com outra operação."],
           atencao: ["O link com prazo deixa QUALQUER pessoa que o tenha baixar o arquivo até o prazo acabar: não mande em grupo e prefira o prazo menor."]
+        },
+        { id: "editorpdf_word", titulo: "Editor de PDF: PDF ou foto para Word",
+          quando: "Para tirar o texto de um PDF, de uma foto ou de um print e ter um Word para editar, organizado como o original (parágrafos, títulos, listas, tabelas e quebras de página).",
+          passos: [
+            "Em **Processos > Editor de PDF**, clique no cartão [[PDF ou foto para Word]].",
+            "Escolha um ou vários arquivos: PDF, foto do celular, JPG, PNG ou um print (cole com **Ctrl+V** com a janela aberta). Também dá para arrastar. A ordem da lista é a ordem do Word: use ▲ ▼ para mudar e ↻ para pôr em pé a foto tirada de lado. Se um PDF já estava aberto no Editor, ele entra na lista sozinho.",
+            "Clique em [[Ler e organizar]]. A barra mostra a página que está sendo lida; dá para [[Cancelar]].",
+            "Confira a **prévia**: cada página do original à esquerda e o texto organizado à direita. Página que estava escaneada ou é foto vem com o aviso amarelo **Lido da imagem: confira** e a confiança da leitura; as palavras de leitura incerta aparecem marcadas.",
+            "Escolha, se quiser: **Cabeçalho e rodapé que se repetem** ([[Tirar do texto]] ou [[Manter no Word]], com o número da página automático), a **Letra** ([[Igual à do original]], [[Com serifa]] ou [[Sem serifa]]) e a **Quebra de página** ([[Como no original]] ou [[Texto corrido]]). A prévia muda na hora. As **imagens de dentro do PDF** só vão para o Word se você marcar [[Levar também]] antes de ler.",
+            "Marque [[Baixar também em .txt]] se precisar do texto simples e clique em [[Gerar o Word]]. O resultado vai para a tela de sempre: Guardar na pasta do cliente, Baixar ou Compartilhar."
+          ],
+          img: "editor_pdf_word",
+          marcas: ["A página original, para comparar.", "O texto como vai para o Word: títulos, parágrafos, listas e tabelas.", "Tirar ou manter o cabeçalho e o rodapé.", "A letra do Word.", "Baixar também o texto simples (.txt).", "Gerar o Word e ir para o resultado."],
+          atencao: ["A leitura é feita no próprio aparelho: o arquivo não vai para site nenhum.", "Página lida pela imagem pode ter erro de letra ou número: confira principalmente valores, datas, números de processo e as tabelas antes de usar o texto.", "PDF com senha não é lido: abra, salve uma cópia sem senha e tente de novo. Foto borrada, escura ou muito torta aparece em vermelho; tire outra foto de frente e com boa luz."]
         },
         { id: "planilhas", titulo: "Planilhas: a lista em Modelos e o editor em tela inteira",
           quando: "Para fazer ou abrir uma planilha de cálculo (com fórmulas, como no Excel), do cliente ou do escritório, exportar em PDF no papel timbrado ou em Excel, e montar as planilhas do PSS.",

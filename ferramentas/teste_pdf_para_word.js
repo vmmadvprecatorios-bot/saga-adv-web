@@ -2,7 +2,7 @@
    (ferramentas/fixtures_pdf_para_word.js): PDF de texto (título, parágrafos, listas, citação, tabela, cabeçalho e
    rodapé), o mesmo PDF ESCANEADO (só imagem) e uma FOTO torta. Confere a organização, o Word gerado (estrutura do
    .docx) e a conversão do Word de volta para PDF pelo saga_word_pdf.js (aparência).
-   node ferramentas/teste_pdf_para_word.js [--prints <pasta>] [--so=texto|scan|foto|tela]   (computador e iPhone) */
+   node ferramentas/teste_pdf_para_word.js [--prints <pasta>] [--manual] [--so=texto|scan|foto|tela]   (computador e iPhone) */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
@@ -257,13 +257,13 @@ function conferirDocx(b64, rotulo, o) {
       await pg.waitForSelector('#jPdfWord.aberto', { timeout: 5000 }).catch(() => {});
       ok(await pg.locator('#jPdfWord.aberto').count() === 1, 'cartão "PDF ou foto para Word" abre a janela');
       await pg.setInputFiles('#entradaPdfWord', [
-        { name: 'sentenca <img src=x onerror="window.__xss=1">.pdf', mimeType: 'application/pdf', buffer: pdfTexto },
+        { name: ARGS.includes('--manual') ? 'sentenca_inventada.pdf' : 'sentenca <img src=x onerror="window.__xss=1">.pdf', mimeType: 'application/pdf', buffer: pdfTexto },
         { name: 'foto_torta.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(imgs.foto, 'base64') }]);
       /* print colado com Ctrl+V */
       await pg.evaluate(async (b) => { const by = Uint8Array.from(atob(b), c => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([by], 'image.png', { type: 'image/png' })); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); }, PNG_PEQ);
       const itens = await pg.locator('#pwLista .li').count();
       ok(itens === 3, 'três arquivos na lista (PDF, foto e o print colado com Ctrl+V): ' + itens);
-      ok(/img src=x/.test(await pg.locator('#pwLista').innerText()), 'nome com HTML aparece como texto');
+      if (!ARGS.includes('--manual')) ok(/img src=x/.test(await pg.locator('#pwLista').innerText()), 'nome com HTML aparece como texto');
       await pg.locator('#pwLista .li').nth(2).locator('[data-pw="tira"]').click();
       ok(await pg.locator('#pwLista .li').count() === 2, 'tirar da lista');
       await pg.locator('#pwLista .li').nth(1).locator('[data-pw="sobe"]').click();
@@ -286,6 +286,18 @@ function conferirDocx(b64, rotulo, o) {
       ok(/Cabeçalho do Word: PODER JUDICI/.test(await pg.locator('#pwPrevia').innerText()), 'opção "manter cabeçalho e rodapé" refaz a prévia na hora');
       await pg.click('#pwCabRod [data-v="tirar"]');
       if (PRINTS) await pg.screenshot({ path: path.join(S, 'tela_previa_' + nome + '.png') });
+      if (ARGS.includes('--manual') && nome === 'computador') {
+        /* print do Manual (dados inventados, marcas laranja numeradas) */
+        await pg.waitForTimeout(600);
+        await pg.evaluate(sels => { sels.forEach((sel, i) => { const el = document.querySelector(sel); if (!el) return; const r0 = el.getBoundingClientRect(), cp = el.closest('.md-corpo'), lim = cp ? cp.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+          const r = { left: r0.left, right: r0.right, width: r0.width, top: Math.max(r0.top, lim.top + 6), height: Math.min(r0.bottom, lim.bottom - 6) - Math.max(r0.top, lim.top + 6) };
+          const c = document.createElement('div'); c.className = 'marca-manual'; c.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;border:3px solid #ff7a00;border-radius:10px;left:' + (r.left - 4) + 'px;top:' + (r.top - 4) + 'px;width:' + (r.width + 8) + 'px;height:' + Math.max(10, Math.min(r.height + 8, innerHeight - r.top - 4)) + 'px';
+          const n = document.createElement('div'); n.className = 'marca-manual'; n.textContent = i + 1; n.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;background:#ff7a00;color:#fff;font:700 18px Arial;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;left:' + (r.right - 14) + 'px;top:' + (r.top - 14) + 'px';
+          document.body.append(c, n); }); }, ['#pwPrevia .pw-orig', '#pwPrevia .pw-papel', '#pwCabRod', '#pwLetra', '#pwTxtBox', '#pwGerar']);
+        await pg.screenshot({ path: path.join(RAIZ, 'manual/img/editor_pdf_word.jpg'), type: 'jpeg', quality: 82 });
+        await pg.evaluate(() => document.querySelectorAll('.marca-manual').forEach(x => x.remove()));
+        console.log('  print do Manual: manual/img/editor_pdf_word.jpg');
+      }
       await pg.check('#pwTxt');
       await pg.click('#pwGerar');
       await pg.waitForSelector('#telaResultado:not([hidden]) .res', { timeout: 20000 }).catch(() => {});
