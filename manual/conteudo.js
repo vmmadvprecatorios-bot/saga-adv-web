@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.75",
+  versao: "3.76",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.76", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: **padrão por tipo de ação** a partir de 01/01/2027 (forma de pagamento e percentual escolhidos sozinhos pela tese; o percentual combinado no Financeiro continua valendo), formas novas (previdenciário, tributário, honorários iniciais de R$ 4.500, alvará) e a repartição de 30% com o Sarmento e a ANCREF." },
     { versao: "3.75", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: pelo **SAGA no Claude** (ferramenta contrato_da_ficha), o Claude diz o que falta na ficha para o contrato e manda o link que abre a janela **Gerar contrato** já pronta; o contrato continua sendo gerado e conferido na tela." },
     { versao: "3.74", data: "25/12/2026", mudou: "Modelos > **Cálculos**: duas **calculadoras tributárias** no alto da tela, **Simples Nacional** (DAS do mês, Fator R e tabelas de 2027) e **CBS e IBS** (2027, comparação com o PIS e a Cofins e a transição até 2033). O que for digitado não é gravado. Print novo." },
     { versao: "3.73", data: "25/12/2026", mudou: "Cartas: texto próprio para **herdeiros** de cliente falecido (Modelos de carta > **Para quem vai a carta**) e pedidos de busca semanais para localizar os herdeiros." },
@@ -766,7 +767,7 @@ window.SAGA_MANUAL = {
             "Na ficha, abra a aba do processo e clique em [[Gerar contrato]] (ao lado de \"Fazer petição\").",
             "Confira o **Papel timbrado**: VMM é o padrão; Sarmento já vem escolhido quando o cliente veio do parceiro; ANCREF só quando o Dr. Victor pede (o SAGA pergunta antes de gerar).",
             "Confira o **Tipo de ação** (completa a frase \"medidas cabíveis para a ...\"). Sem ele, o contrato sai com o espaço destacado.",
-            "Escolha a **Forma de pagamento**. O percentual vem do Financeiro do processo e o SAGA escreve por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
+            "Escolha a **Forma de pagamento**. A partir de 01/01/2027 o SAGA já escolhe a forma e o percentual padrão do tipo de ação (servidor público e tributário 30%, previdenciário 30% dos atrasados + 6 parcelas, reexpedição 25%, habilitação 12%, ação sem valor R$ 4.500 em até 3 parcelas, alvará 2,5 salários mínimos); se o Financeiro do processo já tem o percentual combinado, ele vale e o padrão aparece ao lado. O SAGA escreve o percentual por extenso sozinho. No Sarmento e na ANCREF, preencha a **repartição** entre os contratados (a soma tem de dar o percentual do contrato).",
             "Em **Quem assina**, marque as pessoas. Titular falecido: os herdeiros assinam. Com várias pessoas, escolha contrato único com todos ou um pacote para cada uma. Abrindo o nome, dá para completar os dados que faltam na ficha (vale só para este contrato).",
             "Marque os **documentos do pacote** (a declaração de herdeiros já vem marcada quando há herdeiros) e confira os itens próprios da tese no rol.",
             "Escolha o **Formato**: Word (para ajustar o texto), PDF (pronto para mandar ao cliente) ou os dois.", "Clique em [[Gerar o pacote]]. O arquivo é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
