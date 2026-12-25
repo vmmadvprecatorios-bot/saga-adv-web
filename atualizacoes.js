@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250927',itens:[
+{d:'2026-12-25',versao:'202612251925',itens:[
+  'Tela de entrada com movimento: com a senha certa, uma luz verde dá a volta no cartão, aparece o ✓ e a entrada no Ponto fica mais rápida. Com a senha errada, o cartão balança de leve, o campo fica vermelho e a mensagem continua dizendo o motivo. Quem desligou "Efeitos de movimento" entra sem animação.',
   'Barra de cima parada de verdade: a busca, o sino e os outros botões não andam mais para o lado ao trocar de tela. No Saga IA e no Manual, o botão da própria tela fica no lugar, apagado.',
   'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
   'Cores de Vidro: ao passar o mouse nos botões da barra de cima, o desenho continua visível (antes o botão ficava branco no modo escuro).',
@@ -46,6 +47,7 @@ window.SAGA_ATUALIZACOES=[
   'Tirar uma lista ou um item da lista agora é só com o administrador, e nada se perde: o que sai fica guardado em "Ver as tiradas da lista" e pode voltar.',
   'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).',
   'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.',
+  'Manual do SAGA (versão 3.80): imagens novas de Minhas Tarefas, Financeiro, Jurídico e Captação e a parte nova Informativo aos clientes, no capítulo das Cartas.',
   'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
   'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.',
   'Teses e oportunidades (administrador): o Mapa dos servidores e a Base única ganharam o filtro por carreira ou cargo e por faixa de salário, com o cargo e o salário também na lista e nos arquivos exportados; o Mapa lembra os filtros ao sair e voltar.'
