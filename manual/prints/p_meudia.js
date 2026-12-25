@@ -12,7 +12,7 @@ const PRINTS={
   marcas:[{sel:'#pgPrazos',lado:'canto'},{sel:'#pgRobos',lado:'canto'},{sel:'#pgCartoes .pg-cartao:nth-child(3)',lado:'canto'},{sel:'#pgProd',lado:'canto'},{sel:'#pgMaisBt',lado:'canto'}]}),
 
  tarefas:()=>tirar({tela:'minhas_tarefas.html',arquivo:'tarefas',espera:4000,altura:900,tab:D.TAB_TAREFAS,rpc:D.RPC_TAREFAS,
-  marcas:[{sel:'#btnNovaTarefa',lado:'direita',dist:30},{sel:'#btnResumoTarefas',lado:'canto'},{sel:'#dropFiltroEtiqueta',lado:'canto'},{sel:'#btnTogglePainelFiltros',lado:'canto'},{sel:'(//*[contains(@class,"card-tarefa") or contains(@class,"cartao-tarefa")][.//*[contains(text(),"Manutenção")]])[last()]',lado:'canto'}]}),
+  marcas:[{sel:'#btnNovaTarefa',lado:'canto'},{sel:'#btnResumoTarefas',lado:'canto'},{sel:'#dropFiltroEtiqueta',lado:'canto'},{sel:'#btnTogglePainelFiltros',lado:'canto'},{sel:'(//*[contains(@class,"card-tarefa") or contains(@class,"cartao-tarefa")][.//*[contains(text(),"Manutenção")]])[last()]',lado:'canto'}]}),
 
  tarefas_colunas:()=>tirar({tela:'minhas_tarefas.html',arquivo:'tarefas_colunas',espera:4000,altura:900,tab:D.TAB_TAREFAS,rpc:D.RPC_TAREFAS,
   recorte:{x:235,y:300,width:1000,height:600},
