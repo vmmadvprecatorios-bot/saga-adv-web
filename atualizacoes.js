@@ -11,9 +11,14 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252123',itens:[
+{d:'2026-12-25',versao:'202612252316',itens:[
   'Editor de PDF: ferramenta nova "PDF ou foto para Word". Suba um ou vários PDFs, fotos ou prints (pode colar com Ctrl+V) e o SAGA monta um Word organizado como o original: parágrafos inteiros, títulos, listas, tabelas e quebras de página.',
   'PDF ou foto para Word: antes de baixar aparece a prévia do texto ao lado de cada página; página lida pela imagem vem com o aviso amarelo e a confiança da leitura. Dá para tirar ou manter o cabeçalho e o rodapé, escolher a letra e baixar também em .txt. Tudo é feito no próprio aparelho.',
+  'Chat: a lista de conversas agora recolhe numa faixa fina (só as fotos e o número de não lidas) pela setinha no alto, e a largura se ajusta arrastando a divisória entre a lista e a conversa (duplo clique volta ao normal). O sistema lembra a escolha.',
+  'Tela nova Administração > Pedidos do titular (só o administrador): quando alguém pede ao escritório para saber que dados temos, corrigir ou não ser mais procurado, o pedido fica registrado com o prazo de 15 dias, o SAGA mostra onde tem dados da pessoa e marca "Não enviar mais". Nada é apagado.',
+  'As perguntas que apareciam na caixinha do navegador (criar uma opção, tirar da lista, copiar números) agora abrem na janela do próprio SAGA, no computador e no celular.',
+  'Textos corrigidos: exemplo do campo de busca do Jurídico e da Captação mais curto, aviso do prêmio sem frase incompleta e o espaço usado do Armazenamento com traço quando não há leitura.',
+  'Tela de entrada: a caixinha "Manter conectado" ficou no mesmo desenho das outras telas.',
   'Notas: com a nota fechada nada se altera. Clicar no cartão (inclusive nas caixinhas da lista) só abre a nota; marcar itens e mudar o texto é com a nota aberta.',
   'Notas: os botões do cartão (fixar, compartilhar, arquivar, apagar, copiar, WhatsApp) passaram para dentro da nota aberta, onde agora também tem "Fixar no topo".',
   'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',
@@ -68,6 +73,7 @@ window.SAGA_ATUALIZACOES=[
   'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).',
   'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.',
   'Manual do SAGA (versão 3.80): imagens novas de Minhas Tarefas, Financeiro, Jurídico e Captação e a parte nova Informativo aos clientes, no capítulo das Cartas.',
+  'Manual do SAGA (versão 3.82): partes novas sobre o uso no celular (barra de cima e menu da foto, Chat, gráficos recolhidos), o menu Bases das Teses, a nova barra das Intimações e imagens novas do celular, do Chat, das Intimações, das Teses, do Financeiro, do Marketing e de Minhas Tarefas.',
   'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
   'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.',
   'Teses e oportunidades (administrador): o Mapa dos servidores e a Base única ganharam o filtro por carreira ou cargo e por faixa de salário, com o cargo e o salário também na lista e nos arquivos exportados; o Mapa lembra os filtros ao sair e voltar.',

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252123"></script>
+<script src="saga_guard.js?v=202612252316"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -213,7 +213,7 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
 .vinc-nada{padding:8px 10px;font-size:12px;color:var(--muted)}
 @keyframes vincAbre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252123">
+<link rel="stylesheet" href="saga_tema.css?v=202612252316">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -238,7 +238,7 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
     </div>
   </div>
   <div class="barra">
-    <input class="busca" id="busca" type="search" placeholder="Buscar nas notas (título, texto, etiquetas, acessos, telefones)..." autocomplete="off">
+    <input class="busca" id="busca" type="search" placeholder="Buscar nas notas" title="Busca no título, no texto, nas etiquetas, nos acessos e nos telefones" autocomplete="off">
     <div class="barra-opcoes">
     <div class="pills" id="pillsVisao" title="Como ver as notas">
       <button class="pill active" data-v="cartoes" type="button">▦ Cartões</button>
@@ -281,9 +281,9 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612252123"></script>
-<script src="saga_tribunais.js?v=202612252123"></script>
-<script src="saga_texto.js?v=202612252123"></script>
+<script src="saga_ui.js?v=202612252316"></script>
+<script src="saga_tribunais.js?v=202612252316"></script>
+<script src="saga_texto.js?v=202612252316"></script>
 <script>
 /* =====================================================================
    NOTAS (T105) · pessoais, com cores, fixar, arquivar, etiquetas, compartilhar com colegas

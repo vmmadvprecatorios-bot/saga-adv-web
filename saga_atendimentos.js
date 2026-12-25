@@ -334,7 +334,7 @@
 
   /* ---------- respostas prontas: criar e organizar (só o administrador geral) ---------- */
   async function novaResposta(){
-    var nome = (global.prompt('Nome da nova resposta pronta:') || '').trim(); if (!nome) return null;
+    var nome = (await global.sagaPerguntar('Nova resposta pronta', '', { rotulo: 'Resposta', botao: 'Criar', obrigatorio: true }) || '').trim(); if (!nome) return null;
     var rs = await respostas();
     if (rs.some(function(r){ return r.ativo !== false && r.nome.toLowerCase() === nome.toLowerCase(); })) { aviso('Já existe uma resposta com esse nome.', 'alerta'); return null; }
     var r = await sb().rpc('catalogo_salvar', { p_categoria: 'atendimento_resposta', p_id: null, p_nome: nome.slice(0, 60), p_cor: '#8a94a8', p_ativo: true, p_conta_protocolada: null });
