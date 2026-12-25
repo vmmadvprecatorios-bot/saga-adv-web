@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612252223',itens:[
+  'Tela nova Administração > Pedidos do titular (só o administrador): quando alguém pede ao escritório para saber que dados temos, corrigir ou não ser mais procurado, o pedido fica registrado com o prazo de 15 dias, o SAGA mostra onde tem dados da pessoa e marca "Não enviar mais". Nada é apagado.',
   'As perguntas que apareciam na caixinha do navegador (criar uma opção, tirar da lista, copiar números) agora abrem na janela do próprio SAGA, no computador e no celular.',
   'Textos corrigidos: exemplo do campo de busca do Jurídico e da Captação mais curto, aviso do prêmio sem frase incompleta e o espaço usado do Armazenamento com traço quando não há leitura.',
   'Tela de entrada: a caixinha "Manter conectado" ficou no mesmo desenho das outras telas.',

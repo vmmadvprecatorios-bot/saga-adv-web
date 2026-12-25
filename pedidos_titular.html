@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="saga_guard.js?v=202612250927"></script>
+<meta charset="UTF-8">
+<!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="application-name" content="SAGA">
+<meta name="apple-mobile-web-app-title" content="SAGA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VMMADV | Pedidos do titular</title>
+<link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fontes-google/fontes.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy-2) 50%,var(--navy-3));color:var(--text);font-family:Montserrat,Arial,sans-serif;overflow-x:hidden}
+.app{display:flex;position:relative;z-index:1}
+.content{flex:1;padding:27px 28px 42px;min-width:0;min-height:calc(100vh - 64px)}
+.overlay{display:none}.overlay.aberto{display:block}
+.dv-resumo{font-size:11.5px;color:var(--muted);margin:2px 2px 10px}
+/* ===== Pedidos do titular (25/12/2026, LGPD) ===== */
+#ptTela [hidden]{display:none!important}
+.pt-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:var(--saga-espaco-blocos,14px)}
+.pt-cab h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
+.pt-cab p{color:var(--muted);font-size:12px;margin-top:4px;max-width:86ch;line-height:1.5}
+.pt-numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--saga-espaco-blocos,14px);margin-bottom:var(--saga-espaco-blocos,14px)}
+.pt-num{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--border-soft);background:var(--panel);text-align:left}
+.pt-num b{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.pt-num span{font-size:11.5px;color:var(--muted)}
+.pt-num.amarelo b{color:color-mix(in srgb,var(--warning,#d9a400) 75%,var(--text))}
+.pt-num.vermelho b{color:color-mix(in srgb,var(--danger,#e5484d) 75%,var(--text))}
+.pt-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pt-lista{border:1px solid var(--border-soft);border-radius:14px;background:var(--panel);overflow:hidden}
+.pt-linha{display:grid;grid-template-columns:minmax(0,1fr) 190px 130px 120px;gap:6px 12px;align-items:center;padding:11px 14px;border-top:1px solid var(--border-soft);cursor:pointer;transition:background .2s}
+.pt-linha:first-child{border-top:0}
+.pt-linha:hover,.pt-linha:focus-visible{background:color-mix(in srgb,var(--gold) 6%,transparent);outline:0}
+.pt-nome{font-size:13px;font-weight:500;line-height:1.4;min-width:0}
+.pt-nome small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.pt-tipos{font-size:11.5px;color:var(--muted);line-height:1.45}
+.pt-prazo{font-size:11.5px;font-variant-numeric:lining-nums tabular-nums}
+.pt-prazo.amarelo{color:color-mix(in srgb,var(--warning,#d9a400) 70%,var(--text));font-weight:500}
+.pt-prazo.vermelho{color:color-mix(in srgb,var(--danger,#e5484d) 70%,var(--text));font-weight:500}
+.pt-selo{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--border-soft);white-space:nowrap;font-weight:500}
+.pt-selo::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--pt-c,var(--muted))}
+.pt-s-aberto{--pt-c:var(--warning,#d9a400)}.pt-s-em_andamento{--pt-c:var(--gold)}.pt-s-respondido{--pt-c:var(--success,#16a34a)}.pt-s-recusado{--pt-c:var(--danger,#e5484d)}
+.pt-aviso{padding:12px 14px;border-radius:12px;border:1px solid var(--border-soft);background:color-mix(in srgb,var(--gold) 6%,var(--panel));font-size:12px;line-height:1.55}
+.pt-achados{display:flex;flex-direction:column;gap:6px}
+.pt-achado{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border-soft);border-radius:10px;font-size:12.5px;line-height:1.45;cursor:pointer}
+.pt-achado input{flex:0 0 auto}
+.pt-achado small{color:var(--muted);display:block}
+.pt-tipos-esc{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pt-tipos-esc label{display:flex;align-items:center;gap:8px;font-size:12.5px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:400}
+.pt-rel{width:100%;border-collapse:collapse;font-size:12.5px}
+.pt-rel td{padding:6px 4px;border-top:1px solid var(--border-soft);vertical-align:top}
+.pt-rel td:last-child{text-align:right;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.pt-hist{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.5}
+.pt-hist div{padding:6px 10px;border-left:2px solid var(--border-soft)}
+.pt-hist small{color:var(--muted)}
+.vazio{padding:36px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6;border:1px dashed var(--border-soft);border-radius:14px}
+.vazio b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+.erro-caixa{padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--danger,#e5484d) 55%,transparent);background:color-mix(in srgb,var(--danger,#e5484d) 9%,transparent);font-size:12.5px;line-height:1.55;margin-bottom:12px}
+.erro-caixa b{display:block;margin-bottom:3px}
+@media(max-width:900px){.pt-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .content{padding:18px 14px 34px}.pt-cab h1{font-size:27px}
+  .pt-linha{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}
+  .pt-linha .pt-tipos{grid-column:1/-1;order:3}
+  .md-grade,.pt-tipos-esc{grid-template-columns:1fr}
+}
+/* Janela */
+.mo{position:fixed;inset:0;z-index:2500;display:flex;align-items:safe center;justify-content:center;padding:18px;background:rgba(6,10,20,.6);backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s cubic-bezier(.22,.78,.25,1),visibility 0s linear .26s;overflow-y:auto}
+.mo.aberto{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .26s cubic-bezier(.22,.78,.25,1),visibility 0s}
+html.sem-movimento .mo,html.sem-movimento .mo .md{transition:none}
+.md{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;border-radius:18px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);transform:translateY(10px) scale(.985);transition:transform .34s cubic-bezier(.22,.78,.25,1)}
+.md.md-larga{max-width:760px}
+.mo.aberto .md{transform:none}
+.md-cab{padding:16px 18px 10px;border-bottom:1px solid var(--border-soft)}
+.md-cab h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;line-height:1.2}
+.md-cab p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.md-corpo{padding:14px 18px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+.md-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.md-campo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.md-campo.inteiro{grid-column:1/-1}
+.md-campo label{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.md-campo input,.md-campo select{height:38px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:0 10px;font-size:13px;outline:0;width:100%}
+.md-campo textarea{min-height:84px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);padding:9px 10px;font-size:12.5px;line-height:1.5;outline:0;resize:vertical;width:100%}
+.md-campo :is(input,select,textarea):focus{border-color:var(--gold)}
+.md-erro{color:var(--danger,#e5484d);font-size:12px;min-height:16px}
+.md-rod{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:10px 18px 16px;border-top:1px solid var(--border-soft)}
+.md-rod .esq{margin-right:auto}
+.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 14px;border-radius:11px;background:var(--panel-solid);border:1px solid var(--border);box-shadow:var(--shadow);font-size:12px;max-width:360px}
+.toast.error{border-color:color-mix(in srgb,#e5484d 60%,var(--border))}
+</style>
+<link rel="stylesheet" href="saga_tema.css?v=202612250927">
+</head>
+<body data-theme="dark">
+<header class="topbar" id="topbarSaga"></header>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+<div class="sidebar" id="sidebarSaga"></div>
+<main class="content" id="ptTela">
+  <div class="pt-cab">
+    <div>
+      <h1>Pedidos do titular</h1>
+      <p>Quando alguém pede "o que vocês têm sobre mim", "não me procurem mais", "corrijam" ou "apaguem meus dados" (LGPD, art. 18). A resposta tem de sair em até 15 dias. Só o administrador geral vê esta tela.</p>
+    </div>
+    <div><button class="btn btn-ouro" type="button" id="ptNovo" hidden>+ Novo pedido</button></div>
+  </div>
+  <div id="ptCarga" class="dv-resumo">Carregando…</div>
+  <div id="ptCorpo" hidden>
+    <div class="pt-numeros" id="ptNumeros"></div>
+    <div class="pt-barra">
+      <div class="pills" role="group" aria-label="Quais pedidos" id="ptFiltro">
+        <button class="pill active" type="button" data-f="abertos">Abertos</button><button class="pill" type="button" data-f="encerrados">Encerrados</button><button class="pill" type="button" data-f="todos">Todos</button>
+      </div>
+    </div>
+    <div id="ptLista"></div>
+  </div>
+</main>
+</div>
+
+<div class="mo" id="ptJanela" role="dialog" aria-modal="true" aria-labelledby="ptJTitulo" data-saga-movimento-proprio><div class="md md-larga" id="ptJCaixa"></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="vendor/supabase-js-2.118.0.js"></script>
+<script>
+var SUPABASE_URL='https://fmoskdxgjulagedzjxxk.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtb3NrZHhnanVsYWdlZHpqeHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NzIyOTEsImV4cCI6MjA5NzQ0ODI5MX0.HstSu8-hw9GC7k3wZPhybYi-gA3W4bmQpeeVcoGqYq8';
+var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window._sb=_sb;
+</script>
+<script src="saga_ui.js?v=202612250927"></script>
+<script src="saga_pdf.js?v=202612250927"></script>
+<script src="saga_pedidos_titular.js?v=202612250927"></script>
+</body>
+</html>
