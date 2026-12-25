@@ -89,7 +89,9 @@ body.arrastando-notas{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .nota .corpo{margin-top:8px;font-size:12px;line-height:1.5;color:var(--text);max-height:210px;overflow:hidden;position:relative}
 .nota .corpo.corta::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,color-mix(in srgb,var(--nc) 9%,var(--panel-solid)))}
 .nota .it{display:flex;gap:8px;align-items:flex-start;margin:3px 0;font-size:12px}.nota .it span{overflow-wrap:anywhere}.nota .it.ok span{text-decoration:line-through;color:var(--muted)}
-.nota .it input{width:15px;height:15px;margin-top:1px;accent-color:var(--gold);flex:0 0 auto}
+.nota .it input{width:15px;height:15px;margin-top:1px;accent-color:var(--gold);flex:0 0 auto;pointer-events:none;cursor:inherit}
+/* 25/12 (Dr. Victor): nota fechada = só para ver; as caixas mudam só com a nota aberta */
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nota .senha-lin{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:11.5px}.nota .senha-lin b{flex:0 0 52px;color:var(--muted);font-weight:600;font-size:10.5px}
 .nota .senha-lin span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nota .senha-lin a{color:var(--info);text-decoration:none}.nota .senha-lin a:hover{text-decoration:underline}
@@ -423,7 +425,7 @@ function cartao(n){
   else if(n.tipo==='lista'){
     var it=(n.itens||[]),abertos=it.filter(function(i){return !i.ok;}),feitos=it.filter(function(i){return i.ok;});
     var ordem=abertos.concat(feitos).slice(0,9);
-    corpo='<div class="corpo'+(it.length>9?' corta':'')+'">'+ordem.map(function(i){var idx=it.indexOf(i);return '<label class="it'+(i.ok?' ok':'')+'"><input type="checkbox" data-it="'+idx+'"'+(i.ok?' checked':'')+(podeEditar(n)?'':' disabled')+'><span>'+esc(i.texto)+'</span></label>';}).join('')+(it.length>9?'<div class="it"><span style="color:var(--muted)">+ '+(it.length-9)+' itens</span></div>':'')+'</div>';
+    corpo='<div class="corpo'+(it.length>9?' corta':'')+'">'+ordem.map(function(i){var idx=it.indexOf(i);return '<div class="it'+(i.ok?' ok':'')+'"><input type="checkbox" data-it="'+idx+'"'+(i.ok?' checked':'')+' tabindex="-1" inert aria-hidden="true"><span>'+(i.ok?'<span class="so-leitor">Feito: </span>':'')+esc(i.texto)+'</span></div>';}).join('')+(it.length>9?'<div class="it"><span style="color:var(--muted)">+ '+(it.length-9)+' itens</span></div>':'')+'</div>';
   }else if(n.tipo==='telefones'){
     var ts=n.itens||[],tm=ts.slice(0,6);
     corpo='<div class="corpo">'+tm.map(function(t,ix){var d=String(t.numero||'').replace(/\D/g,'');
@@ -547,12 +549,8 @@ $('quadro').addEventListener('click',async function(e){
     else if(cc){var sv=await pegarSenhaCred(cc.id);if(sv!=null)copiar(sv,'Senha');}
     return;}
   if(e.target.closest('a'))return;
-  var chk=e.target.closest('input[data-it]');
-  if(chk){e.stopPropagation();
-    if(!podeEditar(n)){e.preventDefault();return;}
-    var it=(n.itens||[]).map(function(x){return {texto:x.texto,ok:!!x.ok};});it[+chk.dataset.it].ok=chk.checked;
-    await atualizarNota(n.id,{itens:it});desenhar();return;}
-  if(e.target.closest('label.it'))return;
+  // 25/12 (Dr. Victor): nota FECHADA não muda nada: as caixas do cartão são só para ver; o clique (no item também) só ABRE a nota
+  if(e.target.closest('input[data-it]'))e.preventDefault();
   abrirNota(n);
 });
 $('quadro').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target.classList.contains('nota')||e.target.classList.contains('nota-lin'))){e.target.click();}});
