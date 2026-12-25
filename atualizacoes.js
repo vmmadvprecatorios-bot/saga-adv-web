@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252018',itens:[
+{d:'2026-12-25',versao:'202612252037',itens:[
   'Janelas arrumadas: em Nova tarefa, Novo compromisso, Novo processo e Pedir às agentes, os botões Cancelar e Salvar ficam sempre à vista, à direita.',
   'Os títulos dos campos e as setas dos menus ficaram iguais nas janelas, e as janelas seguem a cor do tema.',
   'Campos de hora: digite só os números (830 vira 08:30).',
