@@ -12,7 +12,9 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612250305',itens:[
-  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.'
+  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
+  'Cartas para herdeiros: quando o cliente já faleceu, a carta ao parente sai com um texto próprio para a família, em nome da ANCREF, do Sarmento ou da Victor Morais. O texto fica em Modelos de carta, no campo "Para quem vai a carta".',
+  'Clientes falecidos com carta na fila: toda segunda-feira entram pedidos em Pedidos de busca para localizar os herdeiros. Achou o herdeiro com endereço, é só usar "Enviar carta" na ficha.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',

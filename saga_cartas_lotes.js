@@ -395,8 +395,9 @@
         if(['enviada', 'devolvida', 'respondida'].indexOf(it.status) >= 0) throw new Error('já está em "' + window.NOME_ST[it.status] + '"');
         if(!d.rua || !d.cidade || !d.cep) throw new Error('endereço incompleto');
         var m = window.modeloDe(o.lote.tese_id, o.identidade); if(!m) throw new Error('falta o modelo de carta (crie em "Modelos de carta")');
+        var corpo = it.herdeiro ? window.textoHerdeiro(o.lote.tese_id, o.identidade) : m.corpo; if(!corpo) throw new Error('falta o texto da carta para herdeiros (em "Modelos de carta", escolha "Herdeiro ou parente do titular falecido")');
         if(!(it.espelhos || []).length) throw new Error('sem espelho do tribunal na pasta do cliente');
-        await desenharCarta(doc, P, F, pap.g, d, paragrafosDoModelo(m.corpo, d), it.num, o.lote, blocoContatos(o.identidade, it.atendimento));
+        await desenharCarta(doc, P, F, pap.g, d, paragrafosDoModelo(corpo, d), it.num, o.lote, blocoContatos(o.identidade, it.atendimento));
         if(info){ var ci = await doc.copyPages(info, info.getPageIndices()); ci.forEach(function(p){ doc.addPage(p); }); }
         var esp = 0, errEsp = '';
         for(var k = 0; k < it.espelhos.length && !esp; k++){
@@ -457,10 +458,10 @@
     if(pn && paginas.length > 1) paginas.forEach(function(x, k){ var t = pn.formato === 'N' ? String(k + 1) : (k + 1) + ' / ' + paginas.length, w = F.r.widthOfTextAtSize(t, 9); x.drawText(t, { x: pn.x_direita - w, y: g.pgH - pn.base_caixa + 2, size: 9, font: F.r, color: P.rgb(0, 0, 0) }); });
   }
   /* prévia do modelo no papel de verdade, com dados inventados (não grava nem registra: não tem cliente) */
-  async function previa(corpo, ident, tese){
+  async function previa(corpo, ident, tese, herdeiro){
     await identidades();
     var at = contatosDa(ident, 'atendimento')[0] || null, P = await libs(), doc = await P.PDFDocument.create(), pap = await prepararPapel(P, doc, await papelDa(ident), false);
-    var d = comContatos({ nome: 'Maria Exemplo da Silva', cliente: 'Maria Exemplo da Silva', cpf: '***.456.789-**', processo: '0000000-00.0000.4.05.8000', tribunal: 'TRF-5 / AL', tribunal_extenso: 'Tribunal Regional Federal da 5ª Região', tipo_acao: ((C.teses || []).find(function(t){ return t.id === tese; }) || {}).nome || 'PSS',
+    var d = comContatos({ nome: 'Maria Exemplo da Silva', cliente: herdeiro ? 'José Exemplo da Silva' : 'Maria Exemplo da Silva', cpf: '***.456.789-**', processo: '0000000-00.0000.4.05.8000', tribunal: 'TRF-5 / AL', tribunal_extenso: 'Tribunal Regional Federal da 5ª Região', tipo_acao: ((C.teses || []).find(function(t){ return t.id === tese; }) || {}).nome || 'PSS',
       valor: 'R$ 150.000,00', rua: 'Rua Exemplo, 100', bairro: 'Centro', cidade: 'Maceió', uf: 'AL', cep: '57000-000', endereco: 'Rua Exemplo, 100 - Centro - Maceió/AL', data_hoje: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) }, ident, at);
     await desenharCarta(doc, P, pap.F, pap.g, d, paragrafosDoModelo(corpo, d), 0, null, blocoContatos(ident, at));
     baixar(await doc.save(), 'Prévia da carta.pdf');

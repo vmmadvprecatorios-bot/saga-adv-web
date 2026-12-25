@@ -161,6 +161,7 @@ td small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
       <div class="modelo-lista" id="modLista"></div>
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
         <div class="campo"><label for="modIdent">Em nome de quem</label><select id="modIdent"></select></div>
+        <div class="campo"><label for="modPara">Para quem vai a carta</label><select id="modPara"><option value="titular">O próprio cliente (titular)</option><option value="herdeiro">Herdeiro ou parente do titular falecido</option></select></div>
         <div class="campo"><label for="modTitulo">Nome do modelo</label><input id="modTitulo" maxlength="120"></div>
         <div><div class="tit">Marcadores</div><div class="marcadores" id="modMarcadores"></div></div>
         <textarea id="modCorpo" rows="14"></textarea>
@@ -367,8 +368,10 @@ async function imprimirEtiquetas(){
 /* ----- cartas ----- */
 var MARCADORES=[['nome','Nome do destinatário'],['cliente','Nome do titular'],['cpf','CPF com asteriscos'],['processo','Número do processo'],['processo_originario','Processo originário'],['tribunal','Tribunal (ex.: TRF-5 / AL)'],['tribunal_extenso','Tribunal por extenso'],['tipo_acao','Tipo de ação'],['valor','Valor do precatório'],['endereco','Endereço completo'],['cidade','Cidade'],['uf','UF'],['data_hoje','Data de hoje por extenso'],['escritorio','Nome de quem assina (associação ou escritório)'],['whatsapp','WhatsApp do atendimento (ou o oficial)'],['atendente','Nome da colaboradora do atendimento'],['email','E-mail oficial']];
 function modeloDe(teseId,ident){function a(t,i){return C.modelos.find(function(m){return m.ativo&&(m.tese_id||null)===(t||null)&&(m.identidade_id||null)===(i||null);});}return (ident&&a(teseId,ident))||(ident&&a(null,ident))||a(teseId,null)||a(null,null);}
+/* texto da carta para o herdeiro (bloco 662): sem ele a carta NÃO sai com o texto do titular ("o seu precatório") */
+function textoHerdeiro(teseId,ident){function a(t,i){return C.modelos.find(function(m){return m.ativo&&m.corpo_herdeiro&&(m.tese_id||null)===(t||null)&&(m.identidade_id||null)===(i||null);});}var m=(ident&&a(teseId,ident))||(ident&&a(null,ident))||a(teseId,null)||a(null,null);return m?m.corpo_herdeiro:'';}
 /* ----- modelos ----- */
-async function carregarModelos(){var r=await _sb.from('cartas_modelos').select('id,tese_id,identidade_id,titulo,corpo,ativo').eq('ativo',true);C.modelos=r.data||[];}
+async function carregarModelos(){var r=await _sb.from('cartas_modelos').select('id,tese_id,identidade_id,titulo,corpo,corpo_herdeiro,ativo').eq('ativo',true);C.modelos=r.data||[];}
 async function abrirModelos(){
   var t=await _sb.from('teses').select('id,nome,ativo').eq('ativo',true).order('nome');C.teses=t.data||[];
   await carregarModelos();
@@ -391,18 +394,20 @@ function escolherModelo(teseId){
   var base=proprio||modeloDe(C.modAtual,C.modIdent);
   var tese=C.teses.find(function(t){return t.id===C.modAtual;});
   $('modTitulo').value=proprio?proprio.titulo:(tese?'Carta · '+tese.nome:'Modelo padrão');
-  $('modCorpo').value=base?base.corpo:'';
+  $('modCorpo').value=$('modPara').value==='herdeiro'?textoHerdeiro(C.modAtual,C.modIdent):(base?base.corpo:'');
   listarModelos();
 }
 async function salvarModelo(){
   var corpo=$('modCorpo').value,titulo=$('modTitulo').value.trim()||'Modelo';
   var proprio=modeloProprio(C.modAtual);
-  var r=proprio?await _sb.from('cartas_modelos').update({titulo:titulo,corpo:corpo,atualizado_em:new Date().toISOString()}).eq('id',proprio.id):await _sb.from('cartas_modelos').insert({tese_id:C.modAtual,identidade_id:C.modIdent||null,titulo:titulo,corpo:corpo});
+  var her=$('modPara').value==='herdeiro',novo={titulo:titulo};
+  if(her){novo.corpo_herdeiro=corpo;if(!proprio)novo.corpo=(modeloDe(C.modAtual,C.modIdent)||{}).corpo||'';}else novo.corpo=corpo;
+  var r=proprio?await _sb.from('cartas_modelos').update(Object.assign(novo,{atualizado_em:new Date().toISOString()})).eq('id',proprio.id):await _sb.from('cartas_modelos').insert(Object.assign(novo,{tese_id:C.modAtual,identidade_id:C.modIdent||null}));
   if(r.error){toast('Não foi possível salvar o modelo de carta: '+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)),'error');return;}
   await carregarModelos();listarModelos();toast('Modelo salvo.','success');
 }
 async function previaModelo(){
-  try{await SagaCartasLotes.previa($('modCorpo').value,C.modIdent||(C.identidades[0]||{}).id,C.modAtual);}catch(e){toast('Não foi possível montar a prévia: '+esc(window.sagaErroBanco?window.sagaErroBanco(e):e.message),'error');}
+  try{await SagaCartasLotes.previa($('modCorpo').value,C.modIdent||(C.identidades[0]||{}).id,C.modAtual,$('modPara').value==='herdeiro');}catch(e){toast('Não foi possível montar a prévia: '+esc(window.sagaErroBanco?window.sagaErroBanco(e):e.message),'error');}
 }
 document.addEventListener('selectionchange',function(){try{var sel=window.getSelection();if(!sel||!sel.rangeCount)return;var r=sel.getRangeAt(0),box=document.getElementById('moModelos');if(box&&box.contains(r.startContainer)&&r.startContainer.parentElement&&r.startContainer.parentElement.closest('[contenteditable="true"]'))C.ultimoCursor=r.cloneRange();}catch(e){}});
 function inserirMarcador(k){
@@ -427,6 +432,7 @@ function ligar(){
     toast('As cartas voltaram para a fila de impressão.','success');C.sel={};carregar(true);
   });
   $('modIdent').addEventListener('change',function(){C.modIdent=this.value;escolherModelo(C.modAtual);});
+  $('modPara').addEventListener('change',function(){escolherModelo(C.modAtual);});
   $('pillsStatus').addEventListener('click',function(e){if(e.target.closest('[data-tirar-tipo]')){C.tipo='';desenhar(true);return;}var b=e.target.closest('[data-st]');if(!b)return;C.status=b.dataset.st;C.sel={};desenhar(true);});
   $('selTese').addEventListener('change',function(){C.tese=this.value;desenhar(true);});
   var tm;$('busca').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){C.busca=v;desenhar(true);},180);});

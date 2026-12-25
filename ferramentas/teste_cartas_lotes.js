@@ -247,6 +247,28 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   confere('motivo da falha na lista', /não foi possível abrir o espelho/.test(await page.textContent('#tbCartas')));
   await page.click('[data-ck="f2"]'); await page.click('#btnDeNovo'); await page.waitForTimeout(500);
   confere('Tentar de novo só com a que falhou', chamadas.some(c => c[0] === 'cartas_tentar_de_novo' && c[1].p_ids.join() === 'f2'));
+  // herdeiro do titular falecido (bloco 662): nunca sai com o texto do titular
+  ITENS[0].herdeiro = true; ITENS[0].cliente = 'Titular Falecido';
+  const gerar = async (espera) => { await page.click('[data-cl-vista="lotes"]'); await page.waitForTimeout(500); await page.click('[data-cl="imprimir"]'); await page.waitForTimeout(400); await page.fill('#clAteN', '1');
+    const dl = espera ? page.waitForEvent('download', { timeout: 30000 }) : null; await page.click('#clGerar'); const d = dl ? await dl : null; await page.waitForFunction(() => document.querySelector('#clImpRes .cl-msg, #clImpRes .cl-lista, #clImpRes li, #clImpRes table'), null, { timeout: 15000 }); await page.waitForTimeout(500);
+    const t = await page.textContent('#clImpRes'); await page.click('#clImprimir [data-cl-fechar]'); await page.waitForTimeout(500); return { t, d }; };
+  const semTexto = await gerar(false);
+  confere('herdeiro sem texto próprio: não imprime e diz o motivo', /falta o texto da carta para herdeiros/.test(semTexto.t), semTexto.t);
+  await page.click('#btnModelos'); await page.waitForTimeout(700);
+  await page.selectOption('#modIdent', ANC); await page.selectOption('#modPara', 'herdeiro'); await page.waitForTimeout(300);
+  confere('modelo do herdeiro começa vazio (não copia o do titular)', (await page.inputValue('#modCorpo')).replace(/<[^>]+>/g, '').trim() === '');
+  await page.evaluate(() => { document.querySelector('#modCorpo').value = '<p>Prezado(a) <b>{nome}</b>,</p><p>Família de {cliente}.</p>'; });
+  await foto(page, '5b_modelo_herdeiro');
+  const [req] = await Promise.all([page.waitForRequest(r => /cartas_modelos/.test(r.url()) && r.method() === 'POST'), page.click('#modSalvar')]);
+  const corpoReq = [].concat(req.postDataJSON())[0];
+  confere('salvar grava só o texto do herdeiro e mantém o do titular', /Família de/.test(corpoReq.corpo_herdeiro) && corpoReq.corpo === MODELO.corpo && corpoReq.identidade_id === ANC, corpoReq);
+  MODELO.corpo_herdeiro = '<p>Prezado(a) <b>{nome}</b>,</p><p>Família de {cliente}.</p>';
+  await page.waitForTimeout(400); await page.click('#moModelos .md-rod [data-fechar]'); await page.waitForTimeout(600);
+  await page.evaluate(() => { const o = window.textoHerdeiro; window.__her = 0; window.textoHerdeiro = function () { window.__her++; return o.apply(this, arguments); }; });
+  const comTexto = await gerar(true);
+  confere('herdeiro com texto próprio: sai o PDF com o texto dele', !!comTexto.d && !/falta o texto/.test(comTexto.t) && await page.evaluate(() => window.__her) === 1, comTexto.t);
+  if (PRINTS) fs.copyFileSync(await comTexto.d.path(), path.join(PRINTS, 'herdeiro.pdf'));
+  delete ITENS[0].herdeiro;
   confere('sem erro no console', erros.length === 0, erros);
   await ctx.close();
 

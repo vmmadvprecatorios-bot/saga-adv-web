@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.72",
-  data: "24/12/2026",
+  versao: "3.73",
+  data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.73", data: "25/12/2026", mudou: "Cartas: texto próprio para **herdeiros** de cliente falecido (Modelos de carta > **Para quem vai a carta**) e pedidos de busca semanais para localizar os herdeiros." },
     { versao: "3.72", data: "24/12/2026", mudou: "Cartas: **Enviar carta** pela ficha (um endereço por vez, por tese), **Imprimir 50**, Em produção, Deixei nos Correios, retorno da carta e **Números e contatos** com rodízio. Print novo." },
     { versao: "3.71", data: "24/12/2026", mudou: "Passo a passo da tese na **planilha** (coluna **Passo atual**, com há quantos dias o processo está no passo, e **Dias no passo atual** para filtrar por faixa; filtro, ordem e Kanban **Organizar por**) e no **Painel geral** (quadro **Passo a passo das teses**: por tese, quantos em cada passo, os parados há mais de 30, 60 ou 90 dias e por responsável, com links que abrem a planilha filtrada); pílula **Ativos** no Jurídico." },
     { versao: "3.70", data: "24/12/2026", mudou: "Saga IA, etapa 3: **anexar arquivos** (PDF, foto, print ou texto, lidos neste computador; só o texto vai junto com a pergunta) e o **Saga IA ao lado** (botão com a estrelinha na barra de cima ou Alt+I: abre o chat num painel à direita sem sair da tela)." },
@@ -1359,7 +1360,7 @@ window.SAGA_MANUAL = {
           ],
           img: "cartas_lotes",
           marcas: ["Fila e lotes ou Todas as cartas.", "Números e contatos (administrador).", "Imprimir as próximas 50 da fila.", "Deixei nos Correios.", "Etiquetas da mesma faixa.", "Confirmar o que ficou pronto."],
-          dicas: ["**Números e contatos** (administrador): o que sai no fim de cada carta. Trocar um número não mexe nos outros. Com duas ou mais colaboradoras, os números fazem **rodízio**: 50 cartas para uma, 50 para a outra.", "**Modelos de carta**: um texto para cada tese e para cada assinatura; a **Prévia** abre a carta no papel de verdade."],
+          dicas: ["**Números e contatos** (administrador): o que sai no fim de cada carta. Trocar um número não mexe nos outros. Com duas ou mais colaboradoras, os números fazem **rodízio**: 50 cartas para uma, 50 para a outra.", "**Modelos de carta**: um texto para cada tese e para cada assinatura; a **Prévia** abre a carta no papel de verdade.", "**Cliente falecido**: a carta vai para o herdeiro, com o texto próprio para a família (em Modelos de carta, **Para quem vai a carta**). Achou o herdeiro com endereço? Use [[Enviar carta]] no endereço dele, na ficha."],
           atencao: ["Quem está sem o espelho na pasta espera na fila até o espelho ser guardado."]
         },
         { id: "disparos", titulo: "Disparos de e-mail",
