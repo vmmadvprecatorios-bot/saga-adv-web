@@ -3602,3 +3602,118 @@
       setTimeout(function(){b.innerHTML=antes;b.classList.remove('copiado');},1200);});
   },true);
 })(window);
+
+/* ACESSIBILIDADE (25/12/2026, auditoria de LGPD e acessibilidade, etapa 3; Dr. Victor: "faça conforme você acredita
+   que seja necessário"). Nada muda na aparência nem no lugar de nada (REGRA SUPREMA): só atributos e teclado.
+   (1) Menu lateral e menu da foto pelo TECLADO: cada item do menu é um link para o leitor de tela (role=link,
+       tabindex=0, aria-current na tela aberta); Enter ou Espaço abrem; a foto abre o menu (Enter/Espaço) e Esc fecha
+       e devolve o foco para a foto. (2) JANELAS: a janela que abre (a mesma que o saga_guard trava, data-saga-janela-ativa)
+       vira role=dialog aria-modal para o leitor de tela, recebe o foco (sem rolar nada) e o Tab fica dentro dela;
+       ao fechar, o foco volta para onde estava. (3) BOTÕES SÓ DE ÍCONE: sem texto e sem nome, ganham o nome do title.
+   Tela nova: usar <button>/<a> de verdade e aria-label nos botões de ícone; o resto vale sozinho. */
+(function(){
+  if(window.__sagaA11y)return;window.__sagaA11y=true;
+  var FOCAVEIS='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
+  function visivel(el){return !!(el&&el.getClientRects().length)&&getComputedStyle(el).visibility!=='hidden';}
+  // (1) menu lateral e foto
+  function marcarMoldura(){
+    document.querySelectorAll('#sidebarSaga .nav-item').forEach(function(it){
+      if(it.classList.contains('sg-sonda-num')||it.getAttribute('aria-hidden')==='true')return;
+      if(!it.hasAttribute('role'))it.setAttribute('role','link');
+      if(!it.hasAttribute('tabindex'))it.setAttribute('tabindex','0');
+      it.setAttribute('data-saga-tecla','');
+      if(it.classList.contains('active'))it.setAttribute('aria-current','page');else it.removeAttribute('aria-current');
+    });
+    var av=document.getElementById('avatarTop');
+    if(av){av.setAttribute('role','button');av.setAttribute('tabindex','0');av.setAttribute('data-saga-tecla','');
+      av.setAttribute('aria-haspopup','menu');if(!av.hasAttribute('aria-label'))av.setAttribute('aria-label','Menu do usuário');
+      var p=document.getElementById('avatarPop');av.setAttribute('aria-expanded',p&&p.classList.contains('open')?'true':'false');}
+    document.querySelectorAll('#avatarPop a.pop-row').forEach(function(a){if(!a.hasAttribute('role'))a.setAttribute('role','menuitem');});
+    var sb=document.getElementById('sidebarSaga');if(sb&&!sb.hasAttribute('aria-label')){sb.setAttribute('role','navigation');sb.setAttribute('aria-label','Menu do SAGA');}
+  }
+  document.addEventListener('saga-ui-moldura',marcarMoldura);
+  if(document.readyState!=='loading')setTimeout(marcarMoldura,0);else document.addEventListener('DOMContentLoaded',marcarMoldura);
+  // a tela aberta muda de item (troca dentro da mesma página) e o menu da foto abre/fecha
+  var moAtivo=new MutationObserver(function(){marcarMoldura();});
+  function vigiarMoldura(){var sb=document.getElementById('sidebarSaga'),ap=document.getElementById('avatarPop');
+    if(sb&&!sb.__a11y){sb.__a11y=1;moAtivo.observe(sb,{subtree:true,attributes:true,attributeFilter:['class']});}
+    if(ap&&!ap.__a11y){ap.__a11y=1;moAtivo.observe(ap,{attributes:true,attributeFilter:['class']});}}
+  document.addEventListener('saga-ui-moldura',vigiarMoldura);
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&!e.defaultPrevented){
+      var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-saga-tecla')&&!/^(A|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){e.preventDefault();t.click();
+        if(t.id==='avatarTop'){var pp=document.getElementById('avatarPop'),r1=pp&&pp.querySelector('.pop-row');if(pp&&pp.classList.contains('open')&&r1)try{r1.focus({preventScroll:true});}catch(x){}}}
+      return;}
+    if(e.key==='Escape'&&!e.defaultPrevented){
+      var p=document.getElementById('avatarPop');
+      if(p&&p.classList.contains('open')){p.classList.remove('open');var av=document.getElementById('avatarTop');
+        if(av&&(p.contains(document.activeElement)||document.activeElement===av||document.activeElement===document.body))try{av.focus({preventScroll:true});}catch(x){}}
+    }
+  });
+  // (2) janelas: foco dentro, Tab preso, foco de volta ao fechar
+  var pilha=[];// {el, antes}
+  function prepararJanela(el){
+    if(pilha.some(function(x){return x.el===el;}))return;
+    var antes=document.activeElement;pilha.push({el:el,antes:antes});
+    var caixa=el.querySelector('[role=dialog],[role=alertdialog],dialog')||el;
+    // só role=dialog (sem aria-modal): aria-modal faria o saga_guard tratar a caixa como janela por outra regra
+    if(!caixa.hasAttribute('role')&&caixa.tagName!=='DIALOG')caixa.setAttribute('role','dialog');
+    if(!caixa.hasAttribute('aria-labelledby')&&!caixa.hasAttribute('aria-label')){
+      var tit=caixa.querySelector('h1,h2,h3,.modal-title,.modal-titulo,[class*="titulo"]');
+      if(tit&&tit.textContent.trim()){if(!tit.id)tit.id='sagaJanTit'+Math.random().toString(36).slice(2,8);caixa.setAttribute('aria-labelledby',tit.id);}}
+    // a tela costuma pôr o foco num campo logo depois de abrir: espera um pouco e só move se o foco ficou fora
+    setTimeout(function(){
+      if(!document.body.contains(el)||el.contains(document.activeElement))return;
+      if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');
+      try{el.focus({preventScroll:true});}catch(x){}
+    },60);
+  }
+  function soltarJanela(el){
+    var i=-1;pilha.forEach(function(x,k){if(x.el===el)i=k;});if(i<0)return;
+    var item=pilha.splice(i,1)[0],a=document.activeElement;
+    if(item.antes&&document.body.contains(item.antes)&&(!a||a===document.body||!document.body.contains(a)||el.contains(a))&&visivel(item.antes)){
+      try{item.antes.focus({preventScroll:true});}catch(x){}}
+  }
+  var moJan=new MutationObserver(function(ms){
+    ms.forEach(function(m){if(m.type!=='attributes')return;var el=m.target;if(el.nodeType!==1)return;
+      if(el.hasAttribute('data-saga-janela-ativa'))prepararJanela(el);else soltarJanela(el);});
+    if(!pilha.length)return;
+    pilha=pilha.filter(function(x){if(document.body.contains(x.el))return true;
+      if(x.antes&&document.body.contains(x.antes)&&(document.activeElement===document.body||!document.activeElement)&&visivel(x.antes))try{x.antes.focus({preventScroll:true});}catch(e){}
+      return false;});
+  });
+  function ligarJanelas(){if(document.body)moJan.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-saga-janela-ativa']});}
+  if(document.body)ligarJanelas();else document.addEventListener('DOMContentLoaded',ligarJanelas);
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Tab'||!pilha.length)return;
+    var topo=pilha[pilha.length-1].el;if(!document.body.contains(topo))return;
+    // calendário e outros painéis soltos no body (data-saga-sem-trava) continuam alcançáveis
+    var a=document.activeElement;if(a&&a.closest&&a.closest('[data-saga-sem-trava]'))return;
+    var lista=Array.prototype.filter.call(topo.querySelectorAll(FOCAVEIS),visivel);
+    if(!lista.length){e.preventDefault();try{topo.focus({preventScroll:true});}catch(x){}return;}
+    var prim=lista[0],ult=lista[lista.length-1];
+    if(!topo.contains(a)){e.preventDefault();(e.shiftKey?ult:prim).focus();return;}
+    if(e.shiftKey&&(a===prim||a===topo)){e.preventDefault();ult.focus();}
+    else if(!e.shiftKey&&a===ult){e.preventDefault();prim.focus();}
+  });
+  // (3) botões só de ícone: o nome vem do title
+  var agendado=0;
+  function nomearIcones(){agendado=0;
+    document.querySelectorAll('button:not([aria-label]):not([aria-labelledby]),a[href]:not([aria-label]):not([aria-labelledby]),[role=button]:not([aria-label]):not([aria-labelledby])').forEach(function(b){
+      if((b.textContent||'').trim())return;
+      var nome=b.getAttribute('title')||(b.querySelector('img[alt]')||{}).alt||'';
+      if(nome)b.setAttribute('aria-label',nome);
+      var svg=b.querySelectorAll('svg:not([aria-hidden])');svg.forEach(function(s){s.setAttribute('aria-hidden','true');});
+    });
+  }
+  function agendar(){if(agendado)return;agendado=setTimeout(nomearIcones,400);}
+  var moIco=new MutationObserver(agendar);
+  function ligarIcones(){nomearIcones();moIco.observe(document.body,{subtree:true,childList:true});}
+  if(document.body)ligarIcones();else document.addEventListener('DOMContentLoaded',ligarIcones);
+  // foco visível no menu lateral (teclado), sem mudar nada para o mouse
+  var st=document.createElement('style');st.id='sagaA11yCss';
+  st.textContent='#sidebarSaga .nav-item:focus{outline:none}#sidebarSaga .nav-item:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}'
+    +'#topbarSaga #avatarTop:focus{outline:none}#topbarSaga #avatarTop:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'
+    +'[data-saga-janela-ativa]:focus{outline:none}';
+  (document.head||document.documentElement).appendChild(st);
+})();

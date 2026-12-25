@@ -50,7 +50,7 @@
   // escolhas de antes de existir a conta (hora 1): no empate, o COMPUTADOR ganha do celular (peso 2), porque é nele
   // que a pessoa costuma configurar (19/11: o celular abriu primeiro e ficou cada aparelho com o seu)
   var PESO=1;try{PESO=(window.matchMedia&&matchMedia('(pointer:fine)').matches&&window.innerWidth>760)?2:1;}catch(e){}
-  var P=Storage.prototype,set0=P.setItem,rem0=P.removeItem,quieto=0,pronto=false,pend={},timer=null,embutida=window.top!==window;
+  var P=Storage.prototype,set0=P.setItem,rem0=P.removeItem,get0=P.getItem,quieto=0,pronto=false,pend={},timer=null,embutida=window.top!==window;
   function tempos(){try{return JSON.parse(LS.getItem('saga-sinc-t')||'{}')||{};}catch(e){return {};}}
   function gravarTempos(t){try{set0.call(LS,'saga-sinc-t',JSON.stringify(t));}catch(e){}}
   function marcar(k,v){
@@ -61,10 +61,16 @@
     t[k]=hora;gravarTempos(t);pend[k]={v:v,t:hora};agendar();
   }
   function agendar(){clearTimeout(timer);timer=setTimeout(enviar,1200);}
-  P.setItem=function(k,v){var antes=null;if(this===LS&&!quieto&&sincroniza(k)){try{antes=LS.getItem(k);}catch(e){}}
+  // MOVIMENTO REDUZIDO DO APARELHO (25/12/2026, auditoria de acessibilidade; Dr. Victor: "sim"): quem ainda NÃO escolheu
+  // "Efeitos de movimento" e tem no aparelho "reduzir movimento" ligado (Windows, Mac, iPhone, Android) fica com o
+  // movimento reduzido. Nada é gravado: a escolha da pessoa (neste aparelho ou vinda da conta) sempre vence.
+  var mqRed=null;try{mqRed=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');}catch(e){}
+  P.getItem=function(k){var v=get0.call(this,k);if(v===null&&k==='saga-movimento'&&this===LS&&mqRed&&mqRed.matches)return 'reduzido';return v;};
+  try{if(mqRed&&mqRed.addEventListener)mqRed.addEventListener('change',function(){if(get0.call(LS,'saga-movimento')===null&&window.sagaDefinirMovimento){emSilencio(function(){window.sagaDefinirMovimento(mqRed.matches);rem0.call(LS,'saga-movimento');});}});}catch(e){}
+  P.setItem=function(k,v){var antes=null;if(this===LS&&!quieto&&sincroniza(k)){try{antes=get0.call(LS,k);}catch(e){}}
     set0.call(this,k,v);
     if(this===LS&&!quieto){if(sincroniza(k)&&antes!==String(v))marcar(k,String(v));if(k==='saga-vidro-imagem')fotoMudou();}};
-  P.removeItem=function(k){var tinha=false;if(this===LS&&!quieto&&sincroniza(k)){try{tinha=LS.getItem(k)!==null;}catch(e){}}
+  P.removeItem=function(k){var tinha=false;if(this===LS&&!quieto&&sincroniza(k)){try{tinha=get0.call(LS,k)!==null;}catch(e){}}
     rem0.call(this,k);
     if(this===LS&&!quieto){if(tinha)marcar(k,null);if(k==='saga-vidro-imagem')fotoMudou();}};
   function emSilencio(fn){quieto++;try{fn();}finally{quieto--;}}
