@@ -1212,3 +1212,44 @@ html.saga-metal body #topbarSaga .vmm-mono path{fill:url(#vmmMetal)!important}
 html[data-cor^="vidro"] body[data-theme] #topbarSaga .vmm-mono{filter:drop-shadow(0 0 1px var(--saga-halo-cor,transparent))}
 html[data-cor^="vidro"] body[data-theme] #topbarSaga .brand-txt{text-shadow:var(--saga-halo,none)}
 /* ===== fim da LOGO VMM ===== */
+
+/* ===== REVISÃO DE APARÊNCIA 25/12 (Dr. Victor, aba Desenvolvimento: "revisão de aparência do sistema inteiro"; padrão de 11/12) =====
+   Só aparência; nada muda de lugar nem de comportamento. Achados pela ferramenta ferramentas/auditar_aparencia.js (banco simulado).
+   (1) ESPAÇO ENTRE PAINÉIS: grades de gráficos e de números que estavam com 10-13 px passam para o padrão (14 px). */
+html body :is(.sr-graficos,.pr-graficos,.si-graficos,.kpis,.kpi-grid,.wq-kpis,#numeros.numeros,#etapasVisao.etapas,#pbQuadro.quadro,#area.lista):not(#_a){gap:var(--saga-espaco-blocos,14px)!important}
+html body #area>.vazio+:is(section,div):not(#_a){margin-top:var(--saga-espaco-blocos,14px)}
+/* grupos de escolha vizinhos (Notas, Clientes por perfil, Agenda no celular): 14 px entre as caixas, nunca 6-10 px */
+html body :is(.barra-opcoes,.barra:has(>#pillsQuem),.header-acoes-ag):not(#_a){column-gap:var(--saga-espaco-blocos,14px)!important;row-gap:var(--saga-espaco-blocos,14px)!important}
+/* (2) GRUPOS DE ESCOLHA que tinham ficado de fora da lista SEG (Intimações: Abertas/Concluídas; Teses: visões; Marketing:
+   Quadros/Kanban/Lista e P/M/G): caixa com o raio concêntrico (19 px) e o escolhido em pílula fina, os outros só com o nome. */
+html body :is(.si-seg,#visoes.vis,#segVisao.seg,#segTam.seg):not(#_a):not(#_b):not(#_c){border-radius:19px!important;padding:3px!important}
+@media(max-width:760px){html body :is(.si-seg,#visoes.vis,#segVisao.seg,#segTam.seg):not(#_a):not(#_b):not(#_c){border-radius:24px!important}}
+html body :is(.si-seg,#visoes.vis,#segVisao.seg,#segTam.seg)>button:not(#_a):not(#_b):not(#_c){border-radius:999px!important;border:1px solid transparent!important;background:transparent!important;color:var(--text)!important;font-weight:400!important}
+html body :is(.si-seg,#visoes.vis,#segVisao.seg,#segTam.seg)>button:not(.active):not(#_a):not(#_b):not(#_c):hover{background:color-mix(in srgb,var(--text) 9%,transparent)!important}
+html body :is(.si-seg,#visoes.vis,#segVisao.seg,#segTam.seg)>button.active:not(#_a):not(#_b):not(#_c),
+html body :is(.sp-aba.ativo,.sp-aba[aria-selected=true],.pasta-chip.active):not(#_a):not(#_b):not(#_c){background:color-mix(in srgb,var(--gold) 18%,transparent)!important;border:1px solid color-mix(in srgb,var(--gold) 65%,transparent)!important;border-radius:999px!important;color:var(--text)!important;font-weight:500!important}
+/* (3) ABAS DE ÁREA DA PLANILHA (Jurídico/Captação): o escolhido era um canto quase reto com sublinhado; agora pílula fina,
+   as outras só com o nome (sem a linha embaixo). Marketing: pastas (Tudo, Para aprovar...) também só com o nome. */
+html body .sp-abas-linha:not(#_a){border-bottom:0!important}
+html body :is(.sp-aba,.pasta-chip):not(#_a):not(#_b):not(#_c){border-radius:999px!important;border:1px solid transparent!important;background:transparent!important;padding-top:6px;padding-bottom:6px}
+html body .sp-aba:not(#_a):not(#_b):not(#_c){border-bottom-width:1px!important}
+html body :is(.sp-aba,.pasta-chip):not(.ativo):not(.active):not([aria-selected=true]):not(#_a):not(#_b):not(#_c):hover{background:color-mix(in srgb,var(--text) 9%,transparent)!important}
+/* (4) "+ Nova nota" (Notas): ação principal só com o nome, como os outros botões "Novo". */
+html body #btnNova.btn-nova:not(#_a):not(#_b):not(#_c){border:1px solid transparent!important;background:transparent!important;border-radius:999px!important;box-shadow:none!important;color:var(--text)!important;font-weight:500!important}
+html body #btnNova.btn-nova:not(#_a):not(#_b):not(#_c):hover{background:color-mix(in srgb,var(--text) 9%,transparent)!important}
+/* (5) NOME DO ESCRITÓRIO NA BARRA DE CIMA: com a logo nova (24/12) o nome passou a ficar num <span class="brand-txt">, e as regras
+   antigas de algumas telas (".brand-name span{color:var(--gold)}": Jurídico, Captação, Minhas Tarefas) pintavam o nome de azul
+   sobre a barra azul-escura no claro (quase não se lia). O nome segue a cor do tema, como no Painel geral. */
+html body #topbarSaga .brand-name>.brand-txt:not(#_a){color:inherit!important}
+/* (6) CHAVE CLARO/ESCURO (Minhas Tarefas): a bolinha da tela ficava por cima do sol no claro (o sol sumia). O sol e a lua
+   ficam sempre por cima da bolinha, como nas outras telas. */
+html body #topbarSaga .theme-toggle>svg:not(#_a){position:relative!important;z-index:3!important}
+/* (7) CLIENTES POR PERFIL: a faixa "Clientes que ainda não têm a tese..." aparecia VAZIA no alto (o display:flex da tela vencia o
+   atributo hidden). Agora só aparece quando a tela abre por uma tese. */
+html body .ctx-tese[hidden]:not(#_a){display:none!important}
+/* (8) BOTÃO ESCONDIDO QUE APARECIA: a regra dos BOTÕES, OPÇÃO E (03/12) põe display:inline-flex nos botões e vencia o atributo
+   hidden. Resultado medido: botões que a tela esconde apareciam mesmo assim ("Recolher filtros" fora do Modo planilha; "+ Novo
+   parceiro", "Limite por dia", "Números e chaves" e abas do Prêmio para quem não é administrador; o número vazio do botão Filtros
+   da Agenda; o botão "?" da barra de cima dentro do próprio Manual). Botão, grupo de escolha ou número com hidden volta a ficar escondido. A segurança continua no banco. */
+html body :is(button,.pills,.sp-pills,.botoes-view,.ag-f-num,#ajudaBtn)[hidden]:not(#_a):not(#_b):not(#_c):not(#_d){display:none!important}
+/* ===== fim da REVISÃO DE APARÊNCIA 25/12 ===== */
