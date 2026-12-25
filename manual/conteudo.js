@@ -1587,7 +1587,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Teses e oportunidades > Mapa dos servidores** (o botão só aparece para o administrador geral; o banco recusa os outros).",
             "**Visão geral**: os números do Mapa, o gráfico por **ano** (clique num ano para ver os meses e num mês para ver as pessoas) e os **meses em massa**, que ficam à parte. Mês em massa é quando a folha inteira muda de uma vez (ex.: 04/2026, PSS parou para 8.299 pessoas) e não é evento de cada pessoa.",
-            "**Eventos**: a lista com o mês, o evento, a pessoa no Portal (CPF sempre mascarado, ***.123.456-**), se é cliente do SAGA e a **oportunidade** (o que o evento pode significar e as teses da Prateleira ligadas; clicar na tese abre a Prateleira). Filtros: evento, órgão, lista, UF, cargo, período (mm/aaaa), cliente ou não, **Só prováveis falecidos**, **Sem vínculos temporários** (ligado) e **Incluir meses em massa** (desligado).",
+            "**Eventos**: a lista com o mês, o evento, a pessoa no Portal (CPF sempre mascarado, ***.123.456-**), se é cliente do SAGA e a **oportunidade** (o que o evento pode significar e as teses da Prateleira ligadas; clicar na tese abre a Prateleira). Cada linha traz também o cargo e o salário bruto do último mês. Filtros: evento, órgão, lista, UF, **carreira ou cargo**, **salário** (faixa pronta ou de / até), período (mm/aaaa), cliente ou não, **Só prováveis falecidos**, **Sem vínculos temporários** (ligado) e **Incluir meses em massa** (desligado).",
             "[[Oportunidades por evento]]: escreva o texto de cada evento, marque as teses ligadas e \"Só informativo\". Tese que pede um órgão (ex.: PRF: abate-teto) só aparece nos eventos daquele órgão.",
             "**Clientes do SAGA**: os clientes com evento nos últimos meses (faleceu e deixou pensão = habilitação dos herdeiros; aposentou = abono de permanência, Tema 1.233, férias e licença-prêmio). As linhas de clientes ficam destacadas.",
             "**Prováveis falecidos**: fichas do SAGA que aparecem como servidor que deixou pensão. Escolha as fichas, a situação da conferência e [[Aplicar]]. Em \"Falecimento confirmado\", a caixinha **marcar a ficha como falecida** muda a ficha. [[Organizar situações]] renomeia, muda a cor e a ordem e tira situações da lista.",
@@ -1616,6 +1616,20 @@ window.SAGA_MANUAL = {
             "Quando aparecer na linha do servidor, clique em [[Meses]]. A janela mostra o período lido e, para cada pagamento listado, o mês, o que foi pago, o valor pago, o valor esperado com o abono, a diferença e a situação."
           ],
           atencao: ["Os valores são **ESTIMATIVA** a conferir no contracheque antes de qualquer pedido. A indicação de tempo para aposentadoria também é estimada. Confira na certidão de tempo de serviço."]
+        },
+        { id: "base_unica_filtros", titulo: "Base única > Pessoas: filtrar por carreira e salário",
+          quando: "Para montar uma lista de servidores federais, do Estado de Alagoas e de Maceió com o perfil de uma tese (ex.: médicos ativos que ganham acima de R$ 20 mil). Só o administrador geral vê esta parte.",
+          img: "base_filtros_cargo",
+          marcas: ["Carreira ou cargo: aceita várias escolhas.", "Lista com as carreiras primeiro, depois os cargos, com a quantidade de cada um.", "Faixa de salário pronta; ao lado, digite de / até se preferir.", "Situação: ativo, inativo (aposentado), pensionista, provável falecido e outras."],
+          passos: [
+            "Abra **Teses e oportunidades > Base única > Pessoas**.",
+            "Em **Toda carreira ou cargo**, marque uma ou mais opções. A **carreira** junta os vários nomes do mesmo cargo (ex.: Polícia Federal). Para um cargo que não está na lista, digite um pedaço do nome e aperte Enter.",
+            "Escolha a **faixa de salário** ou digite os valores em **de** e **até**. O ponto entra sozinho.",
+            "Junte com os outros filtros: situação, esfera, ente, UF, órgão, período em que faleceu (de mm/aaaa até mm/aaaa) e só clientes do SAGA.",
+            "A lista mostra o órgão, o cargo e o salário com o mês. Quem trabalha em dois lugares aparece com os dois. [[CSV para a Captação]] leva as mesmas colunas e fica no Registro de atividades.",
+            "Ao sair e voltar, os filtros continuam. [[Limpar]] tira todos."
+          ],
+          atencao: ["**Estado de Alagoas:** o Portal não mostra o cargo dos aposentados e pensionistas e só mostra o de poucos ativos. O salário dos ativos do Estado é o **líquido**; nos demais é o bruto.", "Quem não tem cargo ou salário na fonte fica fora quando esse filtro é usado. A tela avisa."]
         },
         { id: "base_unica_listagens", titulo: "Base única > Listagens",
           quando: "Para importar para a Base única os dados de uma listagem encontrada em um processo. Só o administrador geral vê esta parte.",
