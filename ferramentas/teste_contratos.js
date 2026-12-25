@@ -108,7 +108,7 @@ function sessao({ chave, sessao, uid, ag }) {
 
 let falhas = 0;
 const ok = (c, m) => { console.log((c ? '  ok   ' : '  FALHOU ') + m); if (!c) falhas++; };
-async function abrir(browser, base, opc) {
+async function abrir(browser, base, opc, extra) {
   chamadas = [];
   const ctx = await browser.newContext(Object.assign({ acceptDownloads: true }, opc));
   await ctx.route(SUPA + '/**', rotear);
@@ -117,7 +117,7 @@ async function abrir(browser, base, opc) {
   const page = await ctx.newPage(); const erros = [];
   page.on('pageerror', e => erros.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon|WebSocket/.test(m.text())) erros.push('console: ' + m.text()); });
-  await page.goto(base + '/ficha_cliente_padrao_metalico_FINAL.html?pessoa_id=c1', { waitUntil: 'load' });
+  await page.goto(base + '/ficha_cliente_padrao_metalico_FINAL.html?pessoa_id=c1' + (extra || ''), { waitUntil: 'load' });
   await page.waitForFunction(() => typeof state !== 'undefined' && state.pessoaRow, null, { timeout: 20000 });
   await page.waitForTimeout(1500);
   return { ctx, page, erros };
@@ -209,10 +209,22 @@ async function abrir(browser, base, opc) {
     ok(!erros.length, 'sem erro no console ' + erros.join(' | '));
     await ctx.close();
 
+    /* link do conector contrato_da_ficha (bloco 664): &contrato=1 abre a janela sozinha */
+    ({ ctx, page, erros } = await abrir(browser, base, opc, '&processo_id=pr1&contrato=1'));
+    await page.waitForSelector('#ctGerar', { timeout: 8000 }).catch(() => {});
+    ok(await page.locator('#ctGerar').isVisible().catch(() => false), 'link do conector (&contrato=1) abre a janela "Gerar contrato" sozinho');
+    ok(!/contrato=1/.test(page.url()) && /processo_id=pr1/.test(page.url()), 'a marca &contrato=1 sai do endereço (F5 não abre de novo)');
+    ok(!erros.length, 'link do conector: sem erro no console ' + erros.join(' | '));
+    await ctx.close();
+
     PODE = false;
     ({ ctx, page, erros } = await abrir(browser, base, opc));
     await page.waitForTimeout(800);
     ok(!(await page.locator('[data-gerar-contrato]').count()), 'sem a permissão, o botão não aparece');
+    await ctx.close();
+    ({ ctx, page, erros } = await abrir(browser, base, opc, '&processo_id=pr1&contrato=1'));
+    await page.waitForTimeout(800);
+    ok(!(await page.locator('#ctGerar').count()) && !/contrato=1/.test(page.url()), 'link do conector sem a permissão: a janela não abre e a marca sai do endereço');
     await ctx.close();
   }
   await browser.close(); srv.close();

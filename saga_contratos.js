@@ -13,6 +13,8 @@
    - Formato (etapa 2, 24/12): Word, PDF ou os dois. O PDF é o MESMO Word convertido aqui no navegador (SagaWordPdf, sem o
      cabeçalho/rodapé do Word) e desenhado por cima do FUNDO em PDF do timbrado (timbrados.fundo_pdf), com o número da página
      como nas petições (config.fundo.pagina_numero). Nada sai do navegador além do que se guarda na ficha.
+   - Conector (bloco 664, 25/12): a ferramenta contrato_da_ficha (conector_contrato) só consulta e devolve o link
+     ficha...?pessoa_id=...&processo_id=...&contrato=1, que abre esta janela sozinha (a marca sai do endereço).
    Uso: SagaContratos.botaoHtml(processo) + SagaContratos.ligar(raiz, {sb, processoId, pessoaId, teseId, aoGuardar})
         SagaContratos.abrir({sb, processoId, pessoaId, teseId, aoGuardar}); SagaContratos.textos() (só o administrador) */
 window.SagaContratos = (function(){
@@ -724,6 +726,23 @@ window.SagaContratos = (function(){
     return '<div class="ps-origem" data-ct-caixa hidden><button type="button" class="ps-origem-btn" data-gerar-contrato="' + esc(p.id) + '" title="Gerar o pacote de contratação (rol, contrato, procuração) no papel timbrado">'
       + '<span class="ps-origem-rot">Contrato:</span><span class="ps-origem-acao">Gerar contrato</span></button></div>';
   }
+  /* link do conector (contrato_da_ficha, bloco 664): ficha...?pessoa_id=...&processo_id=...&contrato=1 abre a janela
+     "Gerar contrato" daquele processo assim que o botão dele aparecer; a marca sai do endereço (F5 não abre de novo) */
+  var LINK = (function(){
+    try{ var u = new URL(location.href); if(u.searchParams.get('contrato') !== '1') return null; return { proc: u.searchParams.get('processo_id') || '', feito: false }; }
+    catch(e){ return null; }
+  })();
+  function avisoLink(txt){ if(typeof window.showToast === 'function') window.showToast(txt, 'erro'); else console.warn('[SAGA] Gerar contrato:', txt); }
+  function linkFeito(){
+    LINK.feito = true;
+    try{ var u = new URL(location.href); u.searchParams.delete('contrato'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }catch(e){}
+  }
+  if(LINK) setTimeout(function(){
+    if(LINK.feito) return;
+    linkFeito();
+    avisoLink('O link pedia para abrir "Gerar contrato", mas o processo dele não apareceu nesta ficha. Escolha o processo e clique em "Gerar contrato" no cartão dele.');
+  }, 30000);
+
   function ligar(raiz, ctx){
     if(!raiz) return;
     var bts = raiz.querySelectorAll('[data-gerar-contrato]');
@@ -731,9 +750,16 @@ window.SagaContratos = (function(){
     podeGerar().then(function(pode){
       bts.forEach(function(b){
         var cx = b.closest('[data-ct-caixa]');
-        if(!pode){ if(cx) cx.remove(); return; }
+        var id = b.getAttribute('data-gerar-contrato') || ctx.processoId;
+        var doLink = LINK && !LINK.feito && (!LINK.proc || LINK.proc === id);
+        if(!pode){
+          if(cx) cx.remove();
+          if(doLink){ linkFeito(); avisoLink('Sem a permissão para gerar contratos. Peça ao administrador (Painel de permissões > Contratos).'); }
+          return;
+        }
         if(cx) cx.hidden = false;
-        b.onclick = function(){ abrir(Object.assign({}, ctx, { processoId: b.getAttribute('data-gerar-contrato') || ctx.processoId })); };
+        b.onclick = function(){ abrir(Object.assign({}, ctx, { processoId: id })); };
+        if(doLink){ linkFeito(); setTimeout(function(){ if(document.body.contains(b)) b.click(); else abrir(Object.assign({}, ctx, { processoId: id })); }, 250); }
       });
     });
   }

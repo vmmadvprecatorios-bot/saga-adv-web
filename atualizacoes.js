@@ -11,8 +11,15 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250439',itens:[
+{d:'2026-12-25',versao:'202612250523',itens:[
+  'Aparência mais organizada: os painéis vizinhos (gráficos e quadros de números) ficaram com o mesmo espaço entre eles em todas as telas, sem nenhum encostado no outro.',
+  'Botões de escolha no mesmo padrão: as abas de área da planilha do Jurídico e da Captação, Abertas/Concluídas das Intimações, as visões das Teses e do Marketing e as pastas do Marketing mostram o escolhido numa pílula fina e os outros só com o nome.',
+  'O nome do escritório ao lado do monograma, na barra de cima, voltou a aparecer bem no modo claro no Jurídico, na Captação e em Minhas Tarefas.',
+  'A chave claro/escuro da barra de cima voltou a mostrar o sol no modo claro em Minhas Tarefas e no Jurídico.',
+  'Botões que a tela esconde voltaram a ficar escondidos (por exemplo, "Recolher filtros" só aparece no Modo planilha, e o número do botão Filtros da Agenda só quando há filtro). Em Clientes por perfil saiu uma faixa vazia que aparecia no alto.',
   'Teses e oportunidades > Base de dados (só o administrador): na visão Por cliente, órgão, situação funcional e UF viram menus de várias escolhas, com busca dentro do menu e a quantidade de clientes de cada opção. No órgão dá para digitar uma sigla que não está na lista (ex.: PF) e há a opção "Sem órgão no perfil". Novo botão "Limpar filtros", e a tela volta como estava ao trocar de tela e voltar.',
+  'Gerar contrato: a janela da ficha voltou a abrir normalmente (um erro no banco impedia de carregar os textos do contrato).',
+  'SAGA no Claude: peça "o que falta para o contrato" de um processo; o Claude diz quem assina, quais dados faltam na ficha e manda o link que abre a janela Gerar contrato já pronta. O contrato continua sendo gerado e conferido na tela.',
   'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
   'Menu lateral pelo teclado: com a tecla Tab dá para andar pelos itens do menu e abrir a tela com Enter.',
   'Menu da foto pelo teclado: Enter abre, o Tab escolhe a opção e Esc fecha.',
