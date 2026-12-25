@@ -12,6 +12,10 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612250557',itens:[
+  'Barra de cima parada de verdade: a busca, o sino e os outros botões não andam mais para o lado ao trocar de tela. No Saga IA e no Manual, o botão da própria tela fica no lugar, apagado.',
+  'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
+  'Cores de Vidro: ao passar o mouse nos botões da barra de cima, o desenho continua visível (antes o botão ficava branco no modo escuro).',
+  'Tela de redefinir a senha: o botão "Confirmar nova senha" voltou a aparecer e os textos foram corrigidos.',
   'Aparência mais organizada: os painéis vizinhos (gráficos e quadros de números) ficaram com o mesmo espaço entre eles em todas as telas, sem nenhum encostado no outro.',
   'Botões de escolha no mesmo padrão: as abas de área da planilha do Jurídico e da Captação, Abertas/Concluídas das Intimações, as visões das Teses e do Marketing e as pastas do Marketing mostram o escolhido numa pílula fina e os outros só com o nome.',
   'O nome do escritório ao lado do monograma, na barra de cima, voltou a aparecer bem no modo claro no Jurídico, na Captação e em Minhas Tarefas.',

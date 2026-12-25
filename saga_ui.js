@@ -418,6 +418,11 @@
       '#topbarSaga .icon-btn{width:36px !important;height:36px !important;display:grid !important;place-items:center !important;border-radius:10px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;background:rgba(255,255,255,.045) !important;position:relative !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn{border-color:rgba(19,38,66,.18) !important;background:rgba(255,255,255,.74) !important;}'+
       '#topbarSaga .notif-count{position:absolute !important;right:-3px !important;top:-3px !important;min-width:13px !important;height:13px !important;padding:0 3px !important;border-radius:7px !important;background:var(--aviso-forte,#c4585c) !important;color:#fff !important;font-size:8px !important;line-height:1 !important;letter-spacing:0 !important;display:grid !important;place-items:center !important;font-weight:600 !important;}'+
+      // 25/12 (polimento): o display:grid !important acima vencia o display:none do JS e o sino mostrava a bolinha '0' sem avisos
+      '#topbarSaga .notif-count[style*="display:none"],#topbarSaga .notif-count[style*="display: none"]{display:none !important;}'+
+      // 25/12: botão da PRÓPRIA tela (Saga IA, Manual) fica no lugar, apagado e sem clique; .ia-espera guarda o lugar até saber a permissão
+      '#topbarSaga .icon-btn.na-propria-tela{opacity:.38 !important;pointer-events:none !important;cursor:default !important;}'+
+      '#topbarSaga #iaBtn.ia-espera{visibility:hidden !important;}'+
       '#topbarSaga .theme-toggle{width:70px !important;height:32px !important;padding:3px !important;border-radius:18px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;background:rgba(255,255,255,.045) !important;position:relative !important;display:flex !important;justify-content:space-between !important;align-items:center !important;}'+
       '[data-theme="light"] #topbarSaga .theme-toggle{border-color:rgba(19,38,66,.18) !important;background:rgba(255,255,255,.74) !important;}'+
       '#topbarSaga .theme-toggle svg{z-index:2 !important;width:15px !important;height:15px !important;}'+
@@ -2797,9 +2802,14 @@
   }
   function pintarBotaoIA(){
     var ib=document.getElementById('iaBtn');if(!ib)return;
-    var mostra=false;try{mostra=podeVerTela('saga_ia')&&window.top===window&&!/saga_ia\.html$/i.test(location.pathname);}catch(e){}
+    // 25/12 (Dr. Victor: "a barra se mexe ao trocar de tela"): o botão nasce no lugar certo já no 1º desenho. Na própria tela do
+    // Saga IA ele continua no lugar, apagado. Sem as permissões guardadas (1º acesso), o lugar fica reservado até o banco responder.
+    var mostra=false,propria=/saga_ia\.html$/i.test(location.pathname);try{mostra=podeVerTela('saga_ia')&&window.top===window;}catch(e){}
     if(ib.hidden===mostra)ib.hidden=!mostra;
-    if(!mostra)fecharPainelIA(true);
+    ib.classList.toggle('ia-espera',!_minhasPermissoes);
+    ib.classList.toggle('na-propria-tela',propria);
+    ib.disabled=propria||!_minhasPermissoes;
+    if(!mostra||propria)fecharPainelIA(true);
   }
   function pintarMenuPermissoes(){
     pintarBotaoIA();
@@ -3156,7 +3166,7 @@
     if(window.top!==window||document.documentElement.classList.contains('saga-embed'))return;
     ib.addEventListener('click',function(){var p=painelIA();if(p&&p.classList.contains('aberto'))fecharPainelIA();else abrirPainelIA();});
     document.addEventListener('keydown',function(ev){
-      if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&(ev.key==='i'||ev.key==='I')){var b=document.getElementById('iaBtn');if(b&&!b.hidden){ev.preventDefault();b.click();}}
+      if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&(ev.key==='i'||ev.key==='I')){var b=document.getElementById('iaBtn');if(b&&!b.hidden&&!b.disabled){ev.preventDefault();b.click();}}
       else if(ev.key==='Escape'){var p=painelIA();if(p&&p.classList.contains('aberto')&&!(window.sagaJanelaAberta&&window.sagaJanelaAberta()))fecharPainelIA();}
     });
     var lembrado=false;try{lembrado=sessionStorage.getItem('saga-ia-painel')==='1';}catch(e){}
@@ -3166,7 +3176,8 @@
   function ligarAjuda(){
     var a=document.getElementById('ajudaBtn');if(!a)return;
     var arq=(location.pathname.split('/').pop()||'').toLowerCase();
-    if(arq==='manual.html'){a.hidden=true;return;}
+    // no próprio Manual o "?" fica no lugar, apagado (25/12: escondido, a barra mudava de posição)
+    if(arq==='manual.html'){a.classList.add('na-propria-tela');a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title='Você já está no Manual';return;}
     var tela='';try{tela=telaDoEndereco()||AJUDA_ARQ[arq]||'';}catch(e){tela=AJUDA_ARQ[arq]||'';}
     a.href='manual.html'+(tela?'?tela='+encodeURIComponent(tela):'');
     if(ligarAjuda._tecla)return;ligarAjuda._tecla=true;
@@ -3250,7 +3261,7 @@
       // a tela nova nascia com o menu aberto e encolhia ~0,5 s depois. Agora o menu já nasce como a pessoa deixou.
       if(sb)_aplicarColapsoSalvo();
       if(sb){injetarHtml(sb,SIDEBAR_HTML);linksDoMenu(sb);prepararMenuPermissoes();ligarGruposMenu(sb);ligarFaixaRecolhida(sb);}
-      if(tb)injetarHtml(tb,TOPBAR_HTML);
+      if(tb){injetarHtml(tb,TOPBAR_HTML);try{pintarBotaoIA();}catch(e){}} // depois da barra existir (as permissões guardadas já foram lidas no menu)
       restaurarNumerosMoldura();
       try{var ini=localStorage.getItem('saga-iniciais');var avt=document.getElementById('avatarTop');if(ini&&avt)definirIniciaisAvatar(avt,ini);var ft=localStorage.getItem('saga-foto');if(ft)mostrarFotoAvatar(ft);var lg=localStorage.getItem('saga-logo');if(lg)aplicarMarca(lg,localStorage.getItem('saga-escritorio'));}catch(e){}
       ligarTema();

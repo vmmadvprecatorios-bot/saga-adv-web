@@ -636,6 +636,8 @@ html[data-cor^="vidro"] body #topbarSaga .brand-name b{color:var(--gold-light)!i
 html[data-cor^="vidro"] body #hamburger{color:var(--text)!important}
 html[data-cor^="vidro"] body #hamburger span{background:var(--text)!important}
 html[data-cor^="vidro"] body #topbarSaga :is(.quick-search,.presence-btn,.icon-btn,.theme-toggle){background:color-mix(in srgb,var(--text) 7%,transparent)!important;border-color:var(--border)!important}
+/* 25/12 (polimento): no Vidro escuro o botão ficava BRANCO ao passar o mouse, com o ícone claro por cima (sumia) */
+html[data-cor^="vidro"] body[data-theme="dark"] #topbarSaga :is(.presence-btn,.icon-btn,.theme-toggle):hover{background:color-mix(in srgb,var(--text) 16%,transparent)!important;border-color:color-mix(in srgb,var(--text) 30%,transparent)!important}
 html[data-cor^="vidro"] body #topbarSaga .quick-search input{color:var(--text)!important}
 html[data-cor^="vidro"] body #topbarSaga .quick-search input::placeholder{color:var(--muted)!important}
 html[data-cor^="vidro"] body #topbarSaga :is(.quick-search>svg,.icon-btn svg,.theme-toggle svg,.presence-btn){color:var(--muted)!important}
@@ -810,6 +812,7 @@ html[data-cor^="vidro"] body[data-theme="light"] #topbarSaga .brand-name b{color
 html[data-cor^="vidro"] body[data-theme="light"] #hamburger{color:var(--vl-c-toptx)!important}
 html[data-cor^="vidro"] body[data-theme="light"] #hamburger span{background:var(--vl-c-toptx)!important}
 html[data-cor^="vidro"] body[data-theme="light"] #topbarSaga :is(.quick-search,.presence-btn,.icon-btn,.theme-toggle,#cadeadoBtn){background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.20)!important;color:var(--vl-c-toptx)!important}
+html[data-cor^="vidro"] body[data-theme="light"] #topbarSaga :is(.presence-btn,.icon-btn,.theme-toggle,#cadeadoBtn):hover{background:rgba(255,255,255,.20)!important}
 html[data-cor^="vidro"] body[data-theme="light"] #topbarSaga .quick-search:focus-within{background:rgba(255,255,255,.16)!important;border-color:var(--vl-c-topdest)!important}
 html[data-cor^="vidro"] body[data-theme="light"] #topbarSaga .quick-search input{color:var(--vl-c-toptx)!important;-webkit-text-fill-color:var(--vl-c-toptx)}
 html[data-cor^="vidro"] body[data-theme="light"] #topbarSaga .quick-search input::placeholder{color:var(--vl-c-topmu)!important;-webkit-text-fill-color:var(--vl-c-topmu)}

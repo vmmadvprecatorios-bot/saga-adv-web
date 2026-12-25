@@ -119,24 +119,23 @@
     color:#13233a;font-size:13.5px;font-family:'Montserrat',sans-serif;
     outline:none;transition:border-color .25s,box-shadow .25s;
   }
-  .campo-form input::placeholder{color:#8c99ad;}
+  .campo-form input::placeholder{color:#6b778a;}
   .campo-form input:focus{
     border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 13%,transparent);
   }
 
-  .btn-confirmar{
+  .botao-senha{
     display:block;width:100%;
-    background:linear-gradient(135deg,var(--gold-light),var(--gold));
-    color:#13233a;padding:14px;
-    font-size:13px;font-weight:700;letter-spacing:.4px;
+    background:#13233a;
+    color:#fff;padding:13px 16px;
+    font-size:14px;font-weight:500;letter-spacing:.02em;
     border-radius:var(--radius-sm);
-    transition:filter .2s,box-shadow .2s;
-    box-shadow:0 5px 18px color-mix(in srgb,var(--gold) 28%,transparent);
+    transition:filter .2s;
     margin-top:8px;
     text-decoration:none;text-align:center;
   }
-  .btn-confirmar:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 8px 26px color-mix(in srgb,var(--gold) 38%,transparent);}
-  .btn-confirmar:disabled{opacity:0.6;cursor:not-allowed;}
+  .botao-senha:hover:not(:disabled){filter:brightness(1.25);}
+  .botao-senha:disabled{opacity:0.6;cursor:not-allowed;}
 
   .link-voltar{
     display:block;text-align:center;margin-top:18px;
@@ -145,7 +144,7 @@
   }
   .link-voltar:hover{color:var(--gold);text-decoration:underline;}
 
-  .rodape-form{text-align:center;font-size:10.5px;color:#6b778a;margin-top:24px;}
+  .rodape-form{text-align:center;font-size:11.5px;font-weight:500;color:#4a586e;margin-top:24px;}
 
   /* Estado de token invalido */
   .aviso-estado{
@@ -246,7 +245,7 @@
         <div class="campo-form">
           <label for="novaSenha">Nova senha</label>
           <input type="password" id="novaSenha"
-                 placeholder="Minimo 8 caracteres"
+                 placeholder="Mínimo 8 caracteres"
                  autocomplete="new-password">
         </div>
         <div class="campo-form">
@@ -255,7 +254,7 @@
                  placeholder="Repita a nova senha"
                  autocomplete="new-password">
         </div>
-        <button class="btn-confirmar" id="btnConfirmarSenha" type="submit">
+        <button class="botao-senha" id="btnConfirmarSenha" type="submit">
           Confirmar nova senha
         </button>
       </form>
@@ -268,7 +267,7 @@
         <p>Este link de redefinição é inválido ou já expirou.</p>
         <p style="margin-top:14px;">
           <a href="login_padrao_metalico.html">Volte ao login</a>
-          e solicite um novo link pela opcao "Esqueci a senha".
+          e solicite um novo link pela opção "Esqueci a senha".
         </p>
       </div>
     </div>
@@ -277,12 +276,12 @@
     <div id="estadoSucesso" style="display:none;">
       <div class="form-cabecalho">
         <h1>Senha redefinida</h1>
-        <p>Sua senha foi atualizada com sucesso. Faca login com a nova senha.</p>
+        <p>Sua senha foi atualizada com sucesso. Faça login com a nova senha.</p>
       </div>
       <div class="aviso-estado sucesso-senha" style="margin-bottom:24px;">
         <p>Redirecionando automaticamente...</p>
       </div>
-      <a href="login_padrao_metalico.html" class="btn-confirmar">
+      <a href="login_padrao_metalico.html" class="botao-senha">
         Ir para o login
       </a>
     </div>
@@ -393,7 +392,7 @@ document.getElementById('formNovaSenha').addEventListener('submit', async functi
       if (em.indexOf('same password') >= 0 || em.indexOf('different from') >= 0) {
         msg = 'A nova senha não pode ser igual à senha anterior.';
       } else if (em.indexOf('weak') >= 0) {
-        msg = 'Senha muito fraca. Use letras, numeros e ao menos 8 caracteres.';
+        msg = 'Senha muito fraca. Use letras, números e ao menos 8 caracteres.';
       }
       showToast(msg, 'erro');
       btn.disabled    = false;

@@ -165,6 +165,12 @@ const FOTO = 'data:image/svg+xml;base64,' + Buffer.from("<svg xmlns='http://www.
 const VIGIA = () => {
   const reg = [];
   window.__sagaVigia = reg;
+  // 25/12 (polimento): onde estão a busca, o sino, o botão do Saga IA e o "?" na barra (o botão do Saga IA nascia escondido e
+  // empurrava a busca 25 px e o sino 50 px ~0,6 s depois, em TODA troca de tela)
+  window.__sagaItensBarra = () => { const o = {}; [['busca', '#topbarSaga .quick-search'], ['sino', '#notifBtn'], ['Saga IA', '#iaBtn'], ['ajuda', '#ajudaBtn']].forEach(([n, s]) => {
+    const e = document.querySelector(s); if (!e) return; const r = e.getBoundingClientRect(); o[n] = r.width ? Math.round(r.left) : 'sumido'; });
+    const c = document.getElementById('notifCount'); if (c && c.getClientRects().length && c.textContent.trim() === '0') o.zero = true;
+    return o; };
   try { sessionStorage.setItem('__sagaVigiaInicio', String(Date.now())); } catch (e) {}
   const t0 = performance.now();
   function passo() {
@@ -184,7 +190,7 @@ const VIGIA = () => {
       if (el.hasAttribute('data-saga-sem-trava') && !/blur/.test(cs.backdropFilter)) return;
       cobre.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + String(el.className).split(' ').join('.')) + ' op=' + (+cs.opacity).toFixed(2));
     });
-    reg.push({ abs: Date.now(), t: Math.round(performance.now() - t0), vt: !!document.activeViewTransition, classes: h.className, sb: ef(sb), tb: ef(tb),
+    reg.push({ abs: Date.now(), t: Math.round(performance.now() - t0), vt: !!document.activeViewTransition, classes: h.className, sb: ef(sb), tb: ef(tb), itens: window.__sagaItensBarra(),
       portao: !!(portao && parseFloat(getComputedStyle(portao).opacity) > 0.05), cobre, body: document.body ? +getComputedStyle(document.body).opacity : null,
       tema: document.body ? document.body.getAttribute('data-theme') : null, esquema: h.style.colorScheme || null, metal: h.classList.contains('saga-metal'), fundo: h.getAttribute('data-vidro-fundo'), veu: h.getAttribute('data-vidro-veu'), filtro: getComputedStyle(h).filter,
       num: (() => { const b = document.getElementById('navBadgeTarefas'); return b ? (b.style.display === 'none' || b.textContent !== '3' ? 'errado:' + b.style.display + '/' + b.textContent : 'ok') : null; })(),
@@ -261,7 +267,7 @@ async function rodada(navegador, base, cfg) {
   // regiões medidas: menu lateral (sem a parte de baixo, onde pode haver rolagem) e barra de cima (sem a busca/números)
   const reg = await page.evaluate(() => {
     const sb = document.getElementById('sidebarSaga').getBoundingClientRect(), tb = document.getElementById('topbarSaga').getBoundingClientRect();
-    return { menu: { x: Math.round(sb.left) + 6, y: Math.round(sb.top) + 10, w: Math.round(sb.width) - 12, h: Math.min(420, Math.round(sb.height) - 20) },
+    return { itens: window.__sagaItensBarra(), menu: { x: Math.round(sb.left) + 6, y: Math.round(sb.top) + 10, w: Math.round(sb.width) - 12, h: Math.min(420, Math.round(sb.height) - 20) },
       barra: { x: Math.round(tb.left) + 6, y: Math.round(tb.top) + 6, w: Math.min(260, Math.round(tb.width) - 12), h: Math.round(tb.height) - 12 } };
   });
   if (cfg.versaoNova) versaoNoAr = '209912312359';
@@ -291,7 +297,7 @@ async function rodada(navegador, base, cfg) {
   // quadro de referência = o primeiro (tela parada antes do clique)
   const an = await ctx.newPage();
   await an.setContent('<html><body></body></html>');
-  const medidas = await an.evaluate(({ codigo, q, r }) => { eval(codigo); return medir(q, r); }, { codigo: ANALISE, q: quadros, r: reg });
+  const medidas = await an.evaluate(({ codigo, q, r }) => { eval(codigo); return medir(q, r); }, { codigo: ANALISE, q: quadros, r: { menu: reg.menu, barra: reg.barra } });
   await an.close();
   if (GUARDAR) { const d = path.join(PASTA_Q, cfg.nome.replace(/[^a-z0-9]+/gi, '_')); fs.mkdirSync(d, { recursive: true }); quadros.forEach((q, i) => fs.writeFileSync(path.join(d, String(i).padStart(3, '0') + '_' + q.t + 'ms.jpg'), Buffer.from(q.dado, 'base64'))); }
   await ctx.close();
@@ -332,6 +338,9 @@ async function rodada(navegador, base, cfg) {
     // 01/12 (Dr. Victor: "com o menu recolhido, a tela nova aparece com o menu ABERTO"): a largura do menu é a da tela de antes;
     // vale também durante a passagem também durante a passagem (o navegador estica a imagem do menu velho até a largura do novo)
     if (v.sb.w && Math.abs(v.sb.w - (reg.menu.w + 12)) > 2) falhas.push(`tela nova ${v.t} ms: menu lateral mudou de largura (${reg.menu.w + 12} -> ${v.sb.w} px${cfg.recolhido ? ', estava RECOLHIDO' : ''})`);
+    // 25/12: busca, sino, Saga IA e "?" no MESMO lugar da tela de antes, em todos os quadros (2 px de folga); sino sem avisos não mostra "0"
+    Object.keys(reg.itens).filter(k => k !== 'zero').forEach(k => { const a = reg.itens[k], b = v.itens[k]; if (b !== undefined && a !== b && !(Math.abs(a - b) <= 2)) falhas.push(`tela nova ${v.t} ms: a barra de cima SE MEXEU (${k}: ${a} -> ${b})`); });
+    if (v.itens.zero) falhas.push(`tela nova ${v.t} ms: o sino mostra a bolinha "0" sem avisos`);
     if (v.vt) return;
     if (v.portao) falhas.push(`tela nova ${v.t} ms: aviso "Conferindo o seu login…" cobrindo a tela`);
     if (v.cobre && v.cobre.length) falhas.push(`tela nova ${v.t} ms: camada cobrindo a tela inteira (menu junto): ${v.cobre.join(' | ')}`);
@@ -373,6 +382,10 @@ async function rodada(navegador, base, cfg) {
     ['Autos para baixar -> Saúde do sistema', AUTOS, SAUDE, 'busca', false],
     ['Saúde do sistema -> ficha', SAUDE, FICHA1, 'link', false],
     ['lista -> Minhas Tarefas', LISTA, TAREFAS, 'busca', false],
+    // 25/12: telas em que um botão da barra sumia (a própria tela do botão) ou nunca aparecia
+    ['Minhas Tarefas -> Saga IA', TAREFAS, 'saga_ia.html', 'busca', false],
+    ['Saga IA -> Manual', 'saga_ia.html', 'manual.html', 'busca', false],
+    ['Manual -> Enviar documento', 'manual.html', 'enviar_documento.html', 'busca', false],
     ['Modelos -> Calculadora do Simples', MODELOS, 'calculadora_simples.html', 'link', false],
     ['Calculadora de CBS e IBS -> Modelos', 'calculadora_cbs_ibs.html', MODELOS, 'busca', false],
   ];
