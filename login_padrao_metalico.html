@@ -48,6 +48,31 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
     backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.12);
     animation:entrar .42s cubic-bezier(.22,.78,.25,1) both}
   @keyframes entrar{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  /* 25/12/2026 (Dr. Victor escolheu a proposta B): senha CERTA = luz verde dá a volta na borda do cartão, o ✓ se desenha
+     no botão e o cartão se dissolve; senha ERRADA = a borda pisca vermelha uma vez, o cartão balança curto e o campo fica
+     vermelho (a mensagem do erro continua à vista). Tudo some com "Efeitos de movimento" desligado ou "reduzir movimento". */
+  @property --volta{syntax:"<angle>";inherits:false;initial-value:0deg}
+  .cartao{position:relative}
+  .cartao.entrou{animation:none}
+  .cartao::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;
+    background:conic-gradient(from var(--volta),var(--ok),transparent 30%,transparent 70%,var(--ok));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .cartao.ok::after{animation:luzVolta .34s cubic-bezier(.22,.78,.25,1) forwards}
+  @keyframes luzVolta{0%{opacity:1;--volta:0deg}100%{opacity:1;--volta:360deg}}
+  .cartao.ok .entrar,.cartao.ok .entrar:disabled{background:color-mix(in srgb,var(--ok) 88%,var(--botao-texto));color:#fff;opacity:1;transition:background .2s cubic-bezier(.22,.78,.25,1)}
+  .entrar .visto{display:none;width:18px;height:18px;margin-right:8px;vertical-align:-3px}
+  .entrar .visto path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+  .cartao.ok .entrar .visto{display:inline-block}
+  .cartao.ok .entrar .visto path{animation:vistoRisco .26s cubic-bezier(.22,.78,.25,1) .08s forwards}
+  @keyframes vistoRisco{to{stroke-dashoffset:0}}
+  .cartao.sai{opacity:0;transform:scale(1.03);filter:blur(4px);transition:opacity .3s cubic-bezier(.22,.78,.25,1),transform .3s cubic-bezier(.22,.78,.25,1),filter .3s cubic-bezier(.22,.78,.25,1)}
+  .cartao.balanca{animation:balanco .3s cubic-bezier(.22,.78,.25,1)}
+  .cartao.balanca::after{background:var(--erro);animation:luzPisca .42s cubic-bezier(.22,.78,.25,1)}
+  @keyframes balanco{0%,100%{transform:none}18%{transform:translateX(-8px)}36%{transform:translateX(7px)}54%{transform:translateX(-5px)}72%{transform:translateX(3px)}88%{transform:translateX(-1px)}}
+  @keyframes luzPisca{0%{opacity:0}30%{opacity:.9}100%{opacity:0}}
+  input.campo-erro{border-color:var(--erro);box-shadow:0 0 0 3px color-mix(in srgb,var(--erro) 22%,transparent)}
+  html.sem-movimento .cartao.ok .entrar .visto path{stroke-dashoffset:0}
+  @media(prefers-reduced-motion:reduce){.cartao.ok .entrar .visto path{stroke-dashoffset:0}}
   /* 22/12 (Dr. Victor): tela enxuta. Brasão e nome centralizados, Google em cima, e-mail e senha numa parte que abre e fecha */
   .topo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px;text-align:center}
   .marca-topo{display:flex;flex:none}
@@ -173,7 +198,7 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
         <a href="#" id="linkEsqueciSenha">Esqueci a senha</a>
       </div>
       <p id="msgErro" role="alert" hidden></p>
-      <button class="entrar" id="btnEntrar" type="submit">Entrar</button>
+      <button class="entrar" id="btnEntrar" type="submit"><svg class="visto" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="btnEntrarTexto">Entrar</span></button>
     </form>
     </div></div>
   </div>
@@ -223,7 +248,20 @@ document.getElementById('btnAbrirSenha').addEventListener('click',function(){abr
 function mostrarErroLogin(msg,op){
   var g=op&&op.google,m=document.getElementById(g?'msgErroGoogle':'msgErro');if(!m)return;m.textContent=msg||'';m.hidden=!msg;
   if(msg&&!g)abrirParteSenha(true);
+  if(!msg){['loginEmail','loginSenha'].forEach(function(id){document.getElementById(id).classList.remove('campo-erro');});return;}
+  (op&&op.campos||[]).forEach(function(id){var c=document.getElementById(id);if(c)c.classList.add('campo-erro');});
+  balancarCartao();
 }
+// Movimento da entrada (25/12, proposta B). Sem movimento = nada balança e a entrada vai direto
+function semMovimento(){return document.documentElement.classList.contains('sem-movimento')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+var cartaoLogin=document.querySelector('.cartao');
+cartaoLogin.addEventListener('animationend',function(ev){if(ev.target===cartaoLogin&&ev.animationName==='entrar')cartaoLogin.classList.add('entrou');});
+function balancarCartao(){
+  if(semMovimento())return;
+  cartaoLogin.classList.add('entrou');cartaoLogin.classList.remove('balanca');void cartaoLogin.offsetWidth;cartaoLogin.classList.add('balanca');
+  clearTimeout(balancarCartao.t);balancarCartao.t=setTimeout(function(){cartaoLogin.classList.remove('balanca');},460);
+}
+function textoEntrar(t){document.getElementById('btnEntrarTexto').textContent=t;}
 ['loginEmail','loginSenha'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){mostrarErroLogin('');});});
 </script>
 
@@ -407,12 +445,12 @@ document.getElementById('formLogin').addEventListener('submit', async function (
 
   mostrarErroLogin('');
   if (!email || !senha) {
-    mostrarErroLogin('Informe seu e-mail e sua senha para entrar.');
+    mostrarErroLogin('Informe seu e-mail e sua senha para entrar.', { campos: [!email ? 'loginEmail' : null, !senha ? 'loginSenha' : null] });
     return;
   }
 
   btn.disabled    = true;
-  btn.textContent = 'Conferindo…';
+  textoEntrar('Conferindo…');
 
   try {
     var r = await _sb.auth.signInWithPassword({ email: email, password: senha });
@@ -431,16 +469,17 @@ document.getElementById('formLogin').addEventListener('submit', async function (
       } else if (/banned/i.test(em)) {
         msg = MSG_ACESSO_DESATIVADO;
       }
-      mostrarErroLogin(msg);
+      mostrarErroLogin(msg, { campos: em.indexOf('Invalid login credentials') >= 0 ? ['loginSenha'] : (em.indexOf('User not found') >= 0 ? ['loginEmail'] : []) });
       btn.disabled    = false;
-      btn.textContent = 'Entrar';
+      textoEntrar('Entrar');
       return;
     }
 
     // Colaborador desligado (inativo) ou fora da equipe nao entra, mesmo com a senha certa
     if (!(await contaLiberada())) {
+      balancarCartao();
       btn.disabled    = false;
-      btn.textContent = 'Entrar';
+      textoEntrar('Entrar');
       return;
     }
 
@@ -449,17 +488,21 @@ document.getElementById('formLogin').addEventListener('submit', async function (
     await gravarManterConectado();
     // Entrada no sistema (bloco 157): a 1ª tela grava este login com a hora do servidor
     try { sessionStorage.setItem('saga-login-agora', 'senha'); } catch (e) {}
-    btn.textContent = 'Entrando…';
+    // 25/12 (proposta B): a luz dá a volta e o ✓ se desenha enquanto o Ponto já é preparado; o cartão se dissolve e a
+    // troca de tela começa em ~0,6 s (antes eram 0,8 s de espera). Sem movimento: vai direto.
+    textoEntrar('Entrando…');
     showToast('Acesso autorizado. Abrindo o SAGA…', 'sucesso');
-    var destino = await telaInicial();
-    setTimeout(function () {
-      window.location.href = destino;
-    }, 800);
+    var parado = semMovimento();
+    if (!parado) { cartaoLogin.classList.add('entrou'); cartaoLogin.classList.remove('balanca'); cartaoLogin.classList.add('ok'); }
+    var animou = parado ? Promise.resolve() : new Promise(function (ok) { setTimeout(function () { cartaoLogin.classList.add('sai'); setTimeout(ok, 300); }, 300); });
+    var destino = (await Promise.all([telaInicial(), animou]))[0];
+    window.location.href = destino;
 
   } catch (ex) {
+    cartaoLogin.classList.remove('ok', 'sai');
     mostrarErroLogin('Sem conexão com o SAGA. Confira sua conexão com a internet e tente de novo.');
     btn.disabled    = false;
-    btn.textContent = 'Entrar';
+    textoEntrar('Entrar');
   }
 });
 
