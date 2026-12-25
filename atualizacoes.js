@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252123',itens:[
+{d:'2026-12-25',versao:'202612252207',itens:[
   'As perguntas que apareciam na caixinha do navegador (criar uma opção, tirar da lista, copiar números) agora abrem na janela do próprio SAGA, no computador e no celular.',
   'Textos corrigidos: exemplo do campo de busca do Jurídico e da Captação mais curto, aviso do prêmio sem frase incompleta e o espaço usado do Armazenamento com traço quando não há leitura.',
   'Tela de entrada: a caixinha "Manter conectado" ficou no mesmo desenho das outras telas.',
