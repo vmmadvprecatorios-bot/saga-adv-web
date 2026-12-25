@@ -33,6 +33,11 @@
     if($('ccListaCss')) return;
     var s = document.createElement('style'); s.id = 'ccListaCss';
     s.textContent = [
+      '#ccSecao .ccs-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:8px 0 14px;max-width:760px}',
+      '#ccSecao .ccs-calc a{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--border-soft);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .2s cubic-bezier(.22,.78,.25,1)}',
+      '#ccSecao .ccs-calc a:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--border-soft))}',
+      '#ccSecao .ccs-calc b{font-weight:600;font-size:13px}',
+      '#ccSecao .ccs-calc span{font-size:11.5px;color:var(--muted)}',
       '#ccSecao .ccs-ferr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}',
       '#ccSecao .ccs-busca{flex:1 1 240px;min-width:0;height:36px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);color:var(--text);padding:0 12px;font:inherit;font-size:12.5px}',
       '#ccSecao .ccs-filtros{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border:1px solid var(--border-soft);border-radius:999px;background:var(--panel);margin-bottom:10px;width:max-content;max-width:100%}',
@@ -67,6 +72,9 @@
     css();
     var sec = document.createElement('section'); sec.className = 'tb-sec'; sec.id = 'ccSecao';
     sec.innerHTML = '<h2>Cálculos</h2>'
+      /* calculadoras tributárias: telas próprias, sem banco */
+      + '<nav class="ccs-calc" aria-label="Calculadoras tributárias"><a href="calculadora_simples.html"><b>Simples Nacional</b><span>DAS do mês, Fator R e as tabelas de 2027</span></a>'
+      + '<a href="calculadora_cbs_ibs.html"><b>CBS e IBS</b><span>Quanto a empresa paga em 2027 e a transição até 2033</span></a></nav>'
       + '<p class="tb-sub">Todos os cálculos do PSS: os dos processos e os feitos aqui, sem ficha. Faça o cálculo lendo o requisitório e o espelho, depois vincule a uma ficha (vira a próxima versão do cálculo do processo), baixe ou descarte. As contas são as mesmas da ficha.</p>'
       + '<div class="ccs-ferr"><input type="search" class="ccs-busca" id="ccsBusca" placeholder="Buscar por nome, código VMM, número do processo ou título" aria-label="Buscar cálculo">'
       + '<button type="button" class="btn-primario" id="ccsNovo" hidden>+ Novo cálculo</button></div>'

@@ -13,6 +13,8 @@
    - Formato (etapa 2, 24/12): Word, PDF ou os dois. O PDF é o MESMO Word convertido aqui no navegador (SagaWordPdf, sem o
      cabeçalho/rodapé do Word) e desenhado por cima do FUNDO em PDF do timbrado (timbrados.fundo_pdf), com o número da página
      como nas petições (config.fundo.pagina_numero). Nada sai do navegador além do que se guarda na ficha.
+   - Conector (bloco 664, 25/12): a ferramenta contrato_da_ficha (conector_contrato) só consulta e devolve o link
+     ficha...?pessoa_id=...&processo_id=...&contrato=1, que abre esta janela sozinha (a marca sai do endereço).
    Uso: SagaContratos.botaoHtml(processo) + SagaContratos.ligar(raiz, {sb, processoId, pessoaId, teseId, aoGuardar})
         SagaContratos.abrir({sb, processoId, pessoaId, teseId, aoGuardar}); SagaContratos.textos() (só o administrador) */
 window.SagaContratos = (function(){
@@ -60,6 +62,18 @@ window.SagaContratos = (function(){
   function pctTxt(n){ if(n == null || isNaN(n)) return ''; return String(Math.round(n * 100) / 100).replace('.', ','); }
   function mascaraPct(v){ v = String(v || '').replace(/[^\d,.]/g, '').replace('.', ','); var p = v.split(','); return p[0].slice(0, 3) + (p.length > 1 ? ',' + p.slice(1).join('').slice(0, 2) : ''); }
   var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function hojeISO(){ var d = new Date(Date.now() - 3 * 3600 * 1000); return d.toISOString().slice(0, 10); }
+  function dataBr(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || ''); }
+  function nomeForma(T, id){ var f = (T.formas || []).filter(function(x){ return x.id === id; })[0]; return f ? f.nome : ''; }
+  function padraoDoProcesso(T, pr){
+    var P = T.padroes; if(!P) return null;
+    var sig = String(pr.tese_sigla || '').toUpperCase();
+    return (P.por_sigla || {})[sig] || P.outro || null;
+  }
+  function padReparticao(T, ch, pctV){
+    var R = T.reparticoes || {}, k = String(pctNum(pctV));
+    return R[ch + ':' + k] || R[k] || null;
+  }
   function hojeExtenso(){ var d = new Date(); return d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear(); }
   function cpfFmt(c){ var d = String(c || '').replace(/\D/g, ''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : (c || ''); }
   function cepFmt(c){ var d = String(c || '').replace(/\D/g, ''); return d.length === 8 ? d.replace(/(\d{5})(\d{3})/, '$1-$2') : (c || ''); }
@@ -394,6 +408,17 @@ window.SagaContratos = (function(){
     var objeto = (T.objetos || {})[pr.tese_id] || '';
     var pct = pctTxt(D.financeiro && D.financeiro.percentual_honorarios);
     var formas = (T.formas || []).filter(function(f){ return !f.so_admin || S.admin; });
+    /* padrão por tipo de ação (25/12/2026, Dr. Victor): vale a partir de T.padroes.inicio; o percentual do Financeiro (combinado) continua mandando */
+    var padrao = padraoDoProcesso(T, pr), padraoVale = padrao && hojeISO() >= String((T.padroes || {}).inicio || '9999');
+    var formaIni = padraoVale && formas.some(function(f){ return f.id === padrao.forma; }) ? padrao.forma : (formas[0] || {}).id;
+    var notaPadrao = '';
+    if(padrao){
+      var pTxt = (nomeForma(T, padrao.forma) || '') + (padrao.pct ? ' com ' + padrao.pct + '%' : '');
+      if(!padraoVale) notaPadrao = 'A partir de ' + dataBr((T.padroes || {}).inicio) + ', o padrão para ' + (pr.tese || 'este tipo de ação') + ' é: ' + pTxt + '.';
+      else if(pct && padrao.pct && pctNum(pct) !== pctNum(padrao.pct)) notaPadrao = 'Padrão de ' + (pr.tese || 'este tipo de ação') + ': ' + pTxt + '. Ficou o ' + pct + '% do Financeiro deste processo (o combinado vale).';
+      else notaPadrao = 'Padrão de ' + (pr.tese || 'este tipo de ação') + ': ' + pTxt + '.';
+      if(padraoVale && !pct && padrao.pct) pct = String(padrao.pct);
+    }
     var exig = (D.exigidos || []).filter(function(n){ var k = String(n).toLowerCase(); return !(T.rol.pessoais || []).concat(T.rol.processuais || []).some(function(x){ return x.toLowerCase() === k; }); });
     var campoP = function(i, k, rot, largo){ var v = lista[i].d[k] || ''; return '<div class="ct-campo' + (largo ? ' largo' : '') + '"><label>' + esc(rot) + '</label><input type="text" data-ct-p="' + i + '" data-ct-k="' + k + '" value="' + esc(v) + '" class="' + (v ? '' : 'ct-falta') + '" placeholder="Falta: sai destacado"></div>'; };
     var htmlPessoas = lista.length ? lista.map(function(p, i){
@@ -411,7 +436,7 @@ window.SagaContratos = (function(){
       + '<div class="ct-campo"><label for="ctVersao">Versão</label><select id="ctVersao"><option value="normal">Normal (com as cores do timbrado)</option><option value="impressao">Para impressão (sem as faixas)</option></select></div>'
       + '<div class="ct-campo largo"><label for="ctObjeto">Tipo de ação (objeto do contrato: completa a frase "medidas cabíveis para a ...")</label><input type="text" id="ctObjeto" value="' + esc(objeto) + '" class="' + (objeto ? '' : 'ct-falta') + '" placeholder="Ex.: restituição dos valores descontados a título de PSS sobre o precatório">'
       + (S.admin ? '<label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" id="ctGuardarObjeto"> Guardar este texto como o objeto padrão de ' + esc(pr.tese || 'esta tese') + '</label>' : '') + '</div>'
-      + '<div class="ct-campo"><label for="ctForma">Forma de pagamento</label><select id="ctForma">' + formas.map(function(f){ return '<option value="' + esc(f.id) + '">' + esc(f.nome) + '</option>'; }).join('') + '</select><span class="ct-ext" id="ctFormaNota"></span></div>'
+      + '<div class="ct-campo"><label for="ctForma">Forma de pagamento</label><select id="ctForma">' + formas.map(function(f){ return '<option value="' + esc(f.id) + '"' + (f.id === formaIni ? ' selected' : '') + '>' + esc(f.nome) + '</option>'; }).join('') + '</select><span class="ct-ext" id="ctFormaNota"></span>' + (notaPadrao ? '<span class="ct-ext" id="ctPadraoNota" style="display:block">' + esc(notaPadrao) + '</span>' : '') + '</div>'
       + '<div class="ct-campo" id="ctPctBox"><label for="ctPct">Percentual dos honorários (%)</label><input type="text" id="ctPct" inputmode="decimal" value="' + esc(pct) + '" placeholder="Ex.: 25"><span class="ct-ext" id="ctPctExt"></span></div>'
       + '<div class="ct-campo largo" id="ctLivreBox" hidden><label for="ctLivre">Cláusula dos honorários (escrita à mão; use __texto__ para negrito)</label><textarea id="ctLivre"></textarea></div>'
       + '<div class="ct-campo largo" id="ctRepBox"></div>'
@@ -452,7 +477,8 @@ window.SagaContratos = (function(){
       var ch = $('ctTimbrado').value, ent = T.entidades[ch] || {}, cts = ent.contratados || ['victor'], box = $('ctRepBox');
       var pctV = $('ctPct').value, livre = $('ctForma').value === 'livre';
       if(cts.length < 2){ box.innerHTML = ''; return; }
-      var pad = (T.reparticoes || {})[String(pctNum(pctV))] || null;
+      var pad = padReparticao(T, ch, pctV);
+      cts = cts.concat((pad || []).map(function(x){ return x[0]; }).filter(function(k){ return cts.indexOf(k) < 0 && T.advogados[k]; }));
       var antes = {}; box.querySelectorAll('[data-ct-rep]').forEach(function(i){ antes[i.getAttribute('data-ct-rep')] = i.value; });
       box.innerHTML = '<label>Repartição dos honorários entre os contratados' + (livre ? '' : ' (a soma tem de dar ' + esc(pctV || '?') + '%)') + '</label><div class="ct-rep">'
         + cts.map(function(k){ var a = T.advogados[k] || { nome: k }; var v = antes[k] != null && antes[k] !== '' ? antes[k] : (pad ? ((pad.filter(function(x){ return x[0] === k; })[0] || [])[1] || '') : '').replace('%', '');
@@ -498,12 +524,16 @@ window.SagaContratos = (function(){
     var cts = (ent.contratados || ['victor']).map(function(k){ return T.advogados[k]; }).filter(Boolean);
     var rep;
     if(cts.length < 2) rep = [[cts[0].nome, cts[0].id, pct ? pct + '%' : '\u27e6[____%]\u27e7']];
-    else rep = (ent.contratados || []).map(function(k){ var a = T.advogados[k], i = document.querySelector('[data-ct-rep="' + k + '"]'); var v = i && i.value.trim(); return [a.nome, a.id, v ? v + '%' : '\u27e6[____%]\u27e7']; });
+    else {
+      var ks = (ent.contratados || []).slice();
+      document.querySelectorAll('[data-ct-rep]').forEach(function(i){ var k = i.getAttribute('data-ct-rep'); if(ks.indexOf(k) < 0 && T.advogados[k]) ks.push(k); });
+      rep = ks.map(function(k){ var a = T.advogados[k], i = document.querySelector('[data-ct-rep="' + k + '"]'); var v = i && i.value.trim(); return [a.nome, a.id, v ? v + '%' : '\u27e6[____%]\u27e7']; });
+    }
     var outs = [T.advogados.victor]; if($('ctCamargo').checked && T.advogados.camargo) outs.unshift(T.advogados.camargo);
     var docs = []; document.querySelectorAll('#ctDocs input:checked').forEach(function(i){ docs.push(i.value); });
     var obj = $('ctObjeto').value.trim().replace(/\.$/, '');
     return { ent: ent, timbrado: timbrado, impressao: $('ctVersao').value === 'impressao', objeto: obj || '\u27e6[objeto do contrato]\u27e7',
-      puObjeto: (T.pu || {})[ent.pu || 'vmm'] || '', caput: caput, extras: f.extras || [], reparticao: rep, contratados: cts, outorgados: outs,
+      puObjeto: (T.pu || {})[ent.pu || 'vmm'] || '', caput: caput, extras: (f.extras || []).map(function(e){ return String(e).split('{PCT}').join(pct ? pct + '%' : '\u27e6[____%]\u27e7').split('{EXT}').join(ext || '\u27e6[por extenso]\u27e7'); }), reparticao: rep, contratados: cts, outorgados: outs,
       contratantes: contratantes.length ? contratantes : [{}], herdeiros: S.temHerd, documentos: docs, forma: f.id,
       rolProcessuais: $('ctRolExtra').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean),
       localData: $('ctSemData').checked ? '' : 'Maceió/AL, ' + hojeExtenso() + '.' };
@@ -724,6 +754,23 @@ window.SagaContratos = (function(){
     return '<div class="ps-origem" data-ct-caixa hidden><button type="button" class="ps-origem-btn" data-gerar-contrato="' + esc(p.id) + '" title="Gerar o pacote de contratação (rol, contrato, procuração) no papel timbrado">'
       + '<span class="ps-origem-rot">Contrato:</span><span class="ps-origem-acao">Gerar contrato</span></button></div>';
   }
+  /* link do conector (contrato_da_ficha, bloco 664): ficha...?pessoa_id=...&processo_id=...&contrato=1 abre a janela
+     "Gerar contrato" daquele processo assim que o botão dele aparecer; a marca sai do endereço (F5 não abre de novo) */
+  var LINK = (function(){
+    try{ var u = new URL(location.href); if(u.searchParams.get('contrato') !== '1') return null; return { proc: u.searchParams.get('processo_id') || '', feito: false }; }
+    catch(e){ return null; }
+  })();
+  function avisoLink(txt){ if(typeof window.showToast === 'function') window.showToast(txt, 'erro'); else console.warn('[SAGA] Gerar contrato:', txt); }
+  function linkFeito(){
+    LINK.feito = true;
+    try{ var u = new URL(location.href); u.searchParams.delete('contrato'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }catch(e){}
+  }
+  if(LINK) setTimeout(function(){
+    if(LINK.feito) return;
+    linkFeito();
+    avisoLink('O link pedia para abrir "Gerar contrato", mas o processo dele não apareceu nesta ficha. Escolha o processo e clique em "Gerar contrato" no cartão dele.');
+  }, 30000);
+
   function ligar(raiz, ctx){
     if(!raiz) return;
     var bts = raiz.querySelectorAll('[data-gerar-contrato]');
@@ -731,9 +778,16 @@ window.SagaContratos = (function(){
     podeGerar().then(function(pode){
       bts.forEach(function(b){
         var cx = b.closest('[data-ct-caixa]');
-        if(!pode){ if(cx) cx.remove(); return; }
+        var id = b.getAttribute('data-gerar-contrato') || ctx.processoId;
+        var doLink = LINK && !LINK.feito && (!LINK.proc || LINK.proc === id);
+        if(!pode){
+          if(cx) cx.remove();
+          if(doLink){ linkFeito(); avisoLink('Sem a permissão para gerar contratos. Peça ao administrador (Painel de permissões > Contratos).'); }
+          return;
+        }
         if(cx) cx.hidden = false;
-        b.onclick = function(){ abrir(Object.assign({}, ctx, { processoId: b.getAttribute('data-gerar-contrato') || ctx.processoId })); };
+        b.onclick = function(){ abrir(Object.assign({}, ctx, { processoId: id })); };
+        if(doLink){ linkFeito(); setTimeout(function(){ if(document.body.contains(b)) b.click(); else abrir(Object.assign({}, ctx, { processoId: id })); }, 250); }
       });
     });
   }

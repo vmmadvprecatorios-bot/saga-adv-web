@@ -11,7 +11,25 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250342',itens:[
+{d:'2026-12-25',versao:'202612250927',itens:[
+  'Barra de cima parada de verdade: a busca, o sino e os outros botões não andam mais para o lado ao trocar de tela. No Saga IA e no Manual, o botão da própria tela fica no lugar, apagado.',
+  'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
+  'Cores de Vidro: ao passar o mouse nos botões da barra de cima, o desenho continua visível (antes o botão ficava branco no modo escuro).',
+  'Tela de redefinir a senha: o botão "Confirmar nova senha" voltou a aparecer e os textos foram corrigidos.',
+  'Ficha do cliente: mais espaço entre os quadros de telefones, e-mails e endereços e, no celular, entre o Processo e o Painel lateral, que apareciam encostados.',
+  'Cartas: novo botão "Informativo aos clientes" (só o administrador) para mandar aos clientes com processo ativo o aviso dos honorários de 2027. Quem tem e-mail recebe pelo Disparos de e-mail; quem não tem recebe carta no papel timbrado, com o nome da pessoa, impressa de 50 em 50 com as etiquetas na mesma ordem. Nada sai sem o clique do administrador.',
+  'Papel timbrado da ANCREF: o rodapé agora traz só o e-mail de contato da associação.',
+  'Minhas Tarefas e Financeiro: os botões do alto (Quadro/Lista, Mostrar resumo, Nova tarefa; Ler extrato, Atualizar, Lançamento avulso) ficam à direita do título, na mesma linha, como em Intimações e na Agenda.',
+  'Planilha do Jurídico e da Captação: o filtro de área do direito e tipo de ação aparece só nas abas de cima, sem o menu repetido na barra de filtros.',
+  'Aparência mais organizada: os painéis vizinhos (gráficos e quadros de números) ficaram com o mesmo espaço entre eles em todas as telas, sem nenhum encostado no outro.',
+  'Botões de escolha no mesmo padrão: as abas de área da planilha do Jurídico e da Captação, Abertas/Concluídas das Intimações, as visões das Teses e do Marketing e as pastas do Marketing mostram o escolhido numa pílula fina e os outros só com o nome.',
+  'O nome do escritório ao lado do monograma, na barra de cima, voltou a aparecer bem no modo claro no Jurídico, na Captação e em Minhas Tarefas.',
+  'A chave claro/escuro da barra de cima voltou a mostrar o sol no modo claro em Minhas Tarefas e no Jurídico.',
+  'Botões que a tela esconde voltaram a ficar escondidos (por exemplo, "Recolher filtros" só aparece no Modo planilha, e o número do botão Filtros da Agenda só quando há filtro). Em Clientes por perfil saiu uma faixa vazia que aparecia no alto.',
+  'Gerar contrato: a partir de 01/01/2027 a janela já escolhe a forma de pagamento e o percentual padrão de cada tipo de ação (o percentual combinado no Financeiro do processo continua valendo). Formas novas: previdenciário, tributário, honorários iniciais e alvará; repartição de 30% com o Sarmento e a ANCREF.',
+  'Teses e oportunidades > Base de dados (só o administrador): na visão Por cliente, órgão, situação funcional e UF viram menus de várias escolhas, com busca dentro do menu e a quantidade de clientes de cada opção. No órgão dá para digitar uma sigla que não está na lista (ex.: PF) e há a opção "Sem órgão no perfil". Novo botão "Limpar filtros", e a tela volta como estava ao trocar de tela e voltar.',
+  'Gerar contrato: a janela da ficha voltou a abrir normalmente (um erro no banco impedia de carregar os textos do contrato).',
+  'SAGA no Claude: peça "o que falta para o contrato" de um processo; o Claude diz quem assina, quais dados faltam na ficha e manda o link que abre a janela Gerar contrato já pronta. O contrato continua sendo gerado e conferido na tela.',
   'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
   'Menu lateral pelo teclado: com a tecla Tab dá para andar pelos itens do menu e abrir a tela com Enter.',
   'Menu da foto pelo teclado: Enter abre, o Tab escolhe a opção e Esc fecha.',
@@ -19,7 +37,17 @@ window.SAGA_ATUALIZACOES=[
   'Botões que só têm ícone agora têm nome, para quem usa leitor de tela.',
   'Quem ligou "reduzir movimento" no computador ou no celular e ainda não escolheu em Preferências já fica com os efeitos de movimento reduzidos.',
   'Cartas para herdeiros: quando o cliente já faleceu, a carta ao parente sai com um texto próprio para a família, em nome da ANCREF, do Sarmento ou da Victor Morais. O texto fica em Modelos de carta, no campo "Para quem vai a carta".',
-  'Clientes falecidos com carta na fila: toda segunda-feira entram pedidos em Pedidos de busca para localizar os herdeiros. Achou o herdeiro com endereço, é só usar "Enviar carta" na ficha.'
+  'Clientes falecidos com carta na fila: toda segunda-feira entram pedidos em Pedidos de busca para localizar os herdeiros. Achou o herdeiro com endereço, é só usar "Enviar carta" na ficha.',
+  'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.',
+  'Políticas de privacidade novas: a da equipe explica o que o SAGA guarda de cada colaborador e os cuidados obrigatórios com os dados dos clientes; a dos clientes, nova, explica em linguagem simples que dados o escritório guarda e como o cliente pede uma cópia ou uma correção. As duas ficam no link do rodapé da entrada do SAGA.',
+  'Ficha do cliente: entre o Processo e o Painel lateral há uma divisória. Passe o mouse no espaço entre os dois, arraste e deixe um mais largo e o outro mais estreito; dois cliques voltam ao tamanho de sempre. A largura escolhida fica guardada e vale também nos outros aparelhos (no celular os módulos continuam um embaixo do outro).',
+  'Ficha do cliente: recolher ou abrir o Processo ou o Painel lateral agora tem movimento: a coluna que fecha encolhe e some aos poucos e a outra cresce junto; ao abrir de novo, o caminho inverso.',
+  'Ficha, "Outras listas" (listas de verificação): subir e descer listas e itens agora desliza até o novo lugar; renomear e marcar continuam iguais.',
+  'Tirar uma lista ou um item da lista agora é só com o administrador, e nada se perde: o que sai fica guardado em "Ver as tiradas da lista" e pode voltar.',
+  'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).',
+  'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.',
+  'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
+  'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',

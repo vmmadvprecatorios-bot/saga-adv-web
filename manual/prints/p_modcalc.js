@@ -7,5 +7,5 @@ const L={pode:true,admin:true,total:4,contas:{todos:4,vinculados:2,sem_ficha:1,d
  {origem:'avulso',id:'av2',nome:'Teste antigo',versao:1,situacao:'descartado',descartado_em:d(-6),descarte_motivo:'feito em duplicidade',por:'Carla Fictícia Souza',atualizado_em:d(-6),total:0}]};
 (async()=>{
  await tirar({tela:'biblioteca_padrao_metalico_FINAL.html?aba=calculos',arquivo:'modelos_calculos',espera:3500,altura:950,rpc:{calculos_lista:L,peticao_pode:true},log:false,
-  marcas:[{sel:'#ccsFiltros',lado:'canto'},{sel:'#ccsNovo',lado:'esquerda',dist:46},{sel:'[data-linha="0"]',lado:'canto-esq'},{sel:'[data-linha="2"] .ccs-acoes',lado:'canto'}]});
+  marcas:[{sel:'#ccsFiltros',lado:'canto'},{sel:'#ccsNovo',lado:'esquerda',dist:46},{sel:'[data-linha="0"]',lado:'canto-esq'},{sel:'[data-linha="2"] .ccs-acoes',lado:'canto'},{sel:'#ccSecao .ccs-calc',lado:'canto'}]});
  await fecha();})();

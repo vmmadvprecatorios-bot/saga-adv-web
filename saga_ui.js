@@ -418,6 +418,11 @@
       '#topbarSaga .icon-btn{width:36px !important;height:36px !important;display:grid !important;place-items:center !important;border-radius:10px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;background:rgba(255,255,255,.045) !important;position:relative !important;}'+
       '[data-theme="light"] #topbarSaga .icon-btn{border-color:rgba(19,38,66,.18) !important;background:rgba(255,255,255,.74) !important;}'+
       '#topbarSaga .notif-count{position:absolute !important;right:-3px !important;top:-3px !important;min-width:13px !important;height:13px !important;padding:0 3px !important;border-radius:7px !important;background:var(--aviso-forte,#c4585c) !important;color:#fff !important;font-size:8px !important;line-height:1 !important;letter-spacing:0 !important;display:grid !important;place-items:center !important;font-weight:600 !important;}'+
+      // 25/12 (polimento): o display:grid !important acima vencia o display:none do JS e o sino mostrava a bolinha '0' sem avisos
+      '#topbarSaga .notif-count[style*="display:none"],#topbarSaga .notif-count[style*="display: none"]{display:none !important;}'+
+      // 25/12: botão da PRÓPRIA tela (Saga IA, Manual) fica no lugar, apagado e sem clique; .ia-espera guarda o lugar até saber a permissão
+      '#topbarSaga .icon-btn.na-propria-tela{opacity:.38 !important;pointer-events:none !important;cursor:default !important;}'+
+      '#topbarSaga #iaBtn.ia-espera{visibility:hidden !important;}'+
       '#topbarSaga .theme-toggle{width:70px !important;height:32px !important;padding:3px !important;border-radius:18px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;background:rgba(255,255,255,.045) !important;position:relative !important;display:flex !important;justify-content:space-between !important;align-items:center !important;}'+
       '[data-theme="light"] #topbarSaga .theme-toggle{border-color:rgba(19,38,66,.18) !important;background:rgba(255,255,255,.74) !important;}'+
       '#topbarSaga .theme-toggle svg{z-index:2 !important;width:15px !important;height:15px !important;}'+
@@ -972,6 +977,10 @@
     +'<div class="nav-item" data-tela="modelos" onclick="sagaIrPara(\'biblioteca_padrao_metalico_FINAL.html\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 6h14" stroke="currentColor" stroke-width="1.5"/></svg>'
     +'Modelos</div>'
+    // 25/12/2026 (Dr. Victor, T37, bloco 687): quadro de fluxogramas (caixas, decisões e setas), aberto para todos (o banco mostra só os publicados)
+    +'<div class="nav-item" data-tela="fluxogramas" onclick="sagaIrPara(\'fluxogramas.html\')">'
+    +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><rect x="8" y="2.5" width="8" height="5" rx="1.2" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5v3M12 10.5l4 3.5-4 3.5-4-3.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="2.5" y="17.5" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M8 14H5.5v3.5M16 14h2.5v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="15.5" y="17.5" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>'
+    +'Fluxogramas</div>'
     // 23/11 (Dr. Victor): Planilhas fica só como pasta dentro de Modelos (o item do menu lateral saiu no mesmo dia)
     +'<div class="nav-item" data-tela="biblioteca" hidden onclick="sagaIrPara(\'biblioteca_padrao_metalico_FINAL.html\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M4 4v16a1 1 0 001 1h14a1 1 0 001-1V4a1 1 0 00-1-1h-4a2 2 0 00-2 2v16" stroke="currentColor" stroke-width="1.5"/><path d="M8 3v16" stroke="currentColor" stroke-width="1.5"/></svg>'
@@ -1586,7 +1595,7 @@
   // ===== PRESENCA EM TEMPO REAL =====
   // Cada tela aberta entra no canal "presenca-saga" do Supabase Realtime.
   // Quem fecha o sistema ou perde a conexao sai da lista automaticamente.
-  var NOMES_TELAS={configuracoes:'Configurações',processos:'Processos',processos_juridico:'Jurídico',processos_captacao:'Captação',agenda:'Agenda',tarefas:'Minhas Tarefas',pedidos_claude:'Pedidos do Saga IA',agentes_aprovar:'Para aprovar',autos_baixar:'Autos para baixar',premios:'Normas e prêmio',editor_pdf:'Editor de PDF',chat:'Chat',whatsapp_equipe:'WhatsApp da equipe',ponto:'Ponto',colaboradores:'Colaboradores',dashboard:'Painel geral',relatorios_clientes:'Relatórios',parceiros:'Parceiros',modelos:'Modelos',planilhas:'Planilhas',biblioteca:'Biblioteca',financeiro:'Financeiro',precatorios:'Precatórios e RPV',marketing:'Marketing',ficha:'Ficha do Cliente',minha_parte:'Meus honorários',monitoramento:'Intimações',notas:'Notas',cartas:'Cartas',disparos:'Disparos de e-mail',buscas:'Pedidos de busca',sugestoes:'Sugestões de melhoria',atualizacoes:'Atualizações do SAGA',manual:'Manual do SAGA',teses:'Teses e oportunidades',clientes_perfil:'Clientes por perfil',atividades:'Registro de atividades',treinamentos:'Treinamentos',obsidian:'Fichas do agente',desenvolvimento:'Desenvolvimento',saga_ia:'Saga IA'};
+  var NOMES_TELAS={configuracoes:'Configurações',processos:'Processos',processos_juridico:'Jurídico',processos_captacao:'Captação',agenda:'Agenda',tarefas:'Minhas Tarefas',pedidos_claude:'Pedidos do Saga IA',agentes_aprovar:'Para aprovar',autos_baixar:'Autos para baixar',premios:'Normas e prêmio',editor_pdf:'Editor de PDF',chat:'Chat',whatsapp_equipe:'WhatsApp da equipe',ponto:'Ponto',colaboradores:'Colaboradores',dashboard:'Painel geral',relatorios_clientes:'Relatórios',parceiros:'Parceiros',modelos:'Modelos',planilhas:'Planilhas',biblioteca:'Biblioteca',financeiro:'Financeiro',precatorios:'Precatórios e RPV',marketing:'Marketing',ficha:'Ficha do Cliente',minha_parte:'Meus honorários',monitoramento:'Intimações',notas:'Notas',cartas:'Cartas',disparos:'Disparos de e-mail',buscas:'Pedidos de busca',sugestoes:'Sugestões de melhoria',atualizacoes:'Atualizações do SAGA',manual:'Manual do SAGA',teses:'Teses e oportunidades',clientes_perfil:'Clientes por perfil',atividades:'Registro de atividades',treinamentos:'Treinamentos',obsidian:'Fichas do agente',desenvolvimento:'Desenvolvimento',fluxogramas:'Fluxogramas',saga_ia:'Saga IA'};
   var _canalPresenca=null;
   var _telaAtual='';
   // trava até bater o ponto (bloco 162): declarada aqui porque a moldura montada cedo já usa
@@ -2797,9 +2806,14 @@
   }
   function pintarBotaoIA(){
     var ib=document.getElementById('iaBtn');if(!ib)return;
-    var mostra=false;try{mostra=podeVerTela('saga_ia')&&window.top===window&&!/saga_ia\.html$/i.test(location.pathname);}catch(e){}
+    // 25/12 (Dr. Victor: "a barra se mexe ao trocar de tela"): o botão nasce no lugar certo já no 1º desenho. Na própria tela do
+    // Saga IA ele continua no lugar, apagado. Sem as permissões guardadas (1º acesso), o lugar fica reservado até o banco responder.
+    var mostra=false,propria=/saga_ia\.html$/i.test(location.pathname);try{mostra=podeVerTela('saga_ia')&&window.top===window;}catch(e){}
     if(ib.hidden===mostra)ib.hidden=!mostra;
-    if(!mostra)fecharPainelIA(true);
+    ib.classList.toggle('ia-espera',!_minhasPermissoes);
+    ib.classList.toggle('na-propria-tela',propria);
+    ib.disabled=propria||!_minhasPermissoes;
+    if(!mostra||propria)fecharPainelIA(true);
   }
   function pintarMenuPermissoes(){
     pintarBotaoIA();
@@ -3156,7 +3170,7 @@
     if(window.top!==window||document.documentElement.classList.contains('saga-embed'))return;
     ib.addEventListener('click',function(){var p=painelIA();if(p&&p.classList.contains('aberto'))fecharPainelIA();else abrirPainelIA();});
     document.addEventListener('keydown',function(ev){
-      if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&(ev.key==='i'||ev.key==='I')){var b=document.getElementById('iaBtn');if(b&&!b.hidden){ev.preventDefault();b.click();}}
+      if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&(ev.key==='i'||ev.key==='I')){var b=document.getElementById('iaBtn');if(b&&!b.hidden&&!b.disabled){ev.preventDefault();b.click();}}
       else if(ev.key==='Escape'){var p=painelIA();if(p&&p.classList.contains('aberto')&&!(window.sagaJanelaAberta&&window.sagaJanelaAberta()))fecharPainelIA();}
     });
     var lembrado=false;try{lembrado=sessionStorage.getItem('saga-ia-painel')==='1';}catch(e){}
@@ -3166,7 +3180,8 @@
   function ligarAjuda(){
     var a=document.getElementById('ajudaBtn');if(!a)return;
     var arq=(location.pathname.split('/').pop()||'').toLowerCase();
-    if(arq==='manual.html'){a.hidden=true;return;}
+    // no próprio Manual o "?" fica no lugar, apagado (25/12: escondido, a barra mudava de posição)
+    if(arq==='manual.html'){a.classList.add('na-propria-tela');a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title='Você já está no Manual';return;}
     var tela='';try{tela=telaDoEndereco()||AJUDA_ARQ[arq]||'';}catch(e){tela=AJUDA_ARQ[arq]||'';}
     a.href='manual.html'+(tela?'?tela='+encodeURIComponent(tela):'');
     if(ligarAjuda._tecla)return;ligarAjuda._tecla=true;
@@ -3250,7 +3265,7 @@
       // a tela nova nascia com o menu aberto e encolhia ~0,5 s depois. Agora o menu já nasce como a pessoa deixou.
       if(sb)_aplicarColapsoSalvo();
       if(sb){injetarHtml(sb,SIDEBAR_HTML);linksDoMenu(sb);prepararMenuPermissoes();ligarGruposMenu(sb);ligarFaixaRecolhida(sb);}
-      if(tb)injetarHtml(tb,TOPBAR_HTML);
+      if(tb){injetarHtml(tb,TOPBAR_HTML);try{pintarBotaoIA();}catch(e){}} // depois da barra existir (as permissões guardadas já foram lidas no menu)
       restaurarNumerosMoldura();
       try{var ini=localStorage.getItem('saga-iniciais');var avt=document.getElementById('avatarTop');if(ini&&avt)definirIniciaisAvatar(avt,ini);var ft=localStorage.getItem('saga-foto');if(ft)mostrarFotoAvatar(ft);var lg=localStorage.getItem('saga-logo');if(lg)aplicarMarca(lg,localStorage.getItem('saga-escritorio'));}catch(e){}
       ligarTema();
