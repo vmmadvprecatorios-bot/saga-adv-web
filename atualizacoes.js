@@ -16,6 +16,7 @@ window.SAGA_ATUALIZACOES=[
   'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
   'Cores de Vidro: ao passar o mouse nos botões da barra de cima, o desenho continua visível (antes o botão ficava branco no modo escuro).',
   'Tela de redefinir a senha: o botão "Confirmar nova senha" voltou a aparecer e os textos foram corrigidos.',
+  'Ficha do cliente: mais espaço entre os quadros de telefones, e-mails e endereços e, no celular, entre o Processo e o Painel lateral, que apareciam encostados.',
   'Cartas: novo botão "Informativo aos clientes" (só o administrador) para mandar aos clientes com processo ativo o aviso dos honorários de 2027. Quem tem e-mail recebe pelo Disparos de e-mail; quem não tem recebe carta no papel timbrado, com o nome da pessoa, impressa de 50 em 50 com as etiquetas na mesma ordem. Nada sai sem o clique do administrador.',
   'Papel timbrado da ANCREF: o rodapé agora traz só o e-mail de contato da associação.',
   'Minhas Tarefas e Financeiro: os botões do alto (Quadro/Lista, Mostrar resumo, Nova tarefa; Ler extrato, Atualizar, Lançamento avulso) ficam à direita do título, na mesma linha, como em Intimações e na Agenda.',
