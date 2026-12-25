@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.73",
+  versao: "3.74",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.74", data: "25/12/2026", mudou: "Modelos > **Cálculos**: duas **calculadoras tributárias** no alto da tela, **Simples Nacional** (DAS do mês, Fator R e tabelas de 2027) e **CBS e IBS** (2027, comparação com o PIS e a Cofins e a transição até 2033). O que for digitado não é gravado. Print novo." },
     { versao: "3.73", data: "25/12/2026", mudou: "Cartas: texto próprio para **herdeiros** de cliente falecido (Modelos de carta > **Para quem vai a carta**) e pedidos de busca semanais para localizar os herdeiros." },
     { versao: "3.72", data: "24/12/2026", mudou: "Cartas: **Enviar carta** pela ficha (um endereço por vez, por tese), **Imprimir 50**, Em produção, Deixei nos Correios, retorno da carta e **Números e contatos** com rodízio. Print novo." },
     { versao: "3.71", data: "24/12/2026", mudou: "Passo a passo da tese na **planilha** (coluna **Passo atual**, com há quantos dias o processo está no passo, e **Dias no passo atual** para filtrar por faixa; filtro, ordem e Kanban **Organizar por**) e no **Painel geral** (quadro **Passo a passo das teses**: por tese, quantos em cada passo, os parados há mais de 30, 60 ou 90 dias e por responsável, com links que abrem a planilha filtrada); pílula **Ativos** no Jurídico." },
@@ -1793,10 +1794,11 @@ window.SAGA_MANUAL = {
             "Filtre por **Todos**, **Vinculados** (ligados a um processo, com o selo rascunho ou conferido), **Sem ficha** e **Descartados**, ou busque pelo nome, código VMM, número do processo ou título.",
             "[[+ Novo cálculo]] abre a **mesma janela de 3 passos** da ficha: escreva um título e o nome, leia o requisitório e o espelho e confira. Os documentos lidos ficam guardados com o cálculo (lugar privado).",
             "No cálculo sem ficha: [[Abrir]], [[Vincular]] (escolha a ficha pela busca: o cálculo vira a **próxima versão** do cálculo do processo, como rascunho, e os documentos são **copiados** para Documentos probatórios do processo; o \"Conferi\" continua sendo feito no processo), [[Baixar]] (planilhas do cálculo em Excel ou PDF e o resumo interno) e [[Descartar]] (só tira da lista; volta por [[Recuperar]] em Descartados).",
-            "No cálculo de processo: [[Abrir]] (a janela do cálculo) e [[Ficha ↗]]."
+            "No cálculo de processo: [[Abrir]] (a janela do cálculo) e [[Ficha ↗]].",
+            "**Calculadoras tributárias**, no alto da tela: [[Simples Nacional]] (DAS do mês, Fator R e as tabelas de 2027) e [[CBS e IBS]] (quanto a empresa paga em 2027, comparação com o PIS e a Cofins e a transição até 2033). O que for digitado **não é gravado no SAGA**: use [[Copiar]] para levar o resumo. São estimativas, confira com a contabilidade."
           ],
           img: "modelos_calculos",
-          marcas: ["Todos, Vinculados, Sem ficha e Descartados.", "+ Novo cálculo (sem ficha).", "Cálculo de um processo: selo, código, número, versão e valor a restituir.", "Sem ficha: Abrir, Vincular, Baixar e Descartar."],
+          marcas: ["Todos, Vinculados, Sem ficha e Descartados.", "+ Novo cálculo (sem ficha).", "Cálculo de um processo: selo, código, número, versão e valor a restituir.", "Sem ficha: Abrir, Vincular, Baixar e Descartar.", "Calculadoras tributárias: Simples Nacional e CBS e IBS."],
           dicas: ["[[Apagar]] de vez (nos Descartados) só o administrador.", "CPF não vai no título nem no nome do cálculo sem ficha."]
         },
         { id: "config", titulo: "Configurações do escritório e listas de opções",

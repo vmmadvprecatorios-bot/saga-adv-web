@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="saga_guard.js?v=202612250357"></script>
+<meta charset="UTF-8">
+<!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="application-name" content="SAGA">
+<meta name="apple-mobile-web-app-title" content="SAGA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Calculadora do Simples Nacional (Modelos > Cálculos). Contas em Simples (sem tela, testadas por ferramentas/teste_calculadoras.js); não lê nem grava nada no banco. -->
+<title>VMMADV | Calculadora do Simples Nacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy-2) 50%,var(--navy-3));color:var(--text);font-family:Montserrat,Arial,sans-serif;overflow-x:hidden}
+.app{display:flex;position:relative;z-index:1}
+.content{flex:1;padding:27px 28px 42px;min-width:0;min-height:calc(100vh - 64px)}
+.overlay{display:none}.overlay.aberto{display:block}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.page-head>div{flex:1 1 300px;min-width:0}
+.page-head h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
+.page-head p{color:var(--muted);font-size:12px;margin-top:4px;max-width:86ch;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:11px;font-size:12px;border:1px solid var(--border-soft);background:var(--panel);transition:transform .15s,border-color .15s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+#calc{max-width:1180px;font-size:13.5px;line-height:1.5;font-variant-numeric:lining-nums tabular-nums}
+#calc h2{font-size:14.5px;margin:0 0 12px;font-weight:600}
+#calc .grade{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);gap:18px;align-items:start}
+#calc .painel{background:var(--panel);border:1px solid var(--border-soft);border-radius:14px;padding:18px;min-width:0}
+#calc form,#calc .saida,#calc .linhas{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#calc .linhas{gap:14px}
+#calc .campo{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
+#calc .campo label,#calc .rot{font-size:12.5px;font-weight:600}
+#calc .dica{font-size:12px;color:var(--muted)}
+#calc :is(input[type=text],input[type=number],select){width:100%;height:40px;border-radius:10px;font-size:14px;padding:0 12px}
+#calc .dois{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
+#calc .dois.iguais{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:12px;align-items:end}
+#calc .linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#calc .linha select,#calc .uma .linha input{grid-column:1/-1}
+#calc#calc#calc .uma .tira{display:none!important}
+#calc .tira{height:40px}
+#calc .mais{justify-self:start;margin-top:3px}
+#calc .marca{display:flex;gap:10px;align-items:flex-start;font-size:13px;cursor:pointer}
+#calc .marca input{margin-top:1px;flex:none}
+#calc .valor{font-size:34px;line-height:1.15;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+#calc .linha-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#calc .fatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--border-soft)}
+#calc .fatos dt{font-size:12px;color:var(--muted)}
+#calc .fatos dd{margin:0;font-weight:600;font-size:15px}
+#calc table{width:100%;border-collapse:collapse}
+#calc :is(th,td){text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--border-soft)}
+#calc th{font-size:12px;color:var(--muted);font-weight:600}
+#calc :is(th,td):first-child{text-align:left;padding-left:0}
+#calc tbody td:first-child{min-width:120px}
+#calc #p-tr tbody td:first-child{min-width:0}
+#calc tfoot td{font-weight:600;border-bottom:0}
+#calc tr.sel td{background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:600}
+#calc .rolar{overflow-x:auto}
+#calc .aviso{border:1px solid color-mix(in srgb,var(--warning) 60%,transparent);background:color-mix(in srgb,var(--warning) 7%,transparent);border-radius:12px;padding:12px 14px;font-size:13px}
+#calc .aviso b{color:color-mix(in srgb,var(--warning) 62%,var(--text))}
+#calc .aviso p+p{margin-top:8px}
+#calc .vazio{color:var(--muted)}
+#calc .nota{font-size:12.5px;color:var(--muted);margin-top:12px}
+#calc summary{cursor:pointer;font-weight:600;font-size:14.5px}
+#calc details[open] summary{margin-bottom:10px}
+#calc details ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px}
+#calc a{color:var(--gold-light)}
+#calc .compara{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:12px}
+#calc .compara div{background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:10px;padding:12px 14px}
+#calc .compara strong{display:block;font-size:18px}
+@media(max-width:1000px){#calc .grade{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.content{padding:20px 14px 40px}#calc .valor{font-size:29px}#calc .btn,.page-head .btn{min-height:40px}#calc :is(th,td){padding-left:8px;font-size:12px}#calc tbody td:first-child{min-width:0}#calc #p-tr :is(th,td){padding-left:6px;font-size:11.5px}}
+</style>
+<link rel="stylesheet" href="saga_tema.css?v=202612250357">
+</head>
+<body data-theme="dark">
+<header class="topbar" id="topbarSaga"></header>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+<div class="sidebar" id="sidebarSaga"></div>
+<main class="content">
+  <div class="page-head">
+    <div><h1>Calculadora do Simples Nacional</h1><p>Estimativa do DAS do mês, com as tabelas de 2026 e as novas, que valem em 2027 e 2028. O que for digitado não é gravado no SAGA.</p></div>
+    <button type="button" class="btn" id="voltar" onclick="sagaIrPara('biblioteca_padrao_metalico_FINAL.html?aba=calculos')">Voltar para Cálculos</button>
+  </div>
+  <div id="calc">
+<div class="grade">
+<form class="painel" id="f" autocomplete="off">
+  <div class="campo"><span class="rot" id="r-pa">Mês da apuração</span>
+    <div class="dois" role="group" aria-labelledby="r-pa"><select id="mes" aria-label="Mês"></select><select id="ano" aria-label="Ano"><option>2026</option><option>2027</option><option>2028</option></select></div></div>
+  <div class="campo"><label for="ativ">Atividade</label>
+    <select id="ativ">
+      <option value="I">Comércio (Anexo I)</option>
+      <option value="II">Indústria (Anexo II)</option>
+      <option value="III">Serviços em geral (Anexo III)</option>
+      <option value="IV">Advocacia, limpeza, obras (Anexo IV)</option>
+      <option value="R">Saúde, TI, engenharia e afins (Fator R)</option>
+    </select>
+    <span class="dica" id="d-ativ"></span></div>
+  <div class="campo"><label for="rec">Receita do mês (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="rec" placeholder="0,00"></div>
+  <label class="marca"><input type="checkbox" id="nova"><span>Empresa nova, com até 13 meses de atividade</span></label>
+  <div class="campo" id="c-n" hidden><label for="n">Este é o mês de atividade número</label><input type="number" id="n" min="1" max="13" value="1"></div>
+  <div class="campo" id="c-rbt"><label for="rbt" id="l-rbt">Receita dos 12 meses (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="rbt" placeholder="0,00" aria-describedby="d-rbt"><span class="dica" id="d-rbt"></span></div>
+  <div class="campo" id="c-folha" hidden><label for="folha" id="l-folha">Folha dos mesmos 12 meses (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="folha" placeholder="0,00" aria-describedby="d-folha"><span class="dica" id="d-folha">Salários, 13º e pró-labore, mais o INSS da empresa e o FGTS recolhidos. Não entram aluguéis nem lucros distribuídos.</span></div>
+  <label class="marca" id="c-reg" hidden><input type="checkbox" id="reg"><span>Recolhe IBS e CBS por fora do Simples (optou pelo regime regular)</span></label>
+  <label class="marca" id="c-sub" hidden><input type="checkbox" id="sub"><span id="t-sub"></span></label>
+</form>
+<div class="saida">
+  <section class="painel" aria-live="polite">
+    <div class="linha-topo"><h2 id="t-das">DAS estimado do mês</h2><button type="button" class="btn" id="copiar" hidden>Copiar</button></div>
+    <p class="vazio" id="vazio">Informe a receita do mês e a receita dos 12 meses para ver o resultado.</p>
+    <div id="res" hidden><p class="valor" id="das"></p><p id="frase"></p><dl class="fatos" id="fatos"></dl></div>
+  </section>
+  <section class="aviso" id="avisos" hidden></section>
+  <section class="painel" id="p-r" hidden><h2>Fator R</h2><div class="compara" id="cmp"></div><p id="t-r"></p></section>
+  <section class="painel" id="p-tab" hidden><h2>Para onde vai o dinheiro</h2><div class="rolar"><table><thead><tr><th>Tributo</th><th>Da receita</th><th>Valor</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></section>
+  <section class="painel" id="p-conta" hidden><h2>Como a conta foi feita</h2><p id="conta"></p></section>
+  <details class="painel"><summary>O que esta calculadora não faz, e de onde vêm as tabelas</summary>
+  <ul>
+    <li>Não separa receita de exportação, produto com substituição tributária ou tributação concentrada, nem ISS retido. Nesses casos o DAS real costuma ser menor.</li>
+    <li>Considera uma só atividade. Quem tem mais de uma soma toda a receita nos 12 meses e calcula o mês de cada atividade em separado.</li>
+    <li>Não faz a divisão do mês em que a empresa passa de R$ 3,6 milhões ou de R$ 4,8 milhões no ano.</li>
+    <li>Não trata da empresa que perdeu o ICMS ou o ISS no Simples por excesso do ano anterior e hoje tem receita de 12 meses abaixo de R$ 3,6 milhões.</li>
+    <li>Não atende ao MEI, que paga valor fixo, nem à locação de bens móveis, ao transporte intermunicipal e ao escritório contábil com ISS fixo, que têm regra própria.</li>
+    <li>O valor oficial é sempre o do PGDAS-D.</li>
+    <li>Tabelas de 2026: <a href="https://www2.camara.leg.br/legin/fed/leicom/2016/leicomplementar-155-27-outubro-2016-783850-normaatualizada-pl.pdf" target="_blank" rel="noopener">LC 155/2016</a>. Tabelas de 2027 e 2028: <a href="https://www.in.gov.br/web/dou/-/resolucao-cgsn-n-196-de-16-de-novembro-de-2026-745832719" target="_blank" rel="noopener">Resolução CGSN 196/2026</a>. Regras de cálculo: Resolução CGSN 140/2018, com as mudanças da Resolução CGSN 190/2026 para 2027.</li>
+  </ul></details>
+</div></div>
+  </div>
+</main>
+</div>
+<script src="vendor/supabase-js-2.118.0.js"></script>
+<script>
+var SUPABASE_URL='https://fmoskdxgjulagedzjxxk.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtb3NrZHhnanVsYWdlZHpqeHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NzIyOTEsImV4cCI6MjA5NzQ0ODI5MX0.HstSu8-hw9GC7k3wZPhybYi-gA3W4bmQpeeVcoGqYq8';
+var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window._sb=_sb;
+</script>
+<script src="saga_ui.js?v=202612250357"></script>
+<script src="saga_calc_simples.js?v=202612250357"></script>
+<script src="saga_tribunais.js?v=202612250357"></script>
+</body>
+</html>

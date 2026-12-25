@@ -373,6 +373,8 @@ async function rodada(navegador, base, cfg) {
     ['Autos para baixar -> Saúde do sistema', AUTOS, SAUDE, 'busca', false],
     ['Saúde do sistema -> ficha', SAUDE, FICHA1, 'link', false],
     ['lista -> Minhas Tarefas', LISTA, TAREFAS, 'busca', false],
+    ['Modelos -> Calculadora do Simples', MODELOS, 'calculadora_simples.html', 'link', false],
+    ['Calculadora de CBS e IBS -> Modelos', 'calculadora_cbs_ibs.html', MODELOS, 'busca', false],
   ];
   // COR=<id> troca a cor do 1º visual (ex.: COR=vidro-livre confere que a cor que saiu vira o Azul · vidro sem piscar)
   const visuais = RAPIDO ? [{ v: 'Azul escuro, letra Normal' + (process.env.COR ? ' (cor ' + process.env.COR + ')' : ''), cor: process.env.COR || null, letra: null }]

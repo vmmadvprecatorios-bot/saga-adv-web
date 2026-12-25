@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="saga_guard.js?v=202612250357"></script>
+<meta charset="UTF-8">
+<!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="application-name" content="SAGA">
+<meta name="apple-mobile-web-app-title" content="SAGA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Calculadora de CBS e IBS (Modelos > Cálculos). Contas em Ivac (sem tela, testadas por ferramentas/teste_calculadoras.js); não lê nem grava nada no banco. -->
+<title>VMMADV | Calculadora de CBS e IBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy-2) 50%,var(--navy-3));color:var(--text);font-family:Montserrat,Arial,sans-serif;overflow-x:hidden}
+.app{display:flex;position:relative;z-index:1}
+.content{flex:1;padding:27px 28px 42px;min-width:0;min-height:calc(100vh - 64px)}
+.overlay{display:none}.overlay.aberto{display:block}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.page-head>div{flex:1 1 300px;min-width:0}
+.page-head h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
+.page-head p{color:var(--muted);font-size:12px;margin-top:4px;max-width:86ch;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:11px;font-size:12px;border:1px solid var(--border-soft);background:var(--panel);transition:transform .15s,border-color .15s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+#calc{max-width:1180px;font-size:13.5px;line-height:1.5;font-variant-numeric:lining-nums tabular-nums}
+#calc h2{font-size:14.5px;margin:0 0 12px;font-weight:600}
+#calc .grade{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);gap:18px;align-items:start}
+#calc .painel{background:var(--panel);border:1px solid var(--border-soft);border-radius:14px;padding:18px;min-width:0}
+#calc form,#calc .saida,#calc .linhas{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#calc .linhas{gap:14px}
+#calc .campo{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
+#calc .campo label,#calc .rot{font-size:12.5px;font-weight:600}
+#calc .dica{font-size:12px;color:var(--muted)}
+#calc :is(input[type=text],input[type=number],select){width:100%;height:40px;border-radius:10px;font-size:14px;padding:0 12px}
+#calc .dois{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
+#calc .dois.iguais{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:12px;align-items:end}
+#calc .linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#calc .linha select,#calc .uma .linha input{grid-column:1/-1}
+#calc#calc#calc .uma .tira{display:none!important}
+#calc .tira{height:40px}
+#calc .mais{justify-self:start;margin-top:3px}
+#calc .marca{display:flex;gap:10px;align-items:flex-start;font-size:13px;cursor:pointer}
+#calc .marca input{margin-top:1px;flex:none}
+#calc .valor{font-size:34px;line-height:1.15;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+#calc .linha-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#calc .fatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--border-soft)}
+#calc .fatos dt{font-size:12px;color:var(--muted)}
+#calc .fatos dd{margin:0;font-weight:600;font-size:15px}
+#calc table{width:100%;border-collapse:collapse}
+#calc :is(th,td){text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--border-soft)}
+#calc th{font-size:12px;color:var(--muted);font-weight:600}
+#calc :is(th,td):first-child{text-align:left;padding-left:0}
+#calc tbody td:first-child{min-width:120px}
+#calc #p-tr tbody td:first-child{min-width:0}
+#calc tfoot td{font-weight:600;border-bottom:0}
+#calc tr.sel td{background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:600}
+#calc .rolar{overflow-x:auto}
+#calc .aviso{border:1px solid color-mix(in srgb,var(--warning) 60%,transparent);background:color-mix(in srgb,var(--warning) 7%,transparent);border-radius:12px;padding:12px 14px;font-size:13px}
+#calc .aviso b{color:color-mix(in srgb,var(--warning) 62%,var(--text))}
+#calc .aviso p+p{margin-top:8px}
+#calc .vazio{color:var(--muted)}
+#calc .nota{font-size:12.5px;color:var(--muted);margin-top:12px}
+#calc summary{cursor:pointer;font-weight:600;font-size:14.5px}
+#calc details[open] summary{margin-bottom:10px}
+#calc details ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px}
+#calc a{color:var(--gold-light)}
+#calc .compara{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:12px}
+#calc .compara div{background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:10px;padding:12px 14px}
+#calc .compara strong{display:block;font-size:18px}
+@media(max-width:1000px){#calc .grade{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.content{padding:20px 14px 40px}#calc .valor{font-size:29px}#calc .btn,.page-head .btn{min-height:40px}#calc :is(th,td){padding-left:8px;font-size:12px}#calc tbody td:first-child{min-width:0}#calc #p-tr :is(th,td){padding-left:6px;font-size:11.5px}}
+</style>
+<link rel="stylesheet" href="saga_tema.css?v=202612250357">
+</head>
+<body data-theme="dark">
+<header class="topbar" id="topbarSaga"></header>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+<div class="sidebar" id="sidebarSaga"></div>
+<main class="content">
+  <div class="page-head">
+    <div><h1>Calculadora de CBS e IBS</h1><p>Estimativa do mês para empresa do regime regular, com as alíquotas de 2027 e a comparação com o PIS e a Cofins de hoje. O que for digitado não é gravado no SAGA.</p></div>
+    <button type="button" class="btn" id="voltar" onclick="sagaIrPara('biblioteca_padrao_metalico_FINAL.html?aba=calculos')">Voltar para Cálculos</button>
+  </div>
+  <div id="calc">
+<div class="grade">
+<form class="painel" id="f" autocomplete="off">
+  <div class="campo"><label for="ano">Ano</label><select id="ano"><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option>2033</option></select><span class="dica" id="d-ano" hidden>As alíquotas deste ano ainda não foram fixadas. A conta usa as hipóteses do quadro da transição.</span></div>
+  <div class="campo"><span class="rot">Vendas do mês (R$)</span><div class="linhas" id="vendas"></div>
+    <span class="dica" id="d-vendas"></span><button type="button" class="btn mais" id="mais-v">Adicionar outra atividade</button></div>
+  <div class="campo"><span class="rot" id="r-loc">Imposto dentro do preço de venda</span>
+    <div class="dois" role="group" aria-labelledby="r-loc"><select id="tipo" aria-label="Qual imposto"><option value="ISS">ISS</option><option value="ICMS">ICMS</option><option value="0">Nenhum, ou ISS fixo</option></select><input type="text" inputmode="decimal" data-m="pct" id="loc" aria-label="Alíquota do ISS ou do ICMS, em %" placeholder="%" value="5"></div></div>
+  <div class="campo"><label for="regime">PIS e Cofins hoje</label><select id="regime">
+    <option value="C">Cumulativo, 3,65% (lucro presumido)</option><option value="N">Não cumulativo, 9,25% (lucro real)</option><option value="M">Informar o valor do mês</option><option value="X">Não comparar com hoje</option></select></div>
+  <div class="campo" id="c-cred" hidden><label for="cred">Créditos de PIS e Cofins no mês (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="cred" placeholder="0,00"></div>
+  <div class="campo" id="c-pis" hidden><label for="pis">PIS e Cofins devidos no mês (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="pis" placeholder="0,00"><span class="dica">Use esta opção se parte da receita tem alíquota zero, substituição tributária ou tributação concentrada.</span></div>
+  <div class="campo" id="c-modo"><label for="modo">Preço em 2027</label><select id="modo">
+    <option value="repassa">Tira o PIS e a Cofins, soma IBS e CBS</option><option value="mantem">O cliente paga o mesmo total de hoje</option><option value="soma">Soma IBS e CBS sobre o preço de hoje</option></select></div>
+  <label class="marca" id="c-org"><input type="checkbox" id="orgao"><span>Vendas para órgão público, autarquia ou fundação pública</span></label>
+  <div class="campo"><span class="rot">Compras do mês com crédito (R$)</span><div class="linhas" id="compras"></div>
+    <span class="dica">Notas de fornecedores do regime regular, sem o IBS e a CBS. Salários, compras de pessoa física, restaurantes, hotéis e uso pessoal não dão crédito.</span><button type="button" class="btn mais" id="mais-c">Adicionar compra de outro tipo</button></div>
+  <div class="campo"><label for="locc">ICMS ou ISS dentro das compras (%)</label><input type="text" inputmode="decimal" data-m="pct" id="locc" placeholder="0"></div>
+  <div class="campo"><label for="simples">CBS nas notas de fornecedor do Simples (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="simples" placeholder="0,00"></div>
+  <div class="campo" id="c-est"><label for="est">Estoque em 31/12/2026, pelo custo (R$)</label><input type="text" inputmode="decimal" data-m="reais" id="est" placeholder="0,00"><span class="dica">Só mercadoria e insumo novos, comprados no País de pessoa jurídica, com PIS e Cofins na compra.</span></div>
+</form>
+<div class="saida">
+  <section class="painel" aria-live="polite">
+    <div class="linha-topo"><h2 id="t-das">CBS e IBS a pagar no mês</h2><button type="button" class="btn" id="copiar" hidden>Copiar</button></div>
+    <p class="vazio" id="vazio">Informe as vendas do mês para ver o resultado.</p>
+    <div id="res" hidden><p class="valor" id="tot"></p><p id="frase"></p><dl class="fatos" id="fatos"></dl></div>
+  </section>
+  <section class="aviso" id="avisos" hidden></section>
+  <section class="painel" id="p-hoje" hidden><h2>Hoje e em <span class="a"></span></h2><div class="rolar"><table><thead><tr><th>No mês</th><th>Hoje</th><th class="a"></th></tr></thead><tbody id="tb-h"></tbody></table></div><p class="nota" id="t-hoje"></p></section>
+  <section class="painel" id="p-forma" hidden><h2>Três formas de fazer o preço</h2><div class="rolar"><table><thead><tr><th>Forma</th><th>Cliente paga</th><th>Fica para a empresa</th></tr></thead><tbody id="tb-f"></tbody></table></div><p class="nota">"Fica para a empresa" é a venda menos os tributos sobre ela, antes de pagar as compras e os demais custos.</p></section>
+  <section class="painel" id="p-tab" hidden><h2>Débitos e créditos</h2><div class="rolar"><table><thead><tr><th>No mês</th><th>CBS</th><th>IBS</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div></section>
+  <section class="painel" id="p-est" hidden><h2>Crédito sobre o estoque</h2><div class="compara" id="cmp-e"></div><p>Para quem estava no regime cumulativo. O inventário tem de ser feito em 31/12/2026 e registrado no Livro de Inventário. O crédito é apropriado até 30/06/2027 e usado em 12 parcelas iguais, só contra a CBS. Ele não está descontado no resultado acima.</p></section>
+  <section class="painel" id="p-tese" hidden><h2>IBS e CBS na base do <span id="n-tese"></span></h2><p id="t-tese"></p></section>
+  <section class="painel" id="p-tr" hidden><h2>A transição até 2033</h2>
+    <div class="dois iguais"><div class="campo"><label for="hc">CBS a partir de 2028 (%)</label><input type="text" inputmode="decimal" data-m="pct" id="hc" value="10,5"></div><div class="campo"><label for="hi">IBS completo em 2033 (%)</label><input type="text" inputmode="decimal" data-m="pct" id="hi" value="16"></div></div>
+    <div class="rolar"><table><thead><tr><th>Ano</th><th>CBS</th><th>IBS</th><th>CBS e IBS a pagar</th><th id="n-tr"></th></tr></thead><tbody id="tb-t"></tbody></table></div>
+    <p class="nota">Mantém a receita líquida de hoje. Estão fixados a CBS de 2027 e o IBS de 2027 e 2028. O resto é hipótese: a CBS repete a referência de 2027, e o IBS de 16% é o que falta para o teto de 26,5% citado na lei. De 2029 a 2032 ele entra em 10%, 20%, 30% e 40%, na mesma proporção em que caem o ICMS e o ISS.</p></section>
+  <section class="painel" id="p-conta" hidden><h2>Como a conta foi feita</h2><p id="conta"></p></section>
+  <details class="painel"><summary>O que esta calculadora não faz, e de onde vêm as regras</summary>
+  <ul>
+    <li>Não atende à empresa do Simples que paga IBS e CBS dentro do DAS. Para ela, use a calculadora do Simples Nacional.</li>
+    <li>Não calcula venda de imóveis, combustíveis, bancos, seguros, planos de saúde, agências de turismo, cooperativas, Zona Franca de Manaus nem Imposto Seletivo, que têm regra própria.</li>
+    <li>No aluguel residencial, não abate o redutor social por imóvel (R$ 600,00 por mês, corrigidos pelo IPCA). O valor devido sai um pouco menor que o da tela.</li>
+    <li>Não confere se o produto ou o serviço está nas listas da lei. A redução só vale para o que está nos anexos da LC 214/2025.</li>
+    <li>Não inclui o IPI, que vai a zero para quase todos os produtos em 2027, nem IRPJ e CSLL.</li>
+    <li>Até outubro de 2027, a CBS de cada mês pode ser paga em duas etapas: uma estimativa até o último dia útil do mês seguinte e o saldo no segundo mês seguinte.</li>
+    <li>Alíquota de 2027: <a href="https://www2.camara.leg.br/legin/fed/ressen/2026/resolucao-61-10-dezembro-2026-800467-publicacaooriginal-182479-pl.html" target="_blank" rel="noopener">Resolução do Senado 61/2026</a> e arts. 344 e 347 da <a href="https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.pdf" target="_blank" rel="noopener">LC 214/2025, texto atualizado</a>. Base: art. 12. Créditos: arts. 47 a 52. Reduções: arts. 125 a 148, 261, 275, 281 e 286. Órgão público: art. 472. Estoque: art. 381 e arts. 605 a 611 do <a href="https://www2.camara.leg.br/legin/fed/decret/2026/decreto-12955-29-abril-2026-799019-normaatualizada-pe.pdf" target="_blank" rel="noopener">Decreto 12.955/2026</a>. Prazos e exemplos: <a href="https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/dezembro/arquivo/cartilha-cbs-perguntas-e-respostas/" target="_blank" rel="noopener">cartilha da Receita Federal</a>.</li>
+  </ul></details>
+</div></div>
+  </div>
+</main>
+</div>
+<script src="vendor/supabase-js-2.118.0.js"></script>
+<script>
+var SUPABASE_URL='https://fmoskdxgjulagedzjxxk.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtb3NrZHhnanVsYWdlZHpqeHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NzIyOTEsImV4cCI6MjA5NzQ0ODI5MX0.HstSu8-hw9GC7k3wZPhybYi-gA3W4bmQpeeVcoGqYq8';
+var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window._sb=_sb;
+</script>
+<script src="saga_ui.js?v=202612250357"></script>
+<script src="saga_calc_cbs.js?v=202612250357"></script>
+<script src="saga_tribunais.js?v=202612250357"></script>
+</body>
+</html>
