@@ -1,4 +1,71 @@
 /* =====================================================================
+   SAGA · Filtro de CARREIRA ou CARGO e de SALÁRIO dos servidores (25/12/2026, Dr. Victor; bloco 695)
+   Comum ao Mapa dos servidores e à Base única. Um menu só (SagaMenuVarios): carreiras no alto ("c:medicos"),
+   depois os cargos com a quantidade ("=MEDICO"); o que for digitado e não estiver na lista procura por "contém".
+   Salário = último mês da folha (bruto; do servidor ativo do Estado o Portal só dá o líquido).
+   Sem o bloco no banco, o filtro NÃO é mandado e a tela avisa (nunca lista sem filtrar calada).
+   ===================================================================== */
+(function(global){
+  'use strict';
+  if(global.SagaCargoSalario)return;
+  var FAIXAS=[['','','Qualquer salário'],['','5000','Até R$ 5 mil'],['5000','10000','R$ 5 a 10 mil'],['10000','20000','R$ 10 a 20 mil'],['20000','30000','R$ 20 a 30 mil'],['30000','','Acima de R$ 30 mil']];
+  var OPS={},estado=null,motivo='';
+  function esc(v){return global.sagaEsc(v);}
+  function $(id){return document.getElementById(id);}
+  function vazio(){return {cargos:[],sal_de:'',sal_ate:''};}
+  function arrumar(f){f=f||{};return {cargos:Array.isArray(f.cargos)?f.cargos.slice():[],sal_de:String(f.sal_de||''),sal_ate:String(f.sal_ate||'')};}
+  function qtd(f){f=arrumar(f);return (f.cargos.length?1:0)+(f.sal_de?1:0)+(f.sal_ate?1:0);}
+  function milhar(v){var d=String(v||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,7);return d?Number(d).toLocaleString('pt-BR'):'';}
+  function numero(v){return String(v||'').replace(/\D/g,'');}
+  function reais(v){return v==null||v===''?'':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+  function params(f){f=arrumar(f);var o={};if(f.cargos.length)o.cargos=f.cargos;if(f.sal_de)o.sal_de=+f.sal_de;if(f.sal_ate)o.sal_ate=+f.sal_ate;return o;}
+  function nomeDe(v){var ls=Object.keys(OPS).map(function(k){return OPS[k];});for(var i=0;i<ls.length;i++){var x=ls[i].find(function(o){return o.v===v;});if(x)return x.nome;}return v.charAt(0)==='='?v.slice(1):v.replace(/^c:/,'carreira ');}
+  function descricao(f){f=arrumar(f);var p=[];if(f.cargos.length)p.push('cargo: '+f.cargos.map(nomeDe).join(', '));
+    if(f.sal_de&&f.sal_ate)p.push('salário de R$ '+milhar(f.sal_de)+' a R$ '+milhar(f.sal_ate));else if(f.sal_de)p.push('salário a partir de R$ '+milhar(f.sal_de));else if(f.sal_ate)p.push('salário até R$ '+milhar(f.sal_ate));return p;}
+  async function opcoes(esfera){
+    var k=esfera||'';if(OPS[k])return OPS[k];
+    var r=await global._sb.rpc('base_cargos_opcoes',{p_esfera:esfera||null});
+    if(r.error){estado=(r.error.code==='PGRST202'||/could not find the function/i.test(r.error.message||''))?'sem_bloco':'erro';motivo=global.sagaErroBanco?global.sagaErroBanco(r.error):r.error.message;return null;}
+    var d=r.data||{};estado=d.pronta===false?'vazia':'ok';
+    if(estado!=='ok')return null;
+    OPS[k]=(d.carreiras||[]).map(function(c){return {v:c.v,nome:c.nome+' (carreira)',n:c.n};}).concat(d.cargos||[]);
+    return OPS[k];
+  }
+  async function pronto(){if(estado!=='ok')await opcoes('');return estado==='ok';}
+  function aviso(){
+    return '<b>A lista abaixo NÃO está filtrada por cargo e salário:</b> '+(estado==='sem_bloco'?'esse filtro chega com o bloco 695.':estado==='vazia'?'a tabela dos cargos ainda não foi preparada (é feita toda noite, às 5h15).':'não deu para ler os cargos no banco: '+esc(motivo)+'. Troque um filtro para tentar de novo.');
+  }
+  function estilos(){
+    if($('sagaCargoSalCss'))return;var s=document.createElement('style');s.id='sagaCargoSalCss';
+    s.textContent='.cs-cargo{flex:1 1 230px;min-width:200px;max-width:340px}.cs-sal{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.cs-sal em{font-style:normal;font-size:12px;color:var(--muted)}'+
+      '.cs-sal input[type=text].cs-val{width:112px!important;min-width:0!important}'+
+      '@media(max-width:700px){.cs-cargo{flex:1 1 100%;max-width:none}.cs-cargo .mm-btn{height:40px}.cs-sal{flex:1 1 100%}#aba-mapa .ms-filtros .cs-sal select,#aba-base-unica .bu-filtros .cs-sal select{flex:1 1 100%}#aba-mapa .ms-filtros .cs-sal input.cs-val,#aba-base-unica .bu-filtros .cs-sal input.cs-val{flex:1 1 32%!important;width:auto!important}}';
+    document.head.appendChild(s);
+  }
+  function faixaDe(f){var i=FAIXAS.findIndex(function(x){return x[0]===f.sal_de&&x[1]===f.sal_ate;});return i<0?'outra':String(i);}
+  function htmlFaixas(f){var at=faixaDe(f);return FAIXAS.map(function(x,i){return '<option value="'+i+'"'+(at===String(i)?' selected':'')+'>'+esc(x[2])+'</option>';}).join('')+'<option value="outra"'+(at==='outra'?' selected':'')+' hidden>Faixa digitada</option>';}
+  function html(pre,f){
+    estilos();
+    return '<div class="cs-cargo" id="'+pre+'Cs"></div><span class="cs-sal"><select id="'+pre+'Faixa" aria-label="Faixa de salário">'+htmlFaixas(f)+'</select>'+
+      '<input type="text" class="cs-val" id="'+pre+'SalDe" inputmode="numeric" placeholder="de R$" value="'+esc(milhar(f.sal_de))+'" aria-label="Salário a partir de"><em>até</em>'+
+      '<input type="text" class="cs-val" id="'+pre+'SalAte" inputmode="numeric" placeholder="R$" value="'+esc(milhar(f.sal_ate))+'" aria-label="Salário até"></span>';
+  }
+  // f é o próprio objeto do filtro da tela (muda no lugar); esfera() diz qual lista de cargos mostrar
+  function ligar(pre,f,aoMudar,esfera){
+    var el=$(pre+'Cs');if(!el)return null;
+    var menu=global.SagaMenuVarios.criar(el,{itens:OPS[(esfera&&esfera())||'']||[],vazio:'Toda carreira ou cargo',rotuloAria:'Carreira ou cargo',livre:true,rotuloLivre:'contém',
+      dica:'As carreiras juntam os vários nomes do mesmo cargo. Digite um pedaço para procurar.',
+      ler:function(){return f.cargos;},gravar:function(a){f.cargos=a;},aoMudar:aoMudar});
+    function carregar(){opcoes(esfera?esfera():'').then(function(l){if(l&&el.isConnected)menu.definirItens(l);});}
+    carregar();
+    ['De','Ate'].forEach(function(k){$(pre+'Sal'+k).addEventListener('input',function(){var v=milhar(this.value);if(v!==this.value)this.value=v;f[k==='De'?'sal_de':'sal_ate']=numero(v);$(pre+'Faixa').value=faixaDe(f);aoMudar();});});
+    $(pre+'Faixa').addEventListener('change',function(){var x=FAIXAS[+this.value];if(!x)return;f.sal_de=x[0];f.sal_ate=x[1];$(pre+'SalDe').value=milhar(x[0]);$(pre+'SalAte').value=milhar(x[1]);aoMudar();});
+    return {recarregar:carregar};
+  }
+  global.SagaCargoSalario={vazio:vazio,arrumar:arrumar,qtd:qtd,params:params,descricao:descricao,html:html,ligar:ligar,pronto:pronto,aviso:aviso,reais:reais};
+})(window);
+
+/* =====================================================================
    SAGA · Teses e oportunidades > Mapa dos servidores (blocos 400 a 403)
    Servidores federais, aposentados e pensionistas do Portal da Transparência (SIAPE),
    mês a mês: quem se aposentou, faleceu, ganhou pensão, saiu, entrou, teve abate-teto,
@@ -71,7 +138,7 @@
 #aba-mapa .ms-bloco h3{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--text)}
 #aba-mapa .ms-bloco p.sub{font-size:11.5px;color:var(--muted);margin:-4px 0 10px;line-height:1.45}
 #aba-mapa .ms-filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-#aba-mapa .ms-filtros input:not([type=checkbox]),#aba-mapa .ms-filtros select{min-width:130px}
+#aba-mapa .ms-filtros input:not([type=checkbox]),#aba-mapa .ms-filtros select{min-width:130px;font-size:12.5px;height:36px}
 #aba-mapa .ms-filtros .ms-busca{flex:1 1 200px}
 #aba-mapa .ms-filtros input.ms-mes{width:120px;min-width:0}
 #aba-mapa .ms-filtros label.ms-chk{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -118,7 +185,7 @@
 #moMapa .ms-op-ev textarea{width:100%;min-height:54px}
 #moMapa .ms-op-prod{max-height:150px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 10px;margin-top:6px;font-size:12px}
 #moMapa .ms-op-prod label{display:flex;gap:6px;align-items:flex-start}
-@media(max-width:700px){#aba-mapa .ms-tab thead{display:none}#aba-mapa .ms-tab tr{display:block;border-bottom:1px solid var(--border-soft);padding:6px 0}#aba-mapa .ms-tab td{display:block;border:0;padding:3px 4px}#aba-mapa .ms-tab td[data-r]::before{content:attr(data-r) ": ";color:var(--muted);font-size:10.5px}#aba-mapa .ms-filtros input:not([type=checkbox]),#aba-mapa .ms-filtros select{flex:1 1 45%;min-width:0}#aba-mapa .ms-filtros input.ms-mes{flex:1 1 40%;width:auto}#aba-mapa input[type=checkbox]{width:22px;height:22px}#aba-mapa .ms-acoes{margin-left:0}}
+@media(max-width:700px){#aba-mapa .ms-tab thead{display:none}#aba-mapa .ms-tab tr{display:block;border-bottom:1px solid var(--border-soft);padding:6px 0}#aba-mapa .ms-tab td{display:block;border:0;padding:3px 4px}#aba-mapa .ms-tab td[data-r]::before{content:attr(data-r) ": ";color:var(--muted);font-size:10.5px}#aba-mapa .ms-filtros input:not([type=checkbox]),#aba-mapa .ms-filtros select{flex:1 1 45%;min-width:0;font-size:16px;height:40px}#aba-mapa .ms-filtros input.ms-mes{flex:1 1 40%;width:auto}#aba-mapa input[type=checkbox]{width:22px;height:22px}#aba-mapa .ms-acoes{margin-left:0}}
 @media(prefers-reduced-motion:reduce){#aba-mapa .ms-corpo,#aba-mapa .ms-carregando{transition:none}}
 html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
 `;
@@ -420,10 +487,11 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
   }
 
   /* ---------- lista de eventos (Eventos e Clientes do SAGA) ---------- */
-  function estadoLista(chave,f){return {chave:chave,f:Object.assign({eventos:[],orgao:'',lista:'',uf:'',cargo:'',de:0,ate:0,mes:0,cliente:'',falecido:false,sem_temporarios:true,incluir_massa:false,busca:'',datas:SD()?SD().vazio():{},pagina:1},f||{}),dados:null,pedido:0};}
+  function estadoLista(chave,f){return {chave:chave,f:Object.assign({eventos:[],orgao:'',lista:'',uf:'',cs:CS().vazio(),de:0,ate:0,mes:0,cliente:'',falecido:false,sem_temporarios:true,incluir_massa:false,busca:'',datas:SD()?SD().vazio():{},pagina:1},f||{}),dados:null,pedido:0};}
   function SD(){return global.SagaServidoresDatas||null;}
+  function CS(){return global.SagaCargoSalario;}
   function irParaEventos(f){M.ev=estadoLista('ev',f);trocarParte('eventos');}
-  function paramsLista(L,extra){var f=L.f;var p={eventos:f.eventos,orgao:f.orgao,lista:f.lista,uf:f.uf,cargo:f.cargo,de:f.de||0,ate:f.ate||0,cliente:f.cliente,falecido:f.falecido,sem_temporarios:f.sem_temporarios,incluir_massa:f.incluir_massa,busca:f.busca,pagina:f.pagina,limite:LIM};if(f.mes)p.mes=f.mes;if(SD()&&SD().qtd(f.datas))Object.assign(p,SD().params(f.datas));return Object.assign(p,extra||{});}
+  function paramsLista(L,extra){var f=L.f;var p={eventos:f.eventos,orgao:f.orgao,lista:f.lista,uf:f.uf,de:f.de||0,ate:f.ate||0,cliente:f.cliente,falecido:f.falecido,sem_temporarios:f.sem_temporarios,incluir_massa:f.incluir_massa,busca:f.busca,pagina:f.pagina,limite:LIM};if(f.mes)p.mes=f.mes;if(L.csOk)Object.assign(p,CS().params(f.cs));if(SD()&&SD().qtd(f.datas))Object.assign(p,SD().params(f.datas));return Object.assign(p,extra||{});}
   function parteLista(c,L,cabecalho){
     var f=L.f,pre=L.chave;
     c.innerHTML=(cabecalho||'')+'<div class="ms-filtros">'+
@@ -432,7 +500,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
       '<select id="'+pre+'Orgao" aria-label="Órgão">'+opcoesOrgao(f.orgao)+'</select>'+
       '<select id="'+pre+'Lista" aria-label="Lista">'+opcoesLista(f.lista)+'</select>'+
       '<select id="'+pre+'Uf" aria-label="UF">'+opcoesUf(f.uf)+'</select>'+
-      '<input id="'+pre+'Cargo" type="search" autocomplete="off" placeholder="Cargo (pedaço)" value="'+esc(f.cargo)+'" aria-label="Cargo">'+
+      CS().html(pre,f.cs=CS().arrumar(f.cs))+
       (pre==='cli'?'':'<select id="'+pre+'Cli" aria-label="Cliente">'+opcoesCliente(f.cliente)+'</select>')+
       '<input class="ms-mes" id="'+pre+'De" inputmode="numeric" maxlength="7" placeholder="de mm/aaaa" value="'+esc(mesDeNum(f.de))+'" aria-label="De (mês/ano)">'+
       '<input class="ms-mes" id="'+pre+'Ate" inputmode="numeric" maxlength="7" placeholder="até mm/aaaa" value="'+esc(mesDeNum(f.ate))+'" aria-label="Até (mês/ano)">'+
@@ -445,7 +513,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
       '<div id="'+pre+'Lista2"><div class="ms-vazio">Carregando…</div></div>';
     var tm=null;function mudou(){f.pagina=1;clearTimeout(tm);tm=setTimeout(function(){carregarLista(L);},350);}
     $(pre+'Busca').oninput=function(){f.busca=this.value.trim();mudou();};
-    $(pre+'Cargo').oninput=function(){f.cargo=this.value.trim();mudou();};
+    CS().ligar(pre,f.cs,mudou,function(){return 'federal';});
     $(pre+'Tipo').onchange=function(){f.eventos=this.value?[this.value]:(pre==='cli'?CLI_EVT.slice():[]);mudou();};
     $(pre+'Orgao').onchange=function(){f.orgao=this.value;mudou();};
     $(pre+'Lista').onchange=function(){f.lista=this.value;mudou();};
@@ -466,19 +534,21 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
   async function carregarLista(L){
     var pre=L.chave,box=$(pre+'Lista2');if(!box)return;var meu=++L.pedido;box.classList.add('ms-carregando');
     var P=pagDe(pre,function(P){L.f.pagina=P.pagina;carregarLista(L);rolarTopo();});P.pagina=L.f.pagina||1;
+    L.csOk=!CS().qtd(L.f.cs)||await CS().pronto();if(meu!==L.pedido)return;
     var extra={};
     var r=await SagaPaginacao.buscarEmPartes(function(off,lim){return sb().rpc('siape_mapa_eventos',{p:paramsLista(L,{pagina:Math.floor(off/lim)+1,limite:lim})}).then(function(x){if(x.error)return x;extra=x.data||{};return {linhas:extra.linhas,total:extra.total};});},
       {offset:P.offset(),quantos:P.quantos(),lote:500,progresso:function(a,t){if(meu===L.pedido&&t>500)box.innerHTML='<div class="sg-pag-carregando">Carregando '+num(a)+' de '+num(t)+'…</div>';}});
     if(meu!==L.pedido)return;box.classList.remove('ms-carregando');
     if(r.error){box.innerHTML='<div class="ms-aviso verm">Não deu para buscar os eventos: '+erro(r.error)+'</div>';$(pre+'Total').textContent='';return;}
     L.dados=Object.assign({},extra,{total:r.total,linhas:r.linhas});P.total(r.total);L.f.pagina=P.pagina;desenharLinhas(L);
+    if(!L.csOk)box.insertAdjacentHTML('afterbegin','<div class="ms-aviso amar">'+CS().aviso()+'</div>');
     var temDatas=SD()&&SD().qtd(L.f.datas);
     if(temDatas&&!('datas_preparadas' in L.dados))box.insertAdjacentHTML('afterbegin','<div class="ms-aviso amar"><b>A lista abaixo NÃO está filtrada pelas datas:</b> o filtro por datas e tempo de serviço chega com o bloco 424.</div>');
     else if(temDatas&&L.dados.datas_preparadas===false)box.insertAdjacentHTML('afterbegin','<div class="ms-aviso amar">As datas entram na tabela do Mapa na próxima preparação da noite (3h50). Até lá o filtro por datas não acha ninguém.</div>');
   }
   function htmlPessoa(l){
     return '<b>'+esc(l.nome)+'</b><span class="ms-sub">'+esc(cpfMask(l.cpf6))+' · '+esc(LISTA[l.lista]||l.lista)+(l.no_portal?'':' · fora do Portal')+(l.temporario?' · temporário':'')+'</span>'+
-      '<span class="ms-sub">'+esc(l.orgao||'')+(l.uf?' · '+esc(l.uf):'')+'</span>'+(l.cargo?'<span class="ms-sub">'+esc(l.cargo)+'</span>':'')+
+      '<span class="ms-sub">'+esc(l.orgao||'')+(l.uf?' · '+esc(l.uf):'')+'</span>'+(l.cargo?'<span class="ms-sub">'+esc(l.cargo)+'</span>':'')+(l.bruto!=null?'<span class="ms-sub">'+esc(CS().reais(l.bruto))+' bruto'+(l.bruto_mes?' de '+esc(mesTxt(l.bruto_mes)):'')+'</span>':'')+
       (SD()&&SD().curto({ingresso:l.ingresso,tempo_servico:l.tempo_servico,tempo_estimativa:l.lista==='S'&&l.no_portal})?'<span class="ms-sub">'+esc(SD().curto({ingresso:l.ingresso,tempo_servico:l.tempo_servico,tempo_estimativa:l.lista==='S'&&l.no_portal}))+'</span>':'');
   }
   function htmlDetalhe(l){
@@ -512,7 +582,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     if(f.eventos.length)p.push(f.eventos.map(function(k){return EVT[k];}).join(', '));
     if(f.mes)p.push('mês '+mesTxt(f.mes));
     if(f.orgao){var o=(((M.painel||{}).orgaos)||[]).find(function(x){return x.cod===f.orgao;});p.push('órgão: '+(o?o.nome:f.orgao));}
-    if(f.lista)p.push(LISTA[f.lista]+'s');if(f.uf)p.push('UF '+f.uf);if(f.cargo)p.push('cargo: '+f.cargo);
+    if(f.lista)p.push(LISTA[f.lista]+'s');if(f.uf)p.push('UF '+f.uf);if(L.csOk)p=p.concat(CS().descricao(f.cs));
     if(f.cliente)p.push(f.cliente==='sim'?'clientes do SAGA':'não clientes');if(f.falecido)p.push('prováveis falecidos');
     if(f.de)p.push('de '+mesTxt(f.de));if(f.ate)p.push('até '+mesTxt(f.ate));if(f.busca)p.push('busca: '+f.busca);
     if(f.incluir_massa)p.push('com meses em massa');if(!f.sem_temporarios)p.push('com temporários');
@@ -522,13 +592,14 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
   async function exportarCsv(L,b){
     var txt=b.textContent;b.disabled=true;b.textContent='Exportando…';
     try{
+      if(CS().qtd(L.f.cs)&&!(L.csOk=await CS().pronto()))throw new Error('o filtro de cargo e salário não está disponível no banco agora, e o arquivo sairia sem filtrar');
       var r=await sb().rpc('siape_mapa_eventos',{p:paramsLista(L,{pagina:1,limite:MAX_CSV})});
       if(r.error)throw r.error;var d=r.data||{},ls=d.linhas||[];
       if(!ls.length){aviso('Nada para exportar com esses filtros.','amar');return;}
       function c(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
-      var linhas=[['Nome no Portal','CPF (mascarado)','Situação','Órgão','UF','Cargo','Evento','Mês','Detalhe','Oportunidade','Teses','Cliente do SAGA','Código','Ingresso no serviço público','Ingresso no órgão','Aposentadoria','Pensão desde','Anos de serviço público (estimativa para ativos)'].map(c).join(';')];
+      var linhas=[['Nome no Portal','CPF (mascarado)','Situação','Órgão','UF','Cargo','Salário bruto (último mês)','Mês do salário','Evento','Mês','Detalhe','Oportunidade','Teses','Cliente do SAGA','Código','Ingresso no serviço público','Ingresso no órgão','Aposentadoria','Pensão desde','Anos de serviço público (estimativa para ativos)'].map(c).join(';')];
       ls.forEach(function(l){var o=oportunidade(l)||{produtos:[]},cs=l.clientes||[],dt=document.createElement('div');dt.innerHTML=htmlDetalhe(l);
-        linhas.push([l.nome,cpfMask(l.cpf6),LISTA[l.lista]||l.lista,l.orgao||'',l.uf||'',l.cargo||'',EVT[l.evento]||l.evento,mesTxt(l.mes),dt.textContent,(o.informativo?'Só informativo. ':'')+(o.texto||''),o.produtos.map(function(p){return p.nome;}).join(' | '),
+        linhas.push([l.nome,cpfMask(l.cpf6),LISTA[l.lista]||l.lista,l.orgao||'',l.uf||'',l.cargo||'',l.bruto==null?'':Number(l.bruto).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),l.bruto_mes?mesTxt(l.bruto_mes):'',EVT[l.evento]||l.evento,mesTxt(l.mes),dt.textContent,(o.informativo?'Só informativo. ':'')+(o.texto||''),o.produtos.map(function(p){return p.nome;}).join(' | '),
           cs.map(function(k){return (k.nome||'')+(k.papel==='instituidor'?' (deixou a pensão)':'');}).join(' | '),cs.map(function(k){return k.codigo||'';}).join(' | '),dataBR(l.ingresso),dataBR(l.ingresso_orgao),dataBR(l.aposentadoria),dataBR(l.pensao_inicio),l.tempo_servico==null?'':Math.floor(+l.tempo_servico)].map(c).join(';'));});
       var blob=new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mapa-servidores.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
@@ -542,13 +613,14 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     b.disabled=true;
     try{
       await carregar('saga_pdf.js','SagaPdf');
+      if(CS().qtd(L.f.cs)&&!(L.csOk=await CS().pronto()))throw new Error('o filtro de cargo e salário não está disponível no banco agora, e o arquivo sairia sem filtrar');
       var r=await sb().rpc('siape_mapa_eventos',{p:paramsLista(L,{pagina:1,limite:MAX_PDF})});
       if(r.error)throw r.error;var d=r.data||{},ls=d.linhas||[];
       if(!ls.length){aviso('Nada para pôr no PDF com esses filtros.','amar');return;}
       var h='<div class="kpis"><div class="forte"><span>Eventos</span><b>'+num(d.total)+'</b></div>'+(d.total>ls.length?'<div><span>No documento</span><b>'+num(ls.length)+' primeiros</b></div>':'')+'<div><span>Clientes do SAGA</span><b>'+num(ls.filter(function(l){return (l.clientes||[]).length;}).length)+'</b></div></div>'+
         '<div class="obs">'+esc(descricao(L))+'. CPF mascarado pelo próprio Portal da Transparência. Finalidade: '+esc((M.painel||{}).finalidade||'')+'</div>'+
         '<table class="tab"><thead><tr><th>Mês</th><th>Evento</th><th>Nome</th><th>CPF</th><th>Situação · órgão · cargo</th><th>No SAGA</th><th>Oportunidade</th></tr></thead><tbody>'+
-        ls.map(function(l){var o=oportunidade(l)||{produtos:[]};return '<tr><td class="num">'+esc(mesTxt(l.mes))+'</td><td>'+esc(EVT[l.evento]||l.evento)+'</td><td>'+esc(l.nome)+'</td><td class="num">'+esc(cpfMask(l.cpf6))+'</td><td>'+esc((LISTA[l.lista]||'')+' · '+(l.orgao||'')+(l.cargo?' · '+l.cargo:''))+'</td><td>'+esc((l.clientes||[]).map(function(k){return k.codigo||k.nome;}).join(', '))+'</td><td>'+esc(o.produtos.map(function(p){return p.nome;}).join(', ')||(o.texto||''))+'</td></tr>';}).join('')+'</tbody></table>';
+        ls.map(function(l){var o=oportunidade(l)||{produtos:[]};return '<tr><td class="num">'+esc(mesTxt(l.mes))+'</td><td>'+esc(EVT[l.evento]||l.evento)+'</td><td>'+esc(l.nome)+'</td><td class="num">'+esc(cpfMask(l.cpf6))+'</td><td>'+esc((LISTA[l.lista]||'')+' · '+(l.orgao||'')+(l.cargo?' · '+l.cargo:'')+(l.bruto!=null?' · '+CS().reais(l.bruto):''))+'</td><td>'+esc((l.clientes||[]).map(function(k){return k.codigo||k.nome;}).join(', '))+'</td><td>'+esc(o.produtos.map(function(p){return p.nome;}).join(', ')||(o.texto||''))+'</td></tr>';}).join('')+'</tbody></table>';
       SagaPdf.imprimir({titulo:'Mapa dos servidores',subtitulo:'Portal da Transparência (SIAPE) · '+num(d.total)+' eventos',arquivo:'mapa-servidores',paisagem:true,paginas:[h]});
       sb().rpc('siape_registrar',{p_resumo:'Mapa dos servidores: gerou PDF ('+ls.length+' linhas; '+descricao(L)+')',p_acao:'consultou'}).then(function(x){if(x.error)aviso('O PDF saiu, mas o registro falhou: '+erro(x.error),'erro');});
     }catch(e){aviso('Não deu para montar o PDF: '+erro(e),'erro');}
@@ -883,8 +955,13 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     var r=await sb().rpc('siape_mapa_painel');
     if(r.error){pane.innerHTML='<div class="ms-aviso verm">Não deu para abrir o Mapa dos servidores: '+erro(r.error)+'</div>';return;}
     M.painel=r.data||{};M.montado=true;if(!M.ev)M.ev=estadoLista('ev');
+    // voltar pelo menu, pela seta ou F5 traz o Mapa como estava (parte e filtros; SagaVolta)
+    var vm=global.SagaVolta?global.SagaVolta.estado('mapa_servidores'):null;
+    if(vm){if(/^(geral|eventos|clientes|falecidos|abono|aposir|carga)$/.test(vm.parte))M.parte=vm.parte;
+      ['ev','cli'].forEach(function(k){if(vm[k]&&typeof vm[k]==='object'){delete vm[k].cargo;M[k]=estadoLista(k,vm[k]);}});}
     var q=new URLSearchParams(location.search),pt=q.get('mapa');if(pt&&/^(geral|eventos|clientes|falecidos|abono|aposir|carga)$/.test(pt))M.parte=pt;
     desenhar();
+    if(global.SagaVolta)global.SagaVolta.registrar('mapa_servidores',{ler:function(){return {parte:M.parte,ev:M.ev&&M.ev.f,cli:M.cli&&M.cli.f};},aplicar:function(){},rolagem:[]});
   }
   async function liberar(){
     try{var p=global.sagaPerfil?await global.sagaPerfil():null;var ok=!!(p&&p.eh_administrador);var bt=$('abaMapa');if(bt)bt.hidden=!ok;return ok;}catch(e){return false;}
