@@ -7,7 +7,11 @@
    ===================================================================== */
 (function(global){
   'use strict';
-  var B={montado:false,painel:null,vis:'teses',f:{produto:'',estado:'oportunidade',situacao:'',orgao:'',uf:'',fase:'',busca:'',pagina:1},lista:null,esperando:null,roscas:null};
+  // 25/12 (Dr. Victor pelo Diário 8): órgão, situação funcional e UF viram menus de várias escolhas (SagaMenuVarios,
+  // o mesmo de Clientes por perfil), com a quantidade de clientes de cada opção (teses_base_opcoes, bloco 683)
+  function filtrosLimpos(){return {produto:'',estado:'oportunidade',situacoes:[],orgaos:[],ufs:[],fase:'',busca:'',pagina:1};}
+  var B={montado:false,painel:null,vis:'teses',f:filtrosLimpos(),lista:null,esperando:null,roscas:null,opcoes:null,opcoesErro:null,menus:{}};
+  var SIT_NOMES={ativo:'Ativo',aposentado:'Aposentado',pensionista:'Pensionista',exonerado:'Exonerado',sem:'Sem situação no perfil'};
   var ESTADOS={apto:'Apto (ainda sem a tese)',confirmar:'A confirmar',falta:'Falta dado',tem:'Já tem a tese'};
   var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
   function esc(v){return global.sagaEsc?global.sagaEsc(v):String(v==null?'':v).replace(/[&<>"'`]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c];});}
@@ -48,7 +52,8 @@
 #aba-base .tb-sem{margin-top:14px}
 #aba-base .tb-sem summary{cursor:pointer;font-size:12px;color:var(--muted)}
 #aba-base .tb-filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-#aba-base .tb-filtros input,#aba-base .tb-filtros select{min-width:130px}
+#aba-base .tb-filtros>input,#aba-base .tb-filtros>select{min-width:130px}
+#aba-base .tb-mm{min-width:170px;max-width:240px}#aba-base .tb-mm-org{min-width:200px}
 #aba-base .tb-tabela{width:100%;border-collapse:collapse;font-size:12.5px}
 #aba-base .tb-tabela th{text-align:left;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:7px 8px;border-bottom:1px solid var(--border-soft)}
 #aba-base .tb-tabela td{padding:7px 8px;border-bottom:1px solid var(--border-soft);vertical-align:top}
@@ -65,7 +70,7 @@
 #aba-base .tb-legenda{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:6px 0 10px}
 #aba-base .tb-vazio{padding:24px;text-align:center;color:var(--muted);font-size:13px}
 #aba-base .tb-rolagem{overflow-x:auto}
-@media(max-width:700px){#aba-base .tb-tabela thead{display:none}#aba-base .tb-tabela tr{display:block;border-bottom:1px solid var(--border-soft);padding:6px 0}#aba-base .tb-tabela td{display:block;border:0;padding:3px 4px}#aba-base .tb-filtros input,#aba-base .tb-filtros select{flex:1 1 45%;min-width:0}#aba-base .tb-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#aba-base .tb-tabela thead{display:none}#aba-base .tb-tabela tr{display:block;border-bottom:1px solid var(--border-soft);padding:6px 0}#aba-base .tb-tabela td{display:block;border:0;padding:3px 4px}#aba-base .tb-filtros>input,#aba-base .tb-filtros>select,#aba-base .tb-mm{flex:1 1 45%;min-width:0;max-width:none}#aba-base .tb-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
   function estilos(){if($('sagaTesesBaseCss'))return;var s=document.createElement('style');s.id='sagaTesesBaseCss';s.textContent=CSS;document.head.appendChild(s);}
 
@@ -127,12 +132,14 @@
     return '<div class="tb-filtros">'+
       '<select id="tbFProd" aria-label="Tese">'+op('','Todas as teses',f.produto)+produtos().filter(function(p){return p.com_publico;}).map(function(p){return op(p.id,p.nome,f.produto);}).join('')+'</select>'+
       '<select id="tbFEst" aria-label="Situação na tese">'+op('','Qualquer situação',f.estado)+op('oportunidade','Aptos + a confirmar',f.estado)+Object.keys(ESTADOS).map(function(k){return op(k,ESTADOS[k],f.estado);}).join('')+'</select>'+
-      '<select id="tbFSit" aria-label="Situação funcional">'+op('','Ativo, aposentado, pensionista',f.situacao)+op('ativo','Ativo',f.situacao)+op('aposentado','Aposentado',f.situacao)+op('pensionista','Pensionista',f.situacao)+op('sem','Sem situação no perfil',f.situacao)+'</select>'+
+      '<div class="tb-mm" id="tbFSit"></div>'+
       '<select id="tbFFase" aria-label="Fase">'+op('','Jurídico e Captação',f.fase)+op('juridico','Jurídico',f.fase)+op('captacao','Só Captação',f.fase)+'</select>'+
-      '<select id="tbFUf" aria-label="UF">'+op('','Todas as UFs',f.uf)+(global.SagaPlanilha&&SagaPlanilha.UFS||'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ')).map(function(u){return op(u,u,f.uf);}).join('')+'</select>'+
-      '<input id="tbFOrg" type="search" placeholder="Órgão (ex.: UFAL, PF)" value="'+esc(f.orgao)+'" autocomplete="off">'+
+      '<div class="tb-mm" id="tbFUf"></div>'+
+      '<div class="tb-mm tb-mm-org" id="tbFOrg"></div>'+
       '<input id="tbFBusca" type="search" placeholder="Nome ou código" value="'+esc(f.busca)+'" autocomplete="off">'+
+      '<button class="btn" type="button" id="tbLimpar"'+(temFiltro()?'':' hidden')+'>Limpar filtros</button>'+
       '<button class="btn" type="button" id="tbCsv">Exportar (CSV)</button></div>'+
+      (B.opcoesErro?'<div class="tb-aviso tb-erro">As quantidades dos menus não vieram do banco: '+erro(B.opcoesErro)+'. O órgão ainda pode ser digitado no menu.</div>':'')+
       '<div class="tb-legenda"><span class="tb-dot" style="--tc:var(--gold)"><i></i>apto</span><span class="tb-dot confirmar" style="--tc:var(--gold)"><i></i>a confirmar</span><span class="tb-dot falta" style="--tc:var(--gold)"><i></i>falta dado</span><span class="tb-dot tem" style="--tc:var(--gold)"><i></i>já tem</span></div>';
   }
   function dotHtml(t){
@@ -150,7 +157,7 @@
       '<td>'+(l.org?esc(l.org)+(l.org_fonte==='planilha'?'<span class="tb-pl" title="Tirado da planilha do Jurídico: conferir">planilha</span>':''):'<span style="color:var(--muted)">—</span>')+(l.precatorio?'<span class="tb-cod">tem precatório</span>':'')+'</td>'+
       '<td><div class="tb-dots">'+(dots||'<span style="color:var(--muted)">nenhuma tese no público</span>')+'</div></td></tr>';
   }
-  function parametros(extra){var f=B.f,p={produto:f.produto,estado:f.estado,situacao:f.situacao,orgao:f.orgao,uf:f.uf,fase:f.fase,busca:f.busca,pagina:f.pagina,limite:50};for(var k in extra)p[k]=extra[k];return p;}
+  function parametros(extra){var f=B.f,p={produto:f.produto,estado:f.estado,situacoes:f.situacoes,orgaos:f.orgaos,ufs:f.ufs,fase:f.fase,busca:f.busca,pagina:f.pagina,limite:50};for(var k in extra)p[k]=extra[k];return p;}
   // 24/11 (Dr. Victor): paginação comum (saga_paginacao.js); a página continua em B.f.pagina
   var PAG=null;function pag(){if(!PAG)PAG=SagaPaginacao.criar({tela:'teses-base',rotulo:'clientes',aoMudar:function(P){B.f.pagina=P.pagina;carregarLista();var t=$('tbConteudo');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});}});return PAG;}
   async function carregarLista(){
@@ -166,13 +173,47 @@
       P.html();
     P.ligar(box);
   }
-  function desenharClientes(){
+  function temFiltro(){var f=B.f,l=filtrosLimpos();return f.produto!==l.produto||f.estado!==l.estado||f.fase||f.busca||f.situacoes.length||f.orgaos.length||f.ufs.length;}
+  function mostrarLimpar(){var b=$('tbLimpar');if(b)b.hidden=!temFiltro();}
+  async function carregarOpcoes(){
+    if(B.opcoes)return;
+    var r=await sb().rpc('teses_base_opcoes');
+    if(r.error){B.opcoesErro=r.error;console.warn('teses_base_opcoes:',r.error);B.opcoes={};return;}
+    B.opcoesErro=null;B.opcoes=r.data||{};
+  }
+  function itensMenus(){
+    var o=B.opcoes||{};
+    var sit=(o.situacoes||[]).map(function(x){return {v:x.v,nome:SIT_NOMES[x.v]||(x.v.charAt(0).toUpperCase()+x.v.slice(1)),n:x.n};});
+    if(!sit.length)sit=['ativo','aposentado','pensionista'].map(function(v){return {v:v,nome:SIT_NOMES[v]};});
+    sit.push({v:'sem',nome:SIT_NOMES.sem,n:o.sem_situacao});
+    var nUf={};(o.ufs||[]).forEach(function(x){nUf[x.v]=x.n;});
+    var ufs=(global.SagaPlanilha&&SagaPlanilha.UFS||'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ')).map(function(u){return {v:u,nome:u,n:nUf[u]||0};});
+    ufs.sort(function(a,b){return (b.n>0)-(a.n>0);});
+    var org=(o.orgaos||[]).map(function(x){return {v:x.v,nome:x.nome,n:x.n,variantes:x.variantes||undefined};});
+    if(o.sem_orgao!=null)org.push({v:'__sem__',nome:'Sem órgão no perfil',n:o.sem_orgao});
+    return {sit:sit,ufs:ufs,org:org};
+  }
+  function ligarMenus(){
+    if(!global.SagaMenuVarios)return;
+    var it=itensMenus();
+    function mk(id,chave,itens,extra){
+      B.menus[chave]=SagaMenuVarios.criar($(id),Object.assign({itens:itens,ler:function(){return B.f[chave];},
+        gravar:function(a){B.f[chave]=a;},aoMudar:function(){B.f.pagina=1;mostrarLimpar();carregarLista();}},extra));
+    }
+    mk('tbFSit','situacoes',it.sit,{vazio:'Qualquer situação funcional',rotuloAria:'Situação funcional'});
+    mk('tbFUf','ufs',it.ufs,{vazio:'Todas as UFs',rotuloAria:'UF',buscaMin:6});
+    mk('tbFOrg','orgaos',it.org,{vazio:'Todos os órgãos',rotuloAria:'Órgão',livre:true,rotuloLivre:'digitado',
+      dica:'Sigla ou nome valem (PF acha Polícia Federal). Grafias iguais sem acento ou maiúscula ficam juntas.'});
+  }
+  async function desenharClientes(){
     var box=$('tbConteudo');if(!box)return;
+    if(!B.opcoes){box.innerHTML='<div class="tb-vazio">Carregando…</div>';await carregarOpcoes();if(B.vis!=='clientes'||!$('tbConteudo'))return;box=$('tbConteudo');}
     box.innerHTML=htmlFiltros()+'<div id="tbLista"></div>';
     var tm;function deb(fn){return function(){var v=this.value;clearTimeout(tm);tm=setTimeout(function(){fn(v);},300);};}
-    [['tbFProd','produto'],['tbFEst','estado'],['tbFSit','situacao'],['tbFFase','fase'],['tbFUf','uf']].forEach(function(x){$(x[0]).addEventListener('change',function(){B.f[x[1]]=this.value;B.f.pagina=1;carregarLista();});});
-    $('tbFOrg').addEventListener('input',deb(function(v){B.f.orgao=v;B.f.pagina=1;carregarLista();}));
-    $('tbFBusca').addEventListener('input',deb(function(v){B.f.busca=v;B.f.pagina=1;carregarLista();}));
+    [['tbFProd','produto'],['tbFEst','estado'],['tbFFase','fase']].forEach(function(x){$(x[0]).addEventListener('change',function(){B.f[x[1]]=this.value;B.f.pagina=1;mostrarLimpar();carregarLista();});});
+    ligarMenus();
+    $('tbFBusca').addEventListener('input',deb(function(v){B.f.busca=v;B.f.pagina=1;mostrarLimpar();carregarLista();}));
+    $('tbLimpar').onclick=function(){B.f=filtrosLimpos();if(PAG)PAG.inicio&&PAG.inicio();desenharClientes();};
     $('tbCsv').onclick=exportarCsv;
     carregarLista();
   }
@@ -250,7 +291,18 @@
     try{await carregar('saga_roscas.js','SagaRoscas');}catch(e){console.warn(e);}
     var r=await sb().rpc('teses_base_painel');
     if(r.error){pane.innerHTML='<div class="tb-aviso tb-erro">Não deu para abrir a Base de dados: '+erro(r.error)+'</div>';return;}
-    B.painel=r.data||{};B.montado=true;redesenhar();
+    B.painel=r.data||{};B.montado=true;
+    // voltar pelo menu, pela seta ou F5 traz a aba como estava (visão e filtros; SagaVolta). Estado antigo (texto de um valor) vira lista.
+    if(global.SagaVolta){var vt=global.SagaVolta.estado('teses_base');if(vt){if(vt.vis==='clientes'||vt.vis==='teses')B.vis=vt.vis;if(vt.f&&typeof vt.f==='object')B.f=normalizarF(vt.f);}}
+    redesenhar();
+    if(global.SagaVolta)global.SagaVolta.registrar('teses_base',{ler:function(){return {vis:B.vis,f:B.f};},aplicar:function(){},rolagem:[]});
+  }
+  function normalizarF(v){
+    var f=filtrosLimpos();
+    ['produto','estado','fase','busca'].forEach(function(k){if(typeof v[k]==='string')f[k]=v[k];});
+    ['situacoes','orgaos','ufs'].forEach(function(k){if(Array.isArray(v[k]))f[k]=v[k].filter(function(x){return typeof x==='string'&&x;}).slice(0,50);});
+    if(v.pagina>0)f.pagina=Math.floor(v.pagina);
+    return f;
   }
   async function liberar(){
     // a aba só aparece para o administrador geral (o banco recusa os outros de qualquer jeito)

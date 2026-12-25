@@ -171,7 +171,7 @@ window.SAGA_MANUAL = {
             "O SAGA abre sempre no **Ponto**: aproveite e bata o ponto.",
             "Se algo estiver errado (e-mail ou senha que não conferem, sem internet), o motivo aparece em vermelho logo acima do botão [[Entrar]]; o erro do Google aparece embaixo do botão do Google.",
             "Esqueceu a senha? Abra **Entrar com e-mail e senha**, clique em **Esqueci a senha**, confira o e-mail e siga o link que chega (veja também o spam).",
-            "No rodapé da tela de entrada fica o link **Política de privacidade**, a página pública que explica como o SAGA trata os dados."
+            "No rodapé da tela de entrada ficam os links **Política de privacidade** (da equipe: o que o SAGA guarda de cada colaborador e os cuidados com os dados dos clientes) e **para os clientes** (que dados o escritório guarda e como o cliente pede uma cópia ou uma correção)."
           ],
           img: "login",
           marcas: ["Entrar com o Google (escolha a conta do seu e-mail cadastrado).", "Entrar com e-mail e senha: clique para abrir a parte de baixo.", "E-mail de acesso.", "Senha (pessoal, não empreste; Mostrar deixa ver o que foi digitado).", "Manter conectado (só no seu aparelho; vale também para o Google).", "Esqueci a senha: manda o e-mail para criar uma senha nova.", "Entrar."],
