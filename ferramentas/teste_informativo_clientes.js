@@ -173,6 +173,20 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   confere('iPhone sem erro', erros.length === 0, erros);
   await ctx.close();
 
+  if (process.argv.includes('--manual')) {
+    /* print do Manual (dados inventados, marcas laranja numeradas) */
+    LINHAS[2].destinatario = LINHAS[2].titular = 'ANA LIMA';
+    const m = await contexto({ viewport: { width: 1920, height: 1200 } });
+    await m.page.click('#btnInformativo'); await m.page.waitForSelector('#infLista .inf-tab');
+    await m.page.click('[data-inf="faixa"]'); await m.page.waitForSelector('[data-inf-it]');
+    await m.page.waitForTimeout(1500);
+    await m.page.evaluate(sels => sels.forEach((sel, i) => { const el = document.querySelector(sel); if (!el) throw new Error('sem ' + sel); const r = el.getBoundingClientRect();
+      const c = document.createElement('div'); c.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;border:3px solid #ff7a00;border-radius:10px;left:' + (r.left - 5) + 'px;top:' + (r.top - 5) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 10) + 'px';
+      const n = document.createElement('div'); n.textContent = i + 1; n.style.cssText = 'position:fixed;z-index:100000;pointer-events:none;background:#ff7a00;color:#fff;font:700 18px Arial;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;left:' + (r.right - 2) + 'px;top:' + (r.top - 22) + 'px';
+      document.body.append(c, n); }), ['[data-inf="email"]', '[data-inf="faixa"]', '[data-inf="imprimir"]', '[data-inf="etiquetas"]', '[data-inf="marcar"][data-st="impressa"]', '[data-inf-aba="sem_contato"]']);
+    await m.page.screenshot({ path: path.join(RAIZ, 'manual/img/informativo_clientes.jpg'), type: 'jpeg', quality: 82 });
+    await m.ctx.close(); console.log('  print do Manual: manual/img/informativo_clientes.jpg');
+  }
   await nav.close(); srv.close();
   console.log('\n' + ok + ' ok, ' + falhas + ' falharam');
   process.exit(falhas ? 1 : 0);

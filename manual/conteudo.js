@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.79",
+  versao: "3.80",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.80", data: "25/12/2026", mudou: "Cartas: parte nova **Informativo aos clientes** (só o administrador): e-mail para quem tem, carta para quem não tem, e o cadastro dos herdeiros de quem faleceu." },
     { versao: "3.79", data: "25/12/2026", mudou: "Imagens novas de **Minhas Tarefas** e do **Financeiro** (botões do alto à direita do título, na mesma linha) e das listas do **Jurídico** e da **Captação** (o filtro de área do direito fica só nas abas de cima)." },
     { versao: "3.78", data: "25/12/2026", mudou: "Capítulo novo **Fluxogramas**: ver, procurar, desenhar, salvar versões, publicar e exportar em PNG/PDF. Prints novos." },
     { versao: "3.77", data: "25/12/2026", mudou: "Manual em dia com as novidades de dezembro: **barra de cima com a logo VMM** (prints novos) e a estrelinha do Saga IA; **Para aprovar** com a Renata fazendo tudo o que não é marketing (sem a coluna Com a Luísa, Pedir às agentes e Recados para a Renata, Quem faz o quê, selo **Conferida pelo sistema**), parte nova **Para aprovar, Intimações e Tarefas fecham juntos** e **Relatórios da Renata**; Intimações com a linha **Triagem**; ficha: **Próximo passo do processo (opcional)** e a caixa de comentários com **+ Próximo passo e tarefa (opcional)**; **Filtrar os eventos da Agenda**; capítulo **WhatsApp da equipe**; **Radar de oportunidades**; Clientes por perfil com o **menu de várias escolhas** (cargo ou profissão) e a autorização **Exporta listas de clientes**; parte nova **Usar o SAGA pelo teclado**; novidades de dezembro que faltavam: Política de privacidade no login, cores **Preto e branco**, Petróleo, Terracota, Ameixa e Sálvia, **Notificações neste aparelho**, cartão do processo em **3 colunas**, **excluir cliente sem apagar nada** e o código que acompanha a tese, pílula **Ativos** do Jurídico, etiquetas no Kanban da Captação, Chat com **responder, reagir, favoritar, encaminhar e áudio**, quem saiu marcado **(saiu)**, Ponto **Sem controle** antes de 23/11 e avisos do **PROJUDI**; ficha: **divisória** entre o Processo e o Painel lateral para regular a largura das duas colunas (arrastar; dois cliques voltam ao padrão) e **movimento** ao recolher e abrir os módulos; **Outras listas**: renomear, ordem e tirar só com o administrador, sem perder nada. Prints novos no sistema simulado." },
@@ -1475,6 +1476,21 @@ window.SAGA_MANUAL = {
           marcas: ["Fila e lotes ou Todas as cartas.", "Números e contatos (administrador).", "Imprimir as próximas 50 da fila.", "Deixei nos Correios.", "Etiquetas da mesma faixa.", "Confirmar o que ficou pronto."],
           dicas: ["**Números e contatos** (administrador): o que sai no fim de cada carta. Trocar um número não mexe nos outros. Com duas ou mais colaboradoras, os números fazem **rodízio**: 50 cartas para uma, 50 para a outra.", "**Modelos de carta**: um texto para cada tese e para cada assinatura; a **Prévia** abre a carta no papel de verdade.", "**Cliente falecido**: a carta vai para o herdeiro, com o texto próprio para a família (em Modelos de carta, **Para quem vai a carta**). Achou o herdeiro com endereço? Use [[Enviar carta]] no endereço dele, na ficha."],
           atencao: ["Quem está sem o espelho na pasta espera na fila até o espelho ser guardado."]
+        },
+        { id: "informativo_clientes", titulo: "Informativo aos clientes (honorários 2027)",
+          quando: "Para mandar o informativo dos honorários de 2027 a quem tem processo ativo no Jurídico. Só o administrador vê o botão.",
+          passos: [
+            "Na tela **Cartas**, no alto, clique em [[Informativo aos clientes]]. Os quadros mostram quantos vão por e-mail, quantos por carta e quantos estão **sem contato**.",
+            "**E-mail**: escolha quantos e a partir de que dia e hora, clique em [[Pôr na fila dos Disparos]] e confirme no segundo clique. Quem pediu para não receber fica de fora, com o motivo.",
+            "**Cartas**: clique em [[Mostrar as 50 seguintes]] e em [[Imprimir as cartas (PDF)]]. Sai um PDF só, cada carta no papel do escritório de origem do processo. A que falhar fica fora do PDF, desmarcada e com o motivo.",
+            "Clique em [[Etiquetas]]: elas saem na mesma ordem das cartas.",
+            "Fechou os envelopes? [[Marcar impressas]]. Deixou nos Correios? [[Marcar enviadas]]. Se a carta voltar, marque a pessoa e clique em [[Voltou dos Correios]].",
+            "Depois que a equipe completar contatos ou cadastrar herdeiros, clique em [[Atualizar a lista]]: quem estava sem contato entra no e-mail ou na carta."
+          ],
+          img: "informativo_clientes",
+          marcas: ["Pôr os e-mails na fila.", "Mostrar as próximas 50 cartas.", "Imprimir as cartas em um PDF.", "Etiquetas na mesma ordem.", "Marcar o que ficou pronto.", "Quem está sem contato, com o motivo."],
+          dicas: ["**Cliente falecido**: o informativo vai para os herdeiros. Confirme quem é herdeiro e cadastre em **Partes do processo**, na ficha, com o mesmo nome e CPF que estão na Localização. Nos processos do Jurídico, só cadastra quem tem a permissão de editar o Jurídico."],
+          atencao: ["Nada sai sozinho: sem o clique do administrador, nenhum e-mail entra na fila e nenhuma carta é impressa."]
         },
         { id: "disparos", titulo: "Disparos de e-mail",
           quando: "Quando a Captação quer mandar e-mail para clientes (um ou vários) com o texto pronto da tese, sem ficar enviando um por um. Quem põe na fila: Captação e administrador (outra pessoa: Painel de permissões > Disparos de e-mail).",
