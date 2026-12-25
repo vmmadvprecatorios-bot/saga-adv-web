@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252123',itens:[
+{d:'2026-12-25',versao:'202612252201',itens:[
+  'Chat: a lista de conversas agora recolhe numa faixa fina (só as fotos e o número de não lidas) pela setinha no alto, e a largura se ajusta arrastando a divisória entre a lista e a conversa (duplo clique volta ao normal). O sistema lembra a escolha.',
   'Notas: com a nota fechada nada se altera. Clicar no cartão (inclusive nas caixinhas da lista) só abre a nota; marcar itens e mudar o texto é com a nota aberta.',
   'Notas: os botões do cartão (fixar, compartilhar, arquivar, apagar, copiar, WhatsApp) passaram para dentro da nota aberta, onde agora também tem "Fixar no topo".',
   'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',

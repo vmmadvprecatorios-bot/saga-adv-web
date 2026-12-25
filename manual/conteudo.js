@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.83",
+  versao: "3.84",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.84", data: "25/12/2026", mudou: "Chat: a **lista de conversas recolhe** numa faixa fina e a **largura se ajusta** arrastando a divisória entre a lista e a conversa." },
     { versao: "3.83", data: "25/12/2026", mudou: "Notas: o **cartão fechado é só para ver** (clicar só abre a nota; as caixinhas não mudam). Fixar, compartilhar, arquivar, apagar, copiar e WhatsApp ficam **dentro da nota aberta**." },
     { versao: "3.81", data: "25/12/2026", mudou: "Teses e oportunidades: parte nova **Base única > Pessoas: filtrar por carreira e salário** (print novo) e os filtros de **carreira ou cargo** e de **salário** no **Mapa dos servidores**." },
     { versao: "3.80", data: "25/12/2026", mudou: "Cartas: parte nova **Informativo aos clientes** (honorários 2027): e-mails pela fila dos Disparos, cartas de 50 em 50 no timbrado, etiquetas e marcar impressas, enviadas ou que voltaram. Print novo." },
@@ -1321,6 +1322,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Chat Interno**. Escolha a conversa na lista (Todas, Individuais, Grupos) ou clique em [[+ Nova conversa ou grupo]].",
             "Na conversa nova, a **lista dos colegas** já aparece aberta: em **Conversa Direta**, clique em uma pessoa; em **Grupo**, dê o nome e marque duas ou mais pessoas. Digite no campo para filtrar pelo nome. Num grupo que já existe, o administrador do grupo adiciona pessoas pela mesma lista.",
+            "**Lista de conversas menor ou maior** (no computador): a setinha dupla ao lado de **Chat interno** recolhe a lista numa faixa fina, só com as fotos e o número de não lidas (pare o mouse numa foto para ver o nome), e a conversa ocupa a largura; clique de novo para abrir. Para mudar a largura, arraste a divisória entre a lista e a conversa (dois cliques voltam ao normal). O SAGA lembra a escolha.",
             "Escreva e envie. Use **@nome** para chamar alguém e anexe arquivos quando precisar.",
             "Cada conversa mostra quantas mensagens você ainda não leu e um **@** vermelho quando alguém marcou você. As abas **Não lidas** e **Marcações** (com o número) separam essas conversas. Ao abrir a conversa com marcação, a tela vai até a mensagem que marcou você e ela acende de leve; o aviso do sino sai sozinho.",
             "Assunto de cliente ou processo: registre também na ficha (comentário), para ficar no histórico do processo.",
