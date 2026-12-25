@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.82",
+  versao: "3.83",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.83", data: "25/12/2026", mudou: "Notas: o **cartão fechado é só para ver** (clicar só abre a nota; as caixinhas não mudam). Fixar, compartilhar, arquivar, apagar, copiar e WhatsApp ficam **dentro da nota aberta**." },
     { versao: "3.82", data: "25/12/2026", mudou: "Celular: parte nova **A barra de cima no celular** (busca, sino e foto; Ajuda, Atualizar, modo claro/escuro, ocultar dados e cadeado no menu da foto), **Chat no celular** (lista em tela inteira), gráficos do Jurídico e da Captação recolhidos no celular, cadeado no menu da foto, janelas com Cancelar e Salvar sempre à vista, campo de hora com máscara (830 vira 08:30) e erro de leitura com [[Tentar de novo]]. Prints novos do celular e do Chat. Rodada 5 do polimento: Intimações com as ações numa linha, os filtros principais na outra e o resto em Mais filtros; Teses com as bases do administrador no menu **Bases**; Financeiro e Marketing com as abas logo abaixo do título; gráficos sem dados recolhidos; Minhas Tarefas vazia com + Nova tarefa (prints refeitos de Intimações, Teses, Financeiro, Marketing e Minhas Tarefas)." },
     { versao: "3.81", data: "25/12/2026", mudou: "Teses e oportunidades: parte nova **Base única > Pessoas: filtrar por carreira e salário** (print novo) e os filtros de **carreira ou cargo** e de **salário** no **Mapa dos servidores**." },
     { versao: "3.80", data: "25/12/2026", mudou: "Cartas: parte nova **Informativo aos clientes** (honorários 2027): e-mails pela fila dos Disparos, cartas de 50 em 50 no timbrado, etiquetas e marcar impressas, enviadas ou que voltaram. Print novo." },
@@ -1422,7 +1423,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Notas** e clique em [[+ Nova nota]]: escolha **Nota**, **Lista de verificação** ou **Senha / link**.",
             "Ligue a nota a um cliente ou processo quando for sobre ele (aparece na ficha).",
-            "Ícones do cartão: fixar no alto, compartilhar com colegas, arquivar.",
+            "O cartão fechado é só para ver: clicar nele (inclusive nas caixinhas da lista) só abre a nota. Marcar itens, mudar o texto, Fixar no topo, Compartilhar, Arquivar, Apagar, copiar e WhatsApp ficam dentro da nota aberta.",
             "Veja **Todas**, **Minhas**, **Compartilhadas comigo** ou **Arquivadas**, em Cartões ou Lista."
           ],
           img: "notas",

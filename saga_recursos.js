@@ -294,7 +294,7 @@
       sel.addEventListener('change',async function(){
         if(sel.value==='__nova'){
           sel.value=anterior;
-          var nome=(window.prompt('Nome da nova opção ('+cfg[3].toLowerCase()+'):')||'').trim();if(!nome)return;
+          var nome=(await window.sagaPerguntar('Nova opção: '+cfg[3].toLowerCase(),'',{botao:'Criar',obrigatorio:true})||'').trim();if(!nome)return;
           var novo=await criarOpcao(cfg[1],nome);if(!novo)return;
           sel.innerHTML=opcoesHtml(cfg[1],novo.id,cfg[2],ger);anterior=novo.id;
         }else if(sel.value==='__gerenciar'){
@@ -400,7 +400,7 @@
       pintar();
     });
     d.querySelector('#recGerNova').addEventListener('click',async function(){
-      var nome=(window.prompt('Nome da nova opção:')||'').trim();if(!nome)return;
+      var nome=(await window.sagaPerguntar('Nova opção','',{botao:'Criar',obrigatorio:true})||'').trim();if(!nome)return;
       if(await criarOpcao(categoria,nome))pintar();
     });
   }
