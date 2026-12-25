@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252239',itens:[
+{d:'2026-12-25',versao:'202612252316',itens:[
   'Chat: a lista de conversas agora recolhe numa faixa fina (só as fotos e o número de não lidas) pela setinha no alto, e a largura se ajusta arrastando a divisória entre a lista e a conversa (duplo clique volta ao normal). O sistema lembra a escolha.',
   'Tela nova Administração > Pedidos do titular (só o administrador): quando alguém pede ao escritório para saber que dados temos, corrigir ou não ser mais procurado, o pedido fica registrado com o prazo de 15 dias, o SAGA mostra onde tem dados da pessoa e marca "Não enviar mais". Nada é apagado.',
   'As perguntas que apareciam na caixinha do navegador (criar uma opção, tirar da lista, copiar números) agora abrem na janela do próprio SAGA, no computador e no celular.',
