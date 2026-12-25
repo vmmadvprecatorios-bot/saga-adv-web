@@ -12,7 +12,12 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612250305',itens:[
-  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.'
+  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
+  'Menu lateral pelo teclado: com a tecla Tab dá para andar pelos itens do menu e abrir a tela com Enter.',
+  'Menu da foto pelo teclado: Enter abre, o Tab escolhe a opção e Esc fecha.',
+  'Janelas: quando uma janela abre, o teclado fica dentro dela; ao fechar, ele volta para onde estava.',
+  'Botões que só têm ícone agora têm nome, para quem usa leitor de tela.',
+  'Quem ligou "reduzir movimento" no computador ou no celular e ainda não escolheu em Preferências já fica com os efeitos de movimento reduzidos.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
