@@ -12,6 +12,8 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612250557',itens:[
+  'Cartas: novo botão "Informativo aos clientes" (só o administrador) para mandar aos clientes com processo ativo o aviso dos honorários de 2027. Quem tem e-mail recebe pelo Disparos de e-mail; quem não tem recebe carta no papel timbrado, com o nome da pessoa, impressa de 50 em 50 com as etiquetas na mesma ordem. Nada sai sem o clique do administrador.',
+  'Papel timbrado da ANCREF: o rodapé agora traz só o e-mail de contato da associação.',
   'Aparência mais organizada: os painéis vizinhos (gráficos e quadros de números) ficaram com o mesmo espaço entre eles em todas as telas, sem nenhum encostado no outro.',
   'Botões de escolha no mesmo padrão: as abas de área da planilha do Jurídico e da Captação, Abertas/Concluídas das Intimações, as visões das Teses e do Marketing e as pastas do Marketing mostram o escolhido numa pílula fina e os outros só com o nome.',
   'O nome do escritório ao lado do monograma, na barra de cima, voltou a aparecer bem no modo claro no Jurídico, na Captação e em Minhas Tarefas.',
