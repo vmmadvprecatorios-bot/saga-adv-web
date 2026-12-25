@@ -65,7 +65,7 @@ P.teses=async()=>{
   tab:{teses,areas_direito:[{id:'ar1',nome:'Direito Público',ativo:true,ordem:1}],etiquetas_catalogo:cat,teses_atualizacoes:atu,teses_leituras:[{atualizacao_id:'a3'}],
    usuarios:q=>q.get('auth_user_id')?[{id:'p1'}]:[{id:'p1',nome_completo:'Victor Exemplo de Morais'},{id:'p2',nome_completo:'Helena Inventada Lima'}]},
   antes:async p=>{await p.evaluate(()=>document.querySelectorAll('.pill[data-aba]').forEach(b=>{if(!['atualizacoes','prateleira','radar'].includes(b.dataset.aba))b.style.display='none';}));},
-  marcas:[{sel:'[data-aba="atualizacoes"]',lado:'canto'},{sel:'[data-aba="prateleira"]',lado:'canto'},{sel:'[data-aba="radar"]',lado:'canto'},{sel:'#btnAcharClientes',lado:'esquerda',dist:40},{sel:'#btnNovo',lado:'cima',dist:22}]});
+  marcas:[{sel:'[data-aba="atualizacoes"]',lado:'canto'},{sel:'[data-aba="prateleira"]',lado:'canto'},{sel:'[data-aba="radar"]',lado:'canto'},{sel:'#btnAcharClientes',lado:'canto-esq'},{sel:'#btnNovo',lado:'cima',dist:22}]});
 };
 
 /* ---------- Painel de permissões ---------- */
@@ -260,7 +260,7 @@ P.marketing=async()=>{
    etiquetas_catalogo:[{id:'e1',nome:'Instagram',cor:'#e1306c',ordem:1,ativo:true,categoria:'mkt_canal'}],teses:[{id:'t1',nome:'PSS sobre precatórios',ativo:true},{id:'t2',nome:'IR sobre RRA',ativo:true}]},
   storage:(p,m,corpo)=>/\/object\/sign\//.test(p)&&corpo&&corpo.paths?corpo.paths.map(x=>({path:x,signedURL:'/object/sign/marketing-materiais/'+x+'?token=t'})):undefined,
   imagem:p=>{const k=Object.keys(cores).find(x=>p.includes(x));const c=cores[k]||['Arte','#334','#667'];return ARTE(c[0],c[1],c[2]);},
-  marcas:[{sel:'#btnNovo',lado:'cima',dist:18},{sel:'[data-aba="artes"]',lado:'cima',dist:18},{sel:'[data-aba="campanhas"]',lado:'cima',dist:18},{sel:'[data-aba="painel"]',lado:'cima',dist:18}]});
+  marcas:[{sel:'#btnNovo',lado:'cima',dist:18},{sel:'[data-aba="artes"]',lado:'canto'},{sel:'[data-aba="campanhas"]',lado:'canto'},{sel:'[data-aba="painel"]',lado:'canto'}]});
 };
 
 /* ---------- Disparos de e-mail ---------- */
