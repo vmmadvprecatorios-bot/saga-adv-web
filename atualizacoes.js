@@ -20,7 +20,8 @@ window.SAGA_ATUALIZACOES=[
   'Quem ligou "reduzir movimento" no computador ou no celular e ainda não escolheu em Preferências já fica com os efeitos de movimento reduzidos.',
   'Cartas para herdeiros: quando o cliente já faleceu, a carta ao parente sai com um texto próprio para a família, em nome da ANCREF, do Sarmento ou da Victor Morais. O texto fica em Modelos de carta, no campo "Para quem vai a carta".',
   'Clientes falecidos com carta na fila: toda segunda-feira entram pedidos em Pedidos de busca para localizar os herdeiros. Achou o herdeiro com endereço, é só usar "Enviar carta" na ficha.',
-  'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.'
+  'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.',
+  'Políticas de privacidade novas: a da equipe explica o que o SAGA guarda de cada colaborador e os cuidados obrigatórios com os dados dos clientes; a dos clientes, nova, explica em linguagem simples que dados o escritório guarda e como o cliente pede uma cópia ou uma correção. As duas ficam no link do rodapé da entrada do SAGA.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
