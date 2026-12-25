@@ -996,7 +996,8 @@ var IC={
   comprimir:svg('<path d="M8 3v6H2M16 3v6h6M8 21v-6H2M16 21v-6h6"/>'),
   word:svg('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12l1.2 5 1.3-4 1.3 4 1.2-5"/>'),
   imagens:svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>'),
-  pdfimg:svg('<path d="M14 3H7a2 2 0 00-2 2v5"/><path d="M14 3v5h5v2"/><rect x="9" y="12" width="12" height="9" rx="1.5"/><path d="M9 19l3-3 2.5 2.5 2-2 4.5 4"/>')
+  pdfimg:svg('<path d="M14 3H7a2 2 0 00-2 2v5"/><path d="M14 3v5h5v2"/><rect x="9" y="12" width="12" height="9" rx="1.5"/><path d="M9 19l3-3 2.5 2.5 2-2 4.5 4"/>'),
+  pdfword:svg('<path d="M10 3H5a2 2 0 00-2 2v9"/><path d="M6 8h4M6 11h3"/><rect x="12" y="9" width="9" height="12" rx="1.5"/><path d="M14 13l.9 4 1.1-3 1.1 3 .9-4"/><path d="M7 17h2m0 0l-1.5-1.5M9 17l-1.5 1.5"/>')
 };
 var FERR=[
   {k:'juntar',g:'Organizar',nome:'Juntar PDFs',desc:'Vários PDFs num só, na ordem que você escolher.',aceita:'pdf',botao:'Juntar e gerar o PDF',pronto:'PDFs juntados',dica:'Use "Mais PDFs" para acrescentar e arraste as páginas para a ordem certa.'},
@@ -1010,7 +1011,8 @@ var FERR=[
   {k:'comprimir',g:'Otimizar',nome:'Comprimir PDF',desc:'Reduzir o tamanho, mantendo o texto. Se não diminuir, avisa.',aceita:'pdf',botao:'Comprimir…',abre:'comprimir',dica:'Escolha o nível e clique em "Calcular".'},
   {k:'word',g:'Converter',nome:'Word para PDF',desc:'Arquivo .docx vira PDF aqui mesmo, sem ir para site nenhum.',aceita:'docx'},
   {k:'imagens',g:'Converter',nome:'Imagens para PDF',desc:'Fotos do celular, JPG e PNG viram um PDF.',aceita:'img'},
-  {k:'pdfimg',g:'Converter',nome:'PDF para imagem',desc:'Cada página vira uma imagem JPG ou PNG.',aceita:'pdf',botao:'Converter em imagens…',abre:'paraimagem',dica:'Escolha o formato e a definição.'}
+  {k:'pdfimg',g:'Converter',nome:'PDF para imagem',desc:'Cada página vira uma imagem JPG ou PNG.',aceita:'pdf',botao:'Converter em imagens…',abre:'paraimagem',dica:'Escolha o formato e a definição.'},
+  {k:'pdfword',g:'Converter',nome:'PDF ou foto para Word',desc:'Tira o texto do PDF ou da foto e monta um Word organizado como o original.',aceita:'pdfword'}
 ];
 function ferrPorK(k){return FERR.find(function(f){return f.k===k;});}
 function ferr(){return ferrPorK(E.ferr||'organizar')||ferrPorK('organizar');}
@@ -1042,6 +1044,7 @@ function escolherFerramenta(k){
   var f=ferrPorK(k);if(!f)return;
   if(f.aceita==='docx'){E.esperaFerr=k;$('entradaWord').click();return;}
   if(f.aceita==='img'){E.esperaFerr=k;abrirImagens([]);return;}
+  if(f.aceita==='pdfword'){abrirPdfWord();return;}
   if(E.paginas.length){entrarTrabalho(k);return;}
   E.esperaFerr=k;var inp=$('entradaArquivos');inp.multiple=true;inp.click();
 }
@@ -1218,12 +1221,173 @@ async function converterParaImagem(){
   finally{prog.classList.remove('ativo');$('piOk').disabled=false;}
 }
 
+/* ---------- PDF ou foto para Word (25/12/2026, Dr. Victor) ----------
+   Lista de PDFs e imagens (na ordem escolhida) → leitura no navegador (saga_pdf_para_word.js) → prévia ao lado da página
+   original → Word (.docx) e, se quiser, .txt → tela de resultado de sempre. */
+var PW={lista:[],lido:null,org:null,lendo:false,cancelar:false};
+function pwEhAceito(f){return /\.pdf$/i.test(f.name||'')||f.type==='application/pdf'||/^image\//.test(f.type||'')||/\.(jpe?g|png|webp|gif|bmp|heic|heif|tiff?)$/i.test(f.name||'');}
+async function abrirPdfWord(){
+  if(!window.SagaPdfParaWord){aviso('erro','A ferramenta "PDF ou foto para Word" não carregou.','Atualize a página (F5). Se continuar, avise o administrador.');return;}
+  if(!$('jPdfWord').classList.contains('aberto')){PW.lista=[];PW.lido=null;PW.org=null;$('pwErro').textContent='';pwEtapa(1);}
+  abrirJanela('jPdfWord');
+  /* o PDF que já está aberto no Editor entra na lista */
+  if(!PW.lista.length&&E.paginas.length){
+    try{
+      var by=await montarPdf(E.paginas,{numeracao:null});
+      var nm=nomeLimpo($('nomeSaida').value||nomeSugerido());
+      PW.lista.push({id:novoId(),file:new File([by],nm,{type:'application/pdf'}),url:null,rot:0,atual:true});
+    }catch(e){$('pwErro').textContent='O PDF aberto no Editor não pôde entrar na lista. Motivo: '+motivoErroEditor(e)+'. Escolha o arquivo em "+ Mais arquivos".';}
+  }
+  pwDesenharLista();
+  if(!PW.lista.length)$('entradaPdfWord').click();
+}
+function pwAcrescentar(files){
+  var fora=[];
+  Array.prototype.forEach.call(files||[],function(f){
+    if(!pwEhAceito(f)){fora.push(f.name||'arquivo');return;}
+    PW.lista.push({id:novoId(),file:f,url:/^image\//.test(f.type||'')?URL.createObjectURL(f):null,rot:0});
+  });
+  $('pwErro').textContent=fora.length?'"'+fora.join('", "')+'" ficou de fora: aqui entram PDF e imagens (JPG, PNG, foto do celular, print).':'';
+  if(PW.lido){PW.lido=null;PW.org=null;pwEtapa(1);}
+  pwDesenharLista();
+}
+function pwDesenharLista(){
+  var l=PW.lista;
+  $('pwLista').innerHTML=l.length?l.map(function(x,i){
+    var img=!!x.url,pdf=!img;
+    return '<div class="li" data-id="'+x.id+'">'+(img?'<img src="'+x.url+'" alt="" style="transform:rotate('+x.rot+'deg)">':'<span class="pw-ic-pdf" aria-hidden="true">PDF</span>')
+      +'<span class="nm">'+(i+1)+'. '+esc(x.file.name)+'<small>'+(x.atual?'o PDF aberto no Editor · ':'')+tamanhoTxt(x.file.size)+(img&&x.rot?' · girada '+x.rot+'°':'')+'</small></span>'
+      +(img?'<button type="button" data-pw="gira" title="Girar a foto 90°" aria-label="Girar a foto 90 graus">↻</button>':'')
+      +'<button type="button" data-pw="sobe" title="Subir" aria-label="Subir"'+(i===0?' disabled':'')+'>▲</button><button type="button" data-pw="desce" title="Descer" aria-label="Descer"'+(i===l.length-1?' disabled':'')+'>▼</button><button type="button" data-pw="tira" title="Tirar" aria-label="Tirar da lista">×</button></div>';
+  }).join(''):'<div class="dica">Nenhum arquivo ainda. Clique em "+ Mais arquivos", arraste para cá ou cole um print (Ctrl+V).</div>';
+  $('pwLer').disabled=!l.length||PW.lendo;
+}
+function pwEtapa(n){
+  $('pwEtapa1').hidden=n!==1;$('pwEtapa2').hidden=n!==2;
+  $('pwLer').hidden=n!==1;$('pwGerar').hidden=n!==2;$('pwVoltar').hidden=n!==2;$('pwTxtBox').hidden=n!==2;
+  $('pwOpImagens').hidden=n!==1;
+  if(n===1)$('pwPrevia').innerHTML='';
+  $('jPdfWord').querySelector('.md').classList.toggle('pw-e2',n===2);
+  $('jPdfWordSub').textContent=n===1?'Escolha PDFs ou fotos (pode colar um print com Ctrl+V). A leitura acontece neste aparelho: o arquivo não vai para site nenhum.':'Confira o texto organizado ao lado de cada página. Mude as opções abaixo e a prévia acompanha.';
+}
+function pwOpcoes(){return {cabRod:valorPill('pwCabRod')||'tirar',letra:valorPill('pwLetra')||'auto',quebras:valorPill('pwQuebras')!=='nao'};}
+async function pwLer(){
+  if(!PW.lista.length||PW.lendo)return;
+  var prog=$('pwProg');PW.lendo=true;PW.cancelar=false;$('pwLer').disabled=true;$('pwErro').textContent='';prog.classList.add('ativo');
+  progresso(prog,0,1,'Abrindo os arquivos…');
+  try{
+    var r=await SagaPdfParaWord.ler(PW.lista.map(function(x){return {file:x.file,rot:x.rot};}),{imagens:valorPill('pwImagens')==='sim',cancelado:function(){return PW.cancelar;},
+      progresso:function(i,n,t){progresso(prog,i,n,t);}});
+    if(!r.paginas.length){
+      $('pwErro').textContent='Nada pôde ser lido. '+r.erros.map(function(e){return '"'+e.arquivo+'"'+(e.pagina?' (página '+e.pagina+')':'')+': '+e.motivo;}).join(' · ')+'.';return;
+    }
+    PW.lido=r;pwOrganizar();pwEtapa(2);
+    var c=$('pwCorpo');if(c)c.scrollTop=0;
+  }catch(e){
+    if(e&&e.cancelado)$('pwErro').textContent='Leitura cancelada. Nada foi gerado.';
+    else $('pwErro').textContent='Não foi possível ler os arquivos. Motivo: '+motivoErroEditor(e)+'.';
+  }finally{PW.lendo=false;prog.classList.remove('ativo');pwDesenharLista();}
+}
+function pwOrganizar(){
+  if(!PW.lido)return;
+  PW.org=SagaPdfParaWord.organizar(PW.lido.paginas,pwOpcoes());
+  pwDesenharPrevia();
+}
+function pwAvisosPaginas(){
+  var av=[],r=PW.lido;
+  r.erros.forEach(function(e){av.push('"'+e.arquivo+'"'+(e.pagina?', página '+e.pagina:'')+': '+e.motivo+'.');});
+  r.paginas.forEach(function(p){
+    var onde='Página '+p.n+(r.paginas.length>1?' ("'+p.arquivo+'"'+(p.nArq>1||p.imagem===false?', p. '+p.nArq:'')+')':'');
+    if(p.vazia==='branco')av.push(onde+': página em branco, sem texto.');
+    else if(p.vazia==='ilegivel')av.push(onde+': não deu para ler a imagem (borrada, escura ou pequena demais). Tente uma foto mais nítida, de frente e com boa luz.');
+    else if(p.incerta)av.push(onde+': a leitura da imagem ficou muito incerta (confiança '+p.confianca+'%). A imagem pode estar borrada, escura ou torta demais; confira palavra por palavra ou tente uma foto mais nítida.');
+    else if(p.imagem)av.push(onde+': lida da imagem, confira o texto. Confiança da leitura: '+p.confianca+'%'+(p.confianca<70?' (baixa: confira com atenção)':'')+'.');
+  });
+  return av;
+}
+function pwDesenharPrevia(){
+  var r=PW.lido,org=PW.org;if(!r||!org)return;
+  var nImg=r.paginas.filter(function(p){return p.imagem&&!p.vazia;}).length;
+  var res='<div class="pw-resumo"><b>'+r.paginas.length+' página'+(r.paginas.length!==1?'s':'')+'</b> · '+(nImg?nImg+' lida'+(nImg>1?'s':'')+' pela imagem · ':'')+'letra '+esc(org.fonte)+' '+String(Math.round(org.tam*2)/2).replace('.',',')
+    +(org.tirados?' · '+org.tirados+' linha'+(org.tirados>1?'s':'')+' de cabeçalho/rodapé tirada'+(org.tirados>1?'s':'')+' do texto':'')+'</div>';
+  if(r.erros.length)res+='<div class="aviso erro"><div><b>Não foi lido:</b><ul>'+r.erros.map(function(e){return '<li>"'+esc(e.arquivo)+'"'+(e.pagina?', página '+e.pagina:'')+': '+esc(e.motivo)+'.</li>';}).join('')+'</ul></div></div>';
+  $('pwResumo').innerHTML=res;
+  var fam=org.serifa?"'Times New Roman',Tinos,Georgia,serif":"Arial,'Liberation Sans',Helvetica,sans-serif";
+  var h='';
+  if(org.cab.length)h+='<div class="pw-cr">Cabeçalho do Word: '+esc(org.cab.map(function(c){return c.runs.map(function(x){return x.campo?'[nº da página]':x.t;}).join('');}).join(' · '))+'</div>';
+  r.paginas.forEach(function(p){
+    var txt=SagaPdfParaWord.htmlPagina(org,p.n),aviso_='';
+    if(p.vazia==='branco')aviso_='<div class="aviso atencao pw-av"><div>Página em branco: nada a levar para o Word.</div></div>';
+    else if(p.vazia==='ilegivel')aviso_='<div class="aviso erro pw-av"><div><b>Não deu para ler esta imagem.</b> Ela está borrada, escura ou pequena demais. Tente uma foto mais nítida, de frente e com boa luz.</div></div>';
+    else if(p.incerta)aviso_='<div class="aviso erro pw-av"><div><b>Leitura muito incerta (confiança '+p.confianca+'%).</b> A imagem pode estar borrada, escura ou torta demais. Confira palavra por palavra ou tente uma foto mais nítida, de frente e com boa luz.</div></div>';
+    else if(p.imagem)aviso_='<div class="aviso atencao pw-av"><div><b>Lido da imagem: confira.</b> Confiança da leitura: '+p.confianca+'%.'+(txt.indexOf('pw-duv')>=0?' As palavras marcadas são as de leitura incerta.':'')+'</div></div>';
+    h+='<div class="pw-pag"><div class="pw-orig">'+(p.miniatura?'<img src="'+p.miniatura+'" alt="Página '+p.n+' do original">':'')+'<small>Página '+p.n+(r.paginas.length>1||p.nArq>1?' · '+esc(p.arquivo)+(p.imagem&&!/\.pdf$/i.test(p.arquivo)?'':' p. '+p.nArq):'')+'</small></div>'
+      +'<div class="pw-col">'+aviso_+(txt?'<div class="pw-papel" style="font-family:'+fam+'">'+txt+'</div>':(p.vazia?'':'<div class="dica">Sem texto nesta página.</div>'))+'</div></div>';
+  });
+  if(org.rod.length)h+='<div class="pw-cr">Rodapé do Word: '+esc(org.rod.map(function(c){return c.runs.map(function(x){return x.campo?'[nº da página]':x.t;}).join('');}).join(' · '))+'</div>';
+  $('pwPrevia').innerHTML=h;
+}
+async function pwGerar(){
+  if(!PW.org)return;
+  var prog=$('pwProg');$('pwGerar').disabled=true;$('pwErro').textContent='';prog.classList.add('ativo');progresso(prog,0,1,'Montando o Word…');
+  try{
+    var primeiro=PW.lista[0]?PW.lista[0].file.name:'texto';
+    var base=String(primeiro).replace(/\.[^.]+$/,'').replace(/ \((editado|juntado)\)$/,'')+(PW.lista.length>1?' e outros':'');
+    base=base.replace(/[\\/:*?"<>|]+/g,'-').trim()||'texto';
+    PW.org.titulo=base;
+    var by=await SagaPdfParaWord.docx(PW.org);
+    var arqs=[{nome:base+'.docx',bytes:by,tipo:DOCX_MIME}];
+    if($('pwTxt').checked)arqs.push({nome:base+'.txt',bytes:new TextEncoder().encode('\ufeff'+SagaPdfParaWord.txt(PW.org)),tipo:'text/plain'});
+    progresso(prog,1,1,'Pronto.');
+    var r=PW.lido,nImg=r.paginas.filter(function(p){return p.imagem&&!p.vazia;}).length,av=pwAvisosPaginas();
+    fecharJanela('jPdfWord');
+    mostrarResultado({titulo:'Texto extraído para Word',detalhe:r.paginas.length+' página'+(r.paginas.length!==1?'s':'')+(nImg?' ('+nImg+' lida'+(nImg>1?'s':'')+' pela imagem)':'')+' · Word '+tamanhoTxt(by.length)+'. Abra e confira antes de usar.',
+      avisos:av,alerta:av.length>0,zip:base+' (texto).zip',
+      nota:'A leitura foi feita neste aparelho; o arquivo não saiu daqui. Parágrafos, títulos, listas e tabelas foram montados pela posição do texto na página: confira principalmente as tabelas e as páginas lidas pela imagem.',
+      arquivos:arqs});
+  }catch(e){$('pwErro').textContent='Não foi possível montar o Word. Motivo: '+motivoErroEditor(e)+'.';}
+  finally{prog.classList.remove('ativo');$('pwGerar').disabled=false;}
+}
+function pwFechou(){
+  if(PW.lendo)PW.cancelar=true;
+  PW.lista.forEach(function(x){if(x.url){try{URL.revokeObjectURL(x.url);}catch(e){}}});
+  PW.lista=[];PW.lido=null;PW.org=null;
+}
+function ligarPdfWord(){
+  if(!$('jPdfWord'))return;
+  $('pwMais').addEventListener('click',function(){$('entradaPdfWord').click();});
+  $('entradaPdfWord').addEventListener('change',function(e){pwAcrescentar(e.target.files);e.target.value='';});
+  $('pwLer').addEventListener('click',pwLer);
+  $('pwGerar').addEventListener('click',pwGerar);
+  $('pwVoltar').addEventListener('click',function(){pwEtapa(1);pwDesenharLista();});
+  ['pwCabRod','pwLetra','pwQuebras','pwImagens'].forEach(function(g){$(g).addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;escolherPill(g,b.dataset.v);if(g!=='pwImagens')pwOrganizar();});});
+  $('pwLista').addEventListener('click',function(e){
+    var b=e.target.closest('[data-pw]');if(!b)return;var id=b.closest('.li').dataset.id,i=PW.lista.findIndex(function(x){return x.id===id;});if(i<0)return;
+    var a=b.dataset.pw;
+    if(a==='tira'){if(PW.lista[i].url)URL.revokeObjectURL(PW.lista[i].url);PW.lista.splice(i,1);}
+    else if(a==='gira'){PW.lista[i].rot=(PW.lista[i].rot+90)%360;}
+    else{var j=a==='sobe'?i-1:i+1;if(j<0||j>=PW.lista.length)return;var t=PW.lista[i];PW.lista[i]=PW.lista[j];PW.lista[j]=t;}
+    pwDesenharLista();
+  });
+  /* print colado (Ctrl+V) com a janela aberta */
+  document.addEventListener('paste',function(e){
+    if(janelaAberta()!=='jPdfWord'||!e.clipboardData)return;
+    var fs=[];Array.prototype.forEach.call(e.clipboardData.items||[],function(it){if(it.kind==='file'){var f=it.getAsFile();if(f){if(!f.name||f.name==='image.png')f=new File([f],'print colado '+(PW.lista.length+fs.length+1)+'.'+((f.type.split('/')[1])||'png'),{type:f.type});fs.push(f);}}});
+    if(fs.length){e.preventDefault();pwAcrescentar(fs);}
+  });
+}
+
 /* ---------- resultado ---------- */
 function mostrarResultado(r){
   r.salvo=false;r.arquivos.forEach(function(a){a.guardado=null;});
   E.resultado=r;desenharResultado();irPara('resultado');
 }
 function ehPdf(a){return a.tipo==='application/pdf';}
+var DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function ehImg(a){return /^image\//.test(a.tipo||'');}
+function extDe(a){return ehPdf(a)?'.pdf':a.tipo===DOCX_MIME?'.docx':/^text\/plain/.test(a.tipo||'')?'.txt':a.tipo==='image/png'?'.png':'.jpg';}
+function rotuloTipo(a){return ehPdf(a)?'PDF':a.tipo===DOCX_MIME?'Word (.docx)':/^text\/plain/.test(a.tipo||'')?'Texto (.txt)':a.tipo==='image/png'?'Imagem PNG':'Imagem JPG';}
+function tipoDocDe(a){return ehPdf(a)?'pdf':a.tipo===DOCX_MIME?'word':/^text\/plain/.test(a.tipo||'')?'txt':'imagem';}
 function desenharResultado(){
   var r=E.resultado;if(!r)return;var n=r.arquivos.length,um=n===1,a0=r.arquivos[0];
   var ok='<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1234,7 +1398,7 @@ function desenharResultado(){
   h+='<div class="res-arqs">'+r.arquivos.map(function(a,i){
     return '<div class="res-arq" data-i="'+i+'"><span class="res-mini" data-mini="'+i+'"></span><div class="res-info">'
       +(um?'<label class="sr" for="resNome">Nome do arquivo</label><input id="resNome" value="'+esc(a.nome)+'" spellcheck="false">':'<b style="font-size:12.5px;font-weight:600;word-break:break-word">'+esc(a.nome)+'</b>')
-      +'<small>'+(ehPdf(a)?'PDF':a.tipo==='image/png'?'Imagem PNG':'Imagem JPG')+' · '+tamanhoTxt(a.bytes.length)+(a.paginas?' · '+a.paginas+' página'+(a.paginas>1?'s':''):'')+'</small>'
+      +'<small>'+rotuloTipo(a)+' · '+tamanhoTxt(a.bytes.length)+(a.paginas?' · '+a.paginas+' página'+(a.paginas>1?'s':''):'')+'</small>'
       +(a.guardado?'<small class="guardado">✓ Guardado na pasta do cliente: '+esc(a.guardado.onde)+'</small>':'')+'</div>'
       +(um?'':'<div class="linha" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-res-baixar="'+i+'">Baixar</button>'+(ehPdf(a)?'<button class="btn" type="button" data-res-continuar="'+i+'">Continuar com este</button>':'')+'</div>')
       +'</div>';
@@ -1254,6 +1418,7 @@ function desenharResultado(){
 async function miniatura(a,el){
   if(!el)return;
   try{
+    if(!ehPdf(a)&&!ehImg(a)){el.classList.add('res-mini-doc');el.innerHTML='<span>'+(a.tipo===DOCX_MIME?'W':'TXT')+'</span>';return;}
     if(!ehPdf(a)){var u=URL.createObjectURL(new Blob([a.bytes],{type:a.tipo}));var im=document.createElement('img');im.onload=function(){setTimeout(function(){URL.revokeObjectURL(u);},1000);};im.src=u;el.appendChild(im);return;}
     var pdfjs=await carregarPdfjs();var d=await pdfjs.getDocument({data:a.bytes.slice(),isEvalSupported:false}).promise;var pg=await d.getPage(1);
     var v1=pg.getViewport({scale:1}),dpr=Math.min(window.devicePixelRatio||1,2),s=Math.min(54/v1.width,70/v1.height)*dpr,vp=pg.getViewport({scale:s});
@@ -1261,7 +1426,7 @@ async function miniatura(a,el){
     await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;el.appendChild(cv);d.destroy();
   }catch(e){el.textContent='PDF';}
 }
-function nomeResultado(i){var r=E.resultado,a=r.arquivos[i];var inp=$('resNome');if(inp&&r.arquivos.length===1){var v=inp.value.trim();if(v){var ext=ehPdf(a)?'.pdf':(a.tipo==='image/png'?'.png':'.jpg');a.nome=v.replace(/[\\/:*?"<>|]+/g,'-');if(!new RegExp('\\'+ext+'$','i').test(a.nome))a.nome+=ext;}}return a.nome;}
+function nomeResultado(i){var r=E.resultado,a=r.arquivos[i];var inp=$('resNome');if(inp&&r.arquivos.length===1){var v=inp.value.trim();if(v){var ext=extDe(a);a.nome=v.replace(/[\\/:*?"<>|]+/g,'-');if(!new RegExp('\\'+ext+'$','i').test(a.nome))a.nome+=ext;}}return a.nome;}
 function baixarResultado(i){
   var r=E.resultado;if(!r)return;
   if(i==null&&r.arquivos.length>1){baixarBytes(zipar(r.arquivos.map(function(a){return {nome:a.nome,bytes:a.bytes};})),r.zip||'arquivos.zip','application/zip');}
@@ -1350,12 +1515,12 @@ async function guardar(){
     for(var i=0;i<r.arquivos.length;i++){
       var a=r.arquivos[i];
       var nome=r.arquivos.length===1?($('guardarNome').value.trim()||a.nome):a.nome;
-      nome=nome.replace(/[\\/:*?"<>|]+/g,'-');var ext=ehPdf(a)?'.pdf':(a.tipo==='image/png'?'.png':'.jpg');if(!new RegExp('\\'+ext+'$','i').test(nome))nome+=ext;
+      nome=nome.replace(/[\\/:*?"<>|]+/g,'-');var ext=extDe(a);if(!new RegExp('\\'+ext+'$','i').test(nome))nome+=ext;
       progresso(prog,i,r.arquivos.length,'Enviando '+(i+1)+' de '+r.arquivos.length+': '+nome);
       var caminho=procId+'/'+crypto.randomUUID()+'_'+nome.replace(/[^a-zA-Z0-9._-]/g,'_');
       var up=await _sb.storage.from(BUCKET).upload(caminho,new Blob([a.bytes],{type:a.tipo}),{contentType:a.tipo});
       if(up.error)throw new Error('Não foi possível enviar o arquivo: '+motivoErroEditor(up.error));
-      var ins=await _sb.from('documentos').insert({processo_id:procId,pessoa_id:G.pessoa.id,usuario_id:us.data.id,nome_arquivo:nome,caminho_storage:caminho,tipo_documento:ehPdf(a)?'pdf':'imagem',tamanho_bytes:a.bytes.length,pasta_id:pastaId,visivel_portal_cliente:false,excluido_logico:false}).select('id').single();
+      var ins=await _sb.from('documentos').insert({processo_id:procId,pessoa_id:G.pessoa.id,usuario_id:us.data.id,nome_arquivo:nome,caminho_storage:caminho,tipo_documento:tipoDocDe(a),tamanho_bytes:a.bytes.length,pasta_id:pastaId,visivel_portal_cliente:false,excluido_logico:false}).select('id').single();
       if(ins.error){
         var rm=await _sb.storage.from(BUCKET).remove([caminho]);
         throw new Error('Não foi possível registrar o documento na ficha: '+motivoErroEditor(ins.error)+(rm.error?'. Também não foi possível remover o arquivo enviado: '+motivoErroEditor(rm.error)+'. Avise o administrador':''));
@@ -1431,6 +1596,7 @@ function ligarTelas(){
   ['piFormato','piDpi','piPaginas','imgPagina','imgMargem','imgQualidade','cpPrazo'].forEach(function(g){$(g).addEventListener('click',function(e){var b=e.target.closest('.pill');if(b)escolherPill(g,b.dataset.v);});});
   $('imgMais').addEventListener('click',function(){$('entradaImagens').click();});
   $('imgOk').addEventListener('click',gerarImagensPdf);
+  ligarPdfWord();
   $('imgLista').addEventListener('click',function(e){
     var b=e.target.closest('[data-img]');if(!b)return;var id=b.closest('.li').dataset.id,i=IMG.lista.findIndex(function(x){return x.id===id;});if(i<0)return;
     var a=b.dataset.img;if(a==='tira'){URL.revokeObjectURL(IMG.lista[i].url);IMG.lista.splice(i,1);}
@@ -1470,7 +1636,7 @@ function ligarTelas(){
 
 /* ---------- janelas ---------- */
 function abrirJanela(id){var j=$(id);j.classList.add('aberto');}
-function fecharJanela(id){var j=$(id);j.classList.remove('aberto');if(id==='jSenha')cancelarSenha();if(id==='jEditar'){ED.p=null;ED.sel=null;}}
+function fecharJanela(id){var j=$(id);j.classList.remove('aberto');if(id==='jSenha')cancelarSenha();if(id==='jPdfWord')pwFechou();if(id==='jEditar'){ED.p=null;ED.sel=null;}}
 function janelaAberta(){var a=document.querySelector('.mo.aberto');return a?a.id:null;}
 
 /* ---------- ligar a tela ---------- */
@@ -1489,7 +1655,7 @@ function ligar(){
   document.addEventListener('dragenter',function(e){if(!temArquivo(e))return;e.preventDefault();cont++;document.body.classList.add('arrastando-arquivo');$('solta').classList.add('sobre');});
   document.addEventListener('dragover',function(e){if(!temArquivo(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';});
   document.addEventListener('dragleave',function(e){if(!temArquivo(e))return;cont=Math.max(0,cont-1);if(!cont){document.body.classList.remove('arrastando-arquivo');$('solta').classList.remove('sobre');}});
-  document.addEventListener('drop',function(e){if(!temArquivo(e))return;e.preventDefault();cont=0;document.body.classList.remove('arrastando-arquivo');$('solta').classList.remove('sobre');if(janelaAberta()==='jImagens'){acrescentarImagens(e.dataTransfer.files);return;}receberArquivos(e.dataTransfer.files);});
+  document.addEventListener('drop',function(e){if(!temArquivo(e))return;e.preventDefault();cont=0;document.body.classList.remove('arrastando-arquivo');$('solta').classList.remove('sobre');if(janelaAberta()==='jImagens'){acrescentarImagens(e.dataTransfer.files);return;}if(janelaAberta()==='jPdfWord'){pwAcrescentar(e.dataTransfer.files);return;}receberArquivos(e.dataTransfer.files);});
 
   $('bMarcarTodas').addEventListener('click',function(){
     if(E.sel.size===E.paginas.length)E.sel.clear();else E.paginas.forEach(function(p){E.sel.add(p.id);});

@@ -12,6 +12,8 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612252123',itens:[
+  'Editor de PDF: ferramenta nova "PDF ou foto para Word". Suba um ou vários PDFs, fotos ou prints (pode colar com Ctrl+V) e o SAGA monta um Word organizado como o original: parágrafos inteiros, títulos, listas, tabelas e quebras de página.',
+  'PDF ou foto para Word: antes de baixar aparece a prévia do texto ao lado de cada página; página lida pela imagem vem com o aviso amarelo e a confiança da leitura. Dá para tirar ou manter o cabeçalho e o rodapé, escolher a letra e baixar também em .txt. Tudo é feito no próprio aparelho.',
   'Notas: com a nota fechada nada se altera. Clicar no cartão (inclusive nas caixinhas da lista) só abre a nota; marcar itens e mudar o texto é com a nota aberta.',
   'Notas: os botões do cartão (fixar, compartilhar, arquivar, apagar, copiar, WhatsApp) passaram para dentro da nota aberta, onde agora também tem "Fixar no topo".',
   'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',

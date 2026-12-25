@@ -264,6 +264,45 @@ a.btn{text-decoration:none;color:inherit}
   .ferr-cab .btn .txt{display:none}
   .ferr-cab #bConcluir{flex:1 1 100%}
 }
+/* PDF ou foto para Word (25/12/2026) */
+.res-mini-doc{background:color-mix(in srgb,var(--gold) 14%,var(--panel));box-shadow:none;border:1px solid var(--border-soft)}
+.res-mini-doc span{font-weight:700;font-size:15px;color:var(--gold);letter-spacing:.5px}
+.pw-md .md-corpo{gap:12px}
+.pw-ic-pdf{width:44px;height:44px;border-radius:7px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--gold);border:1px solid var(--border-soft);background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.pw-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px}
+.pw-opcoes>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pw-resumo{font-size:12.5px;color:var(--muted);line-height:1.5}
+.pw-resumo b{color:var(--text);font-weight:600}
+.pw-previa{display:flex;flex-direction:column;gap:14px}
+.pw-pag{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:start;padding-top:12px;border-top:1px solid var(--border-soft)}
+.pw-pag:first-child{border-top:0;padding-top:0}
+.pw-orig{display:flex;flex-direction:column;gap:5px;position:sticky;top:0}
+.pw-orig img{width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.pw-orig small{font-size:11px;color:var(--muted);word-break:break-word}
+.pw-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pw-av{padding:8px 11px;font-size:12px}
+.pw-papel{border:1px solid var(--border-soft);border-radius:10px;background:var(--panel);padding:16px 18px;font-size:13px;line-height:1.5;color:var(--text);overflow-wrap:anywhere;min-width:0}
+.pw-papel p{margin:0 0 .55em}
+.pw-papel .pw-tit{font-weight:600}
+.pw-papel .pw-t1{font-size:1.3em}.pw-papel .pw-t2{font-size:1.12em}
+.pw-papel .pw-marca{display:inline-block;min-width:1.4em;color:var(--muted)}
+.pw-papel .pw-cont{color:var(--muted);font-size:11px}
+.pw-papel .pw-fig{color:var(--muted);font-style:italic}
+.pw-papel mark.pw-duv{background:color-mix(in srgb,var(--warning,#d97706) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.pw-tab{overflow-x:auto;margin:0 0 .7em}
+.pw-tab table{border-collapse:collapse;font-size:.95em;min-width:60%}
+.pw-tab td{border:1px solid var(--border);padding:3px 7px;vertical-align:top}
+.pw-cr{font-size:11.5px;color:var(--muted);padding:6px 10px;border:1px dashed var(--border-soft);border-radius:9px}
+.pw-txt{display:inline-flex;align-items:center;gap:7px;font-size:12px;margin-right:auto}
+@media (max-width:760px){
+  .pw-pag{grid-template-columns:1fr}
+  .pw-orig{position:static;flex-direction:row;align-items:flex-start;gap:10px}
+  .pw-orig img{width:96px}
+  .pw-papel{padding:12px}
+  .pw-txt{margin-right:0;width:100%}
+  .pw-md.pw-e2 .pw-previa{order:4}
+  .pw-md.pw-e2 .pw-opcoes{order:5;padding-top:10px;border-top:1px solid var(--border-soft)}
+}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=202612252123">
 </head>
@@ -303,6 +342,7 @@ a.btn{text-decoration:none;color:inherit}
   <div class="solta-mini" id="soltaMini">Solte para acrescentar os arquivos</div>
   <input type="file" id="entradaArquivos" accept="application/pdf,.pdf" multiple class="sr" tabindex="-1">
   <input type="file" id="entradaImagens" accept="image/*,.heic,.heif" multiple class="sr" tabindex="-1">
+  <input type="file" id="entradaPdfWord" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple class="sr" tabindex="-1">
   <input type="file" id="entradaWord" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" class="sr" tabindex="-1">
 
   <!-- 2. Trabalho: as páginas -->
@@ -536,6 +576,36 @@ a.btn{text-decoration:none;color:inherit}
   <div class="md-rod"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn btn-ouro" type="button" id="piOk">Converter</button></div>
 </div></div>
 
+<!-- PDF ou foto para Word -->
+<div class="mo" id="jPdfWord" role="dialog" aria-modal="true" aria-labelledby="jPdfWordT" data-saga-movimento-proprio><div class="md larga pw-md">
+  <div class="md-cab"><h2 id="jPdfWordT">PDF ou foto para Word</h2><p id="jPdfWordSub">Escolha PDFs ou fotos (pode colar um print com Ctrl+V). A leitura acontece neste aparelho: o arquivo não vai para site nenhum.</p></div>
+  <div class="md-corpo" id="pwCorpo">
+    <div id="pwEtapa1" style="display:flex;flex-direction:column;gap:10px">
+      <div class="lista-img" id="pwLista"></div>
+      <div class="linha"><button class="btn" type="button" id="pwMais">+ Mais arquivos</button><span class="dica">A ordem da lista é a ordem do Word. Foto de lado: use ↻.</span></div>
+    </div>
+    <div id="pwEtapa2" hidden style="display:flex;flex-direction:column;gap:10px">
+      <div id="pwResumo"></div>
+    </div>
+    <div class="pw-opcoes">
+      <div><label class="rot">Cabeçalho e rodapé que se repetem</label><div class="pills" role="group" aria-label="Cabeçalho e rodapé" id="pwCabRod"><button class="pill active" type="button" data-v="tirar">Tirar do texto</button><button class="pill" type="button" data-v="manter">Manter no Word</button></div></div>
+      <div><label class="rot">Letra</label><div class="pills" role="group" aria-label="Letra" id="pwLetra"><button class="pill active" type="button" data-v="auto">Igual à do original</button><button class="pill" type="button" data-v="serifa">Com serifa</button><button class="pill" type="button" data-v="sem">Sem serifa</button></div></div>
+      <div><label class="rot">Quebra de página</label><div class="pills" role="group" aria-label="Quebra de página" id="pwQuebras"><button class="pill active" type="button" data-v="sim">Como no original</button><button class="pill" type="button" data-v="nao">Texto corrido</button></div></div>
+      <div id="pwOpImagens"><label class="rot">Imagens de dentro do PDF</label><div class="pills" role="group" aria-label="Imagens do PDF" id="pwImagens"><button class="pill active" type="button" data-v="nao">Não levar</button><button class="pill" type="button" data-v="sim">Levar também</button></div></div>
+    </div>
+    <div class="erro-campo" id="pwErro"></div>
+    <div class="progresso" id="pwProg"><div class="barra-p"><i></i></div><small></small></div>
+    <div class="pw-previa" id="pwPrevia" data-sem-justificar></div>
+  </div>
+  <div class="md-rod">
+    <label class="pw-txt" id="pwTxtBox" hidden><input type="checkbox" id="pwTxt"> Baixar também em .txt</label>
+    <button class="btn" type="button" id="pwVoltar" hidden>Mudar arquivos</button>
+    <button class="btn" type="button" data-fechar>Cancelar</button>
+    <button class="btn btn-ouro" type="button" id="pwLer">Ler e organizar</button>
+    <button class="btn btn-ouro" type="button" id="pwGerar" hidden>Gerar o Word</button>
+  </div>
+</div></div>
+
 <!-- Convertendo (Word) -->
 <div class="mo" id="jConverter" role="dialog" aria-modal="true" aria-labelledby="jConverterT" data-saga-movimento-proprio><div class="md">
   <div class="md-cab"><h2 id="jConverterT">Convertendo o Word em PDF</h2><p id="jConverterSub">O navegador converte o documento neste aparelho.</p></div>
@@ -554,6 +624,7 @@ window._sb=_sb;
 <script src="saga_ui.js?v=202612252123"></script>
 <script src="vendor/pdf-lib-1.17.1/pdf-lib.min.js"></script>
 <script src="saga_word_pdf.js?v=202612252123"></script>
+<script src="saga_pdf_para_word.js?v=202612252123"></script>
 <script src="saga_editor_pdf.js?v=202612252123"></script>
 </body>
 </html>
