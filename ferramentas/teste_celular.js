@@ -34,6 +34,12 @@ const ok = (c, t) => { if (!c) falhas++; console.log((c ? 'OK     ' : 'FALHOU ')
     ok(!ruins.length, w + ' px: ' + TELAS.length + ' telas sem passar da largura' + (ruins.length ? ': ' + ruins.join(', ') : ''));
     await c.close();
   };
+  const novaTarefa = async w => {
+    const c = await abrir(w), p = await ir(c, 'minhas_tarefas.html');
+    const m = await p.evaluate(() => { const b = [...document.querySelectorAll('.acoes-header-tarefas>*')].filter(e => e.offsetWidth); return { ok: b.some(e => e.id === 'btnNovaTarefa') && b.every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth; }), d: Math.round(document.getElementById('btnNovaTarefa').getBoundingClientRect().right) }; });
+    ok(m.ok, w + ' px: em Minhas Tarefas os botões do alto aparecem inteiros ("Nova tarefa" termina em ' + m.d + ' px)');
+    await c.close();
+  };
   const barra = async () => {
     const c = await abrir(390), p = await ir(c, 'lista_processos_padrao_metalico.html?fase=juridico');
     const b = await p.evaluate(() => [...document.querySelectorAll('#topbarSaga .top-right :is(button,a.icon-btn,.avatar)')].filter(e => e.offsetWidth && !e.closest('.popover')).map(e => { const a = getComputedStyle(e, '::after'); return { id: e.id, h: Math.max(e.offsetHeight, a.content !== 'none' ? parseFloat(a.height) || 0 : 0) }; }));
@@ -59,7 +65,7 @@ const ok = (c, t) => { if (!c) falhas++; console.log((c ? 'OK     ' : 'FALHOU ')
     ok(await q.evaluate(() => { const a = [...document.querySelectorAll('.aba-chat')]; document.getElementById('listaConversas').classList.remove('escondida'); const um = new Set(a.map(x => x.offsetTop)).size === 1; a[3].click(); return um && a[3].classList.contains('active') && document.querySelectorAll('.aba-chat.active').length === 1; }), 'Chat: as cinco abas numa faixa só e uma escolhida');
     await c.close();
   };
-  await Promise.all([larguras(360).then(() => larguras(900)), larguras(390).then(() => larguras(820)), larguras(768), barra()]);
+  await Promise.all([larguras(360).then(() => larguras(900)), larguras(390).then(() => larguras(820)), larguras(768), barra(), novaTarefa(360).then(() => novaTarefa(390))]);
   await nav.close(); srv.close();
   console.log(falhas ? 'FALHOU: ' + falhas : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })();

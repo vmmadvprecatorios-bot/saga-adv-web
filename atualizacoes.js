@@ -16,6 +16,7 @@ window.SAGA_ATUALIZACOES=[
   'Celular: no Jurídico e na Captação os gráficos começam recolhidos, para a planilha aparecer logo, e os gráficos que correm para o lado mostram pontinhos.',
   'Celular: no Chat a lista de conversas ocupa a tela inteira, e as abas ficam numa faixa só (no computador também).',
   'Celular: textos alinhados à esquerda, botões e legendas mais fáceis de tocar na ficha, nas Notas, em Modelos e no Ponto.',
+  'Celular: em Minhas Tarefas o botão "Nova tarefa" aparece inteiro (antes saía cortado à direita).',
   'Tablet: a barra de cima cabe inteira e as telas não rolam mais para o lado.',
   'Barra de cima parada de verdade: a busca, o sino e os outros botões não andam mais para o lado ao trocar de tela. No Saga IA e no Manual, o botão da própria tela fica no lugar, apagado.',
   'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
