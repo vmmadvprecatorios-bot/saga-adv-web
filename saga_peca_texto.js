@@ -29,10 +29,10 @@ window.SagaPecaTexto = (function(){
 
   async function abrir(pecaId, o){
     o = o || {};
-    if(!window.SagaModelosEditor || !SagaModelosEditor.abrirTexto){ alert('O editor não carregou nesta tela (atualize a página).'); return; }
+    if(!window.SagaModelosEditor || !SagaModelosEditor.abrirTexto){ (window.sagaAviso||alert)('O editor não carregou nesta tela (atualize a página).'); return; }
     var d;
     try{ d = await ler(pecaId); }
-    catch(e){ if(window.showToast) showToast('Não consegui abrir o texto: ' + erro(e), 'error'); else alert('Não consegui abrir o texto: ' + erro(e)); return; }
+    catch(e){ if(window.showToast) showToast('Não consegui abrir o texto: ' + erro(e), 'error'); else (window.sagaAviso||alert)('Não consegui abrir o texto: ' + erro(e)); return; }
     var falt = (d.faltando || []).filter(Boolean);
     SagaModelosEditor.abrirTexto({
       titulo: d.titulo || 'Petição',
@@ -59,7 +59,7 @@ window.SagaPecaTexto = (function(){
 
   /* 21/11 (Dr. Victor): ver a petição DENTRO do SAGA, sem baixar (PDF no timbrado, gerado do texto) */
   function verBlocos(d, blocos){
-    if(!window.SagaVisor){ alert('O visualizador não carregou nesta tela (atualize a página).'); return; }
+    if(!window.SagaVisor){ (window.sagaAviso||alert)('O visualizador não carregou nesta tela (atualize a página).'); return; }
     SagaVisor.abrir({ titulo: d.titulo || 'Petição', sub: (d.cliente || '') + (d.codigo ? ' · ' + d.codigo : '') + ' · como vai sair (versão ' + (d.versao || 1) + ')',
       carregando: 'Montando a petição no papel timbrado...',
       obter: async function(){ var t = await timbrado(d.timbrado_chave); return await SagaTimbrado.gerar({ sb: sb(), timbrado: t, blocos: blocos || d.texto, formato: 'pdf', titulo: d.titulo }); } });
@@ -71,7 +71,7 @@ window.SagaPecaTexto = (function(){
   }
   /* Ver um arquivo da pasta (PDF ou Word) sem baixar */
   function verArquivo(caminho, nome){
-    if(!window.SagaVisor){ alert('O visualizador não carregou nesta tela (atualize a página).'); return; }
+    if(!window.SagaVisor){ (window.sagaAviso||alert)('O visualizador não carregou nesta tela (atualize a página).'); return; }
     var word = /\.docx$/i.test(nome || caminho || '');
     SagaVisor.abrir({ titulo: nome || 'Documento', sub: word ? 'Word mostrado como PDF (convertido aqui, nada sai do aparelho)' : 'PDF',
       carregando: word ? 'Convertendo o Word para mostrar...' : 'Abrindo o PDF...',

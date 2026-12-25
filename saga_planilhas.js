@@ -1272,7 +1272,7 @@
           + (v.versao !== d.versao ? '<button class="btn" type="button" data-ver="' + v.id + '">Abrir esta versão</button>' : '') + '</div>';
       }).join('') || '<div class="dica">Nenhuma versão.</div>';
       $('lvLista').querySelectorAll('[data-ver]').forEach(function(b){ b.onclick = async function(){
-        if(S.pendente && !confirm('Há alterações não salvas na tela. Trocar pela versão antiga mesmo assim?')) return;
+        if(S.pendente && !(await window.sagaConfirmar('Abrir a versão antiga?', 'Há alterações não salvas na tela. Elas se perdem ao trocar.', 'Trocar pela versão antiga'))) return;
         var x = await _sb.from('documentos_editaveis_versoes').select('versao,conteudo,titulo').eq('id', b.getAttribute('data-ver')).single();
         if(x.error){ toast('Não abri a versão: ' + msgErro(x.error), 'error'); return; }
         guardarDesfazer(); S.pasta = x.data.conteudo; S.ativa = Math.min(S.pasta.ativa || 0, S.pasta.abas.length - 1); $('plTitulo').value = x.data.titulo;
@@ -1390,7 +1390,7 @@
       });
       if(!nova.abas.length) throw new Error('o arquivo não tem nenhuma aba');
       var vazia = !S.pasta.abas.some(function(a){ return Object.keys(a.celulas || {}).length; });
-      if(!vazia && !confirm('Trocar o conteúdo desta planilha pelo do Excel "' + arquivo.name + '"? (Dá para desfazer com Ctrl+Z; as versões salvas continuam guardadas.)')) return;
+      if(!vazia && !(await window.sagaConfirmar('Trocar pelo Excel?', 'O conteúdo desta planilha dá lugar ao de "' + arquivo.name + '". Dá para desfazer com Ctrl+Z, e as versões salvas continuam guardadas.', 'Trocar', false))) return;
       guardarDesfazer(); S.pasta = nova; S.ativa = 0; S.sel = { c1: 1, l1: 1, c2: 1, l2: 1 };
       if(!$('plTitulo').value.trim() || /^Planilha( \d+)?$/.test($('plTitulo').value.trim())) $('plTitulo').value = arquivo.name.replace(/\.xlsx$/i, '');
       S.avisosTela = (S.avisosTela || []).filter(function(a){ return !a.importou && !a.importar; });
@@ -1541,9 +1541,9 @@
       var abas = Array.prototype.slice.call($('jpAbas').querySelectorAll('input:checked')).map(function(i){ return +i.value; });
       if(tipo === 'pdf' && !abas.length){ $('jpErro').textContent = 'Marque pelo menos uma aba.'; return; }
       var t = papel === 'timbrado' && $('jpTimbrado') ? timbrados[+$('jpTimbrado').value] : null;
-      if(t && ehAncref(t) && !confirm('O papel da ANCREF só vale quando o Dr. Victor pede. Usar mesmo assim?')) return;
+      if(t && ehAncref(t) && !(await window.sagaConfirmar('Usar o papel da ANCREF?', 'Ele só vale quando o Dr. Victor pede.', 'Sim, ele pediu', false))) return;
       var nErros = 0, todos = S.calc.tudo(); abas.forEach(function(i){ Object.keys(todos[i]).forEach(function(r){ if(M.ehErro(todos[i][r])) nErros++; }); });
-      if(tipo === 'pdf' && nErros && !confirm('As abas escolhidas têm ' + nErros + (nErros === 1 ? ' célula com erro na conta (aparece em vermelho no PDF).' : ' células com erro na conta (aparecem em vermelho no PDF).') + ' Gerar mesmo assim?')) return;
+      if(tipo === 'pdf' && nErros && !(await window.sagaConfirmar('Gerar mesmo com erro?', 'As abas escolhidas têm ' + nErros + (nErros === 1 ? ' célula com erro na conta (aparece em vermelho no PDF).' : ' células com erro na conta (aparecem em vermelho no PDF).'), 'Gerar mesmo assim', false))) return;
       b.disabled = true; b.textContent = 'Montando…';
       try{
         var bytes, nome, mime;

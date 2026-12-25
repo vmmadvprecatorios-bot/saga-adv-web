@@ -289,7 +289,7 @@ window.SagaContestacoes = (function(){
 
   async function tirar(id, b){
     var c = S.lista.find(function(x){ return x.id === id; }); if(!c) return;
-    if(!confirm('Tirar da lista a contestação "' + c.titulo + '"? Ela não é apagada (fica guardada no banco).')) return;
+    if(!(await window.sagaConfirmar('Tirar da lista?', 'A contestação "' + c.titulo + '" sai da lista, mas fica guardada no banco.', 'Tirar da lista'))) return;
     b.disabled = true; b.textContent = 'Tirando...';
     var r = await sb().rpc('contestacao_desativar', { p_id: id });
     if(r.error){ b.disabled = false; b.textContent = 'Não tirou: ' + erroTxt(r.error); return; }

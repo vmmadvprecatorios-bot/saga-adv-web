@@ -42,6 +42,40 @@
       setTimeout(function(){var b=caixa.querySelector('[data-r="0"]');if(b)b.focus();},30);
     });
   };
+  // Pergunta no padrão do SAGA (25/12/2026, polimento, rodada 6; no lugar do prompt() do navegador). Promise<string|null>
+  // (null = Cancelar, Esc ou clique fora). op: {valor, rotulo, dica, botao, linhas (2 ou mais = texto livre), obrigatorio, copiar}
+  global.sagaPerguntar=function(titulo,texto,op){
+    op=op||{};
+    return new Promise(function(ok){
+      var antigo=document.getElementById('sagaPergunta');if(antigo)antigo.remove();
+      var volta=document.activeElement,d=document.createElement('div');d.id='sagaPergunta';d.className='saga-perg';
+      d.innerHTML='<form class="saga-perg-cx" role="dialog" aria-modal="true" aria-labelledby="sagaPergTit" novalidate><h3 id="sagaPergTit"></h3><p></p><label for="sagaPergCampo"></label>'+
+        (op.linhas>1?'<textarea id="sagaPergCampo" rows="'+Number(op.linhas)+'"></textarea>':'<input id="sagaPergCampo" type="text" autocomplete="off">')+
+        '<div class="saga-perg-erro" role="alert"></div><div class="saga-perg-rod"><button type="button" class="btn btn-secondary" data-r="0"></button><button type="submit" class="btn btn-primary" data-r="1"></button></div></form>';
+      var f=d.firstChild,c=f.querySelector('#sagaPergCampo'),p=f.querySelector('p'),erro=f.querySelector('.saga-perg-erro');
+      f.querySelector('h3').textContent=titulo||'';p.textContent=texto||'';p.hidden=!texto;
+      f.querySelector('label').textContent=op.rotulo||'Nome';c.placeholder=op.dica||'';c.value=op.valor||'';c.readOnly=!!op.copiar;
+      f.querySelector('[data-r="0"]').textContent=op.copiar?'Fechar':'Cancelar';
+      var bt=f.querySelector('[data-r="1"]');bt.textContent=op.botao||'Salvar';bt.hidden=!!op.copiar;
+      function fim(v){document.removeEventListener('keydown',tecla,true);d.remove();try{if(volta&&volta.isConnected)volta.focus({preventScroll:true});}catch(e){}ok(v);}
+      function tecla(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();fim(null);}}
+      f.addEventListener('submit',function(e){e.preventDefault();if(op.copiar)return fim(null);
+        if(op.obrigatorio&&!c.value.trim()){erro.textContent='Preencha o campo para continuar.';c.focus();return;}fim(c.value);});
+      c.addEventListener('input',function(){erro.textContent='';});
+      f.querySelector('[data-r="0"]').addEventListener('click',function(){fim(null);});
+      d.addEventListener('mousedown',function(e){if(e.target===d&&!c.value.trim())fim(null);});
+      document.addEventListener('keydown',tecla,true);
+      document.body.appendChild(d);
+      setTimeout(function(){c.focus({preventScroll:true});c.select();},30);
+    });
+  };
+  // Aviso curto no canto, para o arquivo que abre em tela sem o aviso próprio (no lugar do alert() do navegador)
+  global.sagaAviso=function(texto,tipo){
+    var w=document.getElementById('sagaAvisos');
+    if(!w){w=document.createElement('div');w.id='sagaAvisos';w.setAttribute('data-saga-sem-trava','');w.setAttribute('aria-live','polite');document.body.appendChild(w);}
+    var t=document.createElement('div');t.className='saga-aviso-canto'+(tipo==='error'||tipo==='erro'?' erro':'');t.textContent=texto==null?'':String(texto);
+    w.appendChild(t);setTimeout(function(){t.remove();},tipo==='error'||tipo==='erro'?9000:5000);
+  };
   // Troca de tela pelo menu; com saga_guard.js ha uma saida suave
   if(!global.sagaIrPara)global.sagaIrPara=function(url){if(!url)return;if(global.sagaEhItem&&global.sagaEhItem(url)){global.sagaAbrirNovaAba(url);return;}window.location.href=url;};
   // Cores do tema disponíveis (para criar outra: incluir aqui e as regras html[data-cor="..."] no saga_tema.css)
@@ -1035,6 +1069,10 @@
     +'<div class="nav-item sem-permissao" data-tela="desenvolvimento" onclick="sagaIrPara(\'desenvolvimento.html\')">'
     +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     +'Desenvolvimento</div>'
+    // 25/12/2026 (auditoria de LGPD, etapa 7; bloco 681): pedidos do titular dos dados (LGPD), só o administrador geral
+    +'<div class="nav-item sem-permissao" data-tela="pedidos_titular" onclick="sagaIrPara(\'pedidos_titular.html\')">'
+    +'<svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6l7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 16c.7-1.7 2-2.6 3.5-2.6s2.8.9 3.5 2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    +'Pedidos do titular</div>'
     +'</div>';
 
   // Monograma VMM (marcas/vmm/vmm-preto.svg): um caminho só, pintado com currentColor; metalizado pelo degradê #vmmMetal (saga_tema.css, bloco LOGO VMM)
@@ -1065,7 +1103,7 @@
     +'<div class="popover" id="presencePop"></div>'
     +'</div>'
     +'<div class="notification-wrap">'
-    +'<button class="icon-btn" id="notifBtn" type="button" aria-label="Notificacoes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 16v-5a6 6 0 10-12 0v5l-2 3h16l-2-3z" stroke="var(--gold)" stroke-width="1.6"/><path d="M9 21a3 3 0 006 0" stroke="var(--gold)" stroke-width="1.6"/></svg><span class="notif-count" id="notifCount" style="display:none">0</span></button>'
+    +'<button class="icon-btn" id="notifBtn" type="button" aria-label="Notificações"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 16v-5a6 6 0 10-12 0v5l-2 3h16l-2-3z" stroke="var(--gold)" stroke-width="1.6"/><path d="M9 21a3 3 0 006 0" stroke="var(--gold)" stroke-width="1.6"/></svg><span class="notif-count" id="notifCount" style="display:none">0</span></button>'
     +'<div class="popover notification-pop" id="notifPop"></div>'
     +'</div>'
     // Saga IA ao lado (24/12/2026, bloco 652, T115 etapa 3): abre o chat num painel à direita (ligarPainelIA); só para quem
@@ -1076,7 +1114,7 @@
     // cadeado (17/11, Dr. Victor): travado, o voltar do mouse e a seta do navegador não saem da tela
     +'<button class="icon-btn" id="cadeadoBtn" type="button" aria-pressed="false" aria-label="Travar a tela contra voltar sem querer" title="Cadeado"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="var(--gold)" stroke-width="1.6"/><path class="cad-arco" d="M8 11V8a4 4 0 018 0v3" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16" r="1.3" fill="var(--gold)"/></svg></button>'
     +'<button class="icon-btn" id="privBtn" type="button" aria-label="Modo privacidade" title="Ocultar dados dos clientes (para gravar tela)"><svg class="olho-aberto" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="var(--gold)" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="var(--gold)" stroke-width="1.6"/></svg><svg class="olho-fechado" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17.9 17.9A10.4 10.4 0 0112 20c-7 0-11-8-11-8a19 19 0 015.1-5.9M9.9 4.2A9.7 9.7 0 0112 4c7 0 11 8 11 8a19 19 0 01-2.2 3.2M14.1 14.1a3 3 0 11-4.2-4.2" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"/><path d="M1 1l22 22" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
-    +'<button class="icon-btn" id="refreshBtn" type="button" aria-label="Atualizar informacoes"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 11-3-6.7L21 8" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3v5h-5" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+    +'<button class="icon-btn" id="refreshBtn" type="button" aria-label="Atualizar informações"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 11-3-6.7L21 8" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3v5h-5" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     +'<button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema"><svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="knob"></span><svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>'
     +'<div class="avatar-wrap" id="avatarWrap">'
     +'<div class="avatar" id="avatarTop" title="Menu do usuário">--</div>'
@@ -1688,7 +1726,7 @@
   // ===== PRESENCA EM TEMPO REAL =====
   // Cada tela aberta entra no canal "presenca-saga" do Supabase Realtime.
   // Quem fecha o sistema ou perde a conexao sai da lista automaticamente.
-  var NOMES_TELAS={configuracoes:'Configurações',processos:'Processos',processos_juridico:'Jurídico',processos_captacao:'Captação',agenda:'Agenda',tarefas:'Minhas Tarefas',pedidos_claude:'Pedidos do Saga IA',agentes_aprovar:'Para aprovar',autos_baixar:'Autos para baixar',premios:'Normas e prêmio',editor_pdf:'Editor de PDF',chat:'Chat',whatsapp_equipe:'WhatsApp da equipe',ponto:'Ponto',colaboradores:'Colaboradores',dashboard:'Painel geral',relatorios_clientes:'Relatórios',parceiros:'Parceiros',modelos:'Modelos',planilhas:'Planilhas',biblioteca:'Biblioteca',financeiro:'Financeiro',precatorios:'Precatórios e RPV',marketing:'Marketing',ficha:'Ficha do Cliente',minha_parte:'Meus honorários',monitoramento:'Intimações',notas:'Notas',cartas:'Cartas',disparos:'Disparos de e-mail',buscas:'Pedidos de busca',sugestoes:'Sugestões de melhoria',atualizacoes:'Atualizações do SAGA',manual:'Manual do SAGA',teses:'Teses e oportunidades',clientes_perfil:'Clientes por perfil',atividades:'Registro de atividades',treinamentos:'Treinamentos',obsidian:'Fichas do agente',desenvolvimento:'Desenvolvimento',fluxogramas:'Fluxogramas',saga_ia:'Saga IA'};
+  var NOMES_TELAS={configuracoes:'Configurações',processos:'Processos',processos_juridico:'Jurídico',processos_captacao:'Captação',agenda:'Agenda',tarefas:'Minhas Tarefas',pedidos_claude:'Pedidos do Saga IA',agentes_aprovar:'Para aprovar',autos_baixar:'Autos para baixar',premios:'Normas e prêmio',editor_pdf:'Editor de PDF',chat:'Chat',whatsapp_equipe:'WhatsApp da equipe',ponto:'Ponto',colaboradores:'Colaboradores',dashboard:'Painel geral',relatorios_clientes:'Relatórios',parceiros:'Parceiros',modelos:'Modelos',planilhas:'Planilhas',biblioteca:'Biblioteca',financeiro:'Financeiro',precatorios:'Precatórios e RPV',marketing:'Marketing',ficha:'Ficha do Cliente',minha_parte:'Meus honorários',monitoramento:'Intimações',notas:'Notas',cartas:'Cartas',disparos:'Disparos de e-mail',buscas:'Pedidos de busca',sugestoes:'Sugestões de melhoria',atualizacoes:'Atualizações do SAGA',manual:'Manual do SAGA',teses:'Teses e oportunidades',clientes_perfil:'Clientes por perfil',atividades:'Registro de atividades',treinamentos:'Treinamentos',obsidian:'Fichas do agente',desenvolvimento:'Desenvolvimento',pedidos_titular:'Pedidos do titular',fluxogramas:'Fluxogramas',saga_ia:'Saga IA'};
   var _canalPresenca=null;
   var _telaAtual='';
   // trava até bater o ponto (bloco 162): declarada aqui porque a moldura montada cedo já usa
@@ -2877,6 +2915,7 @@
     atividades:['permissoes.gerenciar'],
     obsidian:['permissoes.gerenciar'],
     desenvolvimento:['permissoes.gerenciar'],
+    pedidos_titular:['permissoes.gerenciar'],
     treinamentos:['treinamentos.visualizar']
   };
   var _minhasPermissoes=null;

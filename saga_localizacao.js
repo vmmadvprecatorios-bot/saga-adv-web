@@ -143,7 +143,7 @@
     box.addEventListener('click',async ev=>{
       const b=ev.target.closest('[data-pbf]');if(!b)return;ev.preventDefault();
       if(b.dataset.pbf==='gerenciar'){gerenciar('busca_fonte','Fontes de busca');return;}
-      const nome=(window.prompt('Nome da nova fonte de busca (ex.: Assertiva):')||'').trim();if(!nome)return;
+      const nome=(await window.sagaPerguntar('Nova fonte de busca','',{botao:'Criar',dica:'Ex.: Assertiva',obrigatorio:true})||'').trim();if(!nome)return;
       if(fontesBusca().some(c=>semAcento(c.nome)===semAcento(nome))){showToast('Essa fonte já existe.','info');return;}
       const ordem=L.cat.filter(c=>c.categoria==='busca_fonte').reduce((m,c)=>Math.max(m,c.ordem||0),0)+1;
       const r=await _sb.from('etiquetas_catalogo').insert({categoria:'busca_fonte',nome:nome,cor:'#64748b',ordem:ordem}).select('id,nome,cor,categoria,ordem,ativo,acao').single();
@@ -510,7 +510,7 @@
   function ligarNovaOpcaoParentesco(sel){
     sel.addEventListener('change',async()=>{
       if(sel.value!=='__nova')return;
-      const nome=(window.prompt('Nome do novo parentesco:')||'').trim();
+      const nome=(await window.sagaPerguntar('Novo parentesco','',{botao:'Criar',obrigatorio:true})||'').trim();
       if(!nome){sel.value='';return;}
       const ordem=parentescos().reduce((m,p)=>Math.max(m,p.ordem||0),0)+1;
       const r=await _sb.from('etiquetas_catalogo').insert({categoria:'parentesco',nome:nome,cor:'#64748b',ordem:ordem}).select('id,nome,cor,categoria,ordem,ativo,acao').single();
@@ -593,7 +593,7 @@
       pintar();desenhar();
     });
     d.querySelector('#loc2GerNovo').addEventListener('click',async()=>{
-      const nome=(window.prompt('Nome do novo status:')||'').trim();if(!nome)return;
+      const nome=(await window.sagaPerguntar('Novo status','',{botao:'Criar',obrigatorio:true})||'').trim();if(!nome)return;
       const ordem=L.cat.filter(c=>c.categoria===categoria).reduce((m,c)=>Math.max(m,c.ordem||0),0)+1;
       const r=await _sb.from('etiquetas_catalogo').insert({categoria:categoria,nome:nome,cor:'#8a94a8',ordem:ordem}).select('id,nome,cor,categoria,ordem,ativo,acao').single();
       if(r.error){showToast('Não foi possível criar: '+((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message)||''),'error');return;}

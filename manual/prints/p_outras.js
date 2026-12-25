@@ -8,7 +8,7 @@ const cnj=(n,r)=>{const N=String(n).padStart(7,'0'),R=r||'20244058000';const dv=
 const P={};
 
 /* ---------- Chat ---------- */
-P.chat=async()=>{
+const CHAT=async()=>{
  const G1='11111111-1111-4111-8111-111111111111',G2='22222222-2222-4222-8222-222222222222',I1='33333333-3333-4333-8333-333333333333';
  const conv=[
   {id:G1,tipo:'grupo',nome_grupo:'Envio de Documentos',finalidade:'documentos',criado_em:iso(9000),criado_por_id:'p1',participantes:[{usuario_id:'p1',papel:'admin'},{usuario_id:'p2'},{usuario_id:'p3'}]},
@@ -19,10 +19,22 @@ P.chat=async()=>{
   {id:'m1',conteudo:'Documentos da cliente VMM-09999 enviados pela pasta.',editada:false,criado_em:iso(40),autor_id:'p3',conversa_id:G1,autor:{id:'p3',nome_completo:'Carla Fictícia Souza'},anexos:[]},
   {id:'m2',conteudo:'Bom dia, equipe!',editada:false,criado_em:iso(120),autor_id:'p1',conversa_id:G2,autor:{id:'p1',nome_completo:'Victor Exemplo de Morais'},anexos:[]},
   {id:'m3',conteudo:'Perfeito, já confiro.',editada:false,criado_em:iso(15),autor_id:'p2',conversa_id:I1,autor:{id:'p2',nome_completo:'Helena Inventada Lima'},anexos:[]}];
- await tirar({tela:'chat_interno_padrao_metalico.html',arquivo:'chat',espera:2800,altura:900,log:LOG,
+ const BASE={tela:'chat_interno_padrao_metalico.html',espera:2800,log:LOG,
   rpc:{chat_nao_lidas:[{conversa_id:I1,qtd:1}],chat_pacotes_da_conversa:[],chat_pacote_meu_rascunho:null},
-  tab:{chat_conversas:conv,chat_participantes:conv.flatMap(c=>c.participantes.map(p=>Object.assign({conversa_id:c.id},p))),chat_mensagens:msgs,usuarios:q=>q.get('auth_user_id')?[usuarios[0]]:usuarios,chat_read_receipts:[],chat_reacoes:[],chat_marcacoes:[]},
-  marcas:[{sel:'#inputBuscaConversa',lado:'direita',dist:36},{sel:'.btn-novo-chat',lado:'cima'}]});
+  tab:{chat_conversas:conv,chat_participantes:conv.flatMap(c=>c.participantes.map(p=>Object.assign({conversa_id:c.id},p))),chat_mensagens:msgs,usuarios:q=>q.get('auth_user_id')?[usuarios[0]]:usuarios,chat_read_receipts:[],chat_reacoes:[],chat_marcacoes:[]}};
+ return BASE;
+};
+P.chat=async()=>{const B=await CHAT();
+ await tirar(Object.assign({},B,{arquivo:'chat',altura:900,marcas:[{sel:'#inputBuscaConversa',lado:'direita',dist:36},{sel:'.btn-novo-chat',lado:'cima'}]}));
+};
+/* Celular (iPhone 390 px): a lista de conversas em tela inteira; e o menu da foto com "Esta tela". */
+P.chat_celular=async()=>{const B=await CHAT();
+ await tirar(Object.assign({},B,{arquivo:'chat_celular',largura:390,altura:844,escala:2,celular:true,marcas:[{sel:'#inputBuscaConversa',lado:'canto'},{sel:'.btn-novo-chat',lado:'canto'}]}));
+};
+P.topo_celular=async()=>{const B=await CHAT();
+ await tirar(Object.assign({},B,{arquivo:'topo_celular',largura:390,altura:844,escala:2,celular:true,
+  antes:async p=>{await p.click('#topbarSaga .avatar');await p.waitForTimeout(700);},
+  marcas:[{sel:'#topbarSaga .avatar',lado:'canto-esq'},{sel:'[data-cel="ajudaBtn"]',lado:'canto'},{sel:'[data-cel="themeToggle"]',lado:'canto'},{sel:'[data-cel="cadeadoBtn"]',lado:'canto'}]}));
 };
 
 /* ---------- Clientes por perfil (aberto por uma tese) ---------- */
@@ -53,7 +65,7 @@ P.teses=async()=>{
   tab:{teses,areas_direito:[{id:'ar1',nome:'Direito Público',ativo:true,ordem:1}],etiquetas_catalogo:cat,teses_atualizacoes:atu,teses_leituras:[{atualizacao_id:'a3'}],
    usuarios:q=>q.get('auth_user_id')?[{id:'p1'}]:[{id:'p1',nome_completo:'Victor Exemplo de Morais'},{id:'p2',nome_completo:'Helena Inventada Lima'}]},
   antes:async p=>{await p.evaluate(()=>document.querySelectorAll('.pill[data-aba]').forEach(b=>{if(!['atualizacoes','prateleira','radar'].includes(b.dataset.aba))b.style.display='none';}));},
-  marcas:[{sel:'[data-aba="atualizacoes"]',lado:'canto'},{sel:'[data-aba="prateleira"]',lado:'canto'},{sel:'[data-aba="radar"]',lado:'canto'},{sel:'#btnAcharClientes',lado:'esquerda',dist:40},{sel:'#btnNovo',lado:'cima',dist:22}]});
+  marcas:[{sel:'[data-aba="atualizacoes"]',lado:'canto'},{sel:'[data-aba="prateleira"]',lado:'canto'},{sel:'[data-aba="radar"]',lado:'canto'},{sel:'#btnAcharClientes',lado:'canto-esq'},{sel:'#btnNovo',lado:'cima',dist:22}]});
 };
 
 /* ---------- Painel de permissões ---------- */
@@ -248,7 +260,7 @@ P.marketing=async()=>{
    etiquetas_catalogo:[{id:'e1',nome:'Instagram',cor:'#e1306c',ordem:1,ativo:true,categoria:'mkt_canal'}],teses:[{id:'t1',nome:'PSS sobre precatórios',ativo:true},{id:'t2',nome:'IR sobre RRA',ativo:true}]},
   storage:(p,m,corpo)=>/\/object\/sign\//.test(p)&&corpo&&corpo.paths?corpo.paths.map(x=>({path:x,signedURL:'/object/sign/marketing-materiais/'+x+'?token=t'})):undefined,
   imagem:p=>{const k=Object.keys(cores).find(x=>p.includes(x));const c=cores[k]||['Arte','#334','#667'];return ARTE(c[0],c[1],c[2]);},
-  marcas:[{sel:'#btnNovo',lado:'cima',dist:18},{sel:'[data-aba="artes"]',lado:'cima',dist:18},{sel:'[data-aba="campanhas"]',lado:'cima',dist:18},{sel:'[data-aba="painel"]',lado:'cima',dist:18}]});
+  marcas:[{sel:'#btnNovo',lado:'cima',dist:18},{sel:'[data-aba="artes"]',lado:'canto'},{sel:'[data-aba="campanhas"]',lado:'canto'},{sel:'[data-aba="painel"]',lado:'canto'}]});
 };
 
 /* ---------- Disparos de e-mail ---------- */
