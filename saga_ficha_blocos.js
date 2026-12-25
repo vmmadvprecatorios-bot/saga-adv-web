@@ -105,13 +105,133 @@
     BLOCOS.forEach(function(d){if(B[d.k]&&!vistos[d.k])r[d.col].push(d.k);});return r;}
   function aplicarOrdem(){var o=ordemAtual();o.meio.forEach(function(k){colMeio.appendChild(B[k].el);});o.lado.forEach(function(k){colLado.appendChild(B[k].el);});
     Object.keys(B).forEach(function(k){B[k].el.classList.toggle('fb-oculto',P.ocultos.indexOf(k)>=0);});}
+  /* 25/12/2026 (Dr. Victor: "quero um movimento bacana, mostrando ela recolhendo e voltando"): troca de colunas com
+     MOVIMENTO DE VERDADE (no lugar da troca cruzada do navegador). A coluna que fecha encolhe até a faixa fina (o
+     conteúdo sai com opacidade e desliza para fora, sem se redesenhar no meio), a outra cresce junto mostrando o que
+     estava escondido; ao reabrir, o caminho inverso. Uma só animação (Web Animations) na curva do sistema, 400 ms:
+     a largura das duas faixas da grade, o recorte (clip-path) e a opacidade de cada coluna andam juntos. O conteúdo de
+     cada coluna fica com a largura FINAL (ou a de antes, se ela vai sumir) durante o movimento, então nada se
+     redesenha a cada quadro. "Efeitos de movimento" desligado ou celular: troca na hora. Só mexe no conteúdo da ficha
+     (menu lateral e barra de cima não são tocados: REGRA SUPREMA). */
+  var DUR_COL=400,EASE='cubic-bezier(.22,.78,.25,1)',animCol=null;
+  function trilhosPx(){return String(getComputedStyle(corpoFicha).gridTemplateColumns||'').split(/\s+/).map(parseFloat).filter(function(x){return !isNaN(x);});}
+  // [meio, lado] em px das duas faixas da grade do modo em vigor (a coluna escondida fica com a faixa fina)
+  function largurasModo(){var t=trilhosPx();return t.length<2?null:[t[0],t[1]];}
+  function fazColunas(){corpoFicha.setAttribute('data-fb-colunas',P.colunas);
+    if(menuOrg)menuOrg.querySelectorAll('[data-fb-col]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-fb-col')===P.colunas);});
+    if(trilho){trilho.hidden=P.colunas==='ambas';trilho.querySelector('span').textContent=P.colunas==='meio'?'Painel lateral recolhido':'Processo recolhido';
+      trilho.title=P.colunas==='meio'?'Abrir o painel lateral':'Abrir o processo';}
+    posDivisor();}
+  function acabarAnimCol(){if(animCol){var a=animCol;animCol=null;a.fim();}}
   function aplicarColunas(animar){
-    var faz=function(){corpoFicha.setAttribute('data-fb-colunas',P.colunas);
-      if(menuOrg)menuOrg.querySelectorAll('[data-fb-col]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-fb-col')===P.colunas);});
-      if(trilho){trilho.hidden=P.colunas==='ambas';trilho.querySelector('span').textContent=P.colunas==='meio'?'Painel lateral recolhido':'Processo recolhido';
-        trilho.title=P.colunas==='meio'?'Abrir o painel lateral':'Abrir o processo';}};
-    if(animar&&!semMovimento()&&document.startViewTransition){try{document.startViewTransition(faz);return;}catch(e){}}
-    faz();}
+    acabarAnimCol();
+    var antes=corpoFicha.getAttribute('data-fb-colunas')||'ambas',depois=P.colunas;
+    var estreita=corpoFicha.getBoundingClientRect().width<=760||getComputedStyle(corpoFicha).display!=='grid';
+    if(!animar||semMovimento()||antes===depois||estreita||!corpoFicha.animate){fazColunas();return;}
+    var w0=largurasModo();
+    fazColunas();
+    var w1=largurasModo();
+    if(!w0||!w1){return;}
+    var vis0={meio:antes!=='lado',lado:antes!=='meio'},vis1={meio:depois!=='lado',lado:depois!=='meio'};// à vista antes / depois
+    var cols={meio:colMeio,lado:colLado},el={},anims=[];
+    // largura fixa do conteúdo = a MAIOR das duas: a coluna que cresce já está na largura final e vai aparecendo; a que
+    // encolhe (ou some) fica com a largura de antes e vai sendo recortada. Nada salta no 1º quadro.
+    ['meio','lado'].forEach(function(k,i){el[k]=Math.max(w0[i],w1[i]);});
+    corpoFicha.classList.add('fb-anim');
+    ['meio','lado'].forEach(function(k){cols[k].style.width=el[k]+'px';});
+    var g0=w0[0]+'px '+w0[1]+'px',g1=w1[0]+'px '+w1[1]+'px',o={duration:DUR_COL,easing:EASE,fill:'both'};
+    try{
+      anims.push(corpoFicha.animate([{gridTemplateColumns:g0},{gridTemplateColumns:g1}],o));
+      ['meio','lado'].forEach(function(k,i){
+        var c0=Math.max(0,el[k]-w0[i]),c1=Math.max(0,el[k]-w1[i]);
+        var q0={clipPath:'inset(0px '+c0+'px 0px 0px round 16px)'},q1={clipPath:'inset(0px '+c1+'px 0px 0px round 16px)'};
+        if(!vis0[k]){q0.opacity=0;q1.opacity=1;}else if(!vis1[k]){q0.opacity=1;q1.opacity=0;}
+        anims.push(cols[k].animate([q0,q1],o));});
+    }catch(e){anims.forEach(function(a){try{a.cancel();}catch(x){}});corpoFicha.classList.remove('fb-anim');['meio','lado'].forEach(function(k){cols[k].style.width='';});return;}
+    var feito=false;
+    var reg={fim:function(){if(feito)return;feito=true;
+      anims.forEach(function(a){try{a.cancel();}catch(x){}});
+      corpoFicha.classList.remove('fb-anim');['meio','lado'].forEach(function(k){cols[k].style.width='';});
+      posDivisor();
+      if(trilho&&!trilho.hidden&&trilho.animate)try{trilho.animate([{opacity:0},{opacity:1}],{duration:200,easing:EASE});}catch(x){}}};
+    animCol=reg;
+    anims[0].onfinish=function(){if(animCol===reg)animCol=null;reg.fim();};
+  }
+
+  /* 25/12/2026 (Dr. Victor: "quero poder regular o tamanho de cada uma: boto o cursor do mouse e deixo uma um pouco
+     mais fechada, outra mais aberta"): DIVISÓRIA entre o Processo e o Painel lateral, só no computador e com as duas
+     colunas à vista. Arrastar muda a largura das duas (mínimos: Processo 380 px, Painel lateral 280 px); duplo clique
+     (ou Enter) volta ao padrão; com o foco nela, setas ← → (Shift = passo maior), Home e End. A proporção fica em %
+     em localStorage 'saga-ficha-divisao' (acompanha a conta pelo sagaSinc: no celular não há divisória e numa tela
+     menor os mínimos seguram). */
+  var CHAVE_DIV='saga-ficha-divisao',MIN_MEIO=380,MIN_LADO=280,divisor=null,arrasto=null;
+  var CSS_DIV='.ficha-corpo{position:relative}'+
+    '@container ficha (min-width:761px){.ficha-corpo[data-fb-colunas="ambas"][data-fb-div]{grid-template-columns:minmax('+MIN_MEIO+'px,var(--fb-m)) minmax('+MIN_LADO+'px,var(--fb-l))}}'+
+    '.fb-divisor{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;z-index:6;cursor:col-resize;touch-action:none;outline:none;display:none}'+
+    '.ficha-corpo[data-fb-colunas="ambas"]:not(.fb-anim)>.fb-divisor{display:block}'+
+    '@container ficha (max-width:760px){.ficha-corpo>.fb-divisor{display:none!important}}'+
+    '.fb-divisor::before{content:"";position:absolute;top:8px;bottom:8px;left:6px;width:2px;border-radius:2px;background:var(--gold);opacity:0;transition:opacity .22s '+EASE+'}'+
+    '.fb-divisor>i{position:sticky;top:calc(50vh - 22px);display:block;margin:12px 0 0 3px;width:8px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--panel-solid,var(--panel));box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:0;transform:scaleY(.7);transition:opacity .22s '+EASE+',transform .26s '+EASE+'}'+
+    '.fb-divisor>i::after{content:"";position:absolute;left:2px;right:2px;top:15px;bottom:15px;border-left:1px solid var(--muted);border-right:1px solid var(--muted);opacity:.7}'+
+    '.fb-divisor:hover::before,.fb-divisor:focus-visible::before,.fb-divisor.fb-div-on::before{opacity:.55}'+
+    '.fb-divisor:hover>i,.fb-divisor:focus-visible>i,.fb-divisor.fb-div-on>i{opacity:1;transform:none}'+
+    '.fb-divisor:focus-visible>i{outline:2px solid var(--gold);outline-offset:2px}'+
+    '.ficha-corpo.fb-anim{overflow-x:clip}'+
+    '.ficha-corpo.fb-anim>.coluna-principal{display:block!important;grid-column:1!important;grid-row:1!important;will-change:clip-path,opacity}'+
+    '.ficha-corpo.fb-anim>.coluna-lateral{grid-column:2!important;grid-row:1!important;will-change:clip-path,opacity}'+
+    '.ficha-corpo.fb-anim[data-fb-colunas="meio"]>.coluna-lateral{display:block!important}'+
+    '.ficha-corpo.fb-anim>.fb-trilho{display:none!important}'+
+    'html.saga-sem-movimento .fb-divisor::before,html.saga-sem-movimento .fb-divisor>i{transition:none}';
+  function lerDiv(){try{var v=parseFloat(localStorage.getItem(CHAVE_DIV));return v>0&&v<1?v:null;}catch(e){return null;}}
+  function gravarDiv(v){try{if(v==null)localStorage.removeItem(CHAVE_DIV);else localStorage.setItem(CHAVE_DIV,String(Math.round(v*10000)/10000));}catch(e){}}
+  function aplicarDiv(v){if(!corpoFicha)return;
+    if(v==null){corpoFicha.removeAttribute('data-fb-div');corpoFicha.style.removeProperty('--fb-m');corpoFicha.style.removeProperty('--fb-l');}
+    else{corpoFicha.setAttribute('data-fb-div','');corpoFicha.style.setProperty('--fb-m',v.toFixed(4)+'fr');corpoFicha.style.setProperty('--fb-l',(1-v).toFixed(4)+'fr');}
+    posDivisor();}
+  function gapPx(){var g=parseFloat(getComputedStyle(corpoFicha).columnGap);return isNaN(g)?0:g;}
+  function proporcaoAgora(){var t=trilhosPx();return t.length>=2&&t[0]+t[1]>0?t[0]/(t[0]+t[1]):.65;}
+  function limites(){var t=trilhosPx(),tot=t.length>=2?t[0]+t[1]:0;if(tot<=MIN_MEIO+MIN_LADO)return [.5,.5];return [MIN_MEIO/tot,1-MIN_LADO/tot];}
+  function posDivisor(){if(!divisor||!colMeio)return;
+    if(corpoFicha.getAttribute('data-fb-colunas')!=='ambas'){return;}
+    var t=trilhosPx();if(t.length<2)return;
+    var pl=parseFloat(getComputedStyle(corpoFicha).paddingLeft)||0;
+    divisor.style.left=(pl+t[0]+gapPx()/2)+'px';
+    var p=Math.round(proporcaoAgora()*100),lm=limites();
+    divisor.setAttribute('aria-valuenow',String(p));divisor.setAttribute('aria-valuemin',String(Math.round(lm[0]*100)));divisor.setAttribute('aria-valuemax',String(Math.round(lm[1]*100)));
+    divisor.setAttribute('aria-valuetext','Processo com '+p+'% da largura');}
+  function mudarDiv(v,gravarJa){var lm=limites();v=Math.max(lm[0],Math.min(lm[1],v));aplicarDiv(v);if(gravarJa)gravarDiv(v);return v;}
+  function padraoDiv(){aplicarDiv(null);gravarDiv(null);}
+  function montarDivisor(){
+    var st=document.createElement('style');st.id='fichaDivisorCss';st.textContent=CSS_DIV;document.head.appendChild(st);
+    divisor=document.createElement('div');divisor.className='fb-divisor';divisor.setAttribute('role','separator');divisor.setAttribute('aria-orientation','vertical');
+    divisor.setAttribute('tabindex','0');divisor.setAttribute('aria-controls','processContentFrame');
+    divisor.setAttribute('aria-label','Divisória entre o Processo e o Painel lateral');
+    divisor.title='Arraste para ajustar a largura do Processo e do Painel lateral · duplo clique volta ao padrão';
+    divisor.innerHTML='<i aria-hidden="true"></i>';corpoFicha.appendChild(divisor);
+    var v=lerDiv();if(v!=null)aplicarDiv(v);
+    var raf=0,ultimoX=0;
+    divisor.addEventListener('pointerdown',function(ev){if(ev.button!==0)return;ev.preventDefault();
+      var r=corpoFicha.getBoundingClientRect(),pl=parseFloat(getComputedStyle(corpoFicha).paddingLeft)||0,pr=parseFloat(getComputedStyle(corpoFicha).paddingRight)||0;
+      arrasto={x0:r.left+pl,tot:r.width-pl-pr-gapPx(),g:gapPx()};try{divisor.setPointerCapture(ev.pointerId);}catch(e){}
+      divisor.classList.add('fb-div-on');});// a captura do ponteiro mantém o cursor e o preventDefault evita selecionar texto
+    divisor.addEventListener('pointermove',function(ev){if(!arrasto)return;ultimoX=ev.clientX;if(raf)return;
+      raf=requestAnimationFrame(function(){raf=0;if(!arrasto||arrasto.tot<=0)return;mudarDiv((ultimoX-arrasto.x0-arrasto.g/2)/arrasto.tot,false);});});
+    function soltar(){if(!arrasto)return;arrasto=null;if(raf){cancelAnimationFrame(raf);raf=0;}
+      divisor.classList.remove('fb-div-on');gravarDiv(proporcaoAgora());}
+    divisor.addEventListener('pointerup',soltar);divisor.addEventListener('pointercancel',soltar);divisor.addEventListener('lostpointercapture',soltar);
+    divisor.addEventListener('dblclick',function(ev){ev.preventDefault();padraoDiv();});
+    divisor.addEventListener('keydown',function(ev){var k=ev.key,passo=ev.shiftKey?.1:.02,v0=lerDiv()||proporcaoAgora(),lm=limites();
+      if(k==='ArrowLeft'||k==='ArrowDown'){ev.preventDefault();mudarDiv(v0-passo,true);}
+      else if(k==='ArrowRight'||k==='ArrowUp'){ev.preventDefault();mudarDiv(v0+passo,true);}
+      else if(k==='Home'){ev.preventDefault();mudarDiv(lm[0],true);}
+      else if(k==='End'){ev.preventDefault();mudarDiv(lm[1],true);}
+      else if(k==='Enter'){ev.preventDefault();padraoDiv();}});
+    // a mesma escolha vinda de outro aparelho (sagaSinc) ou de outra aba
+    global.addEventListener('saga-preferencias-chegaram',function(){aplicarDiv(lerDiv());});
+    global.addEventListener('storage',function(e){if(e.key===CHAVE_DIV)aplicarDiv(lerDiv());});
+    if(global.ResizeObserver)try{new ResizeObserver(function(){posDivisor();}).observe(corpoFicha);}catch(e){}
+    global.addEventListener('resize',posDivisor);
+  }
   function mudarColunas(c){if(P.colunas===c)return;P.colunas=c;gravar();aplicarColunas(true);}
 
   /* ---------- botão "Organizar a ficha" (02/12, proposta 1 escolhida pelo Dr. Victor) ----------
@@ -177,13 +297,13 @@
     corpoFicha=document.getElementById('processContentFrame');if(!corpoFicha)return;
     colMeio=corpoFicha.querySelector('.coluna-principal');colLado=corpoFicha.querySelector('.coluna-lateral');if(!colMeio||!colLado)return;
     BLOCOS.forEach(montar);
-    montarBarra();aplicarOrdem();aplicarColunas(false);
+    montarBarra();montarDivisor();aplicarOrdem();aplicarColunas(false);
     // links que pedem um bloco
     try{var f=new URLSearchParams(location.search).get('foco');var mapa={pagamentos:'pagamentos',andamentos:'andamentos',comentarios:'comentarios',tarefas:'tarefas',documentos:'pastas',relatorios:'pastas'};if(f&&mapa[f])abrir(mapa[f],false);}catch(e){}
     // scrollIntoView em algo de dentro de um bloco fechado (ex.: SagaPagamentos.rolar, SagaAndamentos.rolar): abre antes
     var orig=Element.prototype.scrollIntoView;
     if(!orig._fichaBlocos){var novo=function(){try{abrirOndeEsta(this);}catch(e){}return orig.apply(this,arguments);};novo._fichaBlocos=true;Element.prototype.scrollIntoView=novo;}
   }
-  global.SagaFichaBlocos={abrir:abrir,fechar:function(k){abrirFechar(k,false);},todos:todos,colunas:mudarColunas,organizar:organizar,BLOCOS:BLOCOS,sanfona:sanfona,sanfonaLigar:sanfonaLigar};
+  global.SagaFichaBlocos={divisaoPadrao:padraoDiv,abrir:abrir,fechar:function(k){abrirFechar(k,false);},todos:todos,colunas:mudarColunas,organizar:organizar,BLOCOS:BLOCOS,sanfona:sanfona,sanfonaLigar:sanfonaLigar};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })(window);
