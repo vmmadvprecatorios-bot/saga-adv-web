@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612251940',itens:[
+{d:'2026-12-25',versao:'202612252018',itens:[
   'Tela de entrada com movimento: com a senha certa, uma luz verde dá a volta no cartão, aparece o ✓ e a entrada no Ponto fica mais rápida. Com a senha errada, o cartão balança de leve, o campo fica vermelho e a mensagem continua dizendo o motivo. Quem desligou "Efeitos de movimento" entra sem animação.',
   'Barra de cima parada de verdade: a busca, o sino e os outros botões não andam mais para o lado ao trocar de tela. No Saga IA e no Manual, o botão da própria tela fica no lugar, apagado.',
   'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
