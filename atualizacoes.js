@@ -11,7 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252037',itens:[
+{d:'2026-12-25',versao:'202612252100',itens:[
+  'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',
+  'Intimações: ações numa linha, filtros do dia a dia na outra e o resto em "Mais filtros". Teses e oportunidades: as bases do administrador agora ficam no menu "Bases".',
+  'Gráficos sem nenhum dado ficam recolhidos sozinhos, e Minhas Tarefas vazia avisa e já oferece "+ Nova tarefa". No Financeiro e no Marketing, as abas subiram para logo abaixo do título.',
+  'Letras mais fáceis de ler: iniciais do usuário em todas as cores, dias do mês vizinho na Agenda, siglas dos tipos de ação e o aviso do Chat sem conversa aberta.',
   'Janelas arrumadas: em Nova tarefa, Novo compromisso, Novo processo e Pedir às agentes, os botões Cancelar e Salvar ficam sempre à vista, à direita.',
   'Os títulos dos campos e as setas dos menus ficaram iguais nas janelas, e as janelas seguem a cor do tema.',
   'Campos de hora: digite só os números (830 vira 08:30).',

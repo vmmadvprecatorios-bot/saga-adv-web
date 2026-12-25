@@ -1301,3 +1301,37 @@ html body :is(.st-trigger[aria-expanded="true"]>i,.se-botao[aria-expanded="true"
 html body .perfil-dd-btn svg{color:var(--text)}
 html body .st-par{row-gap:12px}
 html.saga-sem-movimento body :is(.chevron-dd,.seta-dropdown,.dropdown-tipo-seta,.select-custom-tf-seta),html.saga-sem-movimento body :is(.st-trigger>i,.se-botao>.se-seta)::before{transition:none}
+
+/* POLIMENTO, rodada 5 (25/12/2026, Dr. Victor): CABEÇALHOS, LISTAS VAZIAS, "LIMPAR FILTROS" E CONTRASTE.
+   1) Cabeçalho da tela: título e texto à esquerda usando a largura livre, ações à direita, na mesma linha. O Ponto fica com
+      o desenho que o Dr. Victor pediu em 11/12 (Atualizar junto do subtítulo). */
+html body .page-head:not(:has(>.page-head-linha)){display:flex;justify-content:space-between;align-items:flex-end}
+@media(max-width:760px){html body .page-head .head-actions{max-width:100%;flex-wrap:wrap}html body .si-linha.si-acoes{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior:auto contain;scrollbar-width:none}html body .si-acoes>*{flex:0 0 auto}}
+@media(min-width:761px){html body .page-head:not(:has(>.page-head-linha))>:is(div,.page-title-stack):first-child:not(:last-child){flex:1 1 320px;min-width:0}}
+html body .page-head p{max-width:130ch}
+html body .pg-cartao h3 a{font-family:Montserrat,Arial,sans-serif}
+/* 2) Lista vazia: um desenho só (texto centralizado, sem caixa tracejada nem itálico; o título em negrito, se houver) */
+html body :is(div,p,td):is(.vazio,.si-vazio,.cx-vazio,.sd-vazio,.wq-vazio,.vazio-geral,.estado-vazio-lista,.estado-vazio-eventos-dia,.tb-vazio,.coluna-vazia,.fa-vazio):where(:not(#calc *,.tit,.lista-busca *)){padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;font-style:normal;line-height:1.6}
+html body :is(div,p,td):is(.vazio,.si-vazio,.cx-vazio,.sd-vazio,.estado-vazio-eventos-dia,.tb-vazio):where(:not(#calc *,.tit,.panel)){border:0}
+/* coluna de quadro: a mesma cara, com menos altura */
+html body :is(.coluna-vazia,.kb-lista .vazio,.col .vazio,.fa-vazio){padding:14px 8px;font-size:11.5px}
+html body .si-quadro>.si-vazio{flex:1 1 100%}
+html body :is(.vazio,.si-vazio,.cx-vazio,.sd-vazio)>b{display:block;margin-bottom:4px;color:var(--text);font-size:14px;font-weight:600}
+html body :is(.vazio,.si-vazio,.cx-vazio)>button{margin-top:10px}
+/* 3) "Limpar filtros" é sempre um botão discreto, só com o nome */
+html body :is(.btn-limpar-filtros,.btn-limpar,.ag-f-limpar,.sp-limpar-tudo,.lt-limpar):not(#_a){display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px;padding:0 11px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--text)!important;font-size:11.5px;font-weight:400;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s cubic-bezier(.22,.78,.25,1)}
+html body :is(.btn-limpar-filtros,.btn-limpar,.ag-f-limpar,.sp-limpar-tudo,.lt-limpar):not(#_a):not(:disabled):hover{background:color-mix(in srgb,var(--text) 9%,transparent)}
+html body :is(.btn-limpar-filtros,.btn-limpar,.ag-f-limpar,.sp-limpar-tudo,.lt-limpar)[hidden]:not(#_a){display:none}
+@media(max-width:760px){html body :is(.btn-limpar-filtros,.btn-limpar,.ag-f-limpar,.sp-limpar-tudo,.lt-limpar):not(#_a){height:40px;min-height:40px}}
+/* 4) Contraste e escolhido em pílula (sigla do tipo de ação, abas da planilha, árvore e pastas de Modelos) */
+html body .st-sigla-selo{color:var(--text)}
+html body .pl-aba{border-radius:999px}
+html body #tbArvore .tb-no,html body #bibArvore .ba-no,html body .coluna-categorias .item-categoria-lateral{border-radius:999px;border:1px solid transparent}
+html body #tbArvore .tb-no.ativa,html body #bibArvore .ba-no.ativa,html body:not(.tb-modo-timbrados) .coluna-categorias .item-categoria-lateral.ativa{background:color-mix(in srgb,var(--gold) 18%,transparent);border-color:color-mix(in srgb,var(--gold) 65%,transparent);color:var(--text);font-weight:500}
+html body #tbArvore .tb-no :is(.tb-n,.tb-seta){opacity:1}
+/* 5) Iniciais na bolinha do usuário (barra de cima e menu da foto): letra branca ou escura, a que lê melhor em cada cor
+   (medido nas 74 cores, claro e escuro; mínimo 4,4 de contraste) */
+html:is([data-cor="grafite"],[data-cor="profundo"],[data-cor="ciano"],[data-cor="ambar"],[data-cor="novembro"]) body[data-theme="light"] #topbarSaga .avatar:not(#_a):not(#_b){color:#0B0F18!important}
+html:is([data-cor="ciano"],[data-cor="novembro"]) body[data-theme="dark"] #topbarSaga .avatar:not(#_a):not(#_b){color:#0B0F18!important}
+html:is([data-cor="rosa"],[data-cor="rubi"],[data-cor="carmim"],[data-cor="cereja"],[data-cor="bordo"],[data-cor="marsala"],[data-cor="rosaantigo"],[data-cor="pessego"],[data-cor="cobre"],[data-cor="terracota"],[data-cor="cafe"],[data-cor="areia"],[data-cor="ouro"],[data-cor="mel"],[data-cor="champanhe"],[data-cor="lima"],[data-cor="oliva"],[data-cor="pistache"],[data-cor="esmeralda"],[data-cor="salvia"],[data-cor="petroleo"],[data-cor="aco"],[data-cor="glacial"],[data-cor="agua"],[data-cor="eletrico"],[data-cor="lavanda"],[data-cor="vidro-lavanda"],[data-cor="ameixa"]) body[data-theme="dark"] #topbarSaga .avatar:not(#_a):not(#_b){color:#FFFFFF!important}
+html body #topbarSaga .avatar-pop-foto:not(#_a):not(#_b){background:color-mix(in srgb,var(--gold) 45%,#0B1220)!important;color:#FFFFFF!important}

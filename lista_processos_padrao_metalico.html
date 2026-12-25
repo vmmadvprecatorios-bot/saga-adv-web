@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252037"></script>
+<script src="saga_guard.js?v=202612252100"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -495,7 +495,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 /* Revisão de aparência 25/12 (Dr. Victor): "Área do direito / Tipo de ação" já ficam nas abas de cima da planilha (mesmo filtro, state.filtroArea/filtroTese); o menu repetido da barra sai da vista */
 #filtroAreasTeses{display:none!important;}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252037">
+<link rel="stylesheet" href="saga_tema.css?v=202612252100">
 </head>
 <body data-theme="dark">
 
@@ -755,20 +755,20 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612252037"></script>
-<script src="saga_paginacao.js?v=202612252037"></script>
-<script src="saga_teses.js?v=202612252037"></script>
-<script src="saga_etiquetas.js?v=202612252037"></script>
-<script src="saga_partes.js?v=202612252037"></script>
-<script src="saga_roscas.js?v=202612252037"></script>
-<script src="saga_paineis.js?v=202612252037"></script>
-<script src="saga_xlsx.js?v=202612252037"></script>
-<script src="saga_fichas.js?v=202612252037"></script>
-<script src="saga_origem.js?v=202612252037"></script>
-<script src="saga_planilha.js?v=202612252037"></script>
-<script src="saga_modo_planilha.js?v=202612252037"></script>
-<script src="saga_recursos.js?v=202612252037"></script>
-<script src="saga_tribunais.js?v=202612252037"></script>
+<script src="saga_ui.js?v=202612252100"></script>
+<script src="saga_paginacao.js?v=202612252100"></script>
+<script src="saga_teses.js?v=202612252100"></script>
+<script src="saga_etiquetas.js?v=202612252100"></script>
+<script src="saga_partes.js?v=202612252100"></script>
+<script src="saga_roscas.js?v=202612252100"></script>
+<script src="saga_paineis.js?v=202612252100"></script>
+<script src="saga_xlsx.js?v=202612252100"></script>
+<script src="saga_fichas.js?v=202612252100"></script>
+<script src="saga_origem.js?v=202612252100"></script>
+<script src="saga_planilha.js?v=202612252100"></script>
+<script src="saga_modo_planilha.js?v=202612252100"></script>
+<script src="saga_recursos.js?v=202612252100"></script>
+<script src="saga_tribunais.js?v=202612252100"></script>
 <script>
 // ============================================================
 // VMMADV - LISTA DE PROCESSOS - FASE 3 - Supabase Integration
@@ -1410,13 +1410,17 @@ function renderPainelAcomp(){
     aoMudar:function(){state.page=1;if(state.view==='kanban')renderKanban();else renderLista();}});
 }
 document.addEventListener('saga-graficos-mudou',function(){if(document.getElementById('graficosProcessos'))renderGraficosProcessos();});
+var graficosProcessosTeve=false,graficosProcessosAbertos=false;
 function renderGraficosProcessos(){
   renderPainelAcomp();
   var secao=document.querySelector('.pr-graficos-secao');secao.hidden=!state.permissoes.visualizar;if(secao.hidden)return;
   lerGraficosProcessos();
   var root=document.getElementById('graficosProcessos');
   var btn=document.getElementById('btnGraficosProcessos');
-  btn.textContent=graficosProcessosOcultos?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!graficosProcessosOcultos));root.hidden=graficosProcessosOcultos||!!state.erroGraficos;
+  // 25/12 (rodada 5): sem nenhum processo desde que a tela abriu, os gráficos ficam recolhidos sozinhos (a escolha da pessoa não muda)
+  if((state.baseProcessos||[]).length||state.erroGraficos)graficosProcessosTeve=true;
+  var fechado=graficosProcessosOcultos||(!graficosProcessosTeve&&!graficosProcessosAbertos);
+  btn.textContent=fechado?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!fechado));root.hidden=fechado||!!state.erroGraficos;
   var aviso=document.getElementById('erroGraficosProcessos'),ocultarAviso=graficosProcessosOcultos||!state.erroGraficos;
   if((aviso._recolhendo ? aviso.inert : aviso.hidden)!==ocultarAviso){
     aviso.inert=ocultarAviso;
@@ -1475,7 +1479,10 @@ function aplicarFatiaProcesso(chave,valor){
   }
   aplicarFiltros();
 }
-document.getElementById('btnGraficosProcessos').addEventListener('click',function(){lerGraficosProcessos();graficosProcessosOcultos=!graficosProcessosOcultos;try{localStorage.setItem(chaveGraficosProcessos(),graficosProcessosOcultos?'1':'0');}catch(e){}var raiz=document.getElementById('graficosProcessos');if(graficosProcessosOcultos&&!state.erroGraficos){this.textContent='Mostrar gráficos';this.setAttribute('aria-expanded','false');window.sagaRecolher(raiz,true);}else{renderGraficosProcessos();if(!state.erroGraficos)window.sagaRecolher(raiz,false);}});
+document.getElementById('btnGraficosProcessos').addEventListener('click',function(){lerGraficosProcessos();
+  if(!graficosProcessosTeve){var abrir=this.getAttribute('aria-expanded')!=='true',rz=document.getElementById('graficosProcessos');graficosProcessosAbertos=abrir;if(abrir&&!graficosProcessosOcultos){renderGraficosProcessos();window.sagaRecolher(rz,false);return;}
+    if(!abrir){this.textContent='Mostrar gráficos';this.setAttribute('aria-expanded','false');window.sagaRecolher(rz,true);return;}}
+  graficosProcessosOcultos=!graficosProcessosOcultos;try{localStorage.setItem(chaveGraficosProcessos(),graficosProcessosOcultos?'1':'0');}catch(e){}var raiz=document.getElementById('graficosProcessos');if(graficosProcessosOcultos&&!state.erroGraficos){this.textContent='Mostrar gráficos';this.setAttribute('aria-expanded','false');window.sagaRecolher(raiz,true);}else{renderGraficosProcessos();if(!state.erroGraficos)window.sagaRecolher(raiz,false);}});
 document.getElementById('graficosProcessos').addEventListener('click',function(e){var b=e.target.closest('[data-graf]:not(html)');if(b)aplicarFatiaProcesso(b.dataset.graf,b.dataset.v);});
 document.getElementById('graficosProcessos').addEventListener('keydown',function(e){var b=e.target.closest('circle[data-graf]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();aplicarFatiaProcesso(b.dataset.graf,b.dataset.v);}});
 
@@ -2525,6 +2532,6 @@ document.addEventListener('saga-atualizar',function(){
   showToast('Informações atualizadas.','success');
 });
 </script>
-<script src="saga_busca_processos.js?v=202612252037"></script>
+<script src="saga_busca_processos.js?v=202612252100"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252037"></script>
+<script src="saga_guard.js?v=202612252100"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -46,7 +46,15 @@ html[data-cor="grafite"] body[data-theme="dark"] .btn-ouro,html[data-cor="grafit
 .abas{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--border-soft);border-radius:12px;background:var(--panel);flex-wrap:wrap}
 .pill{height:34px;padding:0 14px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);transition:background .22s cubic-bezier(.22,.78,.25,1),color .22s;white-space:nowrap}
 .pill.active{background:var(--gold);color:#fff}.pill b{margin-left:6px;opacity:.85}
-.linha-abas{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.menu-bases{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:210px;padding:6px;border:1px solid var(--border);border-radius:14px;background:var(--panel-solid);box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px;visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .22s cubic-bezier(.22,.78,.25,1),transform .22s cubic-bezier(.22,.78,.25,1),visibility 0s .22s}
+.menu-bases.aberto{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+html.saga-sem-movimento .menu-bases{transition:none}
+.base-op{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid transparent;font-size:12px;text-align:left;white-space:nowrap;color:var(--text)}
+.base-op[hidden]{display:none}.base-op:hover,.base-op:focus-visible{background:color-mix(in srgb,var(--text) 9%,transparent)}
+.base-op.active{background:color-mix(in srgb,var(--gold) 18%,transparent);border-color:color-mix(in srgb,var(--gold) 65%,transparent);font-weight:500}
+.bases-seta{display:inline-block;width:5px;height:5px;margin:0 2px 3px 8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg)}
+@media(max-width:760px){.linha-abas #abas{max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.linha-abas #abas .pill{flex:0 0 auto}.base-op{min-height:40px}}
+.linha-abas{position:relative;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 /* modos de ver */
 .vis{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border-soft);border-radius:11px;background:var(--panel)}
 .vis button{height:30px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px;transition:background .22s cubic-bezier(.22,.78,.25,1),color .22s}
@@ -259,7 +267,7 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
 .opc-linha{display:flex;align-items:center;gap:8px;margin-bottom:6px}.opc-linha input[type=text]{flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--border-soft);background:var(--panel);padding:0 9px;font-size:12px}.opc-linha input[type=color]{width:32px;height:30px;border:1px solid var(--border-soft);border-radius:7px;background:none;padding:0}
 @media(max-width:860px){.content{padding:18px 14px 34px}.page-head h1{font-size:27px}.atu-grade{grid-template-columns:1fr}.teses-lista{position:static;flex-direction:row;overflow-x:auto;max-height:none}.teses-tit{display:none}.tese-item{flex:0 0 auto}.grade2,.grade3,.blocos,.agenda{grid-template-columns:1fr}.vis button span{display:none}.rad{grid-template-columns:1fr}.rad .acoes{justify-content:flex-start}}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252037">
+<link rel="stylesheet" href="saga_tema.css?v=202612252100">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -279,13 +287,17 @@ table.tab select.cel:hover,table.tab select.cel:focus{border-color:var(--border-
       <button class="pill active" type="button" data-aba="atualizacoes">Atualizações de teses<b id="qtdNovas" hidden></b></button>
       <button class="pill" type="button" data-aba="prateleira">Prateleira de produtos</button>
       <button class="pill" type="button" data-aba="radar">Radar de oportunidades<b id="qtdRadar" hidden></b></button>
-      <button class="pill" type="button" data-aba="base" id="abaBase" hidden title="Só o administrador geral">Base de dados</button>
-      <button class="pill" type="button" data-aba="listagem" id="abaListagemAl" hidden title="Só o administrador geral">Listagem de Alagoas</button>
-      <button class="pill" type="button" data-aba="mapa" id="abaMapa" hidden title="Só o administrador geral">Mapa dos servidores</button>
-      <button class="pill" type="button" data-aba="base-unica" id="abaBaseUnica" hidden title="Só o administrador geral">Base única</button>
-      <button class="pill" type="button" data-aba="servidores_al" id="abaServidoresAl" hidden title="Só o administrador geral">Servidores AL e Maceió</button>
-      <button class="pill" type="button" data-aba="medicos" id="abaMedicos" hidden title="Só o administrador geral">Médicos</button>
-      <button class="pill" type="button" data-aba="devedores" id="abaDevedores" hidden title="Só o administrador geral">Devedores/PGFN</button>
+      <button class="pill" type="button" id="btnBases" aria-haspopup="menu" aria-expanded="false" aria-controls="menuBases" hidden><span>Bases</span><i class="bases-seta" aria-hidden="true"></i></button>
+    </div>
+    <!-- 25/12 (polimento, rodada 5): as bases do administrador num menu só; visibility (não display) para a aba lembrada voltar sozinha -->
+    <div class="menu-bases" id="menuBases" role="menu" aria-label="Bases">
+      <button class="base-op" type="button" role="menuitem" data-aba="base" id="abaBase" hidden title="Só o administrador geral">Base de dados</button>
+      <button class="base-op" type="button" role="menuitem" data-aba="listagem" id="abaListagemAl" hidden title="Só o administrador geral">Listagem de Alagoas</button>
+      <button class="base-op" type="button" role="menuitem" data-aba="mapa" id="abaMapa" hidden title="Só o administrador geral">Mapa dos servidores</button>
+      <button class="base-op" type="button" role="menuitem" data-aba="base-unica" id="abaBaseUnica" hidden title="Só o administrador geral">Base única</button>
+      <button class="base-op" type="button" role="menuitem" data-aba="servidores_al" id="abaServidoresAl" hidden title="Só o administrador geral">Servidores AL e Maceió</button>
+      <button class="base-op" type="button" role="menuitem" data-aba="medicos" id="abaMedicos" hidden title="Só o administrador geral">Médicos</button>
+      <button class="base-op" type="button" role="menuitem" data-aba="devedores" id="abaDevedores" hidden title="Só o administrador geral">Devedores/PGFN</button>
     </div>
     <div class="vis" id="visoes" role="group" aria-label="Modo de visualização"></div>
   </div>
@@ -345,19 +357,19 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612252037"></script>
-<script src="saga_paginacao.js?v=202612252037"></script>
-<script src="saga_menu_varios.js?v=202612252037"></script>
-<script src="saga_texto.js?v=202612252037"></script>
-<script src="saga_teses_base.js?v=202612252037"></script>
-<script src="saga_listagem_al.js?v=202612252037"></script>
-<script src="saga_servidores_datas.js?v=202612252037"></script>
-<script src="saga_mapa_servidores.js?v=202612252037"></script>
-<script src="saga_servidores_base.js?v=202612252037"></script>
-<script src="saga_servidores_al.js?v=202612252037"></script>
-<script src="saga_bases_publicas.js?v=202612252037"></script>
-<script src="saga_base_medicos.js?v=202612252037"></script>
-<script src="saga_base_devedores.js?v=202612252037"></script>
+<script src="saga_ui.js?v=202612252100"></script>
+<script src="saga_paginacao.js?v=202612252100"></script>
+<script src="saga_menu_varios.js?v=202612252100"></script>
+<script src="saga_texto.js?v=202612252100"></script>
+<script src="saga_teses_base.js?v=202612252100"></script>
+<script src="saga_listagem_al.js?v=202612252100"></script>
+<script src="saga_servidores_datas.js?v=202612252100"></script>
+<script src="saga_mapa_servidores.js?v=202612252100"></script>
+<script src="saga_servidores_base.js?v=202612252100"></script>
+<script src="saga_servidores_al.js?v=202612252100"></script>
+<script src="saga_bases_publicas.js?v=202612252100"></script>
+<script src="saga_base_medicos.js?v=202612252100"></script>
+<script src="saga_base_devedores.js?v=202612252100"></script>
 <script>
 /* =====================================================================
    SAGA · Teses e oportunidades (blocos 110 e 111)
@@ -1232,8 +1244,27 @@ function ligarKanban(box,attrCol,aoSoltar){
 }
 
 /* ---------- eventos ---------- */
+// 25/12 (rodada 5): botão "Bases" (só aparece quando alguma base está liberada para a pessoa)
+function pintarBases(){
+  var bt=$('btnBases'),ativa=$('menuBases').querySelector('.base-op.active');
+  bt.hidden=!$('menuBases').querySelector('.base-op:not([hidden])');
+  bt.classList.toggle('active',!!ativa);bt.querySelector('span').textContent=ativa?'Bases: '+ativa.textContent:'Bases';
+}
+function abrirBases(abrir){
+  var m=$('menuBases'),bt=$('btnBases'),faixa=$('abas');
+  if(abrir){var x=faixa.offsetLeft+bt.offsetLeft-(bt.offsetParent===faixa?0:faixa.offsetLeft)-faixa.scrollLeft;m.style.left=Math.max(0,Math.min(x,m.parentNode.clientWidth-m.offsetWidth))+'px';}
+  m.classList.toggle('aberto',abrir);bt.setAttribute('aria-expanded',String(abrir));
+}
+function ligarBases(){
+  new MutationObserver(pintarBases).observe($('menuBases'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+  $('btnBases').addEventListener('click',function(){abrirBases(!$('menuBases').classList.contains('aberto'));});
+  $('menuBases').addEventListener('click',function(e){var b=e.target.closest('[data-aba]');if(b){abrirBases(false);trocarAba(b.dataset.aba);}});
+  document.addEventListener('click',function(e){if(!e.target.closest('#menuBases,#btnBases'))abrirBases(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('menuBases').classList.contains('aberto')){abrirBases(false);$('btnBases').focus();}});
+}
 function trocarAba(a){
-  T.aba=a;document.querySelectorAll('#abas [data-aba]').forEach(function(b){b.classList.toggle('active',b.dataset.aba===a);});
+  T.aba=a;document.querySelectorAll('#abas [data-aba],#menuBases [data-aba]').forEach(function(b){b.classList.toggle('active',b.dataset.aba===a);});
+  pintarBases();
   document.querySelectorAll('.aba-pane').forEach(function(p){p.classList.toggle('ativo',p.id==='aba-'+a);});
   try{var u=new URL(location.href);u.searchParams.set('aba',a);u.searchParams.delete('post');history.replaceState(history.state,'',u);}catch(e){}
   desenharBotoes();desenharVisoes();
@@ -1255,6 +1286,7 @@ function ligar(){
     e.preventDefault();var m=a.closest('.mo');if(m)fechar(m.id);irPara(a.getAttribute('href'));
   },true);
   $('abas').addEventListener('click',function(e){var b=e.target.closest('[data-aba]');if(b)trocarAba(b.dataset.aba);});
+  ligarBases();
   $('visoes').addEventListener('click',function(e){var b=e.target.closest('[data-vis]');if(!b)return;T.vis[T.aba]=b.dataset.vis;guardarVis();desenharVisoes();if(T.aba==='atualizacoes')desenharAtu();else if(T.aba==='prateleira')desenharProdutos();else desenharRadar();});
   // ordenar tabelas
   document.addEventListener('click',function(e){var th=e.target.closest('th[data-ord]');if(!th||th.dataset.col==='x'||th.dataset.col==='etq')return;var k=th.dataset.ord,o=T.ordem[k];T.ordem[k]={col:th.dataset.col,desc:o&&o.col===th.dataset.col?!o.desc:false};if(k==='atu')desenharAtu();else if(k==='prod')desenharProdutos();else desenharRadar();});
@@ -1346,6 +1378,6 @@ async function init(){
 carregandoTeses();
 init().catch(function(e){ABAS_TESES.forEach(function(a){sagaSituacao.erro($('aba-'+a[0]),{titulo:'Não foi possível abrir Teses e oportunidades',erro:e,tentar:function(){return window.sagaRecarregar();}});});});
 </script>
-<script src="saga_tribunais.js?v=202612252037"></script>
+<script src="saga_tribunais.js?v=202612252100"></script>
 </body>
 </html>

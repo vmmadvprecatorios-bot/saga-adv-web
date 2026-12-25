@@ -51,10 +51,16 @@ html[data-graf-rosca="premium"] .sr-rosca .sr-fatia:hover,html[data-graf-rosca="
     var btn=root.querySelector('.sr-toggle'),painel=root.querySelector('.sr-graficos');
     if(op.semBarra){ocultos=false;root.querySelector('.sr-graficos-barra').style.display='none';}
     painel.id=root.id+'-painel';painel.setAttribute('aria-label',op.rotulo||'Gráficos');btn.setAttribute('aria-controls',painel.id);
+    // 25/12 (polimento, rodada 5): sem nenhum dado desde que a tela abriu, os gráficos ficam recolhidos sozinhos; a escolha da
+    // pessoa não muda. Depois que houve dado, um filtro que zera tudo não recolhe (dá para clicar na fatia e tirar o filtro).
+    var teve=!!op.semBarra,abertoVazio=false;
+    function fechado(){return ocultos||(!teve&&!abertoVazio);}
     function atualizar(lista,animar){
-      grupos=lista;root.hidden=!grupos.length;btn.textContent=ocultos?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!ocultos));
-      if(animar&&window.sagaRecolher){if(ocultos){window.sagaRecolher(painel,true);return;}painel.hidden=false;}else painel.hidden=ocultos;
-      if(ocultos)return;
+      grupos=lista;root.hidden=!grupos.length;
+      if(grupos.some(function(g){return valor(g.total)||g.itens.some(function(x){return valor(x.valor)!==0;});}))teve=true;
+      var fech=fechado();btn.textContent=fech?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!fech));
+      if(animar&&window.sagaRecolher){if(fech){window.sagaRecolher(painel,true);return;}painel.hidden=false;}else painel.hidden=fech;
+      if(fech)return;
       painel.dataset.colunas=String(Math.min(4,grupos.length));
       painel.style.setProperty('--sr-colunas',String(Math.max(1,Math.min(4,grupos.length))));
       var ids=new Set(),circ=2*Math.PI*40;
@@ -109,8 +115,11 @@ html[data-graf-rosca="premium"] .sr-rosca .sr-fatia:hover,html[data-graf-rosca="
       if(g.escolher)g.escolher(item);
       else{selecionados.set(gid,selecionados.get(gid)===id?null:id);atualizar(grupos);}
     }
-    document.addEventListener('saga-graficos-mudou',function(){if(grupos.length&&!ocultos)atualizar(grupos);});
-    btn.onclick=function(){ocultos=!ocultos;try{localStorage.setItem(op.chave,ocultos?'1':'0');}catch(e){}atualizar(grupos,true);if(!ocultos&&window.sagaRecolher)window.sagaRecolher(painel,false);};
+    document.addEventListener('saga-graficos-mudou',function(){if(grupos.length&&!fechado())atualizar(grupos);});
+    btn.onclick=function(){
+      var fechar=!fechado();abertoVazio=!fechar;
+      if(teve||(!fechar&&ocultos)){ocultos=fechar;try{localStorage.setItem(op.chave,ocultos?'1':'0');}catch(e){}}
+      atualizar(grupos,true);if(!fechar&&window.sagaRecolher)window.sagaRecolher(painel,false);};
     painel.onclick=function(e){var b=e.target.closest('[data-graf]:not(html)');if(b)escolher(b.dataset.graf,b.dataset.v);};
     painel.onkeydown=function(e){var b=e.target.closest('circle[data-graf]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();escolher(b.dataset.graf,b.dataset.v);}};
     return {atualizar:atualizar};

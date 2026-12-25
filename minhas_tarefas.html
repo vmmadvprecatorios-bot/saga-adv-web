@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252037"></script>
+<script src="saga_guard.js?v=202612252100"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -1914,7 +1914,7 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
 html.saga-sem-movimento .tf-mais-seta{transition:none}
 .tf-mais[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252037">
+<link rel="stylesheet" href="saga_tema.css?v=202612252100">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */
 try{if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add('saga-embed');}}catch(e){}</script>
 <style>
@@ -2066,7 +2066,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           Mais filtros<span class="badge-contagem-filtros" id="badgeContagemFiltros" style="display:none;">0</span>
         </button>
-        <span class="btn-limpar-filtros" id="btnLimparFiltrosTarefas" style="font-size:11px; color:var(--gold); cursor:pointer; text-decoration:underline; text-decoration-style:dotted;">Limpar filtros</span>
+        <button type="button" class="btn-limpar-filtros" id="btnLimparFiltrosTarefas">Limpar filtros</button>
       </div>
 
       <div class="painel-filtros-expandido" id="painelFiltrosExpandido" hidden>
@@ -2162,6 +2162,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <!-- ===== VISAO KANBAN ===== -->
     <div id="visaoKanban">
       <div class="linha-colunas-ocultas" id="linhaColunasOcultas" hidden></div>
+      <div class="vazio" id="tarefasVazio" style="margin-bottom:14px" hidden></div>
       <div class="kanban-wrapper" id="kanbanWrapper"></div>
     </div>
 
@@ -2473,14 +2474,14 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612252037"></script>
-<script src="saga_paginacao.js?v=202612252037"></script>
-<script src="saga_passo.js?v=202612252037"></script>
-<script src="saga_etiquetas.js?v=202612252037"></script>
-<script src="saga_mencoes.js?v=202612252037"></script>
-<script src="saga_prazos.js?v=202612252037"></script>
-<script src="saga_texto.js?v=202612252037"></script>
-<script src="saga_tribunais.js?v=202612252037"></script>
+<script src="saga_ui.js?v=202612252100"></script>
+<script src="saga_paginacao.js?v=202612252100"></script>
+<script src="saga_passo.js?v=202612252100"></script>
+<script src="saga_etiquetas.js?v=202612252100"></script>
+<script src="saga_mencoes.js?v=202612252100"></script>
+<script src="saga_prazos.js?v=202612252100"></script>
+<script src="saga_texto.js?v=202612252100"></script>
+<script src="saga_tribunais.js?v=202612252100"></script>
 <script>
 /* =====================================================================
    SISTEMA VMMADV - MINHAS TAREFAS
@@ -3553,11 +3554,15 @@ function contarRoscaTarefa(el,alvo){
 }
 // 19/11: acabamento dos gráficos (Preferências) mudou: redesenha as roscas
 document.addEventListener('saga-graficos-mudou',function(){if(!graficosTarefasOcultos&&document.getElementById('graficosTarefas'))renderGraficosTarefas();});
+var graficosTarefasTeve=false,graficosTarefasAbertos=false;
 function renderGraficosTarefas(){
   var root=document.getElementById('graficosTarefas');
   var btn=document.getElementById('btnGraficosTarefas');
-  btn.textContent=graficosTarefasOcultos?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!graficosTarefasOcultos));root.hidden=graficosTarefasOcultos;
-  if(graficosTarefasOcultos)return;
+  // 25/12 (rodada 5): sem nenhum dado, os gráficos ficam recolhidos sozinhos (a escolha da pessoa não muda)
+  if(dadosGraficosTarefas().some(function(g){return g.itens.some(function(x){return x.n>0;});}))graficosTarefasTeve=true;
+  var fechado=graficosTarefasOcultos||(!graficosTarefasTeve&&!graficosTarefasAbertos);
+  btn.textContent=fechado?'Mostrar gráficos':'Ocultar gráficos';btn.setAttribute('aria-expanded',String(!fechado));root.hidden=fechado;
+  if(fechado)return;
   var circ=2*Math.PI*40;
   dadosGraficosTarefas().forEach(function(g){
     gruposRoscasTarefas[g.k]=g.itens;
@@ -3617,7 +3622,10 @@ function aplicarFatiaTarefa(chave,valor){
   }
   paginaAtualLista=1;aplicarFiltrosERenderizar();
 }
-document.getElementById('btnGraficosTarefas').addEventListener('click',function(){graficosTarefasOcultos=!graficosTarefasOcultos;try{localStorage.setItem('saga-tarefas-graficos-ocultos',graficosTarefasOcultos?'1':'0');}catch(e){}var raiz=document.getElementById('graficosTarefas');if(graficosTarefasOcultos){this.textContent='Mostrar gráficos';this.setAttribute('aria-expanded','false');window.sagaRecolher(raiz,true);}else{renderGraficosTarefas();window.sagaRecolher(raiz,false);}});
+document.getElementById('btnGraficosTarefas').addEventListener('click',function(){
+  if(!graficosTarefasTeve){var abrir=this.getAttribute('aria-expanded')!=='true';graficosTarefasAbertos=abrir;if(abrir&&!graficosTarefasOcultos){renderGraficosTarefas();window.sagaRecolher(document.getElementById('graficosTarefas'),false);return;}
+    if(!abrir){this.textContent='Mostrar gráficos';this.setAttribute('aria-expanded','false');window.sagaRecolher(document.getElementById('graficosTarefas'),true);return;}}
+  graficosTarefasOcultos=!graficosTarefasOcultos;try{localStorage.setItem('saga-tarefas-graficos-ocultos',graficosTarefasOcultos?'1':'0');}catch(e){}var raiz=document.getElementById('graficosTarefas');if(graficosTarefasOcultos){this.textContent='Mostrar gráficos';this.setAttribute('aria-expanded','false');window.sagaRecolher(raiz,true);}else{renderGraficosTarefas();window.sagaRecolher(raiz,false);}});
 document.getElementById('graficosTarefas').addEventListener('click',function(e){var b=e.target.closest('[data-graf]:not(html)');if(b)aplicarFatiaTarefa(b.dataset.graf,b.dataset.v);});
 document.getElementById('graficosTarefas').addEventListener('keydown',function(e){var b=e.target.closest('circle[data-graf]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();aplicarFatiaTarefa(b.dataset.graf,b.dataset.v);}});
 
@@ -3685,6 +3693,20 @@ function atualizarBotaoImpulso(){
   b.hidden = !n && !on;
 }
 
+// 25/12 (polimento, rodada 5): quadro sem nenhuma tarefa diz isso e oferece o próximo passo
+function pintarQuadroVazio(n){
+  var el = document.getElementById('tarefasVazio'), tem = window.SAGA_TASKS.length > 0;
+  el.hidden = n > 0;
+  if(n > 0) return;
+  el.innerHTML = tem
+    ? '<b>Nenhuma tarefa com esses filtros</b><button type="button" class="btn-limpar-filtros" data-vazio="limpar">Limpar filtros</button>'
+    : '<b>Nenhuma tarefa por aqui</b>As tarefas criadas para você aparecem neste quadro.<br><button type="button" class="btn-primario" data-vazio="nova">+ Nova tarefa</button>';
+}
+document.getElementById('tarefasVazio').addEventListener('click', function(e){
+  var b = e.target.closest('[data-vazio]'); if(!b) return;
+  document.getElementById(b.dataset.vazio === 'nova' ? 'btnNovaTarefa' : 'btnLimparFiltrosTarefas').click();
+});
+
 function aplicarFiltrosERenderizar(){
   renderizarChipsFiltros();
   atualizarBotaoImpulso();
@@ -3695,6 +3717,7 @@ function aplicarFiltrosERenderizar(){
   // conclusão refazia o quadro, a tabela, a lista agrupada (todas as tarefas), os gráficos e o calendário, mesmo
   // escondidos. O que está escondido fica marcado e é desenhado ao aparecer (trocarVisaoTarefas, Tabela/Agrupada, resumo).
   tarefasFiltradasAtuais = filtradas;
+  pintarQuadroVazio(filtradas.length);
   visoesPendentes = { kanban:true, tabela:true, agrupada:true, resumo:true };
   desenharVisoesPendentes();
   atualizarKpisTarefas();

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252037"></script>
+<script src="saga_guard.js?v=202612252100"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -152,7 +152,7 @@
   .item-legenda{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;padding:4px 9px;border-radius:8px;transition:background .15s;position:relative;}
   .item-legenda:hover{background:var(--panel);}
   .pontinho-legenda{width:8px;height:8px;border-radius:50%;flex:0 0 auto;}
-  .btn-add-legenda{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gold-light);cursor:pointer;padding:4px 9px;border-radius:8px;border:1px dashed var(--border-soft);}
+  .btn-add-legenda{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text);cursor:pointer;padding:4px 9px;border-radius:8px;border:1px dashed var(--border-soft);}
   .btn-add-legenda:hover{background:color-mix(in srgb,var(--gold) 8%,transparent);}
   .item-legenda-tarefas{pointer-events:none;}
 
@@ -184,7 +184,8 @@
   .grade-mes{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(105px,1fr);flex:1;}
   .celula-dia{border-right:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);padding:7px;position:relative;cursor:pointer;transition:background .15s;display:flex;flex-direction:column;}
   .celula-dia:hover{background:color-mix(in srgb,var(--gold) 5%,transparent);}
-  .celula-dia.outro-mes{opacity:.28;}
+  .celula-dia.outro-mes .numero-dia{color:var(--muted);font-weight:400;}
+  .celula-dia.outro-mes{background:color-mix(in srgb,var(--text) 3%,transparent);}
   .celula-dia.hoje{background:color-mix(in srgb,var(--gold) 7%,transparent);}
   .celula-dia.hoje .numero-dia{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--navy-1);}
   .numero-dia{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text);margin-bottom:4px;flex:0 0 auto;}
@@ -429,7 +430,7 @@
   .aviso-serie[hidden]{display:none;}
 .aviso-tarefa-escr{margin:4px 0 10px;padding:8px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--text);font-size:12.5px;line-height:1.45}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252037">
+<link rel="stylesheet" href="saga_tema.css?v=202612252100">
 </head>
 <body data-theme="dark">
 
@@ -684,10 +685,10 @@
 <div id="toast-container"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612252037"></script>
-<script src="saga_roscas.js?v=202612252037"></script>
-<script src="saga_texto.js?v=202612252037"></script>
-<script src="saga_atendimentos.js?v=202612252037"></script>
+<script src="saga_ui.js?v=202612252100"></script>
+<script src="saga_roscas.js?v=202612252100"></script>
+<script src="saga_texto.js?v=202612252100"></script>
+<script src="saga_atendimentos.js?v=202612252100"></script>
 <script>
 // ================================================================
 // VMMADV - Calendario Conectado ao Supabase
@@ -2484,8 +2485,8 @@ atualizarPeriodoTexto();
 })();
 </script>
 <!-- agenda no celular (21/11, ideia 5 do check-up; blocos 357/358; função agenda-ics) -->
-<script src="saga_agenda_celular.js?v=202612252037"></script>
-<script src="saga_agenda_filtros.js?v=202612252037"></script>
+<script src="saga_agenda_celular.js?v=202612252100"></script>
+<script src="saga_agenda_filtros.js?v=202612252100"></script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}
 function ini(){ap(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(ap);});}).observe(document.body,{childList:true,subtree:true});}

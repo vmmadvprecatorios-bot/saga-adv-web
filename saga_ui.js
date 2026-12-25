@@ -398,7 +398,7 @@
       '#topbarSaga .vmm-mono{height:21px !important;width:auto !important;aspect-ratio:2460/960;flex:0 0 auto !important;display:block !important;overflow:visible !important;}'+
       '#topbarSaga .vmm-mono path{fill:currentColor;}'+
       '#topbarSaga .brand-txt{display:flex !important;flex-direction:column !important;gap:3px !important;padding-left:11px !important;border-left:1px solid color-mix(in srgb,currentColor 30%,transparent) !important;font-size:17px !important;letter-spacing:.3px !important;}'+
-      '#topbarSaga .brand-txt b{font-family:Montserrat,Arial,sans-serif !important;font-size:7.5px !important;font-weight:600 !important;letter-spacing:3.4px !important;}'+
+      '#topbarSaga .brand-txt b{font-family:Montserrat,Arial,sans-serif !important;font-size:8.5px !important;font-weight:600 !important;letter-spacing:2.65px !important;}'+
       '@media(max-width:760px){#topbarSaga .brand-txt{display:none !important;}#topbarSaga .vmm-mono{height:19px !important;}}'+
       '#hamburger{display:flex !important;flex-direction:column !important;width:32px !important;height:32px !important;align-items:center !important;justify-content:center !important;gap:4px !important;padding:0 !important;margin-right:0 !important;border-radius:8px !important;background:none !important;border:none !important;}'+
       '#hamburger span{display:block !important;width:18px !important;height:2px !important;min-height:2px !important;flex-shrink:0 !important;background:var(--gold) !important;margin:0 !important;border-radius:2px !important;transition:transform .25s ease,opacity .2s ease !important;}'+
@@ -523,7 +523,7 @@
       '#sidebarSaga .nav-section[data-grupo]:hover{opacity:1 !important;filter:brightness(1.25);}'+
       '#sidebarSaga .nav-section[data-grupo]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;}'+
       // menu recolhido no computador (14/11, Dr. Victor): os grupos também abrem e fecham (a mesma escolha do menu aberto, saga-menu-grupos)
-      '#sidebarSaga .nav-section,#sidebarSaga .nav-secao{font-size:10px !important;letter-spacing:1.6px !important;color:#9aa6b8 !important;text-transform:uppercase !important;font-weight:600 !important;padding:17px 22px 7px !important;opacity:1 !important;}'+
+      '#sidebarSaga .nav-section,#sidebarSaga .nav-secao{font-size:10.5px !important;letter-spacing:1.25px !important;color:#9aa6b8 !important;text-transform:uppercase !important;font-weight:600 !important;padding:17px 22px 7px !important;opacity:1 !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-section,[data-theme="light"] #sidebarSaga .nav-secao{color:#5b6880 !important;}'+
       '#sidebarSaga .nav-item{white-space:nowrap !important;}'+ // nome sempre numa linha só (12/11, Dr. Victor)
       '#sidebarSaga .nav-item{display:flex !important;align-items:center !important;gap:11px !important;padding:11px 16px 11px 22px !important;font-size:13px !important;color:#d5dbe4 !important;font-weight:500 !important;cursor:pointer !important;border-left:3px solid transparent !important;background:transparent !important;transition:all .2s !important;}'+
