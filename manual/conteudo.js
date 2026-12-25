@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.74",
+  versao: "3.75",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.75", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: pelo **SAGA no Claude** (ferramenta contrato_da_ficha), o Claude diz o que falta na ficha para o contrato e manda o link que abre a janela **Gerar contrato** já pronta; o contrato continua sendo gerado e conferido na tela." },
     { versao: "3.74", data: "25/12/2026", mudou: "Modelos > **Cálculos**: duas **calculadoras tributárias** no alto da tela, **Simples Nacional** (DAS do mês, Fator R e tabelas de 2027) e **CBS e IBS** (2027, comparação com o PIS e a Cofins e a transição até 2033). O que for digitado não é gravado. Print novo." },
     { versao: "3.73", data: "25/12/2026", mudou: "Cartas: texto próprio para **herdeiros** de cliente falecido (Modelos de carta > **Para quem vai a carta**) e pedidos de busca semanais para localizar os herdeiros." },
     { versao: "3.72", data: "24/12/2026", mudou: "Cartas: **Enviar carta** pela ficha (um endereço por vez, por tese), **Imprimir 50**, Em produção, Deixei nos Correios, retorno da carta e **Números e contatos** com rodízio. Print novo." },
@@ -771,7 +772,7 @@ window.SAGA_MANUAL = {
             "Escolha o **Formato**: Word (para ajustar o texto), PDF (pronto para mandar ao cliente) ou os dois.", "Clique em [[Gerar o pacote]]. O arquivo é baixado e, com a caixinha marcada, guardado em **Documentos processuais > tese** do cliente, com uma linha no Registro de atividades."
           ],
           marcas: ["O que faltar na ficha sai destacado em amarelo, para completar antes de mandar ao cliente: nesse caso gere em Word, complete e depois salve em PDF.", "Local e data: \"Maceió/AL\" e a data de hoje, ou em branco para preencher à mão.", "PDF só aparece quando o papel timbrado escolhido tem o fundo em PDF guardado no SAGA; se não tiver, o motivo aparece ao lado do campo."],
-          dicas: ["Os textos do contrato (cláusulas, formas de pagamento, poderes da procuração e o tipo de ação padrão de cada tese) só o administrador muda, em [[Textos do contrato]], dentro da mesma janela. Cada salvar vira uma versão nova.", "A declaração de ciência da ANCREF fica de fora do pacote até o texto dela ser guardado."]
+          dicas: ["Os textos do contrato (cláusulas, formas de pagamento, poderes da procuração e o tipo de ação padrão de cada tese) só o administrador muda, em [[Textos do contrato]], dentro da mesma janela. Cada salvar vira uma versão nova.", "A declaração de ciência da ANCREF fica de fora do pacote até o texto dela ser guardado.", "Pelo **SAGA no Claude**: peça \"o que falta para o contrato do VMM-01234-PSS?\". O Claude diz quem assina, quais dados faltam de cada pessoa (sem mostrar os números), o percentual e os documentos da tese, e manda o link que abre a ficha com a janela **Gerar contrato** já aberta. O Claude não gera o contrato sozinho: a conferência e o [[Gerar o pacote]] ficam com você."]
         },
         { id: "calculo", titulo: "Cálculo do PSS em 3 passos",
           quando: "Para fazer ou conferir o cálculo do PSS de um processo (só quem faz cálculos: Jurídico e quem o administrador liberar).",
