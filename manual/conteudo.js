@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.79",
+  versao: "3.81",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,8 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.81", data: "25/12/2026", mudou: "Teses e oportunidades: parte nova **Base única > Pessoas: filtrar por carreira e salário** (print novo) e os filtros de **carreira ou cargo** e de **salário** no **Mapa dos servidores**." },
+    { versao: "3.80", data: "25/12/2026", mudou: "Cartas: parte nova **Informativo aos clientes** (honorários 2027): e-mails pela fila dos Disparos, cartas de 50 em 50 no timbrado, etiquetas e marcar impressas, enviadas ou que voltaram. Print novo." },
     { versao: "3.79", data: "25/12/2026", mudou: "Imagens novas de **Minhas Tarefas** e do **Financeiro** (botões do alto à direita do título, na mesma linha) e das listas do **Jurídico** e da **Captação** (o filtro de área do direito fica só nas abas de cima)." },
     { versao: "3.78", data: "25/12/2026", mudou: "Capítulo novo **Fluxogramas**: ver, procurar, desenhar, salvar versões, publicar e exportar em PNG/PDF. Prints novos." },
     { versao: "3.77", data: "25/12/2026", mudou: "Manual em dia com as novidades de dezembro: **barra de cima com a logo VMM** (prints novos) e a estrelinha do Saga IA; **Para aprovar** com a Renata fazendo tudo o que não é marketing (sem a coluna Com a Luísa, Pedir às agentes e Recados para a Renata, Quem faz o quê, selo **Conferida pelo sistema**), parte nova **Para aprovar, Intimações e Tarefas fecham juntos** e **Relatórios da Renata**; Intimações com a linha **Triagem**; ficha: **Próximo passo do processo (opcional)** e a caixa de comentários com **+ Próximo passo e tarefa (opcional)**; **Filtrar os eventos da Agenda**; capítulo **WhatsApp da equipe**; **Radar de oportunidades**; Clientes por perfil com o **menu de várias escolhas** (cargo ou profissão) e a autorização **Exporta listas de clientes**; parte nova **Usar o SAGA pelo teclado**; novidades de dezembro que faltavam: Política de privacidade no login, cores **Preto e branco**, Petróleo, Terracota, Ameixa e Sálvia, **Notificações neste aparelho**, cartão do processo em **3 colunas**, **excluir cliente sem apagar nada** e o código que acompanha a tese, pílula **Ativos** do Jurídico, etiquetas no Kanban da Captação, Chat com **responder, reagir, favoritar, encaminhar e áudio**, quem saiu marcado **(saiu)**, Ponto **Sem controle** antes de 23/11 e avisos do **PROJUDI**; ficha: **divisória** entre o Processo e o Painel lateral para regular a largura das duas colunas (arrastar; dois cliques voltam ao padrão) e **movimento** ao recolher e abrir os módulos; **Outras listas**: renomear, ordem e tirar só com o administrador, sem perder nada. Prints novos no sistema simulado." },
@@ -1476,6 +1478,21 @@ window.SAGA_MANUAL = {
           dicas: ["**Números e contatos** (administrador): o que sai no fim de cada carta. Trocar um número não mexe nos outros. Com duas ou mais colaboradoras, os números fazem **rodízio**: 50 cartas para uma, 50 para a outra.", "**Modelos de carta**: um texto para cada tese e para cada assinatura; a **Prévia** abre a carta no papel de verdade.", "**Cliente falecido**: a carta vai para o herdeiro, com o texto próprio para a família (em Modelos de carta, **Para quem vai a carta**). Achou o herdeiro com endereço? Use [[Enviar carta]] no endereço dele, na ficha."],
           atencao: ["Quem está sem o espelho na pasta espera na fila até o espelho ser guardado."]
         },
+        { id: "informativo_clientes", titulo: "Cartas: Informativo aos clientes (honorários 2027)",
+          quando: "Para avisar os clientes com processo ativo no Jurídico sobre os honorários de 2027. Só o administrador vê o botão.",
+          passos: [
+            "Em **Cartas**, clique em [[Informativo aos clientes]]. A janela mostra quantos vão por e-mail, quantos por carta, quem está sem contato e quantas pessoas há na lista. Titular falecido recebe pelo herdeiro cadastrado.",
+            "**1. E-mail**: diga quantos agora (até 500) e a partir de quando, e clique em [[Pôr na fila dos Disparos]]. O botão pede um segundo clique para confirmar. Os e-mails saem pela cota diária da caixa do escritório; quem pediu para não receber é pulado sozinho e aparece em **Não entraram**.",
+            "**2. Cartas** (para quem não tem e-mail): escolha a faixa (do nº ao nº) ou clique em [[Mostrar as 50 seguintes]]. Cada carta sai no papel timbrado da origem do processo.",
+            "Clique em [[Imprimir as cartas (PDF)]] e depois em [[Etiquetas]], na mesma ordem. Quem falhar sai do PDF, fica desmarcado e aparece com o motivo.",
+            "Fechou os envelopes? [[Marcar impressas]]. Levou aos Correios? [[Marcar enviadas]]. Carta voltou? [[Voltou dos Correios]].",
+            "**3. Lista**: veja cada pessoa por **E-mail**, **Carta**, **Sem contato**, **Não entraram** e **Fora da lista**, com busca por nome, código VMM ou cidade. O nome abre a ficha na Localização."
+          ],
+          img: "informativo_clientes",
+          marcas: ["Quantos vão por e-mail, por carta, sem contato e na lista.", "Pôr os e-mails na fila dos Disparos.", "Escolher as próximas 50 cartas.", "Imprimir as cartas da faixa em um PDF.", "Etiquetas na mesma ordem.", "Marcar o que foi impresso, enviado ou voltou.", "Quem está sem contato, com o motivo."],
+          dicas: ["Depois que a equipe completar contatos ou cadastrar herdeiros, clique em [[Atualizar a lista]]: quem estava sem contato entra no e-mail ou na carta.", "**Cliente falecido**: o informativo vai para os herdeiros. Confirme quem é herdeiro e cadastre em **Partes do processo**, na ficha, com o mesmo nome e CPF que estão na Localização. Nos processos do Jurídico, só cadastra quem tem a permissão de editar o Jurídico."],
+          atencao: ["Nada sai sozinho: sem o clique do administrador, nenhum e-mail entra na fila e nenhuma carta é impressa. Cada impressão fica no Registro de atividades."]
+        },
         { id: "disparos", titulo: "Disparos de e-mail",
           quando: "Quando a Captação quer mandar e-mail para clientes (um ou vários) com o texto pronto da tese, sem ficar enviando um por um. Quem põe na fila: Captação e administrador (outra pessoa: Painel de permissões > Disparos de e-mail).",
           passos: [
@@ -1571,7 +1588,7 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Teses e oportunidades > Mapa dos servidores** (o botão só aparece para o administrador geral; o banco recusa os outros).",
             "**Visão geral**: os números do Mapa, o gráfico por **ano** (clique num ano para ver os meses e num mês para ver as pessoas) e os **meses em massa**, que ficam à parte. Mês em massa é quando a folha inteira muda de uma vez (ex.: 04/2026, PSS parou para 8.299 pessoas) e não é evento de cada pessoa.",
-            "**Eventos**: a lista com o mês, o evento, a pessoa no Portal (CPF sempre mascarado, ***.123.456-**), se é cliente do SAGA e a **oportunidade** (o que o evento pode significar e as teses da Prateleira ligadas; clicar na tese abre a Prateleira). Filtros: evento, órgão, lista, UF, cargo, período (mm/aaaa), cliente ou não, **Só prováveis falecidos**, **Sem vínculos temporários** (ligado) e **Incluir meses em massa** (desligado).",
+            "**Eventos**: a lista com o mês, o evento, a pessoa no Portal (CPF sempre mascarado, ***.123.456-**), se é cliente do SAGA e a **oportunidade** (o que o evento pode significar e as teses da Prateleira ligadas; clicar na tese abre a Prateleira). Cada linha traz também o cargo e o salário bruto do último mês. Filtros: evento, órgão, lista, UF, **carreira ou cargo**, **salário** (faixa pronta ou de / até), período (mm/aaaa), cliente ou não, **Só prováveis falecidos**, **Sem vínculos temporários** (ligado) e **Incluir meses em massa** (desligado).",
             "[[Oportunidades por evento]]: escreva o texto de cada evento, marque as teses ligadas e \"Só informativo\". Tese que pede um órgão (ex.: PRF: abate-teto) só aparece nos eventos daquele órgão.",
             "**Clientes do SAGA**: os clientes com evento nos últimos meses (faleceu e deixou pensão = habilitação dos herdeiros; aposentou = abono de permanência, Tema 1.233, férias e licença-prêmio). As linhas de clientes ficam destacadas.",
             "**Prováveis falecidos**: fichas do SAGA que aparecem como servidor que deixou pensão. Escolha as fichas, a situação da conferência e [[Aplicar]]. Em \"Falecimento confirmado\", a caixinha **marcar a ficha como falecida** muda a ficha. [[Organizar situações]] renomeia, muda a cor e a ordem e tira situações da lista.",
@@ -1600,6 +1617,20 @@ window.SAGA_MANUAL = {
             "Quando aparecer na linha do servidor, clique em [[Meses]]. A janela mostra o período lido e, para cada pagamento listado, o mês, o que foi pago, o valor pago, o valor esperado com o abono, a diferença e a situação."
           ],
           atencao: ["Os valores são **ESTIMATIVA** a conferir no contracheque antes de qualquer pedido. A indicação de tempo para aposentadoria também é estimada. Confira na certidão de tempo de serviço."]
+        },
+        { id: "base_unica_filtros", titulo: "Base única > Pessoas: filtrar por carreira e salário",
+          quando: "Para montar uma lista de servidores federais, do Estado de Alagoas e de Maceió com o perfil de uma tese (ex.: médicos ativos que ganham acima de R$ 20 mil). Só o administrador geral vê esta parte.",
+          img: "base_filtros_cargo",
+          marcas: ["Carreira ou cargo: aceita várias escolhas.", "Lista com as carreiras primeiro, depois os cargos, com a quantidade de cada um.", "Faixa de salário pronta; ao lado, digite de / até se preferir.", "Situação: ativo, inativo (aposentado), pensionista, provável falecido e outras."],
+          passos: [
+            "Abra **Teses e oportunidades > Base única > Pessoas**.",
+            "Em **Toda carreira ou cargo**, marque uma ou mais opções. A **carreira** junta os vários nomes do mesmo cargo (ex.: Polícia Federal). Para um cargo que não está na lista, digite um pedaço do nome e aperte Enter.",
+            "Escolha a **faixa de salário** ou digite os valores em **de** e **até**. O ponto entra sozinho.",
+            "Junte com os outros filtros: situação, esfera, ente, UF, órgão, período em que faleceu (de mm/aaaa até mm/aaaa) e só clientes do SAGA.",
+            "A lista mostra o órgão, o cargo e o salário com o mês. Quem trabalha em dois lugares aparece com os dois. [[CSV para a Captação]] leva as mesmas colunas e fica no Registro de atividades.",
+            "Ao sair e voltar, os filtros continuam. [[Limpar]] tira todos."
+          ],
+          atencao: ["**Estado de Alagoas:** o Portal não mostra o cargo dos aposentados e pensionistas e só mostra o de poucos ativos. O salário dos ativos do Estado é o **líquido**; nos demais é o bruto.", "Quem não tem cargo ou salário na fonte fica fora quando esse filtro é usado. A tela avisa."]
         },
         { id: "base_unica_listagens", titulo: "Base única > Listagens",
           quando: "Para importar para a Base única os dados de uma listagem encontrada em um processo. Só o administrador geral vê esta parte.",
