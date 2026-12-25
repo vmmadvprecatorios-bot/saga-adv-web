@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252037',itens:[
+{d:'2026-12-25',versao:'202612252100',itens:[
   'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',
   'Intimações: ações numa linha, filtros do dia a dia na outra e o resto em "Mais filtros". Teses e oportunidades: as bases do administrador agora ficam no menu "Bases".',
   'Gráficos sem nenhum dado ficam recolhidos sozinhos, e Minhas Tarefas vazia avisa e já oferece "+ Nova tarefa". No Financeiro e no Marketing, as abas subiram para logo abaixo do título.',
