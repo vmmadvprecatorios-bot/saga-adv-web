@@ -1489,8 +1489,8 @@ window.SAGA_MANUAL = {
           ],
           img: "informativo_clientes",
           marcas: ["Quantos vão por e-mail, por carta, sem contato e na lista.", "Pôr os e-mails na fila dos Disparos.", "Escolher as próximas 50 cartas.", "Imprimir as cartas da faixa em um PDF.", "Etiquetas na mesma ordem.", "Marcar o que foi impresso, enviado ou voltou.", "Quem está sem contato, com o motivo."],
-          dicas: ["**Sem contato** por titular falecido sem herdeiro: cadastre os herdeiros em Partes do processo e clique em [[Atualizar a lista]]."],
-          atencao: ["Nada sai sem o seu clique. Cada impressão fica no Registro de atividades."]
+          dicas: ["Depois que a equipe completar contatos ou cadastrar herdeiros, clique em [[Atualizar a lista]]: quem estava sem contato entra no e-mail ou na carta.", "**Cliente falecido**: o informativo vai para os herdeiros. Confirme quem é herdeiro e cadastre em **Partes do processo**, na ficha, com o mesmo nome e CPF que estão na Localização. Nos processos do Jurídico, só cadastra quem tem a permissão de editar o Jurídico."],
+          atencao: ["Nada sai sozinho: sem o clique do administrador, nenhum e-mail entra na fila e nenhuma carta é impressa. Cada impressão fica no Registro de atividades."]
         },
         { id: "disparos", titulo: "Disparos de e-mail",
           quando: "Quando a Captação quer mandar e-mail para clientes (um ou vários) com o texto pronto da tese, sem ficar enviando um por um. Quem põe na fila: Captação e administrador (outra pessoa: Painel de permissões > Disparos de e-mail).",
