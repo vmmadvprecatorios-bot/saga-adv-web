@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.81",
+  versao: "3.82",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.82", data: "25/12/2026", mudou: "Celular: parte nova **A barra de cima no celular** (busca, sino e foto; Ajuda, Atualizar, modo claro/escuro, ocultar dados e cadeado no menu da foto), **Chat no celular** (lista em tela inteira), gráficos do Jurídico e da Captação recolhidos no celular, cadeado no menu da foto, janelas com Cancelar e Salvar sempre à vista, campo de hora com máscara (830 vira 08:30) e erro de leitura com [[Tentar de novo]]. Prints novos do celular e do Chat." },
     { versao: "3.81", data: "25/12/2026", mudou: "Teses e oportunidades: parte nova **Base única > Pessoas: filtrar por carreira e salário** (print novo) e os filtros de **carreira ou cargo** e de **salário** no **Mapa dos servidores**." },
     { versao: "3.80", data: "25/12/2026", mudou: "Cartas: parte nova **Informativo aos clientes** (honorários 2027): e-mails pela fila dos Disparos, cartas de 50 em 50 no timbrado, etiquetas e marcar impressas, enviadas ou que voltaram. Print novo." },
     { versao: "3.79", data: "25/12/2026", mudou: "Imagens novas de **Minhas Tarefas** e do **Financeiro** (botões do alto à direita do título, na mesma linha) e das listas do **Jurídico** e da **Captação** (o filtro de área do direito fica só nas abas de cima)." },
@@ -191,11 +192,22 @@ window.SAGA_MANUAL = {
             "No alto, da esquerda para a direita: o botão do menu, a **logo do escritório** (o monograma VMM e \"Victor Morais · Advocacia\", na cor do seu tema; no celular aparece só o monograma), a **busca**, quem está online, o **sino**, a **estrelinha do Saga IA** (abre o Saga IA ao lado, sem sair da tela; também com Alt+I), o **?** (ajuda), o **cadeado** (trava contra voltar sem querer), o **olho** (modo privacidade), atualizar, o **tema** (claro ou escuro) e a sua **foto**.",
             "**Ajuda da tela**: o botão **?** no alto (ou as teclas Shift + ?) abre este Manual já na parte da tela em que você está. Ctrl+clique abre o Manual em outra aba.",
             "Os números ao lado dos itens do menu (Agenda, Minhas Tarefas, Chat) mostram o que há para hoje ou o que não foi lido.",
+            "Se uma tela não conseguir ler os dados (internet caiu, banco demorou), ela mostra **o motivo** e o botão [[Tentar de novo]], em vez de ficar parada em \"Carregando\".",
             "O menu da esquerda **fica no lugar** quando você troca de tela (não volta para o topo). Com o mouse em cima dele, a roda do mouse rola só o menu, sem mexer na página.",
             "**Botões** (desde 03/12): os botões são **só o nome**, sem caixa (ganham um fundo leve ao passar o mouse). O botão **escolhido** (aba, filtro, visão) fica dentro de uma **pílula fina** na cor do tema. Botão de **perigo** (excluir, reprovar, descartar) fica em vermelho. Alguns prints deste Manual ainda mostram os botões com caixa, do visual anterior: a posição e o nome são os mesmos."
           ],
           img: "topo",
           marcas: ["Abre e fecha o menu da esquerda (no celular, o menu fica escondido aqui).", "Logo do escritório (monograma VMM), na cor do tema.", "Busca: cliente, CPF, processo, telefone, e-mail ou endereço.", "Sino: os seus avisos.", "Saga IA ao lado (Alt+I).", "Ajuda: abre este Manual na parte da tela.", "Cadeado (trava contra voltar sem querer) e olho (modo privacidade: esconde nomes, CPF, números e valores para gravar a tela).", "Tema claro ou escuro.", "Sua foto: menu com perfil, preferências e sair."]
+        },
+        { id: "tela_celular", titulo: "A barra de cima no celular",
+          quando: "Quando você usa o SAGA pelo celular.",
+          passos: [
+            "No celular, a barra de cima mostra só o botão do menu, o monograma, a **busca** (lupa), o **sino** e a sua **foto**.",
+            "Toque na **foto** para achar, em **Esta tela**: [[Ajuda desta tela]], [[Atualizar]], [[Mudar para o modo escuro]] (ou claro), [[Ocultar os dados dos clientes]] e [[Travar a tela]] (o cadeado).",
+            "Nas janelas, os botões [[Cancelar]] e [[Salvar]] ficam sempre à vista, embaixo, mesmo quando o formulário é comprido e rola por dentro."
+          ],
+          img: "topo_celular",
+          marcas: ["Sua foto: abre o menu.", "Ajuda desta tela (abre este Manual na parte da tela).", "Modo claro ou escuro.", "Travar a tela (cadeado); travada, aparece Destravar a tela."]
         },
         { id: "calendario_campos", titulo: "Usar o calendário nos campos de data",
           quando: "Para preencher ou mudar uma data em qualquer tela do SAGA, inclusive se o campo também pedir a hora.",
@@ -206,7 +218,7 @@ window.SAGA_MANUAL = {
             "Quando o campo também pedir a hora, preencha **Hora** no painel (por exemplo, **14:30**) antes de escolher o dia. Se a data já estiver preenchida, ajuste a hora e clique em [[OK]].",
             "No computador, com o calendário aberto e o foco no campo, use as setas esquerda e direita para andar um dia e as setas para cima e para baixo para andar uma semana. **PageUp** e **PageDown** mudam o mês. Segure **Shift** junto com essas teclas para mudar o ano. **Enter** escolhe o dia destacado e **Esc** fecha o painel."
           ],
-          dicas: ["No celular, o painel abre na parte de baixo da tela. Toque em [[Digitar]] para fechar o painel e abrir o teclado numérico."]
+          dicas: ["No celular, o painel abre na parte de baixo da tela. Toque em [[Digitar]] para fechar o painel e abrir o teclado numérico.", "Campo só de **hora**: digite só os números, sem os dois-pontos (830 vira **08:30**; 1415 vira **14:15**)."]
         },
         { id: "paginas_listas", titulo: "Usar a barra de páginas das listas",
           quando: "Para mudar quantas linhas aparecem por vez ou chegar a uma página específica em uma lista com páginas.",
@@ -326,7 +338,8 @@ window.SAGA_MANUAL = {
             "No modo **Automático** (padrão), ele **trava sozinho** depois de 20 segundos na tela (o tempo você escolhe em Preferências). No modo **Manual**, clique nele para travar.",
             "Travado, o botão de voltar do mouse, a seta do navegador e o Alt+← **não saem da tela**: aparece o aviso \"Tela travada: destrave o cadeado para voltar\", com o botão [[Destravar]].",
             "Para voltar de propósito, clique no cadeado (ou em [[Destravar]] no aviso) e volte. Links, o menu da esquerda e os botões continuam funcionando com o cadeado travado.",
-            "Desligar ou mudar o tempo: Menu da foto > **Preferências** > **Cadeado contra voltar sem querer**."
+            "Desligar ou mudar o tempo: Menu da foto > **Preferências** > **Cadeado contra voltar sem querer**.",
+            "**No celular**, o cadeado fica no menu da foto: [[Travar a tela]] / [[Destravar a tela]]."
           ],
           dicas: ["Destravou com a mão? Ele fica aberto até você trocar de tela; na tela seguinte o automático começa de novo."]
         },
@@ -488,6 +501,7 @@ window.SAGA_MANUAL = {
             "Escolha como ver a lista: **Lista** (planilha) ou **Kanban** (cartões por etapa).",
             "Na 1ª vez (ou depois de [[Limpar filtros]]) a lista abre limpa: 50 por página, sem filtro, na ordem de cadastro. Saiu pelo menu e voltou, ou apertou F5? Ela volta como você deixou.",
             "[[Modo planilha]] (no alto, ao lado de Lista e Kanban): esconde os gráficos e o painel, recolhe o menu lateral e deixa só a planilha e os filtros. [[Filtros]] recolhe também os filtros e a barra da planilha (Ajustar, Visões, Exportar), ficando só a planilha. Para sair, clique em [[Sair do modo planilha]]. A escolha fica lembrada.",
+            "**No celular** (Jurídico e Captação), os gráficos e o quadro de acompanhamento começam recolhidos: toque em [[Mostrar gráficos]] ou [[Mostrar painel]]. A escolha do celular não muda a do computador. Os pontinhos embaixo dos gráficos mostram que há mais para o lado.",
             "No **Kanban**, cada cartão mostra a etiqueta de **Contato** (Ligar, Enviar WhatsApp, Carta enviada...) e a de **Localização**, na cor da opção, sem precisar abrir a ficha."
           ],
           img: "captacao_topo",
@@ -1318,7 +1332,8 @@ window.SAGA_MANUAL = {
         { id: "chat", titulo: "Chat Interno",
           quando: "Para falar com um colega ou com um grupo sem sair do SAGA.",
           passos: [
-            "Abra **Chat Interno**. Escolha a conversa na lista (Todas, Individuais, Grupos) ou clique em [[+ Nova conversa ou grupo]].",
+            "Abra **Chat Interno**. Escolha a conversa na lista (as abas **Todas**, **Individuais**, **Grupos**, **Não lidas** e **Marcações** ficam em pílulas numa faixa só) ou clique em [[+ Nova conversa ou grupo]].",
+            "**No celular**, a lista de conversas ocupa a tela inteira; a conversa abre por cima e a seta volta para a lista.",
             "Na conversa nova, a **lista dos colegas** já aparece aberta: em **Conversa Direta**, clique em uma pessoa; em **Grupo**, dê o nome e marque duas ou mais pessoas. Digite no campo para filtrar pelo nome. Num grupo que já existe, o administrador do grupo adiciona pessoas pela mesma lista.",
             "Escreva e envie. Use **@nome** para chamar alguém e anexe arquivos quando precisar.",
             "Cada conversa mostra quantas mensagens você ainda não leu e um **@** vermelho quando alguém marcou você. As abas **Não lidas** e **Marcações** (com o número) separam essas conversas. Ao abrir a conversa com marcação, a tela vai até a mensagem que marcou você e ela acende de leve; o aviso do sino sai sozinho.",
@@ -1328,6 +1343,15 @@ window.SAGA_MANUAL = {
             "**Áudio**: com o campo vazio, o botão de enviar vira o **microfone**. Grave (até 5 minutos), ouça antes de mandar e envie, ou descarte."
           ],
           img: "chat",
+          marcas: ["Buscar conversa.", "Nova conversa ou grupo."]
+        },
+        { id: "chat_celular", titulo: "Chat no celular",
+          quando: "Quando você abre o Chat pelo celular.",
+          passos: [
+            "A lista de conversas ocupa a tela inteira. Toque numa conversa: ela abre por cima da lista.",
+            "A **seta** no alto da conversa volta para a lista."
+          ],
+          img: "chat_celular",
           marcas: ["Buscar conversa.", "Nova conversa ou grupo."]
         },
         { id: "chat_pastas", titulo: "Encaminhar documentos de um cliente",
