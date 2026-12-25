@@ -7,7 +7,9 @@
 (function(global){
   'use strict';
   var S={faixa:null,pessoa:null,cfg:null,roscas:null,ocultos:false,pronto:false};
-  try{S.ocultos=localStorage.getItem('saga-painel-acomp-oculto')==='1';}catch(e){}
+  // 25/12 (polimento): no celular o painel começa recolhido e a escolha é à parte da do computador (-cel)
+  var CEL=!!(global.matchMedia&&global.matchMedia('(max-width:760px)').matches),CHAVE='saga-painel-acomp-oculto'+(CEL?'-cel':'');
+  try{var g0=localStorage.getItem(CHAVE);S.ocultos=g0===null?CEL:g0==='1';}catch(e){}
   var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');};
 
   var FAIXAS_JUR=[
@@ -101,7 +103,7 @@
     raiz.innerHTML='<div class="pn-cab"><h3></h3><p></p><button type="button" class="pn-tog"></button></div><div class="pn-auto" id="pnAuto" hidden></div><div class="pn-form" id="pnForm" hidden></div><div class="pn-corpo" id="pnCorpo"><div id="pnRoscas"></div><div class="pn-lista" id="pnLista"></div></div>';
     S.roscas=global.SagaRoscas.criar(raiz.querySelector('#pnRoscas'),{chave:'saga-painel-acomp-roscas',rotulo:'Gráficos do painel',semBarra:true});
     raiz.querySelector('.pn-tog').onclick=function(){
-      S.ocultos=!S.ocultos;try{localStorage.setItem('saga-painel-acomp-oculto',S.ocultos?'1':'0');}catch(e){}
+      S.ocultos=!S.ocultos;try{localStorage.setItem(CHAVE,S.ocultos?'1':'0');}catch(e){}
       var corpo=raiz.querySelector('#pnCorpo');this.textContent=S.ocultos?'Mostrar painel':'Ocultar painel';
       if(global.sagaRecolher)global.sagaRecolher(corpo,S.ocultos);else corpo.hidden=S.ocultos;
     };

@@ -433,7 +433,7 @@
       '@media(max-width:560px){#topbarSaga #iaBtn{display:none !important}}'+
       '#topbarSaga .popover{display:none;position:absolute !important;right:0 !important;top:calc(100% + 8px) !important;width:300px !important;z-index:600 !important;padding:8px !important;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent) !important;border-radius:14px !important;background:linear-gradient(145deg,color-mix(in srgb,var(--panel-solid,#1b2540) 92%,var(--text,#e7eaf0)),var(--panel-solid,#11182c)) !important;color:var(--text,#e7eaf0) !important;box-shadow:0 24px 50px rgba(0,0,0,.5) !important;}'+
       '#topbarSaga .popover.open{display:block;}'+
-      '[data-theme="light"] #topbarSaga .popover{background:linear-gradient(145deg,#ffffff,#eef2f7) !important;border-color:rgba(19,38,66,.18) !important;}'+
+      '[data-theme="light"] #topbarSaga .popover{background:linear-gradient(145deg,var(--panel-solid,#fff),color-mix(in srgb,var(--panel-solid,#eef2f7) 94%,var(--gold))) !important;border-color:rgba(19,38,66,.18) !important;}'+
       '#topbarSaga .pop-title{padding:7px 8px 5px !important;font-size:9px !important;text-transform:uppercase !important;letter-spacing:1px !important;color:#8b93a8 !important;}'+
       '#topbarSaga .pop-row{display:flex !important;align-items:center !important;gap:9px !important;padding:9px !important;border-radius:9px !important;}'+
       '#topbarSaga .pop-row:hover{background:color-mix(in srgb,var(--gold) 9%,transparent) !important;}'+
@@ -656,6 +656,9 @@
       '#sidebarSaga .sem-permissao,#sidebarSaga .perm-pendente{display:none !important;}'+
       '@media(max-width:760px){#sidebarSaga{position:fixed !important;}#topbarSaga .top-center{display:none !important;}}'+
       '#topbarSaga .top-right .busca-cel-btn,#topbarSaga .top-center .busca-cel-fechar{display:none !important;}'+
+      '#topbarSaga #avatarPop .pop-cel{display:none !important;}'+
+      /* tablet (761 a 900 px): a busca encolhe para a barra caber inteira (antes passava da largura e a tela rolava para o lado) */
+      '@media(min-width:761px) and (max-width:900px){#topbarSaga .top-left{flex:0 0 auto !important;}#topbarSaga .top-center{flex:1 1 0 !important;min-width:0 !important;}#topbarSaga .quick-search{width:100% !important;min-width:0 !important;}#topbarSaga .top-right{flex:0 0 auto !important;gap:8px !important;}#topbarSaga #onlineText{display:none !important;}#topbarSaga .brand-txt{display:none !important;}#topbarSaga .presence-btn{padding:0 !important;width:36px !important;height:36px !important;justify-content:center !important;}}'+
       '@media(max-width:760px){#topbarSaga .top-right .busca-cel-btn{display:inline-flex !important;flex:0 0 auto !important;align-items:center !important;justify-content:center !important;}'+
         /* com a lupa a barra fica apertada: botões e espaços um pouco menores para o nome VMMADV caber */
         '#topbarSaga div.top-right{gap:4px !important;}#topbarSaga .top-right .icon-btn{width:30px !important;height:30px !important;flex:0 0 auto !important;}#topbarSaga .top-right .theme-toggle{width:46px !important;flex:0 0 auto !important;}[data-theme="dark"] #topbarSaga .top-right .theme-toggle .knob{left:21px !important;}#topbarSaga .top-right .avatar{width:30px !important;height:30px !important;}#topbarSaga div.top-left{gap:6px !important;}#topbarSaga .brand .crest{width:22px !important;height:22px !important;}#topbarSaga .brand .brand-name{font-size:15px !important;}'+
@@ -664,6 +667,12 @@
         '#topbarSaga.busca-cel .quick-search{width:auto !important;flex:1 1 auto !important;height:38px !important;}#topbarSaga.busca-cel .quick-search input{font-size:16px !important;}'+
         '#topbarSaga.busca-cel .top-center .busca-cel-fechar{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:38px !important;height:38px !important;border-radius:10px !important;cursor:pointer !important;}'+
       '}'+
+      /* barra do celular (25/12/2026, polimento, rodada 2): busca, sino e foto com 40 px de toque; o resto fica no menu da foto */
+      '@media(max-width:760px){#topbarSaga .top-right :is(#ajudaBtn,#cadeadoBtn,#privBtn,#refreshBtn,#themeToggle){display:none !important;}'+
+        '#topbarSaga div.top-right{gap:8px !important;}#topbarSaga .top-right button.icon-btn,#topbarSaga .top-right .notification-wrap .icon-btn{width:40px !important;height:40px !important;}'+
+        '#topbarSaga .top-right .avatar-wrap .avatar{width:36px !important;height:36px !important;position:relative;}#topbarSaga .top-right .avatar-wrap .avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%;}'+
+        '#topbarSaga .hamburger{min-width:40px !important;min-height:40px !important;}'+
+        '#topbarSaga #avatarPop .pop-row.pop-cel{display:flex !important;}#topbarSaga #avatarPop .pop-cel:not(.pop-row){display:block !important;}#topbarSaga #avatarPop .pop-row{min-height:40px !important;font-size:13px !important;}#topbarSaga #avatarPop .pop-row[aria-disabled="true"]{opacity:.5;}}'+
       /* ===== CELULAR (ate 760px): menu lateral deslizante, barra compacta, sem rolagem lateral ===== */
       '@media(max-width:760px){'+
         'html,body{overflow-x:clip !important;max-width:100vw !important;}'+
@@ -1080,6 +1089,14 @@
     +'<a class="pop-row pop-row-link" href="configuracoes_padrao_metalico.html?aba=seguranca" data-ir="configuracoes_padrao_metalico.html?aba=seguranca"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Segurança e aparelhos</span></a>'
     // "Efeitos de movimento" fica só em Configurações > Preferências (pedido do Dr. Victor, 08/11)
     // "Manual do SAGA" e "Sugerir uma melhoria" saíram daqui: já estão no menu lateral (pedido do Dr. Victor, 12/11)
+    // POLIMENTO, rodada 2 (25/12/2026): no celular a barra fica só com busca, sino e foto (toque de 40 px); ajuda, atualizar, tema,
+    // privacidade e cadeado vêm para cá (cada linha aciona o próprio botão da barra, que continua existindo escondido)
+    +'<div class="pop-divisor pop-cel"></div><div class="pop-title pop-cel">Esta tela</div>'
+    +'<div class="pop-row pop-cel" data-cel="ajudaBtn" role="menuitem" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17v.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ajuda desta tela</span></div>'
+    +'<div class="pop-row pop-cel" data-cel="refreshBtn" role="menuitem" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Atualizar</span></div>'
+    +'<div class="pop-row pop-cel" data-cel="themeToggle" role="menuitem" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Modo claro ou escuro</span></div>'
+    +'<div class="pop-row pop-cel" data-cel="privBtn" role="menuitem" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ocultar dados dos clientes</span></div>'
+    +'<div class="pop-row pop-cel" data-cel="cadeadoBtn" role="menuitem" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Travar a tela</span></div>'
     +'<div class="pop-divisor"></div>'
     +'<div class="pop-row pop-row-sair" data-acao="sair" role="menuitem" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sair do sistema</span></div>'
     +'</div>'
@@ -1097,6 +1114,49 @@
     if(diff<86400)return Math.floor(diff/3600)+' h';
     return d.toLocaleDateString('pt-BR');
   }
+
+  // Celular (25/12/2026): linhas do menu da foto que acionam os botões da barra (escondidos até 760 px)
+  function rotulosCelular(){
+    var t=function(id,txt){var s=document.querySelector('#avatarPop [data-cel="'+id+'"] span');if(s)s.textContent=txt;};
+    var cad=document.getElementById('cadeadoBtn'),pri=document.getElementById('privBtn'),aj=document.getElementById('ajudaBtn');
+    t('themeToggle',document.body.getAttribute('data-theme')==='light'?'Mudar para o modo escuro':'Mudar para o modo claro');
+    t('privBtn',pri&&pri.classList.contains('ativo')?'Mostrar os dados dos clientes':'Ocultar os dados dos clientes');
+    t('cadeadoBtn',cad&&cad.classList.contains('travado')?'Destravar a tela':'Travar a tela');
+    var lc=document.querySelector('#avatarPop .pop-row[data-cel="cadeadoBtn"]');if(lc)lc.style.setProperty('display',cad&&!cad.hidden?'':'none',cad&&!cad.hidden?'':'important');
+    var la=document.querySelector('#avatarPop .pop-row[data-cel="ajudaBtn"]');if(la)la.setAttribute('aria-disabled',String(!!(aj&&aj.classList.contains('na-propria-tela'))));
+  }
+  function ligarLinhasCelular(){
+    document.querySelectorAll('#avatarPop .pop-row[data-cel]').forEach(function(l){
+      if(l.dataset.ligado)return;l.dataset.ligado='true';
+      var ir=function(e){e.preventDefault();e.stopPropagation();if(l.getAttribute('aria-disabled')==='true')return;fecharTodosPopovers();var b=document.getElementById(l.dataset.cel);if(b)b.click();};
+      l.addEventListener('click',ir);
+      l.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')ir(e);});
+    });
+  }
+  // Gráficos que correm para o lado no celular (25/12/2026): pontinhos embaixo mostram que há mais e qual está à vista
+  function ligarPontinhos(){
+    var mq=global.matchMedia&&global.matchMedia('(max-width:760px)');if(!mq||!document.body||!global.MutationObserver)return;
+    var espera=0;
+    function um(g){
+      var p=g._sagaPontos,cs=mq.matches&&!g.hidden?[].filter.call(g.children,function(c){return c.offsetWidth>0;}):[];
+      if(cs.length<2||g.scrollWidth<=g.clientWidth+8){if(p)p.remove();g._sagaPontos=null;return;}
+      if(!p||!p.isConnected){p=document.createElement('div');p.className='saga-pontos';p.setAttribute('aria-hidden','true');g._sagaPontos=p;g.insertAdjacentElement('afterend',p);}
+      while(p.children.length>cs.length)p.lastChild.remove();while(p.children.length<cs.length)p.appendChild(document.createElement('i'));
+      if(!g._sagaPontosLig){g._sagaPontosLig=true;g.addEventListener('scroll',function(){if(g._sagaPontos)acende(g);},{passive:true});}
+      acende(g);
+    }
+    function acende(g){
+      var p=g._sagaPontos,cs=[].filter.call(g.children,function(c){return c.offsetWidth>0;}),x=g.getBoundingClientRect().left,k=0,m=1e9;
+      if(g.scrollLeft+g.clientWidth>=g.scrollWidth-4)k=cs.length-1;
+      else cs.forEach(function(c,i){var d=Math.abs(c.getBoundingClientRect().left-x);if(d<m){m=d;k=i;}});
+      [].forEach.call(p.children,function(i,n){var v=n===k?'agora':'';if(i.className!==v)i.className=v;});
+    }
+    function todos(){espera=0;document.querySelectorAll('.sr-graficos,.pr-graficos').forEach(um);}
+    function pede(){if(!espera&&(mq.matches||document.querySelector('.saga-pontos')))espera=setTimeout(todos,250);}
+    new MutationObserver(pede).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+    global.addEventListener('resize',pede);pede();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligarPontinhos);else ligarPontinhos();
 
   function fecharTodosPopovers(){
     document.querySelectorAll('.popover').forEach(function(p){p.classList.remove('open');});
@@ -1275,9 +1335,10 @@
         var aberto=p.classList.contains('open');
         fecharTodosPopovers();
         var mini=document.getElementById('avatarPopFoto');if(mini)mini.innerHTML=av.innerHTML;
-        if(!aberto)p.classList.add('open');
+        if(!aberto){rotulosCelular();p.classList.add('open');}
       });
     }
+    ligarLinhasCelular();
     document.querySelectorAll('#avatarPop [data-ir]').forEach(function(a){
       if(a.dataset.ligado)return;a.dataset.ligado='true';
       a.addEventListener('click',function(e){

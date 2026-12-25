@@ -112,7 +112,7 @@
     '.layout-biblioteca .coluna-categorias{width:280px}',
     '.layout-biblioteca.categorias-retraidas #bibArvore{display:none}',
     '#bibArvore{display:flex;flex-direction:column;gap:8px;min-width:0}',
-    '#bibArvore .ba-busca{width:100%;box-sizing:border-box;font-size:12.5px}',
+    '#bibArvore .ba-busca{width:100%;box-sizing:border-box;font-size:12.5px}@media(max-width:760px){#bibArvore .ba-busca{height:40px;font-size:16px}}',
     '#bibArvore .ba-mob{display:none}',
     '#bibArvore .ba-arv{font-size:12.5px;display:flex;flex-direction:column;gap:1px}',
     '#bibArvore .ba-no{display:flex;align-items:flex-start;gap:6px;padding:6px 8px 6px calc(4px + var(--ba-nivel,0) * 14px);border-radius:8px;cursor:pointer;color:var(--text);font-size:13px;font-weight:500;line-height:1.35;border-left:3px solid transparent;transition:background .25s ' + EASE + ',color .25s ' + EASE + '}',

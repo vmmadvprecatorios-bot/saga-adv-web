@@ -1320,8 +1320,10 @@ function renderTagsAtivas(){
 var graficosProcessosOcultos=false,gruposRoscasProcessos={};
 // 21/11 (check-up 2ª rodada): "Ocultar gráficos" lembrado POR TELA (Jurídico e Captação cada um o seu); a chave antiga vale como ponto de partida
 var graficosProcessosLido=false;
-function chaveGraficosProcessos(){return 'saga-processos-graficos-ocultos-'+(typeof FASE_FIXA==='string'&&FASE_FIXA?FASE_FIXA:'todas');}
-function lerGraficosProcessos(){if(graficosProcessosLido)return;graficosProcessosLido=true;try{var v=localStorage.getItem(chaveGraficosProcessos());if(v===null)v=localStorage.getItem('saga-processos-graficos-ocultos');graficosProcessosOcultos=v==='1';}catch(e){}}
+// 25/12 (polimento): no celular os gráficos começam recolhidos, para a planilha aparecer logo; a escolha do celular é à parte da do computador (-cel)
+var graficosNoCelular=!!(window.matchMedia&&matchMedia('(max-width:760px)').matches);
+function chaveGraficosProcessos(){return 'saga-processos-graficos-ocultos-'+(typeof FASE_FIXA==='string'&&FASE_FIXA?FASE_FIXA:'todas')+(graficosNoCelular?'-cel':'');}
+function lerGraficosProcessos(){if(graficosProcessosLido)return;graficosProcessosLido=true;try{var v=localStorage.getItem(chaveGraficosProcessos());if(v===null)v=graficosNoCelular?'1':localStorage.getItem('saga-processos-graficos-ocultos');graficosProcessosOcultos=v==='1';}catch(e){}}
 function nomeCurtoRoscaProcesso(nome){var p=nome.trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1]:nome;}
 function agruparRoscaProcessos(base,tipo,max,filtro){
   var campo=tipo==='status'?'status_id':tipo==='captador'?'captador_id':'responsavel_id';

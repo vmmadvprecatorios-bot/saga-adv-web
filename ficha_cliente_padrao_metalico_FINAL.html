@@ -507,6 +507,9 @@ span.ps-origem-btn{cursor:default}
 }
 /* Revisão de aparência (25/12): no celular a .ficha-corpo é display:block (sem o gap da grade); 14 px entre Processo e Painel lateral */
 @media(max-width:760px){.ficha-corpo[data-fb-colunas] > .coluna-principal{margin-bottom:14px}}
+/* Polimento, rodada 2 (25/12): celular: aviso de sem processo na largura toda, contatos com toque de 40 px e Voltar com a letra firme */
+@media(max-width:760px){.process-tabs:has(.process-vazio){flex-wrap:wrap}.process-tabs .process-vazio{flex:1 1 100%;text-align:center;padding:9px 12px}
+.cc-cab{min-height:40px}.cc-grupo:not(.cc-fechado) .cc-cab{margin-bottom:0}html body .back-button:not(#_a):not(#_b):not(#_c){color:var(--text)!important;font-size:13px}}
 </style>
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="saga_ui.js?v=202612250927"></script>
@@ -2970,7 +2973,7 @@ function renderProcessTabs(){
   const criar=perms.processosCriar?'<button class="btn-new-process" id="btnNewProcess" type="button">+ Novo Processo</button>':'';
   // 10/11 (bloco 142): recurso (agravo, apelação...) fica dentro do processo, com o número próprio
   const recBtn=perms.processosEditar===true&&window.SagaRecursos&&state.processos.length?'<button class="btn-new-process" id="btnNovoRecurso" type="button" title="Cadastrar um recurso (agravo, apelação, embargos...) dentro de um processo deste cliente">+ Recurso</button>':'';
-  root.innerHTML=abas||'<span class="ficha-mini-tag">Nenhum processo vinculado a esta pessoa.</span>';
+  root.innerHTML=abas||'<span class="ficha-mini-tag process-vazio">Nenhum processo vinculado a esta pessoa.</span>';
   // 09/11 (vistoria): a Localização (telefones, e-mails, endereços, parentes e leitura das consultas) voltou a ter botão na ficha
   const loc='<button class="process-tab location-tab'+(state.activeView==='location'?' active':'')+'" type="button" id="btnLocalizacao" title="Telefones, e-mails, endereços e parentes do cliente"><span class="location-tab-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.6"/></svg></span>Localização</button>';
   root.insertAdjacentHTML('beforeend',loc+criar+recBtn);

@@ -180,6 +180,8 @@ tr.apagado td{color:var(--muted)}
   @media (max-width:760px){.grid3{grid-template-columns:1fr}}
   .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:8px 0;cursor:pointer}
   .chk input{width:16px;height:16px}
+  /* 25/12 (polimento): no celular a linha inteira é clicável, com 40 px de toque */
+  @media(max-width:760px){.chk{min-height:40px;margin:2px 0;padding:4px 0}.chk input:is([type=checkbox],[type=radio]){flex:0 0 auto}}
   .lnk{background:none;border:0;color:var(--gold,#4f7de0);font-weight:600;font-size:12px;cursor:pointer;padding:2px 6px;text-decoration:underline}
   .lnk.perigo{color:#e5484d}
   table.banco td,table.banco th{padding:10px 10px}

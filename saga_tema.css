@@ -1015,9 +1015,9 @@ html[data-cor^="vidro"] body .grade-mes > .celula-dia.hoje{background:color-mix(
 html[data-cor^="vidro"] body .calendario-wrap{-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* TEXTO CORRIDO JUSTIFICADO (01/12/2026, Dr. Victor): parágrafos e blocos de texto ficam justificados, com hifenização em português (lang pt-BR).
-   NÃO justifica botão, menu, rótulo, título, célula de tabela/planilha, campo, selo, número. Em tela muito estreita (< 380 px) volta ao normal, para não abrir espaços gigantes.
+   NÃO justifica botão, menu, rótulo, título, célula de tabela/planilha, campo, selo, número. No celular (até 430 px, 25/12/2026) fica alinhado à esquerda, para não abrir espaços gigantes.
    Texto novo corrido: usar <p>, <li> ou uma das classes abaixo; o que precisa ficar de fora leva data-sem-justificar ou text-align próprio inline. */
-@media(min-width:380px){
+@media(min-width:431px){
   :where(main,.content,.mn-sobre-corpo,.janela,.mo,.md,[role=dialog]) :is(p,li,dd,.det,.texto,.corpo,.recebido,.aviso-amarelo,.texto-comentario-tarefa,.texto-notificacao,.ajuste-ant,.plano-peca dd):not(:is(button,a,label,th,td,thead,nav,summary,select,option,.vazio,.selo,.pill,.btn,.lnk,.toast,.chip,.tag,[hidden],[data-sem-justificar],#topbarSaga,#sidebarSaga,.topbar,.sidebar,.mn-indice) *):not([data-sem-justificar]):not([style*="text-align"]){
     text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
 }
@@ -1256,3 +1256,15 @@ html body .ctx-tese[hidden]:not(#_a){display:none!important}
    da Agenda; o botão "?" da barra de cima dentro do próprio Manual). Botão, grupo de escolha ou número com hidden volta a ficar escondido. A segurança continua no banco. */
 html body :is(button,.pills,.sp-pills,.botoes-view,.ag-f-num,#ajudaBtn)[hidden]:not(#_a):not(#_b):not(#_c):not(#_d){display:none!important}
 /* ===== fim da REVISÃO DE APARÊNCIA 25/12 ===== */
+
+/* POLIMENTO, rodada 2 (25/12/2026, Dr. Victor): celular. Área de toque maior sem mudar o desenho, e pontinhos nos gráficos que correm para o lado */
+.saga-pontos{display:none}
+@media(max-width:760px){
+  .saga-pontos{display:flex;justify-content:center;gap:7px;padding:10px 0 14px}
+  .saga-pontos i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--text) 28%,transparent);transition:background .24s cubic-bezier(.22,.78,.25,1),transform .24s cubic-bezier(.22,.78,.25,1)}
+  .saga-pontos i.agora{background:var(--gold);transform:scale(1.25)}
+  html body :is(button.sr-leg,button.pr-leg,button.tr-leg){min-height:32px}
+  html body :is(.pg-prazo-partes a,.pg-lista a,.pg-lista button.pg-ir,.pn-aj){position:relative}
+  html body :is(.pg-prazo-partes a,.pg-lista a,.pg-lista button.pg-ir,.pn-aj)::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:40px;transform:translateY(-50%)}
+  html body .sp-aba{min-height:40px}
+}

@@ -12,6 +12,11 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612250927',itens:[
+  'Celular: a barra de cima ficou mais folgada, só com a busca, o sino e a foto. Ajuda, Atualizar, modo claro ou escuro, ocultar dados e cadeado agora ficam no menu da foto.',
+  'Celular: no Jurídico e na Captação os gráficos começam recolhidos, para a planilha aparecer logo, e os gráficos que correm para o lado mostram pontinhos.',
+  'Celular: no Chat a lista de conversas ocupa a tela inteira, e as abas ficam numa faixa só (no computador também).',
+  'Celular: textos alinhados à esquerda, botões e legendas mais fáceis de tocar na ficha, nas Notas, em Modelos e no Ponto.',
+  'Tablet: a barra de cima cabe inteira e as telas não rolam mais para o lado.',
   'Barra de cima parada de verdade: a busca, o sino e os outros botões não andam mais para o lado ao trocar de tela. No Saga IA e no Manual, o botão da própria tela fica no lugar, apagado.',
   'O sino não mostra mais a bolinha vermelha com "0" quando não há avisos.',
   'Cores de Vidro: ao passar o mouse nos botões da barra de cima, o desenho continua visível (antes o botão ficava branco no modo escuro).',
