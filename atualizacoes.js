@@ -34,7 +34,10 @@ window.SAGA_ATUALIZACOES=[
   'Modelos > Cálculos: duas calculadoras novas. "Simples Nacional" estima o DAS do mês, com o Fator R e as tabelas de 2027. "CBS e IBS" estima quanto a empresa paga em 2027, compara com o PIS e a Cofins e mostra a transição até 2033. O que for digitado não é gravado no SAGA.',
   'Políticas de privacidade novas: a da equipe explica o que o SAGA guarda de cada colaborador e os cuidados obrigatórios com os dados dos clientes; a dos clientes, nova, explica em linguagem simples que dados o escritório guarda e como o cliente pede uma cópia ou uma correção. As duas ficam no link do rodapé da entrada do SAGA.',
   'Ficha do cliente: entre o Processo e o Painel lateral há uma divisória. Passe o mouse no espaço entre os dois, arraste e deixe um mais largo e o outro mais estreito; dois cliques voltam ao tamanho de sempre. A largura escolhida fica guardada e vale também nos outros aparelhos (no celular os módulos continuam um embaixo do outro).',
-  'Ficha do cliente: recolher ou abrir o Processo ou o Painel lateral agora tem movimento: a coluna que fecha encolhe e some aos poucos e a outra cresce junto; ao abrir de novo, o caminho inverso.'
+  'Ficha do cliente: recolher ou abrir o Processo ou o Painel lateral agora tem movimento: a coluna que fecha encolhe e some aos poucos e a outra cresce junto; ao abrir de novo, o caminho inverso.',
+  'Ficha, "Outras listas" (listas de verificação): subir e descer listas e itens agora desliza até o novo lugar; renomear e marcar continuam iguais.',
+  'Tirar uma lista ou um item da lista agora é só com o administrador, e nada se perde: o que sai fica guardado em "Ver as tiradas da lista" e pode voltar.',
+  'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
