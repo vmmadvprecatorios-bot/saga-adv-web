@@ -1,0 +1,7 @@
+Carga dos servidores federais (carreiras de salário alto) no Mapa dos servidores. Fonte pública: Portal da Transparência (SIAPE).
+Precisa de Python com duckdb, ~20 GB livres e SIAPE_PASTA=<pasta de trabalho com as subpastas dl/ e pq/>. Nenhum dado fica no repositório.
+1_extrair.py    baixa cada mês e guarda só quem está no alcance (regra ELITE + alcance anterior)
+   (depois: gravar ids.parquet com os códigos distintos das pessoas achadas, coluna id)
+2_completar.py  relê os meses para trazer as linhas dessas pessoas em OUTROS cargos (sem isso aparece "saiu" falso)
+3_montar.py, 4_eventos.py, 5_pessoas.py  montam pessoas_final, ev_final e rem_ano no motor.duckdb local (MOTOR_DB troca o arquivo)
+6_enviar.py     manda em lotes pela porta servidores-receber (chave.txt na pasta de trabalho; hash com prazo em siape_config), só das 22h às 6h
