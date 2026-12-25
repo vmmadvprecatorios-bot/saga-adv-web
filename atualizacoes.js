@@ -47,7 +47,8 @@ window.SAGA_ATUALIZACOES=[
   'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).',
   'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.',
   'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
-  'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.'
+  'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.',
+  'As letras do SAGA agora vêm do próprio site, sem buscar nada no Google a cada tela: as telas abrem um pouco mais rápido e menos dados saem do sistema.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',

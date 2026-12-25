@@ -1,0 +1,3 @@
+# SAGA: sistema interno do escritório Victor Morais Advocacia. Nada aqui é para buscadores.
+User-agent: *
+Disallow: /
