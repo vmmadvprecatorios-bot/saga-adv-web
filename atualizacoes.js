@@ -51,7 +51,8 @@ window.SAGA_ATUALIZACOES=[
   'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
   'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.',
   'Teses e oportunidades (administrador): o Mapa dos servidores e a Base única ganharam o filtro por carreira ou cargo e por faixa de salário, com o cargo e o salário também na lista e nos arquivos exportados; o Mapa lembra os filtros ao sair e voltar.',
-  'Manual do SAGA (versão 3.81): parte nova sobre como filtrar a Base única por carreira e salário.'
+  'Manual do SAGA (versão 3.81): parte nova sobre como filtrar a Base única por carreira e salário.',
+  'As letras do SAGA agora vêm do próprio site, sem buscar nada no Google a cada tela: as telas abrem um pouco mais rápido e menos dados saem do sistema.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[
   'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
