@@ -15,6 +15,7 @@ window.SAGA_ATUALIZACOES=[
   'Janelas arrumadas: em Nova tarefa, Novo compromisso, Novo processo e Pedir às agentes, os botões Cancelar e Salvar ficam sempre à vista, à direita.',
   'Os títulos dos campos e as setas dos menus ficaram iguais nas janelas, e as janelas seguem a cor do tema.',
   'Campos de hora: digite só os números (830 vira 08:30).',
+  'Menu lateral: ao passar o mouse, só o fundo fica marcado de leve; a cor da letra não muda mais.',
   'Erros sempre à vista: se o sistema não conseguir ler os dados, a tela diz o que falhou e o motivo, com o botão "Tentar de novo". Não aparece mais valor zerado nem lista vazia no lugar do erro.',
   'Quando a internet ou o banco demoram, as telas avisam "Carregando" em vez de ficar em branco.',
   'Celular: a barra de cima ficou mais folgada, só com a busca, o sino e a foto. Ajuda, Atualizar, modo claro ou escuro, ocultar dados e cadeado agora ficam no menu da foto.',
