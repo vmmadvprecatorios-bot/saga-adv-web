@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250439',itens:[
+{d:'2026-12-25',versao:'202612250458',itens:[
   'Teses e oportunidades > Base de dados (só o administrador): na visão Por cliente, órgão, situação funcional e UF viram menus de várias escolhas, com busca dentro do menu e a quantidade de clientes de cada opção. No órgão dá para digitar uma sigla que não está na lista (ex.: PF) e há a opção "Sem órgão no perfil". Novo botão "Limpar filtros", e a tela volta como estava ao trocar de tela e voltar.',
   'Gerar contrato: a janela da ficha voltou a abrir normalmente (um erro no banco impedia de carregar os textos do contrato).',
   'SAGA no Claude: peça "o que falta para o contrato" de um processo; o Claude diz quem assina, quais dados faltam na ficha e manda o link que abre a janela Gerar contrato já pronta. O contrato continua sendo gerado e conferido na tela.',
