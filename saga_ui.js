@@ -942,7 +942,13 @@
     if(ham)ham.classList.toggle('ativo',recolher);
     sb.classList.add('sg-anim');
     var F=recolher?64:232;
-    por('width',w0+'px');por('min-width',w0+'px');por('max-width',w0+'px');por('flex-basis',w0+'px');por('margin-right',(F-w0)+'px');por('z-index','150');
+    // ABRIR: o menu já fica com a largura final e é revelado por um recorte (clip-path: só pintura, nenhum recálculo da tela por quadro;
+    // medido numa planilha de 1.500 linhas: a largura mudando a cada quadro custava 49-79 ms por quadro). RECOLHER continua pela largura,
+    // porque o desenho recolhido (divisórias, setinhas) precisa da faixa de 64 px.
+    var recorte=!recolher&&w0<F;
+    if(recorte){props.push('clip-path');por('width',F+'px');por('min-width',F+'px');por('max-width',F+'px');por('flex-basis',F+'px');por('margin-right','0px');por('clip-path','inset(0px '+(F-w0)+'px 0px 0px)');}
+    else{por('width',w0+'px');por('min-width',w0+'px');por('max-width',w0+'px');por('flex-basis',w0+'px');por('margin-right',(F-w0)+'px');}
+    por('z-index','150');
     // o conteúdo passa da borda direita enquanto desliza: corta só a borda direita com clip-path (só pintura, sem recalcular a tela)
     var paiCp=pai?pai.style.getPropertyValue('clip-path'):'';
     if(pai)pai.style.setProperty('clip-path','inset(-9999px 0px -9999px -9999px)','important');
@@ -958,7 +964,8 @@
     var curva=curvaSistema();
     var pintar=function(p){
       var W=w0+(F-w0)*p;
-      por('width',W+'px');por('min-width',W+'px');por('max-width',W+'px');por('flex-basis',W+'px');por('margin-right',(F-W)+'px');
+      if(recorte)por('clip-path','inset(0px '+Math.max(0,F-W)+'px 0px 0px)');
+      else{por('width',W+'px');por('min-width',W+'px');por('max-width',W+'px');por('flex-basis',W+'px');por('margin-right',(F-W)+'px');}
       var x=dx*(1-p);irmaos.forEach(function(el){el.style.setProperty('translate',(Math.abs(x)<.05?0:x)+'px 0');});
     };
     var t0=null,raf=0,acabou=false,tm=null;
