@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.77",
+  versao: "3.78",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.78", data: "25/12/2026", mudou: "Capítulo novo **Fluxogramas**: ver, procurar, desenhar, salvar versões, publicar e exportar em PNG/PDF. Prints novos." },
     { versao: "3.77", data: "25/12/2026", mudou: "Manual em dia com as novidades de dezembro: **barra de cima com a logo VMM** (prints novos) e a estrelinha do Saga IA; **Para aprovar** com a Renata fazendo tudo o que não é marketing (sem a coluna Com a Luísa, Pedir às agentes e Recados para a Renata, Quem faz o quê, selo **Conferida pelo sistema**), parte nova **Para aprovar, Intimações e Tarefas fecham juntos** e **Relatórios da Renata**; Intimações com a linha **Triagem**; ficha: **Próximo passo do processo (opcional)** e a caixa de comentários com **+ Próximo passo e tarefa (opcional)**; **Filtrar os eventos da Agenda**; capítulo **WhatsApp da equipe**; **Radar de oportunidades**; Clientes por perfil com o **menu de várias escolhas** (cargo ou profissão) e a autorização **Exporta listas de clientes**; parte nova **Usar o SAGA pelo teclado**; novidades de dezembro que faltavam: Política de privacidade no login, cores **Preto e branco**, Petróleo, Terracota, Ameixa e Sálvia, **Notificações neste aparelho**, cartão do processo em **3 colunas**, **excluir cliente sem apagar nada** e o código que acompanha a tese, pílula **Ativos** do Jurídico, etiquetas no Kanban da Captação, Chat com **responder, reagir, favoritar, encaminhar e áudio**, quem saiu marcado **(saiu)**, Ponto **Sem controle** antes de 23/11 e avisos do **PROJUDI**; ficha: **divisória** entre o Processo e o Painel lateral para regular a largura das duas colunas (arrastar; dois cliques voltam ao padrão) e **movimento** ao recolher e abrir os módulos; **Outras listas**: renomear, ordem e tirar só com o administrador, sem perder nada. Prints novos no sistema simulado." },
     { versao: "3.76", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: **padrão por tipo de ação** a partir de 01/01/2027 (forma de pagamento e percentual escolhidos sozinhos pela tese; o percentual combinado no Financeiro continua valendo), formas novas (previdenciário, tributário, honorários iniciais de R$ 4.500, alvará) e a repartição de 30% com o Sarmento e a ANCREF." },
     { versao: "3.75", data: "25/12/2026", mudou: "Ficha > **Gerar contrato**: pelo **SAGA no Claude** (ferramenta contrato_da_ficha), o Claude diz o que falta na ficha para o contrato e manda o link que abre a janela **Gerar contrato** já pronta; o contrato continua sendo gerado e conferido na tela." },
@@ -1962,6 +1963,40 @@ window.SAGA_MANUAL = {
             "Abra **Configurações > Armazenamento**. Duas barras, como no iPhone: o **banco** (dados, por grupo de tabelas) e os **arquivos** (por tipo e por lugar, com a quantidade), cada uma com o espaço livre até o limite do plano.",
             "[[Atualizar agora]] lê de novo (com a aba aberta, lê sozinho a cada minuto).",
             "Os limites do plano ficam na mesma tela (o escritório está no plano **Pro**: 8 GB de banco e 100 GB de arquivos). Aviso colorido a 70% e 90%; acima de 80%, aviso no sino uma vez por dia."
+          ]
+        }
+      ]
+    },
+    { id: "fluxogramas", titulo: "Fluxogramas", quem: "Todos (desenhar: administrador e quem tiver a permissão)",
+      resumo: "Quadro para desenhar o passo a passo do escritório com caixas, decisões e setas: cada fluxo guarda as versões e sai em PNG ou PDF.",
+      secoes: [
+        { id: "lista", titulo: "Ver e procurar os fluxogramas",
+          quando: "Para consultar como um trabalho do escritório é feito, passo a passo.",
+          passos: [
+            "Abra **Gestão > Fluxogramas**. Cada cartão mostra o desenho em miniatura, o nome, a tese (se houver) e se está **Publicado** ou em **Rascunho**.",
+            "Procure pelo nome ou pela descrição (sem precisar de acento) e filtre por situação e por tese. [[Limpar filtros]] volta tudo; a tela lembra os filtros quando você volta a ela.",
+            "Clique no cartão para abrir. Ctrl+clique abre numa aba nova.",
+            "Todos veem os fluxogramas **publicados**. O rascunho só aparece para quem o criou e para o administrador."
+          ],
+          img: "fluxogramas_lista",
+          dicas: ["No celular o fluxograma abre só para ver (arraste para andar e use dois dedos para aproximar)."]
+        },
+        { id: "editor", titulo: "Desenhar e salvar um fluxograma",
+          quando: "Para criar ou mudar um fluxograma (administrador e quem tem a permissão Fluxogramas > Editar).",
+          passos: [
+            "[[+ Novo fluxograma]]: comece em branco ou a partir de uma cópia de outro.",
+            "Na barra de cima: **Caixa**, **Decisão** (losango), **Início/fim** e **Texto**. A forma entra no meio da tela; arraste para o lugar.",
+            "Para ligar: passe o mouse na caixa, puxe uma das bolinhas até a outra caixa. A seta acompanha quando as caixas mudam de lugar. Na seta que sai de uma decisão, escolha **Sim** ou **Não** no painel da direita.",
+            "Clique numa caixa para escrever o texto e trocar a cor no painel da direita. O canto de baixo muda o tamanho. Shift+clique escolhe várias; Shift+arrastar no fundo marca uma área.",
+            "Roda do mouse aproxima e afasta; arrastar o fundo anda pelo quadro; [[Ajustar]] mostra o desenho inteiro.",
+            "Atalhos: Ctrl+Z desfaz, Ctrl+Y refaz, Ctrl+C / Ctrl+V copia e cola, Ctrl+D duplica, Delete tira, setas movem (Shift: passos maiores), Ctrl+S salva.",
+            "[[Salvar]] guarda uma versão nova; [[Publicar]] deixa o fluxograma à vista de todos. [[Versões]] mostra as anteriores e abre qualquer uma.",
+            "[[Exportar]]: **Imagem PNG** baixa o desenho e **PDF** sai no papel do escritório. [[Voltar a rascunho]] tira da vista de todos sem apagar."
+          ],
+          img: "fluxogramas_editor",
+          atencao: [
+            "Se outra pessoa salvou o mesmo fluxograma depois que você abriu, o SAGA não deixa sobrescrever: abra de novo e refaça a mudança.",
+            "Tirar um fluxograma da lista é só com o administrador, e nada se apaga: ele pode voltar."
           ]
         }
       ]
