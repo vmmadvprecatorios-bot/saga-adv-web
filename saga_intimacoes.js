@@ -196,7 +196,7 @@
   /* ---------- estilos ---------- */
   var CSS=''+
   '.si-barra{display:flex;flex-direction:column;gap:9px;margin:0 0 14px;padding:12px;border:1px solid var(--border-soft);border-radius:14px;background:var(--panel)}'+
-  '.si-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'+
+  '.si-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.si-linha[hidden]{display:none}'+
   '.si-linha select,.si-linha input{height:34px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2,var(--panel));color:var(--text);font:inherit;font-size:11.5px;max-width:240px}'+
   '.si-linha input{flex:1;min-width:180px;max-width:none}'+
   '.si-rot{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}'+
@@ -560,6 +560,7 @@
     });
   }
   function opts(lista,valor,todos){return '<option value="">'+esc(todos)+'</option>'+lista.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===valor?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');}
+  function lerMaisFiltros(){try{return localStorage.getItem('saga-intimacoes-mais-filtros')==='1';}catch(e){return false;}}
   function montarFiltros(el){
     var f=S.f,base=S.itens,cont={};
     base.forEach(function(i){var j=justicaDe(i);cont['r:'+j.ramo]=(cont['r:'+j.ramo]||0)+1;cont['t:'+j.chave]=(cont['t:'+j.chave]||0)+1;});
@@ -588,27 +589,33 @@
     var advs={};S.oabs.forEach(function(o){if(o.usuario_vinculado_id)advs[o.usuario_vinculado_id]=1;else if(o.nome_advogado)advs[chaveExterno(o.nome_advogado)]=1;});base.forEach(function(i){advogadosDe(i).forEach(function(a){advs[a]=1;});});
     var oabOpts=S.oabs.map(function(o){return ['oab:'+o.numero_oab+'/'+o.uf_oab,'OAB '+o.numero_oab+'/'+o.uf_oab+(o.usuario_vinculado_id?' · '+primeiroNome(o.usuario_vinculado_id):'')];})
       .concat([['fonte:djen','Origem: CNJ (Diário Eletrônico)'],['fonte:email','Origem: e-mail (radar)']]);
+    // 25/12 (polimento, rodada 5): ações numa linha, filtros do dia a dia na outra e o resto em "Mais filtros"
+    var nMais=['ramo','regiao','orgao','advogado','oab','triagem'].filter(function(k){return !!f[k];}).length,maisAberto=lerMaisFiltros();
     el.innerHTML='<div class="si-barra">'+
-      '<div class="si-linha">'+
-        '<label class="si-rot" for="siFiltroSituacao">Situação</label><select id="siFiltroSituacao" data-f="situacao" title="Situação">'+opts(SITUACOES.map(function(s){return [s.chave,s.plural];}),f.situacao,'Todas')+'</select>'+
-        '<button class="si-btn si-so-novas" type="button" data-acao="so-novas" aria-pressed="'+(f.situacao==='nova')+'">Só as novas</button>'+
-        '<button class="si-btn" type="button" data-acao="ordem-padrao" title="Voltar à ordem padrão dos tribunais">Ordem padrão</button>'+
-        '<div class="si-seg" data-seg="conclusao" aria-label="Conclusão"><button type="button" data-v="abertas" class="'+(f.conclusao==='abertas'?'active':'')+'">Abertas</button><button type="button" data-v="concluidas" class="'+(f.conclusao==='concluidas'?'active':'')+'">Concluídas</button><button type="button" data-v="todas" class="'+(f.conclusao==='todas'?'active':'')+'">Todas</button></div>'+
-        '<select data-f="periodo" title="Período">'+[['hoje','Chegaram ou foram publicadas hoje'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['tudo','Todo o período']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===f.periodo?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
-        '<input data-f="busca" placeholder="Processo, parte, vara, etiqueta ou texto..." value="'+esc(f.busca)+'">'+
-        '<button class="si-btn" type="button" data-acao="andamentos" title="Andamentos dos processos do Jurídico trazidos do CNJ (DataJud)">Andamentos do CNJ</button>'+
+      '<div class="si-linha si-acoes">'+
+        (S.pode.gerenciar?'<button class="si-btn pri" type="button" data-acao="buscar">Buscar agora</button>':'')+
         (S.pode.criarProc?'<button class="si-btn pri" type="button" data-acao="lote">Trazer para o SAGA em lote</button>':'')+
-        (S.pode.gerenciar?'<button class="si-btn" type="button" data-acao="links">Links dos tribunais</button><button class="si-btn" type="button" data-acao="oabs">OABs monitoradas</button><button class="si-btn pri" type="button" data-acao="buscar">Buscar agora</button>':'')+
+        '<button class="si-btn" type="button" data-acao="andamentos" title="Andamentos dos processos do Jurídico trazidos do CNJ (DataJud)">Andamentos do CNJ</button>'+
+        (S.pode.gerenciar?'<button class="si-btn" type="button" data-acao="links">Links dos tribunais</button><button class="si-btn" type="button" data-acao="oabs">OABs monitoradas</button>':'')+
+        '<button class="si-btn" type="button" data-acao="ordem-padrao" title="Voltar à ordem padrão dos tribunais">Ordem padrão</button>'+
       '</div>'+
       '<div class="si-linha">'+
-        '<select data-f="ramo" title="Justiça">'+opts(ramos,f.ramo,'Toda a justiça')+'</select>'+
+        '<input data-f="busca" placeholder="Processo, parte, vara, etiqueta ou texto..." value="'+esc(f.busca)+'">'+
+        '<label class="si-rot" for="siFiltroSituacao">Situação</label><select id="siFiltroSituacao" data-f="situacao" title="Situação">'+opts(SITUACOES.map(function(s){return [s.chave,s.plural];}),f.situacao,'Todas')+'</select>'+
+        '<button class="si-btn si-so-novas" type="button" data-acao="so-novas" aria-pressed="'+(f.situacao==='nova')+'">Só as novas</button>'+
+        '<div class="si-seg" data-seg="conclusao" aria-label="Conclusão"><button type="button" data-v="abertas" class="'+(f.conclusao==='abertas'?'active':'')+'">Abertas</button><button type="button" data-v="concluidas" class="'+(f.conclusao==='concluidas'?'active':'')+'">Concluídas</button><button type="button" data-v="todas" class="'+(f.conclusao==='todas'?'active':'')+'">Todas</button></div>'+
+        '<select data-f="periodo" title="Período">'+[['hoje','Chegaram ou foram publicadas hoje'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['tudo','Todo o período']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===f.periodo?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
         '<select data-f="tribunal" title="Tribunal">'+opts(tribOpts,f.tribunal,'Todos os tribunais')+'</select>'+
+        '<button class="si-btn" type="button" data-acao="mais-filtros" aria-controls="siMaisFiltros" aria-expanded="'+maisAberto+'">Mais filtros'+(nMais?' <b>'+nMais+'</b>':'')+'</button>'+
+        '<button class="si-btn" type="button" data-acao="limpar">Limpar filtros</button>'+
+      '</div>'+
+      '<div class="si-linha" id="siMaisFiltros"'+(maisAberto?'':' hidden')+'>'+
+        '<select data-f="ramo" title="Justiça">'+opts(ramos,f.ramo,'Toda a justiça')+'</select>'+
         '<select data-f="regiao" title="Região ou estado">'+opts(regOpts,f.regiao,'Todas as regiões e estados')+'</select>'+
         '<select data-f="orgao" title="Órgão (vara, turma)">'+opts(orgaos.map(function(o){return [o,o];}),f.orgao,'Todos os órgãos')+'</select>'+
         '<select data-f="advogado" title="Advogado">'+opts(Object.keys(advs).map(function(id){return [id,nomeUsuario(id)||'Advogado'];}),f.advogado,'Todos os advogados')+'</select>'+
         '<select data-f="oab" title="OAB ou origem">'+opts(oabOpts,f.oab,'Todas as OABs e origens')+'</select>'+
         '<select data-f="triagem" title="Triagem">'+opts([['sem','Sem triagem'],['tarefa','Viraram tarefa'],['vista','Vistas (nada a fazer)']],f.triagem,'Triagem: todas')+'</select>'+
-        '<button class="si-btn sm" type="button" data-acao="limpar">Limpar filtros</button>'+
       '</div>'+
       (f.processo?'<div class="si-linha" style="font-size:11.5px">Mostrando só as intimações deste processo · <button class="si-btn sm" type="button" data-acao="tirar-processo">Ver todas</button></div>':'')+
     '</div>';
@@ -625,6 +632,11 @@
       if(a.dataset.acao==='lote')abrirLote();
       else if(a.dataset.acao==='oabs')abrirOabs();
       else if(a.dataset.acao==='links')abrirLinks();
+      else if(a.dataset.acao==='mais-filtros'){
+        var abrir=a.getAttribute('aria-expanded')!=='true',lm=el.querySelector('#siMaisFiltros');a.setAttribute('aria-expanded',String(abrir));
+        try{localStorage.setItem('saga-intimacoes-mais-filtros',abrir?'1':'0');}catch(x){}
+        if(global.sagaRecolher)global.sagaRecolher(lm,!abrir);else lm.hidden=!abrir;
+      }
       else if(a.dataset.acao==='andamentos'){if(window.SagaAndamentos)window.SagaAndamentos.janela({sb:S.sb});}
       else if(a.dataset.acao==='buscar')buscarAgora(null,a);
       else if(a.dataset.acao==='ordem-padrao'){try{localStorage.removeItem(chaveOrdem());}catch(x){}mudou();toast('Ordem padrão dos tribunais restaurada.','sucesso');}
@@ -1933,7 +1945,7 @@
   // 17/11 (Dr. Victor): ao VOLTAR para a tela (botão do mouse, seta do navegador) os filtros voltam como estavam (SagaVolta)
   function estadoFiltros(){return JSON.parse(JSON.stringify(S.f));}
   function voltarFiltros(f){if(!f||typeof f!=='object')return;Object.keys(S.f).forEach(function(k){if(f[k]!==undefined)S.f[k]=f[k];});guardarFiltros();}
-  global.SagaIntimacoes={estadoFiltros:estadoFiltros,voltarFiltros:voltarFiltros,escondidasPorFiltro:escondidasPorFiltro,limparTodosFiltros:limparTodosFiltros,novasDesdeCarga:novasDesdeCarga,iniciar:iniciar,carregar:carregar,montarFiltros:montarFiltros,renderQuadro:renderQuadro,renderLista:renderLista,renderGraficos:renderGraficos,
+  global.SagaIntimacoes={temDadosGraficos:function(){return dadosGraficos().some(function(g){return g.itens.some(function(x){return x.n>0;});});},estadoFiltros:estadoFiltros,voltarFiltros:voltarFiltros,escondidasPorFiltro:escondidasPorFiltro,limparTodosFiltros:limparTodosFiltros,novasDesdeCarga:novasDesdeCarga,iniciar:iniciar,carregar:carregar,montarFiltros:montarFiltros,renderQuadro:renderQuadro,renderLista:renderLista,renderGraficos:renderGraficos,
     injetarNoKanbanTarefas:injetarNoKanbanTarefas,abrir:abrir,contagens:contagens,justicaDe:justicaDe,
     faixa:function(){return S.f.faixa||'';},definirFaixa:function(k){S.f.faixa=S.f.faixa===k?'':(k||'');mudou();},
     filtrarProcesso:function(id){S.f.processo=id||null;},filtrarTribunal:function(t){S.f.tribunal=t||'';},pronto:function(){return S.carregado;},erroLeitura:function(){return S.erroLeitura;}};

@@ -29,7 +29,7 @@
   var CSS=`
 #aba-base .tb-topo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
 #aba-base .tb-rodada{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#aba-base .tb-rodada .ok{color:var(--success,#2e9d6a)}#aba-base .tb-rodada .amar{color:#c98500}#aba-base .tb-rodada .verm{color:var(--danger,#d6452d);font-weight:700}
+#aba-base .tb-rodada .ok{color:var(--success,#2e9d6a)}#aba-base .tb-rodada .amar{color:color-mix(in srgb,var(--warning,#c98500) 45%,var(--text))}#aba-base .tb-rodada .verm{color:var(--danger,#d6452d);font-weight:700}
 #aba-base .tb-acoes{display:flex;gap:8px;flex-wrap:wrap}
 #aba-base .tb-aviso{border:1px solid var(--border-soft);border-left:3px solid var(--gold);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--muted);margin-bottom:12px;background:var(--panel)}
 #aba-base .tb-erro{border-left-color:var(--danger,#d6452d);color:var(--text)}

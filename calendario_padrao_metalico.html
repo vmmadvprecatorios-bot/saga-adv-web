@@ -151,7 +151,7 @@
   .item-legenda{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;padding:4px 9px;border-radius:8px;transition:background .15s;position:relative;}
   .item-legenda:hover{background:var(--panel);}
   .pontinho-legenda{width:8px;height:8px;border-radius:50%;flex:0 0 auto;}
-  .btn-add-legenda{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gold-light);cursor:pointer;padding:4px 9px;border-radius:8px;border:1px dashed var(--border-soft);}
+  .btn-add-legenda{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text);cursor:pointer;padding:4px 9px;border-radius:8px;border:1px dashed var(--border-soft);}
   .btn-add-legenda:hover{background:color-mix(in srgb,var(--gold) 8%,transparent);}
   .item-legenda-tarefas{pointer-events:none;}
 
@@ -183,7 +183,8 @@
   .grade-mes{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(105px,1fr);flex:1;}
   .celula-dia{border-right:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);padding:7px;position:relative;cursor:pointer;transition:background .15s;display:flex;flex-direction:column;}
   .celula-dia:hover{background:color-mix(in srgb,var(--gold) 5%,transparent);}
-  .celula-dia.outro-mes{opacity:.28;}
+  .celula-dia.outro-mes .numero-dia{color:var(--muted);font-weight:400;}
+  .celula-dia.outro-mes{background:color-mix(in srgb,var(--text) 3%,transparent);}
   .celula-dia.hoje{background:color-mix(in srgb,var(--gold) 7%,transparent);}
   .celula-dia.hoje .numero-dia{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--navy-1);}
   .numero-dia{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text);margin-bottom:4px;flex:0 0 auto;}

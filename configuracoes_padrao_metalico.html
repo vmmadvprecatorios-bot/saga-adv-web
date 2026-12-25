@@ -200,7 +200,7 @@ html.saga-sem-movimento .arm-lido i{animation:none}
 .sd-amarelo .sd-bol,.sd-bol.sd-amarelo{background:var(--warning)}
 .sd-vermelho .sd-bol,.sd-bol.sd-vermelho{background:var(--danger)}
 .sd-cinza .sd-bol,.sd-bol.sd-cinza{background:color-mix(in srgb,var(--muted) 70%,transparent)}
-.sd-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:4px}
+.sd-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:4px}
 .sd-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px 16px;border:1px solid var(--border-soft);border-radius:12px;background:color-mix(in srgb,var(--text) 2%,transparent);min-width:0;overflow:hidden;
   transition:border-color .32s cubic-bezier(.22,.78,.25,1),background-color .32s cubic-bezier(.22,.78,.25,1)}
 .sd-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:color-mix(in srgb,var(--muted) 55%,transparent);transition:background-color .32s cubic-bezier(.22,.78,.25,1)}
@@ -244,7 +244,7 @@ html.saga-sem-movimento .arm-lido i{animation:none}
 .sd-erro-it .sd-bol{margin-top:5px}
 .sd-erro-it b{font-size:12px;color:var(--text)}.sd-erro-it time{font-size:11px;color:var(--muted);margin-left:8px;font-variant-numeric:lining-nums tabular-nums}
 .sd-erro-it p{margin:3px 0 0;font-size:12px;color:var(--text);line-height:1.45;word-break:break-word}
-.sd-vazio{font-size:12px;color:var(--muted);padding:6px 0}
+.sd-vazio{grid-column:1/-1}
 .sd-falhou{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:12px;background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
 .arm-aviso[hidden],.sd-falhou[hidden]{display:none}
 @media(max-width:760px){.sd-grade{grid-template-columns:1fr}

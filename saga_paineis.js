@@ -6,7 +6,7 @@
    Uso na Lista: SagaPaineis.render(raiz, {fase, base, statusDe, nomeDe, aoMudar, abrir}) e SagaPaineis.passa(p) no filtro da tela. */
 (function(global){
   'use strict';
-  var S={faixa:null,pessoa:null,cfg:null,roscas:null,ocultos:false,pronto:false};
+  var S={faixa:null,pessoa:null,cfg:null,roscas:null,ocultos:false,pronto:false,teve:false,abertoVazio:false};
   // 25/12 (polimento): no celular o painel começa recolhido e a escolha é à parte da do computador (-cel)
   var CEL=!!(global.matchMedia&&global.matchMedia('(max-width:760px)').matches),CHAVE='saga-painel-acomp-oculto'+(CEL?'-cel':'');
   try{var g0=localStorage.getItem(CHAVE);S.ocultos=g0===null?CEL:g0==='1';}catch(e){}
@@ -97,15 +97,18 @@
     ].join('\n');document.head.appendChild(s);
   }
 
+  function fechado(){return S.ocultos||(!S.teve&&!S.abertoVazio);}
   function montar(raiz){
     estilos();
     raiz.classList.add('pn-secao');
     raiz.innerHTML='<div class="pn-cab"><h3></h3><p></p><button type="button" class="pn-tog"></button></div><div class="pn-auto" id="pnAuto" hidden></div><div class="pn-form" id="pnForm" hidden></div><div class="pn-corpo" id="pnCorpo"><div id="pnRoscas"></div><div class="pn-lista" id="pnLista"></div></div>';
     S.roscas=global.SagaRoscas.criar(raiz.querySelector('#pnRoscas'),{chave:'saga-painel-acomp-roscas',rotulo:'Gráficos do painel',semBarra:true});
     raiz.querySelector('.pn-tog').onclick=function(){
-      S.ocultos=!S.ocultos;try{localStorage.setItem(CHAVE,S.ocultos?'1':'0');}catch(e){}
-      var corpo=raiz.querySelector('#pnCorpo');this.textContent=S.ocultos?'Mostrar painel':'Ocultar painel';
-      if(global.sagaRecolher)global.sagaRecolher(corpo,S.ocultos);else corpo.hidden=S.ocultos;
+      // 25/12 (polimento, rodada 5): recolhido sozinho por falta de dados não muda a escolha guardada da pessoa
+      var fechar=!fechado();S.abertoVazio=!fechar;
+      if(S.teve||(!fechar&&S.ocultos)){S.ocultos=fechar;try{localStorage.setItem(CHAVE,fechar?'1':'0');}catch(e){}}
+      var corpo=raiz.querySelector('#pnCorpo');this.textContent=fechar?'Mostrar painel':'Ocultar painel';
+      if(global.sagaRecolher)global.sagaRecolher(corpo,fechar);else corpo.hidden=fechar;
     };
     raiz.querySelector('#pnLista').addEventListener('click',function(e){var m=e.target.closest('[data-pn-mais]');if(m){var bx=this;var todos=!bx.classList.contains('pn-todos'),h0=bx.offsetHeight;bx.classList.toggle('pn-todos',todos);var h1=bx.offsetHeight,calmo=global.sagaMq&&global.sagaMq().matches;if(!calmo&&bx.animate&&h0!==h1){bx.style.overflow='hidden';bx.animate([{height:h0+'px'},{height:h1+'px'}],{duration:340,easing:'cubic-bezier(.22,.78,.25,1)'}).onfinish=function(){bx.style.overflow='';};}m.textContent=todos?'Mostrar menos':'Ver todos ('+bx.querySelectorAll('.pn-lin').length+')';return;}var b=e.target.closest('[data-pid]');if(!b||!S.cfg||!S.cfg.abrir)return;S.cfg.abrir(b.dataset.pid);});
     S.pronto=true;
@@ -128,8 +131,9 @@
     var cap=ehCap(),fs=faixas();
     raiz.querySelector('h3').textContent=cap?'Retornos da Captação':'Processos parados';
     raiz.querySelector('p').textContent=cap?'Datas de retorno combinadas com os clientes. Clique em uma fatia para filtrar a lista.':'Há quanto tempo cada processo está sem movimentação (intimação, comentário, tarefa, documento ou mudança de status). Clique em uma fatia para filtrar.';
-    var tog=raiz.querySelector('.pn-tog');tog.textContent=S.ocultos?'Mostrar painel':'Ocultar painel';
-    var corpo=raiz.querySelector('#pnCorpo');if(!corpo._recolhendo)corpo.hidden=S.ocultos;
+    if(cfg.erro||(cfg.base||[]).length)S.teve=true;
+    var tog=raiz.querySelector('.pn-tog');tog.textContent=fechado()?'Mostrar painel':'Ocultar painel';
+    var corpo=raiz.querySelector('#pnCorpo');if(!corpo._recolhendo)corpo.hidden=fechado();
     renderAuto(raiz,cfg);
 
     // 25/12 (polimento, rodada 3): sem a leitura dos processos não há zeros nem "Nenhum processo", só o motivo

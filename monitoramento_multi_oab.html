@@ -107,7 +107,10 @@ var visao='kanban';
 // 09/11 (vistoria): Ocultar/Mostrar gráficos, como em Tarefas e Agenda (lembrado no navegador, com movimento)
 var graficosIntimOcultos=false;
 try{graficosIntimOcultos=localStorage.getItem('saga-intimacoes-graficos-ocultos')==='1';}catch(e){}
-function pintarBotaoGraficosIntim(){var b=document.getElementById('btnGraficosIntim');if(!b)return;b.textContent=graficosIntimOcultos?'Mostrar gráficos':'Ocultar gráficos';b.setAttribute('aria-expanded',String(!graficosIntimOcultos));}
+// 25/12 (rodada 5): sem nenhuma intimação desde que a tela abriu, ficam recolhidos sozinhos (a escolha da pessoa não muda)
+var graficosIntimTeve=false,graficosIntimAbertos=false;
+function graficosIntimFechados(){return graficosIntimOcultos||(!graficosIntimTeve&&!graficosIntimAbertos);}
+function pintarBotaoGraficosIntim(){var b=document.getElementById('btnGraficosIntim'),f=graficosIntimFechados();if(!b)return;b.textContent=f?'Mostrar gráficos':'Ocultar gráficos';b.setAttribute('aria-expanded',String(!f));}
 try{var v=localStorage.getItem('saga-mon-visao');if(v==='lista'||v==='kanban')visao=v;}catch(e){}
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function toast(msg,tipo){var w=document.getElementById('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},5000);}
@@ -131,7 +134,9 @@ function renderTudo(){
   document.getElementById('kpis').innerHTML=cards.map(function(k){return '<button type="button" class="kpi-card kpi-filtro'+(fx===k[0]?' ativo':'')+'" data-faixa="'+k[0]+'" aria-pressed="'+(fx===k[0])+'" title="'+(fx===k[0]?'Clique para tirar o filtro':'Clique para filtrar')+'" style="--c:'+k[3]+'"><span class="faixa"></span><div class="rotulo">'+esc(k[1])+'</div><div class="kpi-value">'+k[2]+'</div></button>';}).join('');
   SagaIntimacoes.montarFiltros(document.getElementById('intimFiltros'));
   pintarAvisosIntim();
-  var gEl=document.getElementById('intimGraficos');SagaIntimacoes.renderGraficos(gEl);gEl.hidden=graficosIntimOcultos;
+  var gEl=document.getElementById('intimGraficos');SagaIntimacoes.renderGraficos(gEl);
+  if(SagaIntimacoes.temDadosGraficos())graficosIntimTeve=true;
+  gEl.hidden=graficosIntimFechados();pintarBotaoGraficosIntim();
   var q=document.getElementById('intimQuadro'),l=document.getElementById('intimLista');
   q.style.display=visao==='kanban'?'':'none';l.style.display=visao==='lista'?'':'none';
   if(visao==='kanban')SagaIntimacoes.renderQuadro(q);else SagaIntimacoes.renderLista(l,false);
@@ -161,9 +166,11 @@ setInterval(conferirNovasIntim,120000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)conferirNovasIntim();});
 pintarBotaoGraficosIntim();
 document.getElementById('btnGraficosIntim').addEventListener('click',function(){
-  graficosIntimOcultos=!graficosIntimOcultos;try{localStorage.setItem('saga-intimacoes-graficos-ocultos',graficosIntimOcultos?'1':'0');}catch(e){}
+  var fechar=!graficosIntimFechados();
+  if(graficosIntimTeve||(!fechar&&graficosIntimOcultos)){graficosIntimOcultos=fechar;try{localStorage.setItem('saga-intimacoes-graficos-ocultos',fechar?'1':'0');}catch(e){}}
+  graficosIntimAbertos=!fechar;
   pintarBotaoGraficosIntim();var g=document.getElementById('intimGraficos');
-  if(window.sagaRecolher)window.sagaRecolher(g,graficosIntimOcultos);else g.hidden=graficosIntimOcultos;
+  if(window.sagaRecolher)window.sagaRecolher(g,fechar);else g.hidden=fechar;
 });
 document.getElementById('kpis').addEventListener('click',function(e){var b=e.target.closest('[data-faixa]');if(b)SagaIntimacoes.definirFaixa(b.dataset.faixa);});
 document.querySelectorAll('#pillsVisao .pill').forEach(function(b){b.addEventListener('click',function(){

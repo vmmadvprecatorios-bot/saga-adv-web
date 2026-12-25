@@ -427,6 +427,12 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
     </div>
   </div>
 
+  <div class="tabs" id="abas">
+    <button class="tab-btn active" data-aba="artes" type="button">Artes e vídeos <span class="qtd" id="qtdArtes">0</span></button>
+    <button class="tab-btn" data-aba="campanhas" type="button">Campanhas <span class="qtd" id="qtdCampanhas">0</span></button>
+    <button class="tab-btn" data-aba="painel" type="button">Painel</button>
+  </div>
+
   <div class="toolbar">
     <div class="pills" id="pillsPeriodo" aria-label="Período dos números"></div>
     <div class="busca"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M16.5 16.5L20 20" stroke="currentColor" stroke-width="1.7"/></svg><input id="busca" placeholder="Buscar arte, legenda, campanha ou responsável…" autocomplete="off"></div>
@@ -434,12 +440,6 @@ body[data-theme="light"] .mp{--mp-barra:#2F6CD6}
 
   <div class="kpis" id="kpis"></div>
   <section id="graficosMarketing" hidden aria-label="Gráficos do marketing"></section>
-
-  <div class="tabs" id="abas">
-    <button class="tab-btn active" data-aba="artes" type="button">Artes e vídeos <span class="qtd" id="qtdArtes">0</span></button>
-    <button class="tab-btn" data-aba="campanhas" type="button">Campanhas <span class="qtd" id="qtdCampanhas">0</span></button>
-    <button class="tab-btn" data-aba="painel" type="button">Painel</button>
-  </div>
 
   <div class="mk-abas-conteudo" data-saga-movimento-proprio>
   <section class="tab-pane ativo" id="aba-artes">

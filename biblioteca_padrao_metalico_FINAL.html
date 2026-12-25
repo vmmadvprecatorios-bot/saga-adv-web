@@ -134,6 +134,7 @@
   .coluna-categorias{position:relative;isolation:isolate;}
   .destaque-pasta{position:absolute;z-index:-1;pointer-events:none;border-radius:10px;background:color-mix(in srgb,var(--gold) 10%,transparent);}
   .coluna-categorias.com-destaque .item-categoria-lateral.ativa{background:transparent;}
+  .btn-voltar-biblioteca[hidden],body.tb-modo-timbrados .btn-voltar-biblioteca{display:none!important}
   .titulo-com-voltar{display:flex;align-items:center;gap:12px;}
   .btn-voltar-biblioteca{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--border-soft);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:12px;cursor:pointer;}
   .item-categoria-lateral{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;margin-bottom:3px;transition:background .15s;font-size:12px;color:var(--muted);font-weight:500;}
@@ -1024,6 +1025,7 @@ function abrirModalMover(payload){
   }
 
 function renderizarBreadcrumb(){
+  document.getElementById('btnVoltarBiblioteca').hidden = caminhoAtual.length <= 1; // 25/12 (rodada 5): no início não há para onde voltar
   var wrap = document.getElementById('breadcrumbWrap');
   if(!wrap) return;
 
