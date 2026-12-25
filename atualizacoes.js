@@ -11,12 +11,15 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612250557',itens:[
+{d:'2026-12-25',versao:'202612250727',itens:[
+  'Cartas: novo botão "Informativo aos clientes" (só o administrador) para mandar aos clientes com processo ativo o aviso dos honorários de 2027. Quem tem e-mail recebe pelo Disparos de e-mail; quem não tem recebe carta no papel timbrado, com o nome da pessoa, impressa de 50 em 50 com as etiquetas na mesma ordem. Nada sai sem o clique do administrador.',
+  'Papel timbrado da ANCREF: o rodapé agora traz só o e-mail de contato da associação.',
   'Aparência mais organizada: os painéis vizinhos (gráficos e quadros de números) ficaram com o mesmo espaço entre eles em todas as telas, sem nenhum encostado no outro.',
   'Botões de escolha no mesmo padrão: as abas de área da planilha do Jurídico e da Captação, Abertas/Concluídas das Intimações, as visões das Teses e do Marketing e as pastas do Marketing mostram o escolhido numa pílula fina e os outros só com o nome.',
   'O nome do escritório ao lado do monograma, na barra de cima, voltou a aparecer bem no modo claro no Jurídico, na Captação e em Minhas Tarefas.',
   'A chave claro/escuro da barra de cima voltou a mostrar o sol no modo claro em Minhas Tarefas e no Jurídico.',
   'Botões que a tela esconde voltaram a ficar escondidos (por exemplo, "Recolher filtros" só aparece no Modo planilha, e o número do botão Filtros da Agenda só quando há filtro). Em Clientes por perfil saiu uma faixa vazia que aparecia no alto.',
+  'Gerar contrato: a partir de 01/01/2027 a janela já escolhe a forma de pagamento e o percentual padrão de cada tipo de ação (o percentual combinado no Financeiro do processo continua valendo). Formas novas: previdenciário, tributário, honorários iniciais e alvará; repartição de 30% com o Sarmento e a ANCREF.',
   'Teses e oportunidades > Base de dados (só o administrador): na visão Por cliente, órgão, situação funcional e UF viram menus de várias escolhas, com busca dentro do menu e a quantidade de clientes de cada opção. No órgão dá para digitar uma sigla que não está na lista (ex.: PF) e há a opção "Sem órgão no perfil". Novo botão "Limpar filtros", e a tela volta como estava ao trocar de tela e voltar.',
   'Gerar contrato: a janela da ficha voltou a abrir normalmente (um erro no banco impedia de carregar os textos do contrato).',
   'SAGA no Claude: peça "o que falta para o contrato" de um processo; o Claude diz quem assina, quais dados faltam na ficha e manda o link que abre a janela Gerar contrato já pronta. O contrato continua sendo gerado e conferido na tela.',
@@ -32,6 +35,9 @@ window.SAGA_ATUALIZACOES=[
   'Políticas de privacidade novas: a da equipe explica o que o SAGA guarda de cada colaborador e os cuidados obrigatórios com os dados dos clientes; a dos clientes, nova, explica em linguagem simples que dados o escritório guarda e como o cliente pede uma cópia ou uma correção. As duas ficam no link do rodapé da entrada do SAGA.',
   'Ficha do cliente: entre o Processo e o Painel lateral há uma divisória. Passe o mouse no espaço entre os dois, arraste e deixe um mais largo e o outro mais estreito; dois cliques voltam ao tamanho de sempre. A largura escolhida fica guardada e vale também nos outros aparelhos (no celular os módulos continuam um embaixo do outro).',
   'Ficha do cliente: recolher ou abrir o Processo ou o Painel lateral agora tem movimento: a coluna que fecha encolhe e some aos poucos e a outra cresce junto; ao abrir de novo, o caminho inverso.',
+  'Ficha, "Outras listas" (listas de verificação): subir e descer listas e itens agora desliza até o novo lugar; renomear e marcar continuam iguais.',
+  'Tirar uma lista ou um item da lista agora é só com o administrador, e nada se perde: o que sai fica guardado em "Ver as tiradas da lista" e pode voltar.',
+  'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).',
   'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.'
 ]},
 {d:'2026-12-24',versao:'202612242312',itens:[

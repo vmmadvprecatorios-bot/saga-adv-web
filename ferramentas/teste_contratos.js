@@ -27,15 +27,16 @@ const PASSO = { exige: false, pode_comentar: true, pode_mudar: true, pode_tarefa
 let chamadas = [], comentarios = [];
 let PODE = true;
 /* textos INVENTADOS, no mesmo formato da tabela contratos_textos */
-const TEXTOS = { versao_textos: 1, objetos: {}, reparticoes: { '10': [['scs', '4%'], ['victor', '6%']] },
+const TEXTOS = { versao_textos: 1, objetos: {}, reparticoes: { '10': [['scs', '4%'], ['victor', '6%']], 'ancref:30': [['scs', '14%'], ['victor', '14%'], ['ancref', '2%']] },
+  padroes: { inicio: '2000-01-01', por_sigla: { PSS: { forma: 'trib', pct: '30' } }, outro: { forma: 'exito', pct: '30' } },
   clausulas: [{ titulo: 'Do Objeto:', blocos: ['Objeto de teste: __{OBJETO}__.', '__Parágrafo Único:__ {PU_OBJETO}'] }, { titulo: 'Dos Honorários:', blocos: ['{HONORARIOS}', '{HONORARIOS_EXTRAS}'] }, { titulo: 'Repartição:', blocos: ['Assim:', '{TABELA_REPARTICAO}'] }],
   poderes: 'Poderes de teste ao __Outorgado__ para __{OBJETO}__.', pu: { vmm: 'Texto PU de teste.', ancref: 'PU ANCREF de teste.' },
-  advogados: { victor: { nome: 'Advogado Um', id: 'OAB 1', qualif: 'o advogado **Advogado Um**, OAB 1' }, scs: { nome: 'Escritório Dois', id: 'CNPJ 2', qualif: '**Escritório Dois**, CNPJ 2' }, camargo: { nome: 'Advogado Três', id: 'OAB 3', qualif: 'o advogado **Advogado Três**, OAB 3' } },
+  advogados: { victor: { nome: 'Advogado Um', id: 'OAB 1', qualif: 'o advogado **Advogado Um**, OAB 1' }, scs: { nome: 'Escritório Dois', id: 'CNPJ 2', qualif: '**Escritório Dois**, CNPJ 2' }, camargo: { nome: 'Advogado Três', id: 'OAB 3', qualif: 'o advogado **Advogado Três**, OAB 3' }, ancref: { nome: 'Associação Inventada', id: 'CNPJ 4', qualif: '' } },
   entidades: { vmm: { emails: 'a@exemplo.invalid', whats: '(00) 0000-0000', whats_rol: '(00) 0000-0000', contratados: ['victor'], documentos: ['rol', 'contrato', 'procuracao'], rol_extra: [], pu: 'vmm' },
     ancref: { emails: 'b@exemplo.invalid', whats: '1', whats_rol: '1', contratados: ['scs', 'victor'], documentos: ['rol', 'contrato', 'procuracao', 'ficha_filiacao', 'termo_autorizacao', 'declaracao_ciencia'], rol_extra: ['ficha ANCREF'], pu: 'ancref' } },
   rol: { pessoais: ['RG'], processuais: ['contrato'], falecido: ['óbito'] },
   textos: { preambulo: 'Preâmbulo de teste.', rol_obs: 'Obs {WHATS_ROL}', aos_cuidados: 'Fulano', procuracao_pu: 'PU procuração', herdeiros_intro: 'Eu, {linha:30}:', herdeiros_op1: 'Op 1', herdeiros_op2: 'Op 2', filiacao: ['Filiação teste'], termo: 'Termo {OBJETO}', termo_fim: 'Fim', declaracao_ciencia: [] },
-  formas: [{ id: 'exito', nome: 'Êxito', caput: 'Honorários de __{PCT} ({EXT})__.', pede_pct: true }, { id: 'livre', nome: 'Outra', caput: '', so_admin: true }] };
+  formas: [{ id: 'exito', nome: 'Êxito', caput: 'Honorários de __{PCT} ({EXT})__.', pede_pct: true }, { id: 'trib', nome: 'Tributário', caput: 'Tributário de __{PCT} ({EXT})__.', pede_pct: true }, { id: 'ext', nome: 'Iniciais + êxito', caput: 'Iniciais fixos.', pede_pct: true, extras: ['Êxito de __{PCT} ({EXT})__.'] }, { id: 'livre', nome: 'Outra', caput: '', so_admin: true }] };
 const DADOS = { processo: { id: 'pr1', codigo: 'VMM-00001-PSS', tese_id: 'te1', tese: 'PSS', tese_sigla: 'PSS', contrato_modo: 'unico', timbrado_sugerido: 'vmm' },
   pessoa: { id: 'c1', nome: 'Cliente <img src=x onerror="window.__xss=1"> Inventado', cpf: '00000000191', situacao_vital: 'vivo', perfil: { profissao: 'Servidor' }, qualificacao: {}, endereco: { endereco: 'Rua Inventada, 1', cidade: 'Maceió', uf: 'AL', cep: '57000000' } },
   financeiro: { percentual_honorarios: 11.4 }, exigidos: ['Ficha financeira de teste'],
@@ -139,7 +140,9 @@ async function abrir(browser, base, opc, extra) {
     ok(/Gerar contrato/.test(janela), 'janela abre');
     ok(/<img src=x/.test(janela), 'nome com HTML aparece como texto');
     ok(await page.evaluate(() => !window.__xss), 'nada executou do nome');
-    ok(await page.inputValue('#ctPct') === '11,4', 'percentual vem do Financeiro (11,4)');
+    ok(await page.inputValue('#ctPct') === '11,4', 'percentual vem do Financeiro (11,4): o combinado vale sobre o padrão');
+    ok(await page.inputValue('#ctForma') === 'trib', 'padrão por tipo de ação: forma do tributário escolhida sozinha (PSS)');
+    ok(/Padrão de PSS: Tributário com 30%/.test(await page.locator('#ctPadraoNota').innerText().catch(() => '')), 'aviso do padrão (30%) ao lado do percentual combinado');
     ok(/onze inteiros e quatro décimos por cento/.test(await page.locator('#ctPctExt').innerText()), 'percentual por extenso');
     ok(await page.locator('#ctDocs input[value=declaracao_herdeiros]').isChecked(), 'declaração de herdeiros marcada sozinha (há herdeiros)');
     ok(/Ficha financeira de teste/.test(await page.inputValue('#ctRolExtra')), 'item próprio da tese no rol');
@@ -170,6 +173,7 @@ async function abrir(browser, base, opc, extra) {
     chamadas = [];
     ok(await page.inputValue('#ctFormato') === 'docx', 'formato começa em Word');
     await page.selectOption('#ctFormato', 'ambos');
+    await page.selectOption('#ctForma', 'ext');
     const dls = []; const ouvir = d => dls.push(d); page.on('download', ouvir);
     await page.click('#ctGerar');
     await page.waitForFunction(() => { const m = document.querySelector('#ctMsg'); return m && /\.pdf/.test(m.innerText) || (m && m.querySelector('.ct-erro')); }, null, { timeout: 30000 }).catch(() => {});
@@ -178,6 +182,11 @@ async function abrir(browser, base, opc, extra) {
     ok(/\.docx/.test(msg2) && /\.pdf/.test(msg2) && /guardado na ficha/.test(msg2), 'Word e PDF: os dois gerados e guardados (' + msg2.replace(/\s+/g, ' ').slice(0, 200) + ')');
     const dpdf = dls.find(d => /\.pdf$/.test(d.suggestedFilename()));
     ok(dls.length === 2 && !!dpdf, 'Word e PDF baixados (' + dls.map(d => d.suggestedFilename()).join(', ') + ')');
+    const ddoc = dls.find(d => /\.docx$/.test(d.suggestedFilename()));
+    if (ddoc) {
+      const x2 = new PizZip(fs.readFileSync(await ddoc.path())).file('word/document.xml').asText().replace(/<[^>]+>/g, '');
+      ok(/Iniciais fixos\./.test(x2) && /Parágrafo Quinto:\s*Êxito de 11,4% \(onze inteiros/.test(x2) && !/\{PCT\}|\{EXT\}/.test(x2), 'Word: "iniciais + êxito" traz o parágrafo do êxito com o percentual por extenso');
+    }
     if (dpdf) {
       const doc = await PDFLib.PDFDocument.load(fs.readFileSync(await dpdf.path()));
       ok(doc.getPageCount() >= 4, 'PDF: ' + doc.getPageCount() + ' páginas (4 documentos)');
@@ -191,6 +200,10 @@ async function abrir(browser, base, opc, extra) {
     ok(await page.locator('#ctDocs input[value=declaracao_ciencia]').isDisabled(), 'ANCREF: declaração de ciência desligada sem texto');
     ok(/fica de fora/.test(await page.locator('#ctDocsAviso').innerText()), 'ANCREF: aviso da declaração de ciência');
     ok(await page.locator('[data-ct-rep]').count() === 2, 'ANCREF: repartição com os dois contratados');
+    await page.fill('#ctPct', '30');
+    const repV = await page.$$eval('[data-ct-rep]', l => l.map(i => i.getAttribute('data-ct-rep') + '=' + i.value).join(' '));
+    ok(repV === 'scs=14 victor=14 ancref=2', 'ANCREF 30%: 14% + 14% + 2% para a ANCREF (' + repV + ')');
+    ok(/Soma: 30%/.test(await page.locator('#ctRepSoma').innerText()), 'ANCREF 30%: a soma confere');
     ok(await page.inputValue('#ctFormato') === 'docx' && await page.locator('#ctFormato option[value=pdf]').isDisabled() && /fundo em PDF/.test(await page.locator('#ctFormatoNota').innerText()), 'timbrado sem fundo em PDF: só Word, com o motivo');
     if (nome === 'computador') await page.screenshot({ path: '/tmp/claude-0/s/264123685177/scratchpad/ct/janela_contrato.png' }).catch(() => {});
     await page.click('#ctGerar');
