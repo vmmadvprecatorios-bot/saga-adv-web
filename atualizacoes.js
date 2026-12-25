@@ -11,8 +11,19 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-24',versao:'202612242154',itens:[
-  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.',
+{d:'2026-12-25',versao:'202612242312',itens:[
+  'Logo nova do escritório: o escudo "VM" deu lugar ao monograma VMM em todo o SAGA (barra de cima, login, ícone do aplicativo, aba do navegador e cabeçalho dos PDFs). Na barra ele acompanha a cor do seu tema, no claro e no escuro, com o Metalizado e no Vidro; no celular aparece só o monograma.'
+]},
+{d:'2026-12-24',versao:'202612242312',itens:[
+  'Cartas pela ficha: na Localização, "Enviar carta" põe o endereço na fila, um por vez por cliente e por tese. O endereço mostra quando a carta foi enviada, se o cliente respondeu ou se voltou, e qual é o próximo a tentar.',
+  'Tela Cartas: "Imprimir 50" monta de uma vez a carta e o espelho de cada cliente. A carta passa por Em produção, Pronta e Enviada; o que falhar volta para a fila com o motivo.',
+  'Cartas em nome da ANCREF, do Sarmento ou da Victor Morais, com os contatos oficiais no fim e o número da colaboradora em rodízio.',
+  'Exportar listas de clientes (Excel da planilha do Jurídico e da Captação e PDF de Clientes por perfil) agora fica só com quem tem a autorização de exportar. Quem precisar, peça ao Dr. Victor.',
+  'Clientes por perfil: no PDF o CPF sai com asteriscos.',
+  'Cada exportação de lista e cada impressão de cartas e etiquetas fica anotada no Registro de atividades (seção Exportação).',
+  'Planilha do Jurídico: coluna nova "Passo atual", com o passo da tese em que cada processo está, há quantos dias ele está parado ali e quantos passos já foram feitos. É só de leitura (os passos se marcam na ficha); dá para filtrar, ordenar e organizar o Kanban por ela. Na Captação a coluna começa escondida (mostre em Colunas).',
+  'Painel geral: quadro novo "Passo a passo das teses": para cada tese, quantos processos estão em cada passo, quantos estão parados há mais de 30, 60 ou 90 dias e com quem. Clique em qualquer número para abrir a planilha já filtrada.',
+  'Planilha do Jurídico: nova pílula "Ativos" (todos os ativos, protocolados ou não). Manual do SAGA atualizado (versão 3.71).',
   'Saga IA ao lado: em qualquer tela, o botão com a estrelinha na barra de cima (ou Alt+I) abre o Saga IA num painel à direita, sem sair do que você está fazendo.',
   'Saga IA lê anexos: PDF, foto, print ou texto, lidos no próprio computador (o arquivo não sobe); só o texto vai junto com a pergunta.',
   'Texto selecionado (ao arrastar o mouse para copiar) agora aparece numa faixa na cor do seu tema, com a letra limpa e nítida, em todas as telas, campos e cores, no claro e no escuro. Antes ficava o azul do navegador com a letra borrada.',

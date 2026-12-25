@@ -38,10 +38,42 @@ window.SagaPlanilha=(function(){
     var t=' '+norm((pe.perfil_orgao||'')+' '+(pe.perfil_cargo||''))+' ';if(!t.trim())return null;
     if(RE_MUNICIPAL.test(t))return 'Municipal';if(RE_FEDERAL.test(t))return 'Federal';if(RE_ESTADUAL.test(t))return 'Estadual';return null;}
   // começam escondidas (aparecem em "Colunas"); Cargo e Situação funcional começam à vista
-  var PERFIL_OCULTA_PADRAO=['pessoa.orgao'];
+  var PERFIL_OCULTA_PADRAO=['pessoa.orgao','processo.passo_dias'];
+  // 24/12 (Dr. Victor: "pode tocar"; bloco 675): PASSO A PASSO DA TESE na planilha. "Passo atual" = 1º passo do
+  // roteiro da tese (ou do geral) ainda sem marca, com há quantos dias o processo está nele; "Dias no passo atual"
+  // (número, começa escondida) serve para o filtro por faixa. SÓ LEITURA: marca-se na ficha. Vêm da roteiro_atual_lista.
+  var COL_PASSO='processo.passo',COL_PASSO_DIAS='processo.passo_dias',PASSO_FIM='__todos_feitos__',DIAS_PARADO_PASSO=60;
+  var passos={mapa:null,ordem:{},erro:null,promessa:null};
+  function ehPasso(c){return !!(c&&(c.campo_sistema===COL_PASSO||c.campo_sistema===COL_PASSO_DIAS));}
+  function passoDe(p){return passos.mapa?passos.mapa.get(String(p.id))||null:null;}
+  function diasDesde(iso){if(!iso)return null;var t=new Date(iso).getTime();return isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/864e5)):null;}
+  function chavePasso(nome){return nome==null?VAZIO:(nome===PASSO_FIM?PASSO_FIM:norm(String(nome).replace(/\s+/g,' ').trim()));}
+  function carregarPassos(){
+    if(passos.promessa)return passos.promessa;
+    passos.promessa=Promise.resolve(_sb.rpc('roteiro_atual_lista',{p_fase:typeof FASE_FIXA!=='undefined'?FASE_FIXA:null})).then(function(r){
+      if(r.error)throw r.error;var d=r.data||{};
+      if(d.ok===false){passos.erro=d.sem_permissao?'sem permissão para ver os processos':'não foi possível ler';passos.mapa=new Map();return;}
+      var nomes=d.passos||{},m=new Map(),ord={};
+      (d.itens||[]).forEach(function(x){var pid=x[1],pn=pid?nomes[pid]:null,nome=pid?(pn?pn[0]:''):PASSO_FIM,o=pid?(pn?Number(pn[1])||0:0):99999;
+        m.set(String(x[0]),{id:pid,nome:nome,ordem:o,feitos:x[2]||0,total:x[3]||0,desde:x[4]});
+        var k=chavePasso(nome);if(ord[k]==null||o<ord[k])ord[k]=o;});
+      passos.mapa=m;passos.ordem=ord;passos.erro=null;
+    }).catch(function(e){passos.erro=(window.sagaErroBanco?sagaErroBanco(e):(e&&e.message))||'erro';passos.mapa=new Map();console.warn('Planilha: passo a passo da tese',e);})
+      .then(function(){if(!pronta)return;try{if(state.view==='lista')renderLista();else renderKanban();}catch(e){}});
+    return passos.promessa;
+  }
+  function recarregarPassos(){passos.promessa=null;return carregarPassos();}
+  function passoHtml(p){
+    if(passos.erro)return '<span class="sp-vazio sp-passo-erro" title="'+h('Não consegui ler o passo a passo: '+passos.erro)+'">não consegui ler</span>';
+    if(!passos.mapa)return '<span class="sp-vazio">carregando…</span>';
+    var x=passoDe(p);if(!x)return '<span class="sp-vazio">Sem roteiro</span>';
+    if(!x.id)return '<span class="sp-passo sp-passo-fim">✓ Todos os passos feitos</span>';
+    var d=diasDesde(x.desde);
+    return '<span class="sp-passo"><span class="sp-passo-nome">'+h(x.nome)+'</span><span class="sp-passo-dias'+(d!=null&&d>=DIAS_PARADO_PASSO?' sp-passo-par':'')+'">há '+(d===1?'1 dia':d+' dias')+'</span><span class="sp-passo-prog">'+x.feitos+' de '+x.total+'</span></span>';
+  }
   function ehPerfil(c){return !!(c&&COLS_PERFIL[c.campo_sistema]);}
   function chavePerfil(v){return norm(String(v).replace(/\s+/g,' ').replace(/[\s.;,:-]+$/,'').trim());}
-  var SISTEMA_SO_LEITURA=['processo.codigo','processo.fase','processo.criado_em','processo.atualizado_em','processo.providencia','pessoa.cargo','pessoa.situacao_funcional','pessoa.orgao','pessoa.esfera'];
+  var SISTEMA_SO_LEITURA=['processo.codigo','processo.fase','processo.criado_em','processo.atualizado_em','processo.providencia','pessoa.cargo','pessoa.situacao_funcional','pessoa.orgao','pessoa.esfera','processo.passo','processo.passo_dias'];
   // colunas preenchidas sozinhas pelo sistema (não se edita na planilha nem se arrasta no Kanban)
   var COLUNAS_AUTOMATICAS=['captacao.carta'];
   // Colunas que só fazem sentido numa fase
@@ -123,6 +155,8 @@ window.SagaPlanilha=(function(){
       case 'processo.origem':return p.origem_id;
       case 'processo.campanha':return p.campanha_origem_id;
       case 'pessoa.esfera':return esferaPerfil(pe);
+      case 'processo.passo':{var xp=passoDe(p);return xp?xp.nome:null;}
+      case 'processo.passo_dias':{var xd=passoDe(p);return xd&&xd.id?diasDesde(xd.desde):null;}
       case 'pessoa.cargo':case 'pessoa.situacao_funcional':case 'pessoa.orgao':{var vp=pe[COLS_PERFIL[c.campo_sistema]];vp=vp==null?'':String(vp).replace(/\s+/g,' ').trim();return vp||null;}
     }
     return (p.campos||{})[c.id];
@@ -141,6 +175,8 @@ window.SagaPlanilha=(function(){
       case 'processo.campanha':return nomeCampanhaCli(v)||'';
       case 'processo.providencia':return v+(p&&p.providencia_prazo?' · até '+String(p.providencia_prazo).slice(0,10).split('-').reverse().slice(0,2).join('/'):'');
       case 'pessoa.situacao_vital':return v==='vivo'?'Vivo':v==='falecido'?'Falecido':v;
+      case 'processo.passo':{if(v===PASSO_FIM)return 'Todos os passos feitos';var xt=passoDe(p),dt=xt?diasDesde(xt.desde):null;return v+(dt!=null?' · há '+(dt===1?'1 dia':dt+' dias'):'');}
+      case 'processo.passo_dias':return Number(v)===1?'1 dia':Number(v).toLocaleString('pt-BR')+' dias';
       case 'pessoa.cpf':return window.sagaFmt?sagaFmt.cpf(v):String(v);
       case 'pessoa.telefone':return window.sagaFmt?sagaFmt.tel(v):String(v);
       case 'processo.numero':return window.sagaFmt?sagaFmt.cnj(v):String(v);
@@ -162,11 +198,12 @@ window.SagaPlanilha=(function(){
   }
   // posição do valor no menu da coluna (Mês em ordem de meses, status na ordem do funil); null = sem ordem própria
   function ordemOpcao(c,k){
+    if(c.campo_sistema===COL_PASSO)return passos.ordem[k]!=null?passos.ordem[k]:null;
     if(c.tipo==='opcao'&&!c.campo_sistema){var o=(c.opcoes||[]).find(function(o){return String(o.id)===String(k);});return o?(Number(o.ordem)||0):null;}
     var ops=(typeof opsCache!=='undefined'&&opsCache[c.id])||null;if(ops)for(var i=0;i<ops.length;i++)if(String(ops[i].id)===String(k))return i;
     return null;
   }
-  function chave(p,c){var v=bruto(p,c);if(v==null||v===''||(Array.isArray(v)&&!v.length))return VAZIO;if(c.tipo==='link')return texto(p,c,v);if(ehPerfil(c))return chavePerfil(v);return String(v);}
+  function chave(p,c){var v=bruto(p,c);if(v==null||v===''||(Array.isArray(v)&&!v.length))return VAZIO;if(c.tipo==='link')return texto(p,c,v);if(ehPerfil(c))return chavePerfil(v);if(c.campo_sistema===COL_PASSO)return chavePasso(v);return String(v);}
   function corDe(p,c){
     var v=bruto(p,c);
     if(c.campo_sistema==='processo.status')return (p.status||{}).cor;
@@ -192,7 +229,8 @@ window.SagaPlanilha=(function(){
   // colunas que nascem escondidas também ficam escondidas para quem já tinha a escolha guardada (uma vez; depois vale a escolha)
   function ocultarNovasDoPadrao(){
     var chaveV='saga-planilha-novas-vistas-'+(FASE_FIXA||'todas'),vistas={};try{vistas=JSON.parse(localStorage.getItem(chaveV)||'{}')||{};}catch(e){}
-    var mudou=false;colunasDaTela().forEach(function(c){if(PERFIL_OCULTA_PADRAO.indexOf(c.campo_sistema)!==-1&&!vistas[c.campo_sistema]){ocultas[c.id]=true;vistas[c.campo_sistema]=1;mudou=true;}});
+    var novas=PERFIL_OCULTA_PADRAO.concat(FASE_FIXA==='captacao'?[COL_PASSO]:[]);
+    var mudou=false;colunasDaTela().forEach(function(c){if(novas.indexOf(c.campo_sistema)!==-1&&!vistas[c.campo_sistema]){ocultas[c.id]=true;vistas[c.campo_sistema]=1;mudou=true;}});
     if(mudou)try{localStorage.setItem(chaveV,JSON.stringify(vistas));}catch(e){}
   }
   function guardar(){
@@ -349,6 +387,8 @@ window.SagaPlanilha=(function(){
       if(num)return (Number(va)-Number(vb))*dir;
       if(c.tipo==='data')return String(va).localeCompare(String(vb))*dir;
       if(ehPerfil(c))return chavePerfil(va).localeCompare(chavePerfil(vb),'pt-BR')*dir;
+      // passo atual: na ordem do roteiro; no mesmo passo, quem está parado há mais tempo primeiro
+      if(c.campo_sistema===COL_PASSO){var pa=passoDe(a),pb=passoDe(b),d1=(pa.ordem-pb.ordem)||((diasDesde(pb.desde)||0)-(diasDesde(pa.desde)||0));return (d1||String(va).localeCompare(String(vb),'pt-BR'))*dir;}
       // opções da planilha (ex.: coluna Mês) seguem a ordem do menu, não a alfabética
       if(c.tipo==='opcao'&&!c.campo_sistema){var oa=(c.opcoes||[]).find(function(o){return String(o.id)===String(va);}),ob=(c.opcoes||[]).find(function(o){return String(o.id)===String(vb);});if(oa&&ob)return ((oa.ordem||0)-(ob.ordem||0))*dir;}
       return texto(a,c,va).localeCompare(texto(b,c,vb),'pt-BR',{numeric:true,sensitivity:'base'})*dir;
@@ -375,6 +415,7 @@ window.SagaPlanilha=(function(){
         // 13/11 (T176): código do processo (VMM-01234-PSS) com copiar; o código não revela dado, aparece mesmo em sigilo
         if(c.campo_sistema==='processo.codigo'&&t)return '<td data-sp-cel="'+h(c.id)+'" title="'+h(t)+'"><span class="sp-codigo">'+h(t)+'</span>'+(window.sagaIconeCopiar?sagaIconeCopiar(t,'Código do processo'):'')+'</td>';
         if(c.campo_sistema==='pessoa.nome')conteudo='<a class="nome-cliente sp-link-ficha" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+h(p.id)+'" target="_blank" rel="noopener">'+h(t||'N/D')+'</a>'+(semResumoAgente(p)?SELO_SEM_RESUMO:'');
+        else if(c.campo_sistema===COL_PASSO)conteudo=passoHtml(p);
         else if(c.tipo==='link'&&!sig&&Array.isArray(v))conteudo=v.map(function(l){var u=/^https?:\/\//i.test(l.url||'')?l.url:'';return u?'<a href="'+h(u)+'" target="_blank" rel="noopener noreferrer" class="sp-link" onclick="event.stopPropagation()">'+h(l.texto||l.url)+'</a>':'';}).join(' · ');
         else if(cor&&t)conteudo='<span class="sp-selo"><i style="background:'+h(cor)+'"></i>'+h(t)+'</span>';
         else conteudo=h(t)||'<span class="sp-vazio">Não informado</span>';
@@ -506,7 +547,8 @@ window.SagaPlanilha=(function(){
     tf.innerHTML='<tr><td></td>'+cs.map(function(c){
       var num=c.tipo==='moeda'||c.tipo==='numero',conteudo='';
       if(num){var soma=0,qtd=0;todos.forEach(function(p){if(p.sigilo&&!podeVer)return;var v=Number(bruto(p,c));if(isFinite(v)&&bruto(p,c)!=null&&bruto(p,c)!==''){soma+=v;qtd++;}});
-        if(qtd)conteudo=(c.tipo==='moeda'?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(soma):soma.toLocaleString('pt-BR'))+'<span class="sp-tot-sub">soma de '+qtd+'</span>';}
+        if(qtd&&c.campo_sistema===COL_PASSO_DIAS)conteudo=Math.round(soma/qtd).toLocaleString('pt-BR')+' dias<span class="sp-tot-sub">média de '+qtd+'</span>';
+        else if(qtd)conteudo=(c.tipo==='moeda'?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(soma):soma.toLocaleString('pt-BR'))+'<span class="sp-tot-sub">soma de '+qtd+'</span>';}
       else if(!posto&&(c.campo_sistema==='pessoa.nome'||!temNome)){posto=true;conteudo=rotulo;}
       return '<td data-sp-tot="'+h(c.id)+'"'+(num?' class="sp-tot-num"':'')+'>'+conteudo+'</td>';
     }).join('')+'<td></td></tr>';
@@ -749,7 +791,7 @@ window.SagaPlanilha=(function(){
     var tf=tipoFiltro(c);
     var base=(state.baseProcessos||[]).filter(function(p){return processoNoEscopoSemPlanilha(p)&&passa(p,c.id);});
     var mapa=new Map();
-    base.forEach(function(p){var k=chave(p,c);if(!mapa.has(k))mapa.set(k,{k:k,t:k===VAZIO?'(Vazias)':texto(p,c)||'(Vazias)',n:0});mapa.get(k).n++;});
+    base.forEach(function(p){var k=chave(p,c);if(!mapa.has(k))mapa.set(k,{k:k,t:k===VAZIO?'(Vazias)':(c.campo_sistema===COL_PASSO?(k===PASSO_FIM?'Todos os passos feitos':bruto(p,c)):texto(p,c))||'(Vazias)',n:0});mapa.get(k).n++;});
     var itens=Array.from(mapa.values()).sort(function(a,b){if(a.k===VAZIO)return 1;if(b.k===VAZIO)return -1;
       // valores em ordem de grandeza e datas em ordem de calendário (antes saíam pela letra: R$ 1.000 antes de R$ 200)
       if(tf==='valor'){var na=numDe(a.k),nb=numDe(b.k);if(na!=null&&nb!=null&&na!==nb)return na-nb;}
@@ -1028,6 +1070,8 @@ window.SagaPlanilha=(function(){
       var cont={},nomes={};(state.baseProcessos||[]).forEach(function(p){var v=bruto(p,c);if(v==null)return;var k=chavePerfil(v);cont[k]=(cont[k]||0)+1;if(!nomes[k])nomes[k]=v;});
       var FIXA=c.campo_sistema==='pessoa.esfera'?{federal:1,estadual:2,municipal:3}:{ativo:1,aposentado:2,pensionista:3};
       return Object.keys(cont).sort(function(a,b){if((c.campo_sistema==='pessoa.situacao_funcional'||c.campo_sistema==='pessoa.esfera')&&(FIXA[a]||FIXA[b]))return (FIXA[a]||9)-(FIXA[b]||9);return cont[b]-cont[a]||a.localeCompare(b);}).map(function(k){return {id:k,nome:nomes[k]};});}
+    if(c.campo_sistema===COL_PASSO){await carregarPassos();var vis={};(state.baseProcessos||[]).forEach(function(p){var v=bruto(p,c);if(v!=null)vis[chavePasso(v)]=v;});
+      return Object.keys(vis).sort(function(a,b){return (passos.ordem[a]||0)-(passos.ordem[b]||0)||a.localeCompare(b);}).map(function(k){return {id:k,nome:k===PASSO_FIM?'Todos os passos feitos':vis[k]};});}
     if(c.campo_sistema==='processo.origem')return opcoesOrigemCli();
     if(c.campo_sistema==='processo.campanha')return opcoesCampanhaCli();
     if(c.tipo==='usuario')return (state.responsaveis||[]).map(function(u){return {id:u.id,nome:u.nome_completo};});
@@ -1213,7 +1257,7 @@ window.SagaPlanilha=(function(){
         '<button type="button" class="sp-pill sp-pill-solta'+(minhas?' ativo':'')+'" data-minhas aria-pressed="'+minhas+'">Minhas fichas</button>'+
         '<button type="button" class="sp-pill sp-pill-solta'+(semCap?' ativo':'')+'" data-semcap aria-pressed="'+semCap+'" title="Cartões sem captador com login no SAGA. O nome antigo da planilha fica na coluna Captador anterior (planilha). Escolha o captador na própria célula (ou em Distribuir fichas) e o cartão sai da lista.">Sem captador <b class="sp-qtd-semcap">'+(state.baseProcessos||[]).filter(semCaptador).length+'</b></button>'+
         (state.permissoes&&state.permissoes.criar?'<button type="button" class="btn-secondary sp-btn" data-importar title="Colar do Excel ou escolher um arquivo .xlsx/.csv">Importar planilha</button>':'')+'<button type="button" class="btn-secondary sp-btn" data-distribuir>Distribuir fichas</button>':
-      '<div class="sp-pills" role="group" aria-label="Protocolo">'+[['','Todos','Todos os processos do Jurídico'],['sim','Protocolados','Ativos e já protocolados'],['nao','Não protocolados','Ativos e ainda não protocolados'],['encerrado','Encerrados','Situação Encerrada ou Inviável (o valor a receber continua até o saque)'],['sacado','Sacados','O valor recebido no Financeiro cobre o esperado']].map(function(o){return '<button type="button" class="sp-pill'+(protocolo===o[0]?' ativo':'')+'" data-protocolo="'+o[0]+'" title="'+o[2]+'">'+o[1]+'</button>';}).join('')+'</div>'+
+      '<div class="sp-pills" role="group" aria-label="Protocolo">'+[['','Todos','Todos os processos do Jurídico'],['ativo','Ativos','Todos os ativos (protocolados ou não); fora os encerrados e os sacados'],['sim','Protocolados','Ativos e já protocolados'],['nao','Não protocolados','Ativos e ainda não protocolados'],['encerrado','Encerrados','Situação Encerrada ou Inviável (o valor a receber continua até o saque)'],['sacado','Sacados','O valor recebido no Financeiro cobre o esperado']].map(function(o){return '<button type="button" class="sp-pill'+(protocolo===o[0]?' ativo':'')+'" data-protocolo="'+o[0]+'" title="'+o[2]+'">'+o[1]+'</button>';}).join('')+'</div>'+
         '<button type="button" class="sp-pill sp-pill-solta'+(semNumero?' ativo':'')+'" data-semnumero aria-pressed="'+semNumero+'" title="Processos ativos sem número CNJ válido (vazio ou errado): o robô do CNJ e o radar não acompanham. Complete o número na própria célula e o processo sai da lista.">Sem número CNJ <b class="sp-qtd-numero">'+(state.baseProcessos||[]).filter(semNumeroCnj).length+'</b></button>'+
         (idsProtocolarNovamente().length?'<button type="button" class="sp-pill sp-pill-solta'+(protNovo?' ativo':'')+'" data-protnovo aria-pressed="'+protNovo+'" title="Processos com a situação Protocolar novamente (extintos que precisam de novo protocolo). O SAGA cria a tarefa para o responsável; ao voltar para Protocolada ela se conclui sozinha.">Protocolar novamente <b class="sp-qtd-protnovo">'+(state.baseProcessos||[]).filter(ehProtocolarNovamente).length+'</b></button>'+
           (protNovo&&SagaPlanilha._gerenciar&&state.admin?'<span class="sp-ajuda sp-prot-prazo">Prazo da tarefa automática: <b>'+(protPrazo==null?'…':protPrazo)+' dias</b> <button type="button" class="sp-ficha-padrao" data-protprazo>mudar</button></span>':''):'')+
@@ -1224,7 +1268,7 @@ window.SagaPlanilha=(function(){
       '<button type="button" class="btn-secondary sp-btn" data-colunas>Colunas</button>'+
       '<button type="button" class="btn-secondary sp-btn" data-ajustar title="Autoajuste: largura das colunas e altura das linhas, à mão ou automático (como no Excel)">Ajustar ▾</button>'+
       '<button type="button" class="btn-secondary sp-btn" data-visoes title="Guardar e trocar combinações de filtros, ordem e colunas">Visões ▾</button>'+
-      '<button type="button" class="btn-secondary sp-btn" data-exportar title="Baixar em Excel exatamente o que está na tela: colunas visíveis, filtros e ordem (todas as páginas)">Exportar Excel</button>'+
+      '<button type="button" class="btn-secondary sp-btn" data-exportar'+(podeExportar?'':' hidden')+' title="Baixar em Excel exatamente o que está na tela: colunas visíveis, filtros e ordem (todas as páginas)">Exportar Excel</button>'+
       // "+ Filtrar": escolhe qualquer coluna e os valores, também no Kanban (onde os cabeçalhos da planilha não aparecem); os filtros se somam
       '<button type="button" class="btn-secondary sp-btn" data-filtrar title="Filtrar por qualquer coluna da planilha; os filtros se somam">+ Filtrar</button>'+
       idsComFiltro().map(function(id){var c=cols.find(function(x){return x.id===id;});if(!c)return '';var v=filtros[id],q=v?(Array.isArray(v)?v.length:(v&&v.size)||0):0,fx=!v&&faixas[id]?rotuloFaixa(c,faixas[id]):'';
@@ -1287,6 +1331,28 @@ window.SagaPlanilha=(function(){
     w.querySelectorAll('[data-tese]').forEach(function(b){b.onclick=function(){state.filtroTese=b.dataset.tese?catalogoTeses.tese(b.dataset.tese):null;if(typeof renderDropdownsTeses==='function')renderDropdownsTeses();renderAbas();aplicarFiltros();};});
     var st=w.querySelector('[data-tipo]');if(st)st.onchange=function(){if(st.value)filtros[tipo.id]=new Set([st.value]);else delete filtros[tipo.id];aplicar();};
   }
+  // 24/12 (bloco 675): o Painel geral abre a planilha já filtrada pelo passo a passo da tese:
+  // ?tese=<id>&passo=<nome do passo>&parado=<dias>&resp=<id|sem>&ativos=1. A tela chama antes de ler os processos.
+  async function doEndereco(){
+    var q;try{q=new URLSearchParams(location.search);}catch(e){return false;}
+    var nomes=['tese','passo','parado','resp','ativos'];if(!nomes.some(function(k){return q.has(k);}))return false;
+    var tese=q.get('tese'),passo=q.get('passo'),parado=parseInt(q.get('parado')||'',10),resp=q.get('resp');
+    if(tese&&typeof catalogoTeses!=='undefined'){var t=null;try{t=catalogoTeses.tese(tese);}catch(e){}
+      if(t){state.filtroArea='*';state.filtroTese=t;try{localStorage.setItem('saga-planilha-area-'+FASE_FIXA,JSON.stringify('*'));}catch(e){}}}
+    var cP=cols.find(function(c){return c.ativo&&c.campo_sistema===COL_PASSO;}),cD=cols.find(function(c){return c.ativo&&c.campo_sistema===COL_PASSO_DIAS;});
+    if(passo&&cP){filtros[cP.id]=new Set([chavePasso(passo)]);if(ocultas)delete ocultas[cP.id];}
+    if(parado>0&&cD){faixas[cD.id]={de:parado,ate:null};if(cP&&ocultas)delete ocultas[cP.id];}
+    if(resp!=null&&resp!==''){
+      var lista=state.responsaveis||[],u=resp==='sem'?{sem:true}:lista.find(function(x){return String(x.id)===String(resp);});
+      if(!u&&window.sagaNomePessoa){try{if(window.sagaEquipe)await sagaEquipe();var nm=sagaNomePessoa(resp);if(nm)u={id:resp,nome_completo:nm};}catch(e){}}
+      if(u){if(FASE_FIXA==='captacao')state.filtroCaptador=u;else state.filtroResponsavel=u;}
+    }
+    if(q.get('ativos')==='1'&&FASE_FIXA==='juridico')protocolo='ativo';
+    if(passo||parado>0)await carregarPassos();
+    try{var u2=new URL(location.href);nomes.forEach(function(k){u2.searchParams.delete(k);});history.replaceState(history.state,'',u2);}catch(e){}
+    guardar();renderBarra();if(typeof sincronizarUI==='function')sincronizarUI();
+    return true;
+  }
   function limpar(){filtros={};faixas={};ordem=null;protocolo='';retorno='';minhas=false;semResumo=false;semNumero=false;semCap=false;protNovo=false;loteFiltro=null;loteFiltroDe=null;renderLotes();guardar();renderBarra();}
 
   function estilos(){
@@ -1298,6 +1364,7 @@ window.SagaPlanilha=(function(){
       // 21/11 (regra de 14/11: número do processo SEMPRE inteiro): a coluna do número nunca corta com reticências
       '.sp-tabela td.sp-td-num{max-width:none!important;min-width:max-content!important;white-space:nowrap;text-overflow:clip;overflow:visible}.sp-cc-num{grid-column:1/-1}.sp-cc-num .sp-cc-val{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}'+
       '.sp-tabela td{max-width:260px;overflow:hidden;text-overflow:ellipsis}.sp-tabela td.sp-editavel{cursor:cell}.sp-tabela td.sp-editavel:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}'+
+      '.sp-passo{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;max-width:100%}.sp-passo-nome{color:var(--text)}.sp-passo-dias{font-size:10.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}.sp-passo-dias.sp-passo-par{color:color-mix(in srgb,var(--warning,#d4a017) 70%,var(--text));font-weight:600}.sp-passo-prog{font-size:10px;color:var(--muted);white-space:nowrap}.sp-passo-fim{color:var(--success,#16a34a)}.sp-passo-erro{color:var(--danger,#e06060)}'+
       '.sp-tabela td.sp-salvando{opacity:.5}.sp-vazio{color:var(--muted)}.sp-codigo{font-family:\'JetBrains Mono\',ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.2px;color:var(--gold-light)}.sp-tabela td .saga-copiar{width:20px;height:20px}.sp-atalhos{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}.sp-link{color:var(--gold-light);text-decoration:underline}.sp-link-ficha{cursor:pointer;color:inherit;text-decoration:none}.sp-link-ficha:hover{text-decoration:underline}'+
       '.sp-hon{display:flex;align-items:center;gap:4px;min-width:170px}.sp-hon .sp-editor{min-width:0;flex:1}.sp-hon-modo{flex:0 0 auto;height:28px;min-width:34px;padding:0 6px;border-radius:7px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--border-soft));background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--text);font:inherit;font-size:11px;font-weight:600;cursor:pointer}.sp-hon-modo:hover{border-color:var(--gold)}.sp-hon-dica{flex:0 0 auto;font-size:10px;color:var(--muted);white-space:nowrap}'+
       '.sp-editor{width:100%;min-width:140px;background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:7px;padding:6px 8px;font:inherit;font-size:12px}'+
@@ -1430,8 +1497,20 @@ window.SagaPlanilha=(function(){
     var r=await _sb.from('lista_colunas').select('id,nome,tipo,escopo,campo_sistema,opcoes,ordem,ativo,ordem_captacao,nome_captacao,chave').order('ordem');
     if(r.error)throw r.error;cols=r.data||[];
   }
+  /* LGPD (24/12, Dr. Victor; bloco 678): exportar a lista só o administrador e quem ele autorizar (pessoas.exportar);
+     o botão some para os outros e cada exportação vai para o Registro de atividades antes do arquivo sair */
+  var podeExportar=false;
+  function conferirExportar(){
+    try{var st=document.getElementById('spExportarCss');if(!st){st=document.createElement('style');st.id='spExportarCss';st.textContent='[data-exportar][hidden],[data-lote-exportar][hidden]{display:none!important}';document.head.appendChild(st);}}catch(e){}
+    return Promise.resolve(_sb.rpc('exportacao_posso')).then(function(r){
+      podeExportar=!r.error&&r.data===true;
+      if(r.error)console.warn('Planilha: não foi possível conferir a permissão de exportar',r.error);
+      document.querySelectorAll('[data-exportar],[data-lote-exportar]').forEach(function(b){b.hidden=!podeExportar;});
+    },function(e){podeExportar=false;console.warn('Planilha: permissão de exportar',e);});
+  }
   async function iniciar(){
     estilos();
+    conferirExportar();
     try{
       var res=await Promise.all([carregarColunas(),
         _sb.from('etiquetas_catalogo').select('id,nome,cor,ativo,ordem,conta_protocolada,conta_encerrada,acao').eq('categoria','situacao_acao').order('ordem'),
@@ -1444,6 +1523,7 @@ window.SagaPlanilha=(function(){
       comResumo=res[5]&&!res[5].error?new Set((res[5].data||[]).map(function(x){return String(x.processo_id);})):null;
     }catch(e){console.warn('Planilha: sem colunas do banco',e);return false;}
     if(!cols.length)return false;
+    if(cols.some(function(c){return c.ativo&&c.campo_sistema===COL_PASSO;}))carregarPassos();
     lerPreferencias();
     var abas=document.createElement('div');abas.id='spAbas';var cab=document.querySelector('.barra-filtros');(cab||document.getElementById('listaView')).parentNode.insertBefore(abas,cab||document.getElementById('listaView'));
     if(FASE_FIXA==='captacao'){var lt=document.createElement('div');lt.id='spLotes';lt.hidden=true;abas.parentNode.insertBefore(lt,abas);carregarLotes();setInterval(function(){if(!document.hidden)carregarLotes();},120000);}
@@ -1835,8 +1915,8 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
   function agrupavel(c){
     if(!c||!c.ativo)return false;
     if(['pessoa.nome','pessoa.cpf','processo.numero','pessoa.telefone','pessoa.email','processo.criado_em','processo.atualizado_em'].indexOf(c.campo_sistema)>=0)return false;
-    if(c.campo_sistema==='processo.fase')return false;
-    if(ehPerfil(c))return true;
+    if(c.campo_sistema==='processo.fase'||c.campo_sistema===COL_PASSO_DIAS)return false;
+    if(ehPerfil(c)||c.campo_sistema===COL_PASSO)return true;
     return ['opcao','sim_nao','usuario','moeda','numero','data'].indexOf(c.tipo)>=0||['processo.status','processo.tese','processo.area','processo.situacao_acao','processo.responsavel','processo.captador','pessoa.uf','pessoa.situacao_vital','processo.valor_causa','processo.valor_precatorio','processo.ultima_movimentacao','processo.origem','processo.campanha'].indexOf(c.campo_sistema)>=0;
   }
   function tipoGrupo(c){
@@ -1852,6 +1932,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     if(t==='mes')return String(v).slice(0,7);
     if(t==='simnao')return v===true||v==='true'?'true':'false';
     if(ehPerfil(c))return chavePerfil(v);
+    if(c.campo_sistema===COL_PASSO)return chavePasso(v);
     return String(v);
   }
   // colunas do Kanban na ordem lógica (ordem do menu; meses do mais novo para o mais antigo)
@@ -1869,7 +1950,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     g.push({k:VAZIO,nome:t==='simnao'?'Não informado':'Sem '+nomeCol(c).toLowerCase(),vazio:true});
     return g;
   }
-  function podeSoltar(c){return !ehPerfil(c)&&COLUNAS_AUTOMATICAS.indexOf(c.chave)===-1&&(tipoGrupo(c)==='opcao'||tipoGrupo(c)==='simnao');}
+  function podeSoltar(c){return !ehPerfil(c)&&!ehPasso(c)&&COLUNAS_AUTOMATICAS.indexOf(c.chave)===-1&&(tipoGrupo(c)==='opcao'||tipoGrupo(c)==='simnao');}
   // "+" no título da coluna do Kanban: abre o Novo Processo e o processo nasce já com o valor daquela coluna
   var CAMPO_NOVO={'processo.status':'status_id','processo.tese':'tese_id','processo.area':'area_direito_id','processo.situacao_acao':'situacao_acao_id','processo.responsavel':'responsavel_id','processo.captador':'captador_id','processo.origem':'origem_id','processo.campanha':'campanha_origem_id'};
   var pendenteNovo=null;
@@ -2122,7 +2203,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     var sig=row.sigilo&&!opts.podeEditarDados;
     var capt=row.fase==='captacao';
     var editando=opts.editando===true;
-    var cs=cols.filter(function(c){if(!c.ativo||!(c.escopo==='ambos'||c.escopo===row.fase)||c.campo_sistema==='processo.fase'||ehPerfil(c))return false;
+    var cs=cols.filter(function(c){if(!c.ativo||!(c.escopo==='ambos'||c.escopo===row.fase)||c.campo_sistema==='processo.fase'||ehPerfil(c)||ehPasso(c))return false;
         // Na Captação: as colunas da planilha de captação e, das outras, só as que estiverem preenchidas
         if(capt&&c.ordem_captacao==null&&c.ordem<100){var v0=valorLinha(row,c);return !(v0==null||v0===''||(Array.isArray(v0)&&!v0.length));}
         return true;}).sort(function(a,b){return ordemCol(a,row.fase)-ordemCol(b,row.fase);});
@@ -2364,7 +2445,7 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     bar.innerHTML='<b>'+n+(n===1?' processo marcado':' processos marcados')+'</b>'+
       (n<total&&n>=naTela&&total>naTela?'<button type="button" class="sp-lote-todos" data-lote-todos>Marcar todos os '+total+' do filtro</button>':'')+
       (state.permissoes.editar?'<button type="button" class="btn-primary sp-btn" data-lote-alterar>Alterar…</button>':'')+
-      '<button type="button" class="btn-secondary sp-btn" data-lote-exportar>Exportar marcados</button>'+
+      '<button type="button" class="btn-secondary sp-btn" data-lote-exportar'+(podeExportar?'':' hidden')+'>Exportar marcados</button>'+
       // 09/11 (Dr. Victor): apagar todos os marcados de uma vez; só o administrador vê (o banco também confere)
       (window.sagaPodeApagar&&sagaPodeApagar()?'<button type="button" class="sp-btn sp-lote-excluir" data-lote-excluir>Excluir marcados</button>':'')+
       '<button type="button" class="btn-secondary sp-btn" data-lote-limpar>Desmarcar</button>';
@@ -2470,10 +2551,12 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     if(c.tipo==='link'&&Array.isArray(v))return {t:v.map(function(l){return l.url;}).join(' ')};
     return {t:exibir(c,texto(p,c,v))||''};
   }
-  function exportarExcel(soMarcados){
+  async function exportarExcel(soMarcados){
     var cs=visiveis(),lista=listaFiltrada();
     if(soMarcados)lista=lista.filter(function(p){return marcados.has(String(p.id));});
     if(!lista.length){aviso('Nada para exportar com os filtros de agora.',true);return;}
+    var rg=await _sb.rpc('exportacao_registrar',{p_tela:'Planilha '+(FASE_FIXA==='captacao'?'da Captação':'do Jurídico'),p_tipo:soMarcados?'Excel (marcados)':'Excel',p_linhas:lista.length,p_colunas:cs.map(function(c){return String(nomeCol(c));}),p_filtros:(idsComFiltro().length?idsComFiltro().length+' filtro(s)':'sem filtro')});
+    if(rg.error){aviso('Excel não gerado: '+(window.sagaErroBanco?sagaErroBanco(rg.error):rg.error.message),true);return;}
     var linhas=['<row r="1">'+cs.map(function(c,i){return '<c r="'+letraCol(i)+'1" t="inlineStr" s="1"><is><t>'+xmlTexto(nomeCol(c))+'</t></is></c>';}).join('')+'</row>'];
     lista.forEach(function(p,k){var r=k+2;
       linhas.push('<row r="'+r+'">'+cs.map(function(c,i){var x=valorExcel(p,c),ref=letraCol(i)+r;
@@ -2576,5 +2659,5 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     });
   }
 
-  return {grupoDe:grupoDe,protocolado:function(p){return idsProtocolada().indexOf(String(p.situacao_acao_id||''))!==-1;},protocoloAtual:function(){return protocolo;},ehProtocolarNovamente:ehProtocolarNovamente,semNumeroCnj:semNumeroCnj,semCaptador:semCaptador,cnjValido:cnjValido,semResumoAgente:semResumoAgente,seloSemResumo:function(p){return semResumoAgente(p)?SELO_SEM_RESUMO:'';},contarSemResumo:contarSemResumo,dadosNovoNaColuna:dadosNovoNaColuna,esquecerNovoNaColuna:esquecerNovoNaColuna,exportarExcel:exportarExcel,pintarLote:pintarLote,retornoDe:function(p){var c=colPorChave('captacao.data_retorno'),v=c&&(p.campos||{})[c.id];return v?String(v).slice(0,10):null;},renderFunil:renderFunil,mesmaEtapa:mesmaEtapa,fichaDados:fichaDados,formatar:formatarCampo,UFS:UFS,iniciar:iniciar,passa:passa,ordenar:ordenar,renderTabela:renderTabela,cartoesHtml:cartoesHtml,kanbanAgrupado:kanbanAgrupado,soltarNoGrupo:soltarNoGrupo,limpar:limpar,estado:estadoAtual,voltarEstado:voltarEstado,pronta:function(){return pronta;},_gerenciar:false};
+  return {grupoDe:grupoDe,protocolado:function(p){return idsProtocolada().indexOf(String(p.situacao_acao_id||''))!==-1;},protocoloAtual:function(){return protocolo;},ehProtocolarNovamente:ehProtocolarNovamente,semNumeroCnj:semNumeroCnj,semCaptador:semCaptador,cnjValido:cnjValido,semResumoAgente:semResumoAgente,seloSemResumo:function(p){return semResumoAgente(p)?SELO_SEM_RESUMO:'';},contarSemResumo:contarSemResumo,dadosNovoNaColuna:dadosNovoNaColuna,esquecerNovoNaColuna:esquecerNovoNaColuna,exportarExcel:exportarExcel,pintarLote:pintarLote,retornoDe:function(p){var c=colPorChave('captacao.data_retorno'),v=c&&(p.campos||{})[c.id];return v?String(v).slice(0,10):null;},renderFunil:renderFunil,mesmaEtapa:mesmaEtapa,fichaDados:fichaDados,formatar:formatarCampo,UFS:UFS,iniciar:iniciar,passa:passa,ordenar:ordenar,renderTabela:renderTabela,cartoesHtml:cartoesHtml,kanbanAgrupado:kanbanAgrupado,soltarNoGrupo:soltarNoGrupo,limpar:limpar,doEndereco:doEndereco,recarregarPassos:recarregarPassos,estado:estadoAtual,voltarEstado:voltarEstado,pronta:function(){return pronta;},_gerenciar:false};
 })();

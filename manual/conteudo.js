@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.70",
+  versao: "3.72",
   data: "24/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,8 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.72", data: "24/12/2026", mudou: "Cartas: **Enviar carta** pela ficha (um endereço por vez, por tese), **Imprimir 50**, Em produção, Deixei nos Correios, retorno da carta e **Números e contatos** com rodízio. Print novo." },
+    { versao: "3.71", data: "24/12/2026", mudou: "Passo a passo da tese na **planilha** (coluna **Passo atual**, com há quantos dias o processo está no passo, e **Dias no passo atual** para filtrar por faixa; filtro, ordem e Kanban **Organizar por**) e no **Painel geral** (quadro **Passo a passo das teses**: por tese, quantos em cada passo, os parados há mais de 30, 60 ou 90 dias e por responsável, com links que abrem a planilha filtrada); pílula **Ativos** no Jurídico." },
     { versao: "3.70", data: "24/12/2026", mudou: "Saga IA, etapa 3: **anexar arquivos** (PDF, foto, print ou texto, lidos neste computador; só o texto vai junto com a pergunta) e o **Saga IA ao lado** (botão com a estrelinha na barra de cima ou Alt+I: abre o chat num painel à direita sem sair da tela)." },
     { versao: "3.69", data: "24/12/2026", mudou: "Ficha > **Gerar contrato**: o pacote sai também em **PDF** no papel timbrado (campo **Formato**: Word, PDF ou Word e PDF)." },
     { versao: "3.68", data: "24/12/2026", mudou: "Saga IA, etapa 2: **mudanças do dia a dia com o cartão Confirmar / Cancelar** (tarefas, intimações, agenda, anotações, situação e campos do processo, etiquetas, listas, dados do cliente, notas); nunca exclui, não mexe em dinheiro e não manda nada para fora; item no menu Meu dia." },
@@ -695,7 +697,10 @@ window.SAGA_MANUAL = {
             "Processo no Jurídico: só o Dr. Victor e a Hevelyn marcam. Os outros veem o passo a passo, sem marcar.",
             "[[Onde estão os processos desta tese]] abre a janela com quantos processos estão em cada passo, quantos estão parados há mais de N dias (você escolhe o número) e por responsável. Clique numa linha para ver os processos; o código abre a ficha.",
             "Só o administrador: [[Organizar o passo a passo]] cria, renomeia, muda a ordem (▲▼) e tira passos (tirar só esconde; volta por **Ver os tirados da lista**). Para uma tese sem roteiro próprio, [[Criar o roteiro próprio]] começa com uma cópia do roteiro geral.",
-            "As listas de verificação livres continuam embaixo, em **Outras listas**."
+            "As listas de verificação livres continuam embaixo, em **Outras listas**.",
+            "Na **planilha** do Jurídico, a coluna **Passo atual** mostra o passo em que cada processo está, há quantos dias (em amarelo a partir de 60) e quantos passos já foram feitos (ex.: 3 de 9). Ela é só de leitura (marca-se na ficha). Pelo cabeçalho dá para filtrar por passo e ordenar (na ordem do roteiro; no mesmo passo, o parado há mais tempo primeiro); no Kanban, [[Organizar por]] **Passo atual** faz uma coluna por passo. Na Captação a coluna existe, mas começa escondida (mostre em [[Colunas]]).",
+            "A coluna **Dias no passo atual** (começa escondida; mostre em [[Colunas]]) filtra por faixa: por exemplo, de 30 até vazio = parados há mais de 30 dias.",
+            "No **Painel geral**, o quadro **Passo a passo das teses** mostra a mesma conta para todas as teses de uma vez (veja o capítulo do Painel geral)."
           ]
         },
         { id: "pastas", titulo: "Pastas do cliente: criar só as que você quer",
@@ -1330,31 +1335,32 @@ window.SAGA_MANUAL = {
     { id: "operacao", titulo: "Cartas, buscas, teses, perfis e PDF", quem: "Conforme a permissão",
       resumo: "Telas de apoio da Operação.",
       secoes: [
-        { id: "cartas", titulo: "Cartas para os clientes",
-          quando: "Quando a Captação vai mandar carta para clientes que não atendem telefone.",
+        { id: "cartas", titulo: "Cartas: mandar o endereço pela ficha",
+          quando: "Quando o cliente não foi localizado por ligação, WhatsApp nem e-mail.",
           passos: [
-            "Na ficha > Localização, use **Enviar carta** no endereço: ele entra na fila **A enviar** da tela **Cartas**.",
-            "Em **Cartas**, marque as linhas e use [[Imprimir cartas]] ou [[Imprimir etiquetas]]; elas passam para **Impressas**.",
-            "Atualize a situação de cada carta: **Enviada**, **Devolvida** ou **Respondida**. A coluna Carta e o Contato da Captação mudam sozinhos (respondida leva para Conversando).",
-            "[[Modelos de carta]]: os textos de cada tipo de ação."
+            "Na ficha > **Localização**, clique em [[Enviar carta]] no endereço. Comece pelo **mais recente**: na Lemit e na Data Solution é o primeiro da lista, e o SAGA marca \"Próximo endereço a tentar por carta\" quando sabe a ordem.",
+            "Escolha a **tese** e em nome de quem a carta sai (**ANCREF** já vem escolhida; há também Sarmento e Victor Morais) e clique em [[Pôr na fila]].",
+            "É **um endereço por vez**, por cliente e por tese. Enquanto a carta estiver em andamento, o SAGA não aceita outra.",
+            "Depois do envio, o endereço mostra **\"Carta enviada em dd/mm\"**. Quando houver retorno, clique em [[Respondeu]] ou [[Voltou dos Correios]].",
+            "Se a carta voltou, ou passaram 30 dias sem resposta, o próximo endereço fica liberado."
           ],
-          img: "cartas",
-          marcas: ["Situações da carta (A enviar, Impressas, Enviadas...).", "Modelos de carta.", "Marcar todas as linhas."]
+          atencao: ["Endereço sem rua, cidade ou CEP abre a janela para completar antes de ir para a fila."]
         },
-        { id: "cartas_lotes", titulo: "Cartas por lote (tese, faixa, etiquetas e confirmação)",
-          quando: "Quando a Captação vai mandar carta para muitos clientes de uma mesma tese, de uma vez, em ordem.",
+        { id: "cartas_lotes", titulo: "Cartas: imprimir, etiquetar e levar aos Correios",
+          quando: "Todo dia, para quem imprime e fecha as cartas.",
           passos: [
-            "Em **Cartas**, fique em **Lotes por tese** e clique em [[+ Montar lote]]: escolha a **tese**, a fase (**Captação** e/ou **Jurídico**), as etapas (nenhuma marcada = todas), a UF e quantos vão no lote (até 2.000).",
-            "Clique em [[Conferir quem entra]]: aparecem quantos vão, de onde vem o endereço (Localização ou ficha) e **por que** os outros ficam fora (já receberam carta da tese, pediram para não receber mais, falecido, sem endereço válido, sem espelho do tribunal). Depois, [[Criar o lote]]: cada cliente ganha um número (nº 1, 2, 3...).",
-            "No cartão do lote, [[Imprimir]]: escolha do nº N ao nº M e o papel (timbrado do escritório; o da ANCREF só quando o Dr. Victor pedir). Sai **um PDF só**, na ordem do lote: para cada cliente, a carta da tese, o informativo e o espelho do tribunal da pasta dele. Quem não tiver tudo fica **fora do PDF** e aparece na lista com o motivo.",
-            "Marque **Frente e verso** para cada cliente começar numa folha nova.",
-            "[[Etiquetas]] (ou [[Etiquetas desta faixa]] depois do PDF): mesma faixa, mesma ordem, com o número no lote. Na Brother escolha **Brother · 29 × 90 mm** (ou 62 mm): uma etiqueta por página; na janela de impressão do navegador, escolha a Brother e o tamanho do rolo.",
-            "Depois de imprimir, [[Confirmar]]: marque **Impressa · pronta para envio** (ou **Enviada pelos Correios**). Desmarque as que deram problema: elas continuam **A enviar**. As que ficaram fora do PDF já vêm desmarcadas.",
-            "[[Ver na lista]] abre **Todas as cartas** só com o lote, na ordem do número. O administrador guarda o PDF do informativo de cada tese em [[Informativos das teses]] (tese sem informativo próprio usa o padrão)."
+            "Em **Cartas > Fila e lotes**, cada tese mostra quantas estão prontas e quantas esperam (por exemplo, falta o espelho do tribunal). Clique no motivo para ver a lista.",
+            "Clique em [[Imprimir 50]]: escolha a quantidade, em nome de quem e o número de atendimento. Sai **um PDF só** com a carta e o espelho de cada cliente (e o informativo, se a caixinha estiver marcada).",
+            "O que saiu passa sozinho para **Em produção**. O que falhou volta para a fila com o motivo: conserte, marque a carta na lista e clique em [[Tentar de novo]].",
+            "[[Etiquetas]]: a mesma faixa, na mesma ordem, na impressora Brother (29 × 90 ou 62 mm).",
+            "Fechou os envelopes? [[Confirmar]] no cartão do lote, em **Pronta para envio**. Desmarque as que ainda faltam.",
+            "Deixou nos Correios? [[Deixei nos Correios]] passa todas as prontas da tese para **Enviada**, com a data do dia.",
+            "[[+ Montar lote]] separa de uma vez muitos clientes de uma tese, sem passar pela ficha."
           ],
           img: "cartas_lotes",
-          marcas: ["Lotes por tese ou Todas as cartas.", "Montar lote.", "Informativos das teses (administrador).", "Imprimir do nº N ao nº M.", "Etiquetas da mesma faixa.", "Confirmar o que ficou pronto."],
-          atencao: ["A carta usa o modelo da tese (ou o padrão) de **Modelos de carta**.", "O cliente sem espelho na pasta não entra no lote: guarde o espelho na pasta do cliente e monte outro lote depois."]
+          marcas: ["Fila e lotes ou Todas as cartas.", "Números e contatos (administrador).", "Imprimir as próximas 50 da fila.", "Deixei nos Correios.", "Etiquetas da mesma faixa.", "Confirmar o que ficou pronto."],
+          dicas: ["**Números e contatos** (administrador): o que sai no fim de cada carta. Trocar um número não mexe nos outros. Com duas ou mais colaboradoras, os números fazem **rodízio**: 50 cartas para uma, 50 para a outra.", "**Modelos de carta**: um texto para cada tese e para cada assinatura; a **Prévia** abre a carta no papel de verdade."],
+          atencao: ["Quem está sem o espelho na pasta espera na fila até o espelho ser guardado."]
         },
         { id: "disparos", titulo: "Disparos de e-mail",
           quando: "Quando a Captação quer mandar e-mail para clientes (um ou vários) com o texto pronto da tese, sem ficar enviando um por um. Quem põe na fila: Captação e administrador (outra pessoa: Painel de permissões > Disparos de e-mail).",
@@ -1720,6 +1726,7 @@ window.SAGA_MANUAL = {
             "O administrador vê a faixa dos **robôs** (radar do CNJ, radar de e-mail, andamentos do CNJ, Meta...): verde funcionando, amarelo atenção, vermelho com erro. Clique para abrir a **Saúde do sistema**.",
             "Os cartões **Meu dia**, **Intimações**, **Jurídico**, **Captação**, **Dinheiro**, **Prêmio da Captação** e **Equipe** mostram os números de cada assunto. Cada número é um link: abre a planilha, a tela ou a lista certa (Ctrl+clique abre em outra aba). Cada pessoa só vê o cartão do que já pode ver no sistema.",
             "No Jurídico, **Parados há mais de 30/90 dias**, **Sem data de movimentação** e **Sem o resumo do agente** abrem a janela com a lista dos processos (clique no processo para abrir a ficha; [[Copiar números]] copia os números para mandar ao agente).",
+            "**Passo a passo das teses**: para cada tese, quantos processos estão em cada passo do roteiro, quantos estão **parados** no mesmo passo há mais de [[Parados há 30 dias]], [[60]] ou [[90]] dias e com quem (no Jurídico, o responsável; na Captação, o captador). Escolha [[Jurídico]] ou [[Captação]] (no Jurídico contam só os ativos). Clique na tese, no passo, nos parados ou na pessoa para abrir a **planilha já filtrada**. O SAGA lembra a sua escolha. Só aparece para quem vê os processos.",
             "**Produtividade**: tarefas concluídas, intimações tratadas e processos movimentados por pessoa, nos [[Últimos 7 dias]] ou [[Últimos 30 dias]]. O administrador vê a equipe toda; cada colaborador vê a própria.",
             "**Mais números**, embaixo, começa **recolhido** (o Painel abre mais rápido): clique no título para abrir os gráficos e quadros de antes (período, equipe, processos por situação, distribuição por UF). Eles só são buscados quando você abre, e o SAGA lembra a sua escolha."
           ],

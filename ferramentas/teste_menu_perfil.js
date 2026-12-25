@@ -45,7 +45,7 @@ const OPCOES = {
 };
 const PRODUTO = { id: 'pr1', nome: 'Tese inventada dos auditores', ativo: true, tese_id: null, area_id: null, situacao_id: null, esferas: ['federal'], pessoa_tipo: ['pf'],
   publico_criterios: { cargos: ['Auditor-Fiscal da Receita Federal'], orgaos: ['UFAL'], ufs: ['AL'] }, publico: '', links: [], etiquetas: [] };
-const buscas = [], salvos = [];
+const buscas = [], salvos = [], registros = [];
 function rpc(nome, corpo) {
   switch (nome) {
     case 'saga_inicio': return { perfil: PERFIL, permissoes: PERMS, equipe: [{ id: 'p1', nome_completo: 'Pessoa de Teste', ativo: true, tem_login: true }], cores: null, marca: null };
@@ -56,7 +56,9 @@ function rpc(nome, corpo) {
     case 'eh_admin_sistema': return true;
     case 'acesso_verificar': return { ok: true };
     case 'clientes_perfil_opcoes': return OPCOES;
-    case 'clientes_perfil_buscar': buscas.push(corpo.p); return { total: 1, linhas: [{ pessoa_id: 'pe1', nome: 'Maria Inventada', perfil: { situacao_funcional: 'aposentado', orgao: 'UFAL', cargo: 'Professor' }, processos: [] }] };
+    case 'exportacao_posso': return global.PODE_EXPORTAR !== false;
+    case 'exportacao_registrar': registros.push(corpo); return { ok: true, registro: 1 };
+    case 'clientes_perfil_buscar': buscas.push(corpo.p); return { total: 1, linhas: [{ pessoa_id: 'pe1', nome: 'Maria Inventada', cpf: '12345678901', perfil: { situacao_funcional: 'aposentado', orgao: 'UFAL', cargo: 'Professor' }, processos: [] }] };
     default: return null;
   }
 }
@@ -135,6 +137,13 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
     confere('botão resume "3 opções escolhidas"', /3 opções escolhidas/.test(await page.textContent('#mmCargo .mm-btn')));
     confere('conta como 1 filtro ativo', /1 ativo/.test(await page.textContent('#nFiltros')), await page.textContent('#nFiltros'));
     confere('nada executou', !(await page.evaluate(() => window.__xss)));
+    // LGPD (bloco 678): botão do PDF só para quem exporta; CPF com asteriscos; exportação registrada
+    confere('LGPD: botão Salvar em PDF à vista para quem exporta', await page.isVisible('#btnPdf'));
+    await page.evaluate(() => { window.__pdf = null; SagaPdf.imprimir = function(o){ window.__pdf = o; }; });
+    await page.click('#btnPdf'); await page.waitForTimeout(500);
+    { const o = await page.evaluate(() => window.__pdf); const h = o ? o.paginas.join('') : '';
+      confere('LGPD: PDF com o CPF mascarado', h.includes('***.456.789-**') && !h.includes('123.456.789-01'), h.slice(0, 200));
+      confere('LGPD: exportação registrada antes do PDF', registros.length && registros[registros.length - 1].p_tela === 'Clientes por perfil' && registros[registros.length - 1].p_linhas === 1, registros.length); }
     if (!claro) {
       await page.reload({ waitUntil: 'load' }); await page.waitForSelector('#mmCargo .mm-btn'); await page.waitForTimeout(900);
       confere('F5 traz os cargos de volta (SagaVolta)', /3 opções escolhidas/.test(await page.textContent('#mmCargo .mm-btn')) && /Perito/.test(ultimaBusca().cargo), ultimaBusca().cargo);
@@ -149,6 +158,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
 
   console.log('Clientes por perfil, iPhone:');
   {
+    global.PODE_EXPORTAR = false; /* LGPD: quem não exporta não vê o botão do PDF */
     const { ctx, page, erros } = await contexto('clientes_perfil.html', Object.assign({}, devices['iPhone 13']));
     await page.waitForSelector('#mmCargo .mm-btn', { state: 'attached', timeout: 15000 }); await page.waitForTimeout(700);
     await page.click('#btnFiltros'); await page.waitForTimeout(600);
@@ -158,6 +168,8 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
     confere('celular: sem rolar para o lado', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]));
     await page.click('#mmCargo .mm-op:has-text("Professor")'); await page.waitForTimeout(400);
     if (PRINTS) await page.screenshot({ path: path.join(PRINTS, 'i1_iphone_clientes.png') });
+    confere('LGPD: sem a permissão de exportar o botão do PDF some', !(await page.isVisible('#btnPdf')), await page.$eval('#btnPdf', b => [b.hidden, getComputedStyle(b).display]));
+    global.PODE_EXPORTAR = true;
     confere('celular sem erro', erros.length === 0, erros);
     await ctx.close();
   }
