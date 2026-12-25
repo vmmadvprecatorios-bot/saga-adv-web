@@ -1936,7 +1936,7 @@ html.saga-embed #modalTarefa{background:transparent}
     <div class="header-pagina-tarefas">
       <div>
         <h1>Minhas Tarefas</h1>
-        <div class="subtitulo-pagina">Organize suas tarefas e acompanhe as da equipe. <strong id="textoResumoVisao">Carregando perfil…</strong></div>
+        <div class="subtitulo-pagina">Organize suas tarefas e acompanhe as da equipe. <strong id="textoResumoVisao"></strong></div>
       </div>
       <div class="acoes-header-tarefas">
         <div class="toggle-visoes-tarefas">
@@ -2676,12 +2676,26 @@ var SELECT_TAREFA = 'id,titulo,descricao,tipo,processo_id,responsavel_id,criado_
   'compartilhadas:tarefas_compartilhadas(usuario_id),' +
   'extras:tarefas_responsaveis(usuario_id)';
 
+// 25/12 (polimento, rodada 3): carregando e falha à vista no lugar do quadro. Já leu uma vez: o quadro de antes fica, com o aviso.
+var tarefasLidas = false;
+function areaTarefas(){ return document.querySelector('.conteudo-visoes-tarefas'); }
+function falhaTarefas(titulo, erro){
+  sagaSituacao.erro(areaTarefas().parentNode, { antes:areaTarefas(), titulo:titulo, erro:erro, manter:tarefasLidas, tentar:async function(){
+    if(!tarefasLidas) return window.sagaRecarregar();
+    if(await carregarDadosTarefas()){ atualizarListasDeFiltro(); aplicarFiltrosERenderizar(); }
+  } });
+  if(!tarefasLidas){
+    document.getElementById('textoResumoVisao').textContent = 'As tarefas não puderam ser lidas.';
+    document.querySelectorAll('.kpi-tarefa-valor').forEach(function(k){ k.textContent = '—'; });
+  }
+  return false;
+}
 async function carregarDadosTarefas(){
   var sessao = await _sb.auth.getSession();
   if(!sessao.data || !sessao.data.session){ window.location.href = 'login_padrao_metalico.html'; return false; }
 
   var eu = ((window.sagaPerfilRpc&&await window.sagaPerfilRpc(sessao.data.session.user.id))||await _sb.from('usuarios').select('id,nome_completo,eh_administrador').eq('auth_user_id', sessao.data.session.user.id).maybeSingle());
-  if(eu.error || !eu.data){ mostrarToast('Não foi possível identificar sua conta. Entre no SAGA novamente. ' + escaparHtml(eu.error ? (window.sagaErroBanco ? window.sagaErroBanco(eu.error) : eu.error.message) : 'A conta não apareceu na consulta.'), 'erro'); return false; }
+  if(eu.error || !eu.data){ return falhaTarefas('Não foi possível identificar sua conta', eu.error || 'A conta não apareceu na consulta. Entre no SAGA novamente'); }
   usuarioLogadoId = eu.data.id;
   isAdmin = !!eu.data.eh_administrador;
   if(!isAdmin){ try{ var gt = await _sb.rpc('gerencio_todas_tarefas'); gerenciaTodasTarefas = gt.data === true; }catch(e){ gerenciaTodasTarefas = false; } }
@@ -2720,15 +2734,16 @@ async function carregarDadosTarefas(){
   if(meuCadastro) meuCadastro.permissaoGerenciarColunas = isAdmin;
 
   var cols = await _sb.from('tarefas_colunas').select('id,nome,ordem').order('ordem').order('criado_em');
-  if(cols.error){ mostrarToast('Não foi possível carregar as colunas. Use Atualizar no alto da tela. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(cols.error):cols.error.message)), 'erro'); return false; }
+  if(cols.error){ return falhaTarefas('Não foi possível ler as colunas das tarefas', cols.error); }
   dadosColunas = (cols.data || []).map(function(c){ return { id:c.id, nome:c.nome }; });
 
   var q = _sb.from('tarefas').select(SELECT_TAREFA).order('ordem_kanban').order('criado_em');
   // O banco ja entrega so o que a pessoa pode ver: as dela (criou ou e responsavel) e as compartilhadas com ela.
   // O administrador recebe todas.
   var ts = await q;
-  if(ts.error){ mostrarToast('Não foi possível carregar as tarefas. Use Atualizar no alto da tela. ' + escaparHtml((window.sagaErroBanco?window.sagaErroBanco(ts.error):ts.error.message)), 'erro'); return false; }
+  if(ts.error){ return falhaTarefas('Não foi possível ler as tarefas', ts.error); }
   window.SAGA_TASKS = (ts.data || []).map(tarefaDoBanco);
+  tarefasLidas = true; sagaSituacao.limpar(areaTarefas().parentNode);
   return true;
 }
 
@@ -5956,6 +5971,7 @@ async function iniciarMinhasTarefas(){
 
 // Botao de atualizar da barra superior
 document.addEventListener('saga-atualizar', async function(){
+  if(!tarefasLidas){ window.sagaRecarregar(); return; }
   if(await carregarDadosTarefas()){ atualizarListasDeFiltro(); aplicarFiltrosERenderizar(); }
 });
 
@@ -5968,7 +5984,8 @@ document.getElementById('selectResponsavelTarefa').addEventListener('change', fu
 });
 
 if(window.SagaTexto){ SagaTexto.ligar(document.getElementById('textareaDescricaoTarefa')); SagaTexto.ligar(document.getElementById('textareaNovoComentario')); }
-iniciarMinhasTarefas();
+sagaSituacao.carregando(areaTarefas().parentNode, { antes:areaTarefas(), texto:'Carregando as tarefas…' });
+iniciarMinhasTarefas().catch(function(e){ falhaTarefas('Não foi possível abrir Minhas Tarefas', e); });
 </script>
 
 </body>

@@ -871,7 +871,12 @@ document.addEventListener('DOMContentLoaded', function() {
   inicializar();
 });
 
+function falhaAgenda(titulo, erro, tentar) {
+  var r = document.getElementById('roscasAgenda');
+  sagaSituacao.erro(r.parentNode, { titulo: titulo, erro: erro, tentar: tentar, antes: r });
+}
 async function inicializar() {
+  mostrarSkeletonCalendario();
   try {
     await SagaUI.carregar('agenda');
 
@@ -942,7 +947,7 @@ async function inicializar() {
     }
 
   } catch(e) {
-    showToast('Não foi possível abrir a Agenda. Use o botão Atualizar no alto da tela. Motivo: ' + detalhesErroAgenda(e), 'erro');
+    falhaAgenda('Não foi possível abrir a Agenda', e, function() { return window.sagaRecarregar(); });
   }
 }
 
@@ -1064,9 +1069,12 @@ async function carregarEventos(transicao) {
 
   } catch(e) {
     if (versao !== versaoCarregamentoCalendario) return;
-    showToast('Não foi possível carregar os eventos deste período. Use o botão Atualizar no alto da tela. Motivo: ' + detalhesErroAgenda(e), 'erro');
+    // a falha nunca parece um calendário sem eventos: o aviso fica no lugar da grade
     compromissosTodos = []; tarefasTodas = []; aplicarFiltrosAgenda();
+    falhaAgenda('Não foi possível ler os eventos deste período', e, function() { return carregarEventos(); });
+    return;
   }
+  sagaSituacao.limpar(document.getElementById('roscasAgenda').parentNode);
 
   renderizarLegenda();
   renderizarView(transicao);
@@ -1222,8 +1230,9 @@ function atualizarRepeticaoUI() {
 }
 
 function mostrarSkeletonCalendario() {
-  var wrap = document.getElementById('calendarioWrap');
-  wrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:12.5px;">Carregando a agenda…</div>';
+  // 25/12 (polimento, rodada 3): aviso único (sagaSituacao), já no 1º desenho da tela
+  var r = document.getElementById('roscasAgenda');
+  sagaSituacao.carregando(r.parentNode, { texto: 'Carregando a agenda…', antes: r });
 }
 
 function atualizarContagem() {

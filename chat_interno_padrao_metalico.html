@@ -727,10 +727,15 @@ function iniciaisConversa(c) {
 }
 
 // ===== CONVERSAS =====
+function avisoConversas(scroll, manter) {
+  sagaSituacao.erro(scroll, { titulo: 'Não foi possível ler as conversas', erro: state.erroConversas, manter: manter, tentar: async function(){ await carregarConversas(); } });
+}
 async function carregarConversas() {
   var res = await _sb.from('chat_conversas')
     .select('id,tipo,nome_grupo,finalidade,criado_em,criado_por_id,participantes:chat_participantes!conversa_id(usuario_id,papel,oculta_em,entrou_em)');
-  if (res.error) { showToast('Não foi possível carregar as conversas: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return; }
+  // 25/12 (polimento, rodada 3): a falha fica à vista no lugar da lista (ou acima dela, se já havia conversas)
+  state.erroConversas = res.error || null;
+  if (res.error) { renderConversas(); return; }
 
   var convs = res.data || [];
   var ids = convs.map(function(c){ return c.id; });
@@ -869,6 +874,11 @@ function renderConversas() {
   var elNao = document.getElementById('abaNumNaoLidas'), elMen = document.getElementById('abaNumMencoes');
   if (elNao) elNao.textContent = nNao ? String(nNao) : '';
   if (elMen) elMen.textContent = nMen ? String(nMen) : '';
+  if (state.erroConversas && !state.conversas.length) {
+    scroll.innerHTML = '';
+    avisoConversas(scroll, false);
+    return;
+  }
   if (lista.length === 0) {
     scroll.innerHTML = '<div class="estado-vazio-lista">' + (state.filtroAba === 'naolidas' ? 'Nenhuma conversa com mensagem não lida.' : state.filtroAba === 'mencoes' ? 'Ninguém marcou você em conversas ainda não lidas.' : 'Nenhuma conversa encontrada.') + '</div>';
     return;
@@ -894,6 +904,7 @@ function renderConversas() {
         '<div class="ultima-mensagem">' + esc(preview) + '</div>' +
       '</div>' + badge + '</div>';
   }).join('');
+  if (state.erroConversas) avisoConversas(scroll, true);
   posicionarDestaqueConversa(scroll, destaque || document.createElement('div'), antes);
 }
 
@@ -970,6 +981,10 @@ async function abrirConversa(id) {
     await marcarComoLida(id);
     if (versao !== versaoAberturaConversa) return;
     subscribeConversa(id);
+  } else {
+    if (entradaSkeleton) entradaSkeleton.cancel();
+    scroll.inert = false; scroll.innerHTML = '';
+    sagaSituacao.erro(scroll, { titulo: 'Não foi possível ler as mensagens desta conversa', erro: state.erroMensagens, tentar: function(){ return abrirConversa(id); } });
   }
 
   if (window.innerWidth <= 760) {
@@ -1060,13 +1075,14 @@ async function carregarMensagens(conversaId, versao) {
       res = await pedir(false);
     }
     if (versao !== versaoAberturaConversa || !state.conversaAtiva || state.conversaAtiva.id !== conversaId) return false;
-    if (res.error) { showToast('Não foi possível carregar as mensagens da conversa: ' + (window.sagaErroBanco?window.sagaErroBanco(res.error):res.error.message), 'erro'); return false; }
+    state.erroMensagens = res.error || null;
+    if (res.error) return false;
     state.mensagens = (res.data || []).reverse();
     // 08/12 (bloco 585): pastas "Encaminhar documentos de um cliente" do grupo de documentos
     if (window.SagaChatPacotes && grupoDocs()) await SagaChatPacotes.carregar(conversaId);
     return true;
   } catch(e) {
-    if (versao === versaoAberturaConversa) showToast('Não foi possível carregar as mensagens da conversa: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
+    state.erroMensagens = e;
     return false;
   }
 }
@@ -2089,7 +2105,8 @@ async function init() {
       if (!document.hidden && state.conversaAtiva) marcarComoLida(state.conversaAtiva.id);
     });
   } catch(e) {
-    showToast('Não foi possível abrir o chat: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):e.message)|| e), 'erro');
+    var lc = document.getElementById('conversasScroll'); lc.innerHTML = '';
+    sagaSituacao.erro(lc, { titulo: 'Não foi possível abrir o Chat', erro: e, tentar: function(){ return window.sagaRecarregar(); } });
   }
 }
 

@@ -112,6 +112,18 @@ try{var v=localStorage.getItem('saga-mon-visao');if(v==='lista'||v==='kanban')vi
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function toast(msg,tipo){var w=document.getElementById('toastWrap');var t=document.createElement('div');t.className='toast '+(tipo||'');t.innerHTML=msg;w.appendChild(t);setTimeout(function(){t.remove();},5000);}
 
+// 25/12 (polimento, rodada 3): carregando e falha à vista no lugar do quadro. Já leu uma vez: a lista de antes fica, com o aviso.
+function situacaoIntim(tipo,titulo,erro){
+  var q=document.getElementById('intimQuadro'),leu=!!(window.SagaIntimacoes&&SagaIntimacoes.pronto());
+  if(tipo==='carregando')sagaSituacao.carregando(q.parentNode,{texto:'Carregando as intimações…',antes:q});
+  else if(tipo==='erro')sagaSituacao.erro(q.parentNode,{titulo:titulo,erro:erro,antes:leu?document.getElementById('kpis'):q,manter:leu,tentar:function(){return leu?recarregarIntim():window.sagaRecarregar();}});
+  else sagaSituacao.limpar(q.parentNode);
+}
+async function recarregarIntim(){
+  if(!SagaIntimacoes.pronto()){window.sagaRecarregar();return;}
+  if(await SagaIntimacoes.carregar()){situacaoIntim('ok');renderTudo();}
+  else situacaoIntim('erro','Não foi possível atualizar as intimações',SagaIntimacoes.erroLeitura());
+}
 function renderTudo(){
   document.querySelectorAll('#pillsVisao .pill').forEach(function(b){b.classList.toggle('active',b.dataset.visao===visao);});
   var c=SagaIntimacoes.contagens();
@@ -138,7 +150,7 @@ function pintarAvisosIntim(){
 document.getElementById('intimAvisos').addEventListener('click',async function(ev){
   var b=ev.target.closest('[data-av]');if(!b)return;
   if(b.dataset.av==='limpar'){SagaIntimacoes.limparTodosFiltros();return;}
-  if(b.dataset.av==='atualizar'){b.disabled=true;_novasIntim=0;await SagaIntimacoes.carregar();renderTudo();}
+  if(b.dataset.av==='atualizar'){b.disabled=true;_novasIntim=0;await recarregarIntim();}
 });
 async function conferirNovasIntim(){
   if(document.hidden||!SagaIntimacoes.pronto||!SagaIntimacoes.pronto())return;
@@ -156,7 +168,7 @@ document.getElementById('btnGraficosIntim').addEventListener('click',function(){
 document.getElementById('kpis').addEventListener('click',function(e){var b=e.target.closest('[data-faixa]');if(b)SagaIntimacoes.definirFaixa(b.dataset.faixa);});
 document.querySelectorAll('#pillsVisao .pill').forEach(function(b){b.addEventListener('click',function(){
   visao=b.dataset.visao;try{localStorage.setItem('saga-mon-visao',visao);}catch(e){}renderTudo();});});
-document.addEventListener('saga-atualizar',async function(){_novasIntim=0;await SagaIntimacoes.carregar();renderTudo();});
+document.addEventListener('saga-atualizar',async function(){_novasIntim=0;await recarregarIntim();});
 
 async function init(){
   await SagaUI.carregar('monitoramento');
@@ -171,7 +183,8 @@ async function init(){
     document.querySelector('.content').innerHTML='<div class="page-head"><div><h1>Intimações</h1><p>Você não tem permissão para ver as intimações. Fale com o administrador.</p></div></div>';return;
   }
   var ok=await SagaIntimacoes.iniciar({sb:_sb,meuId:meuId,ehAdmin:!!(eu.data&&eu.data.eh_administrador),toast:toast,aoMudar:renderTudo});
-  if(!ok)return;
+  if(!ok){situacaoIntim('erro','Não foi possível ler as intimações',SagaIntimacoes.erroLeitura());return;}
+  situacaoIntim('ok');
   var qs=new URLSearchParams(location.search);
   // 09/12: ?processo= também vale (links antigos do Para aprovar mandavam assim e a tela abria a lista inteira)
   if(qs.get('processo_id')||qs.get('processo'))SagaIntimacoes.filtrarProcesso(qs.get('processo_id')||qs.get('processo'));
@@ -186,7 +199,8 @@ async function init(){
   if(qs.get('andamentos')&&window.SagaAndamentos)SagaAndamentos.janela({sb:_sb});
   if(qs.get('intimacao')||qs.get('processo_id')||qs.get('processo')||qs.get('modo')||qs.get('tribunal')||qs.get('andamentos'))history.replaceState(history.state,'',location.pathname);
 }
-init().catch(function(e){toast('Erro ao abrir as intimações: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'erro');});
+situacaoIntim('carregando');
+init().catch(function(e){situacaoIntim('erro','Não foi possível abrir as intimações',e);});
 </script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}

@@ -339,7 +339,7 @@
   function htmlErros(){
     var P = window.P;
     var h = '';
-    if(P.erro) h += '<div class="cx-erro"><b>Não consegui carregar o que as agentes entregaram.</b> Motivo: ' + esc(erroTxt(P.erro)) + '. Toque em "Atualizar". Se continuar, avise o administrador com esta mensagem.</div>';
+    if(P.erro) h += '<div class="cx-erro"><b>Não consegui carregar o que as agentes entregaram.</b> Motivo: ' + esc(erroTxt(P.erro)) + '. Se continuar, avise o administrador com esta mensagem. <button class="btn" type="button" onclick="document.getElementById(\'btnAtualizar\').click()">Tentar de novo</button></div>';
     if(C.erros.length) h += '<div class="cx-erro"><b>Parte da tela não carregou:</b> ' + C.erros.map(esc).join('; ') + '. O resto está certo; toque em "Atualizar" para tentar de novo.</div>';
     return h;
   }
@@ -365,12 +365,13 @@
     var h = htmlErros();
     h += '<div class="cx-n1" role="tablist" aria-label="Onde está o caso">' + N1.map(function(o){
       var q = o[0] === 'concluidos' ? '' : contagem(o[0]);
-      return '<button type="button" role="tab" aria-selected="' + (C.n === o[0]) + '" class="' + (C.n === o[0] ? 'active' : '') + '" data-cx-n="' + o[0] + '"><span class="q">' + (C.carregando && !window.P.dados ? '…' : q) + '</span><span class="t">' + o[1] + '</span><span class="d">' + o[2] + '</span></button>';
+      return '<button type="button" role="tab" aria-selected="' + (C.n === o[0]) + '" class="' + (C.n === o[0] ? 'active' : '') + '" data-cx-n="' + o[0] + '"><span class="q">' + (window.P.erro && !window.P.dados ? '—' : C.carregando && !window.P.dados ? '…' : q) + '</span><span class="t">' + o[1] + '</span><span class="d">' + o[2] + '</span></button>';
     }).join('') + '</div>';
     h += '<div class="cx-busca"><input type="search" id="cxBusca" autocomplete="off" placeholder="Buscar cliente, código ou número do processo" value="' + esc(C.busca) + '">' + '<span id="cxTribSlot"></span>' + (filtroAtivo() ? '<button class="btn" type="button" data-cx-limpar>Limpar filtros</button>' : '') +
       '<div class="pills cx-visoes" role="group" aria-label="Como ver">' + [['casos', 'Por caso'], ['lista', 'Lista'], ['quadro', 'Quadro']].map(function(v){ return '<button class="pill' + (C.visao === v[0] ? ' active' : '') + '" type="button" data-cx-visao="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
     if(C.tribs.length) h += '<div class="cx-filtro" data-cx-filtro-trib>Só os casos de: <b>' + esc(nomesTribs()) + '</b></div>';
     if(C.graf) h += '<div class="cx-filtro">Filtrado pelo gráfico: <b>' + esc(C.graf.nome) + '</b><button class="btn" type="button" data-cx-tirar-graf>Tirar o filtro</button></div>';
+    if(window.P.erro && !window.P.dados) return h; // 25/12 (rodada 3): com erro não diz "Nada esperando você"
     if(C.carregando && !window.P.dados){ return h + '<div class="cx-vazio">Carregando os casos…</div>'; }
     if(C.visao === 'quadro') return h + desenharQuadro();
     if(C.n === 'sem') return h + desenharSem();

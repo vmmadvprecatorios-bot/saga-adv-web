@@ -1396,7 +1396,7 @@ function renderPainelAcomp(){
   var raiz=document.getElementById('painelAcompanhamento');if(!raiz||!window.SagaPaineis)return;
   if(!state.permissoes.visualizar||(FASE_FIXA!=='juridico'&&FASE_FIXA!=='captacao')){raiz.hidden=true;return;}
   var base=(state.baseProcessos||[]).filter(function(p){return processoNoEscopo(p,'painel');});
-  SagaPaineis.render(raiz,{fase:FASE_FIXA,base:base,statusDe:statusDoProcesso,admin:!!state.admin,
+  SagaPaineis.render(raiz,{fase:FASE_FIXA,base:base,erro:state.erroGraficos?state.erroLeitura:null,statusDe:statusDoProcesso,admin:!!state.admin,
     pessoaDe:function(p){return FASE_FIXA==='captacao'?p.captador_id:p.responsavel_id;},nomeDe:nomeUsuarioPainel,
     abrir:function(id){verFicha(id);},
     aoMudar:function(){state.page=1;if(state.view==='kanban')renderKanban();else renderLista();}});
@@ -1600,7 +1600,7 @@ async function carregarProcessos(){
     state.baseProcessos=linhas;state.erroGraficos=false;
   }catch(e){
     if(pedido!==state.pedidoProcessos)return;
-    showToast('Erro ao carregar: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'verifique a conexão.'),'danger');state.baseProcessos=[];state.erroGraficos=true;
+    state.erroLeitura=e;state.baseProcessos=[];state.erroGraficos=true; // o aviso fica no lugar da lista ou do Kanban
   }
   state.loading=false;renderSeletorFaseKanban();
   if(state.view==='lista')renderLista();else renderKanban();
@@ -1639,9 +1639,15 @@ function renderSemPermissao(){
   var ev=document.getElementById('estadoVazio');ev.style.display='flex';
   ev.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.3"/></svg><b>Acesso restrito</b><p>Você não possui permissão para visualizar processos.</p>';
 }
+// 25/12 (polimento, rodada 3): a falha nunca parece "Nenhum processo cadastrado"
+function avisoFalhaProcessos(el){
+  el.innerHTML='';
+  sagaSituacao.erro(el,{titulo:'Não foi possível ler os processos',erro:state.erroLeitura,tentar:function(){invalidarBaseProcessos();return carregarProcessos();}});
+}
 function renderEstadoVazio(){
   document.getElementById('tbodyPrincipal').innerHTML='';
   var ev=document.getElementById('estadoVazio');ev.style.display='flex';
+  if(state.erroGraficos){avisoFalhaProcessos(ev);return;}
   var tem=state.filtroArea!=='*'||state.filtroTese||state.filtroStatus||state.filtroResponsavel||state.filtroCaptador||state.busca||state.filtroPeriodoDe||state.filtroPeriodoAte;
   if(tem)ev.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.3"/><line x1="20" y1="20" x2="16" y2="16" stroke="currentColor" stroke-width="1.3"/></svg><b>Nenhum resultado</b><p>Nenhum processo encontrado. <button onclick="limparFiltros()" style="color:var(--gold-light);text-decoration:underline;background:none;border:none;cursor:pointer;font:inherit;padding:0">Limpar filtros</button></p>';
   else ev.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="currentColor" stroke-width="1.3"/><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.3"/></svg><b>Nenhum processo cadastrado</b><p>Clique em "Novo Processo" para começar.</p>';
@@ -1807,6 +1813,7 @@ function renderKanban(){
 function renderKanbanInterno(){
   prepararVisaoProcessos();renderGraficosProcessos();atualizarContagem();
   var kv=document.getElementById('kanbanView');
+  if(state.erroGraficos){avisoFalhaProcessos(kv);return;}
   // Organização escolhida pela pessoa ("Organizar por"); sem escolha, segue o padrão da área
   if(window.SagaPlanilha&&SagaPlanilha.kanbanAgrupado&&SagaPlanilha.kanbanAgrupado(kv))return;
   // Captação: Kanban como funil (colunas = etapas que agrupam os status)
@@ -2090,6 +2097,7 @@ async function moverProcessoKanban(processoId,novoStatusId,colunaDestinoEl,proxi
 
 // Contagem / Paginacao
 function atualizarContagem(){
+  if(state.erroGraficos){document.getElementById('contagem').textContent='Sem leitura';return;}
   var total=state.totalProcessos,ps=porPagina(),pg=state.page;
   var from=state.view==='kanban'||ps==='todos'?Math.min(1,total):Math.min((pg-1)*ps+1,total||0);
   var to=state.view==='kanban'||ps==='todos'?total:Math.min(pg*ps,total||0);
@@ -2219,7 +2227,7 @@ async function recarregarEmSilencio(){
   if(!state.permissoes||!state.permissoes.visualizar)return;
   var pedido=state.pedidoProcessos=(state.pedidoProcessos||0)+1;invalidarBaseProcessos();
   var filtros={busca:(state.busca||'').trim(),area:state.filtroArea,tese:state.filtroTese&&state.filtroTese.id,de:state.filtroPeriodoDe,ate:state.filtroPeriodoAte};
-  try{var linhas=await lerBaseProcessos(filtros);if(pedido!==state.pedidoProcessos)return;state.baseProcessos=linhas;}catch(e){return;}
+  try{var linhas=await lerBaseProcessos(filtros);if(pedido!==state.pedidoProcessos)return;state.baseProcessos=linhas;state.erroGraficos=false;}catch(e){return;}
   if(state.view==='lista')renderLista();else renderKanban();
 }
 if(window.SagaFichaLado)SagaFichaLado.configurar({

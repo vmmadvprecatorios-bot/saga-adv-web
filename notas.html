@@ -332,6 +332,11 @@ async function pegarSenhaCred(id){
 }
 
 /* ---------- carregar ---------- */
+// 25/12 (polimento, rodada 3): carregando e falha à vista no lugar das notas. Já leu uma vez: as notas de antes ficam, com o aviso.
+function situacaoNotas(titulo,erro){
+  var q=$('quadro');if(!S.leu)$('dicaArrastar').hidden=true;
+  sagaSituacao.erro(q.parentNode,{titulo:titulo,erro:erro,antes:q,manter:!!S.leu,tentar:async function(){if(!S.leu)return window.sagaRecarregar();if(await carregar())desenhar();}});
+}
 async function carregar(){
   var r=await Promise.all([
     _sb.from('notas').select(COLUNAS).order('atualizado_em',{ascending:false}).limit(1000).then(function(x){
@@ -341,7 +346,9 @@ async function carregar(){
     _sb.from('notas_compartilhadas').select('nota_id,usuario_id,pode_editar'),
     _sb.from('notas_credenciais').select('id,nota_id,ordem,nome,login,link,tem_senha').order('ordem')
   ]);
-  if(r[0].error){toast('Não foi possível carregar as notas: '+esc((window.sagaErroBanco?window.sagaErroBanco(r[0].error):r[0].error.message)||''),'erro');return false;}
+  var ruim=r[0].error||r[1].error||r[2].error;
+  if(ruim){situacaoNotas(r[0].error?'Não foi possível ler as notas':'Não foi possível ler os compartilhamentos e os acessos das notas',ruim);return false;}
+  S.leu=true;sagaSituacao.limpar($('quadro').parentNode);
   S.notas=r[0].data||[];
   S.comp={};(r[1].data||[]).forEach(function(c){(S.comp[c.nota_id]=S.comp[c.nota_id]||[]).push(c);});
   S.creds={};(r[2].data||[]).forEach(function(c){(S.creds[c.nota_id]=S.creds[c.nota_id]||[]).push(c);});
@@ -1273,7 +1280,7 @@ async function init(){
   var s=await _sb.auth.getSession();
   if(!s.data||!s.data.session){window.location.href='login_padrao_metalico.html';return;}
   var eu=await _sb.from('usuarios').select('id,nome_completo').eq('auth_user_id',s.data.session.user.id).maybeSingle();
-  if(!eu.data){toast('Não foi possível identificar o seu usuário.','erro');return;}
+  if(!eu.data){situacaoNotas('Não foi possível identificar o seu usuário',eu.error);return;}
   S.eu=eu.data.id;S.pessoas[eu.data.id]=eu.data;S.usuarioRascunho=s.data.session.user.id;
   chaveDaCifra().catch(function(){});
   var pp=await _sb.from('usuarios').select('id,nome_completo,ativo');(pp.data||[]).forEach(function(p){S.pessoas[p.id]=p;});
@@ -1290,7 +1297,8 @@ async function init(){
   var id=qs.get('nota');
   if(id){var n=S.notas.find(function(x){return x.id===id;});if(n){if(n.arquivada){S.filtro='arq';document.querySelectorAll('#pillsFiltro .pill').forEach(function(p){p.classList.toggle('active',p.dataset.f==='arq');});desenhar();}await abrirNota(n);}else toast('Nota não encontrada (ou você não tem acesso).','erro');}
 }
-init().catch(function(e){toast('Erro ao abrir as notas: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'erro');});
+sagaSituacao.carregando($('quadro').parentNode,{texto:'Carregando as notas…',antes:$('quadro')});
+init().catch(function(e){situacaoNotas('Não foi possível abrir as notas',e);});
 </script>
 </body>
 </html>

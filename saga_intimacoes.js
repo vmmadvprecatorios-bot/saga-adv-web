@@ -373,7 +373,8 @@
       sb.from('tribunais_links').select('*').order('tribunal_chave').order('ordem').order('nome'),
       catalogoEtiquetas.carregar()]);
     S.links=r[4].data||[];
-    if(r[0].error){toast('Não foi possível carregar as intimações. Use Atualizar no alto da tela. '+esc(motivoIntimacao(r[0].error)),'error');return false;}
+    S.erroLeitura=r[0].error||null;
+    if(r[0].error)return false; // a tela mostra o aviso (monitoramento_multi_oab.html, rodada 3)
     // 20/11 (bloco 280): a do CNJ que repete uma do e-mail não aparece como item: fica ligada à do e-mail (S.repetidas)
     S.repetidas={};
     S.itens=(r[0].data||[]).filter(function(i){if(i.repetida_de){(S.repetidas[i.repetida_de]=S.repetidas[i.repetida_de]||[]).push(i);return false;}return true;});S.colunas=r[1].data||[];S.oabs=r[2].data||[];S.usuarios=r[3].data||[];
@@ -1935,5 +1936,5 @@
   global.SagaIntimacoes={estadoFiltros:estadoFiltros,voltarFiltros:voltarFiltros,escondidasPorFiltro:escondidasPorFiltro,limparTodosFiltros:limparTodosFiltros,novasDesdeCarga:novasDesdeCarga,iniciar:iniciar,carregar:carregar,montarFiltros:montarFiltros,renderQuadro:renderQuadro,renderLista:renderLista,renderGraficos:renderGraficos,
     injetarNoKanbanTarefas:injetarNoKanbanTarefas,abrir:abrir,contagens:contagens,justicaDe:justicaDe,
     faixa:function(){return S.f.faixa||'';},definirFaixa:function(k){S.f.faixa=S.f.faixa===k?'':(k||'');mudou();},
-    filtrarProcesso:function(id){S.f.processo=id||null;},filtrarTribunal:function(t){S.f.tribunal=t||'';},pronto:function(){return S.carregado;}};
+    filtrarProcesso:function(id){S.f.processo=id||null;},filtrarTribunal:function(t){S.f.tribunal=t||'';},pronto:function(){return S.carregado;},erroLeitura:function(){return S.erroLeitura;}};
 })(window);

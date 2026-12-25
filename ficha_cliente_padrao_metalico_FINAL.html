@@ -1093,11 +1093,21 @@ function atualizarBarraContatos(){
   const algumAberto=[...grid.querySelectorAll('.cc-grupo')].some(a=>!a.classList.contains('cc-fechado'));
   b.textContent=algumAberto?'Recolher todos':'Abrir todos';
 }
+// 25/12 (polimento, rodada 3): "Nenhum telefone cadastrado" só quando a leitura deu certo; a falha diz o motivo no lugar
+state.falhaContatos={};
+function falhaContatoHtml(k,oque){
+  const erro=state.falhaContatos[k];if(!erro)return '';
+  return '<div class="client-contact-value cc-falha" role="alert">Não foi possível ler '+oque+'. Motivo: '+esc(sagaErroBanco(erro))+'. <button type="button" class="btn-adicionar-tel" data-cc-de-novo="'+k+'">Tentar de novo</button></div>';
+}
+function falhaFicha(titulo,erro){
+  sagaSituacao.erro(document.getElementById('fichaCliente'),{titulo:titulo,erro:erro,tentar:function(){return window.sagaRecarregar();}});
+}
 function renderClientContacts(){
   const client=state.cliente;
   const root=document.getElementById('clientContactGrid');
   if(!root)return;
   const pessoaCarregada=Boolean(state.pessoaRow&&state.pessoaRow.id);
+  if(!pessoaCarregada){root.innerHTML='';return;}
   const podeCriarTel=pessoaCarregada&&perms.pessoasEditar===true;
   const podeValidar=pessoaCarregada&&perms.pessoasValidarTelefone===true;
   const podeExcluirTel=pessoaCarregada&&perms.pessoasEditar===true;
@@ -1138,7 +1148,7 @@ function renderClientContacts(){
     }).join('');
     telHtml='<div class="tel-list">'+items+'</div>';
   }else{
-    telHtml='<div class="client-contact-value" style="color:var(--muted);font-size:10px">Nenhum telefone cadastrado</div>';
+    telHtml=falhaContatoHtml('tel','os telefones')||'<div class="client-contact-value" style="color:var(--muted);font-size:10px">Nenhum telefone cadastrado</div>';
   }
   const btnAddTel=podeCriarTel?'<button class="btn-adicionar-tel" id="btnAdicionarTelefone"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Adicionar telefone</button>':'';
 
@@ -1174,7 +1184,7 @@ function renderClientContacts(){
     }).join('');
     emailHtml='<div class="tel-list">'+itemsEmail+'</div>';
   }else{
-    emailHtml='<div class="client-contact-value" style="color:var(--muted);font-size:10px">Nenhum e-mail cadastrado</div>';
+    emailHtml=falhaContatoHtml('email','os e-mails')||'<div class="client-contact-value" style="color:var(--muted);font-size:10px">Nenhum e-mail cadastrado</div>';
   }
   const btnAddEmail=podeGerenciarEmails?'<button class="btn-adicionar-tel" id="btnAdicionarEmail"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Adicionar e-mail</button>':'';
   let enderecoHtml='';
@@ -1213,7 +1223,7 @@ function renderClientContacts(){
     }).join('');
     enderecoHtml='<div class="tel-list">'+itensEndereco+'</div>';
   }else{
-    enderecoHtml='<div class="client-contact-value" style="color:var(--muted);font-size:10px">Nenhum endereço cadastrado</div>';
+    enderecoHtml=falhaContatoHtml('end','os endereços')||'<div class="client-contact-value" style="color:var(--muted);font-size:10px">Nenhum endereço cadastrado</div>';
   }
   const btnAddEndereco=podeGerenciarEnderecos?'<button class="btn-adicionar-tel" id="btnAdicionarEndereco"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Adicionar endereço</button>':'';
   // 21/11 (Dr. Victor): cada grupo abre e recolhe pelo título; recolhido mostra só o principal (1 linha)
@@ -1221,13 +1231,13 @@ function renderClientContacts(){
   const principalDe=l=>l.find(x=>x.principal)||l[0]||null;
   const mais=l=>l.length>1?' <em class="cc-mais">+'+(l.length-1)+'</em>':'';
   const tp=principalDe(tels),ep=principalDe(mails),np=principalDe(ends);
-  const resumoTel=tp?esc(formatarTelefone(tp.numero||tp.valor||''))+mais(tels):'Nenhum telefone';
-  const resumoEmail=ep?esc(String(ep.email||''))+mais(mails):'Nenhum e-mail';
-  const resumoEnd=np?esc([np.endereco,[np.cidade,np.uf].filter(Boolean).join('/')].filter(Boolean).join(' · '))+mais(ends):'Nenhum endereço';
+  const resumoTel=tp?esc(formatarTelefone(tp.numero||tp.valor||''))+mais(tels):state.falhaContatos.tel?'Sem leitura':'Nenhum telefone';
+  const resumoEmail=ep?esc(String(ep.email||''))+mais(mails):state.falhaContatos.email?'Sem leitura':'Nenhum e-mail';
+  const resumoEnd=np?esc([np.endereco,[np.cidade,np.uf].filter(Boolean).join('/')].filter(Boolean).join(' · '))+mais(ends):state.falhaContatos.end?'Sem leitura':'Nenhum endereço';
   const grupoCc=(k,rotulo,lista,resumo,corpo,classe)=>{
-    const fechado=ccRecolhido(k,lista.length);
+    const falhou=!!state.falhaContatos[k],fechado=!falhou&&ccRecolhido(k,lista.length);
     return '<article class="client-contact-field cc-grupo'+(classe?' '+classe:'')+(fechado?' cc-fechado':'')+'" data-cc="'+k+'">'
-      +'<button type="button" class="cc-cab" aria-expanded="'+(!fechado)+'" title="'+(fechado?'Mostrar todos':'Recolher')+'"><span class="cc-seta" aria-hidden="true">›</span><span class="client-contact-label">'+rotulo+' <span class="cc-conta">('+lista.length+')</span></span></button>'
+      +'<button type="button" class="cc-cab" aria-expanded="'+(!fechado)+'" title="'+(fechado?'Mostrar todos':'Recolher')+'"><span class="cc-seta" aria-hidden="true">›</span><span class="client-contact-label">'+rotulo+' <span class="cc-conta">('+(falhou?'—':lista.length)+')</span></span></button>'
       +'<div class="cc-resumo"'+(fechado?'':' hidden')+'>'+resumo+'</div>'
       +'<div class="cc-corpo"'+(fechado?' hidden':'')+'>'+corpo+'</div></article>';
   };
@@ -1235,6 +1245,7 @@ function renderClientContacts(){
     grupoCc('tel','Telefones',tels,resumoTel,telHtml+btnAddTel,'')+
     grupoCc('email','E-mails',mails,resumoEmail,emailHtml+btnAddEmail,'')+
     grupoCc('end','Endereços',ends,resumoEnd,enderecoHtml+btnAddEndereco,'address');
+  root.querySelectorAll('[data-cc-de-novo]').forEach(b=>b.addEventListener('click',()=>{b.disabled=true;b.textContent='Tentando…';({tel:recarregarTelefones,email:recarregarEmails,end:recarregarEnderecos})[b.dataset.ccDeNovo]();}));
   root.querySelectorAll('.cc-cab').forEach(cab=>cab.addEventListener('click',()=>alternarGrupoContato(cab.closest('.cc-grupo'))));
   ccLimitarTodas();
   renderBarraContatos(root);
@@ -2973,7 +2984,10 @@ function renderProcessTabs(){
   const criar=perms.processosCriar?'<button class="btn-new-process" id="btnNewProcess" type="button">+ Novo Processo</button>':'';
   // 10/11 (bloco 142): recurso (agravo, apelação...) fica dentro do processo, com o número próprio
   const recBtn=perms.processosEditar===true&&window.SagaRecursos&&state.processos.length?'<button class="btn-new-process" id="btnNovoRecurso" type="button" title="Cadastrar um recurso (agravo, apelação, embargos...) dentro de um processo deste cliente">+ Recurso</button>':'';
-  root.innerHTML=abas||'<span class="ficha-mini-tag process-vazio">Nenhum processo vinculado a esta pessoa.</span>';
+  root.innerHTML=abas||'<span class="ficha-mini-tag process-vazio">'+(state.falhaProcessos?'Os processos não puderam ser lidos.':!state.pessoaRow?'Carregando os processos…':'Nenhum processo vinculado a esta pessoa.')+'</span>';
+  const corpoFicha=document.getElementById('processContentFrame');
+  if(state.falhaProcessos)sagaSituacao.erro(corpoFicha,{titulo:'Não foi possível ler os processos deste cliente',erro:state.falhaProcessos,tentar:recarregarProcessoAtivo});
+  else sagaSituacao.limpar(corpoFicha);
   // 09/11 (vistoria): a Localização (telefones, e-mails, endereços, parentes e leitura das consultas) voltou a ter botão na ficha
   const loc='<button class="process-tab location-tab'+(state.activeView==='location'?' active':'')+'" type="button" id="btnLocalizacao" title="Telefones, e-mails, endereços e parentes do cliente"><span class="location-tab-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.6"/></svg></span>Localização</button>';
   root.insertAdjacentHTML('beforeend',loc+criar+recBtn);
@@ -3681,7 +3695,7 @@ function renderHeaderCliente(){
     const telPrincipal=tels.find(t=>t.principal);
     const melhor=telValidadoWa||telWa||telPrincipal||tels[0]||null;
     if(!tels.length){
-      chipContainer.innerHTML='<span class="chip-tel-header sem-tel" title="Sem telefone cadastrado">Sem telefone</span>';
+      chipContainer.innerHTML=state.falhaContatos.tel?'':'<span class="chip-tel-header sem-tel" title="Sem telefone cadastrado">Sem telefone</span>';
     }else if(melhor&&melhor.validado){
       chipContainer.innerHTML='<span class="chip-tel-header validado" id="chipTelHeaderBtn" title="Ir para telefones">'+esc(formatarTelefone(melhor.numero||melhor.valor||''))+(tels.length>1?' +'+((tels.length-1)+' mais'):'')+'</span>';
     }else{
@@ -3752,6 +3766,7 @@ async function carregarProcessosDaPessoa(pessoaId){
     state.activeProcessId=null;
     return [];
   }
+  state.falhaProcessos=null;
   try{
     // Processos em que a pessoa é o titular e processos em que ela é parte (herdeiro, pensionista...)
     const pPapeis=Promise.resolve(_sb.rpc('processos_da_pessoa',{p_pessoa_id:pessoaId})).catch(e=>({data:null,error:e}));
@@ -3776,7 +3791,7 @@ async function carregarProcessosDaPessoa(pessoaId){
   }catch(erro){
     state.processos=[];
     state.activeProcessId=null;
-    showToast('Não foi possível carregar os processos desta pessoa.','error');
+    state.falhaProcessos=erro;
     return [];
   }
 }
@@ -4274,9 +4289,10 @@ async function carregarFicha(pessoaId,processoIdInicial){
   try{
     const rp=await _sb.from('pessoas').select(campos).eq('id',pessoaId).maybeSingle();
     if(rp.error||!rp.data){
-      showToast('Não foi possível carregar os dados desta pessoa.','error');
+      falhaFicha('Não foi possível abrir a ficha deste cliente',rp.error||'A ficha não foi encontrada ou o seu usuário não tem acesso a ela');
       return false;
     }
+    sagaSituacao.limpar(document.getElementById('fichaCliente'));
     state.pessoaRow=rp.data;
     aplicarPessoaNoEstado(rp.data);
     carregarNotasFicha(pessoaId);
@@ -4295,7 +4311,7 @@ async function carregarFicha(pessoaId,processoIdInicial){
     renderEmailsFicha();
     return true;
   }catch(erro){
-    showToast('Não foi possível carregar os dados desta pessoa.','error');
+    falhaFicha('Não foi possível abrir a ficha deste cliente',erro);
     return false;
   }
 }
@@ -4822,13 +4838,13 @@ async function carregarTelefones(pessoaId){
       const ur=await _sb.from('usuarios').select('id,nome_completo').in('id',validadorIds);
       if(!ur.error)(ur.data||[]).forEach(u=>{nomesPorId[u.id]=u.nome_completo;});
     }
+    delete state.falhaContatos.tel;
     state.telefones=linhas.map(t=>({
       ...t,
       _validadoPorNome:t.validado_por_id?nomesPorId[t.validado_por_id]||null:null
     }));
   }catch(erro){
-    state.telefones=[];
-    showToast('Não foi possível carregar os telefones desta pessoa.','error');
+    state.telefones=[];state.falhaContatos.tel=erro;
   }
 }
 
@@ -4857,13 +4873,13 @@ async function carregarEmails(pessoaId){
       const ur=await _sb.from('usuarios').select('id,nome_completo').in('id',validadorIds);
       if(!ur.error)(ur.data||[]).forEach(usuario=>{nomesPorId[usuario.id]=usuario.nome_completo;});
     }
+    delete state.falhaContatos.email;
     state.emails=linhas.map(item=>({
       ...item,
       _validadoPorNome:item.validado_por_id?nomesPorId[item.validado_por_id]||null:null
     }));
   }catch(erro){
-    state.emails=[];
-    showToast('Não foi possível carregar os e-mails desta pessoa.','error');
+    state.emails=[];state.falhaContatos.email=erro;
   }
 }
 
@@ -4891,13 +4907,13 @@ async function carregarEnderecos(pessoaId){
       const ur=await _sb.from('usuarios').select('id,nome_completo').in('id',validadorIds);
       if(!ur.error)(ur.data||[]).forEach(usuario=>{nomesPorId[usuario.id]=usuario.nome_completo;});
     }
+    delete state.falhaContatos.end;
     state.enderecos=linhas.map(item=>({
       ...item,
       _validadoPorNome:item.validado_por_id?nomesPorId[item.validado_por_id]||null:null
     }));
   }catch(erro){
-    state.enderecos=[];
-    showToast('Não foi possível carregar os endereços desta pessoa.','error');
+    state.enderecos=[];state.falhaContatos.end=erro;
   }
 }
 
@@ -5557,7 +5573,7 @@ async function init(){
     state.usuario.authId=state.sessao.user.id;
     const perfilOk=await carregarPerfil();
     if(!perfilOk){
-      showToast('Seu usuário ainda não está vinculado a um perfil interno. Fale com o administrador.','error');
+      falhaFicha('Não foi possível identificar o seu usuário','O cadastro não foi lido ou o seu login ainda não está ligado a um usuário do SAGA');
       return;
     }
     await carregarPermissoes();
@@ -5593,7 +5609,8 @@ async function init(){
         }
         return;
       }
-      showToast('Processo não encontrado ou sem permissão de acesso.','error');
+      falhaFicha('Não foi possível abrir este processo',rproc.error||'O processo não foi encontrado ou o seu usuário não tem acesso a ele');
+      return;
     }
     state.processos=[];
     state.activeProcessId=null;
@@ -5602,10 +5619,10 @@ async function init(){
     renderActiveProcess();
     showToast('Informe o identificador da pessoa para carregar a ficha.','info');
   }catch(erro){
-    showToast('Erro ao inicializar a ficha. Recarregue a página.','error');
+    falhaFicha('Não foi possível abrir a ficha',erro);
   }
 }
-init().catch(function(erro){showToast('Erro ao inicializar a ficha: recarregue a página.','error');});
+init().catch(function(erro){falhaFicha('Não foi possível abrir a ficha',erro);});
 
 </script>
 

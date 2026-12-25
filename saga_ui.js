@@ -1523,6 +1523,38 @@
     // sem ponto final: as telas montam a frase em volta ("Não foi possível salvar: ...")
     return frase.replace(/[.\s]+$/,'')+(cod?' (código '+cod+')':'');
   };
+  // 25/12 (polimento, rodada 3): ERRO E CARREGANDO À VISTA, um aviso só para todas as telas. O cartão entra em `el`
+  // (no começo, ou antes de o.antes) e ESCONDE os irmãos que vêm depois dele: zeros e "nenhum" nunca aparecem no lugar de
+  // uma falha. o.manter: não esconde (os dados da última leitura certa continuam). o.tentar: função do "Tentar de novo".
+  // sagaSituacao.erro(el,{titulo,erro,tentar,antes,manter}) · .carregando(el,{texto,antes}) · .limpar(el)
+  global.sagaSituacao=(function(){
+    function atual(el){for(var n=el&&el.firstElementChild;n;n=n.nextElementSibling)if(n.classList.contains('saga-sit'))return n;return null;}
+    function por(el,o,cls,papel,html){
+      if(!el)return null;
+      var c=atual(el);if(!c)c=document.createElement('div');
+      c.className='saga-sit '+cls+(o.manter?'':' cobre');c.setAttribute('role',papel);c.innerHTML=html;
+      var antes=o.antes||null;
+      if(c.parentNode!==el||(antes&&c.nextElementSibling!==antes))el.insertBefore(c,antes||el.firstChild);
+      return c;
+    }
+    function erro(el,o){
+      o=o||{};
+      var hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),motivo=o.erro?global.sagaErroBanco(o.erro):'';
+      var c=por(el,o,'erro','alert','<div class="saga-sit-txt"><b>'+global.sagaEsc(o.titulo||'Não foi possível carregar esta parte')+'</b><span>'+
+        (motivo?'Motivo: '+global.sagaEsc(motivo)+'. ':'')+(o.manter?'O que aparece abaixo é da última leitura que deu certo. ':'')+'Tentativa às '+hora+'. Se continuar, avise o administrador com esta mensagem.</span></div>'+
+        (o.tentar?'<button type="button" class="btn saga-sit-de-novo">Tentar de novo</button>':''));
+      var b=c&&c.querySelector('.saga-sit-de-novo');
+      if(b)b.onclick=function(){
+        if(b.disabled)return;b.disabled=true;b.textContent='Tentando…';
+        var volta=function(){if(b.isConnected){b.disabled=false;b.textContent='Tentar de novo';}};
+        try{Promise.resolve(o.tentar()).then(volta,volta);}catch(e){volta();}
+      };
+      return c;
+    }
+    return {erro:erro,
+      carregando:function(el,o){o=o||{};return por(el,o,'carregando','status','<i aria-hidden="true"></i><span>'+global.sagaEsc(o.texto||'Carregando…')+'</span>');},
+      limpar:function(el){var c=atual(el);if(c)c.remove();}};
+  })();
   // 03/12 (Dr. Victor: "toda vez que tiver um número de processo"): a busca do topo mostra o botão do tribunal; o
   // saga_tribunais.js (mesma versão deste arquivo) é carregado só quando precisa e só se a tela não o tiver
   var _tribSrc=(function(){try{var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';return base+'saga_tribunais.js'+(vm?'?v='+vm[1]:'');}catch(e){return 'saga_tribunais.js';}})();

@@ -12,6 +12,8 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612250927',itens:[
+  'Erros sempre à vista: se o sistema não conseguir ler os dados, a tela diz o que falhou e o motivo, com o botão "Tentar de novo". Não aparece mais valor zerado nem lista vazia no lugar do erro.',
+  'Quando a internet ou o banco demoram, as telas avisam "Carregando" em vez de ficar em branco.',
   'Celular: a barra de cima ficou mais folgada, só com a busca, o sino e a foto. Ajuda, Atualizar, modo claro ou escuro, ocultar dados e cadeado agora ficam no menu da foto.',
   'Celular: no Jurídico e na Captação os gráficos começam recolhidos, para a planilha aparecer logo, e os gráficos que correm para o lado mostram pontinhos.',
   'Celular: no Chat a lista de conversas ocupa a tela inteira, e as abas ficam numa faixa só (no computador também).',

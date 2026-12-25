@@ -132,6 +132,11 @@
     var corpo=raiz.querySelector('#pnCorpo');if(!corpo._recolhendo)corpo.hidden=S.ocultos;
     renderAuto(raiz,cfg);
 
+    // 25/12 (polimento, rodada 3): sem a leitura dos processos não há zeros nem "Nenhum processo", só o motivo
+    if(global.sagaSituacao){
+      if(cfg.erro){global.sagaSituacao.erro(corpo,{titulo:cap?'Retornos: sem leitura':'Processos parados: sem leitura',erro:cfg.erro});return;}
+      global.sagaSituacao.limpar(corpo);
+    }
     var base=(cfg.base||[]).filter(conta);
     // contagem por faixa: respeita os outros filtros da tela, mas não a faixa escolhida (para ver todas as fatias)
     var porFaixa={};fs.forEach(function(f){porFaixa[f.id]=0;});

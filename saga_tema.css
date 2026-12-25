@@ -1268,3 +1268,22 @@ html body :is(button,.pills,.sp-pills,.botoes-view,.ag-f-num,#ajudaBtn)[hidden]:
   html body :is(.pg-prazo-partes a,.pg-lista a,.pg-lista button.pg-ir,.pn-aj)::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:40px;transform:translateY(-50%)}
   html body .sp-aba{min-height:40px}
 }
+
+/* POLIMENTO, rodada 3 (25/12/2026, Dr. Victor): ERRO E CARREGANDO À VISTA. Um cartão só para todas as telas (window.sagaSituacao,
+   saga_ui.js); com .cobre, o que vem depois dele fica escondido até a leitura dar certo. O "Carregando" só aparece depois de 0,3 s:
+   com o banco rápido ele nem chega a ser visto. */
+.saga-sit{box-sizing:border-box;width:100%;flex:0 0 auto;text-align:left;grid-column:1/-1;border-radius:12px;font-size:13px;line-height:1.5;color:var(--text)}
+.saga-sit.cobre~*:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:none!important}
+.saga-sit.erro{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;padding:14px 16px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--danger,#e5484d) 55%,transparent);background:color-mix(in srgb,var(--danger,#e5484d) 10%,var(--panel-solid,var(--panel)))}
+.saga-sit-txt{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}
+.saga-sit-txt b{display:block;font-weight:600;font-size:14px}
+.saga-sit-txt span{display:block;margin-top:2px}
+html body .saga-sit .saga-sit-de-novo:not(#_a):not(#_b):not(#_c){flex:none;border:1px solid color-mix(in srgb,var(--text) 34%,transparent)!important;color:var(--text)!important}
+.saga-sit.carregando{display:flex;align-items:center;justify-content:center;gap:10px;min-height:180px;padding:24px 16px;color:var(--muted);opacity:0;animation:sagaSitEntra .26s cubic-bezier(.22,.78,.25,1) .3s forwards}
+.saga-sit.carregando i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 28%,transparent);border-top-color:var(--gold);animation:sagaSitGira .9s linear infinite}
+@keyframes sagaSitEntra{to{opacity:1}}
+@keyframes sagaSitGira{to{transform:rotate(1turn)}}
+html.saga-sem-movimento .saga-sit.carregando{animation:none;opacity:1}
+html.saga-sem-movimento .saga-sit.carregando i{animation:none}
+@media(max-width:760px){.saga-sit .saga-sit-de-novo{min-height:40px}}
+html body .client-contact-value.cc-falha:not(#_a){white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}

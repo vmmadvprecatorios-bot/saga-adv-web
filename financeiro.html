@@ -169,9 +169,9 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:lining-nu
 
   <div class="tabs" id="abas">
     <button class="tab-btn active" data-aba="visao">Visão geral</button>
-    <button class="tab-btn" data-aba="processos">Honorários por processo <span class="qtd" id="qtdProcessos">0</span></button>
-    <button class="tab-btn" data-aba="lancamentos">Lançamentos avulsos <span class="qtd" id="qtdLancamentos">0</span></button>
-    <button class="tab-btn" data-aba="parcelas" id="abaParcelasBtn" hidden>Parcelas <span class="qtd" id="qtdParcelas">0</span></button>
+    <button class="tab-btn" data-aba="processos">Honorários por processo <span class="qtd" id="qtdProcessos">…</span></button>
+    <button class="tab-btn" data-aba="lancamentos">Lançamentos avulsos <span class="qtd" id="qtdLancamentos">…</span></button>
+    <button class="tab-btn" data-aba="parcelas" id="abaParcelasBtn" hidden>Parcelas <span class="qtd" id="qtdParcelas">…</span></button>
     <button class="tab-btn" data-aba="distribuicao">Distribuição</button>
     <button class="tab-btn" data-aba="escritorios">Por escritório e participante</button>
   </div>
@@ -500,6 +500,35 @@ async function lerTodasAsPaginas(montar){
     inicio+=lote.length;
   }
 }
+// 25/12 (polimento, rodada 3): falha do banco nunca vira R$ 0,00. Já leu uma vez: ficam os números de antes, com o aviso.
+// Primeira leitura com falha: traço na Visão geral e o aviso no lugar das abas que dependem do que falhou.
+var ABAS_FIN=['visao','processos','lancamentos','parcelas','escritorios','distribuicao'];
+function painelFin(a){return document.getElementById('aba-'+a);}
+function carregandoFin(){ABAS_FIN.forEach(function(a){sagaSituacao.carregando(painelFin(a),{texto:'Carregando os honorários…'});});}
+function falhaFin(titulo,erro,tentar){ABAS_FIN.forEach(function(a){sagaSituacao.erro(painelFin(a),{titulo:titulo,erro:erro,tentar:tentar});});}
+var FONTES_FIN=[[0,'os processos',['processos','distribuicao','escritorios']],[1,'os lançamentos avulsos',['lancamentos']],[2,'a distribuição',['distribuicao','processos']],
+  [3,'os nomes da equipe',['distribuicao']],[4,'os percentuais de cada escritório',['escritorios']],[5,'as parcelas',['parcelas']]];
+function mostrarFalhasFin(r){
+  var ruins=FONTES_FIN.filter(function(f){return r[f[0]].error&&!(f[0]===5&&semParcelasNoBanco(r[5]));});
+  var gf=document.getElementById('graficosFinanceiro');sagaSituacao.limpar(gf.parentNode);
+  ABAS_FIN.forEach(function(a){sagaSituacao.limpar(painelFin(a));});
+  if(!ruins.length)return false;
+  var titulo='Não foi possível ler '+ruins.map(function(f){return f[1];}).join(', ').replace(/, ([^,]*)$/,' e $1')+' do Financeiro',erro=r[ruins[0][0]].error;
+  if(state.leuFin){sagaSituacao.erro(gf.parentNode,{titulo:titulo,erro:erro,tentar:carregarTudo,manter:true,antes:gf});return true;}
+  ABAS_FIN.forEach(function(a){
+    if(ruins.some(function(f){return f[2].indexOf(a)>=0;}))sagaSituacao.erro(painelFin(a),{titulo:titulo,erro:erro,tentar:carregarTudo});
+  });
+  // na Visão geral os quadros continuam à vista, com traço no lugar dos valores
+  var v=sagaSituacao.erro(painelFin('visao'),{titulo:titulo,erro:erro,tentar:carregarTudo});v.classList.remove('cobre');
+  var s=v.querySelector('.saga-sit-txt span');s.textContent='Os valores aparecem com um traço até a leitura dar certo. '+s.textContent;
+  return true;
+}
+function semParcelasNoBanco(x){return !!x.error&&/PGRST202|42883|Could not find the function/i.test(String(x.error.code||'')+' '+String(x.error.message||''));}
+function tracosFin(){
+  document.querySelectorAll('#kpisVisao .kpi-value,#etapasVisao .n,#etapasVisao .v').forEach(function(e){e.textContent='—';e.classList.remove('neg');});
+  document.querySelectorAll('#kpisVisao .meta').forEach(function(e){e.textContent='Sem leitura';});
+  document.getElementById('avisoSemPercentual').innerHTML='';
+}
 async function carregarTudo(){
   if(!state.podeVer)return;
   var r=await Promise.all([
@@ -513,18 +542,20 @@ async function carregarTudo(){
     _sb.rpc('distribuicao_equipe_ids'),
     _sb.rpc('distribuicao_juridico_padrao')
   ]);
+  var falhou=mostrarFalhasFin(r);
+  if(falhou&&state.leuFin)return;
+  state.falhaFin=falhou;state.leuFin=!falhou;
   // (273) regra da equipe e do Jurídico; sem ela, as partes automáticas não aparecem (e o erro fica à vista)
   state.regra=r[6].error?null:r[6].data;state.equipeIds=r[7].error?[]:(r[7].data||[]);state.juridicoPadrao=r[8].error?[]:(r[8].data||[]);
-  if(r[6].error)showToast('Não foi possível carregar a regra de distribuição para a equipe e o Jurídico. Clique em Atualizar para tentar novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r[6].error):r[6].error.message)),'error');
+  if(r[6].error&&!falhou)showToast('Não foi possível carregar a regra de distribuição para a equipe e o Jurídico. Clique em Atualizar para tentar novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r[6].error):r[6].error.message)),'error');
   state.escritorios=r[4].error?[]:(r[4].data||[]);
-  if(r[0].error){showToast('Não foi possível carregar os processos do Financeiro. Clique em Atualizar para tentar novamente. '+esc((window.sagaErroBanco?window.sagaErroBanco(r[0].error):r[0].error.message)),'error');}
   state.processos=r[0].data||[];
   state.lancamentos=r[1].data||[];
   state.rateios=r[2].data||[];
   state.usuarios=r[3].data||[];
   state.fontesRoscas={processos:!r[0].error,lancamentos:!r[1].error,rateios:!r[2].error};
   // Parcelas da ficha (bloco 167): sem a função no banco, a aba fica escondida
-  state.temParcelas=!r[5].error;state.parcelas=r[5].error?[]:(Array.isArray(r[5].data)?r[5].data:[]);
+  state.temParcelas=!semParcelasNoBanco(r[5]);state.parcelas=r[5].error?[]:(Array.isArray(r[5].data)?r[5].data:[]);
   document.getElementById('abaParcelasBtn').hidden=!state.temParcelas;
   renderTudo();
 }
@@ -533,6 +564,7 @@ function renderTudo(){
   document.getElementById('qtdLancamentos').textContent=lancAvulsos().length;
   document.getElementById('qtdParcelas').textContent=state.parcelas.filter(function(p){return p.honorarios!==false&&!p.pago_em;}).length;
   renderVisao();renderProcessos();renderLancamentos();renderDistribuicao();renderEscritorios();renderParcelas();
+  if(state.falhaFin)['qtdProcessos','qtdLancamentos','qtdParcelas'].forEach(function(i,k){var a=['processos','lancamentos','parcelas'][k];if(painelFin(a).querySelector(':scope>.saga-sit'))document.getElementById(i).textContent='—';});
 }
 
 /* ------------------------- VISAO GERAL ------------------------- */
@@ -580,6 +612,7 @@ function renderVisao(){
   document.getElementById('avisoSemPercentual').innerHTML=semPct.length?'<div class="aviso">⚠ '+semPct.length+(semPct.length===1?' processo':' processos')+' sem percentual de honorários: a expectativa não pode ser calculada.<button type="button" id="verSemPct">Ver processos</button></div>':'';
   var vs=document.getElementById('verSemPct');
   if(vs)vs.addEventListener('click',function(){state.filtroEtapa='sem_percentual';trocarAba('processos');});
+  if(state.falhaFin)tracosFin();
 }
 
 /* ------------------------- HONORARIOS POR PROCESSO ------------------------- */
@@ -1163,7 +1196,8 @@ async function mostrarMinhaParte(veFinanceiro){
     L.map(function(x){return '<tr><td>'+esc(x.cliente||'Não informado')+(x.codigo?'<div class="sub">'+esc(x.codigo)+'</div>':'')+'</td><td>'+esc(x.tese||'Sem tipo de ação')+'</td><td>'+esc(ROTULO_ORIGEM[x.origem]||'Distribuição')+'</td><td>'+esc(ETAPA[x.etapa]||'Sem etapa')+'</td><td class="num">'+moeda(x.valor)+'</td><td>'+(x.pago?'Pago'+(x.data_pagamento?' em '+dataBR(x.data_pagamento):''):'Previsto')+'</td></tr>';}).join('')+
     '</tbody></table></div><div class="sub" style="margin-top:8px">O valor acompanha o processo: usa o que o escritório recebeu; antes disso, a sentença ou a expectativa. Equipe = parte igual entre todos da equipe; Jurídico = parte de quem trabalhou no processo.</div></div>';
 }
-init().catch(function(e){showToast('Não foi possível abrir o Financeiro. Use Atualizar no alto da tela. '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||'O sistema não informou o motivo.'),'error');});
+carregandoFin();
+init().catch(function(e){falhaFin('Não foi possível abrir o Financeiro',e,function(){return window.sagaRecarregar();});});
 </script>
 <!-- 22/11 (bloco 390): Ler extrato dos honorários -->
 <script src="saga_extrato_honorarios.js?v=202612250927"></script>

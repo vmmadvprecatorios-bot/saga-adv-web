@@ -479,6 +479,19 @@ function confirmar(titulo,texto,botao){return new Promise(function(ok){
   abrir('moConf');var fim=function(v){fechar('moConf');ok(v);};$('cfNao').onclick=function(){fim(false);};$('cfSim').onclick=function(){fim(true);};});}
 
 /* ---------- dados ---------- */
+// 25/12 (polimento, rodada 3): a falha aparece com o motivo; "Nenhuma atualização aqui ainda" só quando a leitura deu certo
+var ABAS_TESES=[['atualizacoes',3,'as atualizações das teses'],['prateleira',5,'a prateleira de produtos'],['radar',6,'o radar']];
+function carregandoTeses(){ABAS_TESES.forEach(function(a){sagaSituacao.carregando($('aba-'+a[0]),{texto:'Carregando '+a[2]+'…'});});}
+function falhasTeses(r){
+  var outros=[0,1,2,4,7,8,9].filter(function(i){return r[i].error;}),alguma=outros.length>0||ABAS_TESES.some(function(a){return r[a[1]].error;}),manter=alguma&&!!T.leu;
+  ABAS_TESES.forEach(function(a){
+    var el=$('aba-'+a[0]),e=r[a[1]].error;sagaSituacao.limpar(el);
+    if(e)sagaSituacao.erro(el,{titulo:'Não foi possível ler '+a[2],erro:e,tentar:carregarTudo,manter:manter});
+    else if(outros.length){var c=sagaSituacao.erro(el,{titulo:'Parte desta tela não carregou (nomes, situações ou anexos)',erro:r[outros[0]].error,tentar:carregarTudo,manter:manter});if(c)c.classList.remove('cobre');}
+  });
+  if(!alguma)T.leu=true;
+  return manter;
+}
 async function carregarTudo(){
   var r=await Promise.all([
     _sb.from('teses').select('id,nome,ativo,area_direito_id,sigla,cor').order('nome'),
@@ -492,6 +505,7 @@ async function carregarTudo(){
     _sb.from('produtos_arquivos').select('id,produto_id,nome,caminho,tipo,tamanho,criado_em').order('criado_em'),
     _sb.from('radar_atualizacoes').select('id,radar_id,data,texto').order('data',{ascending:false})
   ]);
+  if(falhasTeses(r))return;
   T.teses=(r[0].data||[]).filter(function(t){return t.ativo!==false;});T.areas=(r[1].data||[]).filter(function(a){return a.ativo!==false;});
   T.cat=r[2].data||[];T.posts=r[3].data||[];T.lidos={};(r[4].data||[]).forEach(function(l){T.lidos[l.atualizacao_id]=1;});
   T.produtos=r[5].data||[];T.radar=r[6].data||[];(r[7].data||[]).forEach(function(u){T.pessoas[u.id]=u.nome_completo||'';});
@@ -1328,7 +1342,8 @@ async function init(){
     rolagem:['#radarConteudo .tabela-wrap','#radarConteudo .kb']});
   var post=q.get('post');if(post){trocarAba('atualizacoes');lerPost(post);}
 }
-init().catch(function(e){toast('Não foi possível abrir Teses e oportunidades. Atualize a página. Motivo: '+motivoErroTese(e));});
+carregandoTeses();
+init().catch(function(e){ABAS_TESES.forEach(function(a){sagaSituacao.erro($('aba-'+a[0]),{titulo:'Não foi possível abrir Teses e oportunidades',erro:e,tentar:function(){return window.sagaRecarregar();}});});});
 </script>
 <script src="saga_tribunais.js?v=202612250927"></script>
 </body>
