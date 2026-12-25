@@ -32,6 +32,10 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
 .page-head h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
 .page-head p{color:var(--muted);font-size:12px;margin-top:4px}
 .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* Revisão de aparência 25/12 (Dr. Victor): botões à direita do título, na mesma linha; o texto quebra antes */
+.page-head>div:first-child{flex:1 1 320px;min-width:0}
+.page-head>.head-actions{flex:0 0 auto;margin-left:auto;align-self:flex-start;margin-top:6px}
+@media(max-width:760px){.page-head>.head-actions{margin-left:0;margin-top:0}}
 .btn-primary,.btn-secondary,.btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
 .btn-secondary{border:1px solid var(--border);background:var(--panel);color:var(--text)}
 .btn-secondary:hover{border-color:var(--gold)}
