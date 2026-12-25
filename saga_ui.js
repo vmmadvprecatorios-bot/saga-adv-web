@@ -529,8 +529,8 @@
       '#sidebarSaga .nav-item{display:flex !important;align-items:center !important;gap:11px !important;padding:11px 16px 11px 22px !important;font-size:13px !important;color:#d5dbe4 !important;font-weight:500 !important;cursor:pointer !important;border-left:3px solid transparent !important;background:transparent !important;transition:all .2s !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-item{color:#22324a !important;}'+
       '#sidebarSaga .nav-item[hidden]{display:none !important;}'+ // item de tela ainda não publicada (17/11)
-      '#sidebarSaga .nav-item:hover{color:#ffffff !important;background:rgba(255,255,255,.06) !important;}'+
-      '[data-theme="light"] #sidebarSaga .nav-item:hover{color:#13233a !important;background:rgba(19,38,66,.06) !important;}'+
+      '#sidebarSaga .nav-item:hover{background:rgba(255,255,255,.06) !important;}'+
+      '[data-theme="light"] #sidebarSaga .nav-item:hover{background:rgba(19,38,66,.06) !important;}'+
       '#sidebarSaga .nav-item .nav-icon{width:16px !important;height:16px !important;flex:0 0 auto !important;color:#b3bdcc !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-item .nav-icon{color:#3b4b64 !important;}'+
       '#sidebarSaga .nav-item.active,#sidebarSaga .nav-item.ativo{color:#ffffff !important;font-weight:600 !important;border-left:3px solid var(--gold) !important;background:color-mix(in srgb,var(--gold) 18%,transparent) !important;}'+
@@ -576,7 +576,7 @@
       '[data-theme="light"] #sidebarSaga .nav-section,[data-theme="light"] #sidebarSaga .nav-secao{color:#9fb2cc !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-item{color:#e3eaf4 !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-item .nav-icon{color:#c1cde0 !important;}'+
-      '[data-theme="light"] #sidebarSaga .nav-item:hover{color:#ffffff !important;background:rgba(255,255,255,.08) !important;}'+
+      '[data-theme="light"] #sidebarSaga .nav-item:hover{background:rgba(255,255,255,.08) !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-item.active,[data-theme="light"] #sidebarSaga .nav-item.ativo{color:#ffffff !important;border-left-color:#8fb6ff !important;background:rgba(255,255,255,.14) !important;}'+
       '[data-theme="light"] #sidebarSaga .nav-item.active .nav-icon,[data-theme="light"] #sidebarSaga .nav-item.ativo .nav-icon{color:#8fb6ff !important;}'+
       '[data-theme="dark"] #topbarSaga{background:#f4f6f9 !important;border-bottom-color:rgba(19,38,66,.14) !important;}'+
@@ -595,7 +595,7 @@
       '[data-theme="dark"] #sidebarSaga .nav-section,[data-theme="dark"] #sidebarSaga .nav-secao{color:#5b6880 !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item{color:#1c2c44 !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item .nav-icon{color:#3b4b64 !important;}'+
-      '[data-theme="dark"] #sidebarSaga .nav-item:hover{color:#0d1b30 !important;background:rgba(19,38,66,.07) !important;}'+
+      '[data-theme="dark"] #sidebarSaga .nav-item:hover{background:rgba(19,38,66,.07) !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item.active,[data-theme="dark"] #sidebarSaga .nav-item.ativo{color:#1f3e6d !important;border-left-color:#2f6cd6 !important;background:rgba(47,108,214,.12) !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item.active .nav-icon,[data-theme="dark"] #sidebarSaga .nav-item.ativo .nav-icon{color:#2f6cd6 !important;}'+
       /* Modo claro (ajuste final): barra superior branca, menu lateral azul em degrade */
@@ -629,7 +629,7 @@
       '[data-theme="dark"] #sidebarSaga .nav-section,[data-theme="dark"] #sidebarSaga .nav-secao{color:#a9bbd4 !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item{color:#eaf0f8 !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item .nav-icon{color:#c8d4e6 !important;}'+
-      '[data-theme="dark"] #sidebarSaga .nav-item:hover{color:#ffffff !important;background:rgba(255,255,255,.08) !important;}'+
+      '[data-theme="dark"] #sidebarSaga .nav-item:hover{background:rgba(255,255,255,.08) !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item.active,[data-theme="dark"] #sidebarSaga .nav-item.ativo{color:#ffffff !important;border-left-color:#9cc0ff !important;background:rgba(255,255,255,.15) !important;}'+
       '[data-theme="dark"] #sidebarSaga .nav-item.active .nav-icon,[data-theme="dark"] #sidebarSaga .nav-item.ativo .nav-icon{color:#9cc0ff !important;}'+
       /* Modo escuro (versao final): barra superior branca como no claro; menu lateral azul em degrade */

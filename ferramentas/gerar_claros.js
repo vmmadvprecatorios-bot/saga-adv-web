@@ -93,7 +93,7 @@ ${S} #sidebarSaga{background:var(--t-lat)!important;border-right:1px solid var(-
 ${S} #sidebarSaga :is(.nav-section,.nav-secao,.nav-grupo-titulo){color:var(--t-sec)!important}
 ${S} #sidebarSaga .nav-item{color:var(--t-item)!important}
 ${S} #sidebarSaga .nav-item :is(.nav-icon,svg){color:var(--t-icon)!important}
-${S} #sidebarSaga .nav-item:hover{color:var(--t-item)!important;background:var(--t-hover)!important}
+${S} #sidebarSaga .nav-item:hover{background:var(--t-hover)!important}
 ${S} #sidebarSaga :is(.nav-item.active,.nav-item.ativo){color:var(--t-item)!important;border-left-color:var(--t-ativo)!important;background:var(--t-ativobg)!important;font-weight:600}
 ${S} #sidebarSaga :is(.nav-item.active,.nav-item.ativo) :is(.nav-icon,svg){color:var(--t-ativo)!important}
 /* tabelas zebradas e calendário na cor do tema */

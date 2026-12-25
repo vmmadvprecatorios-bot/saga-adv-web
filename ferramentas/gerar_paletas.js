@@ -112,7 +112,7 @@ ${H} body #sidebarSaga{background:var(--t-lat)!important;border-right:none!impor
 ${H} body #sidebarSaga :is(.nav-section,.nav-secao,.nav-grupo-titulo){color:var(--t-sec)!important}
 ${H} body #sidebarSaga .nav-item{color:var(--t-item)!important}
 ${H} body #sidebarSaga .nav-item :is(.nav-icon,svg){color:var(--t-icon)!important}
-${H} body #sidebarSaga .nav-item:hover{color:var(--t-item)!important;background:rgba(255,255,255,.08)!important}
+${H} body #sidebarSaga .nav-item:hover{background:rgba(255,255,255,.08)!important}
 ${H} body #sidebarSaga :is(.nav-item.active,.nav-item.ativo){color:var(--t-item)!important;border-left-color:var(--t-ativo)!important;background:rgba(255,255,255,.14)!important}
 ${H} body #sidebarSaga :is(.nav-item.active,.nav-item.ativo) :is(.nav-icon,svg){color:var(--t-ativo)!important}
 ${H} body ${BOT}{color:var(--t-letra-botao)!important}
