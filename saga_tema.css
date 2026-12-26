@@ -1358,7 +1358,8 @@ html.saga-sem-movimento .saga-aviso-canto{animation:none}
    Medido por ferramentas/auditar_contraste.js no desenho de verdade (42 telas nos visuais do escritório e o Painel geral em
    todas as cores): texto comum >= 4,5, texto grande >= 3. Regra de 11/12: a letra fica mais firme, nunca placa atrás. */
 /* nome na saudação ("Olá, Victor"): no claro a cor de destaque clara não se lia */
-body[data-theme="light"] .contagem strong{color:var(--gold)!important}
+body[data-theme="light"] .contagem strong{color:var(--text)!important;font-weight:600}
+body[data-theme="light"] .pg-cartao h3 a{color:color-mix(in srgb,var(--gold) 70%,var(--text))!important}
 /* links pequenos com a cor de destaque no escuro (Painel geral "Ponto ↗", Minhas Tarefas, Modelos) */
 body[data-theme="dark"] :is(.pg-cartao h3 a,.subtitulo-pagina strong,.btn-add-coluna-nova,.tb-sec h2,.tb-caminho button){color:var(--gold-light)!important}
 body[data-theme="dark"] .pg-cartao h3 a{font-weight:600}
