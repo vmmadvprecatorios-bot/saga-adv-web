@@ -45,7 +45,7 @@
 #aba-base-unica .bu-partes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 #aba-base-unica .bu-corpo{transition:opacity .28s cubic-bezier(.22,.78,.25,1),transform .28s cubic-bezier(.22,.78,.25,1)}
 #aba-base-unica .bu-corpo.entrando{opacity:0;transform:translateY(6px)}
-#aba-base-unica .bu-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+#aba-base-unica .bu-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--saga-espaco-blocos,14px);margin-bottom:14px}
 #aba-base-unica .bu-num{border:1px solid var(--border-soft);border-radius:12px;padding:9px 10px;background:var(--panel);color:var(--text);font:inherit;text-align:left;min-height:64px;display:flex;flex-direction:column;gap:2px}
 #aba-base-unica button.bu-num{cursor:pointer}
 #aba-base-unica button.bu-num:hover,#aba-base-unica button.bu-num:focus-visible{border-color:var(--gold);outline:0}
