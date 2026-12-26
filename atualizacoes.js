@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612260152',itens:[
+{d:'2026-12-25',versao:'202612260212',itens:[
   'Sino: a lista mostra todos os tipos de aviso, com a quantidade certa de cada um; um tipo com muitos avisos não esconde mais os outros. O "OK" marca o grupo inteiro como lido.',
   'Mais rápido: Painel geral, Clientes por perfil, Para aprovar e a abertura de todas as telas pedem menos dados ao banco.',
   'Letras mais fáceis de ler: conferimos o contraste de cada texto em 42 telas e em todas as cores. A saudação, os links pequenos, os títulos das colunas sobre a foto, os selos de Colaboradores, o dia de hoje na Agenda e "ADVOCACIA" na barra ficaram mais firmes, sem placa atrás.',
