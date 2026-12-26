@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252333',itens:[
+{d:'2026-12-25',versao:'202612260002',itens:[
+  'Menu lateral: recolher e abrir pelo botão ficou mais liso. Os nomes somem e voltam suavemente, os ícones não pulam e a tela desliza junto com o menu, sem trancos.',
   'Editor de PDF: ferramenta nova "PDF ou foto para Word". Suba um ou vários PDFs, fotos ou prints (pode colar com Ctrl+V) e o SAGA monta um Word organizado como o original: parágrafos inteiros, títulos, listas, tabelas e quebras de página.',
   'PDF ou foto para Word: antes de baixar aparece a prévia do texto ao lado de cada página; página lida pela imagem vem com o aviso amarelo e a confiança da leitura. Dá para tirar ou manter o cabeçalho e o rodapé, escolher a letra e baixar também em .txt. Tudo é feito no próprio aparelho.',
   'Chat: a lista de conversas agora recolhe numa faixa fina (só as fotos e o número de não lidas) pela setinha no alto, e a largura se ajusta arrastando a divisória entre a lista e a conversa (duplo clique volta ao normal). O sistema lembra a escolha.',
