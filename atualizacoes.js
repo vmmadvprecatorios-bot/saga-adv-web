@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612260300',itens:[
+{d:'2026-12-26',versao:'202612260246',itens:[
   'Minhas Tarefas, Agenda, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
 ]},
 {d:'2026-12-25',versao:'202612260229',itens:[
