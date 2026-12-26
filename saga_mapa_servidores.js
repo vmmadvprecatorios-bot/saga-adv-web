@@ -126,7 +126,7 @@
 #aba-mapa .ms-partes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 #aba-mapa .ms-corpo{transition:opacity .28s cubic-bezier(.22,.78,.25,1),transform .28s cubic-bezier(.22,.78,.25,1)}
 #aba-mapa .ms-corpo.entrando{opacity:0;transform:translateY(6px)}
-#aba-mapa .ms-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+#aba-mapa .ms-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--saga-espaco-blocos,14px);margin-bottom:14px}
 #aba-mapa .ms-num{border:1px solid var(--border-soft);border-radius:12px;padding:9px 10px;background:var(--panel);color:var(--text);font:inherit;text-align:left;min-height:64px;display:flex;flex-direction:column;gap:2px}
 #aba-mapa button.ms-num{cursor:pointer}
 #aba-mapa .ms-num.ms-num-on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
