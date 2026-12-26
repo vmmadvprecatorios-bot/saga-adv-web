@@ -49,10 +49,14 @@ elif _mudou:
         if cod == 0:
             r2 = subprocess.run(['node', os.path.join('ferramentas', 'teste_janela_roda.js')])
             cod = r2.returncode
+        # 26/12: e o teste do celular (larguras, barra do celular e o iPhone 17 Pro Max como aplicativo, com a barrinha de baixo)
+        if cod == 0:
+            r3 = subprocess.run(['node', os.path.join('ferramentas', 'teste_celular.js')])
+            cod = r3.returncode
     except FileNotFoundError:
         cod = 2
     if cod == 1:
-        sys.exit('PARADO: o teste da troca de tela (ou o da roda do mouse com janela aberta) FALHOU. Nada foi gravado. '
+        sys.exit('PARADO: o teste da troca de tela (ou o da roda do mouse com janela aberta, ou o do celular) FALHOU. Nada foi gravado. '
                  'Conserte ou volte atrás antes de publicar (REGRA SUPREMA, 25/11).')
     if cod == 0:
         try:

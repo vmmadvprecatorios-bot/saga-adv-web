@@ -12,6 +12,9 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-26',versao:'202612261227',itens:[
+  'No SAGA instalado como aplicativo no iPhone, a caixa de mensagem do Chat e os botões Cancelar e Salvar das janelas (Nova tarefa, Novo compromisso, Marcar atendimento) não ficam mais embaixo da barrinha de baixo da tela.',
+  'No Chat pelo celular, a caixa de mensagem fica logo acima do teclado, a conversa continua na última mensagem, os avisos aparecem no alto (sem cobrir o que se escreve) e os botões ficaram maiores para o toque.',
+  'No iPhone, tocar num campo de texto não dá mais zoom na tela.',
   'Depois de cada atualização, o SAGA abre mais rápido: o navegador só baixa os arquivos que mudaram, e as abas que não estão à vista param de consultar os números do menu (ao voltar para a aba, eles são conferidos na hora).',
   'Quem usa o teclado ganhou o atalho "Pular para o conteúdo" no primeiro Tab de cada tela, e as partes clicáveis que não eram botões passam a abrir com Enter.',
   'Os avisos de "salvo" e de erro passam a ser lidos pelos leitores de tela; o sino diz quantas notificações novas há.',

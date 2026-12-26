@@ -18,7 +18,7 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>VMMADV | Chat interno</title>
 <link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
@@ -425,6 +425,29 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
     html[data-chat-lista="recolhida"] .btn-novo-chat .cl-txt{display:none;}
     html[data-chat-lista="recolhida"] .btn-novo-chat .cl-mais{font-size:22px;line-height:1;}
     html.saga-sem-movimento .cl-recolher svg,html.saga-sem-movimento .cl-divisor>span::before,html.saga-sem-movimento .cl-divisor>span>i{transition:none;}
+  }
+  /* ===== CELULAR COMO APLICATIVO (26/12/2026, iPhone 17 Pro Max, rodada 1; Dr. Victor: "o chat não fica bonito, fica cortando algumas coisas") =====
+     A conversa ocupa só a parte visível da tela (--saga-vv-h, do saga_ui.js): com o teclado aberto a caixa de mensagem fica
+     logo acima dele e a barra de cima continua no lugar. Sem teclado, a caixa fica acima da barrinha do iPhone. */
+  @media (max-width:760px){
+    .chat-area{height:calc(var(--saga-vv-h,100vh) - 64px);}
+    html body:has(#topbarSaga){padding-bottom:0;}
+    .barra-envio{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));}
+    html.saga-teclado .barra-envio{padding-bottom:8px;}
+    #linhaEnvio{gap:8px !important;}
+    .btn-anexar,.btn-enviar-msg{width:40px;height:40px;}
+    .campo-mensagem{font-size:16px;padding:9px 14px;}
+    .hora-mensagem{font-size:11px;}
+    .separador-data{font-size:11px;}
+    .cartao-anexo .tam-arq{font-size:11px;}
+    .cartao-anexo .ico-arq{font-size:10px;}
+    button[onclick="toggleMenuOpcConv()"]{min-width:40px;min-height:40px;justify-content:center;}
+    .cartao-anexo{min-width:0;max-width:100%;}
+    .cartao-anexo .baixar-arq{width:40px;height:40px;}
+    .anexo-imagem,.anexo-imagem img{max-width:100%;}
+    /* avisos descem do alto, sem cobrir a caixa de mensagem */
+    #toast-container{top:calc(70px + env(safe-area-inset-top,0px)) !important;bottom:auto !important;left:12px;right:12px !important;align-items:center;}
+    #toast-container .toast{max-width:100%;}
   }
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=189533569922">
@@ -2176,6 +2199,25 @@ async function init() {
 }
 
 init();
+</script>
+<script>/* CELULAR COMO APLICATIVO (26/12/2026): texto curto na caixa de mensagem no celular (a explicação inteira fica no title)
+   e, quando o teclado abre ou fecha, a conversa continua na última mensagem se ela estava à vista. */
+(function(){
+  var campo=document.getElementById('campoMensagem'),sc=document.getElementById('mensagensScroll');
+  if(!campo||!sc)return;
+  var longo=campo.getAttribute('placeholder')||'',cel=window.matchMedia&&matchMedia('(max-width:760px)');
+  campo.title=longo;
+  function texto(){campo.setAttribute('placeholder',cel&&cel.matches?'Mensagem':longo);}
+  texto();if(cel&&cel.addEventListener)cel.addEventListener('change',texto);
+  var noFim=true;
+  sc.addEventListener('scroll',function(){noFim=(sc.scrollHeight-sc.scrollTop-sc.clientHeight)<80;},{passive:true});
+  function ajustar(){
+    if(window.scrollY)window.scrollTo(0,0);
+    if(noFim)sc.scrollTop=sc.scrollHeight;
+  }
+  window.addEventListener('saga-teclado',function(){requestAnimationFrame(ajustar);setTimeout(ajustar,320);});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(noFim)requestAnimationFrame(function(){sc.scrollTop=sc.scrollHeight;});});
+})();
 </script>
 </body>
 </html>
