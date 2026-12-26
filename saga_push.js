@@ -11,7 +11,7 @@
   var GRUPOS=[['chat','Chat'],['tarefas','Tarefas'],['agenda','Agenda'],['mencao','Menções'],['intimacoes','Intimações'],
     ['andamentos','Andamentos do CNJ'],['agentes','Para aprovar'],['pedidos_claude','Pedidos do Saga IA'],['captacao','Captação'],
     ['parados','Processos parados e retornos'],['relatorios','Relatórios'],['buscas','Pedidos de busca'],['notas','Notas'],
-    ['marketing','Marketing'],['teses','Teses e radar'],['ponto','Ponto'],['pagamentos','Pagamentos'],['premios','Prêmio da Captação'],
+    ['marketing','Marketing'],['site_contatos','Contatos do site'],['teses','Teses e radar'],['ponto','Ponto'],['pagamentos','Pagamentos'],['premios','Prêmio da Captação'],
     ['sugestoes','Sugestões de melhoria'],['disparos','Disparos de e-mail'],['acessos_pedido','Pedidos de entrada'],
     ['acessos','Entradas no sistema'],['seguranca','Segurança'],['saude','Saúde do sistema'],['armazenamento','Armazenamento'],['outros','Outros avisos']];
   var S={sub:null,aparelhos:[],prefs:null,ocupado:false};
