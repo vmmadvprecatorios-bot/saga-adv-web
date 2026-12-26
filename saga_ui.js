@@ -3441,7 +3441,7 @@
     var a=document.getElementById('ajudaBtn');if(!a)return;
     var arq=(location.pathname.split('/').pop()||'').toLowerCase();
     // no próprio Manual o "?" fica no lugar, apagado (25/12: escondido, a barra mudava de posição)
-    if(arq==='manual.html'){a.classList.add('na-propria-tela');a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title='Você já está no Manual';return;}
+    if(arq==='manual.html'){a.classList.add('na-propria-tela');a.removeAttribute('href');a.setAttribute('role','link');a.setAttribute('aria-disabled','true');a.title='Você já está no Manual';return;}
     var tela='';try{tela=telaDoEndereco()||AJUDA_ARQ[arq]||'';}catch(e){tela=AJUDA_ARQ[arq]||'';}
     a.href='manual.html'+(tela?'?tela='+encodeURIComponent(tela):'');
     if(ligarAjuda._tecla)return;ligarAjuda._tecla=true;
@@ -3990,5 +3990,104 @@
   st.textContent='#sidebarSaga .nav-item:focus{outline:none}#sidebarSaga .nav-item:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}'
     +'#topbarSaga #avatarTop:focus{outline:none}#topbarSaga #avatarTop:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'
     +'[data-saga-janela-ativa]:focus{outline:none}';
+  (document.head||document.documentElement).appendChild(st);
+})();
+
+/* ACESSIBILIDADE, parte 2 (26/12/2026, auditoria de LGPD e acessibilidade, etapa 11; Dr. Victor: "Pode seguir com a
+   próxima etapa da auditoria"). Como a parte 1: nada muda na aparência nem no lugar (REGRA SUPREMA), só atributos e teclado.
+   (1) PULAR PARA O CONTEÚDO: 1º Tab da tela mostra "Pular para o conteúdo" (fora da tela até receber o foco); leva o foco
+       ao <main> (ou ao bloco logo depois do menu lateral, que vira role=main). (2) AVISOS FALADOS: todo aviso que aparece
+       (.toast das telas, .saga-aviso-canto) é repetido numa região invisível que o leitor de tela lê (erro com prioridade).
+   (3) PARTES CLICÁVEIS: elemento com onclick que não é botão nem link, e que não tem botão dentro, ganha tabindex=0 e
+       abre com Enter/Espaço (o mesmo data-saga-tecla da parte 1); SEM role=button, que mudaria o desenho (o 'afundar ao
+       apertar' do saga_guard e as placas da foto). (4) CAMPOS SEM NOME: campo sem rótulo ganha
+       o nome do <label> solto ao lado (mesmo pai, um campo só) ou do texto de exemplo. (5) SINO com a quantidade no nome
+       ("Notificações, 3 novas"). (6) FOCO VISÍVEL pelo teclado em links e itens marcados como botão (só :focus-visible;
+       o mouse não vê nada). Tela nova: continuar usando <button>/<a> e <label for>; isto é só a rede de segurança. */
+(function(){
+  if(window.__sagaA11y2)return;window.__sagaA11y2=true;
+  // (1) pular para o conteúdo
+  function alvoConteudo(){
+    var m=document.querySelector('main,[role=main]');if(m)return m;
+    var sb=document.getElementById('sidebarSaga');if(!sb)return null;
+    for(var n=sb.nextElementSibling;n;n=n.nextElementSibling){if(/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(n.tagName))continue;
+      if(!n.getClientRects().length)continue;n.setAttribute('role','main');return n;}
+    return null;
+  }
+  function pular(){
+    if(document.getElementById('sagaPular')||!document.body||!document.getElementById('sidebarSaga'))return;
+    var a=document.createElement('a');a.id='sagaPular';a.href='#';a.textContent='Pular para o conteúdo';a.setAttribute('data-saga-mesma-aba','');a.setAttribute('data-saga-sem-placa','');a.setAttribute('data-saga-sem-trava','');
+    a.addEventListener('click',function(e){e.preventDefault();var t=alvoConteudo();if(!t)return;
+      if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');try{t.focus({preventScroll:true});}catch(x){}});
+    document.body.insertBefore(a,document.body.firstChild);
+  }
+  // (2) região falada
+  var fala={};
+  function regiao(tipo){
+    if(fala[tipo]&&document.body.contains(fala[tipo]))return fala[tipo];
+    var r=document.createElement('div');r.className='saga-fala';r.setAttribute('aria-live',tipo);r.setAttribute('role',tipo==='assertive'?'alert':'status');
+    r.setAttribute('data-saga-sem-trava','');r.setAttribute('data-saga-sem-placa','');document.body.appendChild(r);return fala[tipo]=r;
+  }
+  function falar(texto,erro){texto=String(texto||'').replace(/\s+/g,' ').trim();if(!texto)return;
+    var r=regiao(erro?'assertive':'polite');r.textContent='';setTimeout(function(){r.textContent=texto;},60);}
+  window.sagaFalar=falar;
+  function ehAviso(el){return el.nodeType===1&&el.classList&&(el.classList.contains('toast')||el.classList.contains('saga-aviso-canto'));}
+  function textoAviso(el){var p=el.querySelector('p');return (p||el).textContent;}
+  function erroAviso(el){return /(^|\s)(error|erro|danger|perigo)(\s|$)/.test(el.className);}
+  // (3) partes clicáveis, (4) campos sem nome, (5) sino
+  var FOC='a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])';
+  function semNome(c){
+    if(c.hasAttribute('aria-label')||c.hasAttribute('aria-labelledby')||c.title)return false;
+    if(c.labels&&c.labels.length&&Array.prototype.some.call(c.labels,function(l){return (l.textContent||'').trim();}))return false;
+    return true;
+  }
+  function marcar(){
+    document.querySelectorAll('[onclick]:not(a):not(button):not(input):not(select):not(textarea):not(label):not(option):not(tr):not(td):not(th):not(body):not(html):not([role]):not([tabindex])').forEach(function(el){
+      if(el.querySelector(FOC)||el.closest('a,button,[role=button],[role=link]'))return;
+      if(!(el.textContent||'').trim()&&!el.title&&!el.querySelector('img[alt]'))return;
+      // sem role=button de propósito: role=button liga o 'afundar ao apertar' do saga_guard e muda as placas da foto
+      el.setAttribute('tabindex','0');el.setAttribute('data-saga-tecla','');
+    });
+    var gs=document.getElementById('globalSearch');if(gs&&!gs.hasAttribute('aria-label'))gs.setAttribute('aria-label','Buscar no SAGA: cliente, CPF, processo, telefone ou e-mail');
+    document.querySelectorAll('input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]),select,textarea').forEach(function(c){
+      if(!semNome(c))return;
+      var pai=c.parentElement,lab=null;
+      if(pai&&pai.querySelectorAll('input:not([type=hidden]),select,textarea').length===1){
+        for(var n=pai.firstElementChild;n;n=n.nextElementSibling)if(n.tagName==='LABEL'&&!n.htmlFor&&!n.querySelector('input,select,textarea')&&(n.textContent||'').trim()){lab=n;break;}}
+      if(lab){if(!lab.id)lab.id='sagaRot'+Math.random().toString(36).slice(2,8);c.setAttribute('aria-labelledby',lab.id);return;}
+      var ph=c.getAttribute('placeholder');if(ph&&ph.trim())c.setAttribute('aria-label',ph.trim());
+      else if(c.type==='checkbox'&&c.closest('th'))c.setAttribute('aria-label','Marcar todas as linhas');
+    });
+    var hb=document.getElementById('hamburger');if(hb&&hb.getAttribute('aria-label')==='Abrir navegacao')hb.setAttribute('aria-label','Abrir o menu');
+  }
+  function sino(){
+    var b=document.getElementById('notifBtn'),c=document.getElementById('notifCount');if(!b)return;
+    var n=c&&c.style.display!=='none'?parseInt((c.textContent||'').replace(/\D/g,''),10)||0:0;
+    var nome=n?'Notificações, '+n+(n===1?' nova':' novas'):'Notificações';
+    if(b.getAttribute('aria-label')!==nome)b.setAttribute('aria-label',nome);
+    var pop=document.getElementById('notifPop')||document.querySelector('.notif-pop');
+    if(pop){b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded',pop.classList.contains('open')||pop.classList.contains('aberto')?'true':'false');}
+  }
+  var ag=0;function agendar(){if(ag)return;ag=setTimeout(function(){ag=0;try{marcar();sino();}catch(e){}},400);}
+  var mo=new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      if(m.type==='childList')m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;
+        if(ehAviso(n))setTimeout(function(){falar(textoAviso(n),erroAviso(n));},30);
+        else if(n.querySelectorAll)n.querySelectorAll('.toast,.saga-aviso-canto').forEach(function(t){falar(textoAviso(t),erroAviso(t));});});
+      else if(m.target&&m.target.id==='notifCount')sino();
+    });
+    agendar();
+  });
+  function iniciar(){pular();marcar();sino();mo.observe(document.body,{subtree:true,childList:true,characterData:false});
+    var c=document.getElementById('notifCount');if(c)mo.observe(c,{attributes:true,attributeFilter:['style']});}
+  document.addEventListener('saga-ui-moldura',function(){pular();sino();var c=document.getElementById('notifCount');if(c&&!c.__a11y){c.__a11y=1;mo.observe(c,{attributes:true,attributeFilter:['style']});}});
+  if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);
+  // (6) foco visível pelo teclado e o desenho do "Pular" e da região falada
+  var st=document.createElement('style');st.id='sagaA11yCss2';
+  st.textContent='#sagaPular{position:fixed;left:12px;top:8px;z-index:2147483000;padding:8px 14px;border-radius:999px;background:var(--panel-solid,#0b1324);color:var(--text,#fff);border:1px solid var(--gold,#4b8af5);font:600 13px/1.2 Montserrat,system-ui,sans-serif;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}'
+    +'#sagaPular:focus,#sagaPular:focus-visible{transform:none;opacity:1;pointer-events:auto;outline:2px solid var(--gold,#4b8af5);outline-offset:2px}'
+    +'.saga-fala{position:fixed!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}'
+    +':is(a[href],[role=button],[role=link],[role=tab],[role=menuitem],summary,[tabindex="0"]):not(#sidebarSaga .nav-item):not(#avatarTop):not(#sagaPular):focus-visible{outline:2px solid var(--gold,#4b8af5)!important;outline-offset:2px!important}'
+    +'[role=main]:focus,main:focus{outline:none}';
   (document.head||document.documentElement).appendChild(st);
 })();
