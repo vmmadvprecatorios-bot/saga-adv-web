@@ -24,6 +24,8 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>VMMADV | Entrar no SAGA</title>
+<!-- 26/12/2026 (Dr. Victor): o login nasce na cor que a pessoa usa NESTE navegador (só o que está guardado aqui; sem escolha = Azul) -->
+<script src="saga_login_tema.js"></script>
 <link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fontes-google/fontes.css">
@@ -144,6 +146,37 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
   .modal-recuperacao-card > p{font-size:13px;color:var(--apagado);line-height:1.5;margin-bottom:18px}
   .btn-fechar-modal{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;color:var(--apagado);font-size:14px}
   .btn-fechar-modal:hover{color:var(--texto);background:var(--campo)}
+  /* 26/12/2026 (Dr. Victor: "a tela de login na mesma cor do tema que a pessoa usa"): o saga_login_tema.js (gerado pelo
+     ferramentas/gerar_login_tema.js a partir do saga_tema.css) põe no <html> as cores da cor escolhida neste navegador,
+     claro ou escuro, antes do 1º desenho; aqui só o que sai delas. Sem o arquivo, ficam as cores acima (Azul). */
+  html[data-login-cor]{--vidro:color-mix(in srgb,var(--painel) 84%,transparent);--campo:color-mix(in srgb,var(--fundo) 58%,transparent);--erro:#ff9aa0;--ok:#5fd49b}
+  html[data-login-cor][data-theme="light"]{--campo:color-mix(in srgb,var(--painel) 55%,#fff);--vidro:color-mix(in srgb,var(--painel) 86%,transparent);--erro:#a3121c;--ok:#11663f;
+    --sombra:0 30px 80px color-mix(in srgb,var(--texto) 20%,transparent)}
+  html[data-login-cor] .modal-recuperacao-card{background:color-mix(in srgb,var(--painel) 94%,transparent)}
+  html[data-login-cor] .selo i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  /* Vidro: o mesmo fundo do sistema (montanhas, cidade, grade, limpo ou a foto deste aparelho, com o véu escolhido) */
+  html.login-vidro body{background:var(--fundo)}
+  html.login-vidro body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--login-camada,var(--fundo))}
+  html.login-vidro[data-login-fundo="grade"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--login-grade) 1px,transparent 1px),linear-gradient(90deg,var(--login-grade) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%)}
+  html.login-vidro .cartao{--vidro:color-mix(in srgb,var(--painel) 76%,transparent)}
+  html.login-vidro[data-theme="light"] .cartao{--vidro:color-mix(in srgb,var(--painel) 84%,transparent)}
+  /* foto: aparece natural (sem lavar); o cartão fica quase firme e a rede de pontos sai para não poluir a foto */
+  html.login-foto .cartao,html.login-foto[data-theme="light"] .cartao{--vidro:color-mix(in srgb,var(--painel) 93%,transparent)}
+  html.login-foto #fx{display:none}
+  /* rodapé (texto solto sobre o fundo): a letra puxada para o texto, firme, sem placa atrás. No desenho do Vidro ganha um
+     fio fino da cor do fundo; no Vidro (desenho ou foto) ele entra no fim do próprio cartão (o desenho e a foto natural não garantem a leitura) */
+  html[data-login-cor] .rodape,html[data-login-cor] .rodape a{color:color-mix(in srgb,var(--apagado) 45%,var(--texto))}
+  html.login-vidro .rodape,html.login-vidro .rodape a{color:var(--texto);font-weight:500;
+    text-shadow:1px 0 0 var(--fundo),-1px 0 0 var(--fundo),0 1px 0 var(--fundo),0 -1px 0 var(--fundo)}
+  html.login-vidro .cartao .rodape{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--borda);text-shadow:none;font-weight:400}
+  html.login-vidro .cartao .rodape,html.login-vidro .cartao .rodape a{color:color-mix(in srgb,var(--apagado) 45%,var(--texto));text-shadow:none}
+  /* Metalizado (a chavinha da cor em Preferências): luz no botão e no contorno do cartão */
+  html.login-metal .entrar{background:linear-gradient(160deg,rgba(255,255,255,.36),rgba(255,255,255,0) 42%,rgba(0,0,0,.18)),var(--botao)}
+  html.login-metal .cartao{box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.2)}
+  html.login-metal .marca b{background:linear-gradient(180deg,var(--texto) 30%,color-mix(in srgb,var(--texto) 55%,var(--brilho)) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* Preto e branco: como no sistema (a tela perde 75% da cor; foto, desenho e rede perdem toda) */
+  html.login-pb{filter:grayscale(.75)}
+  html.login-pb body::before,html.login-pb #fx{filter:grayscale(1)}
   @media(max-width:480px){.cartao{padding:24px 20px 20px;border-radius:18px}body{padding-top:24px;padding-bottom:24px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   html.sem-movimento *{transition:none!important;animation:none!important}
@@ -210,6 +243,7 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
     </div></div>
   </div>
   <p class="rodape">Sistema de gestão do escritório<br><a href="politica_privacidade.html" data-saga-mesma-aba>Política de privacidade</a> · <a href="politica_privacidade_cliente.html" data-saga-mesma-aba>para os clientes</a></p>
+  <script>(function(){var h=document.documentElement;if(h.classList.contains('login-vidro')){var c=document.querySelector('.principal .cartao'),r=document.querySelector('.principal>.rodape');if(c&&r)c.appendChild(r);}})();</script>
 </main>
 
 <script>
