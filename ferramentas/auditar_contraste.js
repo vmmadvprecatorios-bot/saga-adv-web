@@ -42,8 +42,14 @@ function lerTextos() {
     const s = getComputedStyle(e); if (s.visibility !== 'visible' || s.display === 'none') continue;
     const c = cor(s.webkitTextFillColor && s.webkitTextFillColor !== s.color && !/rgba?\(0, 0, 0, 0\)/.test(s.webkitTextFillColor) ? s.webkitTextFillColor : s.color); if (!c || c[3] === 0) continue;
     if (/text/.test(s.backgroundClip || s.webkitBackgroundClip || '')) continue; // título metalizado: letra é a imagem
-    let op = 1; for (let x = e; x; x = x.parentElement) op *= +getComputedStyle(x).opacity; if (op < 0.05) continue;
-    const r = document.createRange(); r.selectNodeContents(t); const rs = [...r.getClientRects()].filter(b => b.width > 2 && b.height > 4 && b.bottom > 0 && b.top < H && b.right > 0 && b.left < W);
+    if (e.closest('details:not([open]) > :not(summary)')) continue; // dentro de "abrir mais" fechado
+    if (e.checkVisibility && !e.checkVisibility({ contentVisibilityAuto: true, checkVisibilityCSS: true })) continue;
+    let op = 1, brilho = 1, mascara = false; for (let x = e; x; x = x.parentElement) { const sx = getComputedStyle(x); op *= +sx.opacity; const m = (sx.filter || '').match(/brightness\(([\d.]+)\)/); if (m) brilho *= +m[1]; if ((sx.maskImage || sx.webkitMaskImage || 'none') !== 'none') mascara = true; }
+    if (op < 0.05 || mascara) continue; // máscara = borda que some de propósito (abas que correm para o lado)
+    if (brilho !== 1) { c[0] = Math.min(255, c[0] * brilho); c[1] = Math.min(255, c[1] * brilho); c[2] = Math.min(255, c[2] * brilho); }
+    let cx1 = 0, cy1 = 0, cx2 = W, cy2 = H; // corte das caixas que rolam ou escondem o que passa da borda
+    for (let x = e.parentElement; x && x !== document.documentElement; x = x.parentElement) { const sx = getComputedStyle(x); if (sx.overflowX !== 'visible' || sx.overflowY !== 'visible') { const b = x.getBoundingClientRect(); cx1 = Math.max(cx1, b.left); cy1 = Math.max(cy1, b.top); cx2 = Math.min(cx2, b.right); cy2 = Math.min(cy2, b.bottom); } }
+    const r = document.createRange(); r.selectNodeContents(t); const rs = [...r.getClientRects()].map(b => new DOMRect(Math.max(b.left, cx1), Math.max(b.top, cy1), Math.min(b.right, cx2) - Math.max(b.left, cx1), Math.min(b.bottom, cy2) - Math.max(b.top, cy1))).filter(b => b.width > 2 && b.height > 4 && b.bottom > 0 && b.top < H && b.right > 0 && b.left < W);
     if (!rs.length) continue;
     // de fato à vista (não coberto por outra camada)
     const b0 = rs[0], px = Math.min(W - 1, Math.max(0, b0.left + Math.min(b0.width / 2, 6))), py = Math.min(H - 1, Math.max(0, b0.top + b0.height / 2));
