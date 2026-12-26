@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252123"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
@@ -495,7 +495,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 /* Revisão de aparência 25/12 (Dr. Victor): "Área do direito / Tipo de ação" já ficam nas abas de cima da planilha (mesmo filtro, state.filtroArea/filtroTese); o menu repetido da barra sai da vista */
 #filtroAreasTeses{display:none!important;}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252123">
+<link rel="stylesheet" href="saga_tema.css?v=189533569922">
 </head>
 <body data-theme="dark">
 
@@ -671,7 +671,7 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
     <div class="barra-filtros">
       <div class="busca">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#5f6f8c" stroke-width="2"/><line x1="20" y1="20" x2="16.5" y2="16.5" stroke="#5f6f8c" stroke-width="2"/></svg>
-        <input type="text" id="inputBusca" placeholder="Buscar por nome, CPF, número do processo ou código (VMM-01234)...">
+        <input type="text" id="inputBusca" placeholder="Nome, CPF, número ou código" title="Busca por nome, CPF, número do processo ou código (VMM-01234)" aria-label="Buscar por nome, CPF, número do processo ou código">
       </div>
       <div class="filtros-scroll">
         <div id="filtroAreasTeses" style="min-width:240px;flex:1"></div>
@@ -755,20 +755,20 @@ button.pr-leg{cursor:pointer}button.pr-leg:hover,button.pr-leg:focus-visible{bac
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612252123"></script>
-<script src="saga_paginacao.js?v=202612252123"></script>
-<script src="saga_teses.js?v=202612252123"></script>
-<script src="saga_etiquetas.js?v=202612252123"></script>
-<script src="saga_partes.js?v=202612252123"></script>
-<script src="saga_roscas.js?v=202612252123"></script>
-<script src="saga_paineis.js?v=202612252123"></script>
-<script src="saga_xlsx.js?v=202612252123"></script>
-<script src="saga_fichas.js?v=202612252123"></script>
-<script src="saga_origem.js?v=202612252123"></script>
-<script src="saga_planilha.js?v=202612252123"></script>
-<script src="saga_modo_planilha.js?v=202612252123"></script>
-<script src="saga_recursos.js?v=202612252123"></script>
-<script src="saga_tribunais.js?v=202612252123"></script>
+<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_paginacao.js?v=939784626057"></script>
+<script src="saga_teses.js?v=712062864512"></script>
+<script src="saga_etiquetas.js?v=379602227360"></script>
+<script src="saga_partes.js?v=625084708509"></script>
+<script src="saga_roscas.js?v=489011190823"></script>
+<script src="saga_paineis.js?v=816765726907"></script>
+<script src="saga_xlsx.js?v=313347780896"></script>
+<script src="saga_fichas.js?v=200431492313"></script>
+<script src="saga_origem.js?v=143631689506"></script>
+<script src="saga_planilha.js?v=047614329768"></script>
+<script src="saga_modo_planilha.js?v=545396080732"></script>
+<script src="saga_recursos.js?v=343715267555"></script>
+<script src="saga_tribunais.js?v=690708281388"></script>
 <script>
 // ============================================================
 // VMMADV - LISTA DE PROCESSOS - FASE 3 - Supabase Integration
@@ -1265,10 +1265,12 @@ async function carregarOpcoesFiltros(){
     if(state.filtroTese)state.filtroTese=catalogoTeses.tese(state.filtroTese.id)||state.filtroTese;
     if(state.processos.length&&!state.loading){if(state.view==='lista')renderLista();else renderKanban();}
   }});
-  await catalogoTeses.carregar();state.teses=catalogoTeses.todasTeses();
-  var s=await _sb.from('status_funil').select('id,nome,cor,fase,ordem,etapa').eq('ativo',true).order('ordem');state.statusList=s.data||[];
-  var u=await _sb.from('usuarios').select('id,nome_completo').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo');state.responsaveis=u.data||[];
-  if(window.sagaEquipe){try{await window.sagaEquipe();}catch(e){}}
+  // Velocidade, etapa 2 (25/12/2026): áreas e teses, etapas e equipe saem JUNTAS (antes, uma esperava a outra)
+  var j=await Promise.all([catalogoTeses.carregar(),
+    _sb.from('status_funil').select('id,nome,cor,fase,ordem,etapa').eq('ativo',true).order('ordem'),
+    _sb.from('usuarios').select('id,nome_completo').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo'),
+    window.sagaEquipe?Promise.resolve(window.sagaEquipe()).catch(function(){}):null]);
+  state.teses=catalogoTeses.todasTeses();state.statusList=j[1].data||[];state.responsaveis=j[2].data||[];
   renderDropdownsTeses();renderDropdownsStatus();renderDropdownsResponsavel();
 }
 
@@ -1537,7 +1539,7 @@ async function lerBaseProcessos(f){
       if(codPessoas.length)pessoaIds=Array.from(new Set((pessoaIds||[]).concat(codPessoas)));}
     if(dgBusca.length>=6){try{var rr=await _sb.from('processos_recursos').select('processo_id').eq('ativo',true).ilike('numero_digitos','%'+dgBusca+'%').limit(300);if(!rr.error)recIds=Array.from(new Set((rr.data||[]).map(function(x){return x.processo_id;})));}catch(e){}}
     var montarSelect=function(){return 'id,codigo,codigos_antigos,area_direito_id,origem_id,campanha_origem_id,numero_processo_cnj,tipo_acao,valor_causa,data_inicio,data_prazo,sigilo,responsavel_id,pessoa_id,status_id,tese_id,campos,captador_id,situacao_acao_id,ultima_movimentacao_em,valor_precatorio_origem,criado_em,atualizado_em,'+(window._temProvidencia===false?'':'providencia_atual,providencia_prazo,')+
-      'pessoa:pessoas!pessoa_id(id,nome_completo,cpf,uf,telefone_whatsapp,email,situacao_vital,codigo,perfil_cargo:dados_extra->perfil->>cargo,perfil_situacao:dados_extra->perfil->>situacao_funcional,perfil_orgao:dados_extra->perfil->>orgao,perfil_portal:dados_extra->perfil->fonte_portal),tese:teses!tese_id(id,nome,cor),status:status_funil!status_id'+(FASE_FIXA?'!inner':'')+'(id,nome,cor,fase,ordem,etapa),responsavel:usuarios!responsavel_id(id,nome_completo)';};
+      'pessoa:pessoas!pessoa_id(id,nome_completo,cpf,uf,telefone_whatsapp,email,situacao_vital,codigo,perfil_cargo:dados_extra->perfil->>cargo,perfil_situacao:dados_extra->perfil->>situacao_funcional,perfil_orgao:dados_extra->perfil->>orgao,perfil_portal:dados_extra->perfil->fonte_portal,data_falecimento,perfil_apos:dados_extra->perfil->>data_aposentadoria,perfil_fal:dados_extra->perfil->>falecimento_portal),tese:teses!tese_id(id,nome,cor),status:status_funil!status_id'+(FASE_FIXA?'!inner':'')+'(id,nome,cor,fase,ordem,etapa),responsavel:usuarios!responsavel_id(id,nome_completo)';};
     var consulta=function(inicio,passo,contar){
       var q=_sb.from('processos').select(montarSelect(),contar?{count:'exact'}:undefined).eq('excluido_logico',false);
       if(FASE_FIXA)q=q.eq('status.fase',FASE_FIXA);
@@ -2495,6 +2497,7 @@ async function init(){
   state.podeGerenciarColunas=await verificarPermissao('status_funil','gerenciar');
   var btnCat=document.getElementById('btnGerenciarCatalogos');
   if(btnCat)btnCat.style.display=podeGerenciarCatalogos?'flex':'none';
+  if(window.SagaPlanilha&&SagaPlanilha.adiantar)SagaPlanilha.adiantar(); // as colunas e menus são pedidos junto com os filtros
   await carregarOpcoesFiltros();
   try{await SagaPlanilha.iniciar();}catch(e){console.warn(e);}
   await restaurarPreferencias();
@@ -2532,6 +2535,6 @@ document.addEventListener('saga-atualizar',function(){
   showToast('Informações atualizadas.','success');
 });
 </script>
-<script src="saga_busca_processos.js?v=202612252123"></script>
+<script src="saga_busca_processos.js?v=884829983510"></script>
 </body>
 </html>

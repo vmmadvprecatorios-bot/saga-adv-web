@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252123"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
+<script>/* LISTA DAS CONVERSAS RETRÁTIL E AJUSTÁVEL (25/12/2026): largura e recolhido postos antes do 1º desenho (nada pisca) */
+(function(){try{var h=document.documentElement,w=parseInt(localStorage.getItem('saga-chat-lista-largura'),10);
+if(w>=220&&w<=520){h.style.setProperty('--chat-lista-w',w+'px');h.setAttribute('data-chat-lista-w','');}
+if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-chat-lista','recolhida');}catch(e){}})();</script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
@@ -375,8 +379,55 @@
     .modal-gen-caixa{min-width:0 !important;width:calc(100vw - 32px);}
     .seletor-papel button{padding:4px 6px;}
   }
+  /* LISTA DAS CONVERSAS RETRÁTIL E AJUSTÁVEL (25/12/2026, Dr. Victor: "quero o menu das conversas retrátil também e
+     ajustável, podendo deixar menor ou maior"). Só no computador (acima de 760 px); no celular nada muda.
+     Largura em --chat-lista-w (saga-chat-lista-largura) e recolhido em html[data-chat-lista="recolhida"]
+     (saga-chat-lista-recolhida), postos pelo trecho do <head> antes do 1º desenho; saga_chat_lista.js liga o botão e a divisória. */
+  .cl-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+  .cl-topo h2{margin-bottom:0 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .cl-recolher{display:none;flex:0 0 auto;width:30px;height:30px;padding:0 !important;align-items:center;justify-content:center;border-radius:999px;color:var(--muted);}
+  .cl-recolher svg{transition:transform .32s cubic-bezier(.22,.78,.25,1);}
+  .cl-recolher:hover{color:var(--text);}
+  .cl-recolher:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .cl-divisor{display:none;}
+  @media (min-width:761px){
+    .cl-recolher{display:inline-flex;}
+    .lista-conversas{overflow:hidden;min-width:0;}
+    html[data-chat-lista-w] .lista-conversas{width:min(var(--chat-lista-w),max(220px,calc(100% - 380px)));}
+    .lista-conversas.cl-anim>*{min-width:var(--cl-alvo);}
+    .cl-divisor{display:block;flex:0 0 0;width:0;position:relative;z-index:6;}
+    .cl-divisor>span{position:absolute;top:0;bottom:0;left:-7px;width:14px;cursor:col-resize;touch-action:none;outline:none;}
+    .cl-divisor>span::before{content:"";position:absolute;top:8px;bottom:8px;left:6px;width:2px;border-radius:2px;background:var(--gold);opacity:0;transition:opacity .22s cubic-bezier(.22,.78,.25,1);}
+    .cl-divisor>span>i{position:absolute;top:calc(50% - 22px);left:3px;display:block;width:8px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--panel-solid,var(--panel));box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:0;transform:scaleY(.7);transition:opacity .22s cubic-bezier(.22,.78,.25,1),transform .26s cubic-bezier(.22,.78,.25,1);}
+    .cl-divisor>span>i::after{content:"";position:absolute;left:2px;right:2px;top:15px;bottom:15px;border-left:1px solid var(--muted);border-right:1px solid var(--muted);opacity:.7;}
+    .cl-divisor>span:hover::before,.cl-divisor>span:focus-visible::before,.cl-divisor>span.cl-on::before{opacity:.55;}
+    .cl-divisor>span:hover>i,.cl-divisor>span:focus-visible>i,.cl-divisor>span.cl-on>i{opacity:1;transform:none;}
+    .cl-divisor>span:focus-visible>i{outline:2px solid var(--gold);outline-offset:2px;}
+    html.cl-arrastando,html.cl-arrastando *{cursor:col-resize !important;user-select:none !important;}
+    /* recolhida: faixa fina com a setinha, as fotos das conversas e o número de não lidas */
+    html[data-chat-lista="recolhida"] .cl-divisor{display:none;}
+    html[data-chat-lista="recolhida"] .lista-conversas{width:72px;}
+    html[data-chat-lista="recolhida"] .lista-conversas-header{padding:14px 0 10px;}
+    html[data-chat-lista="recolhida"] .cl-topo{justify-content:center;margin-bottom:0;}
+    html[data-chat-lista="recolhida"] .cl-topo h2,
+    html[data-chat-lista="recolhida"] .busca-conversa,
+    html[data-chat-lista="recolhida"] .abas-chat,
+    html[data-chat-lista="recolhida"] .item-conversa .info-conversa,
+    html[data-chat-lista="recolhida"] .item-conversa .badge-mencao,
+    html[data-chat-lista="recolhida"] .estado-vazio-lista{display:none !important;}
+    html[data-chat-lista="recolhida"] .cl-recolher svg{transform:rotate(180deg);}
+    html[data-chat-lista="recolhida"] .conversas-scroll{padding:8px 6px;scrollbar-width:none;}
+    html[data-chat-lista="recolhida"] .conversas-scroll::-webkit-scrollbar{display:none;}
+    html[data-chat-lista="recolhida"] .item-conversa{position:relative;justify-content:center;padding:7px 0;gap:0;}
+    html[data-chat-lista="recolhida"] .item-conversa .badge-nao-lida{position:absolute;top:2px;right:2px;min-width:17px;height:17px;font-size:9.5px;padding:0 4px;box-shadow:0 0 0 2px var(--panel-solid,var(--panel));}
+    html[data-chat-lista="recolhida"] .item-conversa.cl-marcado .avatar-conversa{box-shadow:0 0 0 2px var(--aviso-suave-txt,#e5484d);}
+    html[data-chat-lista="recolhida"] .btn-novo-chat{margin:8px 12px 12px;padding:0 !important;height:40px;display:flex;align-items:center;justify-content:center;}
+    html[data-chat-lista="recolhida"] .btn-novo-chat .cl-txt{display:none;}
+    html[data-chat-lista="recolhida"] .btn-novo-chat .cl-mais{font-size:22px;line-height:1;}
+    html.saga-sem-movimento .cl-recolher svg,html.saga-sem-movimento .cl-divisor>span::before,html.saga-sem-movimento .cl-divisor>span>i{transition:none;}
+  }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252123">
+<link rel="stylesheet" href="saga_tema.css?v=189533569922">
 </head>
 <body data-theme="dark">
 
@@ -474,7 +525,10 @@
   <div class="chat-area">
     <div class="lista-conversas" id="listaConversas">
       <div class="lista-conversas-header">
-        <h2>Chat interno</h2>
+        <div class="cl-topo">
+          <h2>Chat interno</h2>
+          <button type="button" class="cl-recolher btn-icon" id="clRecolher" aria-controls="listaConversas" aria-expanded="true" title="Recolher a lista de conversas" aria-label="Recolher a lista de conversas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
         <div class="busca-conversa">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><line x1="20" y1="20" x2="16.5" y2="16.5" stroke="currentColor" stroke-width="2"/></svg>
           <input type="text" id="inputBuscaConversa" placeholder="Buscar conversa" oninput="filtrarConversas(this.value)">
@@ -490,8 +544,9 @@
       <div class="conversas-scroll" id="conversasScroll">
         <div class="estado-vazio-lista" style="margin-top:24px;">Carregando conversas...</div>
       </div>
-      <div class="btn-novo-chat" onclick="abrirModalNovaConversa()">+ Nova conversa ou grupo</div>
+      <div class="btn-novo-chat" onclick="abrirModalNovaConversa()" title="Nova conversa ou grupo"><span class="cl-mais">+</span><span class="cl-txt"> Nova conversa ou grupo</span></div>
     </div>
+    <div class="cl-divisor" id="clDivisor"><span role="separator" aria-orientation="vertical" tabindex="0" aria-controls="listaConversas" aria-label="Divisória da lista de conversas" title="Arraste para ajustar a largura da lista de conversas · duplo clique volta ao padrão"><i aria-hidden="true"></i></span></div>
 
     <div class="janela-conversa" id="janelaConversa">
       <!-- Estado vazio (nenhuma conversa selecionada) -->
@@ -551,10 +606,11 @@
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612252123"></script>
-<script src="saga_chat_documentos.js?v=202612252123"></script>
-<script src="saga_chat_conversa.js?v=202612252123"></script>
-<script src="saga_chat_pacotes.js?v=202612252123"></script>
+<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_chat_documentos.js?v=755120904373"></script>
+<script src="saga_chat_conversa.js?v=312650751291"></script>
+<script src="saga_chat_pacotes.js?v=821391149056"></script>
+<script src="saga_chat_lista.js?v=676898656617"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -731,9 +787,16 @@ function iniciaisConversa(c) {
 function avisoConversas(scroll, manter) {
   sagaSituacao.erro(scroll, { titulo: 'Não foi possível ler as conversas', erro: state.erroConversas, manter: manter, tentar: async function(){ await carregarConversas(); } });
 }
-async function carregarConversas() {
-  var res = await _sb.from('chat_conversas')
-    .select('id,tipo,nome_grupo,finalidade,criado_em,criado_por_id,participantes:chat_participantes!conversa_id(usuario_id,papel,oculta_em,entrou_em)');
+// Velocidade, etapa 2 (25/12/2026): a lista de conversas e a contagem de não lidas são pedidas juntas; na abertura da tela,
+// junto também com os nomes da equipe (o init passa os pedidos prontos em "adiantado")
+function pedirConversas() {
+  return [_sb.from('chat_conversas')
+    .select('id,tipo,nome_grupo,finalidade,criado_em,criado_por_id,participantes:chat_participantes!conversa_id(usuario_id,papel,oculta_em,entrou_em)'), _sb.rpc('chat_nao_lidas')]
+    .map(function(p){ var r = Promise.resolve(p); r.catch(function(){}); return r; });
+}
+async function carregarConversas(adiantado) {
+  var ped = Array.isArray(adiantado) ? adiantado : pedirConversas();
+  var res = await ped[0];
   // 25/12 (polimento, rodada 3): a falha fica à vista no lugar da lista (ou acima dela, se já havia conversas)
   state.erroConversas = res.error || null;
   if (res.error) { renderConversas(); return; }
@@ -745,22 +808,22 @@ async function carregarConversas() {
   var receipts = {};
 
   if (ids.length > 0) {
-    var rm = await _sb.from('chat_mensagens')
+    var rs = await Promise.all([_sb.from('chat_mensagens')
       .select('id,conteudo,criado_em,autor_id,conversa_id')
       .in('conversa_id', ids)
       .order('criado_em', { ascending: false })
-      .limit(Math.min(ids.length * 5, 300));
-    (rm.data || []).forEach(function(m){ if (!lastMsgs[m.conversa_id]) lastMsgs[m.conversa_id] = m; });
-
-    var rr = await _sb.from('chat_read_receipts')
+      .limit(Math.min(ids.length * 5, 300)),
+      _sb.from('chat_read_receipts')
       .select('conversa_id,lida_ate')
       .eq('usuario_id', state.meuInternoId)
-      .in('conversa_id', ids);
+      .in('conversa_id', ids)]);
+    var rm = rs[0], rr = rs[1];
+    (rm.data || []).forEach(function(m){ if (!lastMsgs[m.conversa_id]) lastMsgs[m.conversa_id] = m; });
     (rr.data || []).forEach(function(r){ receipts[r.conversa_id] = r.lida_ate; });
   }
 
   var naoLidas = null;
-  var rn = await _sb.rpc('chat_nao_lidas');
+  var rn = await ped[1];
   if (!rn.error && Array.isArray(rn.data)) { naoLidas = {}; rn.data.forEach(function(x){ naoLidas[x.conversa_id] = x.qtd; }); }
 
   state.conversas = convs.map(function(c) {
@@ -898,7 +961,7 @@ function renderConversas() {
     var qtd = c.qtdNaoLidas || (c.temNaoLida ? 1 : 0);
     var badge = (state.mencoes[c.id] ? '<div class="badge-mencao" title="Alguém marcou você nesta conversa">@</div>' : '') +
       (qtd ? '<div class="badge-nao-lida">' + (qtd > 99 ? '99+' : qtd) + '</div>' : '');
-    return '<div class="item-conversa ' + ativa + (qtd ? ' nao-lida' : '') + '" onclick="abrirConversa(\'' + c.id + '\')">' +
+    return '<div class="item-conversa ' + ativa + (qtd ? ' nao-lida' : '') + (state.mencoes[c.id] ? ' cl-marcado' : '') + '" title="' + esc(nome) + '" onclick="abrirConversa(\'' + c.id + '\')">' +
       '<div class="avatar-conversa ' + (isGrupo ? 'grupo' : '') + '"' + (isGrupo ? '' : ' data-saga-nome="' + esc(nome) + '"') + '>' + esc(iniciais(nome)) + '</div>' +
       '<div class="info-conversa">' +
         '<div class="info-conversa-topo"><span class="nome-conversa">' + esc(nome) + (c.souMembro ? '' : '<span class="tag-gestao">gestão</span>') + '</span><span class="hora-conversa">' + esc(hora) + '</span></div>' +
@@ -2061,7 +2124,7 @@ async function init() {
     if (!session) { window.location.href = 'login_padrao_metalico.html'; return; }
     state.session = session;
 
-    var rp = await _sb.from('usuarios').select('id,nome_completo,eh_administrador').eq('auth_user_id', session.user.id).maybeSingle();
+    var rp = (window.sagaPerfilRpc && await window.sagaPerfilRpc(session.user.id)) || await _sb.from('usuarios').select('id,nome_completo,eh_administrador').eq('auth_user_id', session.user.id).maybeSingle();
     if (rp.data) {
       state.meuInternoId = rp.data.id;
       state.meuNome = rp.data.nome_completo;
@@ -2070,6 +2133,7 @@ async function init() {
 
     // 14/12 (COLABORADOR DESLIGADO): o NOME de quem saiu continua nas mensagens antigas ("Fulano (saiu)");
     // para escolher (conversa nova, membros) só quem está ativo
+    var pedConversas = pedirConversas();
     var ru = await _sb.from('usuarios').select('id,nome_completo,auth_user_id,ativo');
     (ru.data || []).forEach(function(u){ state.usuarios[u.id] = u.ativo === false ? u.nome_completo + ' (saiu)' : u.nome_completo; });
     // colegas que já entram no SAGA (os pré-cadastros sem convite aceito ficam de fora), em ordem alfabética
@@ -2077,7 +2141,7 @@ async function init() {
       .map(function(u){ return { id: u.id, nome_completo: u.nome_completo }; })
       .sort(function(a, b){ return a.nome_completo.localeCompare(b.nome_completo, 'pt-BR'); });
 
-    await carregarConversas();
+    await carregarConversas(pedConversas);
 
     // Veio de uma notificacao: abre a conversa
     var conversaUrl = new URLSearchParams(location.search).get('conversa');

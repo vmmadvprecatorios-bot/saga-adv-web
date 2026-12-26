@@ -1982,9 +1982,15 @@
     try{location.replace(destino);}catch(e){location.reload();}
   };
   try{
+    var sc=document.currentScript,m=sc&&/^\d{12}$/.exec(sc.getAttribute('data-versao')||'');
+    // tela guardada pelo navegador de antes de 26/12 (sem a marca): vale a data e hora do ?v= de então
+    if(sc&&!m&&!sc.hasAttribute('data-versao'))m=/20\d{10}$/.exec((/[?&]v=(\d{12})/.exec(sc.src||'')||[])[1]||'');
+    if(m)window.SAGA_VERSAO=m[0];
     if(window.top!==window)return;
-    var sc=document.currentScript,m=sc&&/[?&]v=(\d{12})/.exec(sc.src||'');if(!m)return;
-    var minha=m[1],mexeu=false,inicio=Date.now();
+    // 26/12 (velocidade): cada arquivo tem a sua própria versão (?v=, tirada do conteúdo); a da PUBLICAÇÃO vem no
+    // data-versao da linha deste arquivo na tela, gravada pelo ferramentas/versionar.py
+    var minha=window.SAGA_VERSAO;if(!minha)return;
+    var mexeu=false,inicio=Date.now();
     // passagem do navegador que trouxe esta tela (view transition): a troca para a versão nova espera ela terminar
     // (trocar no meio dela deixava a tela inteira vazia por ~0,4 s, medido no teste da troca de tela)
     var passagem=null;

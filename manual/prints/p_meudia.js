@@ -11,6 +11,8 @@ const PRINTS={
   antes:async p=>{await p.evaluate(()=>{const e=document.getElementById('pgPrazos');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-110);});await p.waitForTimeout(400);},
   marcas:[{sel:'#pgPrazos',lado:'canto'},{sel:'#pgRobos',lado:'canto'},{sel:'#pgCartoes .pg-cartao:nth-child(3)',lado:'canto'},{sel:'#pgProd',lado:'canto'},{sel:'#pgMaisBt',lado:'canto'}]}),
 
+ tarefas_celular:()=>tirar({tela:'minhas_tarefas.html',arquivo:'tarefas_celular',espera:4000,largura:390,altura:844,escala:2,celular:true,tab:D.TAB_TAREFAS,rpc:D.RPC_TAREFAS,
+  marcas:[{sel:'#btnFiltrosCel',lado:'canto'}]}),
  tarefas:()=>tirar({tela:'minhas_tarefas.html',arquivo:'tarefas',espera:4000,altura:900,tab:D.TAB_TAREFAS,rpc:D.RPC_TAREFAS,
   marcas:[{sel:'#btnNovaTarefa',lado:'canto'},{sel:'#btnResumoTarefas',lado:'canto'},{sel:'#dropFiltroEtiqueta',lado:'canto'},{sel:'#btnTogglePainelFiltros',lado:'canto'},{sel:'(//*[contains(@class,"card-tarefa") or contains(@class,"cartao-tarefa")][.//*[contains(text(),"Manutenção")]])[last()]',lado:'canto'}]}),
 

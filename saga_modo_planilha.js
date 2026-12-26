@@ -50,7 +50,9 @@
   function recolherMenu(recolher){
     var sb=menu();if(!sb||celular())return;
     if(sb.classList.contains('collapsed')===recolher)return;
-    sb.classList.toggle('collapsed',recolher);
+    // 25/12/2026: o mesmo efeito liso do botão de menu (saga_ui.js, sagaMenuAlternar)
+    if(window.sagaMenuAlternar)window.sagaMenuAlternar(recolher,{gravar:false});
+    else sb.classList.toggle('collapsed',recolher);
     gravar('saga-sidebar-colapsada',recolher?'true':'false');
     var ham=document.getElementById('hamburger');if(ham)ham.classList.toggle('ativo',recolher);
   }

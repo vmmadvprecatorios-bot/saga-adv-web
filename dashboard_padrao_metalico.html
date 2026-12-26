@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252123"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
@@ -664,7 +664,7 @@
   @media(max-width:600px){ .pg-pp-grade{ grid-template-columns:1fr; } .pg-pp-li{ font-size:12.5px; } .pg-periodo button{ min-height:40px; } .pg-pp-mais button{ min-height:40px; } }
   @media(max-width:760px){ .pg-prazos{ grid-template-columns:1fr; } .pg-prazo-num{ font-size:32px; } }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252123">
+<link rel="stylesheet" href="saga_tema.css?v=189533569922">
 </head>
 <body data-theme="dark">
 
@@ -926,8 +926,8 @@
     <div class="jp-rodape" id="jpRodape"></div>
   </div>
 </div>
-<script src="saga_ui.js?v=202612252123"></script>
-<script src="saga_roscas.js?v=202612252123"></script>
+<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_roscas.js?v=489011190823"></script>
 
 <script>
 // ================================================================
@@ -2007,8 +2007,9 @@ function fecharJanelaParados(){
     var nums = jpListaAtual().map(function(p){ return p.numero; }).filter(Boolean);
     var txt = nums.join('\n');
     var ok = function(){ showToast(numBR(nums.length) + (nums.length === 1 ? ' número copiado.' : ' números copiados.'), 'sucesso'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Copie os números:', txt); });
-    else prompt('Copie os números:', txt);
+    var copiarAMao = function(){ window.sagaPerguntar('Copie os números', 'O navegador não deixou copiar sozinho. Os números já estão selecionados: use Ctrl+C.', { copiar: true, linhas: 8, valor: txt, rotulo: 'Números dos processos' }); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, copiarAMao);
+    else copiarAMao();
   });
 })();
 async function carregarSemMovimentacao() {

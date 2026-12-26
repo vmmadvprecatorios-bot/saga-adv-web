@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252123"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
@@ -430,7 +430,7 @@
   .aviso-serie[hidden]{display:none;}
 .aviso-tarefa-escr{margin:4px 0 10px;padding:8px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--text);font-size:12.5px;line-height:1.45}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252123">
+<link rel="stylesheet" href="saga_tema.css?v=189533569922">
 </head>
 <body data-theme="dark">
 
@@ -685,10 +685,10 @@
 <div id="toast-container"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=202612252123"></script>
-<script src="saga_roscas.js?v=202612252123"></script>
-<script src="saga_texto.js?v=202612252123"></script>
-<script src="saga_atendimentos.js?v=202612252123"></script>
+<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_roscas.js?v=489011190823"></script>
+<script src="saga_texto.js?v=752811008004"></script>
+<script src="saga_atendimentos.js?v=350113424724"></script>
 <script>
 // ================================================================
 // VMMADV - Calendario Conectado ao Supabase
@@ -893,7 +893,7 @@ async function inicializar() {
     var session = r.data && r.data.session;
     if (!session) { window.location.href = 'login_padrao_metalico.html'; return; }
 
-    var pr = await _sb.from('usuarios').select('id, nome_completo')
+    var pr = (window.sagaPerfilRpc && await window.sagaPerfilRpc(session.user.id)) || await _sb.from('usuarios').select('id, nome_completo')
       .eq('auth_user_id', session.user.id).single();
     if (pr.error || !pr.data) { window.location.href = 'login_padrao_metalico.html'; return; }
 
@@ -902,15 +902,22 @@ async function inicializar() {
 
     document.getElementById('nomeUsuarioHeader').textContent   = (window.sagaNomeExibicao?window.sagaNomeExibicao(meuNome):meuNome.split(' ')[0]);
 
-    await carregarPreferencias();
-    var pessoas = await _sb.from('usuarios').select('id,nome_completo,cargo_titulo');
+    // Velocidade, etapa 2 (25/12/2026): o que não depende um do outro sai JUNTO (antes, um esperava o outro);
+    // o perfil e as permissões já vieram na abertura da tela (saga_inicio)
+    var iniAg = await Promise.all([
+      carregarPreferencias(),
+      _sb.from('usuarios').select('id,nome_completo,cargo_titulo'),
+      Promise.resolve(_sb.from('usuarios_papeis').select('usuario_id, papel:papeis(nome)')).catch(function() { return {}; }),
+      Promise.resolve(window.sagaPode ? window.sagaPode('compromissos.editar_escritorio') : false).catch(function() { return false; })
+    ]);
+    var pessoas = iniAg[1];
     (pessoas.data || []).forEach(function(u) { nomesRoscasAgenda.set(u.id,u.nome_completo); });
     nomesRoscasAgenda.set(meuPerfilId,meuNome);
     // quem tem "editar eventos do escritório" (Jurídico; o administrador tem todas)
-    try { var pm = await _sb.rpc('minhas_permissoes'); podeEditarEscritorio = !pm.error && Array.isArray(pm.data) && pm.data.indexOf('compromissos.editar_escritorio') >= 0; } catch(e) {}
+    podeEditarEscritorio = iniAg[3] === true;
     // perfil de cada colaborador (Jurídico, Captação...), para o filtro da agenda do escritório
     try {
-      var up = await _sb.from('usuarios_papeis').select('usuario_id, papel:papeis(nome)');
+      var up = iniAg[2];
       (up.data || []).forEach(function(r) {
         var n = r.papel && r.papel.nome; if (!n) return;
         // 14/12/2026 (Dr. Victor): login de agente com cargo escrito aparece no perfil Jurídico (o perfil de verdade não muda)
@@ -1040,9 +1047,21 @@ async function carregarEventos(transicao) {
       } else q = q.or('criado_por_id.eq.' + meuPerfilId + ',responsavel_id.eq.' + meuPerfilId);
       return q;
     };
+    /* 02/12 (Dr. Victor pelo Diário): na agenda do escritório entram os PRAZOS das tarefas de intimação (para todos verem;
+       bloco 516b, agenda_prazos_intimacoes). É a própria tarefa: clicar abre a tarefa; quem não pode mexer vê só leitura.
+       As tarefas são pedidas JUNTO com os compromissos (velocidade, etapa 2). */
+    var pedirTarefas = function() {
+      return escopoAgenda === 'escritorio' ? prazosIntimacoesEscritorio(inicio, fim) : _sb.from('tarefas')
+        .select('id, titulo, tipo, data_prazo, responsavel_id, concluida')
+        .eq('responsavel_id', meuPerfilId)
+        .eq('concluida', false)
+        .gte('data_prazo', iso(inicio))
+        .lte('data_prazo', iso(fim));
+    };
     var rsComp = await Promise.all([
       baseComp().eq('repete', 'nao').gte('data_hora_inicio', inicio.toISOString()).lte('data_hora_inicio', fim.toISOString()).order('data_hora_inicio'),
-      baseComp().neq('repete', 'nao').lte('data_hora_inicio', fim.toISOString())
+      baseComp().neq('repete', 'nao').lte('data_hora_inicio', fim.toISOString()),
+      pedirTarefas()
     ]);
     var rComp = rsComp[0];
     if (rComp.error) throw rComp.error;
@@ -1053,15 +1072,7 @@ async function carregarEventos(transicao) {
     if (escopoAgenda === 'escritorio' && filtroPerfilAg)
       novosCompromissos = novosCompromissos.filter(function(c) { return perfisDoEventoAg(c).indexOf(filtroPerfilAg) >= 0; });
 
-    /* 02/12 (Dr. Victor pelo Diário): na agenda do escritório entram os PRAZOS das tarefas de intimação (para todos verem;
-       bloco 516b, agenda_prazos_intimacoes). É a própria tarefa: clicar abre a tarefa; quem não pode mexer vê só leitura. */
-    var rTar = escopoAgenda === 'escritorio' ? await prazosIntimacoesEscritorio(inicio, fim) : await _sb.from('tarefas')
-      .select('id, titulo, tipo, data_prazo, responsavel_id, concluida')
-      .eq('responsavel_id', meuPerfilId)
-      .eq('concluida', false)
-      .gte('data_prazo', iso(inicio))
-      .lte('data_prazo', iso(fim));
-
+    var rTar = rsComp[2];
     if (rTar.error) throw rTar.error;
     if (versao !== versaoCarregamentoCalendario) return;
     compromissosTodos = novosCompromissos;
@@ -2477,16 +2488,16 @@ atualizarPeriodoTexto();
   var tentativas = 0, espera = setInterval(async function(){
     if (meuPerfilId) {
       clearInterval(espera);
-      var r = await _sb.rpc('agenda_sou_atendente'), ra = await _sb.rpc('eh_admin_sistema');
-      souAtendente = r.data === true || ra.data === true;
+      var ra = await Promise.all([_sb.rpc('agenda_sou_atendente'), window.sagaPerfil ? window.sagaPerfil() : null]);
+      souAtendente = ra[0].data === true || !!(ra[1] && ra[1].eh_administrador);
       if (souAtendente) $('btnMeusHorarios').style.display = '';
     } else if (++tentativas > 80) clearInterval(espera);
   }, 250);
 })();
 </script>
 <!-- agenda no celular (21/11, ideia 5 do check-up; blocos 357/358; função agenda-ics) -->
-<script src="saga_agenda_celular.js?v=202612252123"></script>
-<script src="saga_agenda_filtros.js?v=202612252123"></script>
+<script src="saga_agenda_celular.js?v=594972402983"></script>
+<script src="saga_agenda_filtros.js?v=612920200292"></script>
 <script>/* 21/11 (check-up 2ª rodada): todo campo de data desta tela no formato dd/mm/aaaa (window.sagaCampoData do saga_ui.js); o valor gravado continua AAAA-MM-DD */
 (function(){function ap(r){if(!window.sagaCampoData||!r||r.nodeType!==1)return;if(r.matches('input[type="date"]'))window.sagaCampoData(r);r.querySelectorAll('input[type="date"]').forEach(function(i){window.sagaCampoData(i);});}
 function ini(){ap(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(ap);});}).observe(document.body,{childList:true,subtree:true});}

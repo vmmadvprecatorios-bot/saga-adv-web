@@ -173,7 +173,7 @@ function desenhar(){
 
 /* ---------- Meu progresso ---------- */
 function avisoInicio(){
-  var c=cfg();if(P.d.vale)return '';
+  var c=cfg();if(P.d.vale||!c||!c.inicio_mes)return ''; // 25/12 (rodada 6): sem a data não há o que avisar (a frase saía com buracos)
   return '<div class="aviso">O prêmio começa a valer em <b>'+esc(mesNome(c.inicio_mes))+'</b>. Os números de '+esc(mesNome(P.d.mes))+' servem para acompanhar o progresso e não geram pagamento.</div>';
 }
 function htmlMeu(){

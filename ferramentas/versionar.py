@@ -33,7 +33,7 @@ def _hash_telas():
             continue
         with open(f, 'rb') as a:
             dado = a.read()
-        h.update(f.encode() + b'\0' + re.sub(rb'([?&]v=)\d{12}', rb'\1', dado))
+        h.update(f.encode() + b'\0' + re.sub(rb' data-versao="\d*"', b'', re.sub(rb'([?&]v=)\d{12}', rb'\1', dado)))
     return h.hexdigest()
 _telas = _hash_telas()
 _mudou = _ok.get('telas') != _telas
@@ -67,17 +67,6 @@ elif _mudou:
         print('=' * 78 + '\nATENÇÃO: o teste da troca de tela NÃO rodou (Node/Playwright ausente?).\n'
               'NÃO publique mudança de tela, código ou estilo sem rodar:\n'
               '    node ferramentas/teste_troca_de_tela.js\n' + '=' * 78)
-padrao = re.compile(r'((?:src|href)=")((?:saga_[a-z_]+|ponto_calculo|atualizacoes|manual/conteudo)\.(?:js|css))(?:\?v=\d+)?(")')
-for f in glob.glob('*.html'):
-    with open(f, encoding='utf-8') as a:
-        s = a.read()
-    if len(s) < 100:
-        sys.exit('PARADO: ' + f + ' está vazio ou quase vazio; confira antes de publicar.')
-    novo = padrao.sub(lambda m: m.group(1) + m.group(2) + '?v=' + v + m.group(3), s)
-    if len(novo) < len(s) - 50:
-        sys.exit('PARADO: ' + f + ' encolheu; nada foi gravado neste arquivo.')
-    with open(f, 'w', encoding='utf-8') as a:
-        a.write(novo)
 # 19/11 (Dr. Victor: "aplico e não reflete"): a versão publicada também vai para versao.txt; ao abrir, cada tela
 # confere esse arquivo (saga_guard.js, bloco "Versão nova do SAGA") e, se estiver com os arquivos antigos guardados
 # pelo navegador, recarrega sozinha (ou avisa "Atualizar agora" se a pessoa já estiver mexendo).
@@ -104,3 +93,36 @@ else:
         with open('atualizacoes.js', 'w', encoding='utf-8') as a:
             a.write(_novo)
         print('atualizacoes.js: versão do dia', _hoje, 'atualizada para', v)
+# 26/12/2026 (velocidade, etapa 3): cada arquivo tem a SUA versão (?v= tirada do conteúdo, ferramentas/versoes_arquivos.py):
+# o que não mudou continua no mesmo endereço e o navegador não baixa de novo. A versão da PUBLICAÇÃO (data e hora) vai no
+# versao.txt e no data-versao da linha do saga_guard.js de cada tela (window.SAGA_VERSAO). Fica por ÚLTIMO, depois de o
+# atualizacoes.js receber a versão do dia.
+sys.dont_write_bytecode = True  # não deixa a pasta __pycache__ no repositório
+import versoes_arquivos
+def _ler(f):
+    with open(f, encoding='utf-8') as a:
+        return a.read()
+padrao = re.compile(r'((?:src|href)=")(' + versoes_arquivos.NOME + r')(?:\?v=\d+)?(")')
+guarda = re.compile(r'(<script\b[^>]*?\bsrc="saga_guard\.js[^"]*")(?: data-versao="\d*")?')
+_paginas = {f: _ler(f) for f in sorted(glob.glob('*.html'))}
+for f, s in _paginas.items():
+    if len(s) < 100:
+        sys.exit('PARADO: ' + f + ' está vazio ou quase vazio; confira antes de publicar.')
+_arquivos = {f: _ler(f) for f in sorted(glob.glob('*.js') + glob.glob('*.css') + ['manual/conteudo.js']) if re.fullmatch(versoes_arquivos.NOME, f)}
+_cada = versoes_arquivos.versoes(_arquivos, _paginas)
+_semarq = set()
+def _por(m):
+    if m.group(2) not in _cada:
+        _semarq.add(m.group(2))
+    return m.group(1) + m.group(2) + '?v=' + _cada.get(m.group(2), v) + m.group(3)
+_mudaram = set()
+for f, s in _paginas.items():
+    novo = guarda.sub(lambda m: m.group(1) + ' data-versao="' + v + '"', padrao.sub(_por, s))
+    if len(novo) < len(s) - 50:
+        sys.exit('PARADO: ' + f + ' encolheu; nada foi gravado neste arquivo.')
+    _mudaram |= {n for n, x in re.findall(r'"(' + versoes_arquivos.NOME + r')\?v=(\d+)"', novo) if n + '?v=' + x not in s}
+    with open(f, 'w', encoding='utf-8') as a:
+        a.write(novo)
+if _semarq:
+    print('ATENÇÃO: tela pede arquivo que não existe:', ', '.join(sorted(_semarq)))
+print('arquivos com versão nova (o resto o navegador não baixa de novo):', ', '.join(sorted(_mudaram)) or 'nenhum')

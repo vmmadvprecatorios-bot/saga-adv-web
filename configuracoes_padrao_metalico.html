@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=202612252123"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
@@ -274,7 +274,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=202612252123">
+<link rel="stylesheet" href="saga_tema.css?v=189533569922">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -570,8 +570,8 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=202612252123"></script>
-<script src="saga_teses.js?v=202612252123"></script>
+<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_teses.js?v=712062864512"></script>
 <script>
 /* =====================================================================
    CONFIGURACOES (T31 + T24)
@@ -1018,7 +1018,7 @@ function desfazerCorTema(){
 /* ----- Vidro tecnológico (T151): fundo, imagem própria e "mais fosco"; vale na hora e acompanha a conta (bloco 270, sagaSinc no saga_guard.js) ----- */
 // 19/11: "Usar as escolhas deste aparelho em todos": o que está aqui (inclusive a foto) passa a valer na conta agora
 document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('#prSincUsarEste');if(!b||!window.sagaSinc||!sagaSinc.usarEsteAparelho)return;
-  if(!confirm('As escolhas DESTE aparelho (cores, Vidro e foto de fundo, efeitos, menu, ficha, visões) vão valer também no celular e nos outros computadores. Continuar?'))return;
+  if(!await window.sagaConfirmar('Usar as escolhas deste aparelho em todos?','As cores, o Vidro e a foto de fundo, os efeitos, o menu, a ficha e as visões daqui passam a valer também no celular e nos outros computadores.','Usar em todos',false))return;
   var m=document.getElementById('prSincMsg');b.disabled=true;if(m)m.textContent='Guardando na sua conta…';
   try{await sagaSinc.usarEsteAparelho();await new Promise(function(ok){setTimeout(ok,2600);});
     var er=sagaSinc.ultimoErro||sagaSinc.fotoErro;
@@ -1408,7 +1408,10 @@ async function armCarregar(){
   var bt=document.getElementById('armAtualizar');bt.disabled=true;
   try{var r=await _sb.rpc('armazenamento_painel');
     if(r.error){document.getElementById('armLido').textContent='Não foi possível consultar o espaço usado. Clique em Atualizar agora para tentar de novo. Detalhes: '+erroTexto(r.error);return;}
-    armMostrar(r.data||{});
+    // 25/12 (rodada 6): resposta sem os tamanhos não vira "NaN% usado"
+    if(!r.data||!r.data.banco||!isFinite(Number(r.data.banco.bytes))||!r.data.arquivos||!isFinite(Number(r.data.arquivos.bytes))){document.getElementById('armLido').textContent='O banco respondeu, mas sem o tamanho usado. A tela tenta de novo em 1 minuto; se continuar, avise quem cuida do sistema.';
+      if(!arm.dados)['armBancoUsado','armArqUsado','armBancoPct','armArqPct'].forEach(function(id){document.getElementById(id).textContent='—';});return;}
+    armMostrar(r.data);
   }finally{arm.lendo=false;bt.disabled=false;}
 }
 function armLigarTimer(ligar){
@@ -1692,22 +1695,24 @@ async function carregar(){
   if(r.error||!r.data){showToast('Não foi possível carregar seu perfil. Use o botão Atualizar no alto da tela. Detalhes: '+esc(r.error?erroTexto(r.error):'Perfil não encontrado'),'error');return;}
   state.eu=r.data;
   state.adminGeral=r.data.eh_administrador===true;
+  // Velocidade, etapa 2 (25/12/2026): estes dois saem junto com os catálogos abaixo (antes, um esperava o outro)
+  var junto=function(p){var x=Promise.resolve(p);x.catch(function(){});return x;};
+  var pAdm=junto(_sb.rpc('eh_admin_sistema')),pedirEsc=function(){return junto(_sb.from('configuracoes_sistema').select('*').limit(1).maybeSingle());},pEsc=state.adminGeral?pedirEsc():null;
   document.getElementById('abaAreasTesesBtn').style.display=state.adminGeral?'':'none';
   document.getElementById('abaArmazenamentoBtn').style.display=state.adminGeral?'':'none';
   document.getElementById('abaSaudeBtn').style.display=state.adminGeral?'':'none';
   if(!state.adminGeral&&(document.getElementById('aba-armazenamento').classList.contains('ativo')||document.getElementById('aba-saude').classList.contains('ativo')))trocarAba('perfil');
   if(state.adminGeral){
     if(!catalogoTeses)catalogoTeses=SagaTeses.criar({sb:_sb,admin:true,erro:function(msg){showToast(esc(msg),'error');}});
-    await carregarSituacoesAcao();
-    await catalogoTeses.carregar();catalogoTeses.gerenciar(document.getElementById('catalogoAreasTeses'));
+    await Promise.all([carregarSituacoesAcao(),catalogoTeses.carregar()]);catalogoTeses.gerenciar(document.getElementById('catalogoAreasTeses'));
   }else{
     document.getElementById('catalogoAreasTeses').replaceChildren();
     document.getElementById('catalogoSituacoes').replaceChildren();
     if(document.getElementById('aba-areas-teses').classList.contains('ativo'))trocarAba('perfil');
   }
-  var adm=await _sb.rpc('eh_admin_sistema');state.admin=adm.data===true;
+  var adm=await pAdm;state.admin=adm.data===true;
   if(state.admin){
-    var c=await _sb.from('configuracoes_sistema').select('*').limit(1).maybeSingle();
+    var c=await (pEsc||pedirEsc());
     state.escritorio=c.data;
     document.getElementById('abaEscritorioBtn').style.display=c.data?'':'none';
     if(c.data)preencherEscritorio();
@@ -1767,7 +1772,8 @@ init().catch(function(e){showToast('Não foi possível abrir as configurações.
   }).catch(function(e){el.innerHTML='Não foi possível ler a versão do SAGA. Motivo: '+window.sagaEsc(erroTexto(e))+'. Atualize a página para tentar de novo.'+link;});
 })();
 </script>
-<script src="saga_papeis.js?v=202612252123"></script>
-<script src="saga_push.js?v=202612252123"></script>
+<script src="saga_papeis.js?v=522728072472"></script>
+<script src="saga_push.js?v=991187770149"></script>
+<script src="saga_docs_encerrados.js?v=565915582944"></script>
 </body>
 </html>

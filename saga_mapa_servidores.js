@@ -84,7 +84,7 @@
   var LIM=50,MAX_CSV=20000,MAX_PDF=1000;
   // 24/11 (Dr. Victor): paginação comum (saga_paginacao.js). A página continua em f.pagina; o tamanho fica na escolha da pessoa.
   var PAGS={};
-  function pagDe(chave,aoMudar){if(!PAGS[chave])PAGS[chave]=SagaPaginacao.criar({tela:'mapa-'+chave,rotulo:chave==='fal'?'fichas':chave==='ab'?'servidores':chave==='ai'?'aposentados':'eventos',aoMudar:aoMudar});return PAGS[chave];}
+  function pagDe(chave,aoMudar){if(!PAGS[chave])PAGS[chave]=SagaPaginacao.criar({tela:'mapa-'+chave,rotulo:chave==='fal'?'fichas':chave==='ab'?'servidores':chave==='ai'?'aposentados':chave==='hab'?'pessoas':'eventos',aoMudar:aoMudar});return PAGS[chave];}
   function rolarTopo(){var a=$('aba-mapa');if(a&&a.scrollIntoView)a.scrollIntoView({behavior:parado()?'auto':'smooth',block:'start'});}
   var FICHA='ficha_cliente_padrao_metalico_FINAL.html';
   var EVT={aposentou:'Aposentou',faleceu:'Faleceu e deixou pensão',pensao_nova:'Pensão nova',perdeu_aposentadoria:'Saiu dos aposentados sem pensão',
@@ -126,7 +126,7 @@
 #aba-mapa .ms-partes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 #aba-mapa .ms-corpo{transition:opacity .28s cubic-bezier(.22,.78,.25,1),transform .28s cubic-bezier(.22,.78,.25,1)}
 #aba-mapa .ms-corpo.entrando{opacity:0;transform:translateY(6px)}
-#aba-mapa .ms-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+#aba-mapa .ms-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--saga-espaco-blocos,14px);margin-bottom:14px}
 #aba-mapa .ms-num{border:1px solid var(--border-soft);border-radius:12px;padding:9px 10px;background:var(--panel);color:var(--text);font:inherit;text-align:left;min-height:64px;display:flex;flex-direction:column;gap:2px}
 #aba-mapa button.ms-num{cursor:pointer}
 #aba-mapa .ms-num.ms-num-on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
@@ -163,6 +163,19 @@
 #aba-mapa .ms-chip.cli{border-color:var(--gold);color:var(--gold)}
 #aba-mapa .ms-chip.massa{border-color:#c98500;color:#c98500}
 #aba-mapa .ms-chip.info{border-style:dashed}
+#aba-mapa .hab-card{border:1px solid var(--border-soft);border-radius:12px;padding:12px 14px;margin-bottom:var(--saga-espaco-blocos,14px);background:var(--panel-2,var(--panel))}
+#aba-mapa .hab-cab{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#aba-mapa .hab-cab h4{margin:0;font-size:14px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+#aba-mapa .hab-card .ms-sub{font-size:12px}
+#aba-mapa .hab-card .ms-sub a{color:var(--gold)}
+#aba-mapa #habNums{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+#aba-mapa .hab-pens{font-size:12px;color:var(--text);margin-top:6px;display:flex;flex-direction:column;gap:2px}
+#aba-mapa .hab-pens b{font-weight:500;color:var(--muted)}#aba-mapa .hab-pens small{color:var(--muted);font-size:11.5px}
+#aba-mapa .hab-proc{border-top:1px solid var(--border-soft);margin-top:10px;padding-top:10px}#aba-mapa .hab-proc.fora .hab-num b{text-decoration:line-through}
+#aba-mapa .hab-num{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--text)}
+#aba-mapa .hab-proc details{margin-top:4px;font-size:12px;color:var(--text)}#aba-mapa .hab-proc summary{cursor:pointer;color:var(--gold)}
+#aba-mapa .hab-botoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#aba-mapa .hab-robo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}#aba-mapa .hab-robo>span{flex:1 1 260px}
 #aba-mapa .ms-op{font-size:11.5px;color:var(--muted);line-height:1.45;max-width:340px}
 #aba-mapa tr.ms-destaque td{background:color-mix(in srgb,var(--gold) 7%,transparent)}
 #aba-mapa .ms-vazio{padding:24px;text-align:center;color:var(--muted);font-size:13px}
@@ -363,7 +376,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
   function htmlPartes(){
     var c=(M.painel&&M.painel.conferencia)||{};
     var bt=function(k,t){return '<button class="pill'+(M.parte===k?' active':'')+'" type="button" data-parte="'+k+'">'+t+'</button>';};
-    return bt('geral','Visão geral')+bt('eventos','Eventos')+bt('clientes','Clientes do SAGA')+bt('falecidos','Prováveis falecidos'+(c.sem?' ('+num(c.sem)+' a conferir)':''))+bt('abono','Abono e Tema 1.233')+bt('aposir','IR e aposentadoria')+bt('carga','Carga e LGPD');
+    return bt('geral','Visão geral')+bt('eventos','Eventos')+bt('clientes','Clientes do SAGA')+bt('habilitacoes','Habilitações')+bt('falecidos','Prováveis falecidos'+(c.sem?' ('+num(c.sem)+' a conferir)':''))+bt('abono','Abono e Tema 1.233')+bt('aposir','IR e aposentadoria')+bt('carga','Carga e LGPD');
   }
   function htmlPreparo(){
     var p=M.painel||{};
@@ -395,6 +408,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     if(M.parte==='geral')parteGeral(c);
     else if(M.parte==='eventos')parteLista(c,M.ev);
     else if(M.parte==='clientes')parteClientes(c);
+    else if(M.parte==='habilitacoes')parteHab(c);
     else if(M.parte==='falecidos')parteFalecidos(c);
     else if(M.parte==='abono')parteAbono(c);
     else if(M.parte==='aposir')parteAposIr(c);
@@ -638,6 +652,98 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     var pe=(r.data&&r.data.por_evento)||{},de=r.data&&r.data.de;
     box.innerHTML=CLI_EVT.map(function(k){return '<button type="button" class="ms-num" data-cli-ev="'+k+'"><b>'+num(pe[k])+'</b><span>'+esc(EVT[k])+'</span><small style="color:var(--muted)">clientes desde '+esc(mesTxt(de))+'</small></button>';}).join('');
     box.onclick=function(e){var b=e.target.closest('[data-cli-ev]');if(!b)return;M.cli.f.eventos=[b.dataset.cliEv];M.cli.f.de=de;M.cli.f.pagina=1;parteClientes($('msCorpo'));};
+  }
+
+  /* ---------- Habilitações (25/12/2026, Dr. Victor; bloco 696): quem faleceu no Portal × processos achados no DJEN ----------
+     Nada é gravado em ficha nem em processo: cada achado espera "É dessa pessoa" ou "Não é". Filho que perde a pensão (idade) e
+     quem continua na folha ficam fora da lista (regra no banco, hab_carregar). */
+  var HAB0={ver:'conferir',motivo:'',cliente:'',nivel:'',grupo:'',requisitorio:'',desde:'',busca:'',pagina:1};
+  M.hab=Object.assign({},HAB0);
+  var HAB_MOT={servidor_faleceu:'Servidor falecido, deixou pensão',pensionista:'Pensionista saiu da folha (provável falecimento)',aposentado_saiu:'Aposentado saiu da folha, sem pensão conhecida'};
+  var HAB_NIV={seguro:['CPF confere','#2e9d62'],forte:['Nome igual, crédito contra a Fazenda','#3f7fd0'],conferir:['Conferir com cuidado','#c98500']};
+  // 26/12 (Dr. Victor: "focar nos maiores salários"; bloco 704): grupo da carreira, tese provável e o que a publicação diz do requisitório
+  var HAB_GRUPOS=[['','Todas as carreiras'],['foco','PF, PRF, Receita e INSS'],['pf','Polícia Federal'],['prf','Polícia Rodoviária Federal'],['receita','Receita Federal'],['inss','INSS'],['professores','Professores federais'],['auditores','Auditores do Trabalho e Agropecuários'],['procuradores','Procuradores e advogados públicos'],['medicos','Médicos'],['gestao','Gestão, CGU e Tesouro'],['diplomacia','Diplomatas'],['outros','Outros']];
+  var HAB_REQ={expedido:'requisitório já expedido',cita:'a publicação fala em requisitório',sem_sinal:'sem sinal de requisitório'};
+  function habP(F){var p={ver:F.ver};if(F.motivo)p.motivo=F.motivo;if(F.cliente)p.cliente=F.cliente;if(F.ver==='conferir'&&F.nivel)p.nivel=F.nivel;if(F.grupo)p.grupo=F.grupo;if(F.requisitorio)p.requisitorio=F.requisitorio;if(mesNum(F.desde))p.desde=mesNum(F.desde);if(F.busca)p.busca=F.busca;return p;}
+  function parteHab(c){
+    var F=M.hab,op=function(l,a){return l.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===a?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');};
+    c.innerHTML='<div class="ms-bloco"><h3>Habilitações: quem faleceu e pode ter processo</h3><p class="sub">Servidores, aposentados e pensionistas que saíram da folha por provável falecimento. Toda noite o robô procura o nome de cada um no Diário de Justiça (só Justiça Federal). O que ele acha é pista: pode ser homônimo. Confira antes de qualquer contato com a família.</p>'+
+      '<div class="ms-nums" id="habNums"></div><div id="habRobo"></div>'+
+      '<div class="ms-partes" id="habVer" role="group" aria-label="O que mostrar">'+[['conferir','Processos a conferir'],['confirmados','Confirmados'],['fila','Na fila da busca'],['sem','Sem processo achado'],['todos','Todas as pessoas']].map(function(o){return '<button type="button" class="pill'+(F.ver===o[0]?' active':'')+'" data-hver="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div>'+
+      '<div class="ms-filtros"><input class="ms-busca" id="habBusca" type="search" autocomplete="off" placeholder="Nome do falecido ou da pensionista" aria-label="Buscar" value="'+esc(F.busca)+'">'+
+      '<select id="habMotivo" aria-label="O que aconteceu">'+op([['','Todos os casos'],['servidor_faleceu','Servidor falecido com pensão'],['pensionista','Pensionista que saiu da folha'],['aposentado_saiu','Aposentado que saiu da folha']],F.motivo)+'</select>'+
+      '<select id="habCliente" aria-label="Cliente do SAGA">'+op([['','Cliente do SAGA ou não'],['sim','Só clientes do SAGA'],['nao','Só quem não é cliente']],F.cliente)+'</select>'+
+      '<select id="habNivel" aria-label="Certeza"'+(F.ver==='conferir'?'':' hidden')+'>'+op([['','Qualquer certeza'],['seguro','CPF confere'],['forte','Nome igual, crédito contra a Fazenda'],['conferir','Conferir com cuidado']],F.nivel)+'</select>'+
+      '<select id="habGrupo" aria-label="Carreira">'+op(HAB_GRUPOS,F.grupo)+'</select>'+
+      '<select id="habReq" aria-label="Requisitório">'+op([['','Com ou sem requisitório'],['sem_sinal','Sem sinal de requisitório'],['cita','Publicação fala em requisitório'],['expedido','Requisitório já expedido']],F.requisitorio)+'</select>'+
+      '<label class="ms-chk">Desde <input class="ms-mes" id="habDesde" inputmode="numeric" placeholder="mm/aaaa" maxlength="7" value="'+esc(F.desde)+'"></label>'+
+      '<button class="btn" type="button" id="habLimpar">Limpar filtros</button></div>'+
+      '<div id="habLista"><div class="ms-vazio">Carregando…</div></div></div>';
+    function mudou(){F.pagina=1;carregarHab();}
+    $('habVer').onclick=function(e){var b=e.target.closest('[data-hver]');if(!b)return;F.ver=b.dataset.hver;this.querySelectorAll('[data-hver]').forEach(function(x){x.classList.toggle('active',x===b);});$('habNivel').hidden=F.ver!=='conferir';mudou();};
+    var tm=null;$('habBusca').oninput=function(){F.busca=this.value.trim();clearTimeout(tm);tm=setTimeout(mudou,350);};
+    $('habMotivo').onchange=function(){F.motivo=this.value;mudou();};$('habCliente').onchange=function(){F.cliente=this.value;mudou();};$('habNivel').onchange=function(){F.nivel=this.value;mudou();};
+    $('habGrupo').onchange=function(){F.grupo=this.value;mudou();};$('habReq').onchange=function(){F.requisitorio=this.value;mudou();};
+    $('habDesde').oninput=function(){this.value=mesMascara(this.value);F.desde=this.value;if(!this.value||mesNum(this.value)){clearTimeout(tm);tm=setTimeout(mudou,350);}};
+    $('habLimpar').onclick=function(){Object.assign(M.hab,HAB0);parteHab(c);};
+    $('habLista').onclick=cliqueHab;$('habRobo').onclick=roboHab;
+    carregarHab();
+  }
+  async function carregarHab(){
+    var F=M.hab,box=$('habLista');if(!box)return;var meu=++M.pedido,cab=null;box.classList.add('ms-carregando');
+    var P=pagDe('hab',function(P){M.hab.pagina=P.pagina;carregarHab();rolarTopo();});P.pagina=F.pagina||1;
+    var r=await SagaPaginacao.buscarEmPartes(function(off,lim){return sb().rpc('hab_painel',{p:Object.assign(habP(F),{offset:off,limite:lim,numeros:!cab})}).then(function(x){if(x.error)return x;if((x.data||{}).numeros)cab=x.data;return {linhas:(x.data||{}).linhas,total:(x.data||{}).total};});},
+      {offset:P.offset(),quantos:P.quantos(),lote:200});
+    if(meu!==M.pedido||!$('habLista'))return;box=$('habLista');box.classList.remove('ms-carregando');
+    if(r.error){box.innerHTML='<div class="ms-aviso verm">Não deu para abrir as habilitações: '+erro(r.error)+'</div>';return;}
+    if(cab)numerosHab(cab);
+    P.total(r.total);F.pagina=P.pagina;var ls=r.linhas||[];
+    if(!ls.length){box.innerHTML='<div class="ms-vazio">'+(F.ver==='conferir'?'Nenhum processo a conferir com esses filtros. O robô procura todas as noites.':'Ninguém com esses filtros.')+'</div>';return;}
+    box.innerHTML=ls.map(htmlHab).join('')+P.html();P.ligar(box);
+  }
+  function numerosHab(d){
+    var n=d.numeros||{},r=d.robo||{};
+    var bl=function(v,t,sub){return '<div class="ms-num"><b>'+num(v)+'</b><span>'+t+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>';};
+    $('habNums').innerHTML=bl(n.pessoas,'pessoas na lista',num(n.clientes)+' já são clientes')+bl(n.servidor_faleceu,'servidores falecidos com pensão')+bl(n.pensionista,'pensionistas que saíram da folha')+bl(n.aposentado_saiu,'aposentados que saíram da folha')+
+      bl(n.buscadas,'nomes já procurados',num(n.fila)+' na fila')+bl(n.conferir,'processos a conferir',num(n.seguros)+' com CPF que confere')+bl(n.confirmados,'processos confirmados');
+    var av=!r.ativo?['amar','A busca de processos está <b>desligada</b>.']:r.pausa?['amar','O Diário de Justiça pediu para esperar (erro 429: pedidos demais). O robô volta sozinho às '+esc(dataHora(r.pausa).slice(-5))+'.']:
+      r.erro?['amar','Última falha da busca: '+esc(r.erro)+', em '+esc(dataHora(r.erro_em))+'. O robô tenta de novo sozinho.']:['','Busca ligada, das 22h às 6h. Nas últimas 24 horas procurou '+num(r.noite)+' nome(s). Última rodada: '+esc(dataHora(r.ultima)||'ainda não rodou')+'.'];
+    $('habRobo').innerHTML='<div class="ms-aviso hab-robo '+av[0]+'"><span>'+av[1]+(n.erro?' '+num(n.erro)+' nome(s) falharam 3 vezes seguidas.':'')+'</span><button class="btn" type="button" data-hrobo="'+(r.ativo?0:1)+'">'+(r.ativo?'Desligar a busca':'Ligar a busca')+'</button></div>';
+  }
+  async function roboHab(e){
+    var b=e.target.closest('[data-hrobo]');if(!b)return;b.disabled=true;
+    var r=await sb().rpc('hab_robo_ligar',{p_ligar:b.dataset.hrobo==='1'});
+    if(r.error){aviso('Não deu para mudar o robô: '+erro(r.error),'erro');b.disabled=false;return;}
+    carregarHab();
+  }
+  function cnjTxt(v){v=String(v||'');return v.length===20?v.slice(0,7)+'-'+v.slice(7,9)+'.'+v.slice(9,13)+'.'+v.slice(13,14)+'.'+v.slice(14,16)+'.'+v.slice(16):v;}
+  function htmlHab(l){
+    var ps=l.pensionistas||[],ac=l.achados||[],cop=global.sagaIconeCopiar?global.sagaIconeCopiar(l.nome,'Nome'):'';
+    return '<article class="hab-card" data-hab="'+esc(l.id)+'"><div class="hab-cab"><h4>'+esc(l.nome)+cop+'</h4><div>'+
+      (l.pessoa_id?'<a class="ms-chip cli" href="'+FICHA+'?pessoa_id='+encodeURIComponent(l.pessoa_id)+'">Cliente '+esc(l.codigo||'')+' ↗</a>':'')+
+      (l.homonimos?'<span class="ms-chip massa">'+num(l.homonimos)+' com o mesmo nome</span>':'')+'</div></div>'+
+      '<span class="ms-sub"><b>'+esc(HAB_MOT[l.motivo]||'')+'</b>'+(l.mes?' · '+esc(mesTxt(l.mes)):'')+' · CPF '+esc(cpfMask(l.cpf6))+'</span>'+
+      '<span class="ms-sub">'+esc([l.orgao,l.cargo].filter(Boolean).join(' · '))+'</span>'+
+      ((l.teses||[]).length?'<span class="ms-sub"><b>Tese provável:</b> '+esc(l.teses.join(', '))+' (pela carreira; confira os documentos)</span>':'')+
+      (ps.length?'<div class="hab-pens"><b>Quem ficou com a pensão:</b> '+ps.map(function(p){return '<span>'+esc(p.nome)+(global.sagaIconeCopiar?global.sagaIconeCopiar(p.nome,'Nome'):'')+' <small>'+esc([p.tipo,p.inicio?'desde '+dataBR(p.inicio):'',p.no_portal?'':'já fora da folha'].filter(Boolean).join(' · '))+'</small></span>';}).join('')+'</div>':'')+
+      (ac.length?ac.map(htmlAchadoHab).join(''):'<span class="ms-sub">'+(l.situacao==='feito'?'Procurado em '+esc(dataHora(l.buscado_em))+': nenhum processo achado.':l.situacao==='erro'?'<span class="amar">A busca falhou 3 vezes: '+esc(l.erro||'')+'</span>':'Ainda não procurado: está na fila da noite.'+(l.erro?' Última falha: '+esc(l.erro)+'.':''))+'</span>')+'</article>';
+  }
+  function htmlAchadoHab(h){
+    var nv=HAB_NIV[h.nivel]||HAB_NIV.conferir,url=global.sagaUrlSegura?global.sagaUrlSegura(h.link):'',ic='';
+    try{ic=global.SagaTribunais?global.SagaTribunais.icone(h.numero,{copiar:true}):'';}catch(e){}
+    return '<div class="hab-proc'+(h.decisao==='nao'?' fora':'')+'"><div class="hab-num"><b>'+esc(cnjTxt(h.numero))+'</b>'+ic+'<span class="ms-chip" style="--c:'+nv[1]+'"><i></i>'+nv[0]+'</span>'+
+      (h.habilitacao?'<span class="ms-chip massa" title="A publicação fala em óbito, herdeiros ou habilitação">fala em óbito ou habilitação</span>':'')+(HAB_REQ[h.requisitorio]?'<span class="ms-chip" title="Pela classe e pelo trecho da publicação; os autos é que confirmam">'+HAB_REQ[h.requisitorio]+'</span>':'')+(h.no_saga?'<span class="ms-chip cli">já está no SAGA'+(h.saga_codigo?': '+esc(h.saga_codigo):'')+'</span>':'')+'</div>'+
+      '<span class="ms-sub">'+esc([h.tribunal,h.classe,h.orgao].filter(Boolean).join(' · '))+'</span><span class="ms-sub">'+num(h.publicacoes)+' publicação(ões), a última em '+esc(dataBR(h.data))+(h.autores>1?' · '+num(h.autores)+' autores no processo':'')+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">abrir a publicação ↗</a>':'')+'</span>'+
+      '<span class="ms-sub">'+esc(h.motivo||'')+'</span>'+(h.trecho?'<details><summary>Ver o trecho da publicação</summary><p>'+esc(h.trecho)+'</p></details>':'')+
+      '<div class="hab-botoes">'+(h.decisao?'<span class="ms-sub">'+(h.decisao==='confirmado'?'Confirmado':'Descartado'+(h.motivo_nao?': '+esc(h.motivo_nao):''))+' em '+esc(dataHora(h.decidido_em))+'</span><button class="btn" type="button" data-hdec="desfazer" data-hid="'+esc(h.id)+'">Desfazer</button>':
+        '<button class="btn btn-ouro" type="button" data-hdec="confirmado" data-hid="'+esc(h.id)+'">É dessa pessoa</button><button class="btn" type="button" data-hdec="nao" data-hid="'+esc(h.id)+'">Não é</button>')+'</div></div>';
+  }
+  async function cliqueHab(e){
+    var b=e.target.closest('[data-hdec]');if(!b)return;var d=b.dataset.hdec,m=null;
+    if(d==='nao'){m=await global.sagaPerguntar('Não é dessa pessoa','O processo sai da lista, mas fica guardado.',{rotulo:'Motivo (opcional)',dica:'Ex.: CPF diferente nos autos',botao:'Descartar'});if(m===null)return;}
+    b.disabled=true;var r=await sb().rpc('hab_decidir',{p_achado:Number(b.dataset.hid),p_decisao:d,p_motivo:m||null});
+    if(r.error){aviso('Não deu para gravar: '+erro(r.error),'erro');b.disabled=false;return;}
+    aviso(d==='confirmado'?'Processo confirmado. Está em "Confirmados".':d==='nao'?'Processo descartado.':'Decisão desfeita.');carregarHab();
   }
 
   /* ---------- Prováveis falecidos ---------- */
@@ -957,11 +1063,12 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     M.painel=r.data||{};M.montado=true;if(!M.ev)M.ev=estadoLista('ev');
     // voltar pelo menu, pela seta ou F5 traz o Mapa como estava (parte e filtros; SagaVolta)
     var vm=global.SagaVolta?global.SagaVolta.estado('mapa_servidores'):null;
-    if(vm){if(/^(geral|eventos|clientes|falecidos|abono|aposir|carga)$/.test(vm.parte))M.parte=vm.parte;
-      ['ev','cli'].forEach(function(k){if(vm[k]&&typeof vm[k]==='object'){delete vm[k].cargo;M[k]=estadoLista(k,vm[k]);}});}
-    var q=new URLSearchParams(location.search),pt=q.get('mapa');if(pt&&/^(geral|eventos|clientes|falecidos|abono|aposir|carga)$/.test(pt))M.parte=pt;
+    if(vm){if(/^(geral|eventos|clientes|habilitacoes|falecidos|abono|aposir|carga)$/.test(vm.parte))M.parte=vm.parte;
+      ['ev','cli'].forEach(function(k){if(vm[k]&&typeof vm[k]==='object'){delete vm[k].cargo;M[k]=estadoLista(k,vm[k]);}});
+      if(vm.hab&&typeof vm.hab==='object')Object.keys(HAB0).forEach(function(k){if(vm.hab[k]!=null)M.hab[k]=vm.hab[k];});}
+    var q=new URLSearchParams(location.search),pt=q.get('mapa');if(pt&&/^(geral|eventos|clientes|habilitacoes|falecidos|abono|aposir|carga)$/.test(pt))M.parte=pt;
     desenhar();
-    if(global.SagaVolta)global.SagaVolta.registrar('mapa_servidores',{ler:function(){return {parte:M.parte,ev:M.ev&&M.ev.f,cli:M.cli&&M.cli.f};},aplicar:function(){},rolagem:[]});
+    if(global.SagaVolta)global.SagaVolta.registrar('mapa_servidores',{ler:function(){return {parte:M.parte,ev:M.ev&&M.ev.f,cli:M.cli&&M.cli.f,hab:M.hab};},aplicar:function(){},rolagem:[]});
   }
   async function liberar(){
     try{var p=global.sagaPerfil?await global.sagaPerfil():null;var ok=!!(p&&p.eh_administrador);var bt=$('abaMapa');if(bt)bt.hidden=!ok;return ok;}catch(e){return false;}

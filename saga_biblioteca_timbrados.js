@@ -275,19 +275,24 @@
   async function carregar(){
     var c = sb();
     if(!c || !window.SagaTimbrado){ mostrarErro('tbErroTimbrados', 'A tela não terminou de carregar (falta a ligação com o banco). Atualize a página (F5).'); return; }
+    /* velocidade, etapa 2 (25/12/2026): timbrados, modelos, pastas e a permissão do editor são pedidos JUNTOS; cada
+       resposta é tratada na mesma ordem de sempre, com o aviso de erro no próprio lugar */
+    var junto = function(p){ var r = Promise.resolve(p); r.catch(function(){}); return r; };
+    var pAdmin = junto(c.rpc('eh_admin_sistema')), pTimb = junto(SagaTimbrado.listar(c)), pMod = junto(SagaTimbrado.listarModelos(c)), pPastas = junto(c.rpc('modelos_pastas_listar'));
+    if(window.SagaModelosEditor) junto(SagaModelosEditor.podeEditar());
     try{
-      var a = await c.rpc('eh_admin_sistema');
+      var a = await pAdmin;
       S.admin = !a.error && a.data === true;
     }catch(e){ S.admin = false; }
     try{
-      S.timbrados = await SagaTimbrado.listar(c);
+      S.timbrados = await pTimb;
       document.getElementById('tbErroTimbrados').innerHTML = '';
     }catch(e){ S.timbrados = []; mostrarErro('tbErroTimbrados', e.message); }
     try{
-      S.modelos = await SagaTimbrado.listarModelos(c);
+      S.modelos = await pMod;
       document.getElementById('tbErroModelos').innerHTML = '';
     }catch(e){ S.modelos = []; mostrarErro('tbErroModelos', e.message); }
-    await carregarPastas();
+    await carregarPastas(pPastas);
     S.carregado = true;
     /* 20/11 (bloco 279): editor e importação dos modelos (saga_modelos_editor.js) para quem gerencia os modelos */
     if(window.SagaModelosEditor && !S.ligouEditor){
@@ -312,9 +317,9 @@
   }
 
   /* ---------------- pastas dos modelos (21/11, bloco 306) ---------------- */
-  async function carregarPastas(){
+  async function carregarPastas(pedido){
     try{
-      var r = await sb().rpc('modelos_pastas_listar');
+      var r = await (pedido || sb().rpc('modelos_pastas_listar'));
       if(r.error) throw r.error;
       S.pastas = (r.data && r.data.pastas) || []; S.podeOrganizar = !!(r.data && r.data.pode_organizar);
     }catch(e){ S.pastas = []; mostrarErro('tbErroModelos', 'Não consegui ler as pastas dos modelos: ' + ((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message)) || e)); }

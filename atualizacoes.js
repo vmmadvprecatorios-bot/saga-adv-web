@@ -11,7 +11,32 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612252123',itens:[
+{d:'2026-12-26',versao:'202612261227',itens:[
+  'Depois de cada atualização, o SAGA abre mais rápido: o navegador só baixa os arquivos que mudaram, e as abas que não estão à vista param de consultar os números do menu (ao voltar para a aba, eles são conferidos na hora).',
+  'Quem usa o teclado ganhou o atalho "Pular para o conteúdo" no primeiro Tab de cada tela, e as partes clicáveis que não eram botões passam a abrir com Enter.',
+  'Os avisos de "salvo" e de erro passam a ser lidos pelos leitores de tela; o sino diz quantas notificações novas há.',
+  'Minhas Tarefas, Agenda, Jurídico, Captação, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
+  'Configurações > Armazenamento ganhou "Documentos de processos encerrados" (só o administrador): baixa os arquivos de um processo que terminou num .zip conferido e só depois deixa tirar do SAGA. Nada sai sozinho.',
+  'Teses e oportunidades: os quadrinhos de números do Mapa dos servidores e da Base única ficaram com o mesmo espaço do resto do sistema.',
+  'Jurídico: a planilha ganhou as colunas "Aposentadoria (data)" e "Falecimento (data)", com filtro por período, e o Órgão do cliente já aparece. As datas também estão no cartão da ficha. Dá para separar os clientes por órgão, situação e época.',
+  'Mapa dos servidores > Habilitações (só o administrador): filtro por carreira e por requisitório e a tese provável de cada nome. A busca agora começa pelos clientes e por quem saiu da folha há menos tempo.',
+  'Manual do SAGA 3.88: como separar clientes por órgão, situação e datas, e os filtros novos das Habilitações.',
+]},
+{d:'2026-12-25',versao:'202612260229',itens:[
+  'Teses e oportunidades > Mapa dos servidores (só o administrador): parte nova Habilitações, com servidores e pensionistas que faleceram, quem ficou com a pensão e os processos que o SAGA acha à noite no Diário de Justiça, para conferir um a um. Manual na versão 3.87.',
+  'Sino: a lista mostra todos os tipos de aviso, com a quantidade certa de cada um; um tipo com muitos avisos não esconde mais os outros. O "OK" marca o grupo inteiro como lido.',
+  'Mais rápido: Painel geral, Clientes por perfil, Para aprovar e a abertura de todas as telas pedem menos dados ao banco.',
+  'Letras mais fáceis de ler: conferimos o contraste de cada texto em 42 telas e em todas as cores. A saudação, os links pequenos, os títulos das colunas sobre a foto, os selos de Colaboradores, o dia de hoje na Agenda e "ADVOCACIA" na barra ficaram mais firmes, sem placa atrás.',
+  'Manual do SAGA (versão 3.86): partes novas sobre os Pedidos do titular (registrar o pedido, ver onde o SAGA tem dados da pessoa, Não enviar mais e responder) e sobre as perguntas e confirmações na janela do próprio SAGA, com imagens novas.',
+  'Os PDFs do sistema também usam as letras guardadas no próprio site: nenhuma tela nem PDF chama mais o Google para buscar letras.',
+  'Menu lateral: recolher e abrir pelo botão ficou mais liso. Os nomes somem e voltam suavemente, os ícones não pulam e a tela desliza junto com o menu, sem trancos.',
+  'Editor de PDF: ferramenta nova "PDF ou foto para Word". Suba um ou vários PDFs, fotos ou prints (pode colar com Ctrl+V) e o SAGA monta um Word organizado como o original: parágrafos inteiros, títulos, listas, tabelas e quebras de página.',
+  'PDF ou foto para Word: antes de baixar aparece a prévia do texto ao lado de cada página; página lida pela imagem vem com o aviso amarelo e a confiança da leitura. Dá para tirar ou manter o cabeçalho e o rodapé, escolher a letra e baixar também em .txt. Tudo é feito no próprio aparelho.',
+  'Chat: a lista de conversas agora recolhe numa faixa fina (só as fotos e o número de não lidas) pela setinha no alto, e a largura se ajusta arrastando a divisória entre a lista e a conversa (duplo clique volta ao normal). O sistema lembra a escolha.',
+  'Tela nova Administração > Pedidos do titular (só o administrador): quando alguém pede ao escritório para saber que dados temos, corrigir ou não ser mais procurado, o pedido fica registrado com o prazo de 15 dias, o SAGA mostra onde tem dados da pessoa e marca "Não enviar mais". Nada é apagado.',
+  'As perguntas que apareciam na caixinha do navegador (criar uma opção, tirar da lista, copiar números) agora abrem na janela do próprio SAGA, no computador e no celular.',
+  'Textos corrigidos: exemplo do campo de busca do Jurídico e da Captação mais curto, aviso do prêmio sem frase incompleta e o espaço usado do Armazenamento com traço quando não há leitura.',
+  'Tela de entrada: a caixinha "Manter conectado" ficou no mesmo desenho das outras telas.',
   'Notas: com a nota fechada nada se altera. Clicar no cartão (inclusive nas caixinhas da lista) só abre a nota; marcar itens e mudar o texto é com a nota aberta.',
   'Notas: os botões do cartão (fixar, compartilhar, arquivar, apagar, copiar, WhatsApp) passaram para dentro da nota aberta, onde agora também tem "Fixar no topo".',
   'Títulos das telas todos no mesmo desenho: nome e explicação à esquerda, botões à direita. Autos para baixar, Cartas e Clientes por perfil ficaram com textos bem mais curtos.',
@@ -66,6 +91,7 @@ window.SAGA_ATUALIZACOES=[
   'Cada mudança nas listas de verificação aparece no Registro de atividades com uma frase clara (o que mudou e em qual lista).',
   'Manual do SAGA em dia (versão 3.77): imagens novas com a logo VMM na barra de cima e partes novas sobre o Próximo passo do processo, o filtro da Agenda, o WhatsApp da equipe, o Radar de oportunidades, o menu de várias escolhas de Clientes por perfil, o uso pelo teclado e o Para aprovar com a Renata.',
   'Manual do SAGA (versão 3.80): imagens novas de Minhas Tarefas, Financeiro, Jurídico e Captação e a parte nova Informativo aos clientes, no capítulo das Cartas.',
+  'Manual do SAGA (versão 3.82): partes novas sobre o uso no celular (barra de cima e menu da foto, Chat, gráficos recolhidos), o menu Bases das Teses, a nova barra das Intimações e imagens novas do celular, do Chat, das Intimações, das Teses, do Financeiro, do Marketing e de Minhas Tarefas.',
   'Tela nova Gestão > Fluxogramas: um quadro para desenhar o passo a passo do escritório com caixas, decisões (losango) e setas que acompanham as caixas, nas cores do tema, com desfazer, aproximar e afastar.',
   'Cada fluxograma guarda as versões (dá para abrir uma antiga), fica em rascunho até ser publicado e sai em imagem PNG ou em PDF no papel do escritório. Todos veem os publicados; desenhar é com o administrador e quem tiver a permissão.',
   'Teses e oportunidades (administrador): o Mapa dos servidores e a Base única ganharam o filtro por carreira ou cargo e por faixa de salário, com o cargo e o salário também na lista e nos arquivos exportados; o Mapa lembra os filtros ao sair e voltar.',

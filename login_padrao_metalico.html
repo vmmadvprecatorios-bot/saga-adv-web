@@ -12,7 +12,7 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
 </script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
@@ -100,7 +100,13 @@ setTimeout(function(){document.documentElement.classList.remove('saga-entrando')
   .campo label{font-size:12.5px;font-weight:500;color:var(--apagado);letter-spacing:.02em}
   .rot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   .manter{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none;min-height:32px;align-self:flex-start}
-  .manter input[type=checkbox]{width:16px;height:16px;min-width:16px;padding:0;margin:0;flex:0 0 16px;border-radius:4px}
+  /* 25/12 (rodada 6): a mesma caixinha das outras telas, nas cores do login */
+  .manter input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:16px;height:16px;min-width:16px;padding:0;margin:0;flex:0 0 16px;border:1.5px solid color-mix(in srgb,var(--texto) 45%,transparent);border-radius:5px;background:var(--campo);cursor:pointer;transition:background-color .22s cubic-bezier(.22,.78,.25,1),border-color .22s cubic-bezier(.22,.78,.25,1)}
+  .manter input[type=checkbox]::before{content:"";width:9px;height:9px;background:var(--fundo);clip-path:polygon(14% 44%,0 60%,40% 100%,100% 22%,86% 8%,40% 70%);transform:scale(0);transition:transform .22s cubic-bezier(.22,.78,.25,1)}
+  .manter input[type=checkbox]:checked{background:var(--destaque);border-color:var(--destaque)}
+  .manter input[type=checkbox]:checked::before{transform:scale(1)}
+  .manter input[type=checkbox]:hover{border-color:var(--destaque)}
+  .manter input[type=checkbox]:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
   .rot a{font-size:12.5px;color:var(--destaque);text-decoration:none}.rot a:hover{text-decoration:underline}
   input{font:inherit;font-size:15px;width:100%;padding:12px 14px;border-radius:var(--raio);border:1px solid var(--borda);background:var(--campo);color:var(--texto);outline:0;transition:border-color .2s,box-shadow .2s}
   input::placeholder{color:var(--apagado);opacity:.7}
