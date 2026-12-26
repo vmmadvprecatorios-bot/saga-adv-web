@@ -11,8 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-25',versao:'202612260152',itens:[
+{d:'2026-12-25',versao:'202612260212',itens:[
   'Teses e oportunidades > Mapa dos servidores (só o administrador): parte nova Habilitações, com servidores e pensionistas que faleceram, quem ficou com a pensão e os processos que o SAGA acha à noite no Diário de Justiça, para conferir um a um. Manual na versão 3.87.',
+  'Sino: a lista mostra todos os tipos de aviso, com a quantidade certa de cada um; um tipo com muitos avisos não esconde mais os outros. O "OK" marca o grupo inteiro como lido.',
+  'Mais rápido: Painel geral, Clientes por perfil, Para aprovar e a abertura de todas as telas pedem menos dados ao banco.',
   'Letras mais fáceis de ler: conferimos o contraste de cada texto em 42 telas e em todas as cores. A saudação, os links pequenos, os títulos das colunas sobre a foto, os selos de Colaboradores, o dia de hoje na Agenda e "ADVOCACIA" na barra ficaram mais firmes, sem placa atrás.',
   'Manual do SAGA (versão 3.86): partes novas sobre os Pedidos do titular (registrar o pedido, ver onde o SAGA tem dados da pessoa, Não enviar mais e responder) e sobre as perguntas e confirmações na janela do próprio SAGA, com imagens novas.',
   'Os PDFs do sistema também usam as letras guardadas no próprio site: nenhuma tela nem PDF chama mais o Google para buscar letras.',

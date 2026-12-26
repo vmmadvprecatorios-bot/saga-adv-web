@@ -129,7 +129,8 @@
     var res = await Promise.all([
       rpc('agente_entregas_painel', { p_situacao: 'pendentes', p_agente: null, p_busca: null }),
       rpc('agente_entregas_painel', { p_situacao: 'ajuste', p_agente: null, p_busca: null }),
-      rpc('agente_entregas_painel', { p_situacao: 'decididas', p_agente: null, p_busca: null }),
+      /* 25/12/2026 (velocidade, bloco 703): o histórico vem SEM os textos (o caso só mostra título, data e quem decidiu) */
+      rpc('agente_entregas_painel', { p_situacao: 'decididas_leve', p_agente: null, p_busca: null }),
       rpc('agente_recados_painel', { p_agente: null, p_arquivadas: false }),
       rpc('renata_ativa', {}).catch(function(e){ return { error: e }; }),
       /* 19/12 (bloco 639): e-mails que o robô não entendeu */
