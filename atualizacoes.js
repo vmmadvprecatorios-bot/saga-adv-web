@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612260002',itens:[
+  'Manual do SAGA (versão 3.86): partes novas sobre os Pedidos do titular (registrar o pedido, ver onde o SAGA tem dados da pessoa, Não enviar mais e responder) e sobre as perguntas e confirmações na janela do próprio SAGA, com imagens novas.',
   'Menu lateral: recolher e abrir pelo botão ficou mais liso. Os nomes somem e voltam suavemente, os ícones não pulam e a tela desliza junto com o menu, sem trancos.',
   'Editor de PDF: ferramenta nova "PDF ou foto para Word". Suba um ou vários PDFs, fotos ou prints (pode colar com Ctrl+V) e o SAGA monta um Word organizado como o original: parágrafos inteiros, títulos, listas, tabelas e quebras de página.',
   'PDF ou foto para Word: antes de baixar aparece a prévia do texto ao lado de cada página; página lida pela imagem vem com o aviso amarelo e a confiança da leitura. Dá para tirar ou manter o cabeçalho e o rodapé, escolher a letra e baixar também em .txt. Tudo é feito no próprio aparelho.',

@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.85",
+  versao: "3.86",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.86", data: "25/12/2026", mudou: "Administração: partes novas **Pedidos do titular** e **Responder um pedido do titular** (LGPD: registrar o pedido de quem quer saber os próprios dados, corrigir, não ser mais procurado ou apagar; prazo de 15 dias; ver onde o SAGA tem dados da pessoa, PDF, Não enviar mais e encerrar com a resposta). Primeiros passos: as **perguntas e confirmações** abrem na janela do próprio SAGA (botão com o nome da ação, Enter confirma, Esc cancela). Prints novos de Pedidos do titular e da tela de entrada (caixinha Manter conectado no desenho novo)." },
     { versao: "3.85", data: "25/12/2026", mudou: "Editor de PDF: parte nova **PDF ou foto para Word** (subir PDFs, fotos ou prints, prévia ao lado da página original com o aviso de leitura pela imagem, cabeçalho e rodapé, letra e .txt). Print novo." },
     { versao: "3.84", data: "25/12/2026", mudou: "Chat: a **lista de conversas recolhe** numa faixa fina e a **largura se ajusta** arrastando a divisória entre a lista e a conversa." },
     { versao: "3.83", data: "25/12/2026", mudou: "Notas: o **cartão fechado é só para ver** (clicar só abre a nota; as caixinhas não mudam). Fixar, compartilhar, arquivar, apagar, copiar e WhatsApp ficam **dentro da nota aberta**." },
@@ -197,7 +198,8 @@ window.SAGA_MANUAL = {
             "Os números ao lado dos itens do menu (Agenda, Minhas Tarefas, Chat) mostram o que há para hoje ou o que não foi lido.",
             "Se uma tela não conseguir ler os dados (internet caiu, banco demorou), ela mostra **o motivo** e o botão [[Tentar de novo]], em vez de ficar parada em \"Carregando\".",
             "O menu da esquerda **fica no lugar** quando você troca de tela (não volta para o topo). Com o mouse em cima dele, a roda do mouse rola só o menu, sem mexer na página.",
-            "**Botões** (desde 03/12): os botões são **só o nome**, sem caixa (ganham um fundo leve ao passar o mouse). O botão **escolhido** (aba, filtro, visão) fica dentro de uma **pílula fina** na cor do tema. Botão de **perigo** (excluir, reprovar, descartar) fica em vermelho. Alguns prints deste Manual ainda mostram os botões com caixa, do visual anterior: a posição e o nome são os mesmos."
+            "**Botões** (desde 03/12): os botões são **só o nome**, sem caixa (ganham um fundo leve ao passar o mouse). O botão **escolhido** (aba, filtro, visão) fica dentro de uma **pílula fina** na cor do tema. Botão de **perigo** (excluir, reprovar, descartar) fica em vermelho. Alguns prints deste Manual ainda mostram os botões com caixa, do visual anterior: a posição e o nome são os mesmos.",
+            "**Perguntas e confirmações** (desde 25/12): quando o SAGA pede uma confirmação (\"Tirar da lista?\") ou um texto (o nome de uma opção nova, os números para copiar), abre uma **janela do próprio SAGA**, nas cores do seu tema, no computador e no celular. O botão leva o **nome da ação** ([[Tirar da lista]], [[Criar]]), não \"OK\"; **Enter** confirma e **Esc** cancela."
           ],
           img: "topo",
           marcas: ["Abre e fecha o menu da esquerda (no celular, o menu fica escondido aqui).", "Logo do escritório (monograma VMM), na cor do tema.", "Busca: cliente, CPF, processo, telefone, e-mail ou endereço.", "Sino: os seus avisos.", "Saga IA ao lado (Alt+I).", "Ajuda: abre este Manual na parte da tela.", "Cadeado (trava contra voltar sem querer) e olho (modo privacidade: esconde nomes, CPF, números e valores para gravar a tela).", "Tema claro ou escuro.", "Sua foto: menu com perfil, preferências e sair."]
@@ -1933,6 +1935,34 @@ window.SAGA_MANUAL = {
           marcas: ["Estado agora.", "Esperando o senhor (Resolvido em cada item).", "Números: clique para filtrar.", "Busca, área e situação.", "Lista, Quadro e Linha do tempo.", "+ Nova etapa, Registrar sessão e Áreas."],
           atencao: ["Nada se apaga: o que não vai ser feito fica como **Cancelado**, e a área tirada da lista continua no histórico."],
           dicas: ["O Diário de bordo mantém esta aba em dia pelo conector do SAGA (ferramenta painel_desenvolvimento), junto com a página de continuidade."]
+        },
+        { id: "pedidos_titular", titulo: "Pedidos do titular (LGPD)",
+          quando: "Quando alguém pede ao escritório para saber que dados temos sobre ela, corrigir um dado, não ser mais procurada ou apagar os dados (LGPD, art. 18). A resposta tem de sair em até 15 dias. Só o administrador geral vê esta tela.",
+          passos: [
+            "Abra **Administração > Pedidos do titular**.",
+            "No alto, os números: **Abertos**, **Vencem em até 3 dias** (em amarelo), **Prazo vencido** (em vermelho) e **Respondidos ou recusados**. Embaixo, escolha [[Abertos]], [[Encerrados]] ou [[Todos]].",
+            "Cada linha mostra quem pediu (código VMM e CPF com asteriscos), o que pediu, quanto falta para o prazo e a situação. Clique na linha para abrir o pedido (veja a parte seguinte).",
+            "[[+ Novo pedido]]: escreva o **CPF** (ou, sem CPF, o nome completo) e clique em [[Procurar no SAGA]]. Escolha a ficha ou a pessoa da Base única que apareceu (ou **Nenhum destes**).",
+            "Marque **o que a pessoa pediu**, **por onde chegou** e **em que dia chegou** (o prazo de 15 dias conta desse dia), resuma com as palavras dela e clique em [[Registrar o pedido]]."
+          ],
+          img: "pedidos_titular",
+          marcas: ["+ Novo pedido.", "Números: abertos, vencendo, vencidos e encerrados.", "Abertos, Encerrados ou Todos.", "Quanto falta para o prazo (amarelo perto do fim, vermelho vencido)."],
+          atencao: ["Pedido a 3 dias do prazo ou vencido gera um aviso no sino do administrador, uma vez por dia."],
+          dicas: ["Não achou a pessoa no SAGA? Registre o pedido assim mesmo: a resposta é que o escritório não tem dados dela (confira antes pelo nome)."]
+        },
+        { id: "pedidos_titular_pedido", titulo: "Responder um pedido do titular",
+          quando: "Para ver onde o SAGA tem dados da pessoa, marcar que ela não quer mais ser procurada e encerrar o pedido com a resposta.",
+          passos: [
+            "Em **Pedidos do titular**, clique no pedido.",
+            "[[Ver o que o SAGA tem desta pessoa]] mostra **onde** há dados dela: a ficha e os processos (quantos estão em andamento), telefones, endereços, Localização, cartas, a Base única e as linhas do Registro de atividades. São só contagens, sem os dados.",
+            "[[Salvar o relatório em PDF]] guarda esse quadro para montar a resposta à pessoa.",
+            "Se a pessoa pediu para não ser mais procurada, clique em [[Marcar \"Não enviar mais\"]] e confirme: ela deixa de receber cartas, e-mails e informativos do escritório. Ela continua na Base única e nada é apagado.",
+            "Para encerrar, mude a **Situação** para **Respondido** ou **Recusado**, escreva a **resposta dada à pessoa** (o que foi respondido, quando e por onde) e clique em [[Salvar]]. Sem a resposta escrita, o pedido não se encerra.",
+            "Cada mudança fica no **Histórico** do pedido e no Registro de atividades."
+          ],
+          img: "pedidos_titular_pedido",
+          marcas: ["Ver o que o SAGA tem desta pessoa.", "Marcar \"Não enviar mais\".", "Salvar o relatório em PDF.", "Situação do pedido.", "Resposta dada à pessoa (obrigatória para encerrar)."],
+          atencao: ["**Apagar ou anonimizar** ainda não é feito por esta tela: depende da decisão do Dr. Victor sobre o que pode sair. Processo em andamento e documento de processo ficam guardados porque a lei manda; diga isso na resposta à pessoa."]
         },
         { id: "dashboard", titulo: "Painel geral",
           quando: "Para ver, num lugar só, o que está vencendo, o que está atrasado e como está o escritório, e ir direto para a lista certa.",
