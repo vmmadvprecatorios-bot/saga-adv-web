@@ -90,6 +90,10 @@ const ok = (c, t) => { if (!c) falhas++; console.log((c ? 'OK     ' : 'FALHOU ')
     await t.tap('#btnNovaTarefa'); await t.waitForTimeout(1200);
     const j = await t.evaluate(() => { const jan = document.querySelector('[data-saga-janela-ativa]'); if (!jan) return null; return [...jan.querySelectorAll('button')].filter(b => b.offsetParent && /Salvar|Cancelar/.test(b.innerText)).map(b => Math.round(b.getBoundingClientRect().bottom)); });
     ok(j && j.length >= 2 && j.every(y => y <= LIM), 'iPhone 17 Pro Max: Cancelar e Salvar da Nova tarefa acima da barrinha (' + JSON.stringify(j) + ')');
+    // rodada 3: faixa de abas que corre para o lado ganha o esmaecido na ponta (Financeiro)
+    const fi = await pg('financeiro.html'); await fi.waitForTimeout(3500);
+    const fx = await fi.evaluate(() => [...document.querySelectorAll('[data-saga-faixa]')].filter(e => e.classList.contains('saga-faixa-dir')).length);
+    ok(fx >= 1, 'iPhone 17 Pro Max: abas do Financeiro que correm para o lado mostram que há mais (' + fx + ' faixa)');
     // deitado (rodada 2): 956 x 440, entalhe de 62 px dos lados e barrinha de 21 px: desenho do celular, nada sob o entalhe
     const dp = await c.newPage(); await dp.setViewportSize({ width: 956, height: 440 });
     await (await c.newCDPSession(dp)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 21, left: 62, right: 62 } });

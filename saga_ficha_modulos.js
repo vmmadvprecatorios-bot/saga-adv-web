@@ -61,7 +61,7 @@
     '.fm-mini.active .fm-chave{background:color-mix(in srgb,var(--gold) 70%,transparent)}',
     '.fm-mini.active .fm-chave::after{transform:translateX(9px);opacity:1}',
     'html.saga-sem-movimento .fm-chave,html.saga-sem-movimento .fm-chave::after,html.saga-sem-movimento .fm-mini{transition:none}',
-    '@media(max-width:760px){.fm-tit [data-mod-alternar]{min-height:40px}.fm-mini{height:auto;min-height:40px;padding:6px 12px}.fm-acoes{margin-left:0;width:100%;flex-wrap:wrap}.fm-tit{flex-wrap:wrap}}',
+    '@media(max-width:760px){.fm-tit [data-mod-alternar]{min-height:40px}.fm-mini{height:auto;min-height:40px;padding:6px 12px}.fm-acoes{margin-left:0;width:100%;flex-wrap:wrap}.fm-tit{flex-wrap:wrap}.fm-tit .fm-mini[data-mod-blocos] .fm-rot{display:inline}.fm-tit .fm-mini[data-mod-blocos]{width:auto;padding:6px 12px}.fm-tit .fm-longo{display:inline}.fm-tit .fm-curto{display:none}.fm-tit .fm-mini{font-size:12px}}',
     'html.saga-sem-movimento .fm-seta{transition:none}',
     '.coluna-lateral>.fm-tit{grid-column:1/-1}',
     // celular (ficha estreita): as colunas não valem (cartões empilhados); cada módulo recolhe no próprio cartão

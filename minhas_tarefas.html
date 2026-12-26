@@ -1913,6 +1913,19 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
 .tf-mais-btn[aria-expanded="true"] small{display:none}
 html.saga-sem-movimento .tf-mais-seta{transition:none}
 .tf-mais[hidden]{display:none}
+/* CELULAR (26/12/2026, iPhone 17 Pro Max, rodada 3): no cartão, botões com 40 px de toque (a área a mais é invisível, o
+   desenho não muda de tamanho) e letras de no mínimo 11 px */
+@media (max-width:760px){
+  .card-tarefa .btn-status-tarefa{height:28px;font-size:11px!important;position:relative}
+  .card-tarefa .btn-status-tarefa::after{content:"";position:absolute;inset:-6px -2px}
+  .btn-menu-coluna{width:32px;height:32px;position:relative}
+  .btn-menu-coluna::after{content:"";position:absolute;inset:-4px}
+  .checkbox-conclusao-card{width:22px;height:22px}
+  .card-tarefa .meta-processo-card,.card-tarefa .situacao-prazo,.card-tarefa .prazo-data-neutra{font-size:11px}
+  .card-tarefa .num-cnj{font-size:11.5px}
+  .card-tarefa .saga-trib-uf,.card-tarefa .selo-pedido-claude,.card-tarefa .badge-prioridade-pill{font-size:10.5px}
+  .badge-resumo-atrasadas{font-size:11px}
+}
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=500393717352">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */

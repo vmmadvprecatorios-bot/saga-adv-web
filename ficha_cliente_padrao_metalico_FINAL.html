@@ -511,6 +511,19 @@ span.ps-origem-btn{cursor:default}
 /* Polimento, rodada 2 (25/12): celular: aviso de sem processo na largura toda, contatos com toque de 40 px e Voltar com a letra firme */
 @media(max-width:760px){.process-tabs:has(.process-vazio){flex-wrap:wrap}.process-tabs .process-vazio{flex:1 1 100%;text-align:center;padding:9px 12px}
 .cc-cab{min-height:40px}.cc-grupo:not(.cc-fechado) .cc-cab{margin-bottom:0}html body .back-button:not(#_a):not(#_b):not(#_c){color:var(--text)!important;font-size:13px}}
+/* CELULAR (26/12/2026, iPhone 17 Pro Max, rodada 3): o nome do cliente usa a largura toda (antes ficava espremido em 4 linhas
+   ao lado de Editar, Excluir e do selo do telefone, que agora descem para a linha de baixo) e os dois botões ganham 40 px de toque */
+@media (max-width:760px){
+  .ficha-titulo-bloco{flex-wrap:wrap;row-gap:6px}
+  .ficha-titulo-bloco>.ficha-titulo{flex:1 1 calc(100% - 62px);min-width:0}
+  .ficha-titulo-bloco>#btnEditarCliente{margin-left:62px}
+  .ficha-titulo-bloco>.btn-tel-icon{width:40px;height:40px;border-radius:10px}
+  .ficha-titulo-bloco>.btn-tel-icon svg{width:15px;height:15px}
+  .ficha-titulo-bloco>#clienteTelChip{align-self:center}
+  .chip-tel-header{font-size:10.5px}
+  .cc-barra-tit,.client-contact-label,.client-contact-label .cc-conta{font-size:10px}
+  .client-contact-value{font-size:11px}
+}
 </style>
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="saga_ui.js?v=654507553358"></script>

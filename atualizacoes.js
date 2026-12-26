@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-26',versao:'202612261706',itens:[
+  'No celular: o nome do cliente na ficha usa a largura toda, os botões do Painel lateral da ficha mostram o nome ("Abrir tudo", "Recolher tudo", "Um de cada vez"), os cartões de Minhas Tarefas têm botões maiores e letras mais legíveis, e as faixas de abas que correm para o lado mostram na ponta que há mais opções.',
   'Com o celular deitado, o SAGA passa a usar o mesmo desenho do celular em pé: o menu fica escondido e abre pelo botão, a barra de cima fica compacta e nada fica embaixo do entalhe da câmera.',
   'No SAGA instalado como aplicativo no iPhone, a caixa de mensagem do Chat e os botões Cancelar e Salvar das janelas (Nova tarefa, Novo compromisso, Marcar atendimento) não ficam mais embaixo da barrinha de baixo da tela.',
   'No Chat pelo celular, a caixa de mensagem fica logo acima do teclado, a conversa continua na última mensagem, os avisos aparecem no alto (sem cobrir o que se escreve) e os botões ficaram maiores para o toque.',

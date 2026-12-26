@@ -1413,3 +1413,18 @@ html body:has(#topbarSaga) :is(.toast-wrap,.sr-toast-wrap,.toast-container,.and-
   html body #sidebarSaga{padding-left:env(safe-area-inset-left,0px)!important;width:calc(min(290px,84vw) + env(safe-area-inset-left,0px))!important}
   html body #overlay{left:calc(min(290px,84vw) + env(safe-area-inset-left,0px))!important}
 }
+
+/* CELULAR, rodada 3 (26/12/2026, iPhone 17 Pro Max) */
+@media (max-width:760px),(pointer:coarse) and (max-height:500px){
+  /* faixa que corre para o lado: esmaecido na ponta onde há mais opções (saga_ui.js, bloco "FAIXAS QUE CORREM PARA O LADO") */
+  [data-saga-faixa].saga-faixa-dir{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  [data-saga-faixa].saga-faixa-esq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+  [data-saga-faixa].saga-faixa-esq.saga-faixa-dir{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+  /* botão do tribunal ao lado do número do processo: 40 px de toque (a área a mais é invisível) */
+  .saga-trib{position:relative}
+  .saga-trib::after{content:"";position:absolute;inset:-9px}
+  /* Cartas: o texto do alto ocupa a linha inteira e os botões descem (antes o texto ficava numa coluna estreita ao lado) */
+  .cl-topo>p{flex:1 1 100%!important;min-width:0!important}
+  /* Agenda: nomes dos dias da semana no mês (eram 9 px) */
+  .dia-semana-label{font-size:10.5px}
+}

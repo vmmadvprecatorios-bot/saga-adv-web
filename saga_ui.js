@@ -4177,3 +4177,35 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   window.addEventListener('orientationchange',function(){setTimeout(function(){medir();teclado();},250);});
   if(vv){vv.addEventListener('resize',teclado);}
 })();
+
+/* ===== FAIXAS QUE CORREM PARA O LADO (26/12/2026, celular, rodada 3; panorama do iPhone: "abas cortadas na direita sem sinal de que há mais") =====
+   No celular, toda faixa baixa (abas, filtros, botões em linha) que rola para o lado ganha data-saga-faixa e um esmaecido na
+   ponta onde ainda há opções (classes saga-faixa-dir / saga-faixa-esq; desenho no saga_tema.css). Não muda tamanho nem lugar. */
+(function(){
+  if(window.__sagaFaixas)return;window.__sagaFaixas=1;
+  var marcadas=[];
+  function estado(el){
+    var max=el.scrollWidth-el.clientWidth;
+    if(max<=4){el.classList.remove('saga-faixa-dir','saga-faixa-esq');return;}
+    el.classList.toggle('saga-faixa-esq',el.scrollLeft>4);
+    el.classList.toggle('saga-faixa-dir',el.scrollLeft<max-4);
+  }
+  function procurar(){
+    if(!(window.sagaCelular&&sagaCelular())||!document.body)return;
+    var todos=document.body.querySelectorAll('div,nav,ul,section,header');
+    for(var i=0;i<todos.length;i++){var el=todos[i];
+      if(el.hasAttribute('data-saga-faixa')){estado(el);continue;}
+      if(el.clientHeight<20||el.clientHeight>110||el.scrollWidth<=el.clientWidth+4)continue;
+      if(el.closest('#sidebarSaga,#topbarSaga,table,.tabela-wrap,.sp-tabela-wrap,[data-saga-sem-faixa]'))continue;
+      var cs=getComputedStyle(el);if(!/(auto|scroll)/.test(cs.overflowX))continue;
+      el.setAttribute('data-saga-faixa','');marcadas.push(el);
+      el.addEventListener('scroll',function(){estado(this);},{passive:true});
+      estado(el);
+    }
+  }
+  var t=null;function depois(ms){clearTimeout(t);t=setTimeout(procurar,ms||400);}
+  function iniciar(){depois(1200);setTimeout(procurar,4000);
+    document.addEventListener('click',function(){depois(500);},true);
+    window.addEventListener('resize',function(){depois(300);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+})();
