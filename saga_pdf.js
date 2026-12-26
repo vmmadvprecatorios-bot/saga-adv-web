@@ -75,7 +75,7 @@ window.SagaPdf=(function(){
       '@bottom-left{content:"'+m.nome.replace(/"/g,'')+' · SAGA ADV";font-family:Arial,sans-serif;font-size:7pt;color:#9aa0aa}'+
       '@bottom-right{content:"Página " counter(page) " de " counter(pages);font-family:Arial,sans-serif;font-size:7pt;color:#9aa0aa}}';
     var html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(o.arquivo||o.titulo||'SAGA')+'</title>'+
-      '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'+
+      '<link href="'+esc(new URL('vendor/fontes-google/fontes.css',document.baseURI).href)+'" rel="stylesheet">'+
       '<style>'+pagina+CSS+(o.css||'')+'</style></head><body>'+
       (o.cru?paginas.join(''):paginas.map(function(p){return '<section class="pagina">'+cabecalho(o)+p+'</section>';}).join(''))+'</body></html>';
     var ifr=document.createElement('iframe');
