@@ -185,6 +185,7 @@ const moduleList = [
   {key:'sugestoes',    name:'Sugestões de melhoria',  short:'SM'},
   {key:'conector_claude',name:'SAGA no Claude',        short:'IA'},
   {key:'whatsapp_equipe',name:'WhatsApp da equipe',   short:'WA'},
+  {key:'site_contatos',name:'Contatos do site',     short:'CS'},
   {key:'financeiro',   name:'Financeiro',             short:'FI'},
   {key:'colaboradores',name:'Colaboradores',          short:'CO'},
   {key:'configuracoes',name:'Configurações',          short:'CF'}
@@ -263,6 +264,15 @@ const NIVEL_ACTIONS = {
     comentar:   [['whatsapp_equipe','visualizar']],
     editar:     [['whatsapp_equipe','visualizar'],['whatsapp_equipe','organizar']],
     admin_total:[['whatsapp_equipe','visualizar'],['whatsapp_equipe','organizar'],['whatsapp_equipe','gerenciar']]
+  },
+  // Contatos do site (blocos 709 a 711, 26/12/2026): Visualizar = vê a aba "Contatos do site" do Marketing e a ficha de cada
+  // contato (com a mensagem); Editar = também muda situação e responsável, liga à ficha, cria cliente e marca "Não enviar mais";
+  // Admin total = também escolhe quem recebe o aviso e gera a chave do site (apagar a pedido da pessoa continua só do administrador).
+  site_contatos: {
+    visualizar: [['site_contatos','visualizar']],
+    comentar:   [['site_contatos','visualizar']],
+    editar:     [['site_contatos','visualizar'],['site_contatos','organizar']],
+    admin_total:[['site_contatos','visualizar'],['site_contatos','organizar'],['site_contatos','gerenciar']]
   },
   conector_claude: {
     visualizar: [['conector_claude','usar']],
