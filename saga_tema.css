@@ -1378,3 +1378,6 @@ body[data-theme="light"] .celula-dia.hoje .numero-dia{color:var(--t-letra-botao,
 /* "ADVOCACIA" na barra de cima: cores em que o destaque ficava perto do fundo da barra */
 html:is([data-cor="ambar"],[data-cor="vidro-aurora"],[data-cor="vidro-rosa"],[data-cor="natal"],[data-cor="vidro-natal"],[data-cor="vidro-rubi"],[data-cor="carmim"],[data-cor="vidro-carmim"],[data-cor="vidro-bordo"],[data-cor="marsala"],[data-cor="vidro-marsala"],[data-cor="vidro-rosaantigo"],[data-cor="lavanda"],[data-cor="vidro-lavanda"],[data-cor="vidro-ameixa"]):not(.saga-metal) body[data-theme="light"] #topbarSaga .brand-name b{filter:brightness(1.32)}
 html:is([data-cor="rosa"],[data-cor="vidro-novembro"]):not(.saga-metal) body[data-theme="dark"] #topbarSaga .brand-name b{filter:brightness(.84)}
+/* CONTRASTE, etapa 11 (26/12/2026): número do índice do Manual no escuro (3,5 para 1 no Azul) fica com o destaque claro */
+body:not([data-theme="light"]) .mn-indice .mn-ind-n{color:var(--gold-light,var(--gold))}
+body:not([data-theme="light"]) .mn-indice a.atual .mn-ind-n{color:var(--panel-solid)}
