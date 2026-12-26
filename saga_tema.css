@@ -281,7 +281,7 @@ html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-item .nav-ico
 html[data-cor="grafite"] body[data-theme="light"] #sidebarSaga .nav-item .nav-icon,html[data-cor="grafite"] body[data-theme="light"] #sidebarSaga .nav-item svg{color:#4A4A4A!important}
 html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-item:hover{background:rgba(255,255,255,.05)!important;}
 html[data-cor="grafite"] body[data-theme="light"] #sidebarSaga .nav-item:hover{background:rgba(26,26,26,.05)!important;}
-html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-secao,html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-section{color:#7A7A7A!important}
+html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-secao,html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-section{color:#8C8C8C!important}
 html[data-cor="grafite"] body[data-theme="light"] #sidebarSaga .nav-secao,html[data-cor="grafite"] body[data-theme="light"] #sidebarSaga .nav-section{color:#6B6B6B!important}
 html[data-cor="grafite"] body #sidebarSaga .nav-item.ativo,html[data-cor="grafite"] body #sidebarSaga .nav-item.active{border-left-color:var(--champ)!important;background:color-mix(in srgb,var(--champ) 13%,transparent)!important}
 html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-item.ativo,html[data-cor="grafite"] body[data-theme="dark"] #sidebarSaga .nav-item.active{color:#FFFFFF!important}
@@ -1353,3 +1353,28 @@ html body #topbarSaga .avatar-pop-foto:not(#_a):not(#_b){background:color-mix(in
 .saga-aviso-canto.erro{border-left-color:var(--danger)}
 @keyframes sagaAvisoEntra{from{opacity:0;transform:translateY(8px)}}
 html.saga-sem-movimento .saga-aviso-canto{animation:none}
+
+/* ===== CONTRASTE (26/12/2026, auditoria de LGPD e acessibilidade, etapa 9; Dr. Victor: "decida o que for melhor") =====
+   Medido por ferramentas/auditar_contraste.js no desenho de verdade (42 telas nos visuais do escritório e o Painel geral em
+   todas as cores): texto comum >= 4,5, texto grande >= 3. Regra de 11/12: a letra fica mais firme, nunca placa atrás. */
+/* nome na saudação ("Olá, Victor"): no claro a cor de destaque clara não se lia */
+body[data-theme="light"] .contagem strong{color:var(--text)!important;font-weight:600}
+body[data-theme="light"] .pg-cartao h3 a{color:color-mix(in srgb,var(--gold) 70%,var(--text))!important}
+/* links pequenos com a cor de destaque no escuro (Painel geral "Ponto ↗", Minhas Tarefas, Modelos) */
+body[data-theme="dark"] :is(.pg-cartao h3 a,.subtitulo-pagina strong,.btn-add-coluna-nova,.tb-sec h2,.tb-caminho button){color:var(--gold-light)!important}
+body[data-theme="dark"] .pg-cartao h3 a{font-weight:600}
+html[data-cor^="vidro"][data-vidro-fundo="imagem"] body[data-theme="dark"] :is(.pg-cartao h3 a,.subtitulo-pagina strong,.btn-add-coluna-nova,.tb-sec h2,.tb-caminho button){color:color-mix(in srgb,var(--gold-light) 70%,var(--text))!important}
+/* etiqueta da ficha (situação vital) no escuro */
+body[data-theme="dark"] .ficha-mini-tag:not(.pf){color:color-mix(in srgb,var(--gold-light) 72%,var(--text))}
+/* Pedidos de busca: título das colunas e "Nenhum pedido" no Vidro com foto */
+html[data-cor^="vidro"] body[data-theme="dark"] :is(.coluna-cab,.coluna-vazia){color:color-mix(in srgb,var(--muted) 55%,var(--text))}
+/* grupos do menu lateral no Vidro escuro com foto */
+html[data-cor^="vidro"][data-vidro-fundo="imagem"] body[data-theme="dark"] #sidebarSaga :is(.nav-section,.nav-secao){color:color-mix(in srgb,var(--muted) 68%,var(--text))!important}
+/* selos pequenos coloridos no claro (Colaboradores): a letra puxa para o texto */
+body[data-theme="light"] :is(.protected-badge,.status-afastado,.profile-socio_admin){color:color-mix(in srgb,var(--warning) 58%,var(--text))}
+body[data-theme="light"] :is(.status-ativo,.profile-estagiario){color:color-mix(in srgb,var(--success) 58%,var(--text))}
+/* dia de hoje na Agenda (claro): número claro sobre o destaque escuro */
+body[data-theme="light"] .celula-dia.hoje .numero-dia{color:var(--t-letra-botao,#fff)}
+/* "ADVOCACIA" na barra de cima: cores em que o destaque ficava perto do fundo da barra */
+html:is([data-cor="ambar"],[data-cor="vidro-aurora"],[data-cor="vidro-rosa"],[data-cor="natal"],[data-cor="vidro-natal"],[data-cor="vidro-rubi"],[data-cor="carmim"],[data-cor="vidro-carmim"],[data-cor="vidro-bordo"],[data-cor="marsala"],[data-cor="vidro-marsala"],[data-cor="vidro-rosaantigo"],[data-cor="lavanda"],[data-cor="vidro-lavanda"],[data-cor="vidro-ameixa"]):not(.saga-metal) body[data-theme="light"] #topbarSaga .brand-name b{filter:brightness(1.32)}
+html:is([data-cor="rosa"],[data-cor="vidro-novembro"]):not(.saga-metal) body[data-theme="dark"] #topbarSaga .brand-name b{filter:brightness(.84)}
