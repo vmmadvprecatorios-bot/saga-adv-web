@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612260041',itens:[
+  'Letras mais fáceis de ler: conferimos o contraste de cada texto em 42 telas e em todas as cores. A saudação, os links pequenos, os títulos das colunas sobre a foto, os selos de Colaboradores, o dia de hoje na Agenda e "ADVOCACIA" na barra ficaram mais firmes, sem placa atrás.',
   'Manual do SAGA (versão 3.86): partes novas sobre os Pedidos do titular (registrar o pedido, ver onde o SAGA tem dados da pessoa, Não enviar mais e responder) e sobre as perguntas e confirmações na janela do próprio SAGA, com imagens novas.',
   'Os PDFs do sistema também usam as letras guardadas no próprio site: nenhuma tela nem PDF chama mais o Google para buscar letras.',
   'Menu lateral: recolher e abrir pelo botão ficou mais liso. Os nomes somem e voltam suavemente, os ícones não pulam e a tela desliza junto com o menu, sem trancos.',
