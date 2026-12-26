@@ -2707,7 +2707,17 @@ async function carregarDadosTarefas(){
   if(eu.error || !eu.data){ return falhaTarefas('Não foi possível identificar sua conta', eu.error || 'A conta não apareceu na consulta. Entre no SAGA novamente'); }
   usuarioLogadoId = eu.data.id;
   isAdmin = !!eu.data.eh_administrador;
-  if(!isAdmin){ try{ var gt = await _sb.rpc('gerencio_todas_tarefas'); gerenciaTodasTarefas = gt.data === true; }catch(e){ gerenciaTodasTarefas = false; } }
+  // Velocidade, etapa 2 (25/12/2026): os pedidos que não dependem um do outro saem JUNTOS (antes eram 9 esperas em fila);
+  // as respostas são tratadas na mesma ordem de sempre. Promise.resolve: cada pedido é feito uma vez só.
+  var junto = function(p){ var r = Promise.resolve(p); r.catch(function(){}); return r; };
+  var pUsuarios = junto(_sb.from('usuarios').select('id,nome_completo,ativo,auth_user_id').order('nome_completo'));
+  var pPodemVer = junto(_sb.rpc('usuarios_que_veem_tarefas'));
+  var pColunas = junto(_sb.from('tarefas_colunas').select('id,nome,ordem').order('ordem').order('criado_em'));
+  var pTarefas = junto(_sb.from('tarefas').select(SELECT_TAREFA).order('ordem_kanban').order('criado_em'));
+  var pImpulso = etiquetaImpulsoId === undefined ? junto(_sb.rpc('tarefa_etiqueta_impulso_id')) : null;
+  var pGerencia = isAdmin ? null : junto(_sb.rpc('gerencio_todas_tarefas'));
+  if(!tarefasLidas) pedidoStatusTarefa = junto(pedirStatusTarefa());
+  if(!isAdmin){ try{ var gt = await pGerencia; gerenciaTodasTarefas = gt.data === true; }catch(e){ gerenciaTodasTarefas = false; } }
   if(isAdmin){ podeVerFichaTarefas = podeVerIntimacoesTarefas = true; }
   else { try{ var pv = await Promise.all([
       (window.sagaPermissaoRpc?window.sagaPermissaoRpc(_sb,{p_usuario_id:usuarioLogadoId,p_modulo:'processos',p_acao:'visualizar'}):_sb.rpc('verificar_permissao',{p_usuario_id:usuarioLogadoId,p_modulo:'processos',p_acao:'visualizar'})),
@@ -2720,19 +2730,20 @@ async function carregarDadosTarefas(){
       if(atual) estadoModalTarefa.corEtiqueta = atual.cor;
       atualizarListasDeFiltro(); aplicarFiltrosERenderizar();
     }});
-  await catalogoEtiquetas.carregar();
+  var pEtiquetas = junto(catalogoEtiquetas.carregar());
   // 20/11 (Dr. Victor; bloco 281): "Dar impulso processual" é ETIQUETA (marca acao 'impulso'; vale mesmo renomeada)
-  if(etiquetaImpulsoId === undefined){ try{ var ri = await _sb.rpc('tarefa_etiqueta_impulso_id'); if(ri.error) throw ri.error; etiquetaImpulsoId = ri.data || null; }
+  if(etiquetaImpulsoId === undefined){ try{ var ri = await pImpulso; if(ri.error) throw ri.error; etiquetaImpulsoId = ri.data || null; }
     catch(e){ etiquetaImpulsoId = null; mostrarToast('Não foi possível carregar a etiqueta "Dar impulso processual". Atualize a tela para tentar novamente. ' + escaparHtml(String((window.sagaErroBanco?window.sagaErroBanco(e):(e&&e.message)) || 'O sistema não informou o motivo')) + '. Até lá, as tarefas de impulso são reconhecidas pelo título.', 'erro'); } }
+  await pEtiquetas;
   if(!menuEtiquetaTarefa) menuEtiquetaTarefa = catalogoEtiquetas.montar(document.getElementById('campoEtiquetaTarefa'), {
     valor:function(){ return catalogoEtiquetas.porId(estadoModalTarefa.etiquetaId); },
     podeEditar:function(){ return !estadoModalTarefa.somenteLeitura; },
     escolher:function(e){ estadoModalTarefa.etiquetaId=e?e.id:null; estadoModalTarefa.corEtiqueta=e?e.cor:''; }
   });
 
-  var us = await _sb.from('usuarios').select('id,nome_completo,ativo,auth_user_id').order('nome_completo');
+  var us = await pUsuarios;
   // T72: compartilhar so com quem tem permissao de ver tarefas (o banco tambem confere)
-  var podemVer = await _sb.rpc('usuarios_que_veem_tarefas');
+  var podemVer = await pPodemVer;
   idsQueVeemTarefas = podemVer.error ? null : (podemVer.data || []).map(function(x){ return typeof x === 'string' ? x : (x && x.usuarios_que_veem_tarefas); });
   nomesUsuarios = {}; (us.data || []).forEach(function(u){ nomesUsuarios[u.id] = u.nome_completo; });
   // So quem ja tem conta (pre-cadastros aguardando convite ficam de fora)
@@ -2742,14 +2753,13 @@ async function carregarDadosTarefas(){
   var meuCadastro = getColaborador(usuarioLogadoId);
   if(meuCadastro) meuCadastro.permissaoGerenciarColunas = isAdmin;
 
-  var cols = await _sb.from('tarefas_colunas').select('id,nome,ordem').order('ordem').order('criado_em');
+  var cols = await pColunas;
   if(cols.error){ return falhaTarefas('Não foi possível ler as colunas das tarefas', cols.error); }
   dadosColunas = (cols.data || []).map(function(c){ return { id:c.id, nome:c.nome }; });
 
-  var q = _sb.from('tarefas').select(SELECT_TAREFA).order('ordem_kanban').order('criado_em');
   // O banco ja entrega so o que a pessoa pode ver: as dela (criou ou e responsavel) e as compartilhadas com ela.
   // O administrador recebe todas.
-  var ts = await q;
+  var ts = await pTarefas;
   if(ts.error){ return falhaTarefas('Não foi possível ler as tarefas', ts.error); }
   window.SAGA_TASKS = (ts.data || []).map(tarefaDoBanco);
   tarefasLidas = true; sagaSituacao.limpar(areaTarefas().parentNode);
@@ -4023,9 +4033,11 @@ function statusTarefaDe(chave){ return STATUS_TAREFA.filter(function(x){ return 
 function statusTarefaAtivos(atual){ return STATUS_TAREFA.filter(function(x){ return x.ativo || x.chave === atual; }).sort(function(a,b){ return a.ordem - b.ordem; }); }
 function rotuloStatusTarefa(t){ var st = statusTarefaDe(t.status); return st ? st.nome : (t.status === 'concluida' ? 'Concluída' : t.status === 'em_andamento' ? 'Em andamento' : 'Nova'); }
 function corStatusTarefa(chave){ var st = statusTarefaDe(chave); return st ? st.cor : '#8b93a8'; }
+var pedidoStatusTarefa = null;
+function pedirStatusTarefa(){ return Promise.all([ _sb.from('tarefas_status').select('chave,nome,cor,ordem,ativo,base').order('ordem'), _sb.rpc('pode_gerenciar_status_tarefa') ]); }
 async function carregarStatusTarefa(){
   try{
-    var r = await Promise.all([ _sb.from('tarefas_status').select('chave,nome,cor,ordem,ativo,base').order('ordem'), _sb.rpc('pode_gerenciar_status_tarefa') ]);
+    var r = await (pedidoStatusTarefa || pedirStatusTarefa()); pedidoStatusTarefa = null;
     if(!r[0].error && r[0].data && r[0].data.length) STATUS_TAREFA = r[0].data;
     podeGerenciarStatusTarefa = !r[1].error && r[1].data === true;
   }catch(e){}

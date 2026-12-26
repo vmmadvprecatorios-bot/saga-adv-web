@@ -893,7 +893,7 @@ async function inicializar() {
     var session = r.data && r.data.session;
     if (!session) { window.location.href = 'login_padrao_metalico.html'; return; }
 
-    var pr = await _sb.from('usuarios').select('id, nome_completo')
+    var pr = (window.sagaPerfilRpc && await window.sagaPerfilRpc(session.user.id)) || await _sb.from('usuarios').select('id, nome_completo')
       .eq('auth_user_id', session.user.id).single();
     if (pr.error || !pr.data) { window.location.href = 'login_padrao_metalico.html'; return; }
 
@@ -902,15 +902,22 @@ async function inicializar() {
 
     document.getElementById('nomeUsuarioHeader').textContent   = (window.sagaNomeExibicao?window.sagaNomeExibicao(meuNome):meuNome.split(' ')[0]);
 
-    await carregarPreferencias();
-    var pessoas = await _sb.from('usuarios').select('id,nome_completo,cargo_titulo');
+    // Velocidade, etapa 2 (25/12/2026): o que não depende um do outro sai JUNTO (antes, um esperava o outro);
+    // o perfil e as permissões já vieram na abertura da tela (saga_inicio)
+    var iniAg = await Promise.all([
+      carregarPreferencias(),
+      _sb.from('usuarios').select('id,nome_completo,cargo_titulo'),
+      Promise.resolve(_sb.from('usuarios_papeis').select('usuario_id, papel:papeis(nome)')).catch(function() { return {}; }),
+      Promise.resolve(window.sagaPode ? window.sagaPode('compromissos.editar_escritorio') : false).catch(function() { return false; })
+    ]);
+    var pessoas = iniAg[1];
     (pessoas.data || []).forEach(function(u) { nomesRoscasAgenda.set(u.id,u.nome_completo); });
     nomesRoscasAgenda.set(meuPerfilId,meuNome);
     // quem tem "editar eventos do escritório" (Jurídico; o administrador tem todas)
-    try { var pm = await _sb.rpc('minhas_permissoes'); podeEditarEscritorio = !pm.error && Array.isArray(pm.data) && pm.data.indexOf('compromissos.editar_escritorio') >= 0; } catch(e) {}
+    podeEditarEscritorio = iniAg[3] === true;
     // perfil de cada colaborador (Jurídico, Captação...), para o filtro da agenda do escritório
     try {
-      var up = await _sb.from('usuarios_papeis').select('usuario_id, papel:papeis(nome)');
+      var up = iniAg[2];
       (up.data || []).forEach(function(r) {
         var n = r.papel && r.papel.nome; if (!n) return;
         // 14/12/2026 (Dr. Victor): login de agente com cargo escrito aparece no perfil Jurídico (o perfil de verdade não muda)
@@ -1040,9 +1047,21 @@ async function carregarEventos(transicao) {
       } else q = q.or('criado_por_id.eq.' + meuPerfilId + ',responsavel_id.eq.' + meuPerfilId);
       return q;
     };
+    /* 02/12 (Dr. Victor pelo Diário): na agenda do escritório entram os PRAZOS das tarefas de intimação (para todos verem;
+       bloco 516b, agenda_prazos_intimacoes). É a própria tarefa: clicar abre a tarefa; quem não pode mexer vê só leitura.
+       As tarefas são pedidas JUNTO com os compromissos (velocidade, etapa 2). */
+    var pedirTarefas = function() {
+      return escopoAgenda === 'escritorio' ? prazosIntimacoesEscritorio(inicio, fim) : _sb.from('tarefas')
+        .select('id, titulo, tipo, data_prazo, responsavel_id, concluida')
+        .eq('responsavel_id', meuPerfilId)
+        .eq('concluida', false)
+        .gte('data_prazo', iso(inicio))
+        .lte('data_prazo', iso(fim));
+    };
     var rsComp = await Promise.all([
       baseComp().eq('repete', 'nao').gte('data_hora_inicio', inicio.toISOString()).lte('data_hora_inicio', fim.toISOString()).order('data_hora_inicio'),
-      baseComp().neq('repete', 'nao').lte('data_hora_inicio', fim.toISOString())
+      baseComp().neq('repete', 'nao').lte('data_hora_inicio', fim.toISOString()),
+      pedirTarefas()
     ]);
     var rComp = rsComp[0];
     if (rComp.error) throw rComp.error;
@@ -1053,15 +1072,7 @@ async function carregarEventos(transicao) {
     if (escopoAgenda === 'escritorio' && filtroPerfilAg)
       novosCompromissos = novosCompromissos.filter(function(c) { return perfisDoEventoAg(c).indexOf(filtroPerfilAg) >= 0; });
 
-    /* 02/12 (Dr. Victor pelo Diário): na agenda do escritório entram os PRAZOS das tarefas de intimação (para todos verem;
-       bloco 516b, agenda_prazos_intimacoes). É a própria tarefa: clicar abre a tarefa; quem não pode mexer vê só leitura. */
-    var rTar = escopoAgenda === 'escritorio' ? await prazosIntimacoesEscritorio(inicio, fim) : await _sb.from('tarefas')
-      .select('id, titulo, tipo, data_prazo, responsavel_id, concluida')
-      .eq('responsavel_id', meuPerfilId)
-      .eq('concluida', false)
-      .gte('data_prazo', iso(inicio))
-      .lte('data_prazo', iso(fim));
-
+    var rTar = rsComp[2];
     if (rTar.error) throw rTar.error;
     if (versao !== versaoCarregamentoCalendario) return;
     compromissosTodos = novosCompromissos;
@@ -2477,8 +2488,8 @@ atualizarPeriodoTexto();
   var tentativas = 0, espera = setInterval(async function(){
     if (meuPerfilId) {
       clearInterval(espera);
-      var r = await _sb.rpc('agenda_sou_atendente'), ra = await _sb.rpc('eh_admin_sistema');
-      souAtendente = r.data === true || ra.data === true;
+      var ra = await Promise.all([_sb.rpc('agenda_sou_atendente'), window.sagaPerfil ? window.sagaPerfil() : null]);
+      souAtendente = ra[0].data === true || !!(ra[1] && ra[1].eh_administrador);
       if (souAtendente) $('btnMeusHorarios').style.display = '';
     } else if (++tentativas > 80) clearInterval(espera);
   }, 250);
