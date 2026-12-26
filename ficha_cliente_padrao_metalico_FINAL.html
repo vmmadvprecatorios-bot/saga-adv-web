@@ -4674,7 +4674,9 @@ function etiquetasPerfil(row){
   if(pf.cargo||pf.profissao)t.push(cap(pf.cargo||pf.profissao));
   const idade=pfIdade(pf.data_nascimento);if(idade!=null)t.push(idade+' anos');
   const ing=pfAno(pf.data_ingresso);if(ing)t.push('Ingresso '+ing);
-  const apo=pfAno(pf.data_aposentadoria);if(apo)t.push('Aposentadoria '+apo);
+  const apo=pfAno(pf.data_aposentadoria);if(apo)t.push('Aposentadoria '+(/^\d{2}\/\d{2}\/\d{4}$/.test(pfDataBr(pf.data_aposentadoria))?pfDataBr(pf.data_aposentadoria):apo));
+  // 26/12 (bloco 706): início da pensão no Portal indica a data do falecimento, quando a ficha não tem a data
+  if(pf.falecimento_portal&&!(row&&row.data_falecimento))t.push('Portal: deixou pensão em '+pfDataBr(pf.falecimento_portal));
   return t;
 }
 
