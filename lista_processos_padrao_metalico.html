@@ -1265,10 +1265,12 @@ async function carregarOpcoesFiltros(){
     if(state.filtroTese)state.filtroTese=catalogoTeses.tese(state.filtroTese.id)||state.filtroTese;
     if(state.processos.length&&!state.loading){if(state.view==='lista')renderLista();else renderKanban();}
   }});
-  await catalogoTeses.carregar();state.teses=catalogoTeses.todasTeses();
-  var s=await _sb.from('status_funil').select('id,nome,cor,fase,ordem,etapa').eq('ativo',true).order('ordem');state.statusList=s.data||[];
-  var u=await _sb.from('usuarios').select('id,nome_completo').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo');state.responsaveis=u.data||[];
-  if(window.sagaEquipe){try{await window.sagaEquipe();}catch(e){}}
+  // Velocidade, etapa 2 (25/12/2026): áreas e teses, etapas e equipe saem JUNTAS (antes, uma esperava a outra)
+  var j=await Promise.all([catalogoTeses.carregar(),
+    _sb.from('status_funil').select('id,nome,cor,fase,ordem,etapa').eq('ativo',true).order('ordem'),
+    _sb.from('usuarios').select('id,nome_completo').eq('ativo',true).not('auth_user_id','is',null).order('nome_completo'),
+    window.sagaEquipe?Promise.resolve(window.sagaEquipe()).catch(function(){}):null]);
+  state.teses=catalogoTeses.todasTeses();state.statusList=j[1].data||[];state.responsaveis=j[2].data||[];
   renderDropdownsTeses();renderDropdownsStatus();renderDropdownsResponsavel();
 }
 
@@ -2495,6 +2497,7 @@ async function init(){
   state.podeGerenciarColunas=await verificarPermissao('status_funil','gerenciar');
   var btnCat=document.getElementById('btnGerenciarCatalogos');
   if(btnCat)btnCat.style.display=podeGerenciarCatalogos?'flex':'none';
+  if(window.SagaPlanilha&&SagaPlanilha.adiantar)SagaPlanilha.adiantar(); // as colunas e menus são pedidos junto com os filtros
   await carregarOpcoesFiltros();
   try{await SagaPlanilha.iniciar();}catch(e){console.warn(e);}
   await restaurarPreferencias();

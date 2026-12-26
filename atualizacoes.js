@@ -12,7 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-26',versao:'202612260246',itens:[
-  'Minhas Tarefas, Agenda, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
+  'Minhas Tarefas, Agenda, Jurídico, Captação, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
 ]},
 {d:'2026-12-25',versao:'202612260229',itens:[
   'Teses e oportunidades > Mapa dos servidores (só o administrador): parte nova Habilitações, com servidores e pensionistas que faleceram, quem ficou com a pensão e os processos que o SAGA acha à noite no Diário de Justiça, para conferir um a um. Manual na versão 3.87.',
