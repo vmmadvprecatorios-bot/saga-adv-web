@@ -1983,6 +1983,8 @@
   };
   try{
     var sc=document.currentScript,m=sc&&/^\d{12}$/.exec(sc.getAttribute('data-versao')||'');
+    // tela guardada pelo navegador de antes de 26/12 (sem a marca): vale a data e hora do ?v= de então
+    if(sc&&!m&&!sc.hasAttribute('data-versao'))m=/20\d{10}$/.exec((/[?&]v=(\d{12})/.exec(sc.src||'')||[])[1]||'');
     if(m)window.SAGA_VERSAO=m[0];
     if(window.top!==window)return;
     // 26/12 (velocidade): cada arquivo tem a sua própria versão (?v=, tirada do conteúdo); a da PUBLICAÇÃO vem no
