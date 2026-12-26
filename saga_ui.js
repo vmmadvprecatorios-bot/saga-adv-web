@@ -627,7 +627,7 @@
       '[data-theme="dark"] #topbarSaga{background:#f4f6f9 !important;border-bottom-color:rgba(19,38,66,.14) !important;}'+
       '[data-theme="dark"] #sidebarSaga{background:#e9eef4 !important;border-right-color:rgba(19,38,66,.14) !important;}'+
       '[data-theme="dark"] #topbarSaga .brand-name{color:#13233a !important;}'+
-      '[data-theme="dark"] #topbarSaga .brand-name b{color:#2f6cd6 !important;}'+
+      '[data-theme="dark"] #topbarSaga .brand-name b{color:#2459bf !important;}'+
       '[data-theme="dark"] #hamburger{color:#1f3e6d !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search,[data-theme="dark"] #topbarSaga .presence-btn,[data-theme="dark"] #topbarSaga .icon-btn,[data-theme="dark"] #topbarSaga .theme-toggle{background:#ffffff !important;border-color:rgba(19,38,66,.18) !important;color:#22324a !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn:hover,[data-theme="dark"] #topbarSaga .presence-btn:hover,[data-theme="dark"] #topbarSaga .theme-toggle:hover{background:#e6ebf2 !important;border-color:rgba(19,38,66,.30) !important;}'+
@@ -680,7 +680,7 @@
       /* Modo escuro (versao final): barra superior branca como no claro; menu lateral azul em degrade */
       '[data-theme="dark"] #topbarSaga{background:#dde3ea !important;border-bottom:1px solid rgba(19,38,66,.18) !important;box-shadow:0 1px 4px rgba(0,0,0,.18) !important;}'+
       '[data-theme="dark"] #topbarSaga .brand-name{color:#13233a !important;}'+
-      '[data-theme="dark"] #topbarSaga .brand-name b{color:#2f6cd6 !important;}'+
+      '[data-theme="dark"] #topbarSaga .brand-name b{color:#2459bf !important;}'+
       '[data-theme="dark"] #hamburger{color:#1f3e6d !important;}'+
       '[data-theme="dark"] #topbarSaga .quick-search,[data-theme="dark"] #topbarSaga .presence-btn,[data-theme="dark"] #topbarSaga .icon-btn,[data-theme="dark"] #topbarSaga .theme-toggle{background:#eef1f5 !important;border-color:rgba(19,38,66,.22) !important;color:#22324a !important;}'+
       '[data-theme="dark"] #topbarSaga .icon-btn:hover,[data-theme="dark"] #topbarSaga .presence-btn:hover,[data-theme="dark"] #topbarSaga .theme-toggle:hover{background:#f7f9fb !important;border-color:rgba(19,38,66,.32) !important;}'+
