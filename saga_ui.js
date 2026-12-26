@@ -2334,6 +2334,19 @@
     if(!ids.length)return;
     try{await global._sb.from('notificacoes').update({lida:true}).in('id',ids);}catch(e){}
   }
+  // quantidade de verdade de cada grupo e os pares tipo + tabela dele (bloco 702)
+  function totaisNotif(grupos,dados){
+    var m={};grupos.forEach(function(g){g.total=0;g.pares=[];g.ate=dados.ate;m[g.grupo.chave]=g;});
+    (dados.grupos||[]).forEach(function(p){var g=m[grupoDe(p).chave];if(g){g.total+=Number(p.n)||0;g.pares.push(p);}});
+  }
+  // "OK" e "marcar todos": o grupo INTEIRO, também o que não coube na lista; aviso que chegou depois de abrir o sino fica
+  async function marcarGrupoLido(g){
+    if(!g.pares||!(g.total>g.itens.length))return marcarLidas(g.itens.map(function(n){return n.id;}));
+    try{await Promise.all(g.pares.map(function(p){
+      var q=global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false).eq('tipo',p.tipo).lte('criado_em',g.ate);
+      return Promise.resolve(p.referencia_tabela==null?q.is('referencia_tabela',null):q.eq('referencia_tabela',p.referencia_tabela));
+    }));}catch(e){}
+  }
   async function abrirGrupoNotif(g,elGrupo){
     var ids=g.itens.map(function(n){return n.id;});
     // pedidos de entrada: a janela de decisão (o aviso some quando o pedido é decidido)
@@ -2369,7 +2382,7 @@
         +'<span class="notif-sub-txt">'+esc(it.n.resumo||g.grupo.titulo)+(it.ids.length>1?' <span class="notif-sub-n">('+it.ids.length+' avisos)</span>':'')+'</span>'
         +'<span class="notif-sub-hora">'+formatarDataRel(it.n.criado_em)+'</span></button>';
     }).join('')
-    +(g.grupo.tela?'<button type="button" class="notif-sub-tela" data-sub-tela="'+i+'">'+(l.length>SUB_MAX?'Mais '+(l.length-SUB_MAX)+': ':'')+'Abrir a tela '+esc(g.grupo.titulo)+' e marcar todos como lidos ↗</button>':'')
+    +(g.grupo.tela?'<button type="button" class="notif-sub-tela" data-sub-tela="'+i+'">'+((g.total||0)>g.itens.length?'Mais '+(g.total-g.itens.length)+': ':l.length>SUB_MAX?'Mais '+(l.length-SUB_MAX)+': ':'')+'Abrir a tela '+esc(g.grupo.titulo)+' e marcar todos como lidos ↗</button>':'')
     +'</div>';
   }
 
@@ -2439,14 +2452,21 @@
     if(!pop)return;
     pop.innerHTML='<div class="pop-title">Notificações</div><div style="font-size:10.5px;color:var(--muted);padding:12px;text-align:center">Carregando...</div>';
     try{
-      var r=await global._sb.from('notificacoes').select('id,tipo,resumo,referencia_tabela,referencia_id,lida,criado_em').eq('usuario_id',_perfilAtual.id).eq('lida',false).order('criado_em',{ascending:false}).limit(300);
-      if(r.error)throw r.error;
-      var grupos=agruparNotif(r.data||[]);
+      // 25/12/2026 (velocidade, bloco 702): os 25 mais novos de CADA tipo e a quantidade de verdade. Antes vinham os 300 mais
+      // novos de tudo, e um tipo com muitos avisos escondia os outros (segurança, pagamentos...).
+      var s=await global._sb.rpc('notificacoes_sino',{p_itens:25}),r=null;
+      if(s.error||!s.data||!Array.isArray(s.data.itens)){
+        s=null;
+        r=await global._sb.from('notificacoes').select('id,tipo,resumo,referencia_tabela,referencia_id,lida,criado_em').eq('usuario_id',_perfilAtual.id).eq('lida',false).order('criado_em',{ascending:false}).limit(300);
+        if(r.error)throw r.error;
+      }
+      var grupos=agruparNotif(s?s.data.itens:(r.data||[]));
+      if(s)totaisNotif(grupos,s.data);
       atualizarBadgeNotif(grupos.length);
       var cabecalho='<div class="pop-title" style="display:flex;justify-content:space-between;align-items:center"><span>Notificações</span>'+(grupos.length?'<button type="button" id="btnMarcarTodasLidas" style="background:none;border:none;color:var(--gold);font-size:10px;cursor:pointer">Dispensar todas</button>':'')+'</div>';
       if(!grupos.length){pop.innerHTML=cabecalho+'<div style="font-size:11px;color:var(--muted);padding:16px;text-align:center">Nenhuma notificação nova.</div>';return;}
       pop.innerHTML=cabecalho+grupos.map(function(g,i){
-        var q=g.itens.length,ult=g.itens[0];
+        var q=g.total||g.itens.length,ult=g.itens[0];
         return '<div class="notification-item notif-grupo" data-grupo="'+i+'" style="cursor:pointer;align-items:center">'
           +'<span class="notif-grupo-qtd" style="--cor-grupo:'+g.grupo.cor+'">'+(q>99?'99+':q)+'</span>'
           +'<div class="notification-text" style="flex:1;min-width:0"><div style="font-weight:500">'+esc(g.grupo.titulo)+' <span style="font-weight:400;color:var(--muted)">· '+q+' '+esc(q===1?g.grupo.um:g.grupo.varios)+'</span></div>'
@@ -2472,7 +2492,7 @@
         el.addEventListener('click',async function(ev){
           ev.stopPropagation();
           var g=grupos[+el.getAttribute('data-sub-tela')];
-          await marcarLidas(g.itens.map(function(n){return n.id;}));
+          await marcarGrupoLido(g);
           if(g.grupo.tela)global.sagaIrPara(g.grupo.tela);else carregarNotificacoes();
         });
       });
@@ -2480,7 +2500,7 @@
         el.addEventListener('click',async function(ev){
           ev.stopPropagation();
           el.disabled=true;
-          await marcarLidas(grupos[+el.getAttribute('data-ok')].itens.map(function(n){return n.id;}));
+          await marcarGrupoLido(grupos[+el.getAttribute('data-ok')]);
           carregarNotificacoes();
         });
       });
@@ -2497,7 +2517,12 @@
     try{
       var r=usarDoInicio('notificacoes');
       if(r)r={data:r};
-      else r=await global._sb.from('notificacoes').select('tipo,referencia_tabela').eq('usuario_id',_perfilAtual.id).eq('lida',false).limit(1000);
+      else{
+        // 25/12/2026 (velocidade, bloco 702): só a contagem por tipo, não a lista crua (que parava em 1.000 avisos)
+        var s=await global._sb.rpc('notificacoes_sino',{p_itens:0});
+        if(!s.error&&s.data&&Array.isArray(s.data.grupos))r={data:s.data.grupos};
+        else r=await global._sb.from('notificacoes').select('tipo,referencia_tabela').eq('usuario_id',_perfilAtual.id).eq('lida',false).limit(1000);
+      }
       if(r.error)return;
       var g={};(r.data||[]).forEach(function(n){var k=grupoDe(n).chave;if(_avisosDesligados.indexOf(k)<0)g[k]=1;});
       atualizarBadgeNotif(Object.keys(g).length);
