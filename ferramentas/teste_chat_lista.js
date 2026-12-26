@@ -37,7 +37,7 @@ const largura = page => page.evaluate(() => Math.round(document.getElementById('
 async function filmar(page, acao) {
   await page.evaluate(() => { window.__q = []; window.__fim = false; const sb = document.getElementById('sidebarSaga'), tb = document.getElementById('topbarSaga') || document.querySelector('.topbar');
     const f = () => { const l = document.getElementById('listaConversas'), a = sb.getBoundingClientRect(), b = tb && tb.getBoundingClientRect();
-      window.__q.push({ t: performance.now(), w: l.getBoundingClientRect().width, anim: l.classList.contains('cl-anim'), sb: [a.left, a.top, a.width, a.height, +getComputedStyle(sb).opacity].join(','), tb: b ? [b.left, b.top, b.width, b.height, +getComputedStyle(tb).opacity].join(',') : '', jw: document.getElementById('janelaConversa').getBoundingClientRect().right });
+      const cp = /inset\(0px ([\d.]+)px/.exec(getComputedStyle(l).clipPath), jn = document.getElementById('janelaConversa').getBoundingClientRect(), lr = l.getBoundingClientRect(); window.__q.push({ t: performance.now(), w: lr.width - (cp ? parseFloat(cp[1]) : 0), fresta: Math.abs(lr.left + lr.width - (cp ? parseFloat(cp[1]) : 0) - jn.left), anim: l.classList.contains('cl-anim'), sb: [a.left, a.top, a.width, a.height, +getComputedStyle(sb).opacity].join(','), tb: b ? [b.left, b.top, b.width, b.height, +getComputedStyle(tb).opacity].join(',') : '', jw: document.getElementById('janelaConversa').getBoundingClientRect().right });
       if (!window.__fim) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   await acao(); await page.waitForTimeout(700);
   return page.evaluate(() => { window.__fim = true; return window.__q; });
@@ -47,7 +47,8 @@ function conferirFilme(q, nome) {
   ok(c.length >= 8 && dur > 200 && dur < 500, nome + ': anima em quadros (' + c.length + ' quadros, ' + Math.round(dur) + ' ms)');
   ok(new Set(c.map(x => Math.round(x.w))).size >= 6, nome + ': a largura anda aos poucos');
   ok(new Set(q.map(x => x.sb)).size === 1 && new Set(q.map(x => x.tb)).size === 1, nome + ': menu lateral e barra de cima parados em todos os quadros');
-  ok(new Set(q.map(x => Math.round(x.jw))).size === 1, nome + ': a conversa fica encostada na direita');
+  ok(Math.max(...q.map(x => x.fresta)) < 1.5, nome + ': a conversa anda colada na borda da lista, sem fresta (como o menu lateral)' + (process.env.DBG ? JSON.stringify(q.map(x => [Math.round(x.w), +x.fresta.toFixed(1), x.anim ? 1 : 0])) : ''));
+  ok(q.every((x, i) => !i || Math.sign(q[q.length - 1].w - q[0].w) * (x.w - q[i - 1].w) >= -0.5), nome + ': a largura só anda num sentido');
   ok(!q[q.length - 1].anim, nome + ': termina limpo');
 }
 
@@ -61,16 +62,24 @@ async function computador(browser, base) {
   // recolher
   let q = await filmar(page, () => page.click('#clRecolher'));
   conferirFilme(q, 'recolher');
-  ok(await largura(page) === 72, 'recolhida: faixa de 72 px');
-  ok(await page.evaluate(() => { const vis = s => [...document.querySelectorAll(s)].some(e => e.offsetParent); return !vis('.busca-conversa') && !vis('.abas-chat') && !vis('.info-conversa') && vis('.avatar-conversa') && vis('.badge-nao-lida'); }), 'recolhida: só as fotos e o número de não lidas');
+  ok(await largura(page) === 82, 'recolhida: faixa de 82 px');
+  ok(await page.evaluate(() => { const vis = s => [...document.querySelectorAll(s)].some(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().left < document.getElementById('listaConversas').getBoundingClientRect().right); return !vis('.busca-conversa') && !vis('.abas-chat') && !vis('.info-conversa') && vis('.avatar-conversa') && vis('.badge-nao-lida'); }), 'recolhida: só as fotos e o número de não lidas');
   ok(await page.evaluate(() => { const it = document.querySelector('.item-conversa'); return !!it.title; }), 'recolhida: o nome aparece ao parar o mouse (title)');
   ok(await page.evaluate(() => localStorage.getItem('saga-chat-lista-recolhida') === '1' && document.getElementById('clRecolher').getAttribute('aria-expanded') === 'false'), 'gravou recolhida e aria-expanded=false');
   if (PRINTS) await page.screenshot({ path: path.join(PRINTS, 'chat_lista_2_recolhida.png') });
   ok(await page.evaluate(() => !document.querySelector('#clDivisor>span').offsetParent), 'recolhida: sem divisória');
+  // passando o mouse, a faixa abre por cima da conversa (como o menu lateral recolhido) e fecha ao sair
+  const jl0 = await page.evaluate(() => Math.round(document.getElementById('janelaConversa').getBoundingClientRect().left));
+  const av0 = await page.evaluate(() => JSON.stringify(document.querySelector('.item-conversa .avatar-conversa').getBoundingClientRect()));
+  await page.mouse.move(270, 500); await page.waitForTimeout(600);
+  const hv = await page.evaluate(() => ({ w: Math.round(document.getElementById('listaConversas').getBoundingClientRect().width), jl: Math.round(document.getElementById('janelaConversa').getBoundingClientRect().left), nomes: getComputedStyle(document.querySelector('.info-conversa')).opacity, av: JSON.stringify(document.querySelector('.item-conversa .avatar-conversa').getBoundingClientRect()) }));
+  ok(hv.w === 350 && hv.jl === jl0 && hv.nomes === '1' && hv.av === av0, 'mouse sobre a faixa: abre por cima (' + hv.w + ' px), a conversa não se mexe, os nomes voltam e as fotos ficam no lugar');
+  await page.mouse.move(1200, 500); await page.waitForTimeout(700);
+  ok(await largura(page) === 82, 'mouse sai: volta à faixa');
   // F5 lembra recolhida já no 1º desenho
   await page.reload({ waitUntil: 'commit' });
   const cedo = await page.evaluate(() => new Promise(r => { const t = () => { const l = document.getElementById('listaConversas'); if (l) r(l.getBoundingClientRect().width); else requestAnimationFrame(t); }; t(); }));
-  ok(Math.round(cedo) === 72, 'F5: recolhida já no 1º desenho (' + Math.round(cedo) + ' px)');
+  ok(Math.round(cedo) === 82, 'F5: recolhida já no 1º desenho (' + Math.round(cedo) + ' px)');
   await page.waitForSelector('#conversasScroll .item-conversa'); await page.waitForTimeout(700);
   // abrir
   q = await filmar(page, () => page.click('#clRecolher'));
@@ -122,7 +131,7 @@ async function computador(browser, base) {
   // sem movimento
   await page.evaluate(() => localStorage.setItem('saga-movimento', 'reduzido'));
   q = await filmar(page, () => page.click('#clRecolher'));
-  ok(q.filter(x => x.anim).length === 0 && Math.round(q[q.length - 1].w) === 72, '"Efeitos de movimento" desligado: troca na hora');
+  ok(q.filter(x => x.anim).length === 0 && Math.round(q[q.length - 1].w) === 82, '"Efeitos de movimento" desligado: troca na hora');
   await page.evaluate(() => { localStorage.removeItem('saga-movimento'); });
   await page.click('#clRecolher'); await page.waitForTimeout(500);
   await ctx.close();
@@ -133,7 +142,7 @@ async function temas(browser, base) {
     const { ctx, page, erros } = await abrir(browser, base, { viewport: { width: 1440, height: 900 } }, init);
     ok(await page.locator('#clRecolher').isVisible(), nome + ': botão à vista');
     await page.click('#clRecolher'); await page.waitForTimeout(600);
-    ok(await largura(page) === 72, nome + ': recolhe');
+    ok(await largura(page) === 82, nome + ': recolhe');
     if (PRINTS) await page.screenshot({ path: path.join(PRINTS, 'chat_lista_tema_' + nome.replace(/\W+/g, '_') + '.png') });
     await page.click('#clRecolher'); await page.waitForTimeout(600);
     ok(await largura(page) === 350 && !erros.length, nome + ': abre, sem erro');

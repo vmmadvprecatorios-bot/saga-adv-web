@@ -509,7 +509,23 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       '#topbarSaga .pop-avatar-status{position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:#8b93a8;box-shadow:0 0 0 2px var(--panel-solid,#1b2540);}'+
       '#topbarSaga .pop-avatar-status.on{background:#5dd8a0;}'+
       '#topbarSaga .notif-ok{flex:0 0 auto !important;border:0 !important;background:transparent !important;color:var(--muted,#8b93a8) !important;border-radius:6px !important;padding:4px 7px !important;font-size:10px !important;font-weight:500 !important;cursor:pointer !important;}'+
-      '#topbarSaga .notif-ok:hover{background:var(--gold) !important;color:#fff !important;border-color:var(--gold) !important;}'+
+      '#topbarSaga .notif-ok:hover{background:color-mix(in srgb,var(--text) 8%,transparent) !important;color:var(--text) !important;}'+
+      /* 26/12/2026 (Dr. Victor): OK em cada aviso; risca e escorrega para o lado */
+      '#topbarSaga #notifPop{overflow-x:hidden !important;}'+
+      '#topbarSaga .notif-sub-linha{display:flex;align-items:center;gap:2px;touch-action:pan-y;}'+
+      '#topbarSaga .notif-grupo{touch-action:pan-y;}'+
+      '#topbarSaga .notif-sub-linha .notif-sub-item{flex:1;min-width:0;}'+
+      '#topbarSaga .notif-ok{white-space:nowrap !important;}'+
+      '#topbarSaga .notif-ok:focus-visible{outline:2px solid var(--gold) !important;outline-offset:1px;}'+
+      '#topbarSaga .notif-ok[disabled]{opacity:.55;cursor:default !important;}'+
+      '#topbarSaga .notif-risca{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 58%;background-size:0 1.4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size 280ms cubic-bezier(.22,.78,.25,1);}'+
+      '#topbarSaga .notif-riscado .notif-risca{background-size:100% 1.4px;}'+
+      '#topbarSaga .notif-riscado,#topbarSaga .notif-riscado .notif-sub-item{color:var(--muted) !important;}'+
+      '#topbarSaga .notif-arrastando{cursor:grabbing;}'+
+      '#topbarSaga .notif-erro{margin:2px 6px 6px;padding:7px 9px;border-radius:8px;font-size:11px;line-height:1.4;color:var(--danger,#e5636a);background:color-mix(in srgb,var(--danger,#e5636a) 10%,transparent);border:1px solid color-mix(in srgb,var(--danger,#e5636a) 35%,transparent);}'+
+      '#topbarSaga .notif-vazio{font-size:11px;color:var(--muted);padding:16px;text-align:center;}'+
+      '@media (max-width:700px){#topbarSaga .notif-ok{min-height:40px;min-width:40px;}}'+
+      'html[data-saga-movimento="reduzido"] #topbarSaga .notif-risca{transition:none;}'+
       /* Janela da foto (08/11): mesmo padrão do sino e do online, letra fina, compacta */
       '#topbarSaga #avatarPop{width:248px !important;padding:6px !important;border-radius:12px !important;box-shadow:0 14px 34px rgba(0,0,0,.28) !important;top:calc(100% + 10px) !important;font-family:Montserrat,Arial,sans-serif !important;transform-origin:top right;}'+
       '#topbarSaga #avatarPop.open{animation:sagaPopEntra .22s cubic-bezier(.22,.78,.25,1);}'+
@@ -2359,10 +2375,18 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     lista.forEach(function(n){var g=grupoDe(n);if(_avisosDesligados.indexOf(g.chave)>=0)return;(mapa[g.chave]=mapa[g.chave]||{grupo:g,itens:[]}).itens.push(n);});
     return GRUPOS_NOTIF.filter(function(g){return mapa[g.chave];}).map(function(g){return mapa[g.chave];});
   }
+  // devolve null quando o banco gravou, ou o erro (o "OK" do aviso desfaz o risco e mostra o motivo)
   async function marcarLidas(ids){
-    if(!ids.length)return;
-    try{await global._sb.from('notificacoes').update({lida:true}).in('id',ids);}catch(e){}
+    if(!ids.length)return null;
+    try{var r=await global._sb.from('notificacoes').update({lida:true}).in('id',ids);if(r&&r.error)return r.error;avisarAbasNotif();return null;}catch(e){return e;}
   }
+  // 26/12/2026 (Dr. Victor): o OK num aviso vale também nas outras abas abertas (o número do sino desce lá também)
+  var _canalNotif=null;
+  try{if(global.BroadcastChannel){_canalNotif=new BroadcastChannel('saga-notif');_canalNotif.onmessage=function(){
+    var pop=document.getElementById('notifPop');
+    if(pop&&pop.classList.contains('open')&&!pop.querySelector('.notif-saindo'))carregarNotificacoes();else contarNaoLidas();
+  };}}catch(e){}
+  function avisarAbasNotif(){try{if(_canalNotif)_canalNotif.postMessage({lidas:Date.now()});}catch(e){}}
   // quantidade de verdade de cada grupo e os pares tipo + tabela dele (bloco 702)
   function totaisNotif(grupos,dados){
     var m={};grupos.forEach(function(g){g.total=0;g.pares=[];g.ate=dados.ate;m[g.grupo.chave]=g;});
@@ -2371,10 +2395,12 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   // "OK" e "marcar todos": o grupo INTEIRO, também o que não coube na lista; aviso que chegou depois de abrir o sino fica
   async function marcarGrupoLido(g){
     if(!g.pares||!(g.total>g.itens.length))return marcarLidas(g.itens.map(function(n){return n.id;}));
-    try{await Promise.all(g.pares.map(function(p){
+    try{var rs=await Promise.all(g.pares.map(function(p){
       var q=global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false).eq('tipo',p.tipo).lte('criado_em',g.ate);
       return Promise.resolve(p.referencia_tabela==null?q.is('referencia_tabela',null):q.eq('referencia_tabela',p.referencia_tabela));
-    }));}catch(e){}
+    }));
+    for(var i=0;i<rs.length;i++){if(rs[i]&&rs[i].error)return rs[i].error;}
+    avisarAbasNotif();return null;}catch(e){return e;}
   }
   async function abrirGrupoNotif(g,elGrupo){
     var ids=g.itens.map(function(n){return n.id;});
@@ -2407,9 +2433,11 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     if(g.grupo.chave==='acessos_pedido')return '';
     var l=itensSubNotif(g);if(l.length<2)return '';
     return '<div class="notif-sub" hidden data-sub="'+i+'">'+l.slice(0,SUB_MAX).map(function(it,j){
-      return '<button type="button" class="notif-sub-item" data-sub-item="'+i+':'+j+'" title="Abrir este aviso">'
-        +'<span class="notif-sub-txt">'+esc(it.n.resumo||g.grupo.titulo)+(it.ids.length>1?' <span class="notif-sub-n">('+it.ids.length+' avisos)</span>':'')+'</span>'
-        +'<span class="notif-sub-hora">'+formatarDataRel(it.n.criado_em)+'</span></button>';
+      var txt=it.n.resumo||g.grupo.titulo;
+      return '<div class="notif-sub-linha" data-linha="'+i+':'+j+'"><button type="button" class="notif-sub-item" data-sub-item="'+i+':'+j+'" title="Abrir este aviso">'
+        +'<span class="notif-sub-txt"><span class="notif-risca">'+esc(txt)+'</span>'+(it.ids.length>1?' <span class="notif-sub-n">('+it.ids.length+' avisos)</span>':'')+'</span>'
+        +'<span class="notif-sub-hora">'+formatarDataRel(it.n.criado_em)+'</span></button>'
+        +'<button type="button" class="notif-ok notif-ok-um" data-ok-um="'+i+':'+j+'" title="Marcar como lido sem abrir" aria-label="'+esc('OK, marcar como lido sem abrir: '+txt)+'">OK</button></div>';
     }).join('')
     +(g.grupo.tela?'<button type="button" class="notif-sub-tela" data-sub-tela="'+i+'">'+((g.total||0)>g.itens.length?'Mais '+(g.total-g.itens.length)+': ':l.length>SUB_MAX?'Mais '+(l.length-SUB_MAX)+': ':'')+'Abrir a tela '+esc(g.grupo.titulo)+' e marcar todos como lidos ↗</button>':'')
     +'</div>';
@@ -2476,6 +2504,168 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     else contarNaoLidas();
   }
 
+  // ===== OK no aviso do sino: risca, escorrega para o lado e sai (26/12/2026, Dr. Victor) =====
+  // "quando eu der o OK, ela risca e escorrega para o lado, e posso fazer isso individualmente ou em todas da mesma categoria".
+  // OK de um aviso: o texto é riscado na hora (da esquerda para a direita); quando o banco confirma, a linha escorrega para o
+  // lado e a lista fecha o buraco. "OK em todos" do grupo faz o mesmo nos avisos do grupo, em cascata curta, numa gravação só.
+  // Se o banco recusar, o risco é desfeito, nada some e o motivo aparece no alto do sino. No celular, deslizar o dedo para o
+  // lado no aviso também dá o OK. Com "Efeitos de movimento" desligado, sai na hora.
+  var NOTIF_CURVA='cubic-bezier(.22,.78,.25,1)';
+  function notifSemMovimento(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
+  function notifEspera(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  // escorrega (dir 1 = para a direita, -1 = para a esquerda) e recolhe a altura; no fim tira o elemento
+  function notifSair(el,dir,atraso){
+    return new Promise(function(fim){
+      if(!el||!el.isConnected){fim();return;}
+      if(notifSemMovimento()){el.remove();fim();return;}
+      setTimeout(function(){
+        if(!el.isConnected){fim();return;}
+        el.classList.add('notif-saindo');
+        el.style.transition='transform 300ms '+NOTIF_CURVA+',opacity 260ms '+NOTIF_CURVA;
+        void el.offsetWidth;
+        el.style.transform='translateX('+(dir<0?'-':'')+'110%)';el.style.opacity='0';
+        setTimeout(function(){
+          el.style.boxSizing='border-box';el.style.height=el.offsetHeight+'px';el.style.overflow='hidden';
+          void el.offsetHeight;
+          el.style.transition=['height','padding-top','padding-bottom','margin-top','margin-bottom','border-top-width','border-bottom-width'].map(function(k){return k+' 260ms '+NOTIF_CURVA;}).join(',');
+          el.style.height='0px';el.style.paddingTop='0px';el.style.paddingBottom='0px';el.style.marginTop='0px';el.style.marginBottom='0px';el.style.borderTopWidth='0px';el.style.borderBottomWidth='0px';
+          setTimeout(function(){el.remove();fim();},270);
+        },230);
+      },atraso||0);
+    });
+  }
+  function notifRiscar(el,atraso){
+    if(!el)return;
+    if(notifSemMovimento()||!atraso){el.classList.add('notif-riscado');return;}
+    setTimeout(function(){if(el.isConnected)el.classList.add('notif-riscado');},atraso);
+  }
+  function notifDesfazer(els){
+    els.forEach(function(el){if(!el)return;el.classList.remove('notif-riscado','notif-saindo','notif-arrastando');el.style.transition='transform 220ms '+NOTIF_CURVA;el.style.transform='';el.style.opacity='';
+      el.querySelectorAll('button').forEach(function(b){b.disabled=false;});});
+  }
+  function notifErro(pop,erro){
+    var cx=pop.querySelector('.notif-erro');
+    if(!cx){cx=document.createElement('div');cx.className='notif-erro';cx.setAttribute('role','alert');var t=pop.querySelector('.pop-title');if(t&&t.nextSibling)pop.insertBefore(cx,t.nextSibling);else pop.appendChild(cx);}
+    var motivo=global.sagaErroBanco?global.sagaErroBanco(erro):((erro&&erro.message)||'erro desconhecido');
+    cx.textContent='Não deu para marcar como lido: '+motivo+'. O aviso continua no sino; tente de novo.';
+  }
+  function ligarOkNotif(pop,grupos){
+    var idxGrupo=function(i){return pop.querySelector('.notif-grupo[data-grupo="'+i+'"]');};
+    grupos.forEach(function(g){g._restam=g.total||g.itens.length;});
+    function restantes(){return grupos.filter(function(g){return !g._fora;}).length;}
+    function depoisDeSair(){
+      atualizarBadgeNotif(restantes());
+      if(!restantes()){
+        var b=document.getElementById('btnMarcarTodasLidas');if(b)b.remove();
+        if(!pop.querySelector('.notif-vazio')){var v=document.createElement('div');v.className='notif-vazio';v.textContent='Nenhuma notificação nova.';pop.appendChild(v);}
+      }
+    }
+    function focoDepois(antes){
+      var a=document.activeElement;if(a&&a!==document.body&&pop.contains(a)&&a.isConnected)return;
+      var prox=antes&&antes.isConnected?antes:null;
+      var alvo=(prox&&prox.querySelector('.notif-ok'))||pop.querySelector('.notif-ok:not([disabled])')||pop.querySelector('.pop-title');
+      if(alvo){if(!alvo.hasAttribute('tabindex')&&alvo.tagName!=='BUTTON')alvo.setAttribute('tabindex','-1');try{alvo.focus({preventScroll:true});}catch(e){}}
+    }
+    function mostrarQtd(i,g){
+      var el=idxGrupo(i);if(!el)return;
+      var q=Math.max(0,g._restam),b=el.querySelector('.notif-grupo-qtd'),d=el.querySelector('.notif-grupo-desc');
+      if(b)b.textContent=q>99?'99+':String(q);
+      if(d)d.textContent='· '+q+' '+(q===1?g.grupo.um:g.grupo.varios);
+      var ok=el.querySelector('[data-ok]');
+      if(ok&&q<=1){ok.textContent='OK';ok.title='Marcar como lido sem abrir';ok.setAttribute('aria-label','OK, marcar como lido sem abrir: '+g.grupo.titulo);}
+    }
+    // um aviso da listinha
+    async function okUm(chave,dir){
+      var k=chave.split(':'),i=+k[0],g=grupos[i],it=itensSubNotif(g)[+k[1]],linha=pop.querySelector('[data-linha="'+chave+'"]');
+      if(!it||!linha||linha.classList.contains('notif-riscado'))return;
+      linha.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+      notifRiscar(linha);
+      var r=await Promise.all([marcarLidas(it.ids),notifEspera(notifSemMovimento()?0:280)]);
+      if(r[0]){notifDesfazer([linha]);notifErro(pop,r[0]);return;}
+      var erroAntigo=pop.querySelector('.notif-erro');if(erroAntigo)erroAntigo.remove();
+      var prox=linha.nextElementSibling&&linha.nextElementSibling.classList.contains('notif-sub-linha')?linha.nextElementSibling:linha.previousElementSibling;
+      g._restam-=it.ids.length;it._lido=true;mostrarQtd(i,g);
+      await notifSair(linha,dir||1);
+      if(global.sagaFalar)global.sagaFalar('Aviso marcado como lido');
+      var sub=pop.querySelector('.notif-sub[data-sub="'+i+'"]');
+      var sobram=sub?sub.querySelectorAll('.notif-sub-linha').length:0;
+      if(g._restam<=0||(!sobram&&!(g.total>g.itens.length))){
+        g._fora=true;var gr=idxGrupo(i);if(sub)sub.remove();await notifSair(gr,dir||1);depoisDeSair();focoDepois(null);
+      }else{atualizarBadgeNotif(restantes());focoDepois(prox);}
+    }
+    // o grupo inteiro: risca em cascata, grava uma vez, escorrega em cascata
+    async function okGrupo(i,dir){
+      var g=grupos[i],gr=idxGrupo(i);if(!gr||g._fora||gr.classList.contains('notif-riscado'))return;
+      var sub=pop.querySelector('.notif-sub[data-sub="'+i+'"]');
+      var linhas=sub&&!sub.hidden?Array.prototype.slice.call(sub.querySelectorAll('.notif-sub-linha')):[];
+      var todos=[gr].concat(linhas);
+      todos.forEach(function(el){el.querySelectorAll('button').forEach(function(b){b.disabled=true;});});
+      notifRiscar(gr);linhas.forEach(function(l,j){notifRiscar(l,Math.min(40*(j+1),400));});
+      var r=await Promise.all([marcarGrupoLido(g),notifEspera(notifSemMovimento()?0:Math.min(280+40*linhas.length,680))]);
+      if(r[0]){notifDesfazer(todos);notifErro(pop,r[0]);return;}
+      var erroAntigo=pop.querySelector('.notif-erro');if(erroAntigo)erroAntigo.remove();
+      g._fora=true;g._restam=0;
+      var prox=(sub||gr).nextElementSibling;
+      // o grupo escorrega e a listinha dele (já riscada) vai junto, num bloco só, logo atrás
+      await Promise.all([notifSair(gr,dir||1,0),sub?notifSair(sub,dir||1,linhas.length?60:0):null]);
+      if(global.sagaFalar)global.sagaFalar((g.total||g.itens.length)>1?'Avisos de '+g.grupo.titulo+' marcados como lidos':'Aviso marcado como lido');
+      depoisDeSair();focoDepois(prox);
+    }
+    async function okTodos(){
+      var vivos=grupos.map(function(g,i){return i;}).filter(function(i){return !grupos[i]._fora&&idxGrupo(i);});
+      var els=[];vivos.forEach(function(i){els.push(idxGrupo(i));var s=pop.querySelector('.notif-sub[data-sub="'+i+'"]');if(s&&!s.hidden)els=els.concat(Array.prototype.slice.call(s.querySelectorAll('.notif-sub-linha')));});
+      var bt=document.getElementById('btnMarcarTodasLidas');if(bt)bt.disabled=true;
+      els.forEach(function(el,j){el.querySelectorAll('button').forEach(function(b){b.disabled=true;});notifRiscar(el,Math.min(40*j,400));});
+      var r=await Promise.all([marcarTodasComoLidas(true),notifEspera(notifSemMovimento()?0:Math.min(280+40*els.length,680))]);
+      if(r[0]){notifDesfazer(els);if(bt)bt.disabled=false;notifErro(pop,r[0]);return;}
+      vivos.forEach(function(i){grupos[i]._fora=true;});
+      var blocos=[];vivos.forEach(function(i){blocos.push(idxGrupo(i));var s=pop.querySelector('.notif-sub[data-sub="'+i+'"]');if(s)blocos.push(s);});
+      await Promise.all(blocos.map(function(el,j){return notifSair(el,1,Math.min(40*j,400));}));
+      if(global.sagaFalar)global.sagaFalar('Todos os avisos marcados como lidos');
+      depoisDeSair();focoDepois(null);
+    }
+    pop.querySelectorAll('[data-ok]').forEach(function(el){
+      el.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();okGrupo(+el.getAttribute('data-ok'),1);});
+    });
+    pop.querySelectorAll('[data-ok-um]').forEach(function(el){
+      el.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();okUm(el.getAttribute('data-ok-um'),1);});
+    });
+    var btnMarcar=document.getElementById('btnMarcarTodasLidas');
+    if(btnMarcar)btnMarcar.addEventListener('click',function(ev){ev.stopPropagation();okTodos();});
+    // celular: deslizar o dedo para o lado no aviso dá o OK (passou de 35% da largura); menos que isso, volta ao lugar
+    pop.querySelectorAll('.notif-grupo,.notif-sub-linha').forEach(function(el){
+      var x0=0,y0=0,dx=0,id=null,arrastando=false,largura=0;
+      el.addEventListener('pointerdown',function(ev){
+        if(ev.pointerType==='mouse'||el.classList.contains('notif-riscado'))return;
+        id=ev.pointerId;x0=ev.clientX;y0=ev.clientY;dx=0;arrastando=false;largura=el.offsetWidth||1;
+      });
+      el.addEventListener('pointermove',function(ev){
+        if(ev.pointerId!==id)return;
+        var mx=ev.clientX-x0,my=ev.clientY-y0;
+        if(!arrastando){
+          if(Math.abs(my)>10&&Math.abs(my)>Math.abs(mx)){id=null;return;}
+          if(Math.abs(mx)<12)return;
+          arrastando=true;el.classList.add('notif-arrastando');el.style.transition='none';
+          try{el.setPointerCapture(id);}catch(e){}
+        }
+        dx=mx;el.style.transform='translateX('+dx+'px)';el.style.opacity=String(Math.max(.35,1-Math.abs(dx)/largura*.9));
+      });
+      function soltar(ev){
+        if(ev.pointerId!==id)return;id=null;
+        if(!arrastando)return;
+        arrastando=false;el.classList.remove('notif-arrastando');
+        // o toque que arrastou não vira clique (não abre o aviso)
+        var bloq=function(e){e.stopPropagation();e.preventDefault();};
+        el.addEventListener('click',bloq,true);setTimeout(function(){el.removeEventListener('click',bloq,true);},400);
+        if(Math.abs(dx)>largura*.35&&ev.type==='pointerup'){
+          if(el.classList.contains('notif-grupo'))okGrupo(+el.getAttribute('data-grupo'),dx<0?-1:1);
+          else okUm(el.getAttribute('data-linha'),dx<0?-1:1);
+        }else{el.style.transition='transform 220ms '+NOTIF_CURVA+',opacity 220ms '+NOTIF_CURVA;el.style.transform='';el.style.opacity='';}
+      }
+      el.addEventListener('pointerup',soltar);el.addEventListener('pointercancel',soltar);
+    });
+  }
+
   async function carregarNotificacoes(){
     if(!global._sb||!_perfilAtual)return;
     var pop=document.getElementById('notifPop');
@@ -2499,10 +2689,11 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
         var q=g.total||g.itens.length,ult=g.itens[0];
         return '<div class="notification-item notif-grupo" data-grupo="'+i+'" style="cursor:pointer;align-items:center">'
           +'<span class="notif-grupo-qtd" style="--cor-grupo:'+g.grupo.cor+'">'+(q>99?'99+':q)+'</span>'
-          +'<div class="notification-text" style="flex:1;min-width:0"><div style="font-weight:500">'+esc(g.grupo.titulo)+' <span style="font-weight:400;color:var(--muted)">· '+q+' '+esc(q===1?g.grupo.um:g.grupo.varios)+'</span></div>'
-          +'<div style="color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(ult.resumo||'')+'</div>'
+          +'<div class="notification-text" style="flex:1;min-width:0"><div style="font-weight:500"><span class="notif-risca">'+esc(g.grupo.titulo)+' <span class="notif-grupo-desc" style="font-weight:400;color:var(--muted)">· '+q+' '+esc(q===1?g.grupo.um:g.grupo.varios)+'</span></span></div>'
+          +'<div style="color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="notif-risca">'+esc(ult.resumo||'')+'</span></div>'
           +'<div class="notification-time">'+formatarDataRel(ult.criado_em)+'</div></div>'
-          +'<button type="button" class="notif-ok" data-ok="'+i+'" title="Dispensar estes avisos">OK</button></div>'
+          +(q>1?'<button type="button" class="notif-ok" data-ok="'+i+'" title="OK em todos deste grupo: marcar como lidos sem abrir" aria-label="'+esc('OK em todos os avisos de '+g.grupo.titulo)+'">OK em todos</button>'
+            :'<button type="button" class="notif-ok" data-ok="'+i+'" title="Marcar como lido sem abrir" aria-label="'+esc('OK, marcar como lido sem abrir: '+(ult.resumo||g.grupo.titulo))+'">OK</button>')+'</div>'
           +htmlSubNotif(g,i);
       }).join('');
       pop.querySelectorAll('[data-grupo]').forEach(function(el){
@@ -2526,16 +2717,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
           if(g.grupo.tela)global.sagaIrPara(g.grupo.tela);else carregarNotificacoes();
         });
       });
-      pop.querySelectorAll('[data-ok]').forEach(function(el){
-        el.addEventListener('click',async function(ev){
-          ev.stopPropagation();
-          el.disabled=true;
-          await marcarGrupoLido(grupos[+el.getAttribute('data-ok')]);
-          carregarNotificacoes();
-        });
-      });
-      var btnMarcar=document.getElementById('btnMarcarTodasLidas');
-      if(btnMarcar)btnMarcar.addEventListener('click',function(ev){ev.stopPropagation();marcarTodasComoLidas();});
+      ligarOkNotif(pop,grupos);
     }catch(e){
       pop.innerHTML='<div class="pop-title">Notificações</div><div style="font-size:10.5px;color:#e08383;padding:12px;text-align:center">Erro ao carregar.</div>';
     }
@@ -2567,12 +2749,16 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     guardarNumerosMoldura();
   }
 
-  async function marcarTodasComoLidas(){
-    if(!global._sb||!_perfilAtual)return;
+  // semRecarregar: quem chama (o "Dispensar todas" do sino) faz o movimento e só quer saber se o banco gravou (null ou o erro)
+  async function marcarTodasComoLidas(semRecarregar){
+    if(!global._sb||!_perfilAtual)return null;
     try{
-      await global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false);
-      carregarNotificacoes();
-    }catch(e){}
+      var r=await global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false);
+      if(r&&r.error)return r.error;
+      avisarAbasNotif();
+      if(!semRecarregar)carregarNotificacoes();
+      return null;
+    }catch(e){return e;}
   }
 
   var _buscaAtual=0;

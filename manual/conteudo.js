@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.90",
+  versao: "3.91",
   data: "26/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.91", data: "26/12/2026", mudou: "Sino: cada aviso tem o [[OK]] (marca como lido sem abrir: risca e escorrega para o lado) e cada grupo o [[OK em todos]]; no celular, deslizar o dedo para o lado no aviso também marca como lido (parte **Ver os avisos do sino**)." },
     { versao: "3.90", data: "26/12/2026", mudou: "Marketing: parte nova **Contatos do site** (quem pediu e-book, mandou o formulário ou clicou no WhatsApp no site; números, filtros, ficha do contato, Criar cliente, Não enviar mais e a chave do site). Painel de permissões: linha **Contatos do site**." },
     { versao: "3.89", data: "26/12/2026", mudou: "Teses e oportunidades: partes novas **Base única > Pessoas: escolher e marcar pessoas** e **distribuir para a Captação** e os filtros de **vínculo com o escritório**, de **tese** e a ordem por **maior salário**. Prints novos." },
     { versao: "3.88", data: "26/12/2026", mudou: "Planilha do Jurídico: colunas **Aposentadoria (data)** e **Falecimento (data)**, com filtro por período (parte nova **Separar clientes por órgão, situação e datas**). Habilitações: filtros por **carreira** e por **requisitório** e a **tese provável** de cada nome. Print novo." },
@@ -266,7 +267,10 @@ window.SAGA_MANUAL = {
           passos: [
             "Clique no **sino**.",
             "Os avisos vêm agrupados por assunto. Clique num aviso para ir direto ao lugar (a ficha, a tarefa, a intimação...).",
-            "O aviso aberto fica como lido. Em Configurações > Preferências > **Avisos no sino** você escolhe quais assuntos quer receber."
+            "O aviso aberto fica como lido. Em Configurações > Preferências > **Avisos no sino** você escolhe quais assuntos quer receber.",
+            "Para marcar como lido **sem abrir**: clique em [[OK]] ao lado do aviso. Ele fica **riscado** e, quando o sistema confirma, **escorrega para o lado** e sai da lista. No celular, também dá para **deslizar o dedo para o lado** em cima do aviso.",
+            "Para marcar o assunto inteiro: [[OK em todos]] ao lado do grupo (ex.: Tarefas) risca e tira todos os avisos daquele grupo de uma vez. [[Dispensar todas]], no alto, faz o mesmo com todos os grupos.",
+            "O número do sino desce na hora, também nas outras abas abertas do SAGA. Se o sistema não conseguir gravar, o risco é desfeito, o aviso continua no sino e o motivo aparece em vermelho no alto."
           ],
           img: "sino",
           marcas: ["Sino com o número de avisos não lidos."]
