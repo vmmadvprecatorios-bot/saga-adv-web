@@ -97,6 +97,7 @@ else:
 # o que não mudou continua no mesmo endereço e o navegador não baixa de novo. A versão da PUBLICAÇÃO (data e hora) vai no
 # versao.txt e no data-versao da linha do saga_guard.js de cada tela (window.SAGA_VERSAO). Fica por ÚLTIMO, depois de o
 # atualizacoes.js receber a versão do dia.
+sys.dont_write_bytecode = True  # não deixa a pasta __pycache__ no repositório
 import versoes_arquivos
 def _ler(f):
     with open(f, encoding='utf-8') as a:
