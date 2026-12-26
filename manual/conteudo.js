@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.89",
+  versao: "3.90",
   data: "26/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,8 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "3.89", data: "26/12/2026", mudou: "Marketing: parte nova **Contatos do site** (quem pediu e-book, mandou o formulário ou clicou no WhatsApp no site; números, filtros, ficha do contato, Criar cliente, Não enviar mais e a chave do site). Painel de permissões: linha **Contatos do site**." },
+    { versao: "3.90", data: "26/12/2026", mudou: "Marketing: parte nova **Contatos do site** (quem pediu e-book, mandou o formulário ou clicou no WhatsApp no site; números, filtros, ficha do contato, Criar cliente, Não enviar mais e a chave do site). Painel de permissões: linha **Contatos do site**." },
+    { versao: "3.89", data: "26/12/2026", mudou: "Teses e oportunidades: partes novas **Base única > Pessoas: escolher e marcar pessoas** e **distribuir para a Captação** e os filtros de **vínculo com o escritório**, de **tese** e a ordem por **maior salário**. Prints novos." },
     { versao: "3.88", data: "26/12/2026", mudou: "Planilha do Jurídico: colunas **Aposentadoria (data)** e **Falecimento (data)**, com filtro por período (parte nova **Separar clientes por órgão, situação e datas**). Habilitações: filtros por **carreira** e por **requisitório** e a **tese provável** de cada nome. Print novo." },
     { versao: "3.87", data: "25/12/2026", mudou: "Teses e oportunidades > Mapa dos servidores: parte nova **Habilitações** (quem faleceu, quem ficou com a pensão e os processos achados à noite para conferir). Print novo." },
     { versao: "3.86", data: "25/12/2026", mudou: "Administração: partes novas **Pedidos do titular** e **Responder um pedido do titular** (LGPD: registrar o pedido de quem quer saber os próprios dados, corrigir, não ser mais procurado ou apagar; prazo de 15 dias; ver onde o SAGA tem dados da pessoa, PDF, Não enviar mais e encerrar com a resposta). Primeiros passos: as **perguntas e confirmações** abrem na janela do próprio SAGA (botão com o nome da ação, Enter confirma, Esc cancela). Prints novos de Pedidos do titular e da tela de entrada (caixinha Manter conectado no desenho novo)." },
@@ -1687,11 +1688,34 @@ window.SAGA_MANUAL = {
             "Abra **Teses e oportunidades**, escolha **Base única** no menu [[Bases]] e abra **Pessoas**.",
             "Em **Toda carreira ou cargo**, marque uma ou mais opções. A **carreira** junta os vários nomes do mesmo cargo (ex.: Polícia Federal). Para um cargo que não está na lista, digite um pedaço do nome e aperte Enter.",
             "Escolha a **faixa de salário** ou digite os valores em **de** e **até**. O ponto entra sozinho.",
-            "Junte com os outros filtros: situação, esfera, ente, UF, órgão, período em que faleceu (de mm/aaaa até mm/aaaa) e só clientes do SAGA.",
+            "Junte com os outros filtros: situação, esfera, ente, UF, órgão, período em que faleceu (de mm/aaaa até mm/aaaa), vínculo com o escritório e tese.",
             "A lista mostra o órgão, o cargo e o salário com o mês. Quem trabalha em dois lugares aparece com os dois. [[CSV para a Captação]] leva as mesmas colunas e fica no Registro de atividades.",
             "Ao sair e voltar, os filtros continuam. [[Limpar]] tira todos."
           ],
           atencao: ["**Estado de Alagoas:** o Portal não mostra o cargo dos aposentados e pensionistas e só mostra o de poucos ativos. O salário dos ativos do Estado é o **líquido**; nos demais é o bruto.", "Quem não tem cargo ou salário na fonte fica fora quando esse filtro é usado. A tela avisa."]
+        },
+        { id: "base_unica_marcar", titulo: "Base única > Pessoas: escolher e marcar pessoas",
+          quando: "Para separar um grupo de pessoas da base antes de mandar para a Captação. Só o administrador geral vê esta parte.",
+          img: "base_distribuir_lista",
+          marcas: ["Vínculo: ainda não são clientes, só da Captação, só do Jurídico ou os dois.", "Tese: quem ainda não tem ou quem já tem.", "Marcar as primeiras da lista, na ordem em que ela aparece.", "Abre a janela da distribuição."],
+          passos: [
+            "Em **Base única > Pessoas**, use os filtros. Escolha **Ainda não são clientes** e, se quiser, a **tese** que a pessoa ainda não tem e **Maior salário primeiro**.",
+            "Marque as pessoas uma a uma ou a página inteira, na caixinha do alto da lista.",
+            "Para marcar muitas, digite um número em **Marcar as primeiras** e clique em [[Marcar]]. Dá para marcar até 1.000.",
+            "As marcas continuam quando você muda de página. [[Limpar marcação]] tira todas."
+          ]
+        },
+        { id: "base_unica_distribuir", titulo: "Base única > Pessoas: distribuir para a Captação",
+          quando: "Para mandar servidores da base, que ainda não são clientes, para as colaboradoras da Captação trabalharem (ex.: 10 da Receita Federal para cada uma). Só o administrador geral vê esta parte.",
+          img: "base_distribuir_janela",
+          marcas: ["A tese do cartão e quem vem primeiro.", "Quantas fichas vão para cada pessoa.", "O que vai acontecer e quem fica de fora, com o motivo.", "Confirma a distribuição."],
+          passos: [
+            "Com as pessoas marcadas, clique em [[Distribuir para a Captação]].",
+            "Escolha a **tese do cartão** e quantas fichas vão para cada pessoa. O campo **A mesma quantidade para todos** preenche a lista da Captação de uma vez. O limite é de 500 por distribuição.",
+            "Leia o resumo e clique em [[Distribuir]]. Os cartões entram na Captação em **Não iniciado**, já com o nome da colaboradora, e ela recebe um aviso no sino.",
+            "Para voltar atrás, abra [[Distribuições feitas]] e clique em [[Desfazer]]. Saem só os cartões que ninguém trabalhou. Nada é apagado."
+          ],
+          atencao: ["Ficam de fora: quem consta como falecido, quem pediu para não receber mais nada, quem já tem a tese e quem tem o mesmo nome de uma ficha sem CPF (confira antes).", "Quem já tem ficha recebe só o cartão novo, na mesma ficha.", "Os dados públicos trazem só 6 números do CPF e nenhum telefone. A colaboradora completa o CPF e faz a localização antes do contato."]
         },
         { id: "base_unica_listagens", titulo: "Base única > Listagens",
           quando: "Para importar para a Base única os dados de uma listagem encontrada em um processo. Só o administrador geral vê esta parte.",

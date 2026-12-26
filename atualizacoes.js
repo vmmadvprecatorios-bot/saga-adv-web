@@ -11,7 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261745',itens:[
+{d:'2026-12-26',versao:'202612261731',itens:[
+  'Base única (só o administrador): dá para marcar pessoas da lista e distribuir para a Captação, escolhendo a tese e quantas fichas vão para cada colaboradora; cada uma recebe o aviso no sino e a distribuição pode ser desfeita.',
+  'Base única: filtros novos por vínculo (ainda não são clientes, só da Captação, só do Jurídico ou os dois) e por tese (quem já tem ou ainda não tem), e a lista pode começar pelo maior salário.',
   'Com o celular deitado, o SAGA passa a usar o mesmo desenho do celular em pé: o menu fica escondido e abre pelo botão, a barra de cima fica compacta e nada fica embaixo do entalhe da câmera.',
   'Marketing ganhou a aba "Contatos do site": quem pediu e-book, mandou o formulário de contato ou clicou no WhatsApp no site do escritório, com números, gráficos, filtros e a ficha de cada contato (situação, responsável e o que a pessoa fez no site). Ela substitui a planilha de leads do Google.',
   'Contato novo do site avisa no sino (grupo "Contatos do site") quem foi escolhido para receber; a mensagem do formulário aparece só dentro da ficha do contato, nunca na lista.',
