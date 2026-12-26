@@ -1381,3 +1381,25 @@ html:is([data-cor="rosa"],[data-cor="vidro-novembro"]):not(.saga-metal) body[dat
 /* CONTRASTE, etapa 11 (26/12/2026): número do índice do Manual no escuro (3,5 para 1 no Azul) fica com o destaque claro */
 body:not([data-theme="light"]) .mn-indice .mn-ind-n{color:var(--gold-light,var(--gold))}
 body:not([data-theme="light"]) .mn-indice a.atual .mn-ind-n{color:var(--panel-solid)}
+
+/* =====================================================================
+   CELULAR COMO APLICATIVO (26/12/2026, iPhone 17 Pro Max, rodada 1; Dr. Victor: "o chat, a conversa interna, não fica bonito, fica cortando algumas coisas")
+   As telas pedem viewport-fit=cover, então no app do iPhone o conteúdo vai até a barrinha de baixo e, deitado, até o entalhe.
+   Tudo aqui soma env(safe-area-inset-*), que vale 0 no computador e no celular sem barrinha (nada muda neles).
+   O saga_ui.js (bloco "CELULAR COMO APLICATIVO") marca html.saga-barrinha / html.saga-entalhe / html.saga-teclado e afasta
+   da barrinha a janela que abre. A barra de status do app continua preta (a barra de cima é escura em todos os temas).
+   ===================================================================== */
+/* o fim da tela rola acima da barrinha */
+body:has(#topbarSaga){padding-bottom:env(safe-area-inset-bottom,0px)}
+/* deitado: nada embaixo do entalhe (lados) */
+@media (orientation:landscape){body:has(#topbarSaga){padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}
+/* avisos que sobem do canto de baixo ficam acima da barrinha (margem embaixo: só empurra o aviso preso ao pé da tela;
+   o que fica no alto, com bottom:auto, não muda) */
+html body:has(#topbarSaga) :is(.toast-wrap,.sr-toast-wrap,.toast-container,.and-toast,#toast-container,#sagaAvisos){margin-bottom:env(safe-area-inset-bottom,0px)}
+@media (max-width:760px){
+  /* janela que vira folha de baixo no celular: rodapé acima da barrinha */
+  html.saga-barrinha body .cc-menu{max-height:calc(var(--saga-vv-h,100vh) - 24px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+  html.saga-teclado body #sagaCal.sc-cel{bottom:12px!important}
+}
+/* letra 16 nos campos do celular de toque: abaixo disso o iPhone dá zoom na tela ao tocar no campo e ela fica fora do lugar */
+@media (max-width:760px) and (pointer:coarse){html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){font-size:16px!important}}

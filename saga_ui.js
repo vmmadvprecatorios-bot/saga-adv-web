@@ -4120,3 +4120,62 @@
     +'[role=main]:focus,main:focus{outline:none}';
   (document.head||document.documentElement).appendChild(st);
 })();
+
+/* ===== CELULAR COMO APLICATIVO (26/12/2026, iPhone 17 Pro Max, rodada 1; Dr. Victor: "muitas abas do SAGA no celular, no modo app, não ficam configuradas de maneira efetiva") =====
+   As telas pedem viewport-fit=cover: no app do iPhone o sistema passa a saber onde ficam a barrinha de baixo e o entalhe.
+   Aqui: (1) mede a área segura (env(safe-area-inset-*)) e marca html.saga-barrinha / html.saga-entalhe só quando existe
+   (computador e celular sem barrinha: nada muda); (2) a janela que abre (data-saga-janela-ativa) ganha a altura da barrinha
+   no espaço de baixo, para Cancelar e Salvar nunca ficarem em cima dela; (3) teclado aberto: html.saga-teclado e a altura
+   visível em --saga-vv-h (o Chat usa para a caixa de mensagem ficar logo acima do teclado). */
+(function(){
+  if(window.__sagaAreaSegura)return;window.__sagaAreaSegura=1;
+  var area={t:0,b:0,l:0,r:0},sonda=null,html=document.documentElement;
+  function medir(){
+    try{
+      if(!sonda){sonda=document.createElement('div');sonda.setAttribute('aria-hidden','true');sonda.setAttribute('data-saga-sem-trava','');
+        sonda.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+        html.appendChild(sonda);}
+      var cs=getComputedStyle(sonda);
+      area={t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0};
+    }catch(e){}
+    html.classList.toggle('saga-barrinha',area.b>0);
+    html.classList.toggle('saga-entalhe',(area.l>0||area.r>0));
+    window.sagaAreaSegura=area;
+  }
+  // teclado: a parte visível da tela encolhe (visualViewport) sem a página encolher
+  var vv=window.visualViewport,tecladoAntes=false;
+  function teclado(){
+    if(!vv)return;
+    var h=Math.round(vv.height),aberto=(window.innerHeight-h)>120&&(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+    html.style.setProperty('--saga-vv-h',h+'px');
+    if(aberto!==tecladoAntes){tecladoAntes=aberto;html.classList.toggle('saga-teclado',aberto);
+      try{window.dispatchEvent(new CustomEvent('saga-teclado',{detail:{aberto:aberto,altura:h}}));}catch(e){}}
+  }
+  // janela aberta: espaço da barrinha embaixo (só uma vez por janela; o original volta quando ela fecha)
+  function ajustarJanela(el){
+    if(!(area.b>0)||!el||el.nodeType!==1)return;
+    var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
+    var r=el.getBoundingClientRect();if(r.bottom<window.innerHeight-2)return;
+    if(el.hasAttribute('data-saga-pb-orig'))return;
+    var pb=parseFloat(cs.paddingBottom)||0;if(pb>=area.b+8)return;
+    el.setAttribute('data-saga-pb-orig',el.style.paddingBottom||'');
+    el.style.setProperty('padding-bottom',(pb+area.b)+'px','important');
+  }
+  function soltarJanela(el){
+    if(!el.hasAttribute('data-saga-pb-orig'))return;
+    var o=el.getAttribute('data-saga-pb-orig');el.removeAttribute('data-saga-pb-orig');
+    el.style.removeProperty('padding-bottom');if(o)el.style.paddingBottom=o;
+  }
+  var mo=new MutationObserver(function(lista){lista.forEach(function(m){var el=m.target;
+    if(el.hasAttribute('data-saga-janela-ativa'))ajustarJanela(el);else soltarJanela(el);});});
+  function iniciar(){
+    medir();teclado();
+    mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-saga-janela-ativa']});
+    var j=document.querySelector('[data-saga-janela-ativa]');if(j)ajustarJanela(j);
+  }
+  medir();
+  if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);
+  window.addEventListener('resize',function(){medir();teclado();});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){medir();teclado();},250);});
+  if(vv){vv.addEventListener('resize',teclado);}
+})();
