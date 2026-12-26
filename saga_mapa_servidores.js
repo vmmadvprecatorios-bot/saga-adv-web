@@ -657,11 +657,14 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
   /* ---------- Habilitações (25/12/2026, Dr. Victor; bloco 696): quem faleceu no Portal × processos achados no DJEN ----------
      Nada é gravado em ficha nem em processo: cada achado espera "É dessa pessoa" ou "Não é". Filho que perde a pensão (idade) e
      quem continua na folha ficam fora da lista (regra no banco, hab_carregar). */
-  var HAB0={ver:'conferir',motivo:'',cliente:'',nivel:'',desde:'',busca:'',pagina:1};
+  var HAB0={ver:'conferir',motivo:'',cliente:'',nivel:'',grupo:'',requisitorio:'',desde:'',busca:'',pagina:1};
   M.hab=Object.assign({},HAB0);
   var HAB_MOT={servidor_faleceu:'Servidor falecido, deixou pensão',pensionista:'Pensionista saiu da folha (provável falecimento)',aposentado_saiu:'Aposentado saiu da folha, sem pensão conhecida'};
   var HAB_NIV={seguro:['CPF confere','#2e9d62'],forte:['Nome igual, crédito contra a Fazenda','#3f7fd0'],conferir:['Conferir com cuidado','#c98500']};
-  function habP(F){var p={ver:F.ver};if(F.motivo)p.motivo=F.motivo;if(F.cliente)p.cliente=F.cliente;if(F.ver==='conferir'&&F.nivel)p.nivel=F.nivel;if(mesNum(F.desde))p.desde=mesNum(F.desde);if(F.busca)p.busca=F.busca;return p;}
+  // 26/12 (Dr. Victor: "focar nos maiores salários"; bloco 704): grupo da carreira, tese provável e o que a publicação diz do requisitório
+  var HAB_GRUPOS=[['','Todas as carreiras'],['foco','PF, PRF, Receita e INSS'],['pf','Polícia Federal'],['prf','Polícia Rodoviária Federal'],['receita','Receita Federal'],['inss','INSS'],['professores','Professores federais'],['auditores','Auditores do Trabalho e Agropecuários'],['procuradores','Procuradores e advogados públicos'],['medicos','Médicos'],['gestao','Gestão, CGU e Tesouro'],['diplomacia','Diplomatas'],['outros','Outros']];
+  var HAB_REQ={expedido:'requisitório já expedido',cita:'a publicação fala em requisitório',sem_sinal:'sem sinal de requisitório'};
+  function habP(F){var p={ver:F.ver};if(F.motivo)p.motivo=F.motivo;if(F.cliente)p.cliente=F.cliente;if(F.ver==='conferir'&&F.nivel)p.nivel=F.nivel;if(F.grupo)p.grupo=F.grupo;if(F.requisitorio)p.requisitorio=F.requisitorio;if(mesNum(F.desde))p.desde=mesNum(F.desde);if(F.busca)p.busca=F.busca;return p;}
   function parteHab(c){
     var F=M.hab,op=function(l,a){return l.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===a?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');};
     c.innerHTML='<div class="ms-bloco"><h3>Habilitações: quem faleceu e pode ter processo</h3><p class="sub">Servidores, aposentados e pensionistas que saíram da folha por provável falecimento. Toda noite o robô procura o nome de cada um no Diário de Justiça (só Justiça Federal). O que ele acha é pista: pode ser homônimo. Confira antes de qualquer contato com a família.</p>'+
@@ -671,6 +674,8 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
       '<select id="habMotivo" aria-label="O que aconteceu">'+op([['','Todos os casos'],['servidor_faleceu','Servidor falecido com pensão'],['pensionista','Pensionista que saiu da folha'],['aposentado_saiu','Aposentado que saiu da folha']],F.motivo)+'</select>'+
       '<select id="habCliente" aria-label="Cliente do SAGA">'+op([['','Cliente do SAGA ou não'],['sim','Só clientes do SAGA'],['nao','Só quem não é cliente']],F.cliente)+'</select>'+
       '<select id="habNivel" aria-label="Certeza"'+(F.ver==='conferir'?'':' hidden')+'>'+op([['','Qualquer certeza'],['seguro','CPF confere'],['forte','Nome igual, crédito contra a Fazenda'],['conferir','Conferir com cuidado']],F.nivel)+'</select>'+
+      '<select id="habGrupo" aria-label="Carreira">'+op(HAB_GRUPOS,F.grupo)+'</select>'+
+      '<select id="habReq" aria-label="Requisitório">'+op([['','Com ou sem requisitório'],['sem_sinal','Sem sinal de requisitório'],['cita','Publicação fala em requisitório'],['expedido','Requisitório já expedido']],F.requisitorio)+'</select>'+
       '<label class="ms-chk">Desde <input class="ms-mes" id="habDesde" inputmode="numeric" placeholder="mm/aaaa" maxlength="7" value="'+esc(F.desde)+'"></label>'+
       '<button class="btn" type="button" id="habLimpar">Limpar filtros</button></div>'+
       '<div id="habLista"><div class="ms-vazio">Carregando…</div></div></div>';
@@ -678,6 +683,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     $('habVer').onclick=function(e){var b=e.target.closest('[data-hver]');if(!b)return;F.ver=b.dataset.hver;this.querySelectorAll('[data-hver]').forEach(function(x){x.classList.toggle('active',x===b);});$('habNivel').hidden=F.ver!=='conferir';mudou();};
     var tm=null;$('habBusca').oninput=function(){F.busca=this.value.trim();clearTimeout(tm);tm=setTimeout(mudou,350);};
     $('habMotivo').onchange=function(){F.motivo=this.value;mudou();};$('habCliente').onchange=function(){F.cliente=this.value;mudou();};$('habNivel').onchange=function(){F.nivel=this.value;mudou();};
+    $('habGrupo').onchange=function(){F.grupo=this.value;mudou();};$('habReq').onchange=function(){F.requisitorio=this.value;mudou();};
     $('habDesde').oninput=function(){this.value=mesMascara(this.value);F.desde=this.value;if(!this.value||mesNum(this.value)){clearTimeout(tm);tm=setTimeout(mudou,350);}};
     $('habLimpar').onclick=function(){Object.assign(M.hab,HAB0);parteHab(c);};
     $('habLista').onclick=cliqueHab;$('habRobo').onclick=roboHab;
@@ -718,6 +724,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
       (l.homonimos?'<span class="ms-chip massa">'+num(l.homonimos)+' com o mesmo nome</span>':'')+'</div></div>'+
       '<span class="ms-sub"><b>'+esc(HAB_MOT[l.motivo]||'')+'</b>'+(l.mes?' · '+esc(mesTxt(l.mes)):'')+' · CPF '+esc(cpfMask(l.cpf6))+'</span>'+
       '<span class="ms-sub">'+esc([l.orgao,l.cargo].filter(Boolean).join(' · '))+'</span>'+
+      ((l.teses||[]).length?'<span class="ms-sub"><b>Tese provável:</b> '+esc(l.teses.join(', '))+' (pela carreira; confira os documentos)</span>':'')+
       (ps.length?'<div class="hab-pens"><b>Quem ficou com a pensão:</b> '+ps.map(function(p){return '<span>'+esc(p.nome)+(global.sagaIconeCopiar?global.sagaIconeCopiar(p.nome,'Nome'):'')+' <small>'+esc([p.tipo,p.inicio?'desde '+dataBR(p.inicio):'',p.no_portal?'':'já fora da folha'].filter(Boolean).join(' · '))+'</small></span>';}).join('')+'</div>':'')+
       (ac.length?ac.map(htmlAchadoHab).join(''):'<span class="ms-sub">'+(l.situacao==='feito'?'Procurado em '+esc(dataHora(l.buscado_em))+': nenhum processo achado.':l.situacao==='erro'?'<span class="amar">A busca falhou 3 vezes: '+esc(l.erro||'')+'</span>':'Ainda não procurado: está na fila da noite.'+(l.erro?' Última falha: '+esc(l.erro)+'.':''))+'</span>')+'</article>';
   }
@@ -725,7 +732,7 @@ html.saga-movimento-reduzido #aba-mapa .ms-corpo{transition:none}
     var nv=HAB_NIV[h.nivel]||HAB_NIV.conferir,url=global.sagaUrlSegura?global.sagaUrlSegura(h.link):'',ic='';
     try{ic=global.SagaTribunais?global.SagaTribunais.icone(h.numero,{copiar:true}):'';}catch(e){}
     return '<div class="hab-proc'+(h.decisao==='nao'?' fora':'')+'"><div class="hab-num"><b>'+esc(cnjTxt(h.numero))+'</b>'+ic+'<span class="ms-chip" style="--c:'+nv[1]+'"><i></i>'+nv[0]+'</span>'+
-      (h.habilitacao?'<span class="ms-chip massa" title="A publicação fala em óbito, herdeiros ou habilitação">fala em óbito ou habilitação</span>':'')+(h.no_saga?'<span class="ms-chip cli">já está no SAGA'+(h.saga_codigo?': '+esc(h.saga_codigo):'')+'</span>':'')+'</div>'+
+      (h.habilitacao?'<span class="ms-chip massa" title="A publicação fala em óbito, herdeiros ou habilitação">fala em óbito ou habilitação</span>':'')+(HAB_REQ[h.requisitorio]?'<span class="ms-chip" title="Pela classe e pelo trecho da publicação; os autos é que confirmam">'+HAB_REQ[h.requisitorio]+'</span>':'')+(h.no_saga?'<span class="ms-chip cli">já está no SAGA'+(h.saga_codigo?': '+esc(h.saga_codigo):'')+'</span>':'')+'</div>'+
       '<span class="ms-sub">'+esc([h.tribunal,h.classe,h.orgao].filter(Boolean).join(' · '))+'</span><span class="ms-sub">'+num(h.publicacoes)+' publicação(ões), a última em '+esc(dataBR(h.data))+(h.autores>1?' · '+num(h.autores)+' autores no processo':'')+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">abrir a publicação ↗</a>':'')+'</span>'+
       '<span class="ms-sub">'+esc(h.motivo||'')+'</span>'+(h.trecho?'<details><summary>Ver o trecho da publicação</summary><p>'+esc(h.trecho)+'</p></details>':'')+
       '<div class="hab-botoes">'+(h.decisao?'<span class="ms-sub">'+(h.decisao==='confirmado'?'Confirmado':'Descartado'+(h.motivo_nao?': '+esc(h.motivo_nao):''))+' em '+esc(dataHora(h.decidido_em))+'</span><button class="btn" type="button" data-hdec="desfazer" data-hid="'+esc(h.id)+'">Desfazer</button>':

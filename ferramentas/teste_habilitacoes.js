@@ -26,10 +26,10 @@ const pedidos = [], decisoes = [];
 global.ERRO = false; global.ATIVO = true;
 const XSS = '<img src=x onerror="window.__xss=1">';
 const LINHAS = [
-  { id: 1, nome: 'José Inventado da Silva', cpf6: '111222', motivo: 'servidor_faleceu', mes: 202508, orgao: 'Universidade Inventada', cargo: 'PROFESSOR', pessoa_id: '00000000-0000-4000-8000-000000000009', codigo: 'VMM-99999', homonimos: 0, situacao: 'feito', buscado_em: '2026-12-26T02:00:00Z',
+  { id: 1, nome: 'José Inventado da Silva', cpf6: '111222', motivo: 'servidor_faleceu', mes: 202508, orgao: 'Universidade Inventada', cargo: 'PROFESSOR', grupo: 'pf', teses: ['GOE', XSS], pessoa_id: '00000000-0000-4000-8000-000000000009', codigo: 'VMM-99999', homonimos: 0, situacao: 'feito', buscado_em: '2026-12-26T02:00:00Z',
     pensionistas: [{ nome: 'Maria Inventada ' + XSS, tipo: 'Cônjuge', inicio: '2025-08-10', no_portal: true }],
     achados: [{ id: 11, numero: '00000010120204058000', tribunal: 'TRF5', classe: 'CUMPRIMENTO DE SENTENÇA CONTRA A FAZENDA PÚBLICA', orgao: '1ª Vara Inventada', data: '2026-03-02', link: 'https://exemplo.invalid/x', trecho: 'Trecho inventado ' + XSS, autores: 3, publicacoes: 4, nivel: 'seguro', motivo: 'Os 6 dígitos do CPF aparecem no texto da publicação.', credito: true, habilitacao: true },
-      { id: 12, numero: '00000020120204058000', tribunal: 'TRF5', classe: 'PROCEDIMENTO COMUM', orgao: '2ª Vara Inventada', data: '2025-03-02', link: 'javascript:alert(1)', autores: 1, publicacoes: 1, nivel: 'conferir', motivo: 'Nome completo igual.', no_saga: 'x', saga_codigo: 'VMM-99999-PSS' }] },
+      { id: 12, numero: '00000020120204058000', tribunal: 'TRF5', classe: 'PROCEDIMENTO COMUM', orgao: '2ª Vara Inventada', data: '2025-03-02', link: 'javascript:alert(1)', autores: 1, publicacoes: 1, nivel: 'conferir', requisitorio: 'sem_sinal', motivo: 'Nome completo igual.', no_saga: 'x', saga_codigo: 'VMM-99999-PSS' }] },
   { id: 2, nome: 'Ana ' + XSS, cpf6: '333444', motivo: 'pensionista', mes: 202601, orgao: 'Órgão Inventado', homonimos: 2, situacao: 'na_fila', pensionistas: [], achados: null }];
 function rpc(nome, corpo) {
   switch (nome) {
@@ -97,6 +97,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
     const t = await page.textContent('#msCorpo');
     confere('abre em processos a conferir', ult().ver === 'conferir', ult());
     confere('falecido, pensionista, número e nível', /José Inventado/.test(t) && /Maria Inventada/.test(t) && /0000001-01\.2020\.4\.05\.8000/.test(t) && /CPF confere/.test(t) && /VMM-99999-PSS/.test(t));
+    confere('tese provável e requisitório', /Tese provável: GOE/.test(t) && /sem sinal de requisitório/.test(t));
     confere('CPF só mascarado', /\*\*\*\.111\.222-\*\*/.test(t));
     confere('link perigoso não vira link', await page.$$eval('.hab-proc a[target=_blank]', l => l.every(a => !/javascript:/.test(a.href))));
     confere('a tela não rola para o lado', await largura(page)); await foto(page, modo + '_habilitacoes');
@@ -105,7 +106,9 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
     confere('filtros vão para o banco', ult().motivo === 'pensionista' && ult().cliente === 'sim' && ult().desde === 202401 && await page.inputValue('#habDesde') === '01/2024', ult());
     await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.hab-card', { timeout: 15000 }); await page.waitForTimeout(500);
     confere('F5 mantém a parte e os filtros', ult().motivo === 'pensionista' && ult().desde === 202401, ult());
-    await page.click('#habLimpar'); await page.waitForTimeout(500); confere('Limpar tira tudo', !ult().motivo && !ult().cliente && !ult().desde, ult());
+    await page.selectOption('#habGrupo', 'foco'); await page.selectOption('#habReq', 'sem_sinal'); await page.waitForTimeout(500);
+    confere('filtro de carreira e requisitório vai para o banco', ult().grupo === 'foco' && ult().requisitorio === 'sem_sinal', ult());
+    await page.click('#habLimpar'); await page.waitForTimeout(500); confere('Limpar tira tudo', !ult().motivo && !ult().grupo && !ult().requisitorio && !ult().cliente && !ult().desde, ult());
     await page.click('[data-hdec="confirmado"]'); await page.waitForTimeout(400); confere('confirmar grava', decisoes[decisoes.length - 1].p_decisao === 'confirmado' && decisoes[decisoes.length - 1].p_achado === 11);
     await page.click('[data-hdec="nao"]'); await page.waitForSelector('#sagaPergCampo'); await page.fill('#sagaPergCampo', 'outro CPF'); await page.click('#sagaPergunta [data-r="1"]'); await page.waitForTimeout(400);
     confere('descartar com o motivo', decisoes[decisoes.length - 1].p_motivo === 'outro CPF');
