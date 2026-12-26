@@ -1493,9 +1493,8 @@ window.SagaPlanilha=(function(){
     document.head.appendChild(st);
   }
 
-  function pedirColunas(){return _sb.from('lista_colunas').select('id,nome,tipo,escopo,campo_sistema,opcoes,ordem,ativo,ordem_captacao,nome_captacao,chave').order('ordem');}
-  async function carregarColunas(pedido){
-    var r=await (pedido||pedirColunas());
+  async function carregarColunas(){
+    var r=await _sb.from('lista_colunas').select('id,nome,tipo,escopo,campo_sistema,opcoes,ordem,ativo,ordem_captacao,nome_captacao,chave').order('ordem');
     if(r.error)throw r.error;cols=r.data||[];
   }
   /* LGPD (24/12, Dr. Victor; bloco 678): exportar a lista só o administrador e quem ele autorizar (pessoas.exportar);
@@ -1509,25 +1508,16 @@ window.SagaPlanilha=(function(){
       document.querySelectorAll('[data-exportar],[data-lote-exportar]').forEach(function(b){b.hidden=!podeExportar;});
     },function(e){podeExportar=false;console.warn('Planilha: permissão de exportar',e);});
   }
-  // Velocidade, etapa 2 (25/12/2026): a tela chama adiantar() antes de carregar os filtros; os pedidos do iniciar saem
-  // junto com os dela. Aqui só se PEDE (um pedido de cada, Promise.resolve); quem usa as respostas continua sendo o iniciar().
-  var adiantado=null;
-  function pedirInicio(){
-    return [pedirColunas(),
-        _sb.from('etiquetas_catalogo').select('id,nome,cor,ativo,ordem,conta_protocolada,conta_encerrada,acao').eq('categoria','situacao_acao').order('ordem'),
-        _sb.rpc('pode_gerenciar_colunas'),
-        FASE_FIXA==='juridico'?_sb.from('vw_processos_andamento').select('processo_id').eq('grupo','sacado'):null,
-        window.SagaOrigem?SagaOrigem.carregar():null,
-        FASE_FIXA==='juridico'?_sb.from('processos_obsidian').select('processo_id').range(0,9999):null].map(function(p){
-          var r=Promise.resolve(p);r.catch(function(){});return r;});
-  }
-  function adiantar(){if(!adiantado)adiantado=pedirInicio();}
   async function iniciar(){
     estilos();
     conferirExportar();
     try{
-      var ped=adiantado||pedirInicio();adiantado=null;ped[0]=carregarColunas(ped[0]);
-      var res=await Promise.all(ped);
+      var res=await Promise.all([carregarColunas(),
+        _sb.from('etiquetas_catalogo').select('id,nome,cor,ativo,ordem,conta_protocolada,conta_encerrada,acao').eq('categoria','situacao_acao').order('ordem'),
+        _sb.rpc('pode_gerenciar_colunas'),
+        FASE_FIXA==='juridico'?_sb.from('vw_processos_andamento').select('processo_id').eq('grupo','sacado'):null,
+        window.SagaOrigem?SagaOrigem.carregar():null,
+        FASE_FIXA==='juridico'?_sb.from('processos_obsidian').select('processo_id').range(0,9999):null]);
       situacoes=(res[1]&&res[1].data)||[];SagaPlanilha._gerenciar=!!(res[2]&&res[2].data===true)||!!state.admin;
       sacados=new Set(((res[3]&&!res[3].error&&res[3].data)||[]).map(function(x){return String(x.processo_id);}));
       comResumo=res[5]&&!res[5].error?new Set((res[5].data||[]).map(function(x){return String(x.processo_id);})):null;
@@ -2669,5 +2659,5 @@ try{Object.keys(kb.filtros).forEach(function(k){var f=kb.filtros[k];if(Array.isA
     });
   }
 
-  return {adiantar:adiantar,grupoDe:grupoDe,protocolado:function(p){return idsProtocolada().indexOf(String(p.situacao_acao_id||''))!==-1;},protocoloAtual:function(){return protocolo;},ehProtocolarNovamente:ehProtocolarNovamente,semNumeroCnj:semNumeroCnj,semCaptador:semCaptador,cnjValido:cnjValido,semResumoAgente:semResumoAgente,seloSemResumo:function(p){return semResumoAgente(p)?SELO_SEM_RESUMO:'';},contarSemResumo:contarSemResumo,dadosNovoNaColuna:dadosNovoNaColuna,esquecerNovoNaColuna:esquecerNovoNaColuna,exportarExcel:exportarExcel,pintarLote:pintarLote,retornoDe:function(p){var c=colPorChave('captacao.data_retorno'),v=c&&(p.campos||{})[c.id];return v?String(v).slice(0,10):null;},renderFunil:renderFunil,mesmaEtapa:mesmaEtapa,fichaDados:fichaDados,formatar:formatarCampo,UFS:UFS,iniciar:iniciar,passa:passa,ordenar:ordenar,renderTabela:renderTabela,cartoesHtml:cartoesHtml,kanbanAgrupado:kanbanAgrupado,soltarNoGrupo:soltarNoGrupo,limpar:limpar,doEndereco:doEndereco,recarregarPassos:recarregarPassos,estado:estadoAtual,voltarEstado:voltarEstado,pronta:function(){return pronta;},_gerenciar:false};
+  return {grupoDe:grupoDe,protocolado:function(p){return idsProtocolada().indexOf(String(p.situacao_acao_id||''))!==-1;},protocoloAtual:function(){return protocolo;},ehProtocolarNovamente:ehProtocolarNovamente,semNumeroCnj:semNumeroCnj,semCaptador:semCaptador,cnjValido:cnjValido,semResumoAgente:semResumoAgente,seloSemResumo:function(p){return semResumoAgente(p)?SELO_SEM_RESUMO:'';},contarSemResumo:contarSemResumo,dadosNovoNaColuna:dadosNovoNaColuna,esquecerNovoNaColuna:esquecerNovoNaColuna,exportarExcel:exportarExcel,pintarLote:pintarLote,retornoDe:function(p){var c=colPorChave('captacao.data_retorno'),v=c&&(p.campos||{})[c.id];return v?String(v).slice(0,10):null;},renderFunil:renderFunil,mesmaEtapa:mesmaEtapa,fichaDados:fichaDados,formatar:formatarCampo,UFS:UFS,iniciar:iniciar,passa:passa,ordenar:ordenar,renderTabela:renderTabela,cartoesHtml:cartoesHtml,kanbanAgrupado:kanbanAgrupado,soltarNoGrupo:soltarNoGrupo,limpar:limpar,doEndereco:doEndereco,recarregarPassos:recarregarPassos,estado:estadoAtual,voltarEstado:voltarEstado,pronta:function(){return pronta;},_gerenciar:false};
 })();
