@@ -1977,6 +1977,28 @@
     if(falta<=0)falta+=1440;
     _proximoCorte=Date.now()+falta*60000-(new Date(agora).getSeconds()*1000);
   }
+  // 26/12 (velocidade): ao abrir a tela, as duas conferências (regras do login e horário/local) são PEDIDAS juntas e
+  // USADAS na mesma ordem de sempre: a tela só aparece depois das duas. Pedido adiantado que falhou é descartado e
+  // feito de novo na hora dele; vale uma vez só e por 20 s.
+  var _adiantado={};
+  function usarAdiantado(nome,pedir){
+    var a=_adiantado[nome];delete _adiantado[nome];
+    if(!a||Date.now()-a.em>20000)return pedir();
+    return a.p.then(function(r){return r&&!r.falhou?r:pedir();});
+  }
+  function adiantarConferencia(){
+    var uid=idSessaoLocal();if(!global._sb||!uid)return;
+    var falta=function(chave,vale){try{var c=JSON.parse(sessionStorage.getItem(chave)||'null');return !(c&&c.uid===uid&&c.ate>Date.now()&&vale(c));}catch(e){return true;}};
+    var hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Maceio'}),ruim=function(){return {falhou:true};};
+    // só vale a pena quando as duas vão ser pedidas; com uma guardada, a outra segue o caminho comum
+    if(!falta(CHAVE_REGRAS_LOGIN,function(c){return c.dia===hoje&&c.dados;})||!falta(CHAVE_ACESSO,function(){return true;}))return;
+    // só com a sessão já conferida e dentro do prazo (marca do saga_guard): login vencido segue a ordem comum e sai antes
+    // de o acesso ser conferido e registrado
+    var mc=null;try{mc=JSON.parse(localStorage.getItem('saga-sessao-conferida')||'null');}catch(e){}
+    if(!mc||mc.u!==uid||!(mc.ate>Date.now())||!(mc.semCorte||mc.corte>Date.now()))return;
+    _adiantado.regras={em:Date.now(),p:Promise.resolve(global._sb.rpc('login_regras')).then(function(r){return r&&!r.error&&r.data?r:ruim();},ruim)};
+    _adiantado.acesso={em:Date.now(),p:consultarAcesso(null).then(function(d){return d||ruim();},ruim)};
+  }
   async function carregarRegrasLogin(forcar){
     if(!global._sb)return null;
     var uid=idSessaoLocal()||'',hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Maceio'});
@@ -1985,7 +2007,7 @@
         if(c&&c.uid===uid&&c.dia===hoje&&c.ate>Date.now()&&c.dados){_regrasLogin=c.dados;_difRelogio=c.dif||0;if(!_proximoCorte)agendarCorte(_regrasLogin);return _regrasLogin;}}catch(e){}
     }
     try{
-      var r=await global._sb.rpc('login_regras');
+      var r=await usarAdiantado('regras',function(){return global._sb.rpc('login_regras');});
       if(r.error||!r.data)return {erro:true};
       _regrasLogin=r.data;
       if(r.data.agora){var srv=Date.parse(r.data.agora);if(!isNaN(srv))_difRelogio=srv-Date.now();}
@@ -2688,7 +2710,7 @@
     if(_acessoVerificando)return _acessoVerificando;
     _acessoVerificando=(async function(){
       try{
-        var d=await consultarAcesso(null);
+        var d=await usarAdiantado('acesso',function(){return consultarAcesso(null);});
         if(!d.ok&&d.motivo==='sem localização'){var loc=await lerLocalizacao();d=await consultarAcesso(loc);}
         if(d.ok){try{sessionStorage.setItem(CHAVE_ACESSO,JSON.stringify({uid:uid,ate:Date.now()+VALIDADE_ACESSO_MS}));}catch(e){}return true;}
         try{sessionStorage.setItem('saga-acesso-msg',d.mensagem||'Acesso não permitido agora.');}catch(e){}
@@ -3007,7 +3029,9 @@
       if(r&&!r.error){try{localStorage.setItem(chAv,JSON.stringify({k:hojeAv,ate:Date.now()+3*3600000}));}catch(e){}}
       contarNaoLidas();},function(){});
     contarDia();
-    setInterval(function(){contarChat();contarDia();contarNaoLidas();},60000);
+    // 26/12 (velocidade): aba escondida não pergunta os números do menu; ao voltar para ela, confere na hora (acima).
+    // Mensagem nova do Chat continua chegando na aba escondida (tempo real): som e número no título
+    setInterval(function(){if(document.hidden)return;contarChat();contarDia();contarNaoLidas();},60000);
   }
 
 
@@ -3407,7 +3431,7 @@
     if(!p){
       p=document.createElement('aside');p.id='sagaIaPainel';p.setAttribute('aria-label','Saga IA');
       p.setAttribute('data-saga-sem-trava','');p.setAttribute('data-saga-movimento-proprio','');p.setAttribute('data-saga-sem-placa','');
-      var v='';try{var sc=document.querySelector('script[src*="saga_ui.js"]');v=((sc&&sc.src||'').match(/[?&]v=(\d+)/)||[])[1]||'';}catch(e){}
+      var v=global.SAGA_VERSAO||'';
       p.innerHTML='<div class="iap-cab"><b>Saga IA</b><a href="saga_ia.html" data-saga-mesma-aba title="Abrir o Saga IA em tela cheia">Tela cheia ↗</a><button type="button" data-iap-fechar aria-label="Fechar o Saga IA">×</button></div>'
         +'<iframe title="Saga IA" src="saga_ia.html?painel=1'+(v?'&v='+encodeURIComponent(v):'')+'"></iframe>';
       p.querySelector('[data-iap-fechar]').addEventListener('click',function(){fecharPainelIA();});
@@ -3812,7 +3836,7 @@
 
   async function carregar(telaAtiva){
     _telaAtual=telaAtiva||'';
-    if(idSessaoLocal())global.sagaInicio();
+    if(idSessaoLocal()){global.sagaInicio();adiantarConferencia();}
     // Sem login valido: vai para o login sem mostrar nada da tela (saga_guard.js a mantem escondida)
     if(!(await conferirSessaoDaTela()))return;
     // Horario e local de acesso (a tela continua escondida enquanto confere)
