@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-26',versao:'202612260246',itens:[
+  'Depois de cada atualização, o SAGA abre mais rápido: o navegador só baixa os arquivos que mudaram, e as abas que não estão à vista param de consultar os números do menu (ao voltar para a aba, eles são conferidos na hora).',
   'Minhas Tarefas, Agenda, Jurídico, Captação, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
 ]},
 {d:'2026-12-25',versao:'202612260229',itens:[
