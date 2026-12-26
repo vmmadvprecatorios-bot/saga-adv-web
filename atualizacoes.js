@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261731',itens:[
+{d:'2026-12-26',versao:'202612261802',itens:[
   'Base única (só o administrador): dá para marcar pessoas da lista e distribuir para a Captação, escolhendo a tese e quantas fichas vão para cada colaboradora; cada uma recebe o aviso no sino e a distribuição pode ser desfeita.',
   'Base única: filtros novos por vínculo (ainda não são clientes, só da Captação, só do Jurídico ou os dois) e por tese (quem já tem ou ainda não tem), e a lista pode começar pelo maior salário.',
   'Com o celular deitado, o SAGA passa a usar o mesmo desenho do celular em pé: o menu fica escondido e abre pelo botão, a barra de cima fica compacta e nada fica embaixo do entalhe da câmera.',
