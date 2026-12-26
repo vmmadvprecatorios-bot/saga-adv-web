@@ -3,7 +3,9 @@
    Confere (computador e iPhone): itens do menu lateral com role=link, tabindex e aria-current; Enter num item abre
    a tela; a foto abre o menu pelo teclado e Esc fecha devolvendo o foco; janela que abre recebe o foco, vira
    role=dialog, o Tab fica dentro e, ao fechar, o foco volta; botão só de ícone ganha o nome do title; "reduzir
-   movimento" do aparelho vale para quem não escolheu, sem gravar nada, e a escolha da pessoa vence. */
+   movimento" do aparelho vale para quem não escolheu, sem gravar nada, e a escolha da pessoa vence.
+   Parte 2 (26/12, etapa 11): "Pular para o conteúdo", avisos lidos pelo leitor de tela, partes clicáveis pelo teclado,
+   campos sem rótulo com nome, sino com a quantidade e busca do topo com nome. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
@@ -119,6 +121,39 @@ async function rodada(browser, base, nome, opc) {
   ok(r4.aberto && r4.foco && r4.exp === 'true', 'foto: Enter abre o menu e o foco vai para a 1ª opção');
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   ok(await page.evaluate(() => !document.getElementById('avatarPop').classList.contains('open') && document.activeElement.id === 'avatarTop'), 'foto: Esc fecha e o foco volta para a foto');
+  // PARTE 2 (etapa 11): pular para o conteúdo, avisos falados, partes clicáveis, campos sem nome, sino
+  // tela recém-aberta: o Tab começa do topo da página
+  await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => document.getElementById('sagaPular') && document.querySelector('#sidebarSaga .nav-item[role=link]'), null, { timeout: 20000 }); await page.waitForTimeout(600);
+  await page.keyboard.press('Tab');
+  const p1 = await page.evaluate(() => { const a = document.activeElement; return { id: a && a.id, vis: a && getComputedStyle(a).opacity === '1', prim: document.body.firstElementChild && document.body.firstElementChild.id }; });
+  ok(p1.prim === 'sagaPular' && p1.id === 'sagaPular' && p1.vis, '1º Tab mostra "Pular para o conteúdo"');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => { const a = document.activeElement; return !!a && (a.tagName === 'MAIN' || a.getAttribute('role') === 'main'); }), '"Pular para o conteúdo" leva o foco ao conteúdo da tela');
+  const p2 = await page.evaluate(() => new Promise(res => {
+    const t = document.createElement('div'); t.className = 'toast error'; t.textContent = 'Erro <b>inventado</b> ao gravar'; document.body.appendChild(t);
+    window.sagaAviso('Salvo com sucesso (inventado)');
+    const d = document.createElement('div'); d.innerHTML = '<div id="tClic" onclick="window.__clic=(window.__clic||0)+1">Abrir item inventado</div><div id="tComBotao" onclick="void 0">Cartão <button type="button">x</button></div>'
+      + '<div><label>Nome inventado</label><input id="tCampo"></div><input id="tPh" placeholder="Buscar inventado"><table><tr><th><input type="checkbox" id="tTodos"></th></tr></table>';
+    document.querySelector('main,[role=main],body').appendChild(d);
+    const c = document.getElementById('notifCount'); if (c) { c.textContent = '3'; c.style.display = 'inline-flex'; }
+    setTimeout(() => { const f = s => (document.querySelector('.saga-fala[aria-live=' + s + ']') || {}).textContent || '';
+      const lab = document.getElementById('tCampo').getAttribute('aria-labelledby');
+      res({ erro: f('assertive'), polite: f('polite'), clic: document.getElementById('tClic').getAttribute('role') + '/' + document.getElementById('tClic').getAttribute('tabindex'),
+        comBotao: document.getElementById('tComBotao').getAttribute('tabindex'), campo: lab && document.getElementById(lab) && document.getElementById(lab).textContent,
+        ph: document.getElementById('tPh').getAttribute('aria-label'), todos: document.getElementById('tTodos').getAttribute('aria-label'),
+        sino: document.getElementById('notifBtn') && document.getElementById('notifBtn').getAttribute('aria-label'), busca: (document.getElementById('globalSearch') || {}).ariaLabel || '' }); }, 900);
+  }));
+  ok(p2.erro === 'Erro <b>inventado</b> ao gravar', 'aviso de erro é lido pelo leitor de tela (prioridade), como texto');
+  ok(/Salvo com sucesso/.test(p2.polite), 'aviso comum é lido pelo leitor de tela');
+  ok(p2.clic === 'null/0', 'parte clicável fica alcançável pelo Tab (sem mudar o desenho)');
+  ok(p2.comBotao === null, 'cartão com botão dentro fica como está (sem botão dentro de botão)');
+  ok(p2.campo === 'Nome inventado' && p2.ph === 'Buscar inventado' && p2.todos === 'Marcar todas as linhas', 'campos sem rótulo ganham nome (label ao lado, exemplo, marcar todos)');
+  ok(p2.sino === 'Notificações, 3 novas', 'sino diz a quantidade');
+  ok(/Buscar no SAGA/.test(p2.busca), 'busca do topo com nome');
+  await page.focus('#tClic'); await page.keyboard.press('Enter'); await page.keyboard.press(' ');
+  const p3 = await page.evaluate(() => { const e = document.getElementById('tClic'); return { n: window.__clic || 0, fv: e.matches(':focus-visible'), out: getComputedStyle(e).outlineStyle }; });
+  ok(p3.n === 2, 'parte clicável abre com Enter e com Espaço');
+  ok(!p3.fv || p3.out === 'solid', 'foco visível pelo teclado');
   ok(!erros.length, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sem rolar para o lado');
   // Enter num item do menu abre a tela (só no computador: no celular o menu fica fechado)

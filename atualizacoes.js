@@ -11,7 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612260317',itens:[
+{d:'2026-12-26',versao:'202612260411',itens:[
+  'Quem usa o teclado ganhou o atalho "Pular para o conteúdo" no primeiro Tab de cada tela, e as partes clicáveis que não eram botões passam a abrir com Enter.',
+  'Os avisos de "salvo" e de erro passam a ser lidos pelos leitores de tela; o sino diz quantas notificações novas há.',
   'Minhas Tarefas, Agenda, Jurídico, Captação, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
   'Configurações > Armazenamento ganhou "Documentos de processos encerrados" (só o administrador): baixa os arquivos de um processo que terminou num .zip conferido e só depois deixa tirar do SAGA. Nada sai sozinho.',
 ]},
