@@ -115,7 +115,7 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   confere('mensagem NÃO aparece na lista', !(await page.textContent('#scLista')).includes('SIGILOSO'));
   confere('nome com HTML aparece como texto', (await page.textContent('#scLista')).includes('<img src=x'));
   confere('aviso amarelo: chave ainda não gerada', /chave do site ainda não foi gerada/.test(await page.textContent('#scPorta')));
-  confere('6 números no alto', (await page.$$('#scNum button')).length === 6);
+  confere('5 números no alto ("não abriram o e-book" escondido até o site mandar a abertura)', (await page.$$('#scNum button')).length === 5 && !(await page.$('#scNum [data-n="ebook"]')));
   confere('gráficos (roscas)', (await page.$$('#scRoscas .sr-graf')).length >= 2);
   confere('selos à vista (ficha, a conferir, não enviar)', /Já tem ficha/.test(await page.textContent('#scLista')) && /A conferir/.test(await page.textContent('#scLista')) && /Não enviar mais/.test(await page.textContent('#scLista')));
   confere('não rola para o lado', await semRolarLado(page));

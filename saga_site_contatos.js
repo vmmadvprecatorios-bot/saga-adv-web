@@ -31,6 +31,9 @@
   function telFmt(t){var d=soDig(t);if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);if(d.length===11)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);if(d.length===10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);return t||'';}
   function corOk(c){return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c||''))?c:'#8a94a8';}
   function copiar(t,r){return t&&window.sagaIconeCopiar?window.sagaIconeCopiar(t,r):'';}
+  // 26/12/2026, Dr. Victor: o site ainda não manda "ebook_aberto". Tudo o que depende dele fica ESCONDIDO (o código fica) até o site
+  // começar a mandar e ele dar o OK: aí é só pôr true aqui. Hoje só o quadro "Pediram e-book e não abriram" depende disso.
+  var MOSTRAR_EBOOK_ABERTO=false;
   var TIPOS={ebook_pedido:'Pediu e-book',ebook_aberto:'Abriu o e-book',formulario:'Formulário',whatsapp_clique:'WhatsApp',ebook:'E-book'};
   var PORTA='https://fmoskdxgjulagedzjxxk.supabase.co/functions/v1/site-contatos-receber';
   var ORIGEM_SITE='Site do escritório';
@@ -285,7 +288,7 @@
       cx('hoje',p.novos_hoje,'Novos hoje','')+
       cx('esperando',p.esperando,'Esperando a equipe',p.esperando_desde?'o mais antigo '+haQuanto(p.esperando_desde):'',p.esperando>0)+
       cx('cliente',p.viraram_cliente,'Viraram cliente','')+
-      cx('ebook',p.nao_abriram,'Pediram e-book e não abriram','')+
+      (MOSTRAR_EBOOK_ABERTO?cx('ebook',p.nao_abriram,'Pediram e-book e não abriram',''):'')+
       cx('whatsapp',p.whatsapp,'Cliques no WhatsApp','sem dados da pessoa');
   }
 
