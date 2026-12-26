@@ -2192,6 +2192,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     if(n&&n.referencia_tabela==='ponto')return {titulo:'Ponto',tela:'ponto_eletronico_padrao_metalico.html'};
     if(n&&n.referencia_tabela==='ponto_home_office')return {titulo:'Pedido de home office',tela:'ponto_eletronico_padrao_metalico.html?aba=equipe'};
     if(n&&n.referencia_tabela==='meta_anuncios')return {titulo:'Robô do Meta',tela:'marketing_campanhas_padrao_metalico.html?aba=painel'};
+    if(n&&n.referencia_tabela==='site_contatos')return {titulo:'Contatos do site',tela:'marketing_campanhas_padrao_metalico.html?aba=site'};
     if(n&&n.referencia_tabela==='datajud')return {titulo:'Andamento do processo',tela:'monitoramento_multi_oab.html?andamentos=1'};
     if(n&&n.referencia_tabela==='acessos_pedido')return {titulo:'Pedido de entrada',tela:'ponto_eletronico_padrao_metalico.html?aba=acessos'};
     if(n&&n.referencia_tabela==='acessos')return {titulo:'Entrada no sistema',tela:'ponto_eletronico_padrao_metalico.html?aba=acessos'};
@@ -2237,6 +2238,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     {chave:'premios',titulo:'Prêmio da Captação',tipos:[],tela:'premios.html',um:'aviso do prêmio',varios:'avisos do prêmio',cor:'#c9a84c'},
     {chave:'relatorios',titulo:'Relatórios',tipos:[],tela:'relatorios_clientes.html',um:'aviso de relatório',varios:'avisos de relatórios',cor:'#0ea5e9'},
     {chave:'agentes',titulo:'Para aprovar',tipos:[],tela:'agentes_aprovar.html',um:'entrega para aprovar',varios:'entregas para aprovar',cor:'#c9a84c'},
+    {chave:'site_contatos',titulo:'Contatos do site',tipos:[],tela:'marketing_campanhas_padrao_metalico.html?aba=site',um:'contato do site',varios:'contatos do site',cor:'#f97316'},
     {chave:'disparos',titulo:'Disparos de e-mail',tipos:[],tela:'disparos_email.html',um:'aviso dos disparos de e-mail',varios:'avisos dos disparos de e-mail',cor:'#f97316'},
     {chave:'outros',titulo:'Outros avisos',tipos:null,tela:null,um:'aviso',varios:'avisos',cor:'#64748b'}
   ];
@@ -2249,6 +2251,8 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     if(n&&n.referencia_tabela==='sugestoes'){for(var k=0;k<GRUPOS_NOTIF.length;k++){if(GRUPOS_NOTIF[k].chave==='sugestoes')return GRUPOS_NOTIF[k];}}
     // Robô do Meta (bloco 150): tipo 'outro' com a referência 'meta_anuncios', vai para o grupo do Marketing
     if(n&&n.referencia_tabela==='meta_anuncios'){for(var mk=0;mk<GRUPOS_NOTIF.length;mk++){if(GRUPOS_NOTIF[mk].chave==='marketing')return GRUPOS_NOTIF[mk];}}
+    // Contatos do site (blocos 709 a 711): tipo 'outro' com a referência 'site_contatos', grupo próprio no sino
+    if(n&&n.referencia_tabela==='site_contatos'){for(var sc=0;sc<GRUPOS_NOTIF.length;sc++){if(GRUPOS_NOTIF[sc].chave==='site_contatos')return GRUPOS_NOTIF[sc];}}
     // Andamentos do CNJ (bloco 152): tipo 'outro' com a referência 'datajud', grupo próprio no sino
     if(n&&n.referencia_tabela==='datajud'){for(var dj=0;dj<GRUPOS_NOTIF.length;dj++){if(GRUPOS_NOTIF[dj].chave==='andamentos')return GRUPOS_NOTIF[dj];}}
     // Entradas no sistema (bloco 157, T150): 1ª entrada do dia de cada colaborador, só para o administrador geral
@@ -2444,6 +2448,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     }
     if(n.referencia_tabela==='disparos'){global.sagaIrPara(n.referencia_id?'disparos_email.html?aba=contas':'disparos_email.html?aba=erros');return;}
     if(n.referencia_tabela==='meta_anuncios'){global.sagaIrPara('marketing_campanhas_padrao_metalico.html?aba=painel');return;}
+    if(n.referencia_tabela==='site_contatos'){global.sagaIrPara('marketing_campanhas_padrao_metalico.html?aba=site'+(n.referencia_id?'&contato='+encodeURIComponent(n.referencia_id):''));return;}
     // parcela vencida (bloco 167): abre a ficha do cliente no bloco Pagamentos; sem achar a parcela, a aba Parcelas do Financeiro
     if(n.referencia_tabela==='pagamentos'){
       try{

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=516082343904" data-versao="202612261706"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612261802"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -150,7 +150,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 <div class="modal-overlay" id="confirmModal"><div class="modal small"><div class="modal-header"><div><h2 id="confirmTitle">Confirmar ação</h2><p id="confirmText"></p></div><button class="close-btn" data-close="confirmModal">✕</button></div><div class="modal-footer"><button class="btn-secondary" data-close="confirmModal">Cancelar</button><button class="btn-danger" id="confirmBtn">Confirmar</button></div></div></div>
 <div class="toast-area" id="toastArea"></div>
 
-<script src="saga_ui.js?v=654507553358"></script>
+<script src="saga_ui.js?v=001703172228"></script>
 <script>
 /* ================================================================
    SUPABASE
@@ -185,6 +185,7 @@ const moduleList = [
   {key:'sugestoes',    name:'Sugestões de melhoria',  short:'SM'},
   {key:'conector_claude',name:'SAGA no Claude',        short:'IA'},
   {key:'whatsapp_equipe',name:'WhatsApp da equipe',   short:'WA'},
+  {key:'site_contatos',name:'Contatos do site',     short:'CS'},
   {key:'financeiro',   name:'Financeiro',             short:'FI'},
   {key:'colaboradores',name:'Colaboradores',          short:'CO'},
   {key:'configuracoes',name:'Configurações',          short:'CF'}
@@ -263,6 +264,15 @@ const NIVEL_ACTIONS = {
     comentar:   [['whatsapp_equipe','visualizar']],
     editar:     [['whatsapp_equipe','visualizar'],['whatsapp_equipe','organizar']],
     admin_total:[['whatsapp_equipe','visualizar'],['whatsapp_equipe','organizar'],['whatsapp_equipe','gerenciar']]
+  },
+  // Contatos do site (blocos 709 a 711, 26/12/2026): Visualizar = vê a aba "Contatos do site" do Marketing e a ficha de cada
+  // contato (com a mensagem); Editar = também muda situação e responsável, liga à ficha, cria cliente e marca "Não enviar mais";
+  // Admin total = também escolhe quem recebe o aviso e gera a chave do site (apagar a pedido da pessoa continua só do administrador).
+  site_contatos: {
+    visualizar: [['site_contatos','visualizar']],
+    comentar:   [['site_contatos','visualizar']],
+    editar:     [['site_contatos','visualizar'],['site_contatos','organizar']],
+    admin_total:[['site_contatos','visualizar'],['site_contatos','organizar'],['site_contatos','gerenciar']]
   },
   conector_claude: {
     visualizar: [['conector_claude','usar']],
