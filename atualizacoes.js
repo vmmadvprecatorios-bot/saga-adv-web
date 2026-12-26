@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261227',itens:[
+{d:'2026-12-26',versao:'202612261524',itens:[
+  'A tela de entrada do SAGA agora abre na mesma cor que você usa no sistema, naquele computador ou celular: claro ou escuro, Metalizado, Preto e branco e, no Vidro, o mesmo fundo (montanhas, cidade, grade ou a sua foto).',
   'Depois de cada atualização, o SAGA abre mais rápido: o navegador só baixa os arquivos que mudaram, e as abas que não estão à vista param de consultar os números do menu (ao voltar para a aba, eles são conferidos na hora).',
   'Quem usa o teclado ganhou o atalho "Pular para o conteúdo" no primeiro Tab de cada tela, e as partes clicáveis que não eram botões passam a abrir com Enter.',
   'Os avisos de "salvo" e de erro passam a ser lidos pelos leitores de tela; o sino diz quantas notificações novas há.',
