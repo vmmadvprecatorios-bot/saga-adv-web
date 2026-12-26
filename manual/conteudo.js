@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.87",
-  data: "25/12/2026",
+  versao: "3.88",
+  data: "26/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.88", data: "26/12/2026", mudou: "Planilha do Jurídico: colunas **Aposentadoria (data)** e **Falecimento (data)**, com filtro por período (parte nova **Separar clientes por órgão, situação e datas**). Habilitações: filtros por **carreira** e por **requisitório** e a **tese provável** de cada nome. Print novo." },
     { versao: "3.87", data: "25/12/2026", mudou: "Teses e oportunidades > Mapa dos servidores: parte nova **Habilitações** (quem faleceu, quem ficou com a pensão e os processos achados à noite para conferir). Print novo." },
     { versao: "3.86", data: "25/12/2026", mudou: "Administração: partes novas **Pedidos do titular** e **Responder um pedido do titular** (LGPD: registrar o pedido de quem quer saber os próprios dados, corrigir, não ser mais procurado ou apagar; prazo de 15 dias; ver onde o SAGA tem dados da pessoa, PDF, Não enviar mais e encerrar com a resposta). Primeiros passos: as **perguntas e confirmações** abrem na janela do próprio SAGA (botão com o nome da ação, Enter confirma, Esc cancela). Prints novos de Pedidos do titular e da tela de entrada (caixinha Manter conectado no desenho novo)." },
     { versao: "3.85", data: "25/12/2026", mudou: "Editor de PDF: parte nova **PDF ou foto para Word** (subir PDFs, fotos ou prints, prévia ao lado da página original com o aviso de leitura pela imagem, cabeçalho e rodapé, letra e .txt). Print novo." },
@@ -754,6 +755,17 @@ window.SAGA_MANUAL = {
           img: "ficha_proximo_passo",
           marcas: ["O próximo passo combinado.", "Prazo, quem faz, virou tarefa e quem definiu.", "Aviso amarelo: chegou novidade depois do passo.", "Feito, Mudar o próximo passo e Histórico."],
           atencao: ["Processo no Jurídico: só quem pode alterar o processo muda o próximo passo (trava do Jurídico). Os outros continuam comentando."]
+        },
+        { id: "planilha_datas", titulo: "Separar clientes por órgão, situação e datas",
+          quando: "Para montar, na planilha do Jurídico, a lista de quem pode ter um direito: por exemplo, aposentados de um órgão ou clientes falecidos num período.",
+          passos: [
+            "Abra **Jurídico** e use o cabeçalho das colunas **Órgão (perfil)**, **Situação funcional**, **Cargo** e **Situação (vivo/falecido)** para filtrar.",
+            "Em **Aposentadoria (data)** e **Falecimento (data)**, escolha o período (de / até). Se a ficha só tem o ano da aposentadoria, aparece só o ano.",
+            "Falecimento com a marca **(Portal)** é o início da pensão no Portal da Transparência: indica a época, mas não é a data da certidão.",
+            "As datas são só de leitura na planilha. Para corrigir, abra a ficha e clique em [[Editar dados do cliente]].",
+            "Na **Captação** as duas colunas começam escondidas: mostre em [[Colunas]]."
+          ],
+          atencao: ["**Não informado** quer dizer que o dado ainda não está na ficha, não que a pessoa esteja viva ou na ativa."]
         },
         { id: "passo_a_passo", titulo: "Passo a passo da tese",
           quando: "Para marcar em que passo o processo está (documentos, cálculo, petição, citação, sentença...) e ver quais processos da tese estão parados.",
@@ -1655,15 +1667,16 @@ window.SAGA_MANUAL = {
         { id: "mapa_habilitacoes", titulo: "Mapa dos servidores > Habilitações",
           quando: "Para achar processos de servidores e pensionistas federais que faleceram e propor a habilitação da família. Só o administrador geral vê esta parte.",
           img: "mapa_habilitacoes",
-          marcas: ["Quantas pessoas estão na lista e quantas já são clientes.", "O que mostrar: processos a conferir, confirmados, na fila, sem processo ou todos.", "Filtros: nome, o que aconteceu, cliente do SAGA, certeza e desde quando.", "Processo achado, com a certeza da pista.", "A sua decisão."],
+          marcas: ["Quantas pessoas estão na lista e quantas já são clientes.", "O que mostrar: processos a conferir, confirmados, na fila, sem processo ou todos.", "Filtros: nome, o que aconteceu, cliente do SAGA, certeza, carreira, requisitório e desde quando.", "Processo achado, com a certeza da pista.", "A sua decisão."],
           passos: [
             "Abra **Teses e oportunidades**, escolha **Mapa dos servidores** no menu [[Bases]] e abra **Habilitações**.",
             "Cada cartão mostra a pessoa, o mês em que saiu da folha, o órgão e **quem ficou com a pensão**.",
+            "Para ir direto ao que interessa, escolha a **carreira** (a opção **PF, PRF, Receita e INSS** junta as quatro) e **Sem sinal de requisitório**. A **tese provável** aparece pela carreira da pessoa.",
             "Veja os processos achados. **CPF confere** é a pista mais forte. **Conferir com cuidado** costuma ser nome comum. O aviso **fala em óbito ou habilitação** quer dizer que a família talvez já tenha se habilitado.",
             "Abra a publicação ou o processo no tribunal e confira os dados nos autos.",
             "Clique em [[É dessa pessoa]] ou em [[Não é]]. Dá para desfazer. Nada é gravado em ficha ou processo."
           ],
-          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente. A lista inteira leva semanas.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
+          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente e, depois, por quem saiu da folha há menos tempo nas carreiras de maior salário. A lista inteira leva meses.", "O aviso sobre o requisitório vem só da publicação. Confirme nos autos.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
         },
         { id: "base_unica_filtros", titulo: "Base única > Pessoas: filtrar por carreira e salário",
           quando: "Para montar uma lista de servidores federais, do Estado de Alagoas e de Maceió com o perfil de uma tese (ex.: médicos ativos que ganham acima de R$ 20 mil). Só o administrador geral vê esta parte.",

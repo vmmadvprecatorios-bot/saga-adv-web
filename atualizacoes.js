@@ -18,6 +18,9 @@ window.SAGA_ATUALIZACOES=[
   'Minhas Tarefas, Agenda, Jurídico, Captação, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
   'Configurações > Armazenamento ganhou "Documentos de processos encerrados" (só o administrador): baixa os arquivos de um processo que terminou num .zip conferido e só depois deixa tirar do SAGA. Nada sai sozinho.',
   'Teses e oportunidades: os quadrinhos de números do Mapa dos servidores e da Base única ficaram com o mesmo espaço do resto do sistema.',
+  'Jurídico: a planilha ganhou as colunas "Aposentadoria (data)" e "Falecimento (data)", com filtro por período, e o Órgão do cliente já aparece. As datas também estão no cartão da ficha. Dá para separar os clientes por órgão, situação e época.',
+  'Mapa dos servidores > Habilitações (só o administrador): filtro por carreira e por requisitório e a tese provável de cada nome. A busca agora começa pelos clientes e por quem saiu da folha há menos tempo.',
+  'Manual do SAGA 3.88: como separar clientes por órgão, situação e datas, e os filtros novos das Habilitações.',
 ]},
 {d:'2026-12-25',versao:'202612260229',itens:[
   'Teses e oportunidades > Mapa dos servidores (só o administrador): parte nova Habilitações, com servidores e pensionistas que faleceram, quem ficou com a pensão e os processos que o SAGA acha à noite no Diário de Justiça, para conferir um a um. Manual na versão 3.87.',
