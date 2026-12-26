@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261730',itens:[
+{d:'2026-12-26',versao:'202612261706',itens:[
+  'Com o celular deitado, o SAGA passa a usar o mesmo desenho do celular em pé: o menu fica escondido e abre pelo botão, a barra de cima fica compacta e nada fica embaixo do entalhe da câmera.',
   'Marketing ganhou a aba "Contatos do site": quem pediu e-book, mandou o formulário de contato ou clicou no WhatsApp no site do escritório, com números, gráficos, filtros e a ficha de cada contato (situação, responsável e o que a pessoa fez no site). Ela substitui a planilha de leads do Google.',
   'Contato novo do site avisa no sino (grupo "Contatos do site") quem foi escolhido para receber; a mensagem do formulário aparece só dentro da ficha do contato, nunca na lista.',
   'Na ficha do contato: ligar a uma ficha do SAGA, criar cliente pelo Novo da Captação (com a origem "Site do escritório"), copiar o telefone e o e-mail, abrir no WhatsApp e marcar "Não enviar mais", que tira a pessoa dos Disparos de e-mail.',

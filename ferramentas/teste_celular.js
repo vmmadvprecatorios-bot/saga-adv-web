@@ -90,6 +90,15 @@ const ok = (c, t) => { if (!c) falhas++; console.log((c ? 'OK     ' : 'FALHOU ')
     await t.tap('#btnNovaTarefa'); await t.waitForTimeout(1200);
     const j = await t.evaluate(() => { const jan = document.querySelector('[data-saga-janela-ativa]'); if (!jan) return null; return [...jan.querySelectorAll('button')].filter(b => b.offsetParent && /Salvar|Cancelar/.test(b.innerText)).map(b => Math.round(b.getBoundingClientRect().bottom)); });
     ok(j && j.length >= 2 && j.every(y => y <= LIM), 'iPhone 17 Pro Max: Cancelar e Salvar da Nova tarefa acima da barrinha (' + JSON.stringify(j) + ')');
+    // deitado (rodada 2): 956 x 440, entalhe de 62 px dos lados e barrinha de 21 px: desenho do celular, nada sob o entalhe
+    const dp = await c.newPage(); await dp.setViewportSize({ width: 956, height: 440 });
+    await (await c.newCDPSession(dp)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 21, left: 62, right: 62 } });
+    await dp.goto(base + 'dashboard_padrao_metalico.html'); await dp.waitForSelector('#topbarSaga #avatarTop', { state: 'attached', timeout: 20000 }).catch(() => {}); await dp.waitForTimeout(2000);
+    const dd = await dp.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { menu: Math.round(r('#sidebarSaga').right), ham: Math.round(r('#topbarSaga .hamburger').left), foto: Math.round(r('#avatarTop').right), barra: [Math.round(r('#topbarSaga').left), Math.round(r('#topbarSaga').right)], sw: document.documentElement.scrollWidth }; });
+    ok(dd.menu <= 0 && dd.ham >= 62 && dd.foto <= 956 - 62 && dd.barra[0] <= 0 && dd.barra[1] >= 956 && dd.sw <= 957, 'iPhone deitado: menu escondido (desliza), barra de ponta a ponta e botões fora do entalhe (' + JSON.stringify(dd) + ')');
+    await dp.tap('#topbarSaga .hamburger'); await dp.waitForTimeout(600);
+    const dm = await dp.evaluate(() => { const s = document.getElementById('sidebarSaga'); return { aberto: s.classList.contains('open'), item: Math.round(s.querySelector('.nav-item').getBoundingClientRect().left) }; });
+    ok(dm.aberto && dm.item >= 62, 'iPhone deitado: o menu abre pelo botão e os itens começam depois do entalhe (' + JSON.stringify(dm) + ')');
     await c.close();
     const d = await nav.newContext({ viewport: { width: 1280, height: 800 } });
     await d.route(/^https:/, r => r.abort());

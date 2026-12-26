@@ -1403,3 +1403,13 @@ html body:has(#topbarSaga) :is(.toast-wrap,.sr-toast-wrap,.toast-container,.and-
 }
 /* letra 16 nos campos do celular de toque: abaixo disso o iPhone dá zoom na tela ao tocar no campo e ela fica fora do lugar */
 @media (max-width:760px) and (pointer:coarse){html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){font-size:16px!important}}
+
+/* CELULAR DEITADO (26/12/2026, iPhone 17 Pro Max, rodada 2): telefone deitado (tela de toque com até 500 px de altura) usa o
+   desenho do celular (saga_ui.js, sagaCelular()): menu que desliza e barra compacta. Aqui: a barra de cima vai de ponta a ponta
+   (a cor passa por baixo do entalhe, os botões ficam fora dele) e o menu que desliza começa depois do entalhe. */
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  html body #topbarSaga{margin-left:calc(-1 * env(safe-area-inset-left,0px))!important;margin-right:calc(-1 * env(safe-area-inset-right,0px))!important;width:calc(100% + env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px))!important;padding-left:calc(10px + env(safe-area-inset-left,0px))!important;padding-right:calc(10px + env(safe-area-inset-right,0px))!important}
+  html.saga-menu-aberto body #topbarSaga{margin:0!important;width:100%!important}
+  html body #sidebarSaga{padding-left:env(safe-area-inset-left,0px)!important;width:calc(min(290px,84vw) + env(safe-area-inset-left,0px))!important}
+  html body #overlay{left:calc(min(290px,84vw) + env(safe-area-inset-left,0px))!important}
+}

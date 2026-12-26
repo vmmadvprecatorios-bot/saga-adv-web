@@ -1,3 +1,6 @@
+/* CELULAR DEITADO (26/12/2026, rodada 2 do iPhone): o desenho do celular (menu que desliza, barra compacta) vale até 760 px de
+   largura e também no telefone deitado (tela de toque com até 500 px de altura). Use sagaCelular() no lugar de innerWidth<=760. */
+window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=760||!!(window.matchMedia&&window.matchMedia('(pointer:coarse) and (max-height:500px)').matches);}catch(e){return window.innerWidth<=760;}};
 // SAGA UI - carrega sidebar e topbar unificadas + logica compartilhada da topbar
 // Uso: <div id="sidebarSaga"></div>  +  <header class="topbar" id="topbarSaga"></header>
 // Chamar (apos criar o cliente _sb do Supabase): SagaUI.carregar('nome-tela');
@@ -433,7 +436,7 @@
       '#topbarSaga .vmm-mono path{fill:currentColor;}'+
       '#topbarSaga .brand-txt{display:flex !important;flex-direction:column !important;gap:3px !important;padding-left:11px !important;border-left:1px solid color-mix(in srgb,currentColor 30%,transparent) !important;font-size:17px !important;letter-spacing:.3px !important;}'+
       '#topbarSaga .brand-txt b{font-family:Montserrat,Arial,sans-serif !important;font-size:8.5px !important;font-weight:600 !important;letter-spacing:2.65px !important;}'+
-      '@media(max-width:760px){#topbarSaga .brand-txt{display:none !important;}#topbarSaga .vmm-mono{height:19px !important;}}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#topbarSaga .brand-txt{display:none !important;}#topbarSaga .vmm-mono{height:19px !important;}}'+
       '#hamburger{display:flex !important;flex-direction:column !important;width:32px !important;height:32px !important;align-items:center !important;justify-content:center !important;gap:4px !important;padding:0 !important;margin-right:0 !important;border-radius:8px !important;background:none !important;border:none !important;}'+
       '#hamburger span{display:block !important;width:18px !important;height:2px !important;min-height:2px !important;flex-shrink:0 !important;background:var(--gold) !important;margin:0 !important;border-radius:2px !important;transition:transform .25s ease,opacity .2s ease !important;}'+
       '[data-theme="light"] #hamburger span{background:var(--gold) !important;}'+
@@ -540,7 +543,7 @@
       // 25/12/2026 (Dr. Victor: "o efeito de recolher o menu, quero mais liso e fluido"): os nomes (.nav-rot e .nav-sec-rot, postos no SIDEBAR_HTML)
       // somem e voltam com fade + leve deslize (nunca de uma vez: antes a letra ia a 0); ícones e grupos ficam na MESMA altura nos dois modos (37 px);
       // fechar: os nomes saem primeiro (110 ms) e a largura começa 60 ms depois, para a borda não cortar letra visível. O botão anima por sagaMenuAlternar.
-      '@media(min-width:761px){#sidebarSaga{transition:width .3s cubic-bezier(.22,.78,.25,1) .06s,min-width .3s cubic-bezier(.22,.78,.25,1) .06s,margin-right .3s cubic-bezier(.22,.78,.25,1) .06s,box-shadow .3s ease !important;}'+
+      '@media(min-width:761px) and (min-height:501px),(min-width:761px) and (pointer:fine){#sidebarSaga{transition:width .3s cubic-bezier(.22,.78,.25,1) .06s,min-width .3s cubic-bezier(.22,.78,.25,1) .06s,margin-right .3s cubic-bezier(.22,.78,.25,1) .06s,box-shadow .3s ease !important;}'+
         '#sidebarSaga.sg-aberto,#sidebarSaga:not(.collapsed){transition:width .3s cubic-bezier(.22,.78,.25,1),min-width .3s cubic-bezier(.22,.78,.25,1),margin-right .3s cubic-bezier(.22,.78,.25,1),box-shadow .3s ease !important;}'+
         '#sidebarSaga .nav-rot,#sidebarSaga .nav-sec-rot{display:block;white-space:nowrap;opacity:1;transform:none;transition:opacity .2s cubic-bezier(.22,.78,.25,1) .1s,transform .3s cubic-bezier(.22,.78,.25,1) .06s,max-width .3s cubic-bezier(.22,.78,.25,1),flex-grow .3s cubic-bezier(.22,.78,.25,1);}'+
         '#sidebarSaga .nav-rot{flex:0 1 auto;min-width:0;overflow:hidden;}#sidebarSaga .nav-sec-rot{flex:1 1 auto;min-width:0;max-width:200px;overflow:hidden;text-overflow:clip;}'+
@@ -558,7 +561,7 @@
         '#sidebarSaga.collapsed.sg-aberto{width:232px !important;min-width:232px !important;margin-right:-168px !important;box-shadow:14px 0 34px rgba(0,0,0,.28) !important;}'+
         '#sidebarSaga.sg-anim{will-change:width,margin-right;}}'+
       // celular (12/11, Dr. Victor): grupos abrem e fecham como no computador (toque no título); faixa de toque maior
-      '@media(max-width:760px){#sidebarSaga .nav-section[data-grupo]{min-height:40px !important;-webkit-tap-highlight-color:transparent;}#sidebarSaga .nav-section[data-grupo]::after{margin-right:6px;width:7px;height:7px;}}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#sidebarSaga .nav-section[data-grupo]{min-height:40px !important;-webkit-tap-highlight-color:transparent;}#sidebarSaga .nav-section[data-grupo]::after{margin-right:6px;width:7px;height:7px;}}'+
       // grupos: título clicável com setinha
       '#sidebarSaga .nav-section[data-grupo]{cursor:pointer !important;display:flex !important;align-items:center !important;justify-content:space-between !important;user-select:none;}'+
       // 09/11: título de grupo sem nenhuma tela permitida some (o display:flex acima vencia o sem-permissao e "Gestão" aparecia vazio)
@@ -699,12 +702,12 @@
       '[data-theme="dark"] #topbarSaga .theme-toggle svg.sun{color:#7b8799 !important;}'+
       '#topbarSaga .theme-toggle .knob{transition:left .42s cubic-bezier(.34,1.45,.64,1),background .25s ease !important;}'+
       '#sidebarSaga .sem-permissao,#sidebarSaga .perm-pendente{display:none !important;}'+
-      '@media(max-width:760px){#sidebarSaga{position:fixed !important;}#topbarSaga .top-center{display:none !important;}}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#sidebarSaga{position:fixed !important;}#topbarSaga .top-center{display:none !important;}}'+
       '#topbarSaga .top-right .busca-cel-btn,#topbarSaga .top-center .busca-cel-fechar{display:none !important;}'+
       '#topbarSaga #avatarPop .pop-cel{display:none !important;}'+
       /* tablet (761 a 900 px): a busca encolhe para a barra caber inteira (antes passava da largura e a tela rolava para o lado) */
       '@media(min-width:761px) and (max-width:900px){#topbarSaga .top-left{flex:0 0 auto !important;}#topbarSaga .top-center{flex:1 1 0 !important;min-width:0 !important;}#topbarSaga .quick-search{width:100% !important;min-width:0 !important;}#topbarSaga .top-right{flex:0 0 auto !important;gap:8px !important;}#topbarSaga #onlineText{display:none !important;}#topbarSaga .brand-txt{display:none !important;}#topbarSaga .presence-btn{padding:0 !important;width:36px !important;height:36px !important;justify-content:center !important;}}'+
-      '@media(max-width:760px){#topbarSaga .top-right .busca-cel-btn{display:inline-flex !important;flex:0 0 auto !important;align-items:center !important;justify-content:center !important;}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#topbarSaga .top-right .busca-cel-btn{display:inline-flex !important;flex:0 0 auto !important;align-items:center !important;justify-content:center !important;}'+
         /* com a lupa a barra fica apertada: botões e espaços um pouco menores para o nome VMMADV caber */
         '#topbarSaga div.top-right{gap:4px !important;}#topbarSaga .top-right .icon-btn{width:30px !important;height:30px !important;flex:0 0 auto !important;}#topbarSaga .top-right .theme-toggle{width:46px !important;flex:0 0 auto !important;}[data-theme="dark"] #topbarSaga .top-right .theme-toggle .knob{left:21px !important;}#topbarSaga .top-right .avatar{width:30px !important;height:30px !important;}#topbarSaga div.top-left{gap:6px !important;}#topbarSaga .brand .crest{width:22px !important;height:22px !important;}#topbarSaga .brand .brand-name{font-size:15px !important;}'+
         '#topbarSaga.busca-cel .top-left,#topbarSaga.busca-cel .top-right>*:not(.notification-wrap):not(.presence-wrap):not(.avatar-wrap){visibility:hidden !important;}#topbarSaga.busca-cel .top-right>:is(.notification-wrap,.presence-wrap,.avatar-wrap)>:not(.popover){visibility:hidden !important;}'+
@@ -713,13 +716,13 @@
         '#topbarSaga.busca-cel .top-center .busca-cel-fechar{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:38px !important;height:38px !important;border-radius:10px !important;cursor:pointer !important;}'+
       '}'+
       /* barra do celular (25/12/2026, polimento, rodada 2): busca, sino e foto com 40 px de toque; o resto fica no menu da foto */
-      '@media(max-width:760px){#topbarSaga .top-right :is(#ajudaBtn,#cadeadoBtn,#privBtn,#refreshBtn,#themeToggle){display:none !important;}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#topbarSaga .top-right :is(#ajudaBtn,#cadeadoBtn,#privBtn,#refreshBtn,#themeToggle){display:none !important;}'+
         '#topbarSaga div.top-right{gap:8px !important;}#topbarSaga .top-right button.icon-btn,#topbarSaga .top-right .notification-wrap .icon-btn{width:40px !important;height:40px !important;}'+
         '#topbarSaga .top-right .avatar-wrap .avatar{width:36px !important;height:36px !important;position:relative;}#topbarSaga .top-right .avatar-wrap .avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%;}'+
         '#topbarSaga .hamburger{min-width:40px !important;min-height:40px !important;}'+
         '#topbarSaga #avatarPop .pop-row.pop-cel{display:flex !important;}#topbarSaga #avatarPop .pop-cel:not(.pop-row){display:block !important;}#topbarSaga #avatarPop .pop-row{min-height:40px !important;font-size:13px !important;}#topbarSaga #avatarPop .pop-row[aria-disabled="true"]{opacity:.5;}}'+
       /* ===== CELULAR (ate 760px): menu lateral deslizante, barra compacta, sem rolagem lateral ===== */
-      '@media(max-width:760px){'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){'+
         'html,body{overflow-x:clip !important;max-width:100vw !important;}'+
         '#topbarSaga{padding:0 10px !important;gap:8px !important;width:100% !important;}'+
         '#topbarSaga .top-left{gap:8px !important;min-width:0 !important;}'+
@@ -774,7 +777,7 @@
         +'#sidebarSaga .nav-section .nav-soma{display:none;margin-left:auto;margin-right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1;align-items:center;justify-content:center;background:color-mix(in srgb,var(--sg-num-cor,var(--gold)) 30%,transparent);color:inherit;font-variant-numeric:lining-nums tabular-nums}'
         +'#sidebarSaga .nav-section.fechado .nav-soma.tem{display:inline-flex}'
         // menu RECOLHIDO no computador: o número vira bolinha em cima do ícone; a soma do grupo fica na divisória
-        +'@media(min-width:761px){#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-chat{position:absolute;top:3px;left:36px;margin:0 !important;min-width:15px;height:15px;padding:0 3px;border-radius:8px;font-size:8.5px !important;font-weight:600;color:var(--sg-num-letra,#0d1626) !important;background:var(--sg-num-cor,#c1cde0) !important}'
+        +'@media(min-width:761px) and (min-height:501px),(min-width:761px) and (pointer:fine){#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-chat{position:absolute;top:3px;left:36px;margin:0 !important;min-width:15px;height:15px;padding:0 3px;border-radius:8px;font-size:8.5px !important;font-weight:600;color:var(--sg-num-letra,#0d1626) !important;background:var(--sg-num-cor,#c1cde0) !important}'
         +'#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-chat.atrasada{color:#fff !important;background:color-mix(in srgb,#e5484d 85%,transparent) !important}'
         +'#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-mencao{display:none !important}'
         +'#sidebarSaga.collapsed:not(.sg-aberto) .nav-section .nav-soma{margin:0 4px 0 0;min-width:14px;height:14px;font-size:8.5px;padding:0 3px}}'
@@ -786,7 +789,7 @@
   // Janelas da busca, das notificacoes e de quem esta online: no computador abrem logo abaixo do campo de busca (antes iam para o canto direito)
   var _POPS_TOPO=['globalSearchPop','notifPop','presencePop'];
   function _posicionarPopsTopo(){
-    var computador=window.innerWidth>760;
+    var computador=!sagaCelular();
     _POPS_TOPO.forEach(function(id){
       var p=document.getElementById(id);if(!p)return;
       var props=['position','top','left','right','width','transform'];
@@ -829,7 +832,7 @@
   function ajustarMenuParaCelular(){
     var sb=document.getElementById('sidebarSaga'),ov=document.getElementById('overlay');
     if(!sb)return;
-    if(window.innerWidth<=760){
+    if(sagaCelular()){
       if(sb.parentElement!==document.body){
         _lugarOriginalMenu={pai:sb.parentElement,prox:sb.nextSibling,ovPai:ov&&ov.parentElement,ovProx:ov&&ov.nextSibling};
         document.body.appendChild(sb);
@@ -873,7 +876,7 @@
     var sb=document.getElementById('sidebarSaga');
     if(sb&&_sidebarColapsada)sb.classList.add('collapsed');
     // trocou de tela com o mouse em cima do menu aberto: já nasce aberto, desde o primeiro quadro
-    try{if(sb&&_sidebarColapsada&&window.innerWidth>760&&sessionStorage.getItem('saga-menu-hover')==='1'){sb.style.transition='none';sb.classList.add('sg-aberto');}}catch(e){}
+    try{if(sb&&_sidebarColapsada&&!sagaCelular()&&sessionStorage.getItem('saga-menu-hover')==='1'){sb.style.transition='none';sb.classList.add('sg-aberto');}}catch(e){}
   }
   if(document.getElementById('sidebarSaga'))_aplicarColapsoSalvo();
   else document.addEventListener('DOMContentLoaded',_aplicarColapsoSalvo);
@@ -930,7 +933,7 @@
     // clique no meio do efeito: o novo começa de onde a tela está agora (largura e posição visíveis), sem pular
     var w0=sb.getBoundingClientRect().width,L0=cont?cont.getBoundingClientRect().left:0;
     if(_menuAnim){_menuAnim.fim(true);}
-    var pode=window.innerWidth>760&&!menuMovimentoReduzido()&&cont&&!document.hidden&&w0>0;
+    var pode=!sagaCelular()&&!menuMovimentoReduzido()&&cont&&!document.hidden&&w0>0;
     if(sb.classList.contains('collapsed')===recolher&&!sb.classList.contains('sg-aberto')){gravar();return;}
     if(!pode){sb.classList.remove('sg-aberto');sb.classList.toggle('collapsed',recolher);gravar();if(ham)ham.classList.toggle('ativo',recolher);return;}
     var D=300,ATRASO=recolher?60:0;
@@ -1010,7 +1013,7 @@
       var ver=function(e){if(dentro(e))return;document.removeEventListener('mousemove',ver,true);vigiando=false;try{sessionStorage.removeItem('saga-menu-hover');}catch(x){}clearTimeout(tAbrir);tFechar=setTimeout(function(){sb.classList.remove('sg-aberto');},160);};
       document.addEventListener('mousemove',ver,true);
     };
-    if(vinhaAberto&&window.innerWidth>760&&sb.classList.contains('collapsed')){
+    if(vinhaAberto&&!sagaCelular()&&sb.classList.contains('collapsed')){
       // a tela nova nasce com o menu aberto, sem animar a largura; só recolhe quando o mouse sair dele
       sb.style.transition='none';sb.classList.add('sg-aberto');void sb.offsetWidth;
       requestAnimationFrame(function(){requestAnimationFrame(function(){sb.style.transition='';});});
@@ -1020,7 +1023,7 @@
       if(sb.classList.contains('sg-aberto')&&e.target.closest('.nav-item')){try{sessionStorage.setItem('saga-menu-hover','1');}catch(x){}}
     },true);
     sb.addEventListener('mouseenter',function(){
-      if(window.innerWidth<=760||!sb.classList.contains('collapsed'))return;
+      if(sagaCelular()||!sb.classList.contains('collapsed'))return;
       clearTimeout(tFechar);tAbrir=setTimeout(function(){sb.classList.add('sg-aberto');},90);
     });
     sb.addEventListener('mouseleave',function(e){
@@ -1278,7 +1281,7 @@
   }
   // Gráficos que correm para o lado no celular (25/12/2026): pontinhos embaixo mostram que há mais e qual está à vista
   function ligarPontinhos(){
-    var mq=global.matchMedia&&global.matchMedia('(max-width:760px)');if(!mq||!document.body||!global.MutationObserver)return;
+    var mq=global.matchMedia&&global.matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)');if(!mq||!document.body||!global.MutationObserver)return;
     var espera=0;
     function um(g){
       var p=g._sagaPontos,cs=mq.matches&&!g.hidden?[].filter.call(g.children,function(c){return c.offsetWidth>0;}):[];
@@ -1422,7 +1425,7 @@
     ham.addEventListener('click',function(){
       var sb=document.getElementById('sidebarSaga');
       var ov=document.getElementById('overlay');
-      if(window.innerWidth<=760){
+      if(sagaCelular()){
         ajustarMenuParaCelular();
         if(sb&&sb.classList.contains('open')){fecharMenuCelular();return;}
         if(sb)sb.classList.add('open');
@@ -2624,7 +2627,7 @@
     input.addEventListener('keydown',function(e){if(e.key==='Escape')fecharBusca();});
     // escolher um resultado leva para outra tela; fecha a busca para não voltar aberta pelo botão voltar
     document.addEventListener('click',function(e){var pop=document.getElementById('globalSearchPop');if(pop&&pop.contains(e.target)&&e.target.closest('.pop-row'))setTimeout(fecharBusca,0);});
-    window.addEventListener('resize',function(){if(window.innerWidth>760)barra.classList.remove('busca-cel');});
+    window.addEventListener('resize',function(){if(!sagaCelular())barra.classList.remove('busca-cel');});
   }
 
   async function executarBuscaGlobal(termo){
@@ -3162,7 +3165,7 @@
   function bloquearTela(){
     if(document.getElementById('sagaSemAcesso'))return;
     var sb=document.getElementById('sidebarSaga');
-    var esq=(sb&&window.innerWidth>760)?Math.max(0,sb.getBoundingClientRect().right):0;
+    var esq=(sb&&!sagaCelular())?Math.max(0,sb.getBoundingClientRect().right):0;
     var primeira=document.querySelector('#sidebarSaga .nav-item[data-tela]:not(.sem-permissao)');
     var destino=primeira?(primeira.getAttribute('href')||(primeira.getAttribute('onclick')||'').replace(/^.*\('([^']+)'\).*$/,'$1')):'';
     var d=document.createElement('div');d.id='sagaSemAcesso';
@@ -3239,7 +3242,7 @@
       });
     },{passive:true});
     sb.addEventListener('wheel',function(e){
-      if(e.ctrlKey||window.innerWidth<=760)return; // Ctrl+roda é o zoom do navegador; no celular o menu aberto já trava a página
+      if(e.ctrlKey||sagaCelular())return; // Ctrl+roda é o zoom do navegador; no celular o menu aberto já trava a página
       var dy=e.deltaY;if(!dy||Math.abs(e.deltaX)>Math.abs(dy))return;
       var max=sb.scrollHeight-sb.clientHeight;
       if(max<1||(dy<0&&sb.scrollTop<=0)||(dy>0&&sb.scrollTop>=max-1))e.preventDefault();
@@ -3719,7 +3722,7 @@
   function semMovimentoTrava(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
   function posicionarTrava(d){
     var sb=document.getElementById('sidebarSaga'),tb=document.getElementById('topbarSaga');
-    d.style.left=((sb&&global.innerWidth>760)?Math.max(0,sb.getBoundingClientRect().right):0)+'px';
+    d.style.left=((sb&&!sagaCelular())?Math.max(0,sb.getBoundingClientRect().right):0)+'px';
     d.style.top=(tb?Math.max(0,tb.getBoundingClientRect().bottom):64)+'px';
   }
   function temMolduraSaga(){return !!(document.getElementById('sidebarSaga')||document.getElementById('topbarSaga'));}
