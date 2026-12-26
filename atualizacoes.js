@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261819',itens:[
+{d:'2026-12-26',versao:'202612261905',itens:[
   'No celular: o nome do cliente na ficha usa a largura toda, os botões do Painel lateral da ficha mostram o nome ("Abrir tudo", "Recolher tudo", "Um de cada vez"), os cartões de Minhas Tarefas têm botões maiores e letras mais legíveis, e as faixas de abas que correm para o lado mostram na ponta que há mais opções.',
   'Base única (só o administrador): dá para marcar pessoas da lista e distribuir para a Captação, escolhendo a tese e quantas fichas vão para cada colaboradora; cada uma recebe o aviso no sino e a distribuição pode ser desfeita.',
   'Base única: filtros novos por vínculo (ainda não são clientes, só da Captação, só do Jurídico ou os dois) e por tese (quem já tem ou ainda não tem), e a lista pode começar pelo maior salário.',
