@@ -13,6 +13,7 @@
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-25',versao:'202612260041',itens:[
   'Sino: a lista mostra todos os tipos de aviso, com a quantidade certa de cada um; um tipo com muitos avisos não esconde mais os outros. O "OK" marca o grupo inteiro como lido.',
+  'Minhas Tarefas, Agenda, Jurídico, Captação, Chat, Modelos e Configurações abrem mais rápido: a tela pede tudo de uma vez, em vez de uma coisa depois da outra.',
   'Mais rápido: Painel geral, Clientes por perfil, Para aprovar e a abertura de todas as telas pedem menos dados ao banco.',
   'Manual do SAGA (versão 3.86): partes novas sobre os Pedidos do titular (registrar o pedido, ver onde o SAGA tem dados da pessoa, Não enviar mais e responder) e sobre as perguntas e confirmações na janela do próprio SAGA, com imagens novas.',
   'Os PDFs do sistema também usam as letras guardadas no próprio site: nenhuma tela nem PDF chama mais o Google para buscar letras.',

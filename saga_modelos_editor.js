@@ -108,7 +108,8 @@ window.SagaModelosEditor = (function(){
 
   async function podeEditar(){
     if(E.pode != null) return E.pode;
-    try{ var r = await sb().rpc('modelo_peticao_pode'); E.pode = !r.error && r.data === true; }catch(e){ E.pode = false; }
+    if(!E.pPode) E.pPode = Promise.resolve(sb().rpc('modelo_peticao_pode')); /* um pedido só, mesmo com duas perguntas ao mesmo tempo */
+    try{ var r = await E.pPode; E.pode = !r.error && r.data === true; }catch(e){ E.pode = false; }
     return E.pode;
   }
   async function teses(){

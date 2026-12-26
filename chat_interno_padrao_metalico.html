@@ -787,9 +787,16 @@ function iniciaisConversa(c) {
 function avisoConversas(scroll, manter) {
   sagaSituacao.erro(scroll, { titulo: 'Não foi possível ler as conversas', erro: state.erroConversas, manter: manter, tentar: async function(){ await carregarConversas(); } });
 }
-async function carregarConversas() {
-  var res = await _sb.from('chat_conversas')
-    .select('id,tipo,nome_grupo,finalidade,criado_em,criado_por_id,participantes:chat_participantes!conversa_id(usuario_id,papel,oculta_em,entrou_em)');
+// Velocidade, etapa 2 (25/12/2026): a lista de conversas e a contagem de não lidas são pedidas juntas; na abertura da tela,
+// junto também com os nomes da equipe (o init passa os pedidos prontos em "adiantado")
+function pedirConversas() {
+  return [_sb.from('chat_conversas')
+    .select('id,tipo,nome_grupo,finalidade,criado_em,criado_por_id,participantes:chat_participantes!conversa_id(usuario_id,papel,oculta_em,entrou_em)'), _sb.rpc('chat_nao_lidas')]
+    .map(function(p){ var r = Promise.resolve(p); r.catch(function(){}); return r; });
+}
+async function carregarConversas(adiantado) {
+  var ped = Array.isArray(adiantado) ? adiantado : pedirConversas();
+  var res = await ped[0];
   // 25/12 (polimento, rodada 3): a falha fica à vista no lugar da lista (ou acima dela, se já havia conversas)
   state.erroConversas = res.error || null;
   if (res.error) { renderConversas(); return; }
@@ -801,22 +808,22 @@ async function carregarConversas() {
   var receipts = {};
 
   if (ids.length > 0) {
-    var rm = await _sb.from('chat_mensagens')
+    var rs = await Promise.all([_sb.from('chat_mensagens')
       .select('id,conteudo,criado_em,autor_id,conversa_id')
       .in('conversa_id', ids)
       .order('criado_em', { ascending: false })
-      .limit(Math.min(ids.length * 5, 300));
-    (rm.data || []).forEach(function(m){ if (!lastMsgs[m.conversa_id]) lastMsgs[m.conversa_id] = m; });
-
-    var rr = await _sb.from('chat_read_receipts')
+      .limit(Math.min(ids.length * 5, 300)),
+      _sb.from('chat_read_receipts')
       .select('conversa_id,lida_ate')
       .eq('usuario_id', state.meuInternoId)
-      .in('conversa_id', ids);
+      .in('conversa_id', ids)]);
+    var rm = rs[0], rr = rs[1];
+    (rm.data || []).forEach(function(m){ if (!lastMsgs[m.conversa_id]) lastMsgs[m.conversa_id] = m; });
     (rr.data || []).forEach(function(r){ receipts[r.conversa_id] = r.lida_ate; });
   }
 
   var naoLidas = null;
-  var rn = await _sb.rpc('chat_nao_lidas');
+  var rn = await ped[1];
   if (!rn.error && Array.isArray(rn.data)) { naoLidas = {}; rn.data.forEach(function(x){ naoLidas[x.conversa_id] = x.qtd; }); }
 
   state.conversas = convs.map(function(c) {
@@ -2117,7 +2124,7 @@ async function init() {
     if (!session) { window.location.href = 'login_padrao_metalico.html'; return; }
     state.session = session;
 
-    var rp = await _sb.from('usuarios').select('id,nome_completo,eh_administrador').eq('auth_user_id', session.user.id).maybeSingle();
+    var rp = (window.sagaPerfilRpc && await window.sagaPerfilRpc(session.user.id)) || await _sb.from('usuarios').select('id,nome_completo,eh_administrador').eq('auth_user_id', session.user.id).maybeSingle();
     if (rp.data) {
       state.meuInternoId = rp.data.id;
       state.meuNome = rp.data.nome_completo;
@@ -2126,6 +2133,7 @@ async function init() {
 
     // 14/12 (COLABORADOR DESLIGADO): o NOME de quem saiu continua nas mensagens antigas ("Fulano (saiu)");
     // para escolher (conversa nova, membros) só quem está ativo
+    var pedConversas = pedirConversas();
     var ru = await _sb.from('usuarios').select('id,nome_completo,auth_user_id,ativo');
     (ru.data || []).forEach(function(u){ state.usuarios[u.id] = u.ativo === false ? u.nome_completo + ' (saiu)' : u.nome_completo; });
     // colegas que já entram no SAGA (os pré-cadastros sem convite aceito ficam de fora), em ordem alfabética
@@ -2133,7 +2141,7 @@ async function init() {
       .map(function(u){ return { id: u.id, nome_completo: u.nome_completo }; })
       .sort(function(a, b){ return a.nome_completo.localeCompare(b.nome_completo, 'pt-BR'); });
 
-    await carregarConversas();
+    await carregarConversas(pedConversas);
 
     // Veio de uma notificacao: abre a conversa
     var conversaUrl = new URLSearchParams(location.search).get('conversa');

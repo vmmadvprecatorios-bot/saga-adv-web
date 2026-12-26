@@ -1695,22 +1695,24 @@ async function carregar(){
   if(r.error||!r.data){showToast('Não foi possível carregar seu perfil. Use o botão Atualizar no alto da tela. Detalhes: '+esc(r.error?erroTexto(r.error):'Perfil não encontrado'),'error');return;}
   state.eu=r.data;
   state.adminGeral=r.data.eh_administrador===true;
+  // Velocidade, etapa 2 (25/12/2026): estes dois saem junto com os catálogos abaixo (antes, um esperava o outro)
+  var junto=function(p){var x=Promise.resolve(p);x.catch(function(){});return x;};
+  var pAdm=junto(_sb.rpc('eh_admin_sistema')),pedirEsc=function(){return junto(_sb.from('configuracoes_sistema').select('*').limit(1).maybeSingle());},pEsc=state.adminGeral?pedirEsc():null;
   document.getElementById('abaAreasTesesBtn').style.display=state.adminGeral?'':'none';
   document.getElementById('abaArmazenamentoBtn').style.display=state.adminGeral?'':'none';
   document.getElementById('abaSaudeBtn').style.display=state.adminGeral?'':'none';
   if(!state.adminGeral&&(document.getElementById('aba-armazenamento').classList.contains('ativo')||document.getElementById('aba-saude').classList.contains('ativo')))trocarAba('perfil');
   if(state.adminGeral){
     if(!catalogoTeses)catalogoTeses=SagaTeses.criar({sb:_sb,admin:true,erro:function(msg){showToast(esc(msg),'error');}});
-    await carregarSituacoesAcao();
-    await catalogoTeses.carregar();catalogoTeses.gerenciar(document.getElementById('catalogoAreasTeses'));
+    await Promise.all([carregarSituacoesAcao(),catalogoTeses.carregar()]);catalogoTeses.gerenciar(document.getElementById('catalogoAreasTeses'));
   }else{
     document.getElementById('catalogoAreasTeses').replaceChildren();
     document.getElementById('catalogoSituacoes').replaceChildren();
     if(document.getElementById('aba-areas-teses').classList.contains('ativo'))trocarAba('perfil');
   }
-  var adm=await _sb.rpc('eh_admin_sistema');state.admin=adm.data===true;
+  var adm=await pAdm;state.admin=adm.data===true;
   if(state.admin){
-    var c=await _sb.from('configuracoes_sistema').select('*').limit(1).maybeSingle();
+    var c=await (pEsc||pedirEsc());
     state.escritorio=c.data;
     document.getElementById('abaEscritorioBtn').style.display=c.data?'':'none';
     if(c.data)preencherEscritorio();
