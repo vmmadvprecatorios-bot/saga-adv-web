@@ -11,9 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261545',itens:[
+{d:'2026-12-26',versao:'202612261706',itens:[
   'Base única (só o administrador): dá para marcar pessoas da lista e distribuir para a Captação, escolhendo a tese e quantas fichas vão para cada colaboradora; cada uma recebe o aviso no sino e a distribuição pode ser desfeita.',
   'Base única: filtros novos por vínculo (ainda não são clientes, só da Captação, só do Jurídico ou os dois) e por tese (quem já tem ou ainda não tem), e a lista pode começar pelo maior salário.',
+  'Com o celular deitado, o SAGA passa a usar o mesmo desenho do celular em pé: o menu fica escondido e abre pelo botão, a barra de cima fica compacta e nada fica embaixo do entalhe da câmera.',
   'No SAGA instalado como aplicativo no iPhone, a caixa de mensagem do Chat e os botões Cancelar e Salvar das janelas (Nova tarefa, Novo compromisso, Marcar atendimento) não ficam mais embaixo da barrinha de baixo da tela.',
   'No Chat pelo celular, a caixa de mensagem fica logo acima do teclado, a conversa continua na última mensagem, os avisos aparecem no alto (sem cobrir o que se escreve) e os botões ficaram maiores para o toque.',
   'No iPhone, tocar num campo de texto não dá mais zoom na tela.',
