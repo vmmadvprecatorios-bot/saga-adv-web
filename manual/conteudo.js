@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.86",
+  versao: "3.87",
   data: "25/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.87", data: "25/12/2026", mudou: "Teses e oportunidades > Mapa dos servidores: parte nova **Habilitações** (quem faleceu, quem ficou com a pensão e os processos achados à noite para conferir). Print novo." },
     { versao: "3.86", data: "25/12/2026", mudou: "Administração: partes novas **Pedidos do titular** e **Responder um pedido do titular** (LGPD: registrar o pedido de quem quer saber os próprios dados, corrigir, não ser mais procurado ou apagar; prazo de 15 dias; ver onde o SAGA tem dados da pessoa, PDF, Não enviar mais e encerrar com a resposta). Primeiros passos: as **perguntas e confirmações** abrem na janela do próprio SAGA (botão com o nome da ação, Enter confirma, Esc cancela). Prints novos de Pedidos do titular e da tela de entrada (caixinha Manter conectado no desenho novo)." },
     { versao: "3.85", data: "25/12/2026", mudou: "Editor de PDF: parte nova **PDF ou foto para Word** (subir PDFs, fotos ou prints, prévia ao lado da página original com o aviso de leitura pela imagem, cabeçalho e rodapé, letra e .txt). Print novo." },
     { versao: "3.84", data: "25/12/2026", mudou: "Chat: a **lista de conversas recolhe** numa faixa fina e a **largura se ajusta** arrastando a divisória entre a lista e a conversa." },
@@ -1650,6 +1651,19 @@ window.SAGA_MANUAL = {
             "Quando aparecer na linha do servidor, clique em [[Meses]]. A janela mostra o período lido e, para cada pagamento listado, o mês, o que foi pago, o valor pago, o valor esperado com o abono, a diferença e a situação."
           ],
           atencao: ["Os valores são **ESTIMATIVA** a conferir no contracheque antes de qualquer pedido. A indicação de tempo para aposentadoria também é estimada. Confira na certidão de tempo de serviço."]
+        },
+        { id: "mapa_habilitacoes", titulo: "Mapa dos servidores > Habilitações",
+          quando: "Para achar processos de servidores e pensionistas federais que faleceram e propor a habilitação da família. Só o administrador geral vê esta parte.",
+          img: "mapa_habilitacoes",
+          marcas: ["Quantas pessoas estão na lista e quantas já são clientes.", "O que mostrar: processos a conferir, confirmados, na fila, sem processo ou todos.", "Filtros: nome, o que aconteceu, cliente do SAGA, certeza e desde quando.", "Processo achado, com a certeza da pista.", "A sua decisão."],
+          passos: [
+            "Abra **Teses e oportunidades**, escolha **Mapa dos servidores** no menu [[Bases]] e abra **Habilitações**.",
+            "Cada cartão mostra a pessoa, o mês em que saiu da folha, o órgão e **quem ficou com a pensão**.",
+            "Veja os processos achados. **CPF confere** é a pista mais forte. **Conferir com cuidado** costuma ser nome comum. O aviso **fala em óbito ou habilitação** quer dizer que a família talvez já tenha se habilitado.",
+            "Abra a publicação ou o processo no tribunal e confira os dados nos autos.",
+            "Clique em [[É dessa pessoa]] ou em [[Não é]]. Dá para desfazer. Nada é gravado em ficha ou processo."
+          ],
+          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente. A lista inteira leva semanas.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
         },
         { id: "base_unica_filtros", titulo: "Base única > Pessoas: filtrar por carreira e salário",
           quando: "Para montar uma lista de servidores federais, do Estado de Alagoas e de Maceió com o perfil de uma tese (ex.: médicos ativos que ganham acima de R$ 20 mil). Só o administrador geral vê esta parte.",
