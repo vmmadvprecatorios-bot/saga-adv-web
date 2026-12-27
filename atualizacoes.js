@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-27',versao:'',itens:[
+{d:'2026-12-27',versao:'202612272328',itens:[
   'Mapa dos servidores > Habilitações (só o administrador): os editais de eliminação de processos antigos já arquivados aparecem com aviso próprio e no fim da lista, sem se passar por requisitório expedido.'
 ]},
 {d:'2026-12-26',versao:'202612261947',itens:[
