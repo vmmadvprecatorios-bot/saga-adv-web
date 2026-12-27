@@ -92,7 +92,7 @@ const INSTRUCOES =
   "criar_compromisso, mudar_situacao_processo, mudar_campo_processo, guardar_arquivo_na_pasta_do_cliente): ANTES de cada uma, mostre à " +
   "pessoa, em uma frase, exatamente o que vai mudar (em qual cliente/processo, de quê para quê) e só chame depois do OK dela. " +
   "Uma mudança por chamada. Limite por hora: o administrador geral não tem limite; as outras pessoas, 60; os logins de agente, 400. REGRA: TODA mudança no SAGA passa por este conector; NUNCA abra o SAGA no navegador para mudar algo (o navegador fica só para o que não é do SAGA: cálculos, sites de tribunais). Não sabe se existe ferramenta? Chame 'o_que_posso_fazer'; se não existir, diga à pessoa para fazer pela tela. " +
-  "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso (evento repetido: uma data), responder_pedido_na_agenda, pessoas_da_tarefa, coluna_das_tarefas, tratar_intimacao (comentar, virar tarefa, dar vista), corrigir_comentario, avisar_colegas, pastas_e_documentos/pasta_do_cliente, documento_pessoal (pessoal e puxar para outra aba), localizacao_do_cliente/localizacao (parentes e contatos da Localização), contrato_das_partes, restaurar_cliente, alterar_varios_processos, distribuir_fichas_captacao, lotes_da_captacao, coluna_da_planilha, modelo_de_carta, opcao_de_menu, calculo_do_pss (ver, listar, conferir; a conta só na tela), modelo_de_peticao, planilha_ou_texto_do_saga, premio_gestao, ponto_pedidos (sem a batida), campanhas_do_marketing, sugestoes_de_melhoria, treinamentos, chat_da_equipe, whatsapp_da_equipe (só leitura), teses_parceiros_prateleira, para_aprovar/ver_entrega_das_agentes/decidir_entrega/decidir_pedidos_renata/ja_protocolei/retorno_do_caso/recado_para_agente/pedir_as_agentes (Para aprovar; só Dr. Victor e Hevelyn; aprovar petição e relatório ao cliente continua na tela), agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), contrato_da_ficha (o que o pacote de contratação leva e o link que abre 'Gerar contrato' na ficha; o contrato é gerado na tela), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
+  "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso (evento repetido: uma data), responder_pedido_na_agenda, pessoas_da_tarefa, coluna_das_tarefas, tratar_intimacao (comentar, virar tarefa, dar vista), corrigir_comentario, avisar_colegas, pastas_e_documentos/pasta_do_cliente, documento_pessoal (pessoal e puxar para outra aba), localizacao_do_cliente/localizacao (parentes e contatos da Localização), contrato_das_partes, restaurar_cliente, alterar_varios_processos, distribuir_fichas_captacao, lotes_da_captacao, coluna_da_planilha, modelo_de_carta, opcao_de_menu, calculo_do_pss (ver, listar, conferir; a conta só na tela), modelo_de_peticao, planilha_ou_texto_do_saga, premio_gestao, ponto_pedidos (sem a batida), campanhas_do_marketing, sugestoes_de_melhoria, treinamentos, chat_da_equipe, whatsapp_da_equipe (só leitura), teses_parceiros_prateleira, para_aprovar/ver_entrega_das_agentes/decidir_entrega/decidir_pedidos_renata/ja_protocolei/retorno_do_caso/recado_para_agente/pedir_as_agentes (Para aprovar; só Dr. Victor e Hevelyn; aprovar petição e relatório ao cliente continua na tela), agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), contrato_da_ficha (o que o pacote de contratação leva e o link que abre 'Gerar contrato' na ficha; o contrato é gerado na tela), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing (artes e vídeos: materiais_do_marketing lista com os ids; arte ou vídeo novo, carrossel e nova versão por preparar_envio_de_arte + confirmar_envio_de_arte, nunca base64) e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
   "EXCLUIR (excluir_cliente, excluir_processo, excluir_compromisso e outras 'excluir_'): só o ADMINISTRADOR; diga exatamente o que será excluído e só chame depois do OK EXPLÍCITO dele nesta conversa; para colaborador a ferramenta recusa (colaborador não apaga nada no SAGA). " +
   "Para escolher responsável, coluna da tarefa, situação, tipo de agenda, tipo de ação (tese), área, etapa ou opção de qualquer coluna do processo, use 'equipe_e_opcoes'. DADOS DO PROCESSO (o formulário 'Dados do processo' da ficha, inclusive o Tipo de ação/tese e a Data de início): 'mudar_campo_processo'; trocar o tipo de ação troca o código do processo para a sigla nova (o antigo continua na busca). Datas em AAAA-MM-DD, horas de Maceió. " +
   "DOCUMENTOS (guardar na pasta do cliente o arquivo que a pessoa anexou na conversa): NÃO mande o arquivo em base64. Com o OK da pessoa, chame 'preparar_envio_de_arquivo' (processo, pasta opcional, nome do arquivo). " +
@@ -105,7 +105,7 @@ const INSTRUCOES =
   "dizendo o que recebeu e o que achou; não precisa pedir OK de novo para concluir o pedido que ela mesma acabou de atender, mas diga que concluiu.";
 
 type Args = Record<string, unknown>;
-type Ferramenta = { name: string; title: string; description: string; inputSchema: Record<string, unknown>; rpc: string; args: (a: Args) => Record<string, unknown>; muda?: boolean; especial?: "arquivo" | "posso" | "envio" | "confirmar_envio" | "peticao" | "autos_texto" | "chat_anexo"; precisa?: string[]; admin?: boolean; exclui?: boolean };
+type Ferramenta = { name: string; title: string; description: string; inputSchema: Record<string, unknown>; rpc: string; args: (a: Args) => Record<string, unknown>; muda?: boolean; especial?: "arquivo" | "posso" | "envio" | "confirmar_envio" | "peticao" | "autos_texto" | "chat_anexo" | "baixar" | "mkt_envio" | "mkt_confirmar" | "mkt_ver"; precisa?: string[]; admin?: boolean; exclui?: boolean };
 const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const MUDA = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 const EXCLUI = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
@@ -1499,11 +1499,47 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     name: "material_marketing", title: "Arte ou vídeo do Marketing", muda: true,
-    description: "MUDA O SAGA: em uma arte/vídeo do Marketing: acao 'salvar' (campos: legenda, canal, data prevista, link do post...; depois de decidido, quem enviou só muda canal, data e link), 'comentar' (texto), 'reenviar' (depois do ajuste, com texto) ou 'decidir' (só quem aprova: decisao aprovar, ajuste, recusar ou publicado, com texto). Arquivo novo: pela tela." + PEDIR_OK,
+    description: "MUDA O SAGA: em uma arte/vídeo do Marketing: acao 'salvar' (campos: legenda, canal, data prevista, link do post...; depois de decidido, quem enviou só muda canal, data e link), 'comentar' (texto), 'reenviar' (depois do ajuste, com texto) ou 'decidir' (só quem aprova: decisao aprovar, ajuste, recusar ou publicado, com texto). Para achar o material_id: materiais_do_marketing. Arte ou vídeo NOVO (também carrossel) e arquivo corrigido (nova versão): preparar_envio_de_arte + confirmar_envio_de_arte." + PEDIR_OK,
     inputSchema: { type: "object", properties: { acao: { type: "string", enum: ["salvar", "comentar", "reenviar", "decidir"] }, material_id: { type: "string" },
       campos: { type: "object" }, texto: { type: "string" }, decisao: { type: "string" } }, required: ["acao", "material_id"], additionalProperties: false },
     rpc: "conector_material", args: (a) => ({ p_acao: String(a.acao ?? ""), p_material: exigeUuid(a.material_id, "o id da arte/vídeo"),
       p_campos: (a.campos && typeof a.campos === "object") ? a.campos : null, p_texto: texto(a.texto, 4000), p_decisao: a.decisao == null ? null : String(a.decisao) }),
+  },
+  // ----- bloco 718 (27/12/2026): artes e vídeos novos ao Marketing pelo conector (mesmo caminho da tela) -----
+  {
+    name: "materiais_do_marketing", title: "Artes e vídeos do Marketing (consultar)", especial: "mkt_ver", precisa: ["materiais_marketing.visualizar", "materiais_marketing.aprovar"],
+    description: "Só consulta. acao 'listar': artes e vídeos do Marketing com o id (material_id), título, campanha, canal, situação (rascunho, em_revisao = esperando análise, ajuste, aprovado, reprovado, publicado), versão, página do carrossel e nº de comentários; filtros campanha (id, código como 2886 ou nome), situacao e busca; limite (até 200) e offset. " +
+      "acao 'ver' (material_id): tudo do material (legenda, canal, data prevista, link do post, comentários com o ponto marcado na arte, versões anteriores, as outras páginas do carrossel) e 'link_para_ver' (link temporário de ~1 h para ver o arquivo) e 'link_na_tela'. Para mudar: material_marketing; arquivo novo: preparar_envio_de_arte.",
+    inputSchema: { type: "object", properties: { acao: { type: "string", enum: ["listar", "ver"] }, material_id: { type: "string" },
+      campanha: { type: "string", description: "id, código (ex.: 2886) ou nome da campanha." }, campanha_id: { type: "string" },
+      situacao: { type: "string", enum: ["rascunho", "em_revisao", "ajuste", "aprovado", "reprovado", "publicado"] }, busca: { type: "string" },
+      limite: { type: "number" }, offset: { type: "number" } }, required: ["acao"], additionalProperties: false },
+    rpc: "conector_marketing_materiais", args: () => ({}),
+  },
+  {
+    name: "preparar_envio_de_arte", title: "Preparar envio de arte/vídeo para o Marketing", muda: true, especial: "mkt_envio", precisa: ["materiais_marketing.criar", "materiais_marketing.aprovar"],
+    description: "MUDA O SAGA: prepara o envio de artes ou vídeos NOVOS para o Marketing (entram 'em revisão', esperando análise, como pela tela; enviar NUNCA aprova nem publica; quem aprova é avisado). " +
+      "arquivos = lista com os nomes dos arquivos com a extensão, NA ORDEM (png, jpg, jpeg, webp, gif, heic, svg, mp4, mov, webm, m4v ou pdf; até 50 MB cada, até 20 por envio). Um arquivo = uma arte. Vários arquivos com 'titulo' = CARROSSEL: cada página vira uma arte '<titulo> · 1 de N', na ordem da lista, ligadas entre si (a tela mostra uma ao lado da outra, na ordem; a aprovação é de cada página). " +
+      "Opcionais: titulo, campanha (id, código como 2886 ou nome; ou campanha_id), canal (nome do menu: ex. Feed do Instagram, Stories do Instagram, Reels do Instagram), legenda (texto do post), publicar_em (AAAA-MM-DD), tipo_material (arte|video|capa|outro; vazio = pelo arquivo). " +
+      "NOVA VERSÃO (depois de pedirem ajuste): mande material_id (de materiais_do_marketing) e UM arquivo, com texto opcional (o que mudou): a versão anterior e os comentários ficam no histórico. " +
+      "Devolve envio_id e, para cada arquivo, um endereço assinado para enviar os bytes com PUT (vale ~2 h; NUNCA base64). Depois de enviar todos, chame confirmar_envio_de_arte. Sem rodar código (claude.ai, app), use a tela do Marketing." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      arquivos: { type: "array", items: { type: "string" }, description: "Nomes dos arquivos com a extensão, na ordem (página 1, 2, 3...)." },
+      titulo: { type: "string", description: "Título da arte (no carrossel, cada página ganha ' · N de T')." },
+      campanha: { type: "string", description: "id, código (ex.: 2886) ou nome da campanha." }, campanha_id: { type: "string" },
+      canal: { type: "string", description: "Onde vai sair (nome do menu de canais do Marketing)." },
+      legenda: { type: "string", description: "Texto do post." }, publicar_em: { type: "string", description: "AAAA-MM-DD" },
+      tipo_material: { type: "string", enum: ["arte", "video", "capa", "outro"] },
+      material_id: { type: "string", description: "Só para NOVA VERSÃO de uma arte que já existe." },
+      texto: { type: "string", description: "Nova versão: o que mudou (vai para o histórico)." } }, required: ["arquivos"], additionalProperties: false },
+    rpc: "conector_marketing_envio_preparar", args: () => ({}),
+  },
+  {
+    name: "confirmar_envio_de_arte", title: "Confirmar envio de arte/vídeo ao Marketing", muda: true, especial: "mkt_confirmar", precisa: ["materiais_marketing.criar", "materiais_marketing.aprovar"],
+    description: "MUDA O SAGA: confere se TODOS os arquivos do envio (preparar_envio_de_arte) chegaram e só então cria as artes no Marketing, em revisão (ou grava a nova versão). Devolve material_id de cada uma e o link para abrir na tela. " +
+      "Se faltar arquivo, diz qual e nada é criado: envie com o PUT e chame de novo. Chamar duas vezes não repete: devolve as mesmas artes.",
+    inputSchema: { type: "object", properties: { envio_id: { type: "string", description: "envio_id devolvido por preparar_envio_de_arte." } }, required: ["envio_id"], additionalProperties: false },
+    rpc: "conector_marketing_envio_confirmar", args: () => ({}),
   },
   {
     name: "disparo_de_email", title: "Disparos de e-mail (Captação)", muda: true, precisa: ["disparos.ver", "disparos.enviar"],
@@ -1675,6 +1711,68 @@ async function confirmarEnvio(args: Args, cliente: ReturnType<typeof createClien
   }
   return { content: [{ type: "text", text: JSON.stringify({ chegou: false, expirado: d.expirado, expira_em: d.expira_em,
     mensagem: d.expirado ? "O link venceu (24 h). Prepare um envio novo." : "O arquivo ainda não chegou. Peça à pessoa para tocar no link e escolher o arquivo (ou, no envio por código, confira se o PUT deu certo)." }) }] };
+}
+
+// bloco 718 (27/12/2026): artes e vídeos ao Marketing (mesmo lugar e mesma linha da tela: marketing-materiais/<perfil>/..., materiais_marketing em revisão)
+const linkMaterial = (id: unknown) => `${SITE}/marketing_campanhas_padrao_metalico.html?aba=artes&material=${id}`;
+async function mktPrepararEnvio(args: Args, cliente: ReturnType<typeof createClient>) {
+  let p: Record<string, unknown>;
+  try {
+    const lista = Array.isArray(args.arquivos) ? (args.arquivos as unknown[]).map((x) => String(x ?? "").trim()).filter(Boolean) : [];
+    if (!lista.length) throw new ErroArgs("Informe arquivos: a lista com os nomes dos arquivos (com a extensão), na ordem.");
+    if (lista.length > 20) throw new ErroArgs("No máximo 20 arquivos por envio.");
+    if (args.publicar_em != null && args.publicar_em !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(String(args.publicar_em))) throw new ErroArgs("publicar_em no formato AAAA-MM-DD.");
+    p = { p_itens: lista.map((n) => ({ nome_arquivo: n.slice(0, 180) })), p_titulo: texto(args.titulo, 200),
+      p_campanha: texto(args.campanha_id ?? args.campanha, 200), p_canal: texto(args.canal, 120), p_legenda: texto(args.legenda, 4000),
+      p_publicar_em: args.publicar_em ? String(args.publicar_em) : null, p_tipo_material: args.tipo_material ? String(args.tipo_material) : null,
+      p_material: uuidOuNulo(args.material_id, "o id da arte/vídeo (material_id)"), p_texto: texto(args.texto, 2000) };
+  } catch (e) { if (e instanceof ErroArgs) return falha(e.message); throw e; }
+  const prep = await cliente.rpc("conector_marketing_envio_preparar", p);
+  if (prep.error) return falha(textoErro(prep.error.message || String(prep.error)));
+  const d = prep.data as Record<string, any>;
+  const envios: Record<string, unknown>[] = [];
+  for (const it of (d.itens || []) as Record<string, any>[]) {
+    const up = await cliente.storage.from("marketing-materiais").createSignedUploadUrl(String(it.caminho));
+    if (up.error || !up.data) return falha("Não consegui criar o endereço de envio de \"" + it.nome_arquivo + "\": " + textoErro(up.error?.message || "sem resposta") + ". Tente preparar de novo.");
+    envios.push({ ordem: it.ordem, nome_arquivo: it.nome_arquivo, metodo: "PUT", url: up.data.signedUrl, cabecalhos: { "Content-Type": it.tipo_arquivo, "x-upsert": "false" },
+      exemplo: `curl -X PUT -H "Content-Type: ${it.tipo_arquivo}" -H "x-upsert: false" --data-binary @"${it.nome_arquivo}" "${up.data.signedUrl}"` });
+  }
+  return { content: [{ type: "text", text: JSON.stringify({ envio_id: d.envio_id, expira_em: d.expira_em, modo: d.modo, carrossel: d.carrossel, campanha: d.campanha ?? null,
+    envio_por_codigo: envios, limite_mb_por_arquivo: 50,
+    depois: "Envie cada arquivo com o seu PUT (o arquivo certo em cada endereço, na ordem) e chame confirmar_envio_de_arte com este envio_id. Nada aparece no Marketing antes da confirmação." }) }] };
+}
+async function mktConfirmarEnvio(args: Args, cliente: ReturnType<typeof createClient>) {
+  let id: string;
+  try { id = exigeUuid(args.envio_id, "o id do envio"); } catch (e) { if (e instanceof ErroArgs) return falha(e.message); throw e; }
+  const r = await cliente.rpc("conector_marketing_envio_confirmar", { p_envio: id });
+  if (r.error) return falha(textoErro(r.error.message || String(r.error)));
+  const d = r.data as Record<string, any>;
+  if (Array.isArray(d.materiais)) d.materiais = d.materiais.map((m: Record<string, unknown>) => ({ ...m, link_na_tela: linkMaterial(m.material_id) }));
+  return { content: [{ type: "text", text: JSON.stringify(d) }] };
+}
+async function mktMateriais(args: Args, cliente: ReturnType<typeof createClient>) {
+  let p: Record<string, unknown>;
+  const acao = String(args.acao ?? "");
+  try {
+    p = { p_acao: acao, p_material: uuidOuNulo(args.material_id, "o id da arte/vídeo (material_id)"), p_campanha: texto(args.campanha_id ?? args.campanha, 200),
+      p_situacao: args.situacao ? String(args.situacao) : null, p_busca: texto(args.busca, 200),
+      p_limite: Math.min(200, Math.max(1, Math.floor(Number(args.limite) || 50))), p_offset: Math.max(0, Math.floor(Number(args.offset) || 0)) };
+    if (acao === "ver" && !p.p_material) throw new ErroArgs("Para 'ver', informe material_id (de acao 'listar').");
+  } catch (e) { if (e instanceof ErroArgs) return falha(e.message); throw e; }
+  const r = await cliente.rpc("conector_marketing_materiais", p);
+  if (r.error) return falha(textoErro(r.error.message || String(r.error)));
+  const d = r.data as Record<string, any>;
+  if (acao === "ver") {
+    d.link_na_tela = linkMaterial(d.id);
+    if (d.caminho) {
+      const u = await cliente.storage.from("marketing-materiais").createSignedUrl(String(d.caminho), 3600);
+      if (u.error || !u.data) d.link_para_ver_erro = "Não consegui criar o link para ver o arquivo: " + textoErro(u.error?.message || "sem resposta");
+      else d.link_para_ver = u.data.signedUrl;
+    }
+    delete d.caminho;
+    if (Array.isArray(d.comentarios)) d.comentarios = d.comentarios.map((c: Record<string, unknown>) => { const { arquivo_anterior, ...resto } = c; return { ...resto, tem_versao_anterior: !!arquivo_anterior }; });
+  } else if (Array.isArray(d.materiais)) d.materiais = d.materiais.map((m: Record<string, unknown>) => ({ ...m, link_na_tela: linkMaterial(m.id) }));
+  return { content: [{ type: "text", text: JSON.stringify(d) }] };
 }
 
 // baixar_documentos (11/12/2026): só o que a pessoa vê (RLS de documentos + processo/cliente visível); link assinado com o login dela
@@ -1949,6 +2047,9 @@ async function chamarFerramenta(nome: string, args: Args, token: string, origem 
   if (f.especial === "autos_texto") return await lerAutos(args || {}, cliente);
   if (f.especial === "chat_anexo") return await guardarDoChat(args || {}, cliente);
   if (f.especial === "baixar") return await baixarDocumentos(args || {}, cliente);
+  if (f.especial === "mkt_envio") return await mktPrepararEnvio(args || {}, cliente);
+  if (f.especial === "mkt_confirmar") return await mktConfirmarEnvio(args || {}, cliente);
+  if (f.especial === "mkt_ver") return await mktMateriais(args || {}, cliente);
   let parametros: Record<string, unknown>;
   try { parametros = f.args(args || {}); } catch (e) {
     if (e instanceof ErroArgs) return { content: [{ type: "text", text: e.message }], isError: true };
@@ -1983,7 +2084,7 @@ async function tratar(msg: any, token: string, origem = ""): Promise<unknown | n
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.37" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.38" },
         instructions: INSTRUCOES,
       });
     }
