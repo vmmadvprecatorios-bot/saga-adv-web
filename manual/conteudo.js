@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.91",
-  data: "26/12/2026",
+  versao: "3.92",
+  data: "27/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.92", data: "27/12/2026", mudou: "Habilitações: o **edital de eliminação** (processo antigo já arquivado) aparece com aviso próprio e no fim da lista, sem se passar por requisitório expedido." },
     { versao: "3.91", data: "26/12/2026", mudou: "Sino: cada aviso tem o [[OK]] (marca como lido sem abrir: risca e escorrega para o lado) e cada grupo o [[OK em todos]]; no celular, deslizar o dedo para o lado no aviso também marca como lido (parte **Ver os avisos do sino**)." },
     { versao: "3.90", data: "26/12/2026", mudou: "Marketing: parte nova **Contatos do site** (quem pediu e-book, mandou o formulário ou clicou no WhatsApp no site; números, filtros, ficha do contato, Criar cliente, Não enviar mais e a chave do site). Painel de permissões: linha **Contatos do site**." },
     { versao: "3.89", data: "26/12/2026", mudou: "Teses e oportunidades: partes novas **Base única > Pessoas: escolher e marcar pessoas** e **distribuir para a Captação** e os filtros de **vínculo com o escritório**, de **tese** e a ordem por **maior salário**. Prints novos." },
@@ -1682,7 +1683,7 @@ window.SAGA_MANUAL = {
             "Abra a publicação ou o processo no tribunal e confira os dados nos autos.",
             "Clique em [[É dessa pessoa]] ou em [[Não é]]. Dá para desfazer. Nada é gravado em ficha ou processo."
           ],
-          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente e, depois, por quem saiu da folha há menos tempo nas carreiras de maior salário. A lista inteira leva meses.", "O aviso sobre o requisitório vem só da publicação. Confirme nos autos.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
+          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente e, depois, por quem saiu da folha há menos tempo nas carreiras de maior salário. A lista inteira leva meses.", "O aviso sobre o requisitório vem só da publicação. Confirme nos autos.", "**Edital de eliminação** é o tribunal avisando que vai eliminar um processo antigo e já arquivado. Não é dinheiro novo.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
         },
         { id: "base_unica_filtros", titulo: "Base única > Pessoas: filtrar por carreira e salário",
           quando: "Para montar uma lista de servidores federais, do Estado de Alagoas e de Maceió com o perfil de uma tese (ex.: médicos ativos que ganham acima de R$ 20 mil). Só o administrador geral vê esta parte.",

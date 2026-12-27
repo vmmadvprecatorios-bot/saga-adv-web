@@ -11,6 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-27',versao:'',itens:[
+  'Mapa dos servidores > Habilitações (só o administrador): os editais de eliminação de processos antigos já arquivados aparecem com aviso próprio e no fim da lista, sem se passar por requisitório expedido.'
+]},
 {d:'2026-12-26',versao:'202612261947',itens:[
   'Chat: a lista das conversas recolhe e abre com o mesmo movimento do menu lateral. Os nomes somem e voltam aos poucos, as fotos ficam paradas e, com a lista recolhida, basta passar o mouse para ela abrir por cima da conversa.',
   'Contatos do site: o número "Pediram e-book e não abriram" fica escondido até o site começar a avisar quando a pessoa abre o e-book.',
