@@ -163,7 +163,13 @@ async function consultar(tribunal: string, numeros: string[], chave: string): Pr
   if (r.status === 404) throw new Error(`O DataJud não tem o tribunal ${tribunal.toUpperCase()}.`);
   if (!r.ok) throw new Error(`O DataJud respondeu com erro (${r.status}). O robô tenta de novo na próxima rodada.`);
   const j = await r.json();
-  return (j?.hits?.hits || []).map((h: any) => h?._source).filter(Boolean);
+  const docs = (j?.hits?.hits || []).map((h: any) => h?._source).filter(Boolean);
+  // o CNJ às vezes devolve só um pedaço (tempo esgotado lá dentro): número que faltou NÃO é "não encontrado" (28/12/2026)
+  if (j?.timed_out === true || Number(j?._shards?.failed || 0) > 0) {
+    const vieram = new Set(docs.map((d: any) => String(d?.numeroProcesso || "").replace(/\D/g, "")));
+    if (numeros.some((n) => !vieram.has(n))) throw new Error("O CNJ respondeu pela metade (servidor lento). O robô tenta de novo na próxima rodada.");
+  }
+  return docs;
 }
 async function consultarComChave(tribunal: string, numeros: string[], conf: any): Promise<any[]> {
   const chave = await obterChave(conf);
