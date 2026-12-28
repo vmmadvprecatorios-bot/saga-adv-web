@@ -614,6 +614,9 @@ async function init(){
   T.excluir=adm; // só o administrador geral exclui (bloco 155; regra de 09/11)
   (r[3].data||[]).forEach(function(u){if(u.auth_user_id||u.ativo!==false)T.usuarios[u.id]=u;});
   await carregar();
+  // link direto para um item (ex.: caixa de um fluxograma): treinamentos.html?item=<id>
+  var qItem=new URLSearchParams(location.search).get('item');
+  if(qItem){if(T.itens.some(function(x){return x.id===qItem;}))abrirItem(qItem);else toast('Esse treinamento não foi encontrado (pode ter saído da lista).','error');}
 }
 init().catch(function(e){toast('Erro ao abrir os treinamentos: '+esc((window.sagaErroBanco?window.sagaErroBanco(e):e.message)||''),'error');});
 

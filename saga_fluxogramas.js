@@ -41,7 +41,7 @@
   function normDoc(c){
     c=c&&typeof c==='object'?c:{};
     var nos=Array.isArray(c.nos)?c.nos:[],ligs=Array.isArray(c.ligs)?c.ligs:[];
-    nos=nos.filter(function(n){return n&&n.id!=null;}).map(function(n){var t=TIPOS[n.t]?n.t:'caixa';return {id:String(n.id),t:t,x:+n.x||0,y:+n.y||0,w:Math.max(40,+n.w||TIPOS[t].w),h:Math.max(24,+n.h||TIPOS[t].h),txt:String(n.txt==null?'':n.txt).slice(0,400),c:Math.min(CORES.length-1,Math.max(0,+n.c||0))};});
+    nos=nos.filter(function(n){return n&&n.id!=null;}).map(function(n){var t=TIPOS[n.t]?n.t:'caixa';return {id:String(n.id),t:t,x:+n.x||0,y:+n.y||0,w:Math.max(40,+n.w||TIPOS[t].w),h:Math.max(24,+n.h||TIPOS[t].h),txt:String(n.txt==null?'':n.txt).slice(0,400),c:Math.min(CORES.length-1,Math.max(0,+n.c||0)),link:n.link?String(n.link).trim().slice(0,500):undefined};});
     var ids={};nos.forEach(function(n){ids[n.id]=1;});
     ligs=ligs.filter(function(l){return l&&ids[l.de]&&ids[l.para]&&l.de!==l.para;}).map(function(l,i){return {id:String(l.id||('l'+i)),de:String(l.de),para:String(l.para),txt:String(l.txt||'').slice(0,60)};});
     return {v:1,nos:nos,ligs:ligs};
@@ -313,8 +313,18 @@
       aoSelecionar:function(id){selecionar(id?[id]:[]);},
       aoEditar:function(id){if(E.ro)return;selecionar([id]);var t=$('fxPTxt');if(t){t.focus();t.select();}},
       aoMudarRamo:function(id,novoPai){mudarRamo(id,novoPai);},
+      aoAbrirLink:function(u){abrirLinkCaixa(u);},
       aoPintar:function(V){var z=$('fxZoom');if(z)z.textContent=Math.round(V.k*100)+'%';}
     });
+  }
+  // caixa com link: tela do SAGA ou https, sempre em outra aba (o fluxograma fica onde está)
+  function abrirLinkCaixa(u){
+    u=window.SagaFluxoMapa?SagaFluxoMapa.linkOk(u):'';
+    if(!u){toast('O link desta caixa não é válido: use uma tela do SAGA (ex.: treinamentos.html?item=...) ou um endereço https.','error');return;}
+    // aba nova pelo ajudante comum (no app do celular abre na mesma janela). Nunca window.open com 'noopener': ele devolve
+    // vazio mesmo quando abre, e o código achava que foi bloqueado e abria também aqui (o quadro sumia; achado no teste)
+    if(window.sagaAbrirNovaAba){window.sagaAbrirNovaAba(u);return;}
+    var w=null;try{w=window.open(u,'_blank');}catch(e){}if(w){try{w.opener=null;}catch(e){}}else location.href=u;
   }
   // arrastou a caixa até outra: a seta que chegava nela passa a sair da nova (o rótulo vai junto)
   function mudarRamo(id,novoPai){
@@ -375,11 +385,15 @@
     if(s){
       P.innerHTML='<h3>Caixa</h3><label for="fxPTxt">Texto</label><textarea id="fxPTxt" maxlength="400"></textarea>'
         +'<label for="fxPTipo">Forma</label><select id="fxPTipo">'+Object.keys(TIPOS).map(function(t){return '<option value="'+t+'"'+(t===s.t?' selected':'')+'>'+esc(TIPOS[t].n)+'</option>';}).join('')+'</select>'
+        +'<label for="fxPLink">Link (opcional): documento ou resposta</label><input type="text" id="fxPLink" maxlength="500" placeholder="treinamentos.html?item=… ou https://…" title="Tela do SAGA (ex.: treinamentos.html?item=…) ou endereço https. No mapa mental, a caixa ganha um selo que abre o link em outra aba."><div class="fx-lin" id="fxPLinkLin"'+(s.link?'':' hidden')+'><button class="btn" type="button" data-p="abrirlink">Abrir o link</button></div>'
         +'<div class="fx-lin"><button class="btn" type="button" data-p="dup">Duplicar</button><button class="btn" type="button" data-p="tirar">Tirar</button></div>'
         +(ehMapa()?(E.mapa.ligDoPai(s.id)?'<label for="fxPRamo">Rótulo do ramo (ex.: Sim, Não)</label><input type="text" id="fxPRamo" maxlength="60"><div class="fx-lin"><button class="btn" type="button" data-p="rsim">Sim</button><button class="btn" type="button" data-p="rnao">Não</button></div>':'')
           +'<p class="fx-dica">Tab põe uma caixa ligada a esta; Enter, uma ao lado. Para mudar de ramo, arraste a caixa até outra.</p>'
           :'<p class="fx-dica">Para ligar: arraste uma das bolinhas da caixa até outra caixa. O canto de baixo muda o tamanho.</p>');
       var t=$('fxPTxt');t.value=s.txt;var editando=false;
+      var lkI=$('fxPLink');lkI.value=s.link||'';var ed4=false;
+      lkI.addEventListener('input',function(){if(!ed4){guardar();ed4=true;}var v=lkI.value.trim();if(v)s.link=v;else delete s.link;
+        lkI.classList.toggle('fx-invalido',!!v&&!!window.SagaFluxoMapa&&!SagaFluxoMapa.linkOk(v));$('fxPLinkLin').hidden=!v;desenhar();});
       var ramo=$('fxPRamo');
       if(ramo){var lr=E.mapa.ligDoPai(s.id),real=E.S.ligs.find(function(m){return m.id===lr.id;});ramo.value=real?real.txt||'':'';var ed3=false;
         ramo.addEventListener('input',function(){if(!real)return;if(!ed3){guardar();ed3=true;}real.txt=ramo.value;desenhar();});}
@@ -487,6 +501,7 @@
         var b=ev.target.closest('[data-p]');if(!b)return;var a=b.dataset.p;
         if(a==='tirar')tirarSel();
         else if(a==='dup'){copiar();colar(20);}
+        else if(a==='abrirlink'&&sel1()){abrirLinkCaixa(sel1().link);}
         else if((a==='rsim'||a==='rnao')&&ehMapa()&&sel1()){var lr=E.mapa.ligDoPai(sel1().id),real=lr&&E.S.ligs.find(function(m){return m.id===lr.id;});if(real){guardar();real.txt=a==='rsim'?'Sim':'Não';desenhar();painel();}}
         else if(E.selLig){var l=E.S.ligs.find(function(x){return x.id===E.selLig;});if(!l)return;guardar();
           if(a==='sim')l.txt='Sim';else if(a==='nao')l.txt='Não';else if(a==='inverter'){var t=l.de;l.de=l.para;l.para=t;}

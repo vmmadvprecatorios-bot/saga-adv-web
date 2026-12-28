@@ -272,6 +272,17 @@ const ult = n => chamadas.filter(c => c[0] === n).pop();
   await page.click('[data-p="rnao"]'); await page.waitForTimeout(300);
   S = await cont();
   confere('rótulo Não no ramo escolhido', S.ligs.find(l => l.para === filho.id).txt === 'Não');
+  // link na caixa: selo que abre o documento ou a resposta em outra aba
+  await page.click(no('n1')); await page.waitForTimeout(200);
+  await page.fill('#fxPLink', 'javascript:alert(1)'); await page.waitForTimeout(300);
+  confere('link perigoso fica marcado e não vira selo', await page.$eval('#fxPLink', i => i.classList.contains('fx-invalido')) && !(await page.$('#fxMapa [data-link="n1"]')));
+  await page.fill('#fxPLink', 'treinamentos.html?item=abc-123'); await page.waitForTimeout(400);
+  confere('caixa com link ganha o selo no mapa', !!(await page.$('#fxMapa [data-link="n1"]')) && !(await page.$eval('#fxPLink', i => i.classList.contains('fx-invalido'))));
+  confere('botão "Abrir o link" aparece no painel', await page.isVisible('[data-p="abrirlink"]'));
+  const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 6000 }), page.click('#fxMapa [data-link="n1"] .fm-link-toque', { force: true })]);
+  confere('o selo abre o link em outra aba', /treinamentos\.html\?item=abc-123/.test(pop.url()), pop.url());
+  await pop.close();
+  confere('o link vai junto no desenho', (await cont()).nos.find(n => n.id === 'n1').link === 'treinamentos.html?item=abc-123');
   // salvar manda as caixas com posição e as setas
   await page.keyboard.press('Control+s'); await page.waitForTimeout(700);
   const svm = ult('fluxograma_salvar')[1];
