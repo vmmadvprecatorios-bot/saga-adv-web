@@ -11,7 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-28',versao:'',itens:[
+{d:'2026-12-28',versao:'202612280345',itens:[
+  'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.',
+  'Colaboradores: o administrador volta a conseguir excluir o acesso de quem saiu do escritório (antes aparecia um erro). O login some e o e-mail fica livre; o nome continua no histórico de processos, tarefas, comentários e ponto.',
+  'Colaboradores: quem saiu e teve o acesso excluído não aparece mais na lista. Para ver essas pessoas, use o filtro novo "Saíram", ao lado de "Inativos".',
+  'Chat: ao passar o mouse numa mensagem, os botões que apareciam do lado de fora do balão saíram. Fica só a setinha no canto da própria mensagem, que abre o menu com as reações, Responder, Copiar, Favoritar, Encaminhar e os outros.',
   'Notificações (o sino): o painel abre com um movimento suave a partir do sino e, ao fechar, some do tamanho em que estava, sem aumentar antes de sumir.',
   'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.'
 ]},

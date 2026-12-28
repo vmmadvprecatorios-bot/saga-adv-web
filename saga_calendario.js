@@ -51,7 +51,9 @@
     '.saga-cal-caixa.sc-cheio>input.saga-cal-vis{width:100%!important}'+
     '.saga-cal-caixa>input.saga-cal-vis.saga-data-invalida{border-color:#d9534f!important;box-shadow:0 0 0 2px color-mix(in srgb,#d9534f 25%,transparent)!important}'+
     'input.saga-hora{font-variant-numeric:lining-nums tabular-nums}.sat-faixa input.saga-hora{width:78px}input.saga-hora.saga-data-invalida{border-color:#d9534f!important;box-shadow:0 0 0 2px color-mix(in srgb,#d9534f 25%,transparent)!important}'+
-    '.saga-cal-caixa .saga-cal-btn{position:absolute!important;right:3px;top:50%;transform:translateY(-50%);width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;'+
+    /* 28/12/2026: centralizado por top/bottom + margin auto (NUNCA por transform) e transform travado: o saga_guard faz todo botão 'afundar' ao
+       apertar (animação de transform); com o translateY(-50%) a animação o apagava, o ícone descia ~16 px, o soltar caía fora dele e o calendário não abria */
+    '.saga-cal-caixa .saga-cal-btn{position:absolute!important;right:3px;top:0!important;bottom:0!important;transform:none!important;scale:none!important;translate:none!important;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:auto 0!important;'+
       'display:inline-flex!important;align-items:center;justify-content:center;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;'+
       'color:var(--muted,var(--text))!important;cursor:pointer;opacity:.85;transition:background-color .2s '+CURVA+',color .2s '+CURVA+',opacity .2s '+CURVA+'}'+
     '.saga-cal-caixa .saga-cal-btn:hover,.saga-cal-caixa .saga-cal-btn[aria-expanded="true"]{opacity:1;color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 14%,transparent)!important}'+

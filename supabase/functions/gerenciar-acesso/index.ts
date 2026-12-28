@@ -119,11 +119,24 @@ Deno.serve(async (req) => {
     });
   }
 
-  // acao === "excluir": apaga o login de vez
+  // acao === "excluir": apaga o login de vez (28/12/2026, bloco 725).
+  // 1º desliga o cadastro (assim a guarda das sessões do conector não segura
+  // a sessão de quem está saindo); 2º apaga o login: a ligação usuarios.auth_user_id
+  // é ON DELETE SET NULL (antes era CASCADE e tentava apagar o cadastro inteiro,
+  // o que o banco recusava pelas conversas, tarefas etc.: "Database error deleting user").
+  // O cadastro em "usuarios" fica, com o nome, para o histórico.
+  if (alvo.ativo) {
+    const { error: erroDesl } = await admin.from("usuarios").update({ ativo: false }).eq("id", alvo.id);
+    if (erroDesl) return resposta(500, { erro: "Não foi possível desligar o cadastro antes de excluir o login: " + erroDesl.message });
+  }
   if (alvo.auth_user_id) {
     const { error } = await admin.auth.admin.deleteUser(alvo.auth_user_id);
     if (error && !/not.*found/i.test(error.message || "")) {
-      return resposta(502, { erro: "Não foi possível excluir o login: " + error.message });
+      if (alvo.ativo) await admin.from("usuarios").update({ ativo: true }).eq("id", alvo.id);
+      return resposta(502, {
+        erro: "Não foi possível excluir o login (o banco recusou: " + error.message +
+          "). Nada foi mudado; avise o suporte do SAGA com esta mensagem.",
+      });
     }
   }
   const { error: erroCad } = await admin
