@@ -22,7 +22,7 @@
     if(c.parado_em&&(!c.parado_ate||new Date(c.parado_ate)>new Date()))return ['er','Parou em '+esc(quando(c.parado_em))+': '+esc(c.parado_motivo)+(c.parado_ate?' Volta sozinha em '+esc(quando(c.parado_ate))+'.':' Resolva e clique em “Ligar”.')];
     if(!c.ligado)return ['nt','Desligada. A ligação com a Lemit está funcionando.'];
     if(P.usadas_hoje>=c.limite_dia)return ['av','Ligada. O limite de hoje foi atingido; continua amanhã.'];
-    return ['ok',P.na_fila?'Ligada: consulta até 10 pessoas a cada 10 minutos.':'Ligada. Nenhum pedido esperando.'];
+    return ['ok',P.na_fila?'Ligada: consulta até 10 pessoas a cada 10 minutos, das 7h às 20h (domingo, das 8h às 20h).':'Ligada. Nenhum pedido esperando.'];
   }
   function resumo(x){
     var r=x.resumo;if(!r)return esc(x.mensagem||'');
