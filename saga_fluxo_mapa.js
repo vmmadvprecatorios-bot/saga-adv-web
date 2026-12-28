@@ -361,7 +361,7 @@
       var L=limites(),k=Math.min(1.1,(r.width-56)/L.w,(r.height-56)/L.h);
       var minimo=r.width<=760?.55:.8;
       if(k>=minimo){ajustar(dur);return;}
-      k=Math.min(1,Math.max(minimo,(r.height-56)/L.h));var c=M.vis[CENTRO];
+      k=r.width<=760?minimo:Math.min(1,Math.max(minimo,(r.height-56)/L.h));var c=M.vis[CENTRO]; // celular: o menor zoom legível, para caber mais à vista
       var y=L.h*k<=r.height-40?(r.height-L.h*k)/2-L.y*k:r.height/2-(c.y+c.h/2)*k;
       irPara({x:32-c.x*k,y:y,k:k},dur);
     }

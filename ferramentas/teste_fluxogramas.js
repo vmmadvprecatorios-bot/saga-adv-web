@@ -77,21 +77,15 @@ async function banco(route) {
   if (p.startsWith('/rest/v1/')) { const t = p.slice(9); if (t === 'usuarios') return json([PERFIL]); if (t === 'teses') return json(TESES); return json([]); }
   return json({});
 }
-function semente({ chave, sessao, uid, claro }) {
-  if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1');
-  localStorage.setItem(chave, JSON.stringify(sessao));
-  localStorage.setItem('saga-sessao-conferida', JSON.stringify({ u: uid, ate: Date.now() + 12 * 3600000, em: Date.now(), semCorte: true }));
-  localStorage.setItem('saga-ultima-atividade', String(Date.now()));
-  localStorage.setItem('saga-tema', claro ? 'light' : 'dark');
-}
 let falhas = 0, ok = 0;
 function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', nome); } else { falhas++; console.log('  FALHOU', nome, extra !== undefined ? JSON.stringify(extra).slice(0, 300) : ''); } }
-function semente({ chave, sessao, uid, claro }) {
+function semente({ chave, sessao, uid, claro, modo }) {
   if (sessionStorage.getItem('__s')) return; sessionStorage.setItem('__s', '1');
   localStorage.setItem(chave, JSON.stringify(sessao));
   localStorage.setItem('saga-sessao-conferida', JSON.stringify({ u: uid, ate: Date.now() + 12 * 3600000, em: Date.now(), semCorte: true }));
   localStorage.setItem('saga-ultima-atividade', String(Date.now()));
   localStorage.setItem('saga-tema', claro ? 'light' : 'dark');
+  if (modo) localStorage.setItem('saga-fluxo-modo', modo);
 }
 const ult = n => chamadas.filter(c => c[0] === n).pop();
 
@@ -103,7 +97,7 @@ const ult = n => chamadas.filter(c => c[0] === n).pop();
     const ctx = await nav.newContext(Object.assign({ viewport: { width: 1440, height: 920 }, deviceScaleFactor: PRINTS ? 2 : 1, acceptDownloads: true }, opc.dev || {}));
     await ctx.route(SUPA + '/**', banco);
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
-    await ctx.addInitScript(semente, { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, claro: !!opc.claro });
+    await ctx.addInitScript(semente, { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, claro: !!opc.claro, modo: opc.modo || null });
     const page = await ctx.newPage(); const erros = [];
     page.on('pageerror', e => erros.push(String(e.message || e)));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon|WebSocket connection|status of 400/.test(m.text())) erros.push('console: ' + m.text().slice(0, 200)); });
@@ -116,13 +110,13 @@ const ult = n => chamadas.filter(c => c[0] === n).pop();
   const centroDe = async (page, sel) => { const b = await page.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const arrastar = async (page, a, b, shift) => { if (shift) await page.keyboard.down('Shift'); await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 6 }); await page.mouse.up(); if (shift) await page.keyboard.up('Shift'); await page.waitForTimeout(150); };
 
-  console.log('Computador, escuro, lista:');
-  let { ctx, page, erros } = await contexto();
+  console.log('Computador, escuro, lista (editor no Desenho livre):');
+  let { ctx, page, erros } = await contexto({ modo: 'livre' });
   await page.waitForSelector('#fxLista:not([hidden])', { timeout: 15000 });
   confere('item Fluxogramas no menu (Gestão)', await page.isVisible('#sidebarSaga .nav-grupo[data-grupo="gestao"] .nav-item[data-tela="fluxogramas"]'));
   confere('item marcado como ativo', await page.$eval('#sidebarSaga .nav-item[data-tela="fluxogramas"]', e => e.classList.contains('active')));
   confere('dois cartões', await cartoes(page) === 2);
-  confere('miniatura desenhada', await page.$$eval('[data-mini="f1"] svg .fx-no', l => l.length) === 3);
+  confere('miniatura em mapa mental (título + 3 caixas)', await page.$$eval('[data-mini="f1"] svg .fm-no', l => l.length) === 4);
   confere('HTML no título aparece como texto', (await page.textContent('#fxGrade')).includes('<img src=x') && !(await page.evaluate(() => window.__xss)));
   confere('selos Publicado, Modelo e Rascunho', /Publicado/.test(await page.textContent('#fxGrade')) && /Modelo/.test(await page.textContent('#fxGrade')) && /Rascunho/.test(await page.textContent('#fxGrade')));
   await foto(page, '1_lista');
@@ -226,19 +220,93 @@ const ult = n => chamadas.filter(c => c[0] === n).pop();
   confere('sem erro no console', erros.length === 0, erros);
   await ctx.close();
 
+  console.log('Mapa mental (computador, padrão):');
+  ({ ctx, page, erros } = await contexto({ q: '?id=f1' }));
+  await page.waitForSelector('#fxMapa .fm-no', { timeout: 15000 }); await page.waitForTimeout(600);
+  const nosVis = () => page.$$eval('#fxMapa .fm-gn .fm-no', l => l.filter(g => getComputedStyle(g).opacity !== '0' && g.getAttribute('data-saindo') !== '1').length);
+  const cont = () => page.evaluate(() => SagaFluxogramas.estado().E.S);
+  const no = id => '#fxMapa .fm-no[data-id="' + id + '"] .fm-f';
+  confere('abre no mapa mental (Desenho livre escondido)', await page.isVisible('#fxMapa') && await page.isHidden('#fxSvg'));
+  confere('título no centro + 3 caixas', await page.$$eval('#fxMapa .fm-no', l => l.length) === 4);
+  confere('escolha Mapa mental marcada', await page.$eval('[data-modo="mapa"]', b => b.classList.contains('active')));
+  confere('rótulo Sim aparece no ramo', (await page.textContent('#fxMapa')).includes('Sim'));
+  const xs = await page.evaluate(() => { const r = {}; document.querySelectorAll('#fxMapa .fm-gn .fm-no').forEach(g => { r[g.dataset.id] = g.getBoundingClientRect().x; }); return r; });
+  confere('na horizontal: cada passo à direita do anterior', xs.n1 < xs.n2 && xs.n2 < xs.n3, xs);
+  await foto(page, '6_mapa');
+  await page.click('#fxMapa [data-bot="n1"]'); await page.waitForTimeout(700);
+  confere('recolher o ramo esconde as caixas de dentro', await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.length) === 2);
+  confere('ramo recolhido mostra quantas caixas guarda', (await page.textContent('#fxMapa [data-bot="n1"]')).trim() === '2');
+  confere('recolhido fica guardado', /n1/.test(await page.evaluate(() => localStorage.getItem('saga-fluxo-mapa-f1') || '')));
+  await page.click('#fxMapa [data-bot="n1"]'); await page.waitForTimeout(700);
+  confere('abrir o ramo traz as caixas de volta', await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.length) === 4);
+  await page.click('#fxRecolherTudo'); await page.waitForTimeout(700);
+  confere('Recolher tudo', await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.length) === 2);
+  await page.click('#fxAbrirTudo'); await page.waitForTimeout(700);
+  confere('Abrir tudo', await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.length) === 4);
+  // Tab = caixa ligada; Enter = caixa ao lado
+  await page.click(no('n3')); await page.waitForTimeout(200); await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press('Tab'); await page.waitForTimeout(500); await page.evaluate(() => document.activeElement.blur());
+  let S = await cont(); const filho = S.nos[S.nos.length - 1];
+  confere('Tab põe uma caixa ligada à escolhida', S.nos.length === 4 && S.ligs.some(l => l.de === 'n3' && l.para === filho.id));
+  await page.keyboard.press('Enter'); await page.waitForTimeout(500); await page.evaluate(() => document.activeElement.blur());
+  S = await cont(); const irmao = S.nos[S.nos.length - 1];
+  confere('Enter põe uma caixa ao lado (mesmo ramo)', S.nos.length === 5 && S.ligs.some(l => l.de === 'n3' && l.para === irmao.id));
+  await page.fill('#fxPTxt', 'Caixa <img src=x onerror="window.__xss=7">'); await page.waitForTimeout(300);
+  confere('texto da caixa como texto no mapa', (await page.textContent('#fxMapa')).includes('<img') && !(await page.evaluate(() => window.__xss)));
+  // Delete religa os filhos ao pai
+  await page.evaluate(() => document.activeElement.blur());
+  await page.click(no('n3')); await page.waitForTimeout(200); await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press('Delete'); await page.waitForTimeout(500);
+  S = await cont();
+  confere('Delete tira a caixa e os filhos sobem para o ramo de cima', !S.nos.some(n => n.id === 'n3') && S.ligs.some(l => l.de === 'n2' && l.para === filho.id) && S.ligs.some(l => l.de === 'n2' && l.para === irmao.id), S.ligs);
+  await page.click('#fxDesf'); await page.waitForTimeout(500);
+  confere('desfazer traz a caixa de volta', (await cont()).nos.some(n => n.id === 'n3'));
+  // arrastar uma caixa até outra muda de ramo
+  await page.waitForTimeout(300);
+  const a = await centroDe(page, no(irmao.id)), b = await centroDe(page, no('n1'));
+  await arrastar(page, a, b); await page.waitForTimeout(600);
+  S = await cont();
+  confere('arrastar até outra caixa muda de ramo', S.ligs.some(l => l.de === 'n1' && l.para === irmao.id) && !S.ligs.some(l => l.de === 'n3' && l.para === irmao.id), S.ligs);
+  // rótulo Sim no ramo
+  await page.click(no(filho.id)); await page.waitForTimeout(200);
+  await page.click('[data-p="rnao"]'); await page.waitForTimeout(300);
+  S = await cont();
+  confere('rótulo Não no ramo escolhido', S.ligs.find(l => l.para === filho.id).txt === 'Não');
+  // salvar manda as caixas com posição e as setas
+  await page.keyboard.press('Control+s'); await page.waitForTimeout(700);
+  const svm = ult('fluxograma_salvar')[1];
+  confere('salvar no mapa manda caixas com posição e setas', svm.p_conteudo.nos.length === 5 && svm.p_conteudo.nos.every(n => Number.isFinite(n.x) && Number.isFinite(n.y) && n.w > 0) && svm.p_conteudo.ligs.length === 4, svm.p_conteudo);
+  // PNG do mapa
+  await page.click('#fxExpBtn');
+  const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click('[data-exp="png"]')]);
+  confere('PNG do mapa baixado', /\.png$/.test(dl2.suggestedFilename()));
+  // trocar para o Desenho livre e voltar
+  await page.click('[data-modo="livre"]'); await page.waitForTimeout(600);
+  confere('Desenho livre mostra o quadro de antes', await page.isVisible('#fxSvg') && await page.isHidden('#fxMapa') && await page.$$eval('#fxGN .fx-no', l => l.length) === 5);
+  confere('escolha guardada', (await page.evaluate(() => localStorage.getItem('saga-fluxo-modo'))) === 'livre');
+  await page.click('[data-modo="mapa"]'); await page.waitForTimeout(600);
+  confere('volta ao mapa mental', await page.isVisible('#fxMapa') && await page.isHidden('#fxSvg'));
+  confere('mapa sem erro', erros.length === 0, erros);
+  await page.goto(base + 'fluxogramas.html?id=f2', { waitUntil: 'load' }); await page.waitForSelector('#fxMapa .fm-no'); await page.waitForTimeout(500);
+  confere('título com HTML aparece como texto no centro do mapa', (await page.textContent('#fxMapa')).includes('<img src=x') && !(await page.evaluate(() => window.__xss)));
+  await ctx.close();
+
   console.log('Claro:');
   ({ ctx, page, erros } = await contexto({ claro: true, q: '?id=f1' }));
-  await page.waitForSelector('#fxSvg'); await page.waitForTimeout(500);
-  confere('abre o modelo no claro', await page.$$eval('#fxGN .fx-no', l => l.length) === 3);
+  await page.waitForSelector('#fxMapa .fm-no'); await page.waitForTimeout(500);
+  confere('abre o modelo no claro, em mapa mental', await page.isVisible('#fxMapa') && (await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.map(g => g.dataset.id))).filter(i => ['__centro','n1','n2'].includes(i)).length === 3, await page.$$eval('#fxMapa .fm-no', l => l.map(g => g.dataset.id)));
   await foto(page, '4_claro');
   confere('claro sem erro', erros.length === 0, erros);
   await ctx.close();
 
-  console.log('iPhone (só leitura):');
-  ({ ctx, page, erros } = await contexto({ dev: devices['iPhone 13'], q: '?id=f1' }));
-  await page.waitForSelector('#fxSvg'); await page.waitForTimeout(500);
-  confere('sem barra de ferramentas no celular', !(await page.$('.fx-ferr')) && !(await page.$('#fxSalvar')));
-  confere('aviso de só leitura', /só para ver/.test(await page.textContent('#fxEd')));
+  console.log('iPhone 17 Pro Max (só leitura, mapa mental):');
+  ({ ctx, page, erros } = await contexto({ dev: devices['iPhone 17 Pro Max'], q: '?id=f1' }));
+  await page.waitForSelector('#fxMapa .fm-no'); await page.waitForTimeout(700);
+  confere('mapa mental no celular', await page.isVisible('#fxMapa') && (await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.map(g => g.dataset.id))).filter(i => ['__centro','n1','n2'].includes(i)).length === 3, await page.$$eval('#fxMapa .fm-no', l => l.map(g => g.dataset.id)));
+  await page.tap('#fxMapa [data-bot="n1"]'); await page.waitForTimeout(700);
+  confere('tocar na ponta recolhe o ramo no celular', await page.$$eval('#fxMapa .fm-gn .fm-no', l => l.length) === 2);
+  confere('sem ferramentas de editar no celular', !(await page.$('[data-novo]')) && !(await page.$('#fxSalvar')));
+  confere('aviso de só leitura', /só para ver/i.test(await page.textContent('#fxEd')));
   confere('celular sem rolar para o lado', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]));
   await foto(page, '5_iphone');
   await page.goto(base + 'fluxogramas.html', { waitUntil: 'load' }); await page.waitForTimeout(1200);
@@ -251,8 +319,8 @@ const ult = n => chamadas.filter(c => c[0] === n).pop();
   ({ ctx, page, erros } = await contexto());
   await page.waitForSelector('#fxLista:not([hidden])');
   confere('sem botão Novo', await page.isHidden('#fxNovo'));
-  await page.goto(base + 'fluxogramas.html?id=f1', { waitUntil: 'load' }); await page.waitForSelector('#fxSvg'); await page.waitForTimeout(400);
-  confere('editor só leitura (sem Salvar nem ferramentas)', !(await page.$('#fxSalvar')) && !(await page.$('.fx-ferr')) && /Só leitura/.test(await page.textContent('#fxEd')));
+  await page.goto(base + 'fluxogramas.html?id=f1', { waitUntil: 'load' }); await page.waitForSelector('#fxMapa .fm-no'); await page.waitForTimeout(400);
+  confere('editor só leitura (sem Salvar nem ferramentas)', !(await page.$('#fxSalvar')) && !(await page.$('[data-novo]')) && /Só leitura/.test(await page.textContent('#fxEd')));
   await page.goto(base + 'fluxogramas.html?id=nao-existe', { waitUntil: 'load' }); await page.waitForTimeout(1200);
   confere('fluxograma que não abre mostra o motivo', /não encontrado/.test(await page.textContent('#fxEditor')));
   await ctx.close();
