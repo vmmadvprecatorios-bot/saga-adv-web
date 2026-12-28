@@ -18,7 +18,12 @@ window.SAGA_ATUALIZACOES=[
   'Chat: ao passar o mouse numa mensagem, os botões que apareciam do lado de fora do balão saíram. Fica só a setinha no canto da própria mensagem, que abre o menu com as reações, Responder, Copiar, Favoritar, Encaminhar e os outros.',
   'Notificações (o sino): o painel abre com um movimento suave a partir do sino e, ao fechar, some do tamanho em que estava, sem aumentar antes de sumir.',
   'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.',
-  'Andamentos do CNJ: o robô passa a gravar os andamentos aos poucos e, quando um processo dá problema, só ele é separado; os outros seguem normalmente. O administrador vê em Intimações > Andamentos do CNJ quais números estão fora da consulta automática, o motivo, e pode pôr de volta.'
+  'Andamentos do CNJ: o robô passa a gravar os andamentos aos poucos e, quando um processo dá problema, só ele é separado; os outros seguem normalmente. O administrador vê em Intimações > Andamentos do CNJ quais números estão fora da consulta automática, o motivo, e pode pôr de volta.',
+  'Fluxogramas: agora abrem como mapa mental, na horizontal, com o título no centro e os passos seguindo para a direita. Cada ramo recolhe e abre na bolinha do fim. O desenho de antes continua como segunda opção, em "Desenho livre".',
+  'Fluxogramas: para montar, escolha uma caixa e aperte Tab (caixa ligada a ela) ou Enter (caixa ao lado). Arrastar uma caixa até outra muda de ramo.',
+  'Fluxogramas: a caixa pode ter um link para um treinamento ou outra tela. Ela ganha um selo no canto, que abre o link em outra aba.',
+  'Treinamentos: o treinamento do atendimento (ANCREF, Sarmento, Victor Morais Advocacia e agentes de IA do WhatsApp) entrou organizado: cada objeção com a resposta curta e a completa, os roteiros por canal e cenário, e um índice de cada documento.',
+  'Fluxogramas novos, em rascunho: atendimento da ANCREF, objeções e quebra de objeção, fechamento e cadências, atendimento dos clientes do Sarmento e da Victor Morais Advocacia e o agente de IA do WhatsApp. Cada caixa abre a resposta completa em Treinamentos.',
 ]},
 {d:'2026-12-27',versao:'202612280207',itens:[
   'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',
