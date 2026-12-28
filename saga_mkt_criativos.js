@@ -54,6 +54,7 @@ css.textContent=[
 /* janela: abas dos criativos, páginas e setas */
 '.mkx-topo{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;min-width:0}',
 '#modalVerMaterial .mv-grid>*{min-width:0}',
+'.mq-thumb,.mini-tab{position:relative}.mkc-pags{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:600;line-height:1;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;letter-spacing:.02em;pointer-events:none}.mini-tab .mkc-pags{right:2px;bottom:2px;padding:3px 5px;font-size:10px}',
 '#segVisao{max-width:100%;overflow-x:auto;scrollbar-width:none}#segVisao::-webkit-scrollbar{display:none}#segVisao button{flex:0 0 auto}',
 '.mkx-cri .btn-sm{max-width:100%;white-space:normal}',
 '.mkx-abas{display:flex;gap:4px;overflow-x:auto;padding:3px;border:1px solid var(--border-soft);border-radius:19px;background:var(--panel);scrollbar-width:thin;align-self:flex-start;max-width:100%}',
@@ -255,12 +256,36 @@ renderPastas=function(){
 };
 
 var renderArtesOrig=renderArtes;
+
+// Quadros, Por situação e Lista: UM quadrado por criativo (não um por página). A página que pede atenção representa o
+// criativo; o clique abre a janela do criativo (abas, páginas e setas), como no cartão da campanha.
+var PRIO_SIT={em_revisao:0,ajuste:1,rascunho:2,aprovado:3,publicado:4,reprovado:5};
+function umPorCriativo(lista){
+  var out=[];
+  campanhasDe(lista).forEach(function(g){criativosDe(g.artes).forEach(function(c){
+    var rep=c.paginas.slice().sort(function(a,b){return (PRIO_SIT[a.status_fluxo]??9)-(PRIO_SIT[b.status_fluxo]??9);})[0];
+    var r=Object.assign({},rep);
+    if(c.paginas.length>1||rep.carrossel_id){r.nome_arquivo=String(rep.nome_arquivo||'').replace(/\s·\s\d+\sde\s\d+$/,'')||c.nome;}
+    r._pags=c.paginas.length;out.push(r);
+  });});
+  return out;
+}
+async function renderUmPorCriativo(){
+  var orig=materiaisDaPasta,n={};
+  materiaisDaPasta=function(p){var l=umPorCriativo(orig(p));l.forEach(function(m){n[m.id]=m._pags;});return l;};
+  var pr;try{pr=renderArtesOrig();}finally{materiaisDaPasta=orig;}
+  await pr;
+  var g=document.getElementById('gradeArtes');if(!g)return;
+  g.querySelectorAll('[data-mat]').forEach(function(el){var k=n[el.dataset.mat];if(!(k>1))return;
+    var lugar=el.querySelector('.mq-thumb')||el.querySelector('.mini-tab');if(!lugar||lugar.querySelector('.mkc-pags'))return;
+    lugar.insertAdjacentHTML('beforeend','<span class="mkc-pags" title="'+k+' páginas neste criativo">'+k+' páginas</span>');});
+}
 renderArtes=async function(){
   if(!state.pode.verMateriais)return renderArtesOrig();
   var excl=state.pasta.tipo==='excluidas';
   renderEstados(excl);
   if(!excl&&state.estadoArt==='arquivados')return renderArquivados();
-  if(state.visaoArt!=='campanhas'&&!excl)return renderArtesOrig();
+  if(state.visaoArt!=='campanhas'&&!excl)return renderUmPorCriativo();
   var tk=++state.tkArtes;
   renderCab();
   var base=materiaisDaPasta().filter(bateBusca);

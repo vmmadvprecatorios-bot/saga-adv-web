@@ -281,6 +281,22 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   console.log('Claro:');
   ({ ctx, page, erros } = await contexto({ claro: true, deviceScaleFactor: PRINTS ? 2 : 1 }));
   await foto(page, '5_claro');
+  // Quadros, Por situação e Lista: um quadrado por criativo (não um por página)
+  await page.click('#segVisao [data-visao="quadros"]'); await page.waitForTimeout(700);
+  const quad = await page.$$eval('#gradeArtes .mq-card[data-mat]', l => l.map(c => ({ id: c.dataset.mat, pags: (c.querySelector('.mkc-pags') || {}).textContent || '' })));
+  const nAndamento = await page.evaluate(() => materiaisDaPasta().length);
+  confere('Quadros: menos quadrados que páginas (um por criativo)', quad.length > 0 && quad.length < nAndamento, [quad.length, nAndamento]);
+  confere('Quadros: o Feed aparece uma vez, com "5 páginas"', quad.filter(q => q.pags === '5 páginas').length === 1, quad);
+  await foto(page, '5b_quadros');
+  await page.click('#gradeArtes .mq-card[data-mat]'); await page.waitForSelector('#modalVerMaterial.open'); await recarregaJanela(page);
+  confere('Quadros: o clique abre a janela do criativo com as abas', (await page.$$('#mkxAbas [data-mkx-cri]')).length >= 1);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  await page.click('#segVisao [data-visao="kanban"]'); await page.waitForTimeout(700);
+  confere('Por situação: o mesmo número de quadrados', (await page.$$('#gradeArtes .mq-card[data-mat]')).length === quad.length);
+  await page.click('#segVisao [data-visao="lista"]'); await page.waitForTimeout(700);
+  const lin = await page.$$eval('#gradeArtes tr[data-mat]', l => l.map(r => (r.querySelector('.mkc-pags') || {}).textContent || ''));
+  confere('Lista: uma linha por criativo, com o selo de páginas', lin.length === quad.length && lin.filter(x => x === '5 páginas').length === 1, [lin, quad.length]);
+  await page.click('#segVisao [data-visao="campanhas"]'); await page.waitForTimeout(500);
   await page.click('.mkc-card[data-mk-camp="' + CAMP + '"]'); await page.waitForSelector('#modalVerMaterial.open'); await recarregaJanela(page);
   await foto(page, '6_claro_janela');
   confere('sem erro no console (claro)', !erros.length, erros);
