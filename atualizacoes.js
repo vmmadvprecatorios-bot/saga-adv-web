@@ -14,12 +14,13 @@ window.SAGA_ATUALIZACOES=[
 {d:'2026-12-28',versao:'',itens:[
   'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.'
 ]},
-{d:'2026-12-27',versao:'202612280032',itens:[
+{d:'2026-12-27',versao:'202612280207',itens:[
   'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',
   'Marketing: dá para aprovar, pedir ajuste ou rejeitar uma página só ou o criativo inteiro de uma vez, e trocar só uma página por uma versão nova, guardando a anterior e os comentários.',
   'Marketing: três abas, Em andamento, Rejeitados e Arquivados, cada uma com a quantidade. Quem aprova arquiva um criativo, a campanha inteira ou vários de uma vez, e desarquivar devolve tudo como estava; arquivar não apaga nada.',
   'Marketing: o criativo rejeitado e parado há mais de 30 dias vai sozinho para Arquivados (o administrador muda o prazo ou desliga). O que espera análise, está em ajuste ou foi aprovado nunca é arquivado sozinho.',
   'Marketing: os arquivados aparecem organizados por tese e, dentro dela, por mês (ou só por mês, ou por dia), com busca pelo nome da campanha ou do criativo. Na tela, "Recusado" passou a se chamar "Rejeitado".',
+  'Marketing: nas visões Quadros, Por situação e Lista, cada criativo aparece uma vez só, com o número de páginas; o clique abre o criativo com as abas e as páginas.',
   'SAGA no Claude: o conector envia vários criativos dizendo a aba de cada um, lista as artes por campanha, decide o criativo inteiro e arquiva ou desarquiva um criativo ou a campanha.',
   'Mapa dos servidores > Habilitações (só o administrador): os editais de eliminação de processos antigos já arquivados aparecem com aviso próprio e no fim da lista, sem se passar por requisitório expedido.'
 ]},
