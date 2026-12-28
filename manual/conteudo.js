@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.88",
-  data: "26/12/2026",
+  versao: "3.93",
+  data: "27/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,11 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.93", data: "27/12/2026", mudou: "Marketing > **Enviar e aprovar artes e vídeos**: cada campanha é **um cartão só**, com uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas e a legenda; decidir **a página ou o criativo inteiro**; trocar só uma página; abas **Em andamento**, **Rejeitados** e **Arquivados**; arquivar e desarquivar; arquivamento automático do rejeitado parado; arquivados por tese e mês. \"Recusar\" passou a se chamar **Rejeitar**." },
+    { versao: "3.92", data: "27/12/2026", mudou: "Habilitações: o **edital de eliminação** (processo antigo já arquivado) aparece com aviso próprio e no fim da lista, sem se passar por requisitório expedido." },
+    { versao: "3.91", data: "26/12/2026", mudou: "Sino: cada aviso tem o [[OK]] (marca como lido sem abrir: risca e escorrega para o lado) e cada grupo o [[OK em todos]]; no celular, deslizar o dedo para o lado no aviso também marca como lido (parte **Ver os avisos do sino**)." },
+    { versao: "3.90", data: "26/12/2026", mudou: "Marketing: parte nova **Contatos do site** (quem pediu e-book, mandou o formulário ou clicou no WhatsApp no site; números, filtros, ficha do contato, Criar cliente, Não enviar mais e a chave do site). Painel de permissões: linha **Contatos do site**." },
+    { versao: "3.89", data: "26/12/2026", mudou: "Teses e oportunidades: partes novas **Base única > Pessoas: escolher e marcar pessoas** e **distribuir para a Captação** e os filtros de **vínculo com o escritório**, de **tese** e a ordem por **maior salário**. Prints novos." },
     { versao: "3.88", data: "26/12/2026", mudou: "Planilha do Jurídico: colunas **Aposentadoria (data)** e **Falecimento (data)**, com filtro por período (parte nova **Separar clientes por órgão, situação e datas**). Habilitações: filtros por **carreira** e por **requisitório** e a **tese provável** de cada nome. Print novo." },
     { versao: "3.87", data: "25/12/2026", mudou: "Teses e oportunidades > Mapa dos servidores: parte nova **Habilitações** (quem faleceu, quem ficou com a pensão e os processos achados à noite para conferir). Print novo." },
     { versao: "3.86", data: "25/12/2026", mudou: "Administração: partes novas **Pedidos do titular** e **Responder um pedido do titular** (LGPD: registrar o pedido de quem quer saber os próprios dados, corrigir, não ser mais procurado ou apagar; prazo de 15 dias; ver onde o SAGA tem dados da pessoa, PDF, Não enviar mais e encerrar com a resposta). Primeiros passos: as **perguntas e confirmações** abrem na janela do próprio SAGA (botão com o nome da ação, Enter confirma, Esc cancela). Prints novos de Pedidos do titular e da tela de entrada (caixinha Manter conectado no desenho novo)." },
@@ -264,7 +269,10 @@ window.SAGA_MANUAL = {
           passos: [
             "Clique no **sino**.",
             "Os avisos vêm agrupados por assunto. Clique num aviso para ir direto ao lugar (a ficha, a tarefa, a intimação...).",
-            "O aviso aberto fica como lido. Em Configurações > Preferências > **Avisos no sino** você escolhe quais assuntos quer receber."
+            "O aviso aberto fica como lido. Em Configurações > Preferências > **Avisos no sino** você escolhe quais assuntos quer receber.",
+            "Para marcar como lido **sem abrir**: clique em [[OK]] ao lado do aviso. Ele fica **riscado** e, quando o sistema confirma, **escorrega para o lado** e sai da lista. No celular, também dá para **deslizar o dedo para o lado** em cima do aviso.",
+            "Para marcar o assunto inteiro: [[OK em todos]] ao lado do grupo (ex.: Tarefas) risca e tira todos os avisos daquele grupo de uma vez. [[Dispensar todas]], no alto, faz o mesmo com todos os grupos.",
+            "O número do sino desce na hora, também nas outras abas abertas do SAGA. Se o sistema não conseguir gravar, o risco é desfeito, o aviso continua no sino e o motivo aparece em vermelho no alto."
           ],
           img: "sino",
           marcas: ["Sino com o número de avisos não lidos."]
@@ -1676,7 +1684,7 @@ window.SAGA_MANUAL = {
             "Abra a publicação ou o processo no tribunal e confira os dados nos autos.",
             "Clique em [[É dessa pessoa]] ou em [[Não é]]. Dá para desfazer. Nada é gravado em ficha ou processo."
           ],
-          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente e, depois, por quem saiu da folha há menos tempo nas carreiras de maior salário. A lista inteira leva meses.", "O aviso sobre o requisitório vem só da publicação. Confirme nos autos.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
+          atencao: ["O robô procura no Diário de Justiça das **22h às 6h**, só na Justiça Federal, começando por quem já é cliente e, depois, por quem saiu da folha há menos tempo nas carreiras de maior salário. A lista inteira leva meses.", "O aviso sobre o requisitório vem só da publicação. Confirme nos autos.", "**Edital de eliminação** é o tribunal avisando que vai eliminar um processo antigo e já arquivado. Não é dinheiro novo.", "Sair da folha é indício de falecimento, não prova. Confirme antes de falar com a família."]
         },
         { id: "base_unica_filtros", titulo: "Base única > Pessoas: filtrar por carreira e salário",
           quando: "Para montar uma lista de servidores federais, do Estado de Alagoas e de Maceió com o perfil de uma tese (ex.: médicos ativos que ganham acima de R$ 20 mil). Só o administrador geral vê esta parte.",
@@ -1686,11 +1694,34 @@ window.SAGA_MANUAL = {
             "Abra **Teses e oportunidades**, escolha **Base única** no menu [[Bases]] e abra **Pessoas**.",
             "Em **Toda carreira ou cargo**, marque uma ou mais opções. A **carreira** junta os vários nomes do mesmo cargo (ex.: Polícia Federal). Para um cargo que não está na lista, digite um pedaço do nome e aperte Enter.",
             "Escolha a **faixa de salário** ou digite os valores em **de** e **até**. O ponto entra sozinho.",
-            "Junte com os outros filtros: situação, esfera, ente, UF, órgão, período em que faleceu (de mm/aaaa até mm/aaaa) e só clientes do SAGA.",
+            "Junte com os outros filtros: situação, esfera, ente, UF, órgão, período em que faleceu (de mm/aaaa até mm/aaaa), vínculo com o escritório e tese.",
             "A lista mostra o órgão, o cargo e o salário com o mês. Quem trabalha em dois lugares aparece com os dois. [[CSV para a Captação]] leva as mesmas colunas e fica no Registro de atividades.",
             "Ao sair e voltar, os filtros continuam. [[Limpar]] tira todos."
           ],
           atencao: ["**Estado de Alagoas:** o Portal não mostra o cargo dos aposentados e pensionistas e só mostra o de poucos ativos. O salário dos ativos do Estado é o **líquido**; nos demais é o bruto.", "Quem não tem cargo ou salário na fonte fica fora quando esse filtro é usado. A tela avisa."]
+        },
+        { id: "base_unica_marcar", titulo: "Base única > Pessoas: escolher e marcar pessoas",
+          quando: "Para separar um grupo de pessoas da base antes de mandar para a Captação. Só o administrador geral vê esta parte.",
+          img: "base_distribuir_lista",
+          marcas: ["Vínculo: ainda não são clientes, só da Captação, só do Jurídico ou os dois.", "Tese: quem ainda não tem ou quem já tem.", "Marcar as primeiras da lista, na ordem em que ela aparece.", "Abre a janela da distribuição."],
+          passos: [
+            "Em **Base única > Pessoas**, use os filtros. Escolha **Ainda não são clientes** e, se quiser, a **tese** que a pessoa ainda não tem e **Maior salário primeiro**.",
+            "Marque as pessoas uma a uma ou a página inteira, na caixinha do alto da lista.",
+            "Para marcar muitas, digite um número em **Marcar as primeiras** e clique em [[Marcar]]. Dá para marcar até 1.000.",
+            "As marcas continuam quando você muda de página. [[Limpar marcação]] tira todas."
+          ]
+        },
+        { id: "base_unica_distribuir", titulo: "Base única > Pessoas: distribuir para a Captação",
+          quando: "Para mandar servidores da base, que ainda não são clientes, para as colaboradoras da Captação trabalharem (ex.: 10 da Receita Federal para cada uma). Só o administrador geral vê esta parte.",
+          img: "base_distribuir_janela",
+          marcas: ["A tese do cartão e quem vem primeiro.", "Quantas fichas vão para cada pessoa.", "O que vai acontecer e quem fica de fora, com o motivo.", "Confirma a distribuição."],
+          passos: [
+            "Com as pessoas marcadas, clique em [[Distribuir para a Captação]].",
+            "Escolha a **tese do cartão** e quantas fichas vão para cada pessoa. O campo **A mesma quantidade para todos** preenche a lista da Captação de uma vez. O limite é de 500 por distribuição.",
+            "Leia o resumo e clique em [[Distribuir]]. Os cartões entram na Captação em **Não iniciado**, já com o nome da colaboradora, e ela recebe um aviso no sino.",
+            "Para voltar atrás, abra [[Distribuições feitas]] e clique em [[Desfazer]]. Saem só os cartões que ninguém trabalhou. Nada é apagado."
+          ],
+          atencao: ["Ficam de fora: quem consta como falecido, quem pediu para não receber mais nada, quem já tem a tese e quem tem o mesmo nome de uma ficha sem CPF (confira antes).", "Quem já tem ficha recebe só o cartão novo, na mesma ficha.", "Os dados públicos trazem só 6 números do CPF e nenhum telefone. A colaboradora completa o CPF e faz a localização antes do contato."]
         },
         { id: "base_unica_listagens", titulo: "Base única > Listagens",
           quando: "Para importar para a Base única os dados de uma listagem encontrada em um processo. Só o administrador geral vê esta parte.",
@@ -1823,10 +1854,17 @@ window.SAGA_MANUAL = {
         { id: "artes", titulo: "Enviar e aprovar artes e vídeos",
           quando: "Quando o Marketing cria um post, uma arte ou um vídeo.",
           passos: [
-            "Abra **Marketing**; as abas **Artes e vídeos**, **Campanhas** e **Painel** ficam logo abaixo do título. As artes ficam em **pastas por tema** (ex.: Imposto de renda), com as campanhas dentro.",
+            "Abra **Marketing**; as abas **Artes e vídeos**, **Campanhas**, **Painel** e **Contatos do site** (para quem tem a permissão) ficam logo abaixo do título. As artes ficam em **pastas por tema** (ex.: Imposto de renda), com as campanhas dentro.",
             "Clique em [[+ Novo]] > arte ou vídeo: envie o arquivo (vídeo grande: link do Google Drive ou do YouTube) e preencha **Legenda da publicação**, onde vai sair e a data prevista.",
-            "Quem aprova (Dr. Victor e Hevelyn) abre o cartão, comenta (pode marcar um ponto na arte) e decide: **aprovar**, **pedir ajuste** ou **recusar**.",
-            "Ajuste pedido: o Marketing envia a versão nova. Depois de publicar, clique em [[Marcar publicado]] e cole o **Link da publicação** em **Dados da arte**."
+            "Na visão **Por campanha** (a primeira), cada campanha é **um cartão só**: capa, quantas artes tem, quantas esperam análise e os comentários novos. As artes sem campanha ficam no cartão **Sem campanha**. Nas visões **Quadros**, **Por situação** e **Lista**, cada criativo também aparece uma vez só, com o selo **N páginas**. Ao enviar várias artes, escreva o nome do criativo (ex.: **Feed**, **Stories**) para elas ficarem juntas.",
+            "Clique no cartão: em cima, uma aba por criativo (**Feed**, **Stories**); no meio, a imagem grande com as setas (ou as teclas ← →); embaixo, as miniaturas na ordem. A miniatura mostra quando a página tem comentário ou ajuste pedido. A legenda fica à vista.",
+            "Quem aprova (Dr. Victor e Hevelyn) comenta (pode marcar um ponto na arte; cada página tem os seus comentários) e decide **esta página** ou **o criativo inteiro**: **aprovar**, **pedir ajuste** ou **rejeitar**.",
+            "Ajuste pedido numa página: o Marketing troca **só aquela página** por uma versão nova; a anterior e os comentários ficam guardados. Depois de publicar, clique em [[Marcar publicado]] e cole o **Link da publicação** em **Dados da arte**.",
+            "As abas **Em andamento** (abre primeiro), **Rejeitados** e **Arquivados** mostram quantos criativos há em cada uma. Criativo com todas as páginas rejeitadas vai para Rejeitados; uma página só rejeitada fica em Em andamento, marcada.",
+            "Arquivar (só quem aprova): botão [[Arquivar]] no criativo ou no canto do cartão da campanha, ou [[Escolher várias para arquivar]]. Só criativo rejeitado ou já publicado é arquivado; o resto fica. Arquivar não apaga nada e [[Desarquivar]] devolve o criativo como estava.",
+            "Rejeitado parado há mais de **30 dias** vai sozinho para Arquivados (o administrador muda o prazo ou desliga em Arquivados > **Arquivamento automático**). O que espera análise, está em ajuste ou aprovado nunca é arquivado sozinho.",
+            "Em **Arquivados**, organize **por tese e mês**, **por mês** ou **por dia** e procure pelo nome da campanha ou do criativo. A tese vem do tema da campanha; campanha sem tema fica em **Sem tese**, com o botão para escolher o tema.",
+            "Excluir arte ou criativo: só o administrador, com o motivo; ele vê as excluídas no botão **Excluídas** e pode restaurar."
           ],
           img: "marketing",
           marcas: ["Novo (arte, vídeo, campanha...).", "Artes e vídeos.", "Campanhas.", "Painel (números)."]
@@ -1845,6 +1883,20 @@ window.SAGA_MANUAL = {
             "Abra **Painel**: números do período, investimento mês a mês, por campanha, por tese, **Classificação dos anúncios** e origem dos contatos.",
             "O robô do Meta traz os números do Instagram e do Facebook todo dia de manhã. [[Atualizar agora]] busca na hora (quem edita campanhas).",
             "[[PDF]] salva o painel."
+          ]
+        },
+        { id: "site", titulo: "Contatos do site",
+          quando: "Para atender quem pediu um e-book, mandou o formulário de contato ou clicou no WhatsApp no site do escritório.",
+          passos: [
+            "Abra **Marketing > Contatos do site** (só para quem tem a permissão **Contatos do site** no Painel de permissões). O número ao lado do nome da aba é quantos contatos ainda estão como **Novo**, esperando a equipe.",
+            "No alto ficam os números do período (contatos, novos hoje, esperando a equipe, viraram cliente, pediram e-book e não abriram, cliques no WhatsApp) e os gráficos por origem, situação, e-book e campanha. Clicar num número ou numa fatia filtra a lista.",
+            "Filtre por período, situação, responsável, origem, e-book, área e campanha, ou busque pelo nome, e-mail, telefone ou código da campanha. [[Limpar filtros]] volta tudo.",
+            "A lista não mostra a mensagem do formulário (ela pode ter assunto sigiloso ou de saúde). Clique no contato para abrir a **ficha**: dados, o que a pessoa fez no site (com a mensagem), histórico das mudanças e fichas do SAGA com o mesmo e-mail ou telefone.",
+            "Na ficha, quem organiza muda a **Situação** (Novo, Em contato, Não atende, Virou cliente, Sem interesse) e o **Responsável** e clica em [[Salvar]]. Contato novo chega sem responsável: quem recebe o aviso no sino distribui.",
+            "Para virar cliente: [[Ligar a uma ficha]] (a pessoa já tem ficha) ou [[Criar cliente]], que confere se já existe ficha parecida e abre o **Novo** da Captação numa aba nova, com o telefone já copiado. No cadastro, em **Como chegou**, escolha **Site do escritório**; depois volte e ligue a ficha ao contato. Nenhum contato vira cliente sozinho.",
+            "[[Não enviar mais]]: a pessoa continua no registro, mas sai de todos os envios (o e-mail entra na lista de quem não recebe os Disparos de e-mail). Só o administrador volta a liberar.",
+            "Só o administrador: [[Pedido do titular]] (registra o pedido de quem quer saber, corrigir ou apagar os dados, com o prazo de 15 dias) e [[Apagar a pedido da pessoa]] (some de vez; no Registro de atividades fica só que foi apagado, por quem e o motivo).",
+            "[[Configurar]] (quem gerencia): escolher quem recebe o aviso de contato novo, ver os envios recusados e [[Gerar a chave]] do site. A chave aparece uma vez só: copie e cole no servidor do site. Gerar outra derruba a anterior na hora."
           ]
         }
       ]

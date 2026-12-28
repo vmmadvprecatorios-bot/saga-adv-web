@@ -1,16 +1,16 @@
 /* LISTA DAS CONVERSAS DO CHAT, RETRÁTIL E AJUSTÁVEL (25/12/2026, Dr. Victor: "quero o menu das conversas retrátil
    também e ajustável, podendo deixar menor ou maior").
    - Botão (setinha dupla) no alto da lista recolhe a lista numa faixa fina com as fotos das conversas e o número de
-     não lidas; a conversa aberta ocupa a largura. Clicar de novo abre. Movimento de 320 ms na curva do sistema
-     (respeita "Efeitos de movimento").
+     não lidas; a conversa aberta ocupa a largura. Clicar de novo abre. Desde 26/12/2026 com a MESMA dinâmica do menu lateral
+     (sagaMenuAlternar): 300 ms na curva do sistema, nomes que somem e voltam aos poucos, fotos paradas, abre por cima ao passar
+     o mouse (respeita "Efeitos de movimento").
    - Divisória entre a lista e a conversa: arrastar muda a largura (220 a 520 px), duplo clique ou Enter volta ao
      padrão, setas ← → (Shift = passo maior), Home e End pelo teclado. Mesmo comportamento da divisória da ficha.
    - Lembrado em localStorage 'saga-chat-lista-largura' (px) e 'saga-chat-lista-recolhida' ('1'), que acompanham a
      conta pelo sagaSinc; o trecho do <head> aplica antes do 1º desenho. No celular (até 760 px) nada muda. */
 (function(global){
   'use strict';
-  var CH_W='saga-chat-lista-largura',CH_R='saga-chat-lista-recolhida',MIN=220,MAX=520,FAIXA=72,DUR=320,
-      EASE='cubic-bezier(.22,.78,.25,1)',html=document.documentElement;
+  var CH_W='saga-chat-lista-largura',CH_R='saga-chat-lista-recolhida',MIN=220,MAX=520,html=document.documentElement;
   var lista,btn,div,alca,anim=null;
   function semMov(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
   function celular(){return global.matchMedia&&global.matchMedia('(max-width:760px)').matches;}
@@ -28,26 +28,88 @@
     alca.setAttribute('aria-valuenow',String(w));alca.setAttribute('aria-valuetext','Lista de conversas com '+w+' pixels');}
   function marcarBotao(){if(!btn)return;var r=recolhida(),t=r?'Abrir a lista de conversas':'Recolher a lista de conversas';
     btn.setAttribute('aria-expanded',r?'false':'true');btn.title=t;btn.setAttribute('aria-label',t);}
-  function pararAnim(){if(anim){try{anim.cancel();}catch(e){}anim=null;}if(lista){lista.classList.remove('cl-anim');lista.style.removeProperty('--cl-alvo');}}
-  /* recolher/abrir: anima a largura; durante o movimento o conteúdo fica com a largura aberta e é recortado
-     (nada se espreme nem quebra linha), e o estado final só entra no fim */
+  /* MESMA DINÂMICA DO MENU LATERAL (26/12/2026, Dr. Victor): cópia do sagaMenuAlternar (saga_ui.js). O lugar que a lista ocupa
+     muda UMA vez; a lista encolhe por cima (largura + margem que compensa) ou é revelada por um recorte já na largura final, e a
+     conversa ao lado desliza colada na borda só com translate, tudo pelo mesmo relógio, 300 ms na curva do sistema (ao recolher,
+     a largura espera 60 ms para os nomes saírem antes). Os nomes somem/voltam pelo CSS (fade + leve deslize). */
+  function curvaSistema(){
+    var x1=.22,y1=.78,x2=.25,y2=1;
+    var bx=function(s){return 3*(1-s)*(1-s)*s*x1+3*(1-s)*s*s*x2+s*s*s;},by=function(s){return 3*(1-s)*(1-s)*s*y1+3*(1-s)*s*s*y2+s*s*s;};
+    return function(t){var a=0,b=1,s=t;for(var i=0;i<22;i++){s=(a+b)/2;if(bx(s)<t)a=s;else b=s;}return by(s);};
+  }
+  function movReduzido(){return semMov()||html.classList.contains('saga-sem-movimento');}
+  function pararAnim(){if(anim){anim.fim();anim=null;}}
+  function aplicarEstado(r){if(r)html.setAttribute('data-chat-lista','recolhida');else html.removeAttribute('data-chat-lista');marcarBotao();}
   function definirRecolhida(r,animar){
-    if(r===recolhida()){marcarBotao();return;}
+    if(r===recolhida()&&!lista.classList.contains('cl-mouse')){marcarBotao();return;}
     pararAnim();
-    var de=lista.getBoundingClientRect().width;
-    function fim(){if(r)html.setAttribute('data-chat-lista','recolhida');else html.removeAttribute('data-chat-lista');marcarBotao();}
     gravar(CH_R,r?'1':null);
-    if(!animar||semMov()||celular()||!lista.animate){fim();aria();return;}
-    if(r){// recolher: o conteúdo aberto vai sendo recortado até a faixa
-      lista.style.setProperty('--cl-alvo',de+'px');lista.classList.add('cl-anim');
-      anim=lista.animate({width:[de+'px',FAIXA+'px']},{duration:DUR,easing:EASE,fill:'forwards'});
-      anim.onfinish=function(){fim();pararAnim();aria();};
-    }else{// abrir: o conteúdo já nasce na largura final e vai aparecendo
-      fim();var para=lista.getBoundingClientRect().width;
-      lista.style.setProperty('--cl-alvo',para+'px');lista.classList.add('cl-anim');
-      anim=lista.animate({width:[de+'px',para+'px']},{duration:DUR,easing:EASE});
-      anim.onfinish=function(){anim=null;pararAnim();aria();};
-    }
+    var irmaos=[];for(var el=lista.nextElementSibling;el;el=el.nextElementSibling){if(!el.getClientRects().length)continue;var po=getComputedStyle(el).position;if(po==='fixed'||po==='absolute')continue;irmaos.push(el);}
+    var pai=lista.parentElement,antes=irmaos.map(function(el){return el.getBoundingClientRect().left;});
+    var w0=lista.getBoundingClientRect().width;
+    var cont=irmaos[irmaos.length-1];
+    var pode=animar&&!movReduzido()&&!celular()&&cont&&!document.hidden&&w0>0;
+    var st=lista.style,props=['width','min-width','max-width','flex-basis','margin-right','clip-path'];
+    var por=function(k,v){st.setProperty(k,v,'important');};
+    if(!pode){lista.classList.remove('cl-mouse');aplicarEstado(r);aria();return;}
+    // 1) o lugar ocupado vai direto para o final (a ÚNICA medida da tela); a lista continua com a largura de antes
+    lista.classList.add('cl-anim');lista.classList.remove('cl-mouse');aplicarEstado(r);
+    // a medida vale pelo que continua à vista depois da troca (a divisória some na faixa recolhida)
+    var idx=-1;irmaos.forEach(function(el,i){if(idx<0&&el.getClientRects().length)idx=i;});
+    if(idx<0){lista.classList.remove('cl-anim');aria();return;}
+    cont=irmaos[idx];var L0=antes[idx];
+    var F=lista.getBoundingClientRect().width;
+    var recorte=!r&&w0<F;
+    if(recorte){por('width',F+'px');por('min-width',F+'px');por('max-width',F+'px');por('flex-basis',F+'px');por('margin-right','0px');por('clip-path','inset(0px '+(F-w0)+'px 0px 0px)');}
+    else{por('width',w0+'px');por('min-width',w0+'px');por('max-width',w0+'px');por('flex-basis',w0+'px');por('margin-right',(F-w0)+'px');}
+    var paiCp=pai?pai.style.getPropertyValue('clip-path'):'';
+    if(pai)pai.style.setProperty('clip-path','inset(-9999px 0px -9999px -9999px)','important');
+    var L1=cont.getBoundingClientRect().left,dx=L0-L1,trAntes=[];
+    irmaos.forEach(function(el){trAntes.push([el,el.style.getPropertyValue('translate'),el.style.getPropertyValue('will-change')]);
+      el.style.setProperty('will-change','translate');el.style.setProperty('translate',dx+'px 0');});
+    var curva=curvaSistema(),D=300,ATRASO=r?60:0;
+    var pintar=function(p){
+      var W=w0+(F-w0)*p;
+      if(recorte)por('clip-path','inset(0px '+Math.max(0,F-W)+'px 0px 0px)');
+      else{por('width',W+'px');por('min-width',W+'px');por('max-width',W+'px');por('flex-basis',W+'px');por('margin-right',(F-W)+'px');}
+      var x=dx*(1-p);irmaos.forEach(function(el){el.style.setProperty('translate',(Math.abs(x)<.05?0:x)+'px 0');});
+    };
+    var t0=null,raf=0,acabou=false,tm=null;
+    var fim=function(){
+      if(acabou)return;acabou=true;clearTimeout(tm);cancelAnimationFrame(raf);anim=null;
+      trAntes.forEach(function(x){var el=x[0];if(x[1])el.style.setProperty('translate',x[1]);else el.style.removeProperty('translate');if(x[2])el.style.setProperty('will-change',x[2]);else el.style.removeProperty('will-change');});
+      props.forEach(function(k){st.removeProperty(k);});void lista.offsetWidth;
+      lista.classList.remove('cl-anim');
+      if(pai){if(paiCp)pai.style.setProperty('clip-path',paiCp);else pai.style.removeProperty('clip-path');}
+      aria();
+    };
+    var quadro=function(){
+      if(acabou)return;
+      var ts=performance.now();
+      if(t0===null){t0=ts;clearTimeout(tm);tm=setTimeout(function(){pintar(1);fim();},D+ATRASO+600);}
+      if(global.__sagaChatListaCongelar!=null){pintar(global.__sagaChatListaCongelar);raf=requestAnimationFrame(quadro);return;} // só para os testes
+      var t=(ts-t0-ATRASO)/D;
+      if(t>=1){pintar(1);fim();return;}
+      pintar(t<=0?0:curva(t));
+      raf=requestAnimationFrame(quadro);
+    };
+    raf=requestAnimationFrame(quadro);
+    tm=setTimeout(function(){pintar(1);fim();},4000);
+    anim={fim:fim};
+  }
+  /* recolhida: passando o mouse, abre por cima da conversa (como o menu lateral recolhido): 90 ms para abrir, 160 ms para fechar */
+  function ligarMouse(){
+    var tA=null,tF=null;
+    var dentro=function(e){var r=lista.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;};
+    lista.addEventListener('mouseenter',function(){
+      if(celular()||!recolhida()||anim||!global.matchMedia('(hover:hover)').matches)return;
+      clearTimeout(tF);tA=setTimeout(function(){lista.classList.add('cl-mouse');},90);});
+    lista.addEventListener('mouseleave',function(e){
+      if(lista.classList.contains('cl-mouse')&&dentro(e))return;
+      clearTimeout(tA);tF=setTimeout(function(){lista.classList.remove('cl-mouse');},160);});
+    // o nome da conversa ao parar o mouse sobre a foto (faixa recolhida)
+    lista.addEventListener('mouseover',function(e){var it=e.target.closest&&e.target.closest('.item-conversa');if(!it||it.title)return;
+      var n=it.querySelector('.nome-conversa');if(n)it.title=n.textContent.trim();});
   }
   function mudarLargura(w,gravarJa){w=Math.max(MIN,Math.min(maxAgora(),w));aplicarLargura(w);if(gravarJa)gravar(CH_W,String(Math.round(w)));return w;}
   function padrao(){aplicarLargura(null);gravar(CH_W,null);}
@@ -56,7 +118,7 @@
   function iniciar(){
     lista=document.getElementById('listaConversas');btn=document.getElementById('clRecolher');div=document.getElementById('clDivisor');
     if(!lista||!btn||!div)return;alca=div.firstElementChild;
-    marcarBotao();
+    marcarBotao();ligarMouse();
     btn.addEventListener('click',function(){definirRecolhida(!recolhida(),true);});
     var arr=null,raf=0,ux=0;
     alca.addEventListener('pointerdown',function(ev){if(ev.button!==0)return;ev.preventDefault();

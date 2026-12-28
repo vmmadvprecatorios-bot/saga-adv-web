@@ -11,7 +11,40 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-26',versao:'202612261227',itens:[
+{d:'2026-12-28',versao:'202612280456',itens:[
+  'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.',
+  'Colaboradores: o administrador volta a conseguir excluir o acesso de quem saiu do escritório (antes aparecia um erro). O login some e o e-mail fica livre; o nome continua no histórico de processos, tarefas, comentários e ponto.',
+  'Colaboradores: quem saiu e teve o acesso excluído não aparece mais na lista. Para ver essas pessoas, use o filtro novo "Saíram", ao lado de "Inativos".',
+  'Chat: ao passar o mouse numa mensagem, os botões que apareciam do lado de fora do balão saíram. Fica só a setinha no canto da própria mensagem, que abre o menu com as reações, Responder, Copiar, Favoritar, Encaminhar e os outros.',
+  'Notificações (o sino): o painel abre com um movimento suave a partir do sino e, ao fechar, some do tamanho em que estava, sem aumentar antes de sumir.',
+  'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.'
+]},
+{d:'2026-12-27',versao:'202612280207',itens:[
+  'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',
+  'Marketing: dá para aprovar, pedir ajuste ou rejeitar uma página só ou o criativo inteiro de uma vez, e trocar só uma página por uma versão nova, guardando a anterior e os comentários.',
+  'Marketing: três abas, Em andamento, Rejeitados e Arquivados, cada uma com a quantidade. Quem aprova arquiva um criativo, a campanha inteira ou vários de uma vez, e desarquivar devolve tudo como estava; arquivar não apaga nada.',
+  'Marketing: o criativo rejeitado e parado há mais de 30 dias vai sozinho para Arquivados (o administrador muda o prazo ou desliga). O que espera análise, está em ajuste ou foi aprovado nunca é arquivado sozinho.',
+  'Marketing: os arquivados aparecem organizados por tese e, dentro dela, por mês (ou só por mês, ou por dia), com busca pelo nome da campanha ou do criativo. Na tela, "Recusado" passou a se chamar "Rejeitado".',
+  'Marketing: nas visões Quadros, Por situação e Lista, cada criativo aparece uma vez só, com o número de páginas; o clique abre o criativo com as abas e as páginas.',
+  'SAGA no Claude: o conector envia vários criativos dizendo a aba de cada um, lista as artes por campanha, decide o criativo inteiro e arquiva ou desarquiva um criativo ou a campanha.',
+  'Mapa dos servidores > Habilitações (só o administrador): os editais de eliminação de processos antigos já arquivados aparecem com aviso próprio e no fim da lista, sem se passar por requisitório expedido.'
+]},
+{d:'2026-12-26',versao:'202612261947',itens:[
+  'Chat: a lista das conversas recolhe e abre com o mesmo movimento do menu lateral. Os nomes somem e voltam aos poucos, as fotos ficam paradas e, com a lista recolhida, basta passar o mouse para ela abrir por cima da conversa.',
+  'Contatos do site: o número "Pediram e-book e não abriram" fica escondido até o site começar a avisar quando a pessoa abre o e-book.',
+  'No celular: o nome do cliente na ficha usa a largura toda, os botões do Painel lateral da ficha mostram o nome ("Abrir tudo", "Recolher tudo", "Um de cada vez"), os cartões de Minhas Tarefas têm botões maiores e letras mais legíveis, e as faixas de abas que correm para o lado mostram na ponta que há mais opções.',
+  'Base única (só o administrador): dá para marcar pessoas da lista e distribuir para a Captação, escolhendo a tese e quantas fichas vão para cada colaboradora; cada uma recebe o aviso no sino e a distribuição pode ser desfeita.',
+  'Base única: filtros novos por vínculo (ainda não são clientes, só da Captação, só do Jurídico ou os dois) e por tese (quem já tem ou ainda não tem), e a lista pode começar pelo maior salário.',
+  'No sino, cada aviso ganhou o botão OK: ele marca como lido sem abrir, fica riscado e escorrega para o lado. Em cada assunto há também o OK em todos, que tira todos os avisos daquele grupo de uma vez. No celular, dá para deslizar o dedo para o lado em cima do aviso.',
+  'Com o celular deitado, o SAGA passa a usar o mesmo desenho do celular em pé: o menu fica escondido e abre pelo botão, a barra de cima fica compacta e nada fica embaixo do entalhe da câmera.',
+  'Marketing ganhou a aba "Contatos do site": quem pediu e-book, mandou o formulário de contato ou clicou no WhatsApp no site do escritório, com números, gráficos, filtros e a ficha de cada contato (situação, responsável e o que a pessoa fez no site). Ela substitui a planilha de leads do Google.',
+  'Contato novo do site avisa no sino (grupo "Contatos do site") quem foi escolhido para receber; a mensagem do formulário aparece só dentro da ficha do contato, nunca na lista.',
+  'Na ficha do contato: ligar a uma ficha do SAGA, criar cliente pelo Novo da Captação (com a origem "Site do escritório"), copiar o telefone e o e-mail, abrir no WhatsApp e marcar "Não enviar mais", que tira a pessoa dos Disparos de e-mail.',
+  'Painel de permissões: nova linha "Contatos do site", para escolher quem vê e quem organiza a aba.',
+  'No SAGA instalado como aplicativo no iPhone, a caixa de mensagem do Chat e os botões Cancelar e Salvar das janelas (Nova tarefa, Novo compromisso, Marcar atendimento) não ficam mais embaixo da barrinha de baixo da tela.',
+  'No Chat pelo celular, a caixa de mensagem fica logo acima do teclado, a conversa continua na última mensagem, os avisos aparecem no alto (sem cobrir o que se escreve) e os botões ficaram maiores para o toque.',
+  'No iPhone, tocar num campo de texto não dá mais zoom na tela.',
+  'A tela de entrada do SAGA agora abre na mesma cor que você usa no sistema, naquele computador ou celular: claro ou escuro, Metalizado, Preto e branco e, no Vidro, o mesmo fundo (montanhas, cidade, grade ou a sua foto).',
   'Depois de cada atualização, o SAGA abre mais rápido: o navegador só baixa os arquivos que mudaram, e as abas que não estão à vista param de consultar os números do menu (ao voltar para a aba, eles são conferidos na hora).',
   'Quem usa o teclado ganhou o atalho "Pular para o conteúdo" no primeiro Tab de cada tela, e as partes clicáveis que não eram botões passam a abrir com Enter.',
   'Os avisos de "salvo" e de erro passam a ser lidos pelos leitores de tela; o sino diz quantas notificações novas há.',

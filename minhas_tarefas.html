@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612280456"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>VMMADV | Minhas Tarefas</title>
 <link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
@@ -1913,8 +1913,21 @@ button.tr-leg{cursor:pointer}button.tr-leg:hover,button.tr-leg:focus-visible{bac
 .tf-mais-btn[aria-expanded="true"] small{display:none}
 html.saga-sem-movimento .tf-mais-seta{transition:none}
 .tf-mais[hidden]{display:none}
+/* CELULAR (26/12/2026, iPhone 17 Pro Max, rodada 3): no cartão, botões com 40 px de toque (a área a mais é invisível, o
+   desenho não muda de tamanho) e letras de no mínimo 11 px */
+@media (max-width:760px){
+  .card-tarefa .btn-status-tarefa{height:28px;font-size:11px!important;position:relative}
+  .card-tarefa .btn-status-tarefa::after{content:"";position:absolute;inset:-6px -2px}
+  .btn-menu-coluna{width:32px;height:32px;position:relative}
+  .btn-menu-coluna::after{content:"";position:absolute;inset:-4px}
+  .checkbox-conclusao-card{width:22px;height:22px}
+  .card-tarefa .meta-processo-card,.card-tarefa .situacao-prazo,.card-tarefa .prazo-data-neutra{font-size:11px}
+  .card-tarefa .num-cnj{font-size:11.5px}
+  .card-tarefa .saga-trib-uf,.card-tarefa .selo-pedido-claude,.card-tarefa .badge-prioridade-pill{font-size:10.5px}
+  .badge-resumo-atrasadas{font-size:11px}
+}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=189533569922">
+<link rel="stylesheet" href="saga_tema.css?v=697570771417">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */
 try{if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add('saga-embed');}}catch(e){}</script>
 <style>
@@ -2474,7 +2487,7 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_ui.js?v=808491750172"></script>
 <script src="saga_paginacao.js?v=939784626057"></script>
 <script src="saga_passo.js?v=145466863221"></script>
 <script src="saga_etiquetas.js?v=379602227360"></script>

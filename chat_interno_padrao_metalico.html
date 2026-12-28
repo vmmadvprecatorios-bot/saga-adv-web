@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=516082343904" data-versao="202612261227"></script>
+<script src="saga_guard.js?v=516082343904" data-versao="202612280456"></script>
 <script>/* LISTA DAS CONVERSAS RETRÁTIL E AJUSTÁVEL (25/12/2026): largura e recolhido postos antes do 1º desenho (nada pisca) */
 (function(){try{var h=document.documentElement,w=parseInt(localStorage.getItem('saga-chat-lista-largura'),10);
 if(w>=220&&w<=520){h.style.setProperty('--chat-lista-w',w+'px');h.setAttribute('data-chat-lista-w','');}
@@ -18,7 +18,7 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>VMMADV | Chat interno</title>
 <link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
@@ -392,9 +392,9 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
   .cl-divisor{display:none;}
   @media (min-width:761px){
     .cl-recolher{display:inline-flex;}
+    .cl-topo{min-height:30px;}
     .lista-conversas{overflow:hidden;min-width:0;}
     html[data-chat-lista-w] .lista-conversas{width:min(var(--chat-lista-w),max(220px,calc(100% - 380px)));}
-    .lista-conversas.cl-anim>*{min-width:var(--cl-alvo);}
     .cl-divisor{display:block;flex:0 0 0;width:0;position:relative;z-index:6;}
     .cl-divisor>span{position:absolute;top:0;bottom:0;left:-7px;width:14px;cursor:col-resize;touch-action:none;outline:none;}
     .cl-divisor>span::before{content:"";position:absolute;top:8px;bottom:8px;left:6px;width:2px;border-radius:2px;background:var(--gold);opacity:0;transition:opacity .22s cubic-bezier(.22,.78,.25,1);}
@@ -404,30 +404,73 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
     .cl-divisor>span:hover>i,.cl-divisor>span:focus-visible>i,.cl-divisor>span.cl-on>i{opacity:1;transform:none;}
     .cl-divisor>span:focus-visible>i{outline:2px solid var(--gold);outline-offset:2px;}
     html.cl-arrastando,html.cl-arrastando *{cursor:col-resize !important;user-select:none !important;}
-    /* recolhida: faixa fina com a setinha, as fotos das conversas e o número de não lidas */
+    /* recolhida: faixa fina com a setinha, as fotos das conversas e o número de não lidas.
+       MESMA DINÂMICA DO MENU LATERAL (26/12/2026, Dr. Victor: "o menu retrátil do Chat tem que ter a mesma dinâmica do menu lateral do sistema"):
+       o conteúdo da lista continua com a largura aberta e só é RECORTADO (nada se espreme; as fotos ficam paradas no lugar);
+       os nomes somem e voltam aos poucos (fade + leve deslize, os tempos do menu lateral); passando o mouse, a lista abre
+       por cima da conversa (.cl-mouse) sem empurrar nada; o movimento do botão fica no saga_chat_lista.js (o do sagaMenuAlternar). */
     html[data-chat-lista="recolhida"] .cl-divisor{display:none;}
-    html[data-chat-lista="recolhida"] .lista-conversas{width:72px;}
-    html[data-chat-lista="recolhida"] .lista-conversas-header{padding:14px 0 10px;}
-    html[data-chat-lista="recolhida"] .cl-topo{justify-content:center;margin-bottom:0;}
-    html[data-chat-lista="recolhida"] .cl-topo h2,
-    html[data-chat-lista="recolhida"] .busca-conversa,
-    html[data-chat-lista="recolhida"] .abas-chat,
-    html[data-chat-lista="recolhida"] .item-conversa .info-conversa,
-    html[data-chat-lista="recolhida"] .item-conversa .badge-mencao,
-    html[data-chat-lista="recolhida"] .estado-vazio-lista{display:none !important;}
-    html[data-chat-lista="recolhida"] .cl-recolher svg{transform:rotate(180deg);}
-    html[data-chat-lista="recolhida"] .conversas-scroll{padding:8px 6px;scrollbar-width:none;}
+    html[data-chat-lista="recolhida"] .lista-conversas{width:82px;position:relative;z-index:30;}
+    html[data-chat-lista="recolhida"] .lista-conversas>:not(.btn-novo-chat){width:var(--chat-lista-w,350px);flex:0 0 auto;}
+    html[data-chat-lista="recolhida"] .lista-conversas>.conversas-scroll{flex:1 1 auto;scrollbar-width:none;overflow-x:hidden;}
     html[data-chat-lista="recolhida"] .conversas-scroll::-webkit-scrollbar{display:none;}
-    html[data-chat-lista="recolhida"] .item-conversa{position:relative;justify-content:center;padding:7px 0;gap:0;}
-    html[data-chat-lista="recolhida"] .item-conversa .badge-nao-lida{position:absolute;top:2px;right:2px;min-width:17px;height:17px;font-size:9.5px;padding:0 4px;box-shadow:0 0 0 2px var(--panel-solid,var(--panel));}
+    html[data-chat-lista="recolhida"] .lista-conversas.cl-mouse{transition:width .3s cubic-bezier(.22,.78,.25,1),margin-right .3s cubic-bezier(.22,.78,.25,1),box-shadow .3s ease;}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse){transition:width .3s cubic-bezier(.22,.78,.25,1) .06s,margin-right .3s cubic-bezier(.22,.78,.25,1) .06s,box-shadow .3s ease;}
+    html[data-chat-lista="recolhida"] .lista-conversas.cl-mouse{width:var(--chat-lista-w,350px);margin-right:calc(82px - var(--chat-lista-w,350px));box-shadow:14px 0 34px rgba(0,0,0,.28);}
+    html[data-chat-lista="recolhida"] .lista-conversas.cl-mouse>.btn-novo-chat{width:auto;}
+    .lista-conversas.cl-anim,.lista-conversas.cl-anim *{transition-property:opacity,transform,visibility !important;}
+    /* nomes: somem primeiro (110 ms) e voltam com 100 ms de espera, como no menu lateral */
+    .lista-conversas :is(.cl-topo h2,.busca-conversa,.abas-chat,.info-conversa,.badge-mencao,.btn-novo-chat .cl-txt,.estado-vazio-lista){opacity:1;transform:none;visibility:visible;transition:opacity .2s cubic-bezier(.22,.78,.25,1) .1s,transform .3s cubic-bezier(.22,.78,.25,1) .06s,visibility 0s;}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) :is(.cl-topo h2,.busca-conversa,.abas-chat,.info-conversa,.badge-mencao,.btn-novo-chat .cl-txt,.estado-vazio-lista){opacity:0;transform:translateX(-6px);visibility:hidden;pointer-events:none;transition:opacity .11s ease-out,transform .2s cubic-bezier(.22,.78,.25,1),visibility 0s .11s;}
+    /* a setinha fica sempre à vista na faixa; o número de não lidas passa para o canto da foto */
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) .cl-recolher{position:absolute;top:16px;left:26px;animation:clAparece .26s cubic-bezier(.22,.78,.25,1) both;}
+    html[data-chat-lista="recolhida"] .cl-recolher svg{transform:rotate(180deg);}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) .item-conversa{position:relative;}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) .item-conversa .badge-nao-lida{position:absolute;top:6px;left:41px;min-width:17px;height:17px;font-size:9.5px;padding:0 4px;box-shadow:0 0 0 2px var(--panel-solid,var(--panel));animation:clAparece .26s cubic-bezier(.22,.78,.25,1) .1s both;}
     html[data-chat-lista="recolhida"] .item-conversa.cl-marcado .avatar-conversa{box-shadow:0 0 0 2px var(--aviso-suave-txt,#e5484d);}
-    html[data-chat-lista="recolhida"] .btn-novo-chat{margin:8px 12px 12px;padding:0 !important;height:40px;display:flex;align-items:center;justify-content:center;}
-    html[data-chat-lista="recolhida"] .btn-novo-chat .cl-txt{display:none;}
-    html[data-chat-lista="recolhida"] .btn-novo-chat .cl-mais{font-size:22px;line-height:1;}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) .btn-novo-chat{margin-left:14px;margin-right:14px;padding-left:0 !important;padding-right:0 !important;display:flex;align-items:center;justify-content:center;}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) .btn-novo-chat .cl-txt{display:none;}
+    html[data-chat-lista="recolhida"] .lista-conversas:not(.cl-mouse) .btn-novo-chat .cl-mais{font-size:22px;line-height:1;}
+    @keyframes clAparece{from{opacity:0}to{opacity:1}}
+    html.cl-arrastando .lista-conversas{transition:none !important;}
+    html.saga-sem-movimento .lista-conversas,html.saga-sem-movimento .lista-conversas *{transition:none !important;animation:none !important;}
     html.saga-sem-movimento .cl-recolher svg,html.saga-sem-movimento .cl-divisor>span::before,html.saga-sem-movimento .cl-divisor>span>i{transition:none;}
   }
+  /* ===== CELULAR COMO APLICATIVO (26/12/2026, iPhone 17 Pro Max, rodada 1; Dr. Victor: "o chat não fica bonito, fica cortando algumas coisas") =====
+     A conversa ocupa só a parte visível da tela (--saga-vv-h, do saga_ui.js): com o teclado aberto a caixa de mensagem fica
+     logo acima dele e a barra de cima continua no lugar. Sem teclado, a caixa fica acima da barrinha do iPhone. */
+  @media (max-width:760px){
+    .chat-area{height:calc(var(--saga-vv-h,100vh) - 64px);}
+    html body:has(#topbarSaga){padding-bottom:0;}
+    .barra-envio{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));}
+    html.saga-teclado .barra-envio{padding-bottom:8px;}
+    #linhaEnvio{gap:8px !important;}
+    .btn-anexar,.btn-enviar-msg{width:40px;height:40px;}
+    .campo-mensagem{font-size:16px;padding:9px 14px;}
+    .hora-mensagem{font-size:11px;}
+    .separador-data{font-size:11px;}
+    .cartao-anexo .tam-arq{font-size:11px;}
+    .cartao-anexo .ico-arq{font-size:10px;}
+    button[onclick="toggleMenuOpcConv()"]{min-width:40px;min-height:40px;justify-content:center;}
+    .cartao-anexo{min-width:0;max-width:100%;}
+    .cartao-anexo .baixar-arq{width:40px;height:40px;}
+    .anexo-imagem,.anexo-imagem img{max-width:100%;}
+    /* avisos descem do alto, sem cobrir a caixa de mensagem */
+    #toast-container{top:calc(70px + env(safe-area-inset-top,0px)) !important;bottom:auto !important;left:12px;right:12px !important;align-items:center;}
+    #toast-container .toast{max-width:100%;}
+  }
+  /* deitado (rodada 2): a conversa cabe na altura visível e a caixa fica acima da barrinha */
+  @media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+    .chat-area{height:calc(var(--saga-vv-h,100vh) - 64px);}
+    html body:has(#topbarSaga){padding-bottom:0;}
+    .barra-envio{padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));}
+    html.saga-teclado .barra-envio{padding-bottom:8px;}
+    .mensagens-scroll{padding:12px 16px;}
+    .conversa-header{height:56px;}
+    .campo-mensagem{font-size:16px;}
+  }
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=189533569922">
+<link rel="stylesheet" href="saga_tema.css?v=697570771417">
 </head>
 <body data-theme="dark">
 
@@ -606,11 +649,11 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
 </div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=059482513641"></script>
+<script src="saga_ui.js?v=808491750172"></script>
 <script src="saga_chat_documentos.js?v=755120904373"></script>
-<script src="saga_chat_conversa.js?v=312650751291"></script>
+<script src="saga_chat_conversa.js?v=612502474227"></script>
 <script src="saga_chat_pacotes.js?v=821391149056"></script>
-<script src="saga_chat_lista.js?v=676898656617"></script>
+<script src="saga_chat_lista.js?v=253920043118"></script>
 <script>
 // ===== CLIENTE SUPABASE =====
 var SUPABASE_URL = 'https://fmoskdxgjulagedzjxxk.supabase.co';
@@ -2176,6 +2219,25 @@ async function init() {
 }
 
 init();
+</script>
+<script>/* CELULAR COMO APLICATIVO (26/12/2026): texto curto na caixa de mensagem no celular (a explicação inteira fica no title)
+   e, quando o teclado abre ou fecha, a conversa continua na última mensagem se ela estava à vista. */
+(function(){
+  var campo=document.getElementById('campoMensagem'),sc=document.getElementById('mensagensScroll');
+  if(!campo||!sc)return;
+  var longo=campo.getAttribute('placeholder')||'',cel=window.matchMedia&&matchMedia('(max-width:760px)');
+  campo.title=longo;
+  function texto(){campo.setAttribute('placeholder',cel&&cel.matches?'Mensagem':longo);}
+  texto();if(cel&&cel.addEventListener)cel.addEventListener('change',texto);
+  var noFim=true;
+  sc.addEventListener('scroll',function(){noFim=(sc.scrollHeight-sc.scrollTop-sc.clientHeight)<80;},{passive:true});
+  function ajustar(){
+    if(window.scrollY)window.scrollTo(0,0);
+    if(noFim)sc.scrollTop=sc.scrollHeight;
+  }
+  window.addEventListener('saga-teclado',function(){requestAnimationFrame(ajustar);setTimeout(ajustar,320);});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(noFim)requestAnimationFrame(function(){sc.scrollTop=sc.scrollHeight;});});
+})();
 </script>
 </body>
 </html>

@@ -1,3 +1,6 @@
+/* CELULAR DEITADO (26/12/2026, rodada 2 do iPhone): o desenho do celular (menu que desliza, barra compacta) vale até 760 px de
+   largura e também no telefone deitado (tela de toque com até 500 px de altura). Use sagaCelular() no lugar de innerWidth<=760. */
+window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=760||!!(window.matchMedia&&window.matchMedia('(pointer:coarse) and (max-height:500px)').matches);}catch(e){return window.innerWidth<=760;}};
 // SAGA UI - carrega sidebar e topbar unificadas + logica compartilhada da topbar
 // Uso: <div id="sidebarSaga"></div>  +  <header class="topbar" id="topbarSaga"></header>
 // Chamar (apos criar o cliente _sb do Supabase): SagaUI.carregar('nome-tela');
@@ -433,7 +436,7 @@
       '#topbarSaga .vmm-mono path{fill:currentColor;}'+
       '#topbarSaga .brand-txt{display:flex !important;flex-direction:column !important;gap:3px !important;padding-left:11px !important;border-left:1px solid color-mix(in srgb,currentColor 30%,transparent) !important;font-size:17px !important;letter-spacing:.3px !important;}'+
       '#topbarSaga .brand-txt b{font-family:Montserrat,Arial,sans-serif !important;font-size:8.5px !important;font-weight:600 !important;letter-spacing:2.65px !important;}'+
-      '@media(max-width:760px){#topbarSaga .brand-txt{display:none !important;}#topbarSaga .vmm-mono{height:19px !important;}}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#topbarSaga .brand-txt{display:none !important;}#topbarSaga .vmm-mono{height:19px !important;}}'+
       '#hamburger{display:flex !important;flex-direction:column !important;width:32px !important;height:32px !important;align-items:center !important;justify-content:center !important;gap:4px !important;padding:0 !important;margin-right:0 !important;border-radius:8px !important;background:none !important;border:none !important;}'+
       '#hamburger span{display:block !important;width:18px !important;height:2px !important;min-height:2px !important;flex-shrink:0 !important;background:var(--gold) !important;margin:0 !important;border-radius:2px !important;transition:transform .25s ease,opacity .2s ease !important;}'+
       '[data-theme="light"] #hamburger span{background:var(--gold) !important;}'+
@@ -506,7 +509,23 @@
       '#topbarSaga .pop-avatar-status{position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:#8b93a8;box-shadow:0 0 0 2px var(--panel-solid,#1b2540);}'+
       '#topbarSaga .pop-avatar-status.on{background:#5dd8a0;}'+
       '#topbarSaga .notif-ok{flex:0 0 auto !important;border:0 !important;background:transparent !important;color:var(--muted,#8b93a8) !important;border-radius:6px !important;padding:4px 7px !important;font-size:10px !important;font-weight:500 !important;cursor:pointer !important;}'+
-      '#topbarSaga .notif-ok:hover{background:var(--gold) !important;color:#fff !important;border-color:var(--gold) !important;}'+
+      '#topbarSaga .notif-ok:hover{background:color-mix(in srgb,var(--text) 8%,transparent) !important;color:var(--text) !important;}'+
+      /* 26/12/2026 (Dr. Victor): OK em cada aviso; risca e escorrega para o lado */
+      '#topbarSaga #notifPop{overflow-x:hidden !important;}'+
+      '#topbarSaga .notif-sub-linha{display:flex;align-items:center;gap:2px;touch-action:pan-y;}'+
+      '#topbarSaga .notif-grupo{touch-action:pan-y;}'+
+      '#topbarSaga .notif-sub-linha .notif-sub-item{flex:1;min-width:0;}'+
+      '#topbarSaga .notif-ok{white-space:nowrap !important;}'+
+      '#topbarSaga .notif-ok:focus-visible{outline:2px solid var(--gold) !important;outline-offset:1px;}'+
+      '#topbarSaga .notif-ok[disabled]{opacity:.55;cursor:default !important;}'+
+      '#topbarSaga .notif-risca{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 58%;background-size:0 1.4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size 280ms cubic-bezier(.22,.78,.25,1);}'+
+      '#topbarSaga .notif-riscado .notif-risca{background-size:100% 1.4px;}'+
+      '#topbarSaga .notif-riscado,#topbarSaga .notif-riscado .notif-sub-item{color:var(--muted) !important;}'+
+      '#topbarSaga .notif-arrastando{cursor:grabbing;}'+
+      '#topbarSaga .notif-erro{margin:2px 6px 6px;padding:7px 9px;border-radius:8px;font-size:11px;line-height:1.4;color:var(--danger,#e5636a);background:color-mix(in srgb,var(--danger,#e5636a) 10%,transparent);border:1px solid color-mix(in srgb,var(--danger,#e5636a) 35%,transparent);}'+
+      '#topbarSaga .notif-vazio{font-size:11px;color:var(--muted);padding:16px;text-align:center;}'+
+      '@media (max-width:700px){#topbarSaga .notif-ok{min-height:40px;min-width:40px;}}'+
+      'html[data-saga-movimento="reduzido"] #topbarSaga .notif-risca{transition:none;}'+
       /* Janela da foto (08/11): mesmo padrão do sino e do online, letra fina, compacta */
       '#topbarSaga #avatarPop{width:248px !important;padding:6px !important;border-radius:12px !important;box-shadow:0 14px 34px rgba(0,0,0,.28) !important;top:calc(100% + 10px) !important;font-family:Montserrat,Arial,sans-serif !important;transform-origin:top right;}'+
       '#topbarSaga #avatarPop.open{animation:sagaPopEntra .22s cubic-bezier(.22,.78,.25,1);}'+
@@ -540,7 +559,7 @@
       // 25/12/2026 (Dr. Victor: "o efeito de recolher o menu, quero mais liso e fluido"): os nomes (.nav-rot e .nav-sec-rot, postos no SIDEBAR_HTML)
       // somem e voltam com fade + leve deslize (nunca de uma vez: antes a letra ia a 0); ícones e grupos ficam na MESMA altura nos dois modos (37 px);
       // fechar: os nomes saem primeiro (110 ms) e a largura começa 60 ms depois, para a borda não cortar letra visível. O botão anima por sagaMenuAlternar.
-      '@media(min-width:761px){#sidebarSaga{transition:width .3s cubic-bezier(.22,.78,.25,1) .06s,min-width .3s cubic-bezier(.22,.78,.25,1) .06s,margin-right .3s cubic-bezier(.22,.78,.25,1) .06s,box-shadow .3s ease !important;}'+
+      '@media(min-width:761px) and (min-height:501px),(min-width:761px) and (pointer:fine){#sidebarSaga{transition:width .3s cubic-bezier(.22,.78,.25,1) .06s,min-width .3s cubic-bezier(.22,.78,.25,1) .06s,margin-right .3s cubic-bezier(.22,.78,.25,1) .06s,box-shadow .3s ease !important;}'+
         '#sidebarSaga.sg-aberto,#sidebarSaga:not(.collapsed){transition:width .3s cubic-bezier(.22,.78,.25,1),min-width .3s cubic-bezier(.22,.78,.25,1),margin-right .3s cubic-bezier(.22,.78,.25,1),box-shadow .3s ease !important;}'+
         '#sidebarSaga .nav-rot,#sidebarSaga .nav-sec-rot{display:block;white-space:nowrap;opacity:1;transform:none;transition:opacity .2s cubic-bezier(.22,.78,.25,1) .1s,transform .3s cubic-bezier(.22,.78,.25,1) .06s,max-width .3s cubic-bezier(.22,.78,.25,1),flex-grow .3s cubic-bezier(.22,.78,.25,1);}'+
         '#sidebarSaga .nav-rot{flex:0 1 auto;min-width:0;overflow:hidden;}#sidebarSaga .nav-sec-rot{flex:1 1 auto;min-width:0;max-width:200px;overflow:hidden;text-overflow:clip;}'+
@@ -558,7 +577,7 @@
         '#sidebarSaga.collapsed.sg-aberto{width:232px !important;min-width:232px !important;margin-right:-168px !important;box-shadow:14px 0 34px rgba(0,0,0,.28) !important;}'+
         '#sidebarSaga.sg-anim{will-change:width,margin-right;}}'+
       // celular (12/11, Dr. Victor): grupos abrem e fecham como no computador (toque no título); faixa de toque maior
-      '@media(max-width:760px){#sidebarSaga .nav-section[data-grupo]{min-height:40px !important;-webkit-tap-highlight-color:transparent;}#sidebarSaga .nav-section[data-grupo]::after{margin-right:6px;width:7px;height:7px;}}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#sidebarSaga .nav-section[data-grupo]{min-height:40px !important;-webkit-tap-highlight-color:transparent;}#sidebarSaga .nav-section[data-grupo]::after{margin-right:6px;width:7px;height:7px;}}'+
       // grupos: título clicável com setinha
       '#sidebarSaga .nav-section[data-grupo]{cursor:pointer !important;display:flex !important;align-items:center !important;justify-content:space-between !important;user-select:none;}'+
       // 09/11: título de grupo sem nenhuma tela permitida some (o display:flex acima vencia o sem-permissao e "Gestão" aparecia vazio)
@@ -699,12 +718,12 @@
       '[data-theme="dark"] #topbarSaga .theme-toggle svg.sun{color:#7b8799 !important;}'+
       '#topbarSaga .theme-toggle .knob{transition:left .42s cubic-bezier(.34,1.45,.64,1),background .25s ease !important;}'+
       '#sidebarSaga .sem-permissao,#sidebarSaga .perm-pendente{display:none !important;}'+
-      '@media(max-width:760px){#sidebarSaga{position:fixed !important;}#topbarSaga .top-center{display:none !important;}}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#sidebarSaga{position:fixed !important;}#topbarSaga .top-center{display:none !important;}}'+
       '#topbarSaga .top-right .busca-cel-btn,#topbarSaga .top-center .busca-cel-fechar{display:none !important;}'+
       '#topbarSaga #avatarPop .pop-cel{display:none !important;}'+
       /* tablet (761 a 900 px): a busca encolhe para a barra caber inteira (antes passava da largura e a tela rolava para o lado) */
       '@media(min-width:761px) and (max-width:900px){#topbarSaga .top-left{flex:0 0 auto !important;}#topbarSaga .top-center{flex:1 1 0 !important;min-width:0 !important;}#topbarSaga .quick-search{width:100% !important;min-width:0 !important;}#topbarSaga .top-right{flex:0 0 auto !important;gap:8px !important;}#topbarSaga #onlineText{display:none !important;}#topbarSaga .brand-txt{display:none !important;}#topbarSaga .presence-btn{padding:0 !important;width:36px !important;height:36px !important;justify-content:center !important;}}'+
-      '@media(max-width:760px){#topbarSaga .top-right .busca-cel-btn{display:inline-flex !important;flex:0 0 auto !important;align-items:center !important;justify-content:center !important;}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#topbarSaga .top-right .busca-cel-btn{display:inline-flex !important;flex:0 0 auto !important;align-items:center !important;justify-content:center !important;}'+
         /* com a lupa a barra fica apertada: botões e espaços um pouco menores para o nome VMMADV caber */
         '#topbarSaga div.top-right{gap:4px !important;}#topbarSaga .top-right .icon-btn{width:30px !important;height:30px !important;flex:0 0 auto !important;}#topbarSaga .top-right .theme-toggle{width:46px !important;flex:0 0 auto !important;}[data-theme="dark"] #topbarSaga .top-right .theme-toggle .knob{left:21px !important;}#topbarSaga .top-right .avatar{width:30px !important;height:30px !important;}#topbarSaga div.top-left{gap:6px !important;}#topbarSaga .brand .crest{width:22px !important;height:22px !important;}#topbarSaga .brand .brand-name{font-size:15px !important;}'+
         '#topbarSaga.busca-cel .top-left,#topbarSaga.busca-cel .top-right>*:not(.notification-wrap):not(.presence-wrap):not(.avatar-wrap){visibility:hidden !important;}#topbarSaga.busca-cel .top-right>:is(.notification-wrap,.presence-wrap,.avatar-wrap)>:not(.popover){visibility:hidden !important;}'+
@@ -713,13 +732,13 @@
         '#topbarSaga.busca-cel .top-center .busca-cel-fechar{display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 auto !important;width:38px !important;height:38px !important;border-radius:10px !important;cursor:pointer !important;}'+
       '}'+
       /* barra do celular (25/12/2026, polimento, rodada 2): busca, sino e foto com 40 px de toque; o resto fica no menu da foto */
-      '@media(max-width:760px){#topbarSaga .top-right :is(#ajudaBtn,#cadeadoBtn,#privBtn,#refreshBtn,#themeToggle){display:none !important;}'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){#topbarSaga .top-right :is(#ajudaBtn,#cadeadoBtn,#privBtn,#refreshBtn,#themeToggle){display:none !important;}'+
         '#topbarSaga div.top-right{gap:8px !important;}#topbarSaga .top-right button.icon-btn,#topbarSaga .top-right .notification-wrap .icon-btn{width:40px !important;height:40px !important;}'+
         '#topbarSaga .top-right .avatar-wrap .avatar{width:36px !important;height:36px !important;position:relative;}#topbarSaga .top-right .avatar-wrap .avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%;}'+
         '#topbarSaga .hamburger{min-width:40px !important;min-height:40px !important;}'+
         '#topbarSaga #avatarPop .pop-row.pop-cel{display:flex !important;}#topbarSaga #avatarPop .pop-cel:not(.pop-row){display:block !important;}#topbarSaga #avatarPop .pop-row{min-height:40px !important;font-size:13px !important;}#topbarSaga #avatarPop .pop-row[aria-disabled="true"]{opacity:.5;}}'+
       /* ===== CELULAR (ate 760px): menu lateral deslizante, barra compacta, sem rolagem lateral ===== */
-      '@media(max-width:760px){'+
+      '@media(max-width:760px),(pointer:coarse) and (max-height:500px){'+
         'html,body{overflow-x:clip !important;max-width:100vw !important;}'+
         '#topbarSaga{padding:0 10px !important;gap:8px !important;width:100% !important;}'+
         '#topbarSaga .top-left{gap:8px !important;min-width:0 !important;}'+
@@ -774,7 +793,7 @@
         +'#sidebarSaga .nav-section .nav-soma{display:none;margin-left:auto;margin-right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:5px;font-size:9.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1;align-items:center;justify-content:center;background:color-mix(in srgb,var(--sg-num-cor,var(--gold)) 30%,transparent);color:inherit;font-variant-numeric:lining-nums tabular-nums}'
         +'#sidebarSaga .nav-section.fechado .nav-soma.tem{display:inline-flex}'
         // menu RECOLHIDO no computador: o número vira bolinha em cima do ícone; a soma do grupo fica na divisória
-        +'@media(min-width:761px){#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-chat{position:absolute;top:3px;left:36px;margin:0 !important;min-width:15px;height:15px;padding:0 3px;border-radius:8px;font-size:8.5px !important;font-weight:600;color:var(--sg-num-letra,#0d1626) !important;background:var(--sg-num-cor,#c1cde0) !important}'
+        +'@media(min-width:761px) and (min-height:501px),(min-width:761px) and (pointer:fine){#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-chat{position:absolute;top:3px;left:36px;margin:0 !important;min-width:15px;height:15px;padding:0 3px;border-radius:8px;font-size:8.5px !important;font-weight:600;color:var(--sg-num-letra,#0d1626) !important;background:var(--sg-num-cor,#c1cde0) !important}'
         +'#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-chat.atrasada{color:#fff !important;background:color-mix(in srgb,#e5484d 85%,transparent) !important}'
         +'#sidebarSaga.collapsed:not(.sg-aberto) .nav-item .nav-badge-mencao{display:none !important}'
         +'#sidebarSaga.collapsed:not(.sg-aberto) .nav-section .nav-soma{margin:0 4px 0 0;min-width:14px;height:14px;font-size:8.5px;padding:0 3px}}'
@@ -786,7 +805,7 @@
   // Janelas da busca, das notificacoes e de quem esta online: no computador abrem logo abaixo do campo de busca (antes iam para o canto direito)
   var _POPS_TOPO=['globalSearchPop','notifPop','presencePop'];
   function _posicionarPopsTopo(){
-    var computador=window.innerWidth>760;
+    var computador=!sagaCelular();
     _POPS_TOPO.forEach(function(id){
       var p=document.getElementById(id);if(!p)return;
       var props=['position','top','left','right','width','transform'];
@@ -829,7 +848,7 @@
   function ajustarMenuParaCelular(){
     var sb=document.getElementById('sidebarSaga'),ov=document.getElementById('overlay');
     if(!sb)return;
-    if(window.innerWidth<=760){
+    if(sagaCelular()){
       if(sb.parentElement!==document.body){
         _lugarOriginalMenu={pai:sb.parentElement,prox:sb.nextSibling,ovPai:ov&&ov.parentElement,ovProx:ov&&ov.nextSibling};
         document.body.appendChild(sb);
@@ -873,7 +892,7 @@
     var sb=document.getElementById('sidebarSaga');
     if(sb&&_sidebarColapsada)sb.classList.add('collapsed');
     // trocou de tela com o mouse em cima do menu aberto: já nasce aberto, desde o primeiro quadro
-    try{if(sb&&_sidebarColapsada&&window.innerWidth>760&&sessionStorage.getItem('saga-menu-hover')==='1'){sb.style.transition='none';sb.classList.add('sg-aberto');}}catch(e){}
+    try{if(sb&&_sidebarColapsada&&!sagaCelular()&&sessionStorage.getItem('saga-menu-hover')==='1'){sb.style.transition='none';sb.classList.add('sg-aberto');}}catch(e){}
   }
   if(document.getElementById('sidebarSaga'))_aplicarColapsoSalvo();
   else document.addEventListener('DOMContentLoaded',_aplicarColapsoSalvo);
@@ -930,7 +949,7 @@
     // clique no meio do efeito: o novo começa de onde a tela está agora (largura e posição visíveis), sem pular
     var w0=sb.getBoundingClientRect().width,L0=cont?cont.getBoundingClientRect().left:0;
     if(_menuAnim){_menuAnim.fim(true);}
-    var pode=window.innerWidth>760&&!menuMovimentoReduzido()&&cont&&!document.hidden&&w0>0;
+    var pode=!sagaCelular()&&!menuMovimentoReduzido()&&cont&&!document.hidden&&w0>0;
     if(sb.classList.contains('collapsed')===recolher&&!sb.classList.contains('sg-aberto')){gravar();return;}
     if(!pode){sb.classList.remove('sg-aberto');sb.classList.toggle('collapsed',recolher);gravar();if(ham)ham.classList.toggle('ativo',recolher);return;}
     var D=300,ATRASO=recolher?60:0;
@@ -1010,7 +1029,7 @@
       var ver=function(e){if(dentro(e))return;document.removeEventListener('mousemove',ver,true);vigiando=false;try{sessionStorage.removeItem('saga-menu-hover');}catch(x){}clearTimeout(tAbrir);tFechar=setTimeout(function(){sb.classList.remove('sg-aberto');},160);};
       document.addEventListener('mousemove',ver,true);
     };
-    if(vinhaAberto&&window.innerWidth>760&&sb.classList.contains('collapsed')){
+    if(vinhaAberto&&!sagaCelular()&&sb.classList.contains('collapsed')){
       // a tela nova nasce com o menu aberto, sem animar a largura; só recolhe quando o mouse sair dele
       sb.style.transition='none';sb.classList.add('sg-aberto');void sb.offsetWidth;
       requestAnimationFrame(function(){requestAnimationFrame(function(){sb.style.transition='';});});
@@ -1020,7 +1039,7 @@
       if(sb.classList.contains('sg-aberto')&&e.target.closest('.nav-item')){try{sessionStorage.setItem('saga-menu-hover','1');}catch(x){}}
     },true);
     sb.addEventListener('mouseenter',function(){
-      if(window.innerWidth<=760||!sb.classList.contains('collapsed'))return;
+      if(sagaCelular()||!sb.classList.contains('collapsed'))return;
       clearTimeout(tFechar);tAbrir=setTimeout(function(){sb.classList.add('sg-aberto');},90);
     });
     sb.addEventListener('mouseleave',function(e){
@@ -1278,7 +1297,7 @@
   }
   // Gráficos que correm para o lado no celular (25/12/2026): pontinhos embaixo mostram que há mais e qual está à vista
   function ligarPontinhos(){
-    var mq=global.matchMedia&&global.matchMedia('(max-width:760px)');if(!mq||!document.body||!global.MutationObserver)return;
+    var mq=global.matchMedia&&global.matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)');if(!mq||!document.body||!global.MutationObserver)return;
     var espera=0;
     function um(g){
       var p=g._sagaPontos,cs=mq.matches&&!g.hidden?[].filter.call(g.children,function(c){return c.offsetWidth>0;}):[];
@@ -1422,7 +1441,7 @@
     ham.addEventListener('click',function(){
       var sb=document.getElementById('sidebarSaga');
       var ov=document.getElementById('overlay');
-      if(window.innerWidth<=760){
+      if(sagaCelular()){
         ajustarMenuParaCelular();
         if(sb&&sb.classList.contains('open')){fecharMenuCelular();return;}
         if(sb)sb.classList.add('open');
@@ -1468,6 +1487,7 @@
         if(!aberto){p.classList.add('open');carregarNotificacoes();}
       });
     }
+    ligarMovimentoSino();
     if(av&&!av.dataset.ligado){
       av.dataset.ligado='true';
       av.addEventListener('click',function(e){
@@ -2189,6 +2209,7 @@
     if(n&&n.referencia_tabela==='ponto')return {titulo:'Ponto',tela:'ponto_eletronico_padrao_metalico.html'};
     if(n&&n.referencia_tabela==='ponto_home_office')return {titulo:'Pedido de home office',tela:'ponto_eletronico_padrao_metalico.html?aba=equipe'};
     if(n&&n.referencia_tabela==='meta_anuncios')return {titulo:'Robô do Meta',tela:'marketing_campanhas_padrao_metalico.html?aba=painel'};
+    if(n&&n.referencia_tabela==='site_contatos')return {titulo:'Contatos do site',tela:'marketing_campanhas_padrao_metalico.html?aba=site'};
     if(n&&n.referencia_tabela==='datajud')return {titulo:'Andamento do processo',tela:'monitoramento_multi_oab.html?andamentos=1'};
     if(n&&n.referencia_tabela==='acessos_pedido')return {titulo:'Pedido de entrada',tela:'ponto_eletronico_padrao_metalico.html?aba=acessos'};
     if(n&&n.referencia_tabela==='acessos')return {titulo:'Entrada no sistema',tela:'ponto_eletronico_padrao_metalico.html?aba=acessos'};
@@ -2234,6 +2255,7 @@
     {chave:'premios',titulo:'Prêmio da Captação',tipos:[],tela:'premios.html',um:'aviso do prêmio',varios:'avisos do prêmio',cor:'#c9a84c'},
     {chave:'relatorios',titulo:'Relatórios',tipos:[],tela:'relatorios_clientes.html',um:'aviso de relatório',varios:'avisos de relatórios',cor:'#0ea5e9'},
     {chave:'agentes',titulo:'Para aprovar',tipos:[],tela:'agentes_aprovar.html',um:'entrega para aprovar',varios:'entregas para aprovar',cor:'#c9a84c'},
+    {chave:'site_contatos',titulo:'Contatos do site',tipos:[],tela:'marketing_campanhas_padrao_metalico.html?aba=site',um:'contato do site',varios:'contatos do site',cor:'#f97316'},
     {chave:'disparos',titulo:'Disparos de e-mail',tipos:[],tela:'disparos_email.html',um:'aviso dos disparos de e-mail',varios:'avisos dos disparos de e-mail',cor:'#f97316'},
     {chave:'outros',titulo:'Outros avisos',tipos:null,tela:null,um:'aviso',varios:'avisos',cor:'#64748b'}
   ];
@@ -2246,6 +2268,8 @@
     if(n&&n.referencia_tabela==='sugestoes'){for(var k=0;k<GRUPOS_NOTIF.length;k++){if(GRUPOS_NOTIF[k].chave==='sugestoes')return GRUPOS_NOTIF[k];}}
     // Robô do Meta (bloco 150): tipo 'outro' com a referência 'meta_anuncios', vai para o grupo do Marketing
     if(n&&n.referencia_tabela==='meta_anuncios'){for(var mk=0;mk<GRUPOS_NOTIF.length;mk++){if(GRUPOS_NOTIF[mk].chave==='marketing')return GRUPOS_NOTIF[mk];}}
+    // Contatos do site (blocos 709 a 711): tipo 'outro' com a referência 'site_contatos', grupo próprio no sino
+    if(n&&n.referencia_tabela==='site_contatos'){for(var sc=0;sc<GRUPOS_NOTIF.length;sc++){if(GRUPOS_NOTIF[sc].chave==='site_contatos')return GRUPOS_NOTIF[sc];}}
     // Andamentos do CNJ (bloco 152): tipo 'outro' com a referência 'datajud', grupo próprio no sino
     if(n&&n.referencia_tabela==='datajud'){for(var dj=0;dj<GRUPOS_NOTIF.length;dj++){if(GRUPOS_NOTIF[dj].chave==='andamentos')return GRUPOS_NOTIF[dj];}}
     // Entradas no sistema (bloco 157, T150): 1ª entrada do dia de cada colaborador, só para o administrador geral
@@ -2352,10 +2376,18 @@
     lista.forEach(function(n){var g=grupoDe(n);if(_avisosDesligados.indexOf(g.chave)>=0)return;(mapa[g.chave]=mapa[g.chave]||{grupo:g,itens:[]}).itens.push(n);});
     return GRUPOS_NOTIF.filter(function(g){return mapa[g.chave];}).map(function(g){return mapa[g.chave];});
   }
+  // devolve null quando o banco gravou, ou o erro (o "OK" do aviso desfaz o risco e mostra o motivo)
   async function marcarLidas(ids){
-    if(!ids.length)return;
-    try{await global._sb.from('notificacoes').update({lida:true}).in('id',ids);}catch(e){}
+    if(!ids.length)return null;
+    try{var r=await global._sb.from('notificacoes').update({lida:true}).in('id',ids);if(r&&r.error)return r.error;avisarAbasNotif();return null;}catch(e){return e;}
   }
+  // 26/12/2026 (Dr. Victor): o OK num aviso vale também nas outras abas abertas (o número do sino desce lá também)
+  var _canalNotif=null;
+  try{if(global.BroadcastChannel){_canalNotif=new BroadcastChannel('saga-notif');_canalNotif.onmessage=function(){
+    var pop=document.getElementById('notifPop');
+    if(pop&&pop.classList.contains('open')&&!pop.querySelector('.notif-saindo'))carregarNotificacoes();else contarNaoLidas();
+  };}}catch(e){}
+  function avisarAbasNotif(){try{if(_canalNotif)_canalNotif.postMessage({lidas:Date.now()});}catch(e){}}
   // quantidade de verdade de cada grupo e os pares tipo + tabela dele (bloco 702)
   function totaisNotif(grupos,dados){
     var m={};grupos.forEach(function(g){g.total=0;g.pares=[];g.ate=dados.ate;m[g.grupo.chave]=g;});
@@ -2364,10 +2396,12 @@
   // "OK" e "marcar todos": o grupo INTEIRO, também o que não coube na lista; aviso que chegou depois de abrir o sino fica
   async function marcarGrupoLido(g){
     if(!g.pares||!(g.total>g.itens.length))return marcarLidas(g.itens.map(function(n){return n.id;}));
-    try{await Promise.all(g.pares.map(function(p){
+    try{var rs=await Promise.all(g.pares.map(function(p){
       var q=global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false).eq('tipo',p.tipo).lte('criado_em',g.ate);
       return Promise.resolve(p.referencia_tabela==null?q.is('referencia_tabela',null):q.eq('referencia_tabela',p.referencia_tabela));
-    }));}catch(e){}
+    }));
+    for(var i=0;i<rs.length;i++){if(rs[i]&&rs[i].error)return rs[i].error;}
+    avisarAbasNotif();return null;}catch(e){return e;}
   }
   async function abrirGrupoNotif(g,elGrupo){
     var ids=g.itens.map(function(n){return n.id;});
@@ -2400,9 +2434,11 @@
     if(g.grupo.chave==='acessos_pedido')return '';
     var l=itensSubNotif(g);if(l.length<2)return '';
     return '<div class="notif-sub" hidden data-sub="'+i+'">'+l.slice(0,SUB_MAX).map(function(it,j){
-      return '<button type="button" class="notif-sub-item" data-sub-item="'+i+':'+j+'" title="Abrir este aviso">'
-        +'<span class="notif-sub-txt">'+esc(it.n.resumo||g.grupo.titulo)+(it.ids.length>1?' <span class="notif-sub-n">('+it.ids.length+' avisos)</span>':'')+'</span>'
-        +'<span class="notif-sub-hora">'+formatarDataRel(it.n.criado_em)+'</span></button>';
+      var txt=it.n.resumo||g.grupo.titulo;
+      return '<div class="notif-sub-linha" data-linha="'+i+':'+j+'"><button type="button" class="notif-sub-item" data-sub-item="'+i+':'+j+'" title="Abrir este aviso">'
+        +'<span class="notif-sub-txt"><span class="notif-risca">'+esc(txt)+'</span>'+(it.ids.length>1?' <span class="notif-sub-n">('+it.ids.length+' avisos)</span>':'')+'</span>'
+        +'<span class="notif-sub-hora">'+formatarDataRel(it.n.criado_em)+'</span></button>'
+        +'<button type="button" class="notif-ok notif-ok-um" data-ok-um="'+i+':'+j+'" title="Marcar como lido sem abrir" aria-label="'+esc('OK, marcar como lido sem abrir: '+txt)+'">OK</button></div>';
     }).join('')
     +(g.grupo.tela?'<button type="button" class="notif-sub-tela" data-sub-tela="'+i+'">'+((g.total||0)>g.itens.length?'Mais '+(g.total-g.itens.length)+': ':l.length>SUB_MAX?'Mais '+(l.length-SUB_MAX)+': ':'')+'Abrir a tela '+esc(g.grupo.titulo)+' e marcar todos como lidos ↗</button>':'')
     +'</div>';
@@ -2441,6 +2477,7 @@
     }
     if(n.referencia_tabela==='disparos'){global.sagaIrPara(n.referencia_id?'disparos_email.html?aba=contas':'disparos_email.html?aba=erros');return;}
     if(n.referencia_tabela==='meta_anuncios'){global.sagaIrPara('marketing_campanhas_padrao_metalico.html?aba=painel');return;}
+    if(n.referencia_tabela==='site_contatos'){global.sagaIrPara('marketing_campanhas_padrao_metalico.html?aba=site'+(n.referencia_id?'&contato='+encodeURIComponent(n.referencia_id):''));return;}
     // parcela vencida (bloco 167): abre a ficha do cliente no bloco Pagamentos; sem achar a parcela, a aba Parcelas do Financeiro
     if(n.referencia_tabela==='pagamentos'){
       try{
@@ -2468,6 +2505,223 @@
     else contarNaoLidas();
   }
 
+  // ===== OK no aviso do sino: risca, escorrega para o lado e sai (26/12/2026, Dr. Victor) =====
+  // "quando eu der o OK, ela risca e escorrega para o lado, e posso fazer isso individualmente ou em todas da mesma categoria".
+  // OK de um aviso: o texto é riscado na hora (da esquerda para a direita); quando o banco confirma, a linha escorrega para o
+  // lado e a lista fecha o buraco. "OK em todos" do grupo faz o mesmo nos avisos do grupo, em cascata curta, numa gravação só.
+  // Se o banco recusar, o risco é desfeito, nada some e o motivo aparece no alto do sino. No celular, deslizar o dedo para o
+  // lado no aviso também dá o OK. Com "Efeitos de movimento" desligado, sai na hora.
+  var NOTIF_CURVA='cubic-bezier(.22,.78,.25,1)';
+  function notifSemMovimento(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
+  function notifEspera(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  // ===== Painel do sino abre e fecha com o PRÓPRIO movimento (28/12/2026, Dr. Victor: "quando eu fecho, ela abre uma aba muito
+  // grande e depois fecha; tem que fechar daquele momento que está ali, e quero um efeitozinho ao abrir e ao fechar") =====
+  // Causa achada: ao fechar, o saga_guard fazia uma CÓPIA do painel para o efeito de sumir; a cópia perdia o id e, com ele, o
+  // limite de altura (#topbarSaga #notifPop{max-height:440px}): aparecia com a lista inteira (691 px no teste) e só então sumia.
+  // Agora o painel é marcado data-saga-movimento-proprio (o saga_guard não anima nem copia) e faz aqui o movimento dele:
+  // ABRIR = opacidade 0→1 + leve descida e escala a partir do sino; FECHAR = o próprio painel, no tamanho e na rolagem em
+  // que está, sobe um pouco e some. Usa translate/scale (o transform do painel é fixado com !important no computador).
+  // Trocar no meio (abrir enquanto fecha) parte do ponto em que está. "Efeitos de movimento" desligado: troca na hora.
+  function ligarMovimentoSino(){
+    var p=document.getElementById('notifPop');
+    if(!p||p.dataset.sagaMovSino)return;
+    p.dataset.sagaMovSino='1';
+    p.setAttribute('data-saga-movimento-proprio','');
+    var aberto=p.classList.contains('open'),anim=null,rolagem=0;
+    p.addEventListener('scroll',function(){if(aberto)rolagem=p.scrollTop;},{passive:true});
+    function semMov(){return notifSemMovimento()||document.documentElement.classList.contains('saga-sem-movimento')||!p.animate;}
+    function limpar(){p.style.removeProperty('display');p.style.removeProperty('pointer-events');}
+    new MutationObserver(function(){
+      var agora=p.classList.contains('open');
+      if(agora===aberto)return;
+      aberto=agora;
+      // ponto em que está (se um movimento estava no meio, continua dali, sem pular)
+      var cs=getComputedStyle(p),de={opacity:cs.opacity,translate:cs.translate==='none'?'0px 0px':cs.translate,scale:cs.scale==='none'?'1':cs.scale};
+      var estava=!!anim;
+      if(anim){var a=anim;anim=null;a.onfinish=null;a.cancel();}
+      var origem=sagaCelular()?'top center':'top right';
+      if(agora){
+        limpar();
+        if(semMov())return;
+        if(!estava)de={opacity:'0',translate:'0px -8px',scale:'.96'};
+        if(rolagem)p.scrollTop=rolagem;
+        anim=p.animate([{opacity:de.opacity,translate:de.translate,scale:de.scale,transformOrigin:origem},{opacity:'1',translate:'0px 0px',scale:'1',transformOrigin:origem}],{duration:260,easing:NOTIF_CURVA});
+        anim.onfinish=function(){anim=null;};
+      }else{
+        rolagem=rolagem||0;
+        if(semMov()){limpar();rolagem=0;return;}
+        if(!estava)de={opacity:'1',translate:'0px 0px',scale:'1'};
+        // o painel continua à vista (sem clique) enquanto some, no tamanho e na rolagem em que estava
+        p.style.setProperty('display','block','important');
+        p.style.setProperty('pointer-events','none','important');
+        p.scrollTop=rolagem;
+        var fim=function(){anim=null;limpar();rolagem=0;};
+        anim=p.animate([{opacity:de.opacity,translate:de.translate,scale:de.scale,transformOrigin:origem},{opacity:'0',translate:'0px -6px',scale:'.97',transformOrigin:origem}],{duration:200,easing:NOTIF_CURVA,fill:'forwards'});
+        anim.onfinish=function(){var a=anim;fim();if(a)a.cancel();};
+      }
+    }).observe(p,{attributes:true,attributeFilter:['class']});
+    // Esc fecha o painel do sino (com janela aberta por cima, o Esc é dela); o foco volta para o sino
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape'||e.defaultPrevented||!p.classList.contains('open'))return;
+      if(window.sagaJanelaAberta&&window.sagaJanelaAberta())return;
+      var dentro=p.contains(document.activeElement);
+      p.classList.remove('open');
+      var b=document.getElementById('notifBtn');if(b&&dentro)try{b.focus({preventScroll:true});}catch(x){}
+    });
+  }
+  // escorrega (dir 1 = para a direita, -1 = para a esquerda) e recolhe a altura; no fim tira o elemento
+  function notifSair(el,dir,atraso){
+    return new Promise(function(fim){
+      if(!el||!el.isConnected){fim();return;}
+      if(notifSemMovimento()){el.remove();fim();return;}
+      setTimeout(function(){
+        if(!el.isConnected){fim();return;}
+        el.classList.add('notif-saindo');
+        el.style.transition='transform 300ms '+NOTIF_CURVA+',opacity 260ms '+NOTIF_CURVA;
+        void el.offsetWidth;
+        el.style.transform='translateX('+(dir<0?'-':'')+'110%)';el.style.opacity='0';
+        setTimeout(function(){
+          el.style.boxSizing='border-box';el.style.height=el.offsetHeight+'px';el.style.overflow='hidden';
+          void el.offsetHeight;
+          el.style.transition=['height','padding-top','padding-bottom','margin-top','margin-bottom','border-top-width','border-bottom-width'].map(function(k){return k+' 260ms '+NOTIF_CURVA;}).join(',');
+          el.style.height='0px';el.style.paddingTop='0px';el.style.paddingBottom='0px';el.style.marginTop='0px';el.style.marginBottom='0px';el.style.borderTopWidth='0px';el.style.borderBottomWidth='0px';
+          setTimeout(function(){el.remove();fim();},270);
+        },230);
+      },atraso||0);
+    });
+  }
+  function notifRiscar(el,atraso){
+    if(!el)return;
+    if(notifSemMovimento()||!atraso){el.classList.add('notif-riscado');return;}
+    setTimeout(function(){if(el.isConnected)el.classList.add('notif-riscado');},atraso);
+  }
+  function notifDesfazer(els){
+    els.forEach(function(el){if(!el)return;el.classList.remove('notif-riscado','notif-saindo','notif-arrastando');el.style.transition='transform 220ms '+NOTIF_CURVA;el.style.transform='';el.style.opacity='';
+      el.querySelectorAll('button').forEach(function(b){b.disabled=false;});});
+  }
+  function notifErro(pop,erro){
+    var cx=pop.querySelector('.notif-erro');
+    if(!cx){cx=document.createElement('div');cx.className='notif-erro';cx.setAttribute('role','alert');var t=pop.querySelector('.pop-title');if(t&&t.nextSibling)pop.insertBefore(cx,t.nextSibling);else pop.appendChild(cx);}
+    var motivo=global.sagaErroBanco?global.sagaErroBanco(erro):((erro&&erro.message)||'erro desconhecido');
+    cx.textContent='Não deu para marcar como lido: '+motivo+'. O aviso continua no sino; tente de novo.';
+  }
+  function ligarOkNotif(pop,grupos){
+    var idxGrupo=function(i){return pop.querySelector('.notif-grupo[data-grupo="'+i+'"]');};
+    grupos.forEach(function(g){g._restam=g.total||g.itens.length;});
+    function restantes(){return grupos.filter(function(g){return !g._fora;}).length;}
+    function depoisDeSair(){
+      atualizarBadgeNotif(restantes());
+      if(!restantes()){
+        var b=document.getElementById('btnMarcarTodasLidas');if(b)b.remove();
+        if(!pop.querySelector('.notif-vazio')){var v=document.createElement('div');v.className='notif-vazio';v.textContent='Nenhuma notificação nova.';pop.appendChild(v);}
+      }
+    }
+    function focoDepois(antes){
+      var a=document.activeElement;if(a&&a!==document.body&&pop.contains(a)&&a.isConnected)return;
+      var prox=antes&&antes.isConnected?antes:null;
+      var alvo=(prox&&prox.querySelector('.notif-ok'))||pop.querySelector('.notif-ok:not([disabled])')||pop.querySelector('.pop-title');
+      if(alvo){if(!alvo.hasAttribute('tabindex')&&alvo.tagName!=='BUTTON')alvo.setAttribute('tabindex','-1');try{alvo.focus({preventScroll:true});}catch(e){}}
+    }
+    function mostrarQtd(i,g){
+      var el=idxGrupo(i);if(!el)return;
+      var q=Math.max(0,g._restam),b=el.querySelector('.notif-grupo-qtd'),d=el.querySelector('.notif-grupo-desc');
+      if(b)b.textContent=q>99?'99+':String(q);
+      if(d)d.textContent='· '+q+' '+(q===1?g.grupo.um:g.grupo.varios);
+      var ok=el.querySelector('[data-ok]');
+      if(ok&&q<=1){ok.textContent='OK';ok.title='Marcar como lido sem abrir';ok.setAttribute('aria-label','OK, marcar como lido sem abrir: '+g.grupo.titulo);}
+    }
+    // um aviso da listinha
+    async function okUm(chave,dir){
+      var k=chave.split(':'),i=+k[0],g=grupos[i],it=itensSubNotif(g)[+k[1]],linha=pop.querySelector('[data-linha="'+chave+'"]');
+      if(!it||!linha||linha.classList.contains('notif-riscado'))return;
+      linha.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+      notifRiscar(linha);
+      var r=await Promise.all([marcarLidas(it.ids),notifEspera(notifSemMovimento()?0:280)]);
+      if(r[0]){notifDesfazer([linha]);notifErro(pop,r[0]);return;}
+      var erroAntigo=pop.querySelector('.notif-erro');if(erroAntigo)erroAntigo.remove();
+      var prox=linha.nextElementSibling&&linha.nextElementSibling.classList.contains('notif-sub-linha')?linha.nextElementSibling:linha.previousElementSibling;
+      g._restam-=it.ids.length;it._lido=true;mostrarQtd(i,g);
+      await notifSair(linha,dir||1);
+      if(global.sagaFalar)global.sagaFalar('Aviso marcado como lido');
+      var sub=pop.querySelector('.notif-sub[data-sub="'+i+'"]');
+      var sobram=sub?sub.querySelectorAll('.notif-sub-linha').length:0;
+      if(g._restam<=0||(!sobram&&!(g.total>g.itens.length))){
+        g._fora=true;var gr=idxGrupo(i);if(sub)sub.remove();await notifSair(gr,dir||1);depoisDeSair();focoDepois(null);
+      }else{atualizarBadgeNotif(restantes());focoDepois(prox);}
+    }
+    // o grupo inteiro: risca em cascata, grava uma vez, escorrega em cascata
+    async function okGrupo(i,dir){
+      var g=grupos[i],gr=idxGrupo(i);if(!gr||g._fora||gr.classList.contains('notif-riscado'))return;
+      var sub=pop.querySelector('.notif-sub[data-sub="'+i+'"]');
+      var linhas=sub&&!sub.hidden?Array.prototype.slice.call(sub.querySelectorAll('.notif-sub-linha')):[];
+      var todos=[gr].concat(linhas);
+      todos.forEach(function(el){el.querySelectorAll('button').forEach(function(b){b.disabled=true;});});
+      notifRiscar(gr);linhas.forEach(function(l,j){notifRiscar(l,Math.min(40*(j+1),400));});
+      var r=await Promise.all([marcarGrupoLido(g),notifEspera(notifSemMovimento()?0:Math.min(280+40*linhas.length,680))]);
+      if(r[0]){notifDesfazer(todos);notifErro(pop,r[0]);return;}
+      var erroAntigo=pop.querySelector('.notif-erro');if(erroAntigo)erroAntigo.remove();
+      g._fora=true;g._restam=0;
+      var prox=(sub||gr).nextElementSibling;
+      // o grupo escorrega e a listinha dele (já riscada) vai junto, num bloco só, logo atrás
+      await Promise.all([notifSair(gr,dir||1,0),sub?notifSair(sub,dir||1,linhas.length?60:0):null]);
+      if(global.sagaFalar)global.sagaFalar((g.total||g.itens.length)>1?'Avisos de '+g.grupo.titulo+' marcados como lidos':'Aviso marcado como lido');
+      depoisDeSair();focoDepois(prox);
+    }
+    async function okTodos(){
+      var vivos=grupos.map(function(g,i){return i;}).filter(function(i){return !grupos[i]._fora&&idxGrupo(i);});
+      var els=[];vivos.forEach(function(i){els.push(idxGrupo(i));var s=pop.querySelector('.notif-sub[data-sub="'+i+'"]');if(s&&!s.hidden)els=els.concat(Array.prototype.slice.call(s.querySelectorAll('.notif-sub-linha')));});
+      var bt=document.getElementById('btnMarcarTodasLidas');if(bt)bt.disabled=true;
+      els.forEach(function(el,j){el.querySelectorAll('button').forEach(function(b){b.disabled=true;});notifRiscar(el,Math.min(40*j,400));});
+      var r=await Promise.all([marcarTodasComoLidas(true),notifEspera(notifSemMovimento()?0:Math.min(280+40*els.length,680))]);
+      if(r[0]){notifDesfazer(els);if(bt)bt.disabled=false;notifErro(pop,r[0]);return;}
+      vivos.forEach(function(i){grupos[i]._fora=true;});
+      var blocos=[];vivos.forEach(function(i){blocos.push(idxGrupo(i));var s=pop.querySelector('.notif-sub[data-sub="'+i+'"]');if(s)blocos.push(s);});
+      await Promise.all(blocos.map(function(el,j){return notifSair(el,1,Math.min(40*j,400));}));
+      if(global.sagaFalar)global.sagaFalar('Todos os avisos marcados como lidos');
+      depoisDeSair();focoDepois(null);
+    }
+    pop.querySelectorAll('[data-ok]').forEach(function(el){
+      el.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();okGrupo(+el.getAttribute('data-ok'),1);});
+    });
+    pop.querySelectorAll('[data-ok-um]').forEach(function(el){
+      el.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();okUm(el.getAttribute('data-ok-um'),1);});
+    });
+    var btnMarcar=document.getElementById('btnMarcarTodasLidas');
+    if(btnMarcar)btnMarcar.addEventListener('click',function(ev){ev.stopPropagation();okTodos();});
+    // celular: deslizar o dedo para o lado no aviso dá o OK (passou de 35% da largura); menos que isso, volta ao lugar
+    pop.querySelectorAll('.notif-grupo,.notif-sub-linha').forEach(function(el){
+      var x0=0,y0=0,dx=0,id=null,arrastando=false,largura=0;
+      el.addEventListener('pointerdown',function(ev){
+        if(ev.pointerType==='mouse'||el.classList.contains('notif-riscado'))return;
+        id=ev.pointerId;x0=ev.clientX;y0=ev.clientY;dx=0;arrastando=false;largura=el.offsetWidth||1;
+      });
+      el.addEventListener('pointermove',function(ev){
+        if(ev.pointerId!==id)return;
+        var mx=ev.clientX-x0,my=ev.clientY-y0;
+        if(!arrastando){
+          if(Math.abs(my)>10&&Math.abs(my)>Math.abs(mx)){id=null;return;}
+          if(Math.abs(mx)<12)return;
+          arrastando=true;el.classList.add('notif-arrastando');el.style.transition='none';
+          try{el.setPointerCapture(id);}catch(e){}
+        }
+        dx=mx;el.style.transform='translateX('+dx+'px)';el.style.opacity=String(Math.max(.35,1-Math.abs(dx)/largura*.9));
+      });
+      function soltar(ev){
+        if(ev.pointerId!==id)return;id=null;
+        if(!arrastando)return;
+        arrastando=false;el.classList.remove('notif-arrastando');
+        // o toque que arrastou não vira clique (não abre o aviso)
+        var bloq=function(e){e.stopPropagation();e.preventDefault();};
+        el.addEventListener('click',bloq,true);setTimeout(function(){el.removeEventListener('click',bloq,true);},400);
+        if(Math.abs(dx)>largura*.35&&ev.type==='pointerup'){
+          if(el.classList.contains('notif-grupo'))okGrupo(+el.getAttribute('data-grupo'),dx<0?-1:1);
+          else okUm(el.getAttribute('data-linha'),dx<0?-1:1);
+        }else{el.style.transition='transform 220ms '+NOTIF_CURVA+',opacity 220ms '+NOTIF_CURVA;el.style.transform='';el.style.opacity='';}
+      }
+      el.addEventListener('pointerup',soltar);el.addEventListener('pointercancel',soltar);
+    });
+  }
+
   async function carregarNotificacoes(){
     if(!global._sb||!_perfilAtual)return;
     var pop=document.getElementById('notifPop');
@@ -2491,10 +2745,11 @@
         var q=g.total||g.itens.length,ult=g.itens[0];
         return '<div class="notification-item notif-grupo" data-grupo="'+i+'" style="cursor:pointer;align-items:center">'
           +'<span class="notif-grupo-qtd" style="--cor-grupo:'+g.grupo.cor+'">'+(q>99?'99+':q)+'</span>'
-          +'<div class="notification-text" style="flex:1;min-width:0"><div style="font-weight:500">'+esc(g.grupo.titulo)+' <span style="font-weight:400;color:var(--muted)">· '+q+' '+esc(q===1?g.grupo.um:g.grupo.varios)+'</span></div>'
-          +'<div style="color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(ult.resumo||'')+'</div>'
+          +'<div class="notification-text" style="flex:1;min-width:0"><div style="font-weight:500"><span class="notif-risca">'+esc(g.grupo.titulo)+' <span class="notif-grupo-desc" style="font-weight:400;color:var(--muted)">· '+q+' '+esc(q===1?g.grupo.um:g.grupo.varios)+'</span></span></div>'
+          +'<div style="color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="notif-risca">'+esc(ult.resumo||'')+'</span></div>'
           +'<div class="notification-time">'+formatarDataRel(ult.criado_em)+'</div></div>'
-          +'<button type="button" class="notif-ok" data-ok="'+i+'" title="Dispensar estes avisos">OK</button></div>'
+          +(q>1?'<button type="button" class="notif-ok" data-ok="'+i+'" title="OK em todos deste grupo: marcar como lidos sem abrir" aria-label="'+esc('OK em todos os avisos de '+g.grupo.titulo)+'">OK em todos</button>'
+            :'<button type="button" class="notif-ok" data-ok="'+i+'" title="Marcar como lido sem abrir" aria-label="'+esc('OK, marcar como lido sem abrir: '+(ult.resumo||g.grupo.titulo))+'">OK</button>')+'</div>'
           +htmlSubNotif(g,i);
       }).join('');
       pop.querySelectorAll('[data-grupo]').forEach(function(el){
@@ -2518,16 +2773,7 @@
           if(g.grupo.tela)global.sagaIrPara(g.grupo.tela);else carregarNotificacoes();
         });
       });
-      pop.querySelectorAll('[data-ok]').forEach(function(el){
-        el.addEventListener('click',async function(ev){
-          ev.stopPropagation();
-          el.disabled=true;
-          await marcarGrupoLido(grupos[+el.getAttribute('data-ok')]);
-          carregarNotificacoes();
-        });
-      });
-      var btnMarcar=document.getElementById('btnMarcarTodasLidas');
-      if(btnMarcar)btnMarcar.addEventListener('click',function(ev){ev.stopPropagation();marcarTodasComoLidas();});
+      ligarOkNotif(pop,grupos);
     }catch(e){
       pop.innerHTML='<div class="pop-title">Notificações</div><div style="font-size:10.5px;color:#e08383;padding:12px;text-align:center">Erro ao carregar.</div>';
     }
@@ -2559,12 +2805,16 @@
     guardarNumerosMoldura();
   }
 
-  async function marcarTodasComoLidas(){
-    if(!global._sb||!_perfilAtual)return;
+  // semRecarregar: quem chama (o "Dispensar todas" do sino) faz o movimento e só quer saber se o banco gravou (null ou o erro)
+  async function marcarTodasComoLidas(semRecarregar){
+    if(!global._sb||!_perfilAtual)return null;
     try{
-      await global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false);
-      carregarNotificacoes();
-    }catch(e){}
+      var r=await global._sb.from('notificacoes').update({lida:true}).eq('usuario_id',_perfilAtual.id).eq('lida',false);
+      if(r&&r.error)return r.error;
+      avisarAbasNotif();
+      if(!semRecarregar)carregarNotificacoes();
+      return null;
+    }catch(e){return e;}
   }
 
   var _buscaAtual=0;
@@ -2619,7 +2869,7 @@
     input.addEventListener('keydown',function(e){if(e.key==='Escape')fecharBusca();});
     // escolher um resultado leva para outra tela; fecha a busca para não voltar aberta pelo botão voltar
     document.addEventListener('click',function(e){var pop=document.getElementById('globalSearchPop');if(pop&&pop.contains(e.target)&&e.target.closest('.pop-row'))setTimeout(fecharBusca,0);});
-    window.addEventListener('resize',function(){if(window.innerWidth>760)barra.classList.remove('busca-cel');});
+    window.addEventListener('resize',function(){if(!sagaCelular())barra.classList.remove('busca-cel');});
   }
 
   async function executarBuscaGlobal(termo){
@@ -3157,7 +3407,7 @@
   function bloquearTela(){
     if(document.getElementById('sagaSemAcesso'))return;
     var sb=document.getElementById('sidebarSaga');
-    var esq=(sb&&window.innerWidth>760)?Math.max(0,sb.getBoundingClientRect().right):0;
+    var esq=(sb&&!sagaCelular())?Math.max(0,sb.getBoundingClientRect().right):0;
     var primeira=document.querySelector('#sidebarSaga .nav-item[data-tela]:not(.sem-permissao)');
     var destino=primeira?(primeira.getAttribute('href')||(primeira.getAttribute('onclick')||'').replace(/^.*\('([^']+)'\).*$/,'$1')):'';
     var d=document.createElement('div');d.id='sagaSemAcesso';
@@ -3234,7 +3484,7 @@
       });
     },{passive:true});
     sb.addEventListener('wheel',function(e){
-      if(e.ctrlKey||window.innerWidth<=760)return; // Ctrl+roda é o zoom do navegador; no celular o menu aberto já trava a página
+      if(e.ctrlKey||sagaCelular())return; // Ctrl+roda é o zoom do navegador; no celular o menu aberto já trava a página
       var dy=e.deltaY;if(!dy||Math.abs(e.deltaX)>Math.abs(dy))return;
       var max=sb.scrollHeight-sb.clientHeight;
       if(max<1||(dy<0&&sb.scrollTop<=0)||(dy>0&&sb.scrollTop>=max-1))e.preventDefault();
@@ -3714,7 +3964,7 @@
   function semMovimentoTrava(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
   function posicionarTrava(d){
     var sb=document.getElementById('sidebarSaga'),tb=document.getElementById('topbarSaga');
-    d.style.left=((sb&&global.innerWidth>760)?Math.max(0,sb.getBoundingClientRect().right):0)+'px';
+    d.style.left=((sb&&!sagaCelular())?Math.max(0,sb.getBoundingClientRect().right):0)+'px';
     d.style.top=(tb?Math.max(0,tb.getBoundingClientRect().bottom):64)+'px';
   }
   function temMolduraSaga(){return !!(document.getElementById('sidebarSaga')||document.getElementById('topbarSaga'));}
@@ -4114,4 +4364,95 @@
     +':is(a[href],[role=button],[role=link],[role=tab],[role=menuitem],summary,[tabindex="0"]):not(#sidebarSaga .nav-item):not(#avatarTop):not(#sagaPular):focus-visible{outline:2px solid var(--gold,#4b8af5)!important;outline-offset:2px!important}'
     +'[role=main]:focus,main:focus{outline:none}';
   (document.head||document.documentElement).appendChild(st);
+})();
+
+/* ===== CELULAR COMO APLICATIVO (26/12/2026, iPhone 17 Pro Max, rodada 1; Dr. Victor: "muitas abas do SAGA no celular, no modo app, não ficam configuradas de maneira efetiva") =====
+   As telas pedem viewport-fit=cover: no app do iPhone o sistema passa a saber onde ficam a barrinha de baixo e o entalhe.
+   Aqui: (1) mede a área segura (env(safe-area-inset-*)) e marca html.saga-barrinha / html.saga-entalhe só quando existe
+   (computador e celular sem barrinha: nada muda); (2) a janela que abre (data-saga-janela-ativa) ganha a altura da barrinha
+   no espaço de baixo, para Cancelar e Salvar nunca ficarem em cima dela; (3) teclado aberto: html.saga-teclado e a altura
+   visível em --saga-vv-h (o Chat usa para a caixa de mensagem ficar logo acima do teclado). */
+(function(){
+  if(window.__sagaAreaSegura)return;window.__sagaAreaSegura=1;
+  var area={t:0,b:0,l:0,r:0},sonda=null,html=document.documentElement;
+  function medir(){
+    try{
+      if(!sonda){sonda=document.createElement('div');sonda.setAttribute('aria-hidden','true');sonda.setAttribute('data-saga-sem-trava','');
+        sonda.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+        html.appendChild(sonda);}
+      var cs=getComputedStyle(sonda);
+      area={t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0};
+    }catch(e){}
+    html.classList.toggle('saga-barrinha',area.b>0);
+    html.classList.toggle('saga-entalhe',(area.l>0||area.r>0));
+    window.sagaAreaSegura=area;
+  }
+  // teclado: a parte visível da tela encolhe (visualViewport) sem a página encolher
+  var vv=window.visualViewport,tecladoAntes=false;
+  function teclado(){
+    if(!vv)return;
+    var h=Math.round(vv.height),aberto=(window.innerHeight-h)>120&&(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+    html.style.setProperty('--saga-vv-h',h+'px');
+    if(aberto!==tecladoAntes){tecladoAntes=aberto;html.classList.toggle('saga-teclado',aberto);
+      try{window.dispatchEvent(new CustomEvent('saga-teclado',{detail:{aberto:aberto,altura:h}}));}catch(e){}}
+  }
+  // janela aberta: espaço da barrinha embaixo (só uma vez por janela; o original volta quando ela fecha)
+  function ajustarJanela(el){
+    if(!(area.b>0)||!el||el.nodeType!==1)return;
+    var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
+    var r=el.getBoundingClientRect();if(r.bottom<window.innerHeight-2)return;
+    if(el.hasAttribute('data-saga-pb-orig'))return;
+    var pb=parseFloat(cs.paddingBottom)||0;if(pb>=area.b+8)return;
+    el.setAttribute('data-saga-pb-orig',el.style.paddingBottom||'');
+    el.style.setProperty('padding-bottom',(pb+area.b)+'px','important');
+  }
+  function soltarJanela(el){
+    if(!el.hasAttribute('data-saga-pb-orig'))return;
+    var o=el.getAttribute('data-saga-pb-orig');el.removeAttribute('data-saga-pb-orig');
+    el.style.removeProperty('padding-bottom');if(o)el.style.paddingBottom=o;
+  }
+  var mo=new MutationObserver(function(lista){lista.forEach(function(m){var el=m.target;
+    if(el.hasAttribute('data-saga-janela-ativa'))ajustarJanela(el);else soltarJanela(el);});});
+  function iniciar(){
+    medir();teclado();
+    mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-saga-janela-ativa']});
+    var j=document.querySelector('[data-saga-janela-ativa]');if(j)ajustarJanela(j);
+  }
+  medir();
+  if(document.body)iniciar();else document.addEventListener('DOMContentLoaded',iniciar);
+  window.addEventListener('resize',function(){medir();teclado();});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){medir();teclado();},250);});
+  if(vv){vv.addEventListener('resize',teclado);}
+})();
+
+/* ===== FAIXAS QUE CORREM PARA O LADO (26/12/2026, celular, rodada 3; panorama do iPhone: "abas cortadas na direita sem sinal de que há mais") =====
+   No celular, toda faixa baixa (abas, filtros, botões em linha) que rola para o lado ganha data-saga-faixa e um esmaecido na
+   ponta onde ainda há opções (classes saga-faixa-dir / saga-faixa-esq; desenho no saga_tema.css). Não muda tamanho nem lugar. */
+(function(){
+  if(window.__sagaFaixas)return;window.__sagaFaixas=1;
+  var marcadas=[];
+  function estado(el){
+    var max=el.scrollWidth-el.clientWidth;
+    if(max<=4){el.classList.remove('saga-faixa-dir','saga-faixa-esq');return;}
+    el.classList.toggle('saga-faixa-esq',el.scrollLeft>4);
+    el.classList.toggle('saga-faixa-dir',el.scrollLeft<max-4);
+  }
+  function procurar(){
+    if(!(window.sagaCelular&&sagaCelular())||!document.body)return;
+    var todos=document.body.querySelectorAll('div,nav,ul,section,header');
+    for(var i=0;i<todos.length;i++){var el=todos[i];
+      if(el.hasAttribute('data-saga-faixa')){estado(el);continue;}
+      if(el.clientHeight<20||el.clientHeight>110||el.scrollWidth<=el.clientWidth+4)continue;
+      if(el.closest('#sidebarSaga,#topbarSaga,table,.tabela-wrap,.sp-tabela-wrap,[data-saga-sem-faixa]'))continue;
+      var cs=getComputedStyle(el);if(!/(auto|scroll)/.test(cs.overflowX))continue;
+      el.setAttribute('data-saga-faixa','');marcadas.push(el);
+      el.addEventListener('scroll',function(){estado(this);},{passive:true});
+      estado(el);
+    }
+  }
+  var t=null;function depois(ms){clearTimeout(t);t=setTimeout(procurar,ms||400);}
+  function iniciar(){depois(1200);setTimeout(procurar,4000);
+    document.addEventListener('click',function(){depois(500);},true);
+    window.addEventListener('resize',function(){depois(300);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();

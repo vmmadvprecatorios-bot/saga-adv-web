@@ -71,7 +71,7 @@
       '.sat-modal{background:var(--panel-solid,var(--panel,#1b2233));color:var(--text);border:1px solid var(--border);border-radius:16px;width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateY(14px) scale(.985);transition:transform 380ms ' + CURVA + '}' +
       '.sat-ov.aberto .sat-modal{transform:none}' +
       '.sat-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--border)}' +
-      '.sat-cab h3{margin:0;font-size:17px;font-weight:600;color:var(--text)}' +
+      '.sat-cab h3{margin:0;font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:700;color:var(--text)}' +
       '.sat-x{background:none;border:0;color:var(--muted,var(--text));font-size:17px;cursor:pointer;border-radius:8px;padding:4px 8px}' +
       '.sat-corpo{padding:14px 18px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px}' +
       '.sat-pe{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--border);flex-wrap:wrap}' +
