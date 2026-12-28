@@ -63,13 +63,6 @@
     '.cc-chip.minha{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--panel-solid))}',
     '.cc-chip.cc-novo{animation:ccPop .32s cubic-bezier(.22,.78,.25,1) 1}',
     '@keyframes ccPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}',
-    '.cc-acoes{position:absolute;top:2px;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--border-soft);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;z-index:20}',
-    '.bloco-mensagem:not(.minha) .cc-acoes{left:calc(100% + 6px)}',
-    '.bloco-mensagem.minha .cc-acoes{right:calc(100% + 6px)}',
-    '.bloco-mensagem:hover .cc-acoes,.cc-acoes:focus-within{opacity:1;visibility:visible}',
-    '.cc-acoes button{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-size:14px}',
-    '.cc-acoes button:hover{color:var(--text);background:color-mix(in srgb,var(--gold) 15%,transparent)}',
-    '@media (hover:none),(max-width:760px){.cc-acoes{display:none}}',
     /* setinha dentro da mensagem, estrela, encaminhada (bloco 586) */
     '.cc-ancora{position:relative;min-width:0}',
     '.cc-ancora > .bolha-mensagem{padding-right:32px}',
@@ -100,10 +93,10 @@
     '.cc-emojis button.minha{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:inset 0 0 0 1px var(--gold)}',
     '.cc-emojis .cc-mais{font-size:18px;color:var(--muted);border:1px dashed var(--border-soft)}',
     '.cc-menu button{border:0;box-shadow:none}',
-    '.cc-acoes button,.cc-emojis button,.cc-grade button,.cc-respondendo button,.cc-audio .cc-play,.cc-btn-mic{padding:0!important;min-height:0}',
+    '.cc-emojis button,.cc-grade button,.cc-respondendo button,.cc-audio .cc-play,.cc-btn-mic{padding:0!important;min-height:0}',
     '.cc-chip{padding:0 8px!important}.cc-cita{padding:6px 10px!important;border-radius:8px!important;justify-content:flex-start!important;align-items:stretch;flex-direction:column}',
     '.cc-menu .cc-item,.cc-menu .cc-item.cc-perigo{padding:9px 12px!important;font-size:13px!important;font-weight:400!important;letter-spacing:normal!important}.cc-quem-linha button{padding:4px 8px!important}',
-    '.cc-acoes svg,.cc-item svg,.cc-btn-mic svg,.cc-play svg{flex:0 0 auto}',
+    '.cc-item svg,.cc-btn-mic svg,.cc-play svg{flex:0 0 auto}',
     '.cc-item{display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;width:100%;text-align:left;border-radius:9px!important;padding:9px 12px;border-radius:9px;font-size:13px;color:var(--text);cursor:pointer;min-height:36px}',
     '.cc-item:hover,.cc-item:focus-visible{background:color-mix(in srgb,var(--gold) 12%,transparent)}',
     '.cc-item svg{flex:0 0 auto;color:var(--muted)}',
@@ -203,12 +196,9 @@
     }).join('');
     return '<div class="cc-reacoes" data-cc-reac="' + E(m.id) + '"' + (chips ? '' : ' hidden') + '>' + chips + '</div>';
   }
-  function acoesHtml(m) {
-    if (!S.ligado || !m || !window.possoEscrever || !possoEscrever(state.conversaAtiva)) return '';
-    return '<div class="cc-acoes">' +
-      '<button type="button" data-cc-reagir="' + E(m.id) + '" title="Reagir" aria-label="Reagir">' + IC.reagir + '</button>' +
-      '<button type="button" data-cc-responder="' + E(m.id) + '" title="Responder" aria-label="Responder">' + IC.responder + '</button></div>';
-  }
+  // 28/12/2026 (Dr. Victor): os botões Reagir/Responder que apareciam FORA do balão ao passar o mouse saíram;
+  // reagir e responder ficam no menu da setinha ▾ da própria mensagem, no clique direito e no tocar e segurar.
+  function acoesHtml() { return ''; }
   function setaHtml(m) {
     if (!S.ligado || !m) return '';
     return '<button type="button" class="cc-seta" data-cc-menu="' + E(m.id) + '" aria-haspopup="menu" title="Opções da mensagem" aria-label="Opções da mensagem">' + IC.seta + '</button>';

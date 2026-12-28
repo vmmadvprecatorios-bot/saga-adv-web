@@ -11,6 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-28',versao:'',itens:[
+  'Chat: ao passar o mouse numa mensagem, os botões que apareciam do lado de fora do balão saíram. Fica só a setinha no canto da própria mensagem, que abre o menu com as reações, Responder, Copiar, Favoritar, Encaminhar e os outros.'
+]},
 {d:'2026-12-27',versao:'202612280207',itens:[
   'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',
   'Marketing: dá para aprovar, pedir ajuste ou rejeitar uma página só ou o criativo inteiro de uma vez, e trocar só uma página por uma versão nova, guardando a anterior e os comentários.',
