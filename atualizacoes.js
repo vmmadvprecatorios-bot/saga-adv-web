@@ -17,7 +17,8 @@ window.SAGA_ATUALIZACOES=[
   'Colaboradores: quem saiu e teve o acesso excluído não aparece mais na lista. Para ver essas pessoas, use o filtro novo "Saíram", ao lado de "Inativos".',
   'Chat: ao passar o mouse numa mensagem, os botões que apareciam do lado de fora do balão saíram. Fica só a setinha no canto da própria mensagem, que abre o menu com as reações, Responder, Copiar, Favoritar, Encaminhar e os outros.',
   'Notificações (o sino): o painel abre com um movimento suave a partir do sino e, ao fechar, some do tamanho em que estava, sem aumentar antes de sumir.',
-  'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.'
+  'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.',
+  'Andamentos do CNJ: o robô passa a gravar os andamentos aos poucos e, quando um processo dá problema, só ele é separado; os outros seguem normalmente. O administrador vê em Intimações > Andamentos do CNJ quais números estão fora da consulta automática, o motivo, e pode pôr de volta.'
 ]},
 {d:'2026-12-27',versao:'202612280207',itens:[
   'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',

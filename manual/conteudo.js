@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.93",
-  data: "27/12/2026",
+  versao: "3.94",
+  data: "28/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.94", data: "28/12/2026", mudou: "Andamentos do CNJ: o administrador vê os números **fora da consulta automática**, com o motivo, e pode clicar em [[Pôr de volta]]." },
     { versao: "3.93", data: "27/12/2026", mudou: "Marketing > **Enviar e aprovar artes e vídeos**: cada campanha é **um cartão só**, com uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas e a legenda; decidir **a página ou o criativo inteiro**; trocar só uma página; abas **Em andamento**, **Rejeitados** e **Arquivados**; arquivar e desarquivar; arquivamento automático do rejeitado parado; arquivados por tese e mês. \"Recusar\" passou a se chamar **Rejeitar**." },
     { versao: "3.92", data: "27/12/2026", mudou: "Habilitações: o **edital de eliminação** (processo antigo já arquivado) aparece com aviso próprio e no fim da lista, sem se passar por requisitório expedido." },
     { versao: "3.91", data: "26/12/2026", mudou: "Sino: cada aviso tem o [[OK]] (marca como lido sem abrir: risca e escorrega para o lado) e cada grupo o [[OK em todos]]; no celular, deslizar o dedo para o lado no aviso também marca como lido (parte **Ver os avisos do sino**)." },
@@ -987,7 +988,8 @@ window.SAGA_MANUAL = {
             "Em Intimações, clique em [[Andamentos do CNJ]].",
             "Escolha o período (7, 30 ou 90 dias) e, se quiser, **Só os importantes**.",
             "Clique num andamento para abrir a ficha no processo (abre numa aba nova).",
-            "O robô roda de madrugada. O administrador liga ou desliga o robô, testa a ligação e manda **Carregar tudo agora** por esta janela."
+            "O robô roda de madrugada. O administrador liga ou desliga o robô, testa a ligação e manda **Carregar tudo agora** por esta janela.",
+            "**Fora da consulta automática** (administrador): números que o robô separou porque o CNJ mandou uma resposta grande demais ou porque falharam várias vezes. Confira no site do tribunal; para tentar de novo pelo robô, clique em [[Pôr de volta]]."
           ],
           img: "andamentos_janela",
           marcas: ["Robô dos andamentos (administrador).", "Período.", "Só os importantes.", "Andamento: clique para abrir a ficha."]

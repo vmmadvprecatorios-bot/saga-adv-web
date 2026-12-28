@@ -300,6 +300,13 @@
       if(acao==='ligar'||acao==='desligar'){await salvarRobo({p_ativo:acao==='ligar'},acao==='ligar'?'Robô ligado: consulta de madrugada, entre 1h e 6h40.':'Robô diário desligado.');return;}
       if(acao==='todos'){await carregarTudo(b);return;}
       if(acao==='testar'){await testarLigacao(b);return;}
+      if(acao==='voltar-fila'){
+        b.disabled=true;
+        var vf=await A.sb.rpc('datajud_voltar_fila',{p_processo:b.dataset.proc,p_numero:b.dataset.num});
+        if(vf.error){b.disabled=false;aviso((window.sagaErroBanco?window.sagaErroBanco(vf.error):vf.error.message)||'Não consegui pôr de volta.','error');return;}
+        aviso('O número voltou para a consulta automática. Se o CNJ mandar de novo uma resposta grande demais, ele sai sozinho.','success');
+        await robo();return;
+      }
       if(acao==='chave-mostrar'){var c=f.querySelector('.and-robo-chave');recolher(c,!c.hidden);return;}
       if(acao==='freq-salvar'){
         var da=parseInt((f.querySelector('#andDiasAtivos')||{}).value,10),dd=parseInt((f.querySelector('#andDiasDemais')||{}).value,10);
@@ -335,6 +342,9 @@
               +(x.passageiro?' · o robô tenta de novo sozinho na próxima rodada':' · precisa de conferência')+'</li>';}).join('')+'</ul>':'')
         +((d.erros_lista||[]).length?'<details class="and-robo-lista"><summary>Ver os '+d.erros_lista.length+' número(s) com erro, para conferir</summary><table><thead><tr><th>Cliente</th><th>Número</th><th>Motivo</th><th>Tentativas</th><th>Última</th></tr></thead><tbody>'
             +d.erros_lista.map(function(x){return '<tr class="'+(x.repetido?'and-vermelho':'and-amarelo')+'"><td><a href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(x.processo_id)+'&foco=andamentos" data-and-proc="'+e(x.processo_id)+'">'+e(x.cliente||'(sem cliente)')+'</a></td><td>'+e(cnjFmt(x.numero))+'</td><td>'+e(x.erro)+'</td><td>'+(x.tentativas||1)+'</td><td>'+(x.ultima?e(quando(x.ultima)):'')+'</td></tr>';}).join('')
+            +'</tbody></table></details>':'')
+        +((d.fora_fila||[]).length?'<details class="and-robo-lista"><summary>Fora da consulta automática: '+d.fora_fila.length+' número(s), para conferir à mão no tribunal</summary><table><thead><tr><th>Processo</th><th>Número</th><th>Motivo</th><th>Desde</th><th></th></tr></thead><tbody>'
+            +d.fora_fila.map(function(x){return '<tr class="and-amarelo"><td><a href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(x.processo_id)+'&foco=andamentos" data-and-proc="'+e(x.processo_id)+'">'+e((x.codigo?x.codigo+' · ':'')+(x.cliente||'(sem cliente)'))+'</a></td><td>'+e(cnjFmt(x.numero))+'</td><td>'+e(x.motivo||'')+'</td><td>'+(x.desde?e(quando(x.desde)):'')+'</td><td><button type="button" class="btn-secondary" data-and="voltar-fila" data-proc="'+e(x.processo_id)+'" data-num="'+e(x.numero)+'">Pôr de volta</button></td></tr>';}).join('')
             +'</tbody></table></details>':'')
         +'<div class="and-robo-num and-freq">Consulta cada processo: ativos a cada <input id="andDiasAtivos" type="number" min="1" max="90" value="'+(d.dias_ativos||7)+'" aria-label="Dias entre consultas dos processos ativos"> dias · encerrados e sacados a cada <input id="andDiasDemais" type="number" min="1" max="365" value="'+(d.dias_demais||30)+'" aria-label="Dias entre consultas dos encerrados e sacados"> dias <button type="button" class="btn-secondary" data-and="freq-salvar">Salvar</button><br>Intimação nova ligada ao processo: consultado na próxima rodada, com prioridade.</div>'
         +(ult?'<ul class="and-robo-exec"><li>Última rodada ('+e(relativo(ult.inicio))+'): '+e(ult.mensagem||(ult.fim?'terminou':'em andamento...'))+'</li></ul>':'')
