@@ -11,12 +11,12 @@
 // Chave: a PÚBLICA do DataJud, que o CNJ publica na página dele e pode trocar sem aviso. O robô usa a gravada em
 // datajud_config; se não houver, ou se o DataJud recusar, busca de novo na página do CNJ e grava.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { ErroBanco, gravarItens, semRepetidos } from "./gravacao.js";
 
 const API = "https://api-publica.datajud.cnj.jus.br";
 const PAGINA_CHAVE = "https://datajud-wiki.cnj.jus.br/api-publica/acesso";
 // O DataJud pode levar ~40 s por consulta (medido em 10/11/2026). Números por consulta e consultas ao mesmo tempo vêm de
 // datajud_config (por_consulta, paralelas): dá para ajustar sem publicar de novo.
-const POR_GRAVACAO = 10;      // números por chamada à datajud_receber
 const LIMITE_MS = 80_000;     // depois disso não começa consulta nova (a que está em curso termina; a função tem ~150 s)
 const ESPERA_MS = 60_000;     // tempo máximo de espera por uma consulta ao DataJud
 const PAUSA_MS = 2000;        // pausa entre consultas: o DataJud responde 429 (limite) com consultas seguidas (12/11/2026)
@@ -118,6 +118,7 @@ function traduzir(e: unknown): string {
   if (e instanceof ErroChave) {
     return "O DataJud recusou a chave pública (o CNJ pode ter trocado a chave). O robô buscou a nova na página do CNJ e não deu certo: cole a chave em Intimações > Andamentos do CNJ.";
   }
+  if (e instanceof ErroBanco) return e.message; // erro do NOSSO banco: nunca culpar o DataJud
   const m = String((e as Error)?.message || e);
   if (/abort|timed? ?out|timeout/i.test(m)) return "O DataJud demorou demais para responder. O robô tenta de novo na próxima rodada.";
   if (/fetch|network|dns|connect|error sending request/i.test(m)) return "Não consegui falar com o DataJud agora (internet ou o CNJ fora do ar). O robô tenta de novo na próxima rodada.";
@@ -162,7 +163,13 @@ async function consultar(tribunal: string, numeros: string[], chave: string): Pr
   if (r.status === 404) throw new Error(`O DataJud não tem o tribunal ${tribunal.toUpperCase()}.`);
   if (!r.ok) throw new Error(`O DataJud respondeu com erro (${r.status}). O robô tenta de novo na próxima rodada.`);
   const j = await r.json();
-  return (j?.hits?.hits || []).map((h: any) => h?._source).filter(Boolean);
+  const docs = (j?.hits?.hits || []).map((h: any) => h?._source).filter(Boolean);
+  // o CNJ às vezes devolve só um pedaço (tempo esgotado lá dentro): número que faltou NÃO é "não encontrado" (28/12/2026)
+  if (j?.timed_out === true || Number(j?._shards?.failed || 0) > 0) {
+    const vieram = new Set(docs.map((d: any) => String(d?.numeroProcesso || "").replace(/\D/g, "")));
+    if (numeros.some((n) => !vieram.has(n))) throw new Error("O CNJ respondeu pela metade (servidor lento). O robô tenta de novo na próxima rodada.");
+  }
+  return docs;
 }
 async function consultarComChave(tribunal: string, numeros: string[], conf: any): Promise<any[]> {
   const chave = await obterChave(conf);
@@ -176,12 +183,12 @@ async function consultarComChave(tribunal: string, numeros: string[], conf: any)
 }
 
 /* ---------- uma rodada: consulta e grava ---------- */
+// em partes pequenas (gravacao.js, 28/12/2026): número que falha é separado e resposta gigante não vai para o banco
 async function gravar(itens: any[], tot: Record<string, number>) {
-  for (let i = 0; i < itens.length; i += POR_GRAVACAO) {
-    const r = await admin.rpc("datajud_receber", { p: { itens: itens.slice(i, i + POR_GRAVACAO) } });
-    if (r.error) throw new Error("Não consegui gravar os andamentos no SAGA: " + r.error.message);
-    for (const k of Object.keys(tot)) tot[k] += Number((r.data as any)?.[k] || 0);
-  }
+  await gravarItens(itens, tot,
+    (lista: any[]) => admin.rpc("datajud_receber", { p: { itens: lista } }),
+    async () => { try { return !(await admin.from("datajud_config").select("id").eq("id", 1).single()).error; } catch (_) { return false; } },
+    pausa);
 }
 
 async function avisarErroAdmin(msg: string) {
@@ -260,7 +267,7 @@ async function rodada(alvos: any[], conf: any, o: { origem: string; pedidoPor?: 
     if (erroChave) throw erroChave;
   } catch (e) {
     falha = traduzir(e);
-    if (pendentes.length) { try { await gravar(pendentes.splice(0), tot); } catch (_) { /* a falha principal já vai no registro */ } }
+    if (pendentes.length && !(e instanceof ErroBanco)) { try { await gravar(pendentes.splice(0), tot); } catch (_) { /* a falha principal já vai no registro */ } }
   }
   if ((proxima < tarefas.length || limitado) && !falha) parou = true;
   const ok = !falha;
@@ -320,7 +327,8 @@ async function testar(conf: any, numeros?: unknown, lote = false) {
       const item = montarItem({ ...a, tribunal: t }, await consultarComChave(t, [a.numero], conf));
       const ult = [...item.movimentos].sort((x, y) => String(y.data_hora).localeCompare(String(x.data_hora)))[0];
       resultados.push({ numero: a.numero, tribunal: t, encontrado: item.encontrado, graus: item.capas.map((c) => c.grau),
-        classe: item.capas[0]?.classe || null, andamentos: item.movimentos.length,
+        classe: item.capas[0]?.classe || null, andamentos: item.movimentos.length, sem_repetir: semRepetidos(item.movimentos).length,
+        mb: Math.round(JSON.stringify(item.movimentos).length / 1e5) / 10, documentos: item.capas.length,
         ultimo: ult ? { data_hora: ult.data_hora, nome: ult.nome } : null, segundos: Math.round((Date.now() - t0) / 100) / 10 });
     } catch (e) {
       resultados.push({ numero: a.numero, tribunal: t, erro: traduzir(e), segundos: Math.round((Date.now() - t0) / 100) / 10 });
@@ -330,7 +338,7 @@ async function testar(conf: any, numeros?: unknown, lote = false) {
   const ok = resultados.some((r) => !r.erro);
   const mensagem = ok ? "A ligação com o DataJud está funcionando." : (resultados[0]?.erro || "Nenhum número para testar.");
   // o resultado do teste fica no registro das rodadas (sem número de processo nem nome de cliente)
-  const resumo = resultados.map((r) => `${String(r.tribunal || "?").toUpperCase()}: ` + (r.erro ? r.erro : (r.encontrado ? `${r.andamentos} andamento(s)` : "não encontrado")) + ` em ${r.segundos ?? "?"} s`).join("; ");
+  const resumo = resultados.map((r) => `${String(r.tribunal || "?").toUpperCase()}: ` + (r.erro ? r.erro : (r.encontrado ? `${r.andamentos} andamento(s), ${r.sem_repetir} sem repetir, ${r.mb} MB` : "não encontrado")) + ` em ${r.segundos ?? "?"} s`).join("; ");
   await admin.from("datajud_execucoes").insert({ origem: "teste", fim: new Date().toISOString(), ok, consultados: resultados.length,
     encontrados: resultados.filter((r) => r.encontrado).length, erros: resultados.filter((r) => r.erro).length, mensagem: (mensagem + " " + resumo).slice(0, 900) });
   return { ok, chave_origem: conf.chave_origem || null, resultados, mensagem };
