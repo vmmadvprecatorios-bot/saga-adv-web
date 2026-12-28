@@ -1428,3 +1428,11 @@ html body:has(#topbarSaga) :is(.toast-wrap,.sr-toast-wrap,.toast-container,.and-
   /* Agenda: nomes dos dias da semana no mês (eram 9 px) */
   .dia-semana-label{font-size:10.5px}
 }
+
+/* AVATAR COM FOTO SÓ MOSTRA A FOTO (28/12/2026, Dr. Victor: "se tem a imagem, não pode ter as letras por cima da imagem").
+   As iniciais continuam no texto do avatar (para quem não tem foto ou quando a foto falha), mas com foto CARREGADA saem do
+   desenho: letra, preenchimento, halo e fio das LETRAS LEGÍVEIS zerados (o halo branco fixo do Vidro claro desenhava "VM"
+   por cima da foto). Marcas postas pelo saga_ui.js: data-saga-com-foto (bolinhas da equipe pela foto de fundo) e
+   img[data-saga-foto-ok] (foto da barra de cima e do menu da foto). Teste: node ferramentas/teste_avatar_foto.js */
+html body :is([data-saga-com-foto],:has(> img[data-saga-foto-ok])):not(#_a):not(#_b):not(#_c){
+  color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke-width:0!important}
