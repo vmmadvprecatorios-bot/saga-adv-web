@@ -2324,9 +2324,15 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     try{if(url)localStorage.setItem('saga-foto',url);else localStorage.removeItem('saga-foto');}catch(e){}
     var img=av.querySelector('img');
     if(url){
-      if(!img){img=document.createElement('img');img.alt='';img.decoding='async';av.appendChild(img);}
+      if(!img){img=document.createElement('img');img.alt='';img.decoding='async';
+        // carregou: as iniciais saem do desenho (data-saga-foto-ok, regra no saga_tema.css); falhou: tira a imagem e
+        // as iniciais voltam (nunca o ícone de imagem quebrada nem a letra por cima da foto)
+        img.onload=function(){img.setAttribute('data-saga-foto-ok','');};
+        img.onerror=function(){var u=img.getAttribute('src');img.remove();try{if(localStorage.getItem('saga-foto')===u)localStorage.removeItem('saga-foto');}catch(e){}
+          var m=document.getElementById('avatarPopFoto');if(m){var mi=m.querySelector('img');if(mi)mi.remove();}};
+        av.appendChild(img);}
       // só troca o endereço se mudou: reatribuir o mesmo endereço recarrega a imagem e ela pisca
-      if(img.getAttribute('src')!==url)img.src=url;
+      if(img.getAttribute('src')!==url){img.removeAttribute('data-saga-foto-ok');img.src=url;}
     }
     else if(img)img.remove();
   }
@@ -2339,10 +2345,25 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     lista.forEach(function(u){if(u.f){_fotosPorId[u.i]=u.f;_fotosPorNome[normalizarNome(u.n)]=u.f;}});
   }
   try{guardarFotos(JSON.parse(localStorage.getItem('saga-fotos-equipe')||'[]'));}catch(e){}
+  // 28/12/2026 (Dr. Victor: "se tem a imagem, não pode ter as letras por cima da imagem"): avatar COM foto mostra SÓ a
+  // foto. As iniciais ficam no texto (outras partes leem), mas saem do desenho: letra, preenchimento, halo e fio das
+  // LETRAS LEGÍVEIS transparentes/zerados (no Vidro claro o halo branco fixo desenhava "VM" por cima da foto). A foto só
+  // entra depois de CARREGADA; foto que falha continua com as iniciais. Marca: data-saga-com-foto (regra no saga_tema.css).
+  var _fotoEstado={};
+  function fotoPronta(url){
+    if(_fotoEstado[url]==='ok')return true;
+    if(!_fotoEstado[url]){_fotoEstado[url]='carregando';var im=new Image();
+      im.onload=function(){_fotoEstado[url]='ok';agendarFotos();};
+      im.onerror=function(){_fotoEstado[url]='erro';};
+      im.src=url;}
+    return false;
+  }
+  var FOTO_PROPS=['background-image','background-size','background-position','color','-webkit-text-fill-color','text-shadow','-webkit-text-stroke-width'];
   function aplicarFotos(){
     _fotosAgendado=false;
     document.querySelectorAll('[data-saga-usuario],[data-saga-nome]').forEach(function(el){
       var url=_fotosPorId[el.getAttribute('data-saga-usuario')]||_fotosPorNome[normalizarNome(el.getAttribute('data-saga-nome'))]||'';
+      if(url&&!fotoPronta(url))url='';
       if((el.dataset.sagaFoto||'')===url)return;
       el.dataset.sagaFoto=url;
       if(url){
@@ -2350,8 +2371,13 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
         el.style.setProperty('background-size','cover','important');
         el.style.setProperty('background-position','center','important');
         el.style.setProperty('color','transparent','important');
+        el.style.setProperty('-webkit-text-fill-color','transparent','important');
+        el.style.setProperty('text-shadow','none','important');
+        el.style.setProperty('-webkit-text-stroke-width','0','important');
+        el.setAttribute('data-saga-com-foto','');
       }else{
-        ['background-image','background-size','background-position','color'].forEach(function(k){el.style.removeProperty(k);});
+        FOTO_PROPS.forEach(function(k){el.style.removeProperty(k);});
+        el.removeAttribute('data-saga-com-foto');
       }
     });
   }
