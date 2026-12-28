@@ -9,6 +9,9 @@
    - Excluir: só o administrador, com motivo e confirmação; é exclusão LÓGICA (material_excluir) e dá para
      desfazer ("Excluídas" na faixa das pastas; material_restaurar).
    - Envio pela tela: campo "Criativo (aba)": várias imagens no mesmo criativo viram as páginas, na ordem.
+   - REJEITADOS E ARQUIVADOS (bloco 720): três abas na tela de artes: "Em andamento", "Rejeitados" (criativo com
+     todas as páginas rejeitadas) e "Arquivados" (arquivado_em; agrupados por tese e mês, por mês ou por dia).
+     Arquivar não muda a situação da arte: desarquivar devolve o criativo para onde estava.
    Carregado por 1 linha no fim do marketing_campanhas_padrao_metalico.html; usa as funções da própria tela.
    ===================================================================== */
 (function(){
@@ -80,6 +83,23 @@ css.textContent=[
 '.mm-ordem{display:inline-flex;gap:2px}',
 '.mm-ordem button{width:24px;height:24px;border-radius:12px;font-size:11px;color:var(--muted)}',
 '.mm-pg{font-size:10px;font-weight:700;color:var(--muted);min-width:18px;text-align:center}',
+'.mk-estados{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}',
+'.mk-estados .seg button .n{font-size:10.5px;color:var(--muted);margin-left:2px}',
+'.mk-estados .sep{flex:1 1 auto}',
+'.mk-estados .info{font-size:11px;color:var(--muted)}',
+'.mkc-arq{position:absolute;right:8px;top:8px;z-index:2;height:26px;padding:0 10px;border-radius:13px;font-size:11px;background:color-mix(in srgb,var(--panel-solid) 88%,transparent);border:1px solid var(--border);color:var(--text)}',
+'.mkc-marca{position:absolute;right:8px;top:8px;z-index:2;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:color-mix(in srgb,var(--panel-solid) 88%,transparent);border:1px solid var(--border)}',
+'.mkc-marca input{margin:0}',
+'.mkc-card.escolhido{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}',
+'.mka-grupo{margin:0 0 18px}',
+'.mka-grupo>h3{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600;margin:6px 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}',
+'.mka-grupo>h3 small{font-family:inherit;font-size:11px;color:var(--muted);font-weight:500}',
+'.mka-sub{margin:0 0 12px}',
+'.mka-sub>h4{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:4px 0 8px}',
+'.mka-semtese{font-size:11.5px;color:var(--muted);margin:-2px 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+'.mkc-card .acoes-arq{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
+'.mkc-card .quando{font-size:10.5px;color:var(--muted)}',
+'@media(max-width:760px),(pointer:coarse) and (max-height:500px){.mkc-arq,.mkc-marca{height:40px;min-width:40px}}',
 '@media(max-width:760px),(pointer:coarse) and (max-height:500px){.mkx-seta{width:40px;height:40px}.mkx-pag{width:56px;height:70px}.mkx-abas button{height:40px;padding:0 14px}.mm-ordem button{width:40px;height:40px}}'
 ].join('\n');
 document.head.appendChild(css);
@@ -131,9 +151,26 @@ renderTudo=function(){
   var todos=state.materiais||[];
   state.excluidas=todos.filter(function(m){return m.excluido_logico===true;});
   state.materiais=todos.filter(function(m){return m.excluido_logico!==true;});
+  calcularEstados();
   if(state.pasta&&state.pasta.tipo==='excluidas'&&!state.excluidas.length)state.pasta={tipo:'tudo'};
   renderTudoOrig();
 };
+
+/* ---------- Em andamento · Rejeitados · Arquivados ---------- */
+if(!state.estadoArt)state.estadoArt='andamento';
+state.escolher=false;state.escolhidos={};
+function calcularEstados(){
+  var est={},ativas=[];
+  state.materiais.forEach(function(m){if(m.arquivado_em)est[m.id]='arquivados';else ativas.push(m);});
+  campanhasDe(ativas).forEach(function(g){criativosDe(g.artes).forEach(function(c){
+    var rej=c.paginas.every(function(p){return p.status_fluxo==='reprovado';});
+    c.paginas.forEach(function(p){est[p.id]=rej?'rejeitados':'andamento';});
+  });});
+  state.estadoArtes=est;
+}
+function estadoDe(m){return (state.estadoArtes&&state.estadoArtes[m.id])||'andamento';}
+var bateBuscaOrig=bateBusca;
+bateBusca=function(m){if(bateBuscaOrig(m))return true;var b=state.busca.trim().toLowerCase();return !!b&&!!m.aba&&m.aba.toLowerCase().indexOf(b)!==-1;};
 
 /* ---------- visão "Por campanha" (padrão) ---------- */
 (function(){var v=lerGuardado('saga-mkt-visao');if(v==='campanhas'||!v||(v==='quadros'&&!lerGuardado('saga-mkt-visao-v2'))){state.visaoArt='campanhas';}guardar('saga-mkt-visao-v2','1');})();
@@ -170,8 +207,16 @@ function cartaoCampanha(g){
   if(nAj)chips.push('<span class="mkc-chip" style="--c:#f97316">'+nAj+' com ajuste</span>');
   if(nAp)chips.push('<span class="mkc-chip" style="--c:#2fae7a">'+nAp+' aprovada'+(nAp===1?'':'s')+'</span>');
   if(nNov)chips.push('<span class="mkc-chip" style="--c:#4b8af5" title="Comentários desde a última vez que você abriu esta campanha">'+BALAO+nNov+' comentário'+(nNov===1?' novo':'s novos')+'</span>');
-  return '<article class="mkc-card" data-mk-camp="'+esc(g.chave)+'" tabindex="0" role="button" aria-label="'+esc(nome+': '+artes.length+' artes'+(nRev?', '+nRev+' esperando análise':''))+'">'
-    +'<div style="position:relative">'+capaHtml(artes)+(selo?'<span class="mkc-selo" style="--c:'+selo[1]+'">'+esc(selo[0])+'</span>':'')+'</div>'
+  var nRej=artes.filter(function(m){return m.status_fluxo==='reprovado';}).length;
+  if(nRej&&state.estadoArt!=='rejeitados')chips.push('<span class="mkc-chip" style="--c:#e5484d">'+nRej+' rejeitada'+(nRej===1?'':'s')+'</span>');
+  if(state.estadoArt==='rejeitados')selo=['Rejeitado','#e5484d'];
+  var arqIds=idsArquivaveis(artes),canto='';
+  if(arqIds.length&&ehAprovador()){
+    canto=state.escolher?'<label class="mkc-marca" title="Escolher para arquivar"><input type="checkbox" data-mk-escolher="'+esc(g.chave)+'"'+(state.escolhidos[g.chave]?' checked':'')+' aria-label="'+esc('Escolher '+nome+' para arquivar')+'"></label>'
+      :'<button class="mkc-arq" type="button" data-mk-arqcamp="'+esc(g.chave)+'" title="'+esc('Arquivar os criativos rejeitados ou publicados desta campanha ('+arqIds.length+' página'+(arqIds.length===1?'':'s')+')')+'">Arquivar</button>';
+  }
+  return '<article class="mkc-card'+(state.escolher&&state.escolhidos[g.chave]?' escolhido':'')+'" data-mk-camp="'+esc(g.chave)+'" tabindex="0" role="button" aria-label="'+esc(nome+': '+artes.length+' artes'+(nRev?', '+nRev+' esperando análise':''))+'">'
+    +'<div style="position:relative">'+capaHtml(artes)+(selo?'<span class="mkc-selo" style="--c:'+selo[1]+'">'+esc(selo[0])+'</span>':'')+canto+'</div>'
     +'<div class="mkc-corpo"><div class="mkc-nome">'+esc(nome)+'</div>'
     +'<div class="mkc-sub">'+(t?'<span class="bolinha" style="--c:'+esc(t.cor||'#c9a84c')+'"></span><span>'+esc(t.nome)+'</span>':'<span>'+(c?'Sem pasta':'Artes que ainda não estão em campanha')+'</span>')+(s?'<span>·</span><span>'+esc(s.nome)+'</span>':'')+'</div>'
     +'<div class="mkc-num"><b>'+artes.length+'</b> arte'+(artes.length===1?'':'s')+' · <b>'+cri.length+'</b> criativo'+(cri.length===1?'':'s')+'</div>'
@@ -188,7 +233,13 @@ function cartaoExcluida(m){
 }
 
 var materiaisDaPastaOrig=materiaisDaPasta;
-materiaisDaPasta=function(p){p=p||state.pasta;if(p.tipo==='excluidas')return state.excluidas||[];return materiaisDaPastaOrig(p);};
+materiaisDaPasta=function(p){p=p||state.pasta;if(p.tipo==='excluidas')return state.excluidas||[];return materiaisDaPastaOrig(p).filter(function(m){return estadoDe(m)===state.estadoArt;});};
+function contarEstados(){
+  var n={andamento:0,rejeitados:0,arquivados:0},est=state.estadoArt;
+  // conta CRIATIVOS (cada aba de um cartão), não páginas
+  ['andamento','rejeitados','arquivados'].forEach(function(k){state.estadoArt=k;n[k]=campanhasDe(materiaisDaPasta().filter(bateBusca)).reduce(function(s,g){return s+criativosDe(g.artes).length;},0);});
+  state.estadoArt=est;return n;
+}
 var renderCabOrig=renderCab;
 renderCab=function(){
   if(state.pasta.tipo!=='excluidas')return renderCabOrig();
@@ -207,13 +258,15 @@ var renderArtesOrig=renderArtes;
 renderArtes=async function(){
   if(!state.pode.verMateriais)return renderArtesOrig();
   var excl=state.pasta.tipo==='excluidas';
+  renderEstados(excl);
+  if(!excl&&state.estadoArt==='arquivados')return renderArquivados();
   if(state.visaoArt!=='campanhas'&&!excl)return renderArtesOrig();
   var tk=++state.tkArtes;
   renderCab();
   var base=materiaisDaPasta().filter(bateBusca);
   renderBarraArtes(base);
   var g=document.getElementById('gradeArtes');
-  if(!base.length){g.innerHTML=excl?'<div class="panel vazio">Nenhuma arte excluída.</div>':vazioArtes();return;}
+  if(!base.length){g.innerHTML=excl?'<div class="panel vazio">Nenhuma arte excluída.</div>':state.estadoArt==='rejeitados'?'<div class="panel vazio">Nenhum criativo rejeitado'+(state.busca.trim()?' com essa busca':'')+'. Quando um criativo inteiro é rejeitado, ele sai de "Em andamento" e vem para cá.</div>':vazioArtes();return;}
   var lista=excl||state.filtroSit==='todos'?base:base.filter(function(m){return m.status_fluxo===state.filtroSit;});
   var grupos=excl?null:campanhasDe(lista);
   // a capa e a contagem usam a campanha inteira (dentro da pasta), não só as da situação escolhida
@@ -227,7 +280,7 @@ renderArtes=async function(){
 };
 
 function abrirCampanhaArtes(k){
-  var artes=state.materiais.filter(function(m){return chaveCamp(m)===k;});
+  var artes=state.materiais.filter(function(m){return chaveCamp(m)===k&&estadoDe(m)===state.estadoArt;});
   if(!artes.length)return;
   // abre no 1º criativo; se houver algo esperando análise, na 1ª página que espera
   var cri=criativosDe(artes),alvo=null;
@@ -237,9 +290,16 @@ function abrirCampanhaArtes(k){
 var grade=document.getElementById('gradeArtes');
 grade.addEventListener('click',function(e){
   var r=e.target.closest('[data-mk-restaurar]');if(r){e.stopPropagation();restaurar([r.dataset.mkRestaurar]);return;}
-  var c=e.target.closest('[data-mk-camp]');if(c)abrirCampanhaArtes(c.dataset.mkCamp);
+  var ac=e.target.closest('[data-mk-arqcamp]');if(ac){e.stopPropagation();arquivarCampanhas([ac.dataset.mkArqcamp]);return;}
+  var de=e.target.closest('[data-mk-desarq]');if(de){e.stopPropagation();var dd=de.dataset.mkDesarq.split(',');desarquivarIds(dd,'o criativo',false);return;}
+  var te=e.target.closest('[data-mk-tema]');if(te){e.stopPropagation();abrirCampanha(te.dataset.mkTema);return;}
+  var ab=e.target.closest('[data-mk-abrir]');if(ab){abrirMaterial(ab.dataset.mkAbrir);return;}
+  var mc=e.target.closest('.mkc-marca');if(mc){e.stopPropagation();var cb=mc.querySelector('input');if(e.target!==cb)cb.checked=!cb.checked;state.escolhidos[cb.dataset.mkEscolher]=cb.checked;var card=mc.closest('.mkc-card');if(card)card.classList.toggle('escolhido',cb.checked);renderEstados(false);return;}
+  var c=e.target.closest('[data-mk-camp]');if(!c)return;
+  if(state.escolher){var cx=c.querySelector('[data-mk-escolher]');if(cx){cx.checked=!cx.checked;state.escolhidos[cx.dataset.mkEscolher]=cx.checked;c.classList.toggle('escolhido',cx.checked);renderEstados(false);}return;}
+  abrirCampanhaArtes(c.dataset.mkCamp);
 });
-grade.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var c=e.target.closest('.mkc-card[data-mk-camp]');if(c){e.preventDefault();abrirCampanhaArtes(c.dataset.mkCamp);}}});
+grade.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){if(e.target.closest('button,input,label'))return;var c=e.target.closest('.mkc-card[data-mk-camp]');if(c){e.preventDefault();if(state.escolher)return;abrirCampanhaArtes(c.dataset.mkCamp);return;}var a=e.target.closest('.mkc-card[data-mk-abrir]');if(a){e.preventDefault();abrirMaterial(a.dataset.mkAbrir);}}});
 
 /* ---------- janela: abas dos criativos, páginas e setas ---------- */
 var corpo=document.querySelector('#modalVerMaterial .modal-body');
@@ -254,9 +314,9 @@ var ctx={camp:null,cri:[],atual:null,pagina:-1};
 
 function contexto(id){
   var m=state.materiais.find(function(x){return x.id===id;});if(!m)return null;
-  var k=chaveCamp(m),artes=state.materiais.filter(function(x){return chaveCamp(x)===k;}),cri=criativosDe(artes);
+  var k=chaveCamp(m),e=estadoDe(m),artes=state.materiais.filter(function(x){return chaveCamp(x)===k&&estadoDe(x)===e;}),cri=criativosDe(artes);
   var ci=cri.findIndex(function(c){return c.paginas.some(function(p){return p.id===id;});});
-  return {m:m,camp:k,cri:cri,ci:ci,pi:ci<0?-1:cri[ci].paginas.findIndex(function(p){return p.id===id;})};
+  return {m:m,camp:k,estado:e,cri:cri,ci:ci,pi:ci<0?-1:cri[ci].paginas.findIndex(function(p){return p.id===id;})};
 }
 async function renderContexto(id){
   var x=contexto(id);if(!x){topo.hidden=true;return;}
@@ -275,15 +335,17 @@ async function renderContexto(id){
   ab.hidden=x.cri.length<2&&pags.length<2;
   // ações do criativo
   var ap=ehAprovador(),acs=[];
-  if(ap&&pags.length>1){
+  if(ap&&pags.length>1&&x.estado!=='arquivados'){
     var temRev=pags.some(function(p){return ['em_revisao','ajuste','reprovado','rascunho'].indexOf(p.status_fluxo)>=0;});
     if(temRev)acs.push('<button class="btn-primary btn-sm" type="button" data-mkx-dec="aprovado">Aprovar o criativo inteiro</button>');
     if(pags.some(function(p){return ['em_revisao','aprovado','rascunho'].indexOf(p.status_fluxo)>=0;}))acs.push('<button class="btn-secondary btn-sm" type="button" data-mkx-dec="ajuste">Pedir ajuste no criativo</button>');
-    if(pags.some(function(p){return ['em_revisao','ajuste','aprovado','rascunho'].indexOf(p.status_fluxo)>=0;}))acs.push('<button class="btn-danger btn-sm" type="button" data-mkx-dec="reprovado">Recusar o criativo</button>');
+    if(pags.some(function(p){return ['em_revisao','ajuste','aprovado','rascunho'].indexOf(p.status_fluxo)>=0;}))acs.push('<button class="btn-danger btn-sm" type="button" data-mkx-dec="reprovado">Rejeitar o criativo</button>');
     if(pags.some(function(p){return p.status_fluxo==='aprovado';}))acs.push('<button class="btn-secondary btn-sm" type="button" data-mkx-dec="publicado">Marcar o criativo publicado</button>');
   }
   var podeRen=ap||pags.every(function(p){return souDono(p);});
   var extras=[];
+  if(ap&&x.estado==='arquivados')extras.push('<button class="btn-primary btn-sm" type="button" data-mkx="desarquivar">Desarquivar o criativo</button>');
+  else if(ap&&pags.every(function(p){return p.status_fluxo==='reprovado'||p.status_fluxo==='publicado';}))extras.push('<button class="btn-secondary btn-sm" type="button" data-mkx="arquivar">Arquivar o criativo</button>');
   if(podeRen)extras.push('<button class="btn-secondary btn-sm" type="button" data-mkx="renomear">Renomear a aba</button>');
   if(podeApagar())extras.push('<button class="btn-danger btn-sm" type="button" data-mkx="excluir-criativo">Excluir o criativo</button>');
   var resumo=pags.length>1?pags.filter(function(p){return p.status_fluxo==='aprovado'||p.status_fluxo==='publicado';}).length+' de '+pags.length+' aprovadas':'';
@@ -332,12 +394,14 @@ document.getElementById('mkxCri').addEventListener('click',function(e){
   var d=e.target.closest('[data-mkx-dec]');if(d){decidirCriativo(d.dataset.mkxDec,d);return;}
   var b=e.target.closest('[data-mkx]');if(!b)return;
   if(b.dataset.mkx==='renomear')renomearAba();else if(b.dataset.mkx==='excluir-criativo')excluir('criativo');
+  else if(b.dataset.mkx==='arquivar')arquivarIds(ctx.cri[ctx.ci].paginas.map(function(p){return p.id;}),'o criativo "'+ctx.cri[ctx.ci].nome+'"',true);
+  else if(b.dataset.mkx==='desarquivar')desarquivarIds(ctx.cri[ctx.ci].paginas.map(function(p){return p.id;}),'o criativo "'+ctx.cri[ctx.ci].nome+'"',true);
 });
 
 async function decidirCriativo(acao,btn){
   var pags=ctx.cri[ctx.ci].paginas,ids=pags.map(function(p){return p.id;}),txt=document.getElementById('mvTexto').value.trim();
   if((acao==='ajuste'||acao==='reprovado')&&!txt){showToast('Escreva no comentário (embaixo, à direita) o que precisa mudar no criativo.','error');var ta=document.getElementById('mvTexto');ta.focus();return;}
-  var nomes={aprovado:['Aprovar o criativo inteiro','Aprovar'],ajuste:['Pedir ajuste no criativo inteiro','Pedir ajuste'],reprovado:['Recusar o criativo inteiro','Recusar'],publicado:['Marcar o criativo como publicado','Marcar publicado']}[acao];
+  var nomes={aprovado:['Aprovar o criativo inteiro','Aprovar'],ajuste:['Pedir ajuste no criativo inteiro','Pedir ajuste'],reprovado:['Rejeitar o criativo inteiro','Rejeitar'],publicado:['Marcar o criativo como publicado','Marcar publicado']}[acao];
   if(!(await sagaConfirmar(nomes[0],'Vale para as '+ids.length+' páginas de "'+ctx.cri[ctx.ci].nome+'". As que já estão nessa situação, ou que não podem ir para ela, ficam como estão. Quem enviou recebe um aviso só.'+(txt?' O comentário vai para cada página.':''),nomes[1],acao==='reprovado')))return;
   btn.disabled=true;
   var r=await _sb.rpc('material_decidir_varios',{p_ids:ids,p_acao:acao,p_texto:txt||null});
@@ -350,7 +414,8 @@ async function decidirCriativo(acao,btn){
   btn.disabled=false;
   if(r.error){showToast('Não foi possível decidir o criativo. Tente de novo. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
   var d=r.data||{},np=(d.pulados||[]).length;
-  showToast(esc((d.feitos||0)+' página'+(d.feitos===1?'':'s')+' decidida'+(d.feitos===1?'':'s')+(np?'; '+np+' ficou'+(np===1?'':'ram')+' como estava'+(np===1?'':'m'):'')+'.'),d.feitos?'success':'warning');
+  var mudou=acao==='reprovado'&&d.feitos?' O criativo foi para "Rejeitados".':'';
+  showToast(esc((d.feitos||0)+' página'+(d.feitos===1?'':'s')+' decidida'+(d.feitos===1?'':'s')+(np?'; '+np+' ficou'+(np===1?'':'ram')+' como estava'+(np===1?'':'m'):'')+'.'+mudou),d.feitos?'success':'warning');
   document.getElementById('mvTexto').value='';state.pino=null;state.marcando=false;
   await carregarTudo();await abrirMaterial(state.matAberto);
 }
@@ -466,6 +531,143 @@ enviarMateriais=async function(){
   else showToast(ok+(ok===1?' item enviado':' itens enviados')+' e '+falhas+(falhas===1?' item com erro.':' itens com erro.')+' Veja o motivo na lista e tente de novo nos itens com erro.','error');
 };
 var mmh=document.querySelector('#modalMaterial .modal-head p');if(mmh)mmh.textContent='Cada arquivo ou link vira uma página com aprovação e comentários próprios; com "Criativo (aba)", entram juntos na aba do cartão da campanha.';
+
+
+/* ---------- abas Em andamento · Rejeitados · Arquivados, arquivar e desarquivar ---------- */
+var estBox=document.createElement('div');estBox.className='mk-estados';estBox.id='mkEstados';
+var cab=document.getElementById('mkCab');cab.parentNode.insertBefore(estBox,cab.nextSibling);
+var NOMES_EST={andamento:'Em andamento',rejeitados:'Rejeitados',arquivados:'Arquivados'};
+function idsArquivaveis(artes){
+  var ids=[];criativosDe(artes).forEach(function(c){if(c.paginas.every(function(p){return !p.arquivado_em&&(p.status_fluxo==='reprovado'||p.status_fluxo==='publicado');}))c.paginas.forEach(function(p){ids.push(p.id);});});
+  return ids;
+}
+function renderEstados(excl){
+  if(excl){estBox.hidden=true;return;}
+  estBox.hidden=false;
+  var n=contarEstados(),ap=ehAprovador();
+  var nEsc=Object.keys(state.escolhidos).filter(function(k){return state.escolhidos[k];}).length;
+  var html='<div class="seg" data-saga-seg role="tablist" aria-label="Situação dos criativos">'+['andamento','rejeitados','arquivados'].map(function(k){
+    return '<button type="button" role="tab" data-mk-estado="'+k+'" aria-selected="'+(k===state.estadoArt)+'"'+(k===state.estadoArt?' class="active"':'')+' title="'+n[k]+' criativo'+(n[k]===1?'':'s')+'">'+NOMES_EST[k]+'<span class="n">'+n[k]+'</span></button>';}).join('')+'</div><span class="sep"></span>';
+  if(state.estadoArt==='arquivados'){
+    html+='<div class="seg" data-saga-seg aria-label="Agrupar os arquivados">'+[['tese','Por tese'],['mes','Por mês'],['dia','Por dia']].map(function(o){return '<button type="button" data-mk-agrupar="'+o[0]+'"'+(o[0]===agrupar()?' class="active"':'')+'>'+o[1]+'</button>';}).join('')+'</div>';
+    if(podeApagar()&&state.arqConfig)html+='<span class="info">Arquivamento automático: '+(state.arqConfig.ativo?'rejeitados parados há mais de '+state.arqConfig.dias+' dias':'desligado')+'</span><button class="btn-secondary btn-sm" type="button" data-mk-arqconfig>Mudar</button>';
+  }else if(ap&&state.visaoArt==='campanhas'){
+    if(state.escolher)html+='<span class="info">'+nEsc+' campanha'+(nEsc===1?'':'s')+' escolhida'+(nEsc===1?'':'s')+'</span><button class="btn-primary btn-sm" type="button" data-mk-arqesc'+(nEsc?'':' disabled')+'>Arquivar as escolhidas</button><button class="btn-secondary btn-sm" type="button" data-mk-escolher-sair>Cancelar</button>';
+    else html+='<button class="btn-secondary btn-sm" type="button" data-mk-escolher-entrar title="Escolher várias campanhas e arquivar de uma vez os criativos rejeitados ou publicados">Escolher várias para arquivar</button>';
+  }
+  estBox.innerHTML=html;
+}
+estBox.addEventListener('click',async function(e){
+  var b=e.target.closest('[data-mk-estado]');
+  if(b){if(b.dataset.mkEstado===state.estadoArt)return;state.estadoArt=b.dataset.mkEstado;state.escolher=false;state.escolhidos={};
+    if(state.estadoArt==='arquivados'&&!state.arqConfig)await lerConfigArquivo();renderPastas();renderArtes();if(typeof renderGraficosMarketing==='function')renderGraficosMarketing();return;}
+  var a=e.target.closest('[data-mk-agrupar]');if(a){guardar('saga-mkt-arq-agrupar',a.dataset.mkAgrupar);renderArtes();return;}
+  if(e.target.closest('[data-mk-escolher-entrar]')){state.escolher=true;state.escolhidos={};renderArtes();return;}
+  if(e.target.closest('[data-mk-escolher-sair]')){state.escolher=false;state.escolhidos={};renderArtes();return;}
+  if(e.target.closest('[data-mk-arqesc]')){arquivarCampanhas(Object.keys(state.escolhidos).filter(function(k){return state.escolhidos[k];}));return;}
+  if(e.target.closest('[data-mk-arqconfig]'))mudarConfigArquivo();
+});
+function agrupar(){var v=lerGuardado('saga-mkt-arq-agrupar');return v==='mes'||v==='dia'?v:'tese';}
+async function lerConfigArquivo(){try{var r=await _sb.rpc('mkt_arquivo_config');if(!r.error)state.arqConfig=r.data;}catch(e){}}
+async function mudarConfigArquivo(){
+  var c=state.arqConfig||{ativo:true,dias:30};
+  var v=await sagaPerguntar('Arquivamento automático','Os criativos REJEITADOS que ficam parados vão sozinhos para "Arquivados" depois deste prazo. Nunca arquiva o que espera análise, está em ajuste ou aprovado. Deixe em branco para desligar.',{rotulo:'Dias parado (1 a 365)',valor:c.ativo?String(c.dias):'',botao:'Salvar'});
+  if(v==null)return;v=String(v).replace(/\D/g,'');
+  var ativo=!!v,dias=v?Number(v):c.dias||30;
+  if(ativo&&(dias<1||dias>365)){showToast('O prazo vai de 1 a 365 dias.','error');return;}
+  var r=await _sb.rpc('mkt_arquivo_config_salvar',{p_ativo:ativo,p_dias:dias});
+  if(r.error){showToast('Não foi possível salvar. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
+  state.arqConfig=r.data;showToast(ativo?'Arquivamento automático: rejeitados parados há mais de '+dias+' dias.':'Arquivamento automático desligado.','success');renderEstados(false);
+}
+async function arquivarIds(ids,oque,naJanela){
+  if(!ids.length){showToast('Nada a arquivar: só criativo rejeitado ou publicado vai para "Arquivados".','warning');return;}
+  if(!(await sagaConfirmar('Arquivar','Arquivar '+oque+' ('+ids.length+' página'+(ids.length===1?'':'s')+')? Sai das abas de trabalho e vai para "Arquivados". Nada é apagado: imagens, versões, comentários e decisões ficam guardados, e "Desarquivar" devolve tudo para a situação em que estava.','Arquivar',false)))return;
+  var r=await _sb.rpc('material_arquivar',{p_ids:ids,p_motivo:null});
+  if(r.error){showToast('Não foi possível arquivar. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
+  var d=r.data||{},np=(d.puladas||[]).length;
+  showToast(esc((d.arquivadas||0)+' página'+(d.arquivadas===1?' arquivada':'s arquivadas')+(np?'; '+np+' ficou'+(np===1?'':'ram')+' como estava'+(np===1?'':'m')+' (só rejeitada ou publicada é arquivada)':'')+'.')+' <button class="lnk" type="button" data-mk-desarq-toast="'+esc(ids.join(','))+'">Desfazer</button>',d.arquivadas?'success':'warning');
+  state.escolher=false;state.escolhidos={};
+  await carregarTudo();
+  if(naJanela){var outra=null;if(ctx&&ctx.cri)ctx.cri.some(function(c){var p=c.paginas.find(function(z){return ids.indexOf(z.id)<0;});if(p){outra=p;return true;}return false;});
+    if(outra)await abrirMaterial(outra.id);else fecharModal('modalVerMaterial');}
+}
+async function desarquivarIds(ids,oque,naJanela){
+  var r=await _sb.rpc('material_desarquivar',{p_ids:ids});
+  if(r.error){showToast('Não foi possível desarquivar. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
+  var n=(r.data&&r.data.desarquivadas)||0;
+  showToast(esc(n+' página'+(n===1?' desarquivada':'s desarquivadas')+': voltou'+(n===1?'':'aram')+' para a situação em que estava'+(n===1?'':'m')+'.'),'success');
+  await carregarTudo();
+  if(naJanela&&ids[0])await abrirMaterial(ids[0]);
+}
+async function arquivarCampanhas(chaves){
+  var ids=[],nomes=[];
+  chaves.forEach(function(k){var artes=state.materiais.filter(function(m){return chaveCamp(m)===k&&estadoDe(m)===state.estadoArt;});var i=idsArquivaveis(artes);if(i.length){ids=ids.concat(i);var c=k==='sem'?null:campDe(k);nomes.push(c?c.nome:'Sem campanha');}});
+  await arquivarIds(ids,nomes.length===1?'os criativos rejeitados ou publicados de "'+nomes[0]+'"':'os criativos rejeitados ou publicados de '+nomes.length+' campanhas',false);
+}
+document.getElementById('toastWrap').addEventListener('click',function(e){var b=e.target.closest('[data-mk-desarq-toast]');if(!b)return;b.disabled=true;desarquivarIds(b.dataset.mkDesarqToast.split(','),'',false);});
+
+/* aba Arquivados: um cartão por criativo, agrupados por tese (e mês), por mês ou por dia */
+function teseDaArte(m){var c=campDe(m.campanha_id),t=temaDe(c?c.tema_id:m.tema_id);return t&&t.tese_id?teseDe(t.tese_id):null;}
+function diaMaceio(ts){var d=new Date(ts);var p=d.toLocaleDateString('en-CA',{timeZone:'America/Maceio'});return p;}
+function cartaoArquivado(it){
+  var c=it.camp,pags=it.cri.paginas,p0=pags[0],f=FLUXO[p0.status_fluxo]||FLUXO.rascunho,auto=pags.some(function(p){return p.arquivado_auto;});
+  var mista=pags.some(function(p){return p.status_fluxo!==p0.status_fluxo;});
+  return '<article class="mkc-card" data-mk-abrir="'+esc(p0.id)+'" tabindex="0" role="button" aria-label="'+esc((c?c.nome:'Sem campanha')+', '+it.cri.nome+', arquivado')+'">'
+    +'<div style="position:relative">'+capaHtml(pags)+'<span class="mkc-selo" style="--c:'+(mista?'#8a94a8':f.cor)+'">'+esc(mista?'Situações diferentes':f.nome)+'</span></div>'
+    +'<div class="mkc-corpo"><div class="mkc-nome">'+esc(c?c.nome:'Sem campanha')+'</div>'
+    +'<div class="mkc-sub"><span>'+esc(it.cri.nome)+' · '+pags.length+' página'+(pags.length===1?'':'s')+'</span></div>'
+    +'<div class="quando">Arquivado em '+esc(dataHoraBR(it.quando))+(auto?' (automático)':'')+'</div>'
+    +(ehAprovador()?'<div class="acoes-arq"><button class="btn-secondary btn-sm" type="button" data-mk-desarq="'+esc(pags.map(function(p){return p.id;}).join(','))+'">Desarquivar</button></div>':'')
+    +'</div></article>';
+}
+async function renderArquivados(){
+  var tk=++state.tkArtes;
+  renderCab();
+  var base=materiaisDaPasta().filter(bateBusca);
+  var bar=document.querySelector('#aba-artes .mk-barra');if(bar)bar.hidden=true;
+  var g=document.getElementById('gradeArtes');
+  if(!base.length){g.innerHTML='<div class="panel vazio">'+(state.busca.trim()?'Nenhum arquivado com essa busca.':'Nada arquivado ainda. Arquive um criativo rejeitado ou publicado pelo botão "Arquivar" (no cartão ou dentro dele).')+'</div>';return;}
+  var itens=[];
+  campanhasDe(base).forEach(function(gr){criativosDe(gr.artes).forEach(function(cr){
+    var q=cr.paginas.reduce(function(s,p){return p.arquivado_em>s?p.arquivado_em:s;},'');
+    itens.push({camp:gr.camp,chave:gr.chave,cri:cr,quando:q,tese:teseDaArte(cr.paginas[0])});
+  });});
+  itens.sort(function(a,b){return a.quando<b.quando?1:a.quando>b.quando?-1:0;});
+  var cam=[];itens.forEach(function(it){it.cri.paginas.slice(0,3).forEach(function(m){if(m.caminho_storage&&/imagem|video/.test(tipoArquivo(m)))cam.push(m.caminho_storage);});});
+  await garantirUrls(cam);
+  if(tk!==state.tkArtes)return;
+  var modo=agrupar();
+  function porChave(lista,fk){var o={},ord=[];lista.forEach(function(it){var k=fk(it);if(!o[k]){o[k]=[];ord.push(k);}o[k].push(it);});return ord.map(function(k){return {k:k,itens:o[k]};});}
+  function mesDe(it){return diaMaceio(it.quando).slice(0,7);}
+  function grade(lista){return '<div class="mq-grade '+state.tamArt+'">'+lista.map(cartaoArquivado).join('')+'</div>';}
+  var html='';
+  if(modo==='tese'){
+    var gs=porChave(itens,function(it){return it.tese?it.tese.id:'_sem';});
+    gs.sort(function(a,b){if(a.k==='_sem')return 1;if(b.k==='_sem')return -1;var na=a.itens[0].tese.nome,nb=b.itens[0].tese.nome;return na.localeCompare(nb,'pt-BR');});
+    html=gs.map(function(gr){
+      var nome=gr.k==='_sem'?'Sem tese':gr.itens[0].tese.nome,semT='';
+      if(gr.k==='_sem'){var cs={};gr.itens.forEach(function(it){if(it.camp)cs[it.camp.id]=it.camp;});var l=Object.keys(cs).map(function(id){return cs[id];});
+        semT='<div class="mka-semtese">A tese vem do tema da campanha.'+(l.length?' Escolher o tema:':'')+l.map(function(c){return '<button class="btn-secondary btn-sm" type="button" data-mk-tema="'+esc(c.id)+'">'+esc(c.nome)+'</button>';}).join('')+'</div>';}
+      return '<section class="mka-grupo"><h3>'+esc(nome)+' <small>'+gr.itens.length+' criativo'+(gr.itens.length===1?'':'s')+'</small></h3>'+semT
+        +porChave(gr.itens,mesDe).map(function(sm){return '<div class="mka-sub"><h4>Arquivados em '+esc(nomeMes(sm.k,true))+'</h4>'+grade(sm.itens)+'</div>';}).join('')+'</section>';
+    }).join('');
+  }else{
+    var fk=modo==='mes'?mesDe:function(it){return diaMaceio(it.quando);};
+    html=porChave(itens,fk).map(function(gr){var t=modo==='mes'?'Arquivados em '+nomeMes(gr.k,true):'Arquivados em '+dataBR(gr.k);
+      return '<section class="mka-grupo"><h3>'+esc(t)+' <small>'+gr.itens.length+' criativo'+(gr.itens.length===1?'':'s')+'</small></h3>'+grade(gr.itens)+'</section>';}).join('');
+  }
+  g.innerHTML=html;
+  ligarFallbackImgs(g);
+}
+var renderCabOrig2=renderCab;
+renderCab=function(){
+  renderCabOrig2();
+  var bar=document.querySelector('#aba-artes .mk-barra');if(bar&&state.estadoArt!=='arquivados')bar.hidden=false;
+  if(state.pasta.tipo==='excluidas')return;
+  var h=document.querySelector('#mkCab h2');
+  if(h&&state.estadoArt==='rejeitados')h.insertAdjacentText('beforeend',' · rejeitados');
+  else if(h&&state.estadoArt==='arquivados')h.insertAdjacentText('beforeend',' · arquivados');
+};
 
 window.SagaMktCriativos={criativosDe:criativosDe,campanhasDe:campanhasDe,contexto:contexto};
 })();

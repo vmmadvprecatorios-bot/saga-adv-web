@@ -29,7 +29,8 @@ const agora = Date.now(), iso = t => new Date(t).toISOString();
 const CAMP = 'c0000000-0000-4000-8000-000000000001', CAMP2 = 'c0000000-0000-4000-8000-000000000002', CARR = 'a0000000-0000-4000-8000-000000000001';
 const CAMPANHAS = [{ id: CAMP, nome: '28,86% - Janeiro_2027 (teste)', status: 'em_andamento', tema_id: 't1', criado_em: iso(agora - 9e6) },
   { id: CAMP2, nome: 'Campanha <img src=x onerror="window.__xss=1"> "aspas"', status: 'planejada', tema_id: null, criado_em: iso(agora - 8e6) }];
-const TEMAS = [{ id: 't1', nome: 'Servidores federais (teste)', cor: '#4b8af5', ordem: 1, ativo: true }];
+const TEMAS = [{ id: 't1', nome: 'Servidores federais (teste)', cor: '#4b8af5', ordem: 1, ativo: true, tese_id: 's1' }];
+const TESES = [{ id: 's1', nome: '28,86% (teste)', ativo: true }];
 const pid = n => 'm0000000-0000-4000-8000-0000000000' + String(n).padStart(2, '0');
 let MATS = [];
 for (let i = 1; i <= 5; i++) MATS.push({ id: pid(i), nome_arquivo: 'Carrossel teste - Feed · ' + i + ' de 5', campanha_id: CAMP, tema_id: 't1', usuario_id: 'p1', status_fluxo: 'em_revisao', versao: 1,
@@ -41,6 +42,12 @@ MATS.push({ id: pid(7), nome_arquivo: 'Arte única', campanha_id: CAMP2, tema_id
   tipo_material: 'arte', aba: null, excluido_logico: false, criado_em: iso(agora - 3e6), atualizado_em: iso(agora - 3e6) });
 MATS.push({ id: pid(8), nome_arquivo: 'Arte solta', campanha_id: null, tema_id: null, usuario_id: 'p1', status_fluxo: 'ajuste', versao: 1, caminho_storage: 'p1/solta.svg', tipo_arquivo: 'image/svg+xml',
   tipo_material: 'arte', aba: null, excluido_logico: false, criado_em: iso(agora - 2e6), atualizado_em: iso(agora - 2e6) });
+const CARR2 = 'a0000000-0000-4000-8000-000000000002';
+for (let i = 1; i <= 2; i++) MATS.push({ id: pid(9 + i), nome_arquivo: 'Antigo · ' + i + ' de 2', campanha_id: CAMP, tema_id: 't1', usuario_id: 'p1', status_fluxo: 'reprovado', versao: 1,
+  caminho_storage: 'p1/antigo' + i + '.svg', tipo_arquivo: 'image/svg+xml', tipo_material: 'arte', carrossel_id: CARR2, carrossel_ordem: i, aba: 'Antigo', legenda: null, excluido_logico: false,
+  criado_em: iso(agora - 9e6 - i), atualizado_em: iso(agora - 9e6) });
+MATS.push({ id: pid(9), nome_arquivo: 'Arte arquivada', campanha_id: CAMP2, tema_id: null, usuario_id: 'p1', status_fluxo: 'publicado', versao: 1, caminho_storage: 'p1/arquivada.svg', tipo_arquivo: 'image/svg+xml',
+  tipo_material: 'arte', aba: null, excluido_logico: false, arquivado_em: iso(agora - 864e5), arquivado_auto: true, criado_em: iso(agora - 9e7), atualizado_em: iso(agora - 9e7) });
 let COMS = [];
 const chamadas = [], inserts = [];
 let seq = 100;
@@ -63,6 +70,10 @@ function rpc(nome, c) {
     case 'material_excluir': { let n = 0; c.p_ids.forEach(id => { const m = MATS.find(x => x.id === id); if (m && !m.excluido_logico) { m.excluido_logico = true; m.excluido_em = iso(Date.now()); m.excluido_por_id = 'p1'; m.excluido_motivo = c.p_motivo; n++; } }); return n; }
     case 'material_restaurar': { let n = 0; c.p_ids.forEach(id => { const m = MATS.find(x => x.id === id); if (m && m.excluido_logico) { m.excluido_logico = false; n++; } }); return n; }
     case 'material_aba_salvar': c.p_ids.forEach(id => { MATS.find(x => x.id === id).aba = c.p_aba; }); return c.p_ids.length;
+    case 'material_arquivar': { let n = 0; c.p_ids.forEach(id => { const m = MATS.find(x => x.id === id); if (m && !m.arquivado_em && /reprovado|publicado/.test(m.status_fluxo)) { m.arquivado_em = iso(Date.now()); m.arquivado_auto = false; n++; } }); return { ok: true, arquivadas: n, puladas: [] }; }
+    case 'material_desarquivar': { let n = 0; c.p_ids.forEach(id => { const m = MATS.find(x => x.id === id); if (m && m.arquivado_em) { m.arquivado_em = null; n++; } }); return { ok: true, desarquivadas: n }; }
+    case 'mkt_arquivo_config': return { ativo: true, dias: 30 };
+    case 'mkt_arquivo_config_salvar': return { ativo: c.p_ativo, dias: c.p_dias };
     case 'marketing_espaco': return null;
     default: return null;
   }
@@ -81,7 +92,7 @@ async function banco(route) {
     const t = p.slice(9);
     if (t === 'materiais_marketing' && req.method() === 'POST') { const corpo = req.postDataJSON(); const l = Array.isArray(corpo) ? corpo : [corpo];
       l.forEach(x => { inserts.push(x); MATS.push(Object.assign({ id: pid(50 + inserts.length), versao: 1, excluido_logico: false, criado_em: iso(Date.now()), atualizado_em: iso(Date.now()) }, x)); }); return route.fulfill({ status: 201, headers: cab, body: '' }); }
-    const tab = { usuarios: [PERFIL], campanhas: CAMPANHAS, marketing_temas: TEMAS, materiais_marketing: MATS, materiais_marketing_comentarios: COMS };
+    const tab = { usuarios: [PERFIL], teses: TESES, campanhas: CAMPANHAS, marketing_temas: TEMAS, materiais_marketing: MATS, materiais_marketing_comentarios: COMS };
     return json(tab[t] || []);
   }
   if (p.startsWith('/storage/v1/object/sign/') && req.method() === 'POST') {
@@ -200,6 +211,59 @@ function confere(nome, cond, extra) { if (cond) { ok++; console.log('  ok  ', no
   await foto(page, '4_excluidas');
   await page.click('[data-mk-restaurar="' + pid(6) + '"]'); await page.waitForTimeout(800);
   confere('restaurar devolve a arte', chamadas.some(c => c[0] === 'material_restaurar') && !MATS.find(m => m.id === pid(6)).excluido_logico);
+
+  // ===== Em andamento · Rejeitados · Arquivados (bloco 720) =====
+  const estado = k => page.click('#mkEstados [data-mk-estado="' + k + '"]').then(() => page.waitForTimeout(700));
+  const numEst = k => page.$eval('#mkEstados [data-mk-estado="' + k + '"] .n', e => +e.textContent);
+  confere('três abas com a quantidade (criativos)', (await page.$$('#mkEstados [data-mk-estado]')).length === 3 && await numEst('rejeitados') === 1 && await numEst('arquivados') === 1, [await numEst('andamento'), await numEst('rejeitados'), await numEst('arquivados')]);
+  confere('Em andamento abre primeiro e não mostra o rejeitado', await page.$eval('#mkEstados .active', e => /Em andamento/.test(e.textContent)) && !/Antigo/.test(await page.textContent('#gradeArtes')));
+  await estado('rejeitados');
+  confere('Rejeitados: o cartão da campanha com o criativo rejeitado', /Antigo/.test(await page.textContent('#gradeArtes')) && /Rejeitado/.test(await page.textContent('#gradeArtes .mkc-selo')));
+  await page.click('.mkc-card[data-mk-camp="' + CAMP + '"]'); await page.waitForSelector('#modalVerMaterial.open'); await recarregaJanela(page);
+  confere('dentro do cartão rejeitado só o criativo rejeitado', (await page.$$eval('#mkxAbas [data-mkx-cri]', l => l.map(b => b.textContent))).join() === '' || !/Feed/.test(await page.textContent('#mkxAbas')));
+  confere('botão "Arquivar o criativo" no rejeitado', !!(await page.$('#mkxCri [data-mkx="arquivar"]')));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await foto(page, '9_rejeitados');
+  await page.click('.mkc-card[data-mk-camp="' + CAMP + '"] [data-mk-arqcamp]'); await page.waitForSelector('#sagaConfirma'); await page.click('#sagaConfirma [data-r="1"]'); await page.waitForTimeout(900);
+  const arq = chamadas.filter(c => c[0] === 'material_arquivar').pop();
+  confere('arquivar a campanha manda só o criativo rejeitado', arq && JSON.stringify(arq[1].p_ids.slice().sort()) === JSON.stringify([pid(10), pid(11)]), arq && arq[1]);
+  confere('Rejeitados ficou vazio e Arquivados com 2', await numEst('rejeitados') === 0 && await numEst('arquivados') === 2);
+  await estado('arquivados');
+  const txA = await page.textContent('#gradeArtes');
+  confere('Arquivados por tese e mês (tese da campanha; "Sem tese" com escolher o tema)', /28,86% \(teste\)/.test(txA) && /Arquivados em \w+ de \d{4}/.test(txA) && /Sem tese/.test(txA) && !!(await page.$('[data-mk-tema="' + CAMP2 + '"]')), txA.slice(0, 200));
+  confere('automático marcado no cartão', /\(automático\)/.test(txA));
+  await foto(page, '10_arquivados_tese');
+  await page.click('#mkEstados [data-mk-agrupar="dia"]'); await page.waitForTimeout(600);
+  const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Maceio' });
+  confere('Arquivados por dia (hoje)', (await page.textContent('#gradeArtes')).includes('Arquivados em ' + hoje));
+  await page.click('#mkEstados [data-mk-agrupar="mes"]'); await page.waitForTimeout(600);
+  confere('Arquivados por mês', /Arquivados em \w+ de \d{4}/.test(await page.textContent('#gradeArtes')) && !/Sem tese/.test(await page.textContent('#gradeArtes')));
+  await page.click('#mkEstados [data-mk-agrupar="tese"]'); await page.waitForTimeout(400);
+  confere('config do automático para o administrador', /rejeitados parados há mais de 30 dias/.test(await page.textContent('#mkEstados')));
+  await page.click('[data-mk-desarq="' + pid(10) + ',' + pid(11) + '"]'); await page.waitForTimeout(900);
+  confere('desarquivar volta para a situação de antes (Rejeitados) com tudo', MATS.filter(m => m.carrossel_id === CARR2).every(m => !m.arquivado_em && m.status_fluxo === 'reprovado') && await numEst('rejeitados') === 1);
+  await estado('andamento');
+  // rejeitar uma página só: o criativo continua em andamento
+  await page.click('.mkc-card[data-mk-camp="' + CAMP + '"]'); await page.waitForSelector('#modalVerMaterial.open'); await recarregaJanela(page);
+  await page.click('#mkxAbas [data-mkx-cri="0"]'); await recarregaJanela(page);
+  await page.click('#mkxPags [data-mkx-pag="' + pid(4) + '"]'); await recarregaJanela(page);
+  await escrever(page, 'Página 4 fora do padrão'); await page.click('#mvDecisao [data-decidir="reprovado"]'); await page.waitForSelector('#sagaConfirma'); await page.click('#sagaConfirma [data-r="1"]'); await recarregaJanela(page);
+  confere('página rejeitada fica no criativo, em andamento', MATS.find(m => m.id === pid(4)).status_fluxo === 'reprovado' && /Feed/.test(await page.textContent('#mkxAbas')) && await page.evaluate(() => SagaMktCriativos.contexto(state.matAberto).estado) === 'andamento');
+  // rejeitar o criativo inteiro: vai para Rejeitados
+  await escrever(page, 'Criativo inteiro fora'); await page.click('#mkxCri [data-mkx-dec="reprovado"]'); await page.waitForSelector('#sagaConfirma'); await page.click('#sagaConfirma [data-r="1"]'); await recarregaJanela(page);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  confere('criativo inteiro rejeitado sai de "Em andamento"', !(await page.$$eval('.mkc-card[data-mk-camp="' + CAMP + '"] .mkc-aba', l => l.map(e => e.textContent))).some(t => /Feed/.test(t)) && await numEst('rejeitados') === 2);
+  await estado('rejeitados');
+  confere('e aparece em "Rejeitados"', /Feed/.test(await page.textContent('#gradeArtes')));
+  // escolher várias e arquivar de uma vez
+  await page.click('#mkEstados [data-mk-escolher-entrar]'); await page.waitForTimeout(300);
+  await page.click('.mkc-card[data-mk-camp="' + CAMP + '"]'); await page.waitForTimeout(200);
+  await page.click('#mkEstados [data-mk-arqesc]'); await page.waitForSelector('#sagaConfirma'); await page.click('#sagaConfirma [data-r="1"]'); await page.waitForTimeout(900);
+  const arq2 = chamadas.filter(c => c[0] === 'material_arquivar').pop();
+  confere('escolher várias e arquivar de uma vez', arq2 && arq2[1].p_ids.length === 7 && await numEst('arquivados') === 3, arq2 && arq2[1].p_ids.length);
+  // volta os dados para os passos seguintes
+  MATS.filter(m => m.carrossel_id === CARR).forEach(m => { m.arquivado_em = null; m.status_fluxo = 'aprovado'; });
+  await page.evaluate(() => carregarTudo()); await estado('andamento');
 
   // envio com "Criativo (aba)"
   await page.evaluate(() => abrirEnvio({ camp: 'c0000000-0000-4000-8000-000000000001' })); await page.waitForSelector('#modalMaterial.open');

@@ -666,7 +666,7 @@ var STATUS=[
   {id:'pausada',nome:'Pausada',cor:'#e0a93b'},
   {id:'finalizada',nome:'Finalizada',cor:'#8a94a8'}
 ];
-var FLUXO={em_revisao:{nome:'Em revisão',cor:'#e0a93b'},ajuste:{nome:'Ajustar',cor:'#f97316'},aprovado:{nome:'Aprovado',cor:'#2fae7a'},publicado:{nome:'Publicado',cor:'#4b8af5'},reprovado:{nome:'Recusado',cor:'#e5484d'},rascunho:{nome:'Rascunho',cor:'#8a94a8'}};
+var FLUXO={em_revisao:{nome:'Em revisão',cor:'#e0a93b'},ajuste:{nome:'Ajustar',cor:'#f97316'},aprovado:{nome:'Aprovado',cor:'#2fae7a'},publicado:{nome:'Publicado',cor:'#4b8af5'},reprovado:{nome:'Rejeitado',cor:'#e5484d'},rascunho:{nome:'Rascunho',cor:'#8a94a8'}};
 var ORDEM_FLUXO=['em_revisao','ajuste','aprovado','publicado','reprovado','rascunho'];
 var ACOES_HIST={comentario:{nome:'comentou',cor:'#8a94a8'},aprovado:{nome:'aprovou',cor:'#2fae7a'},ajuste:{nome:'pediu ajuste',cor:'#f97316'},reprovado:{nome:'recusou',cor:'#e5484d'},publicado:{nome:'marcou como publicado',cor:'#4b8af5'},nova_versao:{nome:'enviou nova versão',cor:'#e0a93b'},reenviado:{nome:'ajustou e reenviou',cor:'#e0a93b'}};
 var TIPOS_MAT={arte:'Arte',video:'Vídeo',carrossel:'Carrossel',capa:'Capa',outro:'Outro'};
@@ -920,7 +920,7 @@ function renderCab(){
   var el=document.getElementById('mkCab'),p=state.pasta,titulo='',sub='',cor=null,chips=[],acoes=[];
   var base=materiaisDaPasta();
   if(p.tipo==='tudo'){titulo='Todas as artes e vídeos';sub='De todas as pastas e campanhas.';}
-  else if(p.tipo==='aguardando'){titulo=ehAprovador()?'Para você aprovar':'Aguardando aprovação';sub=ehAprovador()?'Artes e vídeos em revisão: abra o cartão para aprovar, pedir ajuste ou recusar.':'Artes e vídeos em revisão: quem aprova ainda vai decidir.';}
+  else if(p.tipo==='aguardando'){titulo=ehAprovador()?'Para você aprovar':'Aguardando aprovação';sub=ehAprovador()?'Artes e vídeos em revisão: abra o cartão para aprovar, pedir ajuste ou rejeitar.':'Artes e vídeos em revisão: quem aprova ainda vai decidir.';}
   else if(p.tipo==='sem'){titulo='Sem pasta';sub='Artes que ainda não estão em nenhuma pasta. Abra o cartão e escolha a pasta em "Dados da arte".';}
   else if(p.tipo==='tema'){
     var t=temaDe(p.id)||{nome:'Pasta'};titulo=t.nome;cor=t.cor;sub=t.descricao||'';
@@ -1144,15 +1144,15 @@ function renderDecisao(m){
   function b(acao,rot,cls){return '<button class="'+cls+' btn-sm" data-decidir="'+acao+'" type="button">'+rot+'</button>';}
   if(ap&&['em_revisao','ajuste','reprovado','rascunho'].indexOf(s)>=0)ac.push(b('aprovado','Aprovar','btn-primary'));
   if(ap&&['em_revisao','aprovado','rascunho'].indexOf(s)>=0)ac.push(b('ajuste','Pedir ajuste','btn-secondary ajuste'));
-  if(ap&&['em_revisao','ajuste','aprovado','rascunho'].indexOf(s)>=0)ac.push(b('reprovado','Recusar','btn-danger'));
+  if(ap&&['em_revisao','ajuste','aprovado','rascunho'].indexOf(s)>=0)ac.push(b('reprovado','Rejeitar','btn-danger'));
   if(ap&&s==='aprovado')ac.push(b('publicado','Marcar publicado','btn-secondary'));
   document.getElementById('mvDecisao').innerHTML=ac.join('');
   document.getElementById('mvDecisao').hidden=!ac.length;
-  if(ap&&(s==='em_revisao'||s==='rascunho'))dica='Para pedir ajuste ou recusar, escreva no comentário o que precisa mudar (e, se quiser, marque o ponto na arte).';
+  if(ap&&(s==='em_revisao'||s==='rascunho'))dica='Para pedir ajuste ou rejeitar, escreva no comentário o que precisa mudar (e, se quiser, marque o ponto na arte).';
   else if(!ap&&s==='em_revisao')dica='Aguardando aprovação.';
   else if(s==='ajuste')dica=dono||ap?'Ajuste pedido: mande a nova versão ou, se mudou só o texto, ajuste em "Dados da arte" e clique em "Reenviar para aprovação".':'Ajuste pedido para quem enviou.';
   else if(s==='aprovado')dica=ap?'Aprovada. Depois de publicar, clique em "Marcar publicado" e cole o link da publicação em "Dados da arte".':'Aprovada: pode publicar. Depois cole o link da publicação em "Dados da arte".';
-  else if(s==='reprovado')dica='Recusada. Se for refazer, mande uma nova arte.';
+  else if(s==='reprovado')dica='Rejeitada. Se for refazer, mande uma nova arte.';
   document.getElementById('mvDica').textContent=dica;
 }
 function renderAcoesComentario(m){
@@ -1216,13 +1216,13 @@ async function decidirMaterial(acao,btn){
     showToast('Escreva no comentário o que precisa mudar nesta arte.','error');
     var ta=document.getElementById('mvTexto');ta.focus();ta.style.borderColor='var(--danger)';setTimeout(function(){ta.style.borderColor='';},1800);return;
   }
-  if(acao==='reprovado'&&!(await sagaConfirmar('Recusar arte','A arte fica como "Recusada" e quem enviou é avisado. Se for só para corrigir, use "Pedir ajuste".','Recusar')))return;
+  if(acao==='reprovado'&&!(await sagaConfirmar('Rejeitar arte','A arte fica como "Rejeitada" e quem enviou é avisado. Se for só para corrigir, use "Pedir ajuste".','Rejeitar')))return;
   btn.disabled=true;
   var args=Object.assign({p_material:state.matAberto,p_acao:acao,p_texto:txt||null},(acao==='ajuste'||acao==='reprovado')?pontoAtual():{});
   var r=await _sb.rpc('material_decidir',args);
   btn.disabled=false;
   if(r.error){showToast('Não foi possível mudar a situação da arte. Tente executar a ação novamente. Detalhes: '+esc(erroTexto(r.error)),'error');return;}
-  showToast({aprovado:'Arte aprovada. Quem enviou foi avisado.',ajuste:'Ajuste pedido. Quem enviou foi avisado.',reprovado:'Arte recusada. Quem enviou foi avisado.',publicado:'Marcada como publicada. Cole o link da publicação em "Dados da arte".'}[acao],'success');
+  showToast({aprovado:'Arte aprovada. Quem enviou foi avisado.',ajuste:'Ajuste pedido. Quem enviou foi avisado.',reprovado:'Arte rejeitada. Quem enviou foi avisado.',publicado:'Marcada como publicada. Cole o link da publicação em "Dados da arte".'}[acao],'success');
   state.pino=null;state.marcando=false;
   await carregarTudo();await abrirMaterial(state.matAberto);
   if(acao==='publicado'){document.getElementById('mvDadosBox').open=true;var l=document.getElementById('mdLink');if(l)l.focus();}
