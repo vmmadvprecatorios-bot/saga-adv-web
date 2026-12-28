@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.92",
+  versao: "3.93",
   data: "27/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.93", data: "27/12/2026", mudou: "Marketing > **Enviar e aprovar artes e vídeos**: cada campanha é **um cartão só**, com uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas e a legenda; decidir **a página ou o criativo inteiro**; trocar só uma página; abas **Em andamento**, **Rejeitados** e **Arquivados**; arquivar e desarquivar; arquivamento automático do rejeitado parado; arquivados por tese e mês. \"Recusar\" passou a se chamar **Rejeitar**." },
     { versao: "3.92", data: "27/12/2026", mudou: "Habilitações: o **edital de eliminação** (processo antigo já arquivado) aparece com aviso próprio e no fim da lista, sem se passar por requisitório expedido." },
     { versao: "3.91", data: "26/12/2026", mudou: "Sino: cada aviso tem o [[OK]] (marca como lido sem abrir: risca e escorrega para o lado) e cada grupo o [[OK em todos]]; no celular, deslizar o dedo para o lado no aviso também marca como lido (parte **Ver os avisos do sino**)." },
     { versao: "3.90", data: "26/12/2026", mudou: "Marketing: parte nova **Contatos do site** (quem pediu e-book, mandou o formulário ou clicou no WhatsApp no site; números, filtros, ficha do contato, Criar cliente, Não enviar mais e a chave do site). Painel de permissões: linha **Contatos do site**." },
@@ -1855,8 +1856,15 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Marketing**; as abas **Artes e vídeos**, **Campanhas**, **Painel** e **Contatos do site** (para quem tem a permissão) ficam logo abaixo do título. As artes ficam em **pastas por tema** (ex.: Imposto de renda), com as campanhas dentro.",
             "Clique em [[+ Novo]] > arte ou vídeo: envie o arquivo (vídeo grande: link do Google Drive ou do YouTube) e preencha **Legenda da publicação**, onde vai sair e a data prevista.",
-            "Quem aprova (Dr. Victor e Hevelyn) abre o cartão, comenta (pode marcar um ponto na arte) e decide: **aprovar**, **pedir ajuste** ou **recusar**.",
-            "Ajuste pedido: o Marketing envia a versão nova. Depois de publicar, clique em [[Marcar publicado]] e cole o **Link da publicação** em **Dados da arte**."
+            "Na visão **Por campanha** (a primeira), cada campanha é **um cartão só**: capa, quantas artes tem, quantas esperam análise e os comentários novos. As artes sem campanha ficam no cartão **Sem campanha**. Ao enviar várias artes, escreva o nome do criativo (ex.: **Feed**, **Stories**) para elas ficarem juntas.",
+            "Clique no cartão: em cima, uma aba por criativo (**Feed**, **Stories**); no meio, a imagem grande com as setas (ou as teclas ← →); embaixo, as miniaturas na ordem. A miniatura mostra quando a página tem comentário ou ajuste pedido. A legenda fica à vista.",
+            "Quem aprova (Dr. Victor e Hevelyn) comenta (pode marcar um ponto na arte; cada página tem os seus comentários) e decide **esta página** ou **o criativo inteiro**: **aprovar**, **pedir ajuste** ou **rejeitar**.",
+            "Ajuste pedido numa página: o Marketing troca **só aquela página** por uma versão nova; a anterior e os comentários ficam guardados. Depois de publicar, clique em [[Marcar publicado]] e cole o **Link da publicação** em **Dados da arte**.",
+            "As abas **Em andamento** (abre primeiro), **Rejeitados** e **Arquivados** mostram quantos criativos há em cada uma. Criativo com todas as páginas rejeitadas vai para Rejeitados; uma página só rejeitada fica em Em andamento, marcada.",
+            "Arquivar (só quem aprova): botão [[Arquivar]] no criativo ou no canto do cartão da campanha, ou [[Escolher várias para arquivar]]. Só criativo rejeitado ou já publicado é arquivado; o resto fica. Arquivar não apaga nada e [[Desarquivar]] devolve o criativo como estava.",
+            "Rejeitado parado há mais de **30 dias** vai sozinho para Arquivados (o administrador muda o prazo ou desliga em Arquivados > **Arquivamento automático**). O que espera análise, está em ajuste ou aprovado nunca é arquivado sozinho.",
+            "Em **Arquivados**, organize **por tese e mês**, **por mês** ou **por dia** e procure pelo nome da campanha ou do criativo. A tese vem do tema da campanha; campanha sem tema fica em **Sem tese**, com o botão para escolher o tema.",
+            "Excluir arte ou criativo: só o administrador, com o motivo; ele vê as excluídas no botão **Excluídas** e pode restaurar."
           ],
           img: "marketing",
           marcas: ["Novo (arte, vídeo, campanha...).", "Artes e vídeos.", "Campanhas.", "Painel (números)."]
