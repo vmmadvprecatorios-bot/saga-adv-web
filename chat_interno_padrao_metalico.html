@@ -178,6 +178,14 @@ if(localStorage.getItem('saga-chat-lista-recolhida')==='1')h.setAttribute('data-
   .bloco-mensagem.minha{align-self:flex-end;flex-direction:row-reverse;}
   .avatar-mensagem{width:30px;height:30px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 25%,transparent),color-mix(in srgb,var(--gold-deep) 10%,transparent));display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--gold-light);border:1px solid var(--border-soft);}
   .conteudo-mensagem-wrap{min-width:0;}
+  /* 28/12/2026: mensagens seguidas da mesma pessoa (agruparSeguidas): foto e nome só na 1ª, espaço menor */
+  .bloco-mensagem.msg-seguida{margin-top:-10px;}
+  .bloco-mensagem.msg-seguida > .avatar-mensagem{visibility:hidden;}
+  .bloco-mensagem.msg-seguida .autor-mensagem{display:none;}
+  .bloco-mensagem.msg-seguida:not(.minha) .menu-acoes-mensagem{top:4px;}
+  #mensagensScroll.cc-so-favs .bloco-mensagem.msg-seguida{margin-top:0;}
+  #mensagensScroll.cc-so-favs .bloco-mensagem.msg-seguida > .avatar-mensagem{visibility:visible;}
+  #mensagensScroll.cc-so-favs .bloco-mensagem.msg-seguida .autor-mensagem{display:block;}
   .autor-mensagem{font-size:11px;font-weight:600;color:var(--gold-light);margin-bottom:3px;}
   .bolha-mensagem{background:color-mix(in srgb,var(--text) 4.5%,transparent);border:1px solid color-mix(in srgb,var(--text) 7%,transparent);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--text);line-height:1.5;word-break:break-word;}
   .bloco-mensagem.minha .bolha-mensagem{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,transparent),color-mix(in srgb,var(--gold-deep) 10%,transparent));border-color:color-mix(in srgb,var(--gold) 25%,transparent);}
@@ -1338,7 +1346,7 @@ function htmlMensagem(m) {
         '</button>' +
       '</div>'
     : '';
-  return '<div class="bloco-mensagem ' + (ehMinha ? 'minha' : '') + '" data-msg-id="' + m.id + '">' +
+  return '<div class="bloco-mensagem ' + (ehMinha ? 'minha' : '') + '" data-msg-id="' + m.id + '" data-autor="' + esc(m.autor_id || '') + '" data-ts="' + (new Date(m.criado_em).getTime() || 0) + '">' +
     '<div class="avatar-mensagem" data-saga-nome="' + esc(nomeAutor) + '">' + esc(iniciais(nomeAutor)) + '</div>' +
     '<div class="conteudo-mensagem-wrap">' +
       autorLabel +
@@ -1389,6 +1397,30 @@ function appendMensagem(m) {
   carregarMiniaturas();
   scrollBaixo();
 }
+
+/* 28/12/2026 (Dr. Victor: "basta a imagem na 1ª"): mensagens SEGUIDAS da mesma pessoa formam um grupo,
+   como no WhatsApp: foto e nome só na 1ª; nas seguintes o lugar da foto fica vazio (tudo alinhado) e o espaço
+   entre elas é menor. Grupo novo quando outra pessoa fala, quando passam mais de 5 min ou quando muda o dia
+   (o separador da data fica entre as duas). Refeito sozinho a cada mudança da lista (nova, editada, apagada). */
+var GRUPO_MSG_MS = 5 * 60 * 1000;
+function agruparSeguidas() {
+  var scroll = document.getElementById('mensagensScroll');
+  if (!scroll) return;
+  var ant = null;
+  Array.prototype.forEach.call(scroll.children, function(el){
+    if (!el.classList.contains('bloco-mensagem') || !el.hasAttribute('data-autor')) { ant = null; return; }
+    var ts = +el.getAttribute('data-ts') || 0;
+    var seguida = !!(ant && ant.getAttribute('data-autor') === el.getAttribute('data-autor') &&
+      ts - (+ant.getAttribute('data-ts') || 0) <= GRUPO_MSG_MS && ts >= (+ant.getAttribute('data-ts') || 0));
+    if (el.classList.contains('msg-seguida') !== seguida) el.classList.toggle('msg-seguida', seguida);
+    ant = el;
+  });
+}
+(function(){
+  var scroll = document.getElementById('mensagensScroll');
+  if (!scroll || !window.MutationObserver) return;
+  new MutationObserver(agruparSeguidas).observe(scroll, { childList: true });
+})();
 
 function scrollBaixo() {
   var el = document.getElementById('mensagensScroll');
