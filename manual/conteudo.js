@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.93",
-  data: "27/12/2026",
+  versao: "3.96",
+  data: "28/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,8 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.96", data: "28/12/2026", mudou: "Fluxogramas abrem como **mapa mental na horizontal** (o **Desenho livre** continua como segunda opção): ramos que recolhem, Tab e Enter para criar caixas, arrastar para mudar de ramo. A caixa pode ter um **link** (selo no canto) que abre o documento ou a resposta. Treinamentos: o **treinamento do atendimento** (ANCREF, Sarmento, VMM e agentes de IA) organizado em perguntas e respostas, roteiros e índices, com 6 fluxogramas de atendimento e de objeções." },
+    { versao: "3.94", data: "28/12/2026", mudou: "Andamentos do CNJ: o administrador vê os números **fora da consulta automática**, com o motivo, e pode clicar em [[Pôr de volta]]." },
     { versao: "3.93", data: "27/12/2026", mudou: "Marketing > **Enviar e aprovar artes e vídeos**: cada campanha é **um cartão só**, com uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas e a legenda; decidir **a página ou o criativo inteiro**; trocar só uma página; abas **Em andamento**, **Rejeitados** e **Arquivados**; arquivar e desarquivar; arquivamento automático do rejeitado parado; arquivados por tese e mês. \"Recusar\" passou a se chamar **Rejeitar**." },
     { versao: "3.92", data: "27/12/2026", mudou: "Habilitações: o **edital de eliminação** (processo antigo já arquivado) aparece com aviso próprio e no fim da lista, sem se passar por requisitório expedido." },
     { versao: "3.91", data: "26/12/2026", mudou: "Sino: cada aviso tem o [[OK]] (marca como lido sem abrir: risca e escorrega para o lado) e cada grupo o [[OK em todos]]; no celular, deslizar o dedo para o lado no aviso também marca como lido (parte **Ver os avisos do sino**)." },
@@ -987,7 +989,8 @@ window.SAGA_MANUAL = {
             "Em Intimações, clique em [[Andamentos do CNJ]].",
             "Escolha o período (7, 30 ou 90 dias) e, se quiser, **Só os importantes**.",
             "Clique num andamento para abrir a ficha no processo (abre numa aba nova).",
-            "O robô roda de madrugada. O administrador liga ou desliga o robô, testa a ligação e manda **Carregar tudo agora** por esta janela."
+            "O robô roda de madrugada. O administrador liga ou desliga o robô, testa a ligação e manda **Carregar tudo agora** por esta janela.",
+            "**Fora da consulta automática** (administrador): números que o robô separou porque o CNJ mandou uma resposta grande demais ou porque falharam várias vezes. Confira no site do tribunal; para tentar de novo pelo robô, clique em [[Pôr de volta]]."
           ],
           img: "andamentos_janela",
           marcas: ["Robô dos andamentos (administrador).", "Período.", "Só os importantes.", "Andamento: clique para abrir a ficha."]
@@ -2076,7 +2079,7 @@ window.SAGA_MANUAL = {
             "A caixa **Buscar em modelos e arquivos**, no alto das pastas, procura em tudo de uma vez: modelos (título, área, subpasta, tipo de peça ou tese, mostrando a pasta de cada um), o texto das contestações e o nome dos arquivos. Apague o texto da busca para voltar à pasta onde estava. Modelo com o selo **A revisar** foi importado e ainda não foi conferido.",
             "No celular, as pastas ficam num botão no alto (mostra onde você está, ex.: Arquivos › Petições): toque para abrir a árvore, escolha a pasta e ela se fecha sozinha.",
             "Quem organiza os modelos (administrador ou quem tem a permissão de gerenciar modelos): [[+ Nova pasta aqui]], [[Renomear]], [[Mudar de lugar]] e, no modelo, [[Mover]] para outra pasta.",
-            "**Treinamentos** (menu Comunicação): materiais, perguntas e respostas, roteiros de atendimento e fluxos de trabalho. Abra, estude e marque como concluído. O administrador exclui um treinamento pela lixeira do cartão (aparece ao passar o mouse) ou pelo botão [[Excluir]] dentro dele."
+            "**Treinamentos** (menu Comunicação): materiais, perguntas e respostas, roteiros de atendimento e fluxos de trabalho. Abra, estude e marque como concluído. O **treinamento do atendimento** está nas áreas Atendimento ANCREF, Atendimento Sarmento, Atendimento VMM e Agentes de IA (WhatsApp): cada objeção é uma pergunta com a resposta curta, a completa e a orientação interna; os materiais \"índice\" levam a cada parte por link. Os arquivos originais (Word e PDF) ficam em Modelos > Arquivos > Treinamento > Atendimento. O administrador exclui um treinamento pela lixeira do cartão (aparece ao passar o mouse) ou pelo botão [[Excluir]] dentro dele."
           ],
           img: "biblioteca",
           marcas: ["Busca única: modelos, contestações e arquivos.", "A árvore das pastas: tudo dentro de Arquivos (setinha abre e fecha).", "Petições, com as áreas e subpastas.", "Contestações (por tese), Papéis timbrados e as pastas da antiga Biblioteca.", "O caminho da pasta aberta (clique para voltar)."]
@@ -2154,7 +2157,7 @@ window.SAGA_MANUAL = {
       ]
     },
     { id: "fluxogramas", titulo: "Fluxogramas", quem: "Todos (desenhar: administrador e quem tiver a permissão)",
-      resumo: "Quadro para desenhar o passo a passo do escritório com caixas, decisões e setas: cada fluxo guarda as versões e sai em PNG ou PDF.",
+      resumo: "Quadro para desenhar o passo a passo do escritório: abre como mapa mental na horizontal (ou no Desenho livre), guarda as versões, pode ter links para os treinamentos e sai em PNG ou PDF.",
       secoes: [
         { id: "lista", titulo: "Ver e procurar os fluxogramas",
           quando: "Para consultar como um trabalho do escritório é feito, passo a passo.",
@@ -2166,6 +2169,20 @@ window.SAGA_MANUAL = {
           ],
           img: "fluxogramas_lista",
           dicas: ["No celular o fluxograma abre só para ver (arraste para andar e use dois dedos para aproximar)."]
+        },
+        { id: "mapa", titulo: "Mapa mental: ler, recolher e montar ramos",
+          quando: "É o jeito padrão de ver e montar um fluxograma: o título fica no centro e os passos seguem para a direita.",
+          passos: [
+            "No alto do quadro escolha **Mapa mental** (padrão) ou **Desenho livre** (as caixas soltas, como antes). A escolha fica guardada; o desenho é o mesmo nos dois.",
+            "Clique na bolinha com número no fim de um ramo para **recolher** ou **abrir** aquele ramo. [[Recolher tudo]] e [[Abrir tudo]] valem para o mapa inteiro.",
+            "Para montar (quem pode editar): escolha uma caixa e aperte **Tab** para pôr uma caixa ligada a ela, ou **Enter** para pôr uma caixa ao lado, no mesmo ramo. Delete tira a caixa e os passos de dentro sobem para o ramo de cima.",
+            "Arraste uma caixa até outra para mudar de ramo. Na seta que sai de uma decisão, escolha **Sim** ou **Não** no painel da direita.",
+            "**Link na caixa**: no painel da direita, o campo **Link** aceita uma tela do SAGA (por exemplo, o endereço de um treinamento) ou um endereço https. A caixa ganha um **selo** no canto; clicar no selo abre o link em outra aba."
+          ],
+          dicas: [
+            "Os fluxogramas de **atendimento e objeções** (ANCREF, Sarmento, VMM e agente de IA do WhatsApp) já trazem, em cada caixa, o selo que abre a resposta completa ou o trecho do manual em Treinamentos.",
+            "No celular o mapa abre afastado, para caber; arraste para andar e use dois dedos para aproximar. Tocar na bolinha recolhe ou abre o ramo."
+          ]
         },
         { id: "editor", titulo: "Desenhar e salvar um fluxograma",
           quando: "Para criar ou mudar um fluxograma (administrador e quem tem a permissão Fluxogramas > Editar).",

@@ -11,13 +11,21 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-28',versao:'202612280456',itens:[
+{d:'2026-12-28',versao:'202612281636',itens:[
+  'Chat: quando a mesma pessoa manda várias mensagens seguidas, a foto e o nome aparecem só na primeira, e as outras ficam alinhadas e mais juntas, como no WhatsApp. A foto volta quando outra pessoa fala, quando passam mais de 5 minutos ou quando muda o dia.',
+  'Fotos da equipe: onde a pessoa tem foto (barra de cima, Chat, Colaboradores, tarefas e as outras telas), aparece só a foto, sem as iniciais por cima (no Vidro claro as letras apareciam sobre a foto). Quem não tem foto, ou tem uma foto que não abre, continua com as iniciais.',
   'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.',
   'Colaboradores: o administrador volta a conseguir excluir o acesso de quem saiu do escritório (antes aparecia um erro). O login some e o e-mail fica livre; o nome continua no histórico de processos, tarefas, comentários e ponto.',
   'Colaboradores: quem saiu e teve o acesso excluído não aparece mais na lista. Para ver essas pessoas, use o filtro novo "Saíram", ao lado de "Inativos".',
   'Chat: ao passar o mouse numa mensagem, os botões que apareciam do lado de fora do balão saíram. Fica só a setinha no canto da própria mensagem, que abre o menu com as reações, Responder, Copiar, Favoritar, Encaminhar e os outros.',
   'Notificações (o sino): o painel abre com um movimento suave a partir do sino e, ao fechar, some do tamanho em que estava, sem aumentar antes de sumir.',
-  'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.'
+  'Notificações: a tecla Esc também fecha o painel do sino. Com "Efeitos de movimento" desligado, ele abre e fecha na hora.',
+  'Andamentos do CNJ: o robô passa a gravar os andamentos aos poucos e, quando um processo dá problema, só ele é separado; os outros seguem normalmente. O administrador vê em Intimações > Andamentos do CNJ quais números estão fora da consulta automática, o motivo, e pode pôr de volta.',
+  'Fluxogramas: agora abrem como mapa mental, na horizontal, com o título no centro e os passos seguindo para a direita. Cada ramo recolhe e abre na bolinha do fim. O desenho de antes continua como segunda opção, em "Desenho livre".',
+  'Fluxogramas: para montar, escolha uma caixa e aperte Tab (caixa ligada a ela) ou Enter (caixa ao lado). Arrastar uma caixa até outra muda de ramo.',
+  'Fluxogramas: a caixa pode ter um link para um treinamento ou outra tela. Ela ganha um selo no canto, que abre o link em outra aba.',
+  'Treinamentos: o treinamento do atendimento (ANCREF, Sarmento, Victor Morais Advocacia e agentes de IA do WhatsApp) entrou organizado: cada objeção com a resposta curta e a completa, os roteiros por canal e cenário, e um índice de cada documento.',
+  'Fluxogramas novos, em rascunho: atendimento da ANCREF, objeções e quebra de objeção, fechamento e cadências, atendimento dos clientes do Sarmento e da Victor Morais Advocacia e o agente de IA do WhatsApp. Cada caixa abre a resposta completa em Treinamentos.',
 ]},
 {d:'2026-12-27',versao:'202612280207',itens:[
   'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',
