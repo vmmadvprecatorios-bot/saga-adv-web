@@ -25,6 +25,7 @@ window.SAGA_ATUALIZACOES=[
   'Fluxogramas: para montar, escolha uma caixa e aperte Tab (caixa ligada a ela) ou Enter (caixa ao lado). Arrastar uma caixa até outra muda de ramo.',
   'Fluxogramas: a caixa pode ter um link para um treinamento ou outra tela. Ela ganha um selo no canto, que abre o link em outra aba.',
   'Treinamentos: o treinamento do atendimento (ANCREF, Sarmento, Victor Morais Advocacia e agentes de IA do WhatsApp) entrou organizado: cada objeção com a resposta curta e a completa, os roteiros por canal e cenário, e um índice de cada documento.',
+  'Pedidos de busca: o administrador ganhou o botão "Consulta automática". Quando for ligada, o SAGA consulta sozinho na Lemit os pedidos que têm CPF e põe os contatos e os parentes na ficha; o que não conferir continua indo para uma pessoa.',
   'Fluxogramas novos, em rascunho: atendimento da ANCREF, objeções e quebra de objeção, fechamento e cadências, atendimento dos clientes do Sarmento e da Victor Morais Advocacia e o agente de IA do WhatsApp. Cada caixa abre a resposta completa em Treinamentos.',
 ]},
 {d:'2026-12-27',versao:'202612280207',itens:[

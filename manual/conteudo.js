@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.96",
+  versao: "3.97",
   data: "28/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.97", data: "28/12/2026", mudou: "Pedidos de busca: **Consulta automática** na Lemit, com a chave, o limite por dia e o custo à vista (só o administrador geral). Começa desligada." },
     { versao: "3.96", data: "28/12/2026", mudou: "Fluxogramas abrem como **mapa mental na horizontal** (o **Desenho livre** continua como segunda opção): ramos que recolhem, Tab e Enter para criar caixas, arrastar para mudar de ramo. A caixa pode ter um **link** (selo no canto) que abre o documento ou a resposta. Treinamentos: o **treinamento do atendimento** (ANCREF, Sarmento, VMM e agentes de IA) organizado em perguntas e respostas, roteiros e índices, com 6 fluxogramas de atendimento e de objeções." },
     { versao: "3.94", data: "28/12/2026", mudou: "Andamentos do CNJ: o administrador vê os números **fora da consulta automática**, com o motivo, e pode clicar em [[Pôr de volta]]." },
     { versao: "3.93", data: "27/12/2026", mudou: "Marketing > **Enviar e aprovar artes e vídeos**: cada campanha é **um cartão só**, com uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas e a legenda; decidir **a página ou o criativo inteiro**; trocar só uma página; abas **Em andamento**, **Rejeitados** e **Arquivados**; arquivar e desarquivar; arquivamento automático do rejeitado parado; arquivados por tese e mês. \"Recusar\" passou a se chamar **Rejeitar**." },
@@ -1603,7 +1604,8 @@ window.SAGA_MANUAL = {
             "**Pedir**: na ficha > Localização > [[Pedir busca]], escolha o cliente e/ou os parentes e a fonte.",
             "**Atender**: em **Pedidos de busca** > **Para atender**, pegue o pedido (A fazer > Em andamento), faça a consulta e clique em [[Ler consulta (PDF ou captura de tela)]]: solte o PDF ou cole os prints da tela (Win+Shift+S e depois Ctrl+V; vários de uma vez) e clique em [[Ler]]. Só as informações lidas vão para o pedido: o PDF e os prints não são guardados. Também dá para soltar o PDF ou as imagens em cima do cartão do pedido.",
             "Devolva **pronto** ou **não encontrado** (com o motivo).",
-            "**Conferir**: quem pediu recebe o aviso no sino, abre a ficha na Localização, confere e grava. Veio errado? **Devolver**."
+            "**Conferir**: quem pediu recebe o aviso no sino, abre a ficha na Localização, confere e grava. Veio errado? **Devolver**.",
+            "**Consulta automática** (só o administrador geral, botão no alto da tela): quando está ligada, o SAGA consulta sozinho na Lemit os pedidos que têm CPF. CPF e nome conferem: os contatos e os parentes entram direto na ficha, só onde falta, e o pedido fica pronto. O nome não confere: nada é gravado e o pedido volta para quem pediu **conferir**. A Lemit não achou: o pedido continua em A fazer para a outra fonte. A janela mostra a fila, o limite por dia, o saldo, o custo de cada consulta, as últimas consultas e o motivo quando algo para."
           ],
           img: "pedidos_busca",
           marcas: ["Pedidos para atender.", "Meus pedidos.", "Buscar pedido."],
