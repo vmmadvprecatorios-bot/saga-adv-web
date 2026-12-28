@@ -1487,6 +1487,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
         if(!aberto){p.classList.add('open');carregarNotificacoes();}
       });
     }
+    ligarMovimentoSino();
     if(av&&!av.dataset.ligado){
       av.dataset.ligado='true';
       av.addEventListener('click',function(e){
@@ -2513,6 +2514,61 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   var NOTIF_CURVA='cubic-bezier(.22,.78,.25,1)';
   function notifSemMovimento(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
   function notifEspera(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  // ===== Painel do sino abre e fecha com o PRÓPRIO movimento (28/12/2026, Dr. Victor: "quando eu fecho, ela abre uma aba muito
+  // grande e depois fecha; tem que fechar daquele momento que está ali, e quero um efeitozinho ao abrir e ao fechar") =====
+  // Causa achada: ao fechar, o saga_guard fazia uma CÓPIA do painel para o efeito de sumir; a cópia perdia o id e, com ele, o
+  // limite de altura (#topbarSaga #notifPop{max-height:440px}): aparecia com a lista inteira (691 px no teste) e só então sumia.
+  // Agora o painel é marcado data-saga-movimento-proprio (o saga_guard não anima nem copia) e faz aqui o movimento dele:
+  // ABRIR = opacidade 0→1 + leve descida e escala a partir do sino; FECHAR = o próprio painel, no tamanho e na rolagem em
+  // que está, sobe um pouco e some. Usa translate/scale (o transform do painel é fixado com !important no computador).
+  // Trocar no meio (abrir enquanto fecha) parte do ponto em que está. "Efeitos de movimento" desligado: troca na hora.
+  function ligarMovimentoSino(){
+    var p=document.getElementById('notifPop');
+    if(!p||p.dataset.sagaMovSino)return;
+    p.dataset.sagaMovSino='1';
+    p.setAttribute('data-saga-movimento-proprio','');
+    var aberto=p.classList.contains('open'),anim=null,rolagem=0;
+    p.addEventListener('scroll',function(){if(aberto)rolagem=p.scrollTop;},{passive:true});
+    function semMov(){return notifSemMovimento()||document.documentElement.classList.contains('saga-sem-movimento')||!p.animate;}
+    function limpar(){p.style.removeProperty('display');p.style.removeProperty('pointer-events');}
+    new MutationObserver(function(){
+      var agora=p.classList.contains('open');
+      if(agora===aberto)return;
+      aberto=agora;
+      // ponto em que está (se um movimento estava no meio, continua dali, sem pular)
+      var cs=getComputedStyle(p),de={opacity:cs.opacity,translate:cs.translate==='none'?'0px 0px':cs.translate,scale:cs.scale==='none'?'1':cs.scale};
+      var estava=!!anim;
+      if(anim){var a=anim;anim=null;a.onfinish=null;a.cancel();}
+      var origem=sagaCelular()?'top center':'top right';
+      if(agora){
+        limpar();
+        if(semMov())return;
+        if(!estava)de={opacity:'0',translate:'0px -8px',scale:'.96'};
+        if(rolagem)p.scrollTop=rolagem;
+        anim=p.animate([{opacity:de.opacity,translate:de.translate,scale:de.scale,transformOrigin:origem},{opacity:'1',translate:'0px 0px',scale:'1',transformOrigin:origem}],{duration:260,easing:NOTIF_CURVA});
+        anim.onfinish=function(){anim=null;};
+      }else{
+        rolagem=rolagem||0;
+        if(semMov()){limpar();rolagem=0;return;}
+        if(!estava)de={opacity:'1',translate:'0px 0px',scale:'1'};
+        // o painel continua à vista (sem clique) enquanto some, no tamanho e na rolagem em que estava
+        p.style.setProperty('display','block','important');
+        p.style.setProperty('pointer-events','none','important');
+        p.scrollTop=rolagem;
+        var fim=function(){anim=null;limpar();rolagem=0;};
+        anim=p.animate([{opacity:de.opacity,translate:de.translate,scale:de.scale,transformOrigin:origem},{opacity:'0',translate:'0px -6px',scale:'.97',transformOrigin:origem}],{duration:200,easing:NOTIF_CURVA,fill:'forwards'});
+        anim.onfinish=function(){var a=anim;fim();if(a)a.cancel();};
+      }
+    }).observe(p,{attributes:true,attributeFilter:['class']});
+    // Esc fecha o painel do sino (com janela aberta por cima, o Esc é dela); o foco volta para o sino
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape'||e.defaultPrevented||!p.classList.contains('open'))return;
+      if(window.sagaJanelaAberta&&window.sagaJanelaAberta())return;
+      var dentro=p.contains(document.activeElement);
+      p.classList.remove('open');
+      var b=document.getElementById('notifBtn');if(b&&dentro)try{b.focus({preventScroll:true});}catch(x){}
+    });
+  }
   // escorrega (dir 1 = para a direita, -1 = para a esquerda) e recolhe a altura; no fim tira o elemento
   function notifSair(el,dir,atraso){
     return new Promise(function(fim){
