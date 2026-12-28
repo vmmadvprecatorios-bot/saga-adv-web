@@ -191,7 +191,7 @@
       var box=g.querySelector('[data-mini="'+x.id+'"]');if(!box)return;
       var doc=normDoc(x.conteudo);
       if(!doc.nos.length){box.innerHTML='<small style="color:var(--muted)">em branco</small>';return;}
-      box.appendChild(svgEstatico(doc,{mini:true,pad:16}).svg);
+      box.appendChild(window.SagaFluxoMapa?SagaFluxoMapa.estatico(doc,x.titulo,{mini:true,pad:18}).svg:svgEstatico(doc,{mini:true,pad:16}).svg);
     });
     if(L.pag)L.pag.render($('fxPag'));
   }
@@ -258,23 +258,30 @@
     if(r.error){box.innerHTML='<div class="erro-caixa"><b>Não deu para abrir este fluxograma</b>'+esc(erroTxt(r.error))+'</div><button class="btn" type="button" id="fxVoltarErro">← Voltar para a lista</button>';$('fxVoltarErro').onclick=function(){sagaIrPara('fluxogramas.html');};return;}
     var d=r.data;
     E={doc:d,S:normDoc(d.conteudo),sel:[],selLig:null,V:{x:40,y:30,k:1},hist:[],refaz:[],sujo:false,cor:0,
-       pode:!!d.pode_editar,admin:!!d.eh_admin,ro:!d.pode_editar||celular(),arr:null,ponteiros:{},clip:null};
+       pode:!!d.pode_editar,admin:!!d.eh_admin,ro:!d.pode_editar||celular(),arr:null,ponteiros:{},clip:null,modo:modoGuardado()};
     E.prox=1;E.S.nos.forEach(function(n){var m=String(n.id).match(/(\d+)$/);if(m)E.prox=Math.max(E.prox,+m[1]+1);});
     E.S.ligs.forEach(function(l){var m=String(l.id).match(/(\d+)$/);if(m)E.prox=Math.max(E.prox,+m[1]+1);});
     montarEditor();
-    requestAnimationFrame(ajustar);
+    if(E.modo!=='mapa')requestAnimationFrame(ajustar);
     document.title='VMMADV | '+d.titulo;
   }
   function novoId(p){return p+(E.prox++);}
+  // jeito de ver: mapa mental (padrão desde 28/12/2026) ou desenho livre (o de 25/12)
+  function modoGuardado(){var m=null;try{m=localStorage.getItem('saga-fluxo-modo');}catch(e){}return (window.SagaFluxoMapa&&m!=='livre')?'mapa':'livre';}
+  function ehMapa(){return !!(E&&E.modo==='mapa'&&E.mapa);}
   function montarEditor(){
     var d=E.doc,ro=E.ro;
-    var ferr=ro?'':('<div class="fx-ferr" role="toolbar" aria-label="Ferramentas do fluxograma">'
-      +Object.keys(TIPOS).map(function(t){return '<button class="btn" type="button" data-novo="'+t+'">+ '+esc(TIPOS[t].n)+'</button>';}).join('')
+    var mapa=E.modo==='mapa';
+    var modos=window.SagaFluxoMapa?'<span class="fx-modos" role="group" aria-label="Jeito de ver" data-saga-seg><button class="btn'+(mapa?' active':'')+'" type="button" data-modo="mapa" aria-pressed="'+mapa+'">Mapa mental</button><button class="btn'+(!mapa?' active':'')+'" type="button" data-modo="livre" aria-pressed="'+(!mapa)+'">Desenho livre</button></span>':'';
+    var ramos=mapa?'<span class="fx-sep"></span><button class="btn" type="button" id="fxAbrirTudo">Abrir tudo</button><button class="btn" type="button" id="fxRecolherTudo">Recolher tudo</button>':'';
+    var ferr=ro?('<div class="fx-ferr" role="toolbar" aria-label="Jeito de ver">'+modos+ramos+'</div>'):('<div class="fx-ferr" role="toolbar" aria-label="Ferramentas do fluxograma">'+modos+'<span class="fx-sep"></span>'
+      +(mapa?'<button class="btn" type="button" data-novo="filho" title="Tab">+ Caixa ligada</button><button class="btn" type="button" data-novo="irmao" title="Enter">+ Caixa ao lado</button><button class="btn" type="button" data-novo="decisao">+ Decisão</button><button class="btn" type="button" data-novo="texto">+ Anotação</button>'
+        :Object.keys(TIPOS).map(function(t){return '<button class="btn" type="button" data-novo="'+t+'">+ '+esc(TIPOS[t].n)+'</button>';}).join(''))
       +'<span class="fx-sep"></span><span class="fx-cores" id="fxCores" role="group" aria-label="Cor">'
       +CORES.map(function(c,i){return '<span class="fx-cor'+(i===0?' active':'')+'" role="button" tabindex="0" data-cor="'+i+'" title="'+esc(c.n)+'" aria-label="Cor '+esc(c.n)+'" style="background:'+c.b+'"></span>';}).join('')+'</span>'
       +'<span class="fx-sep"></span><button class="btn" type="button" id="fxDesf" title="Desfazer (Ctrl+Z)">Desfazer</button><button class="btn" type="button" id="fxRef" title="Refazer (Ctrl+Y)">Refazer</button>'
       +'<button class="btn" type="button" id="fxTirar" title="Tirar o que está selecionado (Delete)">Tirar</button>'
-      +'</div>');
+      +ramos+'</div>');
     $('fxEditor').innerHTML='<div class="fx-ed'+(ro?' fx-ro':'')+'" id="fxEd">'
       +'<div class="fx-ed-topo"><button class="btn" type="button" id="fxVoltar">← Fluxogramas</button>'
       +'<div class="fx-ed-titulo" id="fxTit">'+esc(d.titulo)+' <small id="fxSituacao">'+selo(d.ativo===false?'tirado':d.situacao)+(d.modelo?' '+selo('modelo'):'')+'</small></div>'
@@ -288,21 +295,45 @@
         +'</span></span>':'')
       +(!ro?'<button class="btn btn-ouro" type="button" id="fxSalvar" title="Ctrl+S">Salvar</button>':'')
       +'</div>'
-      +(ro?'<div class="fx-aviso-ro">'+(E.pode?'No celular o fluxograma é só para ver: arraste para mover e use a pinça para o zoom. Para editar, abra no computador.':'Só leitura. Arraste o fundo para mover a vista; a roda do mouse (ou a pinça) muda o zoom.')+'</div>':'')
+      +(ro?'<div class="fx-aviso-ro">'+(E.pode&&celular()?(mapa?'Só para ver: arraste, use a pinça e toque na ponta da caixa para abrir ou recolher o ramo. Editar: no computador.':'No celular o fluxograma é só para ver: arraste para mover e use a pinça para o zoom. Para editar, abra no computador.'):'Só leitura. Arraste o fundo para mover a vista; a roda do mouse (ou a pinça) muda o zoom'+(mapa?'; o botão na ponta de cada caixa abre e recolhe o ramo':'')+'.')+'</div>':'')
       +ferr
-      +'<div class="fx-area'+(celular()?' sem-lado':'')+'"><div class="fx-cv" id="fxCv"><svg class="fx-svg" id="fxSvg" aria-label="Quadro do fluxograma" role="img"></svg></div><div class="fx-lado" id="fxLado"></div></div>'
+      +'<div class="fx-area'+(celular()?' sem-lado':'')+'"><div class="fx-cv" id="fxCv"><svg class="fx-svg" id="fxSvg" aria-label="Quadro do fluxograma" role="img"'+(mapa?' hidden':'')+'></svg><svg class="fx-svg fx-mapa" id="fxMapa" aria-label="Fluxograma em mapa mental" role="img"'+(mapa?'':' hidden')+'></svg></div><div class="fx-lado" id="fxLado"></div></div>'
       +'<div class="fx-estado" id="fxEstado"></div></div>';
     var svg=$('fxSvg');
     svg.appendChild(defs(false));
     var mundo=el('g',{id:'fxMundo'});mundo.appendChild(el('g',{id:'fxGL'}));mundo.appendChild(el('g',{id:'fxGN'}));mundo.appendChild(el('g',{id:'fxGX'}));svg.appendChild(mundo);
     ligarEditor();
+    if(mapa)ligarMapa();
     desenhar();painel();
+  }
+  function ligarMapa(){
+    E.mapa=SagaFluxoMapa.criar($('fxMapa'),{
+      id:E.doc.id,doc:function(){return E.S;},titulo:function(){var d=E.doc;return (d._titulo!=null?d._titulo:d.titulo)||'Fluxograma';},
+      sel:function(){return E.sel;},podeEditar:function(){return !E.ro;},
+      aoSelecionar:function(id){selecionar(id?[id]:[]);},
+      aoEditar:function(id){if(E.ro)return;selecionar([id]);var t=$('fxPTxt');if(t){t.focus();t.select();}},
+      aoMudarRamo:function(id,novoPai){mudarRamo(id,novoPai);},
+      aoPintar:function(V){var z=$('fxZoom');if(z)z.textContent=Math.round(V.k*100)+'%';}
+    });
+  }
+  // arrastou a caixa até outra: a seta que chegava nela passa a sair da nova (o rótulo vai junto)
+  function mudarRamo(id,novoPai){
+    var T=E.mapa.arvore().T,x=T[id];if(!x)return;
+    guardar();
+    var l=x.lig;
+    if(l){var real=E.S.ligs.find(function(m){return m.id===l.id;});if(real){if(novoPai)real.de=novoPai;else E.S.ligs=E.S.ligs.filter(function(m){return m!==real;});}}
+    else if(novoPai)E.S.ligs.push({id:novoId('l'),de:novoPai,para:id,txt:''});
+    var vistos={};E.S.ligs=E.S.ligs.filter(function(m){var k=m.de+'>'+m.para;if(vistos[k])return false;vistos[k]=1;return true;});
+    var n=no(id);if(n&&n.t==='texto'&&novoPai)n.t='caixa';
+    selecionar([id]);
+    toast(novoPai?'A caixa mudou de ramo.':'A caixa virou um ramo próprio.');
   }
   function sel1(){return E.sel.length===1?no(E.sel[0]):null;}
   function no(id){for(var i=0;i<E.S.nos.length;i++)if(E.S.nos[i].id===id)return E.S.nos[i];return null;}
   function guardar(){E.hist.push(JSON.stringify(E.S));if(E.hist.length>100)E.hist.shift();E.refaz.length=0;marcarSujo();}
   function marcarSujo(){E.sujo=true;estado();}
   function desenhar(){
+    if(ehMapa()){E.mapa.atualizar();estado();return;}
     var gl=$('fxGL'),gn=$('fxGN'),gx=$('fxGX');if(!gl)return;
     $('fxMundo').setAttribute('transform','translate('+E.V.x+' '+E.V.y+') scale('+E.V.k+')');
     gl.replaceChildren();gn.replaceChildren();gx.replaceChildren();
@@ -325,7 +356,7 @@
     var e=$('fxEstado');if(!e)return;
     e.innerHTML='<span>'+E.S.nos.length+' caixas · '+E.S.ligs.length+' setas</span><span>Versão '+esc(E.doc.versao)+' · '+esc(dataHoraBr(E.doc.atualizado_em))+'</span>'
       +(E.sujo?'<span class="sujo">Mudanças ainda não salvas</span>':'')
-      +(E.ro?'':'<span>Arraste as caixas · ligue pelas bolinhas · Shift + arrastar no fundo seleciona várias · roda do mouse = zoom</span>');
+      +(E.ro?'':(ehMapa()?'<span>Clique numa caixa para escrever · Tab = caixa ligada · Enter = caixa ao lado · arraste uma caixa até outra para mudar de ramo · espaço abre e recolhe</span>':'<span>Arraste as caixas · ligue pelas bolinhas · Shift + arrastar no fundo seleciona várias · roda do mouse = zoom</span>'));
   }
   function painel(){
     var P=$('fxLado');if(!P)return;
@@ -345,8 +376,13 @@
       P.innerHTML='<h3>Caixa</h3><label for="fxPTxt">Texto</label><textarea id="fxPTxt" maxlength="400"></textarea>'
         +'<label for="fxPTipo">Forma</label><select id="fxPTipo">'+Object.keys(TIPOS).map(function(t){return '<option value="'+t+'"'+(t===s.t?' selected':'')+'>'+esc(TIPOS[t].n)+'</option>';}).join('')+'</select>'
         +'<div class="fx-lin"><button class="btn" type="button" data-p="dup">Duplicar</button><button class="btn" type="button" data-p="tirar">Tirar</button></div>'
-        +'<p class="fx-dica">Para ligar: arraste uma das bolinhas da caixa até outra caixa. O canto de baixo muda o tamanho.</p>';
+        +(ehMapa()?(E.mapa.ligDoPai(s.id)?'<label for="fxPRamo">Rótulo do ramo (ex.: Sim, Não)</label><input type="text" id="fxPRamo" maxlength="60"><div class="fx-lin"><button class="btn" type="button" data-p="rsim">Sim</button><button class="btn" type="button" data-p="rnao">Não</button></div>':'')
+          +'<p class="fx-dica">Tab põe uma caixa ligada a esta; Enter, uma ao lado. Para mudar de ramo, arraste a caixa até outra.</p>'
+          :'<p class="fx-dica">Para ligar: arraste uma das bolinhas da caixa até outra caixa. O canto de baixo muda o tamanho.</p>');
       var t=$('fxPTxt');t.value=s.txt;var editando=false;
+      var ramo=$('fxPRamo');
+      if(ramo){var lr=E.mapa.ligDoPai(s.id),real=E.S.ligs.find(function(m){return m.id===lr.id;});ramo.value=real?real.txt||'':'';var ed3=false;
+        ramo.addEventListener('input',function(){if(!real)return;if(!ed3){guardar();ed3=true;}real.txt=ramo.value;desenhar();});}
       t.addEventListener('input',function(){if(!editando){guardar();editando=true;}s.txt=t.value;caber(s);desenhar();});
       $('fxPTipo').addEventListener('change',function(){guardar();var antes=TIPOS[s.t];s.t=this.value;if(s.w===antes.w&&s.h===antes.h){s.w=TIPOS[s.t].w;s.h=TIPOS[s.t].h;}desenhar();});
       return;
@@ -364,7 +400,7 @@
       +'<label for="fxPTese">Tese ligada (opcional)</label><select id="fxPTese"><option value="">Nenhuma</option>'+L.teses.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===d.tese_id?' selected':'')+'>'+esc(t.nome)+'</option>';}).join('')+'</select>'
       +(E.admin?'<label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--text);font-weight:400"><input type="checkbox" id="fxPModelo"'+(d.modelo?' checked':'')+'> Usar como modelo (aparece em "Começar de")</label>':'')
       +'<p class="fx-dica">Mudanças no nome, na descrição e na tese valem ao Salvar.</p>'
-      +'<h3 style="margin-top:14px">Como usar</h3><ul><li>Os botões "+" põem a forma no meio da tela.</li><li>Clique numa caixa para escrever; arraste as bolinhas para ligar.</li><li>Shift + clique escolhe várias; Ctrl+C / Ctrl+V copia.</li><li>Ctrl+Z desfaz, Ctrl+Y refaz, Ctrl+S salva.</li><li>Setas do teclado movem o que está selecionado.</li></ul>';
+      +(ehMapa()?'<h3 style="margin-top:14px">Como usar o mapa</h3><ul><li>Clique numa caixa para escrever nela aqui ao lado.</li><li>Tab põe uma caixa ligada à escolhida; Enter, uma ao lado.</li><li>Arraste uma caixa até outra para mudar de ramo; até o título, para virar um ramo próprio.</li><li>O botão na ponta da caixa (ou a tecla espaço) abre e recolhe o ramo.</li><li>Setas do teclado andam pelas caixas; Delete tira a escolhida (os filhos sobem para o ramo de cima).</li><li>Ctrl+Z desfaz, Ctrl+Y refaz, Ctrl+S salva.</li></ul>':'<h3 style="margin-top:14px">Como usar</h3><ul><li>Os botões "+" põem a forma no meio da tela.</li><li>Clique numa caixa para escrever; arraste as bolinhas para ligar.</li><li>Shift + clique escolhe várias; Ctrl+C / Ctrl+V copia.</li><li>Ctrl+Z desfaz, Ctrl+Y refaz, Ctrl+S salva.</li><li>Setas do teclado movem o que está selecionado.</li></ul>');
     $('fxPNome').value=d._titulo!=null?d._titulo:d.titulo;$('fxPDesc').value=d._descricao!=null?d._descricao:(d.descricao||'');
     $('fxPNome').addEventListener('input',function(){d._titulo=this.value;marcarSujo();});
     $('fxPDesc').addEventListener('input',function(){d._descricao=this.value;marcarSujo();});
@@ -386,6 +422,7 @@
     E.V.k=Math.max(.2,k);E.V.x=(r.width-lim.w*E.V.k)/2-lim.x*E.V.k;E.V.y=(r.height-lim.h*E.V.k)/2-lim.y*E.V.k;desenhar();
   }
   function novaForma(t){
+    if(ehMapa())return novaNoMapa(t);
     guardar();var r=$('fxSvg').getBoundingClientRect(),T=TIPOS[t];
     var x=ima((r.width/2-E.V.x)/E.V.k-T.w/2),y=ima((r.height/2-E.V.y)/E.V.k-T.h/2);
     while(E.S.nos.some(function(n){return n.x===x&&n.y===y;})){x+=20;y+=20;}
@@ -393,8 +430,28 @@
     E.S.nos.push(n);selecionar([n.id]);
     var tx=$('fxPTxt');if(tx){tx.focus();tx.select();}
   }
+  function novaNoMapa(t){
+    if(E.ro)return;
+    var s=sel1(),pai=null;
+    if(t==='irmao'){pai=s?E.mapa.paiDe(s.id):null;if(pai===SagaFluxoMapa.CENTRO||pai===SagaFluxoMapa.NOTAS)pai=null;}
+    else if(t!=='texto')pai=s?s.id:null;
+    var tipo=t==='decisao'?'decisao':t==='texto'?'texto':(t==='irmao'&&s&&s.t==='texto'?'texto':(pai?'caixa':'inicio'));
+    guardar();
+    var T=TIPOS[tipo],n={id:novoId('n'),t:tipo,x:0,y:0,w:T.w,h:T.h,txt:T.txt,c:tipo==='decisao'&&E.cor===0?1:E.cor};
+    E.S.nos.push(n);
+    if(pai){E.S.ligs.push({id:novoId('l'),de:pai,para:n.id,txt:''});if(E.mapa.recolhidos()[pai])E.mapa.alternar(pai,true);}
+    selecionar([n.id]);
+    setTimeout(function(){if(E.mapa)E.mapa.centrar(n.id);},420);
+    var tx=$('fxPTxt');if(tx){tx.focus();tx.select();}
+  }
   function tirarSel(){
     if(E.ro)return;
+    if(ehMapa()&&E.sel.length){ // no mapa, os filhos passam para o pai da caixa tirada
+      guardar();var s0=E.sel.slice();
+      s0.forEach(function(id){SagaFluxoMapa.religarAoTirar(E.S,id).forEach(function(l){E.S.ligs.push({id:novoId('l'),de:l.de,para:l.para,txt:l.txt});});
+        E.S.ligs=E.S.ligs.filter(function(l){return l.de!==id&&l.para!==id;});E.S.nos=E.S.nos.filter(function(n){return n.id!==id;});});
+      selecionar([]);return;
+    }
     if(E.sel.length){guardar();var s=E.sel;E.S.ligs=E.S.ligs.filter(function(l){return s.indexOf(l.de)<0&&s.indexOf(l.para)<0;});E.S.nos=E.S.nos.filter(function(n){return s.indexOf(n.id)<0;});selecionar([]);}
     else if(E.selLig){guardar();E.S.ligs=E.S.ligs.filter(function(l){return l.id!==E.selLig;});selecionar([]);}
   }
@@ -412,7 +469,10 @@
   function ligarEditor(){
     var svg=$('fxSvg');
     $('fxVoltar').onclick=voltar;
-    $('fxZm').onclick=function(){zoom(1/1.2);};$('fxZp').onclick=function(){zoom(1.2);};$('fxAjus').onclick=ajustar;
+    $('fxZm').onclick=function(){if(ehMapa())E.mapa.zoom(1/1.25);else zoom(1/1.2);};$('fxZp').onclick=function(){if(ehMapa())E.mapa.zoom(1.25);else zoom(1.2);};$('fxAjus').onclick=function(){if(ehMapa())E.mapa.ajustar();else ajustar();};
+    document.querySelectorAll('[data-modo]').forEach(function(b){b.onclick=function(){trocarModo(b.dataset.modo);};});
+    if($('fxAbrirTudo'))$('fxAbrirTudo').onclick=function(){E.mapa.abrirTudo();};
+    if($('fxRecolherTudo'))$('fxRecolherTudo').onclick=function(){E.mapa.recolherTudo();};
     $('fxVersoes').onclick=janelaVersoes;
     menu('fxExpBtn','fxExpLista',function(b){if(b.dataset.exp==='png')exportarPng();else exportarPdf();});
     if($('fxMaisBtn'))menu('fxMaisBtn','fxMaisLista',function(b){var a=b.dataset.mais;if(a==='copia')fazerCopia();else if(a==='tirar')janelaTirar();else if(a==='voltar')tirar(false);});
@@ -427,6 +487,7 @@
         var b=ev.target.closest('[data-p]');if(!b)return;var a=b.dataset.p;
         if(a==='tirar')tirarSel();
         else if(a==='dup'){copiar();colar(20);}
+        else if((a==='rsim'||a==='rnao')&&ehMapa()&&sel1()){var lr=E.mapa.ligDoPai(sel1().id),real=lr&&E.S.ligs.find(function(m){return m.id===lr.id;});if(real){guardar();real.txt=a==='rsim'?'Sim':'Não';desenhar();painel();}}
         else if(E.selLig){var l=E.S.ligs.find(function(x){return x.id===E.selLig;});if(!l)return;guardar();
           if(a==='sim')l.txt='Sim';else if(a==='nao')l.txt='Não';else if(a==='inverter'){var t=l.de;l.de=l.para;l.para=t;}
           desenhar();painel();}
@@ -485,7 +546,14 @@
     svg.addEventListener('wheel',function(ev){ev.preventDefault();var r=svg.getBoundingClientRect();zoom(ev.deltaY<0?1.1:1/1.1,ev.clientX-r.left,ev.clientY-r.top);},{passive:false});
     document.addEventListener('keydown',teclado);
     window.addEventListener('beforeunload',function(ev){if(E&&E.sujo){ev.preventDefault();ev.returnValue='';}});
-    new ResizeObserver(function(){desenhar();}).observe($('fxCv'));
+    new ResizeObserver(function(){if(!ehMapa())desenhar();}).observe($('fxCv'));
+  }
+  function trocarModo(m){
+    if(!E||m===E.modo)return;
+    E.modo=m;try{localStorage.setItem('saga-fluxo-modo',m);}catch(e){}
+    if(E.mapa){E.mapa.destruir();E.mapa=null;}
+    montarEditor();
+    if(m==='livre')ajustar();
   }
   function iniciarPinca(){var p=Object.values(E.ponteiros);E.arr=null;E.pinca={d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),k0:E.V.k,vx:E.V.x,vy:E.V.y,cx:(p[0].x+p[1].x)/2,cy:(p[0].y+p[1].y)/2};}
   function moverPinca(){
@@ -499,7 +567,15 @@
     var emCampo=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
     var ctrl=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerCase();
     if(ctrl&&k==='s'){ev.preventDefault();if(!E.ro)salvar();return;}
-    if(emCampo||E.ro)return;
+    if(emCampo)return;
+    if(ehMapa()){
+      if(!ctrl&&E.mapa.teclado(ev)){ev.preventDefault();return;}
+      if(!E.ro&&!ctrl&&ev.key==='Tab'){ev.preventDefault();novaNoMapa('filho');return;}
+      if(!E.ro&&!ctrl&&ev.key==='Enter'&&E.sel.length===1){ev.preventDefault();novaNoMapa('irmao');return;}
+      if(!E.ro&&ev.key==='F2'&&sel1()){ev.preventDefault();var tt=$('fxPTxt');if(tt){tt.focus();tt.select();}return;}
+      if(ctrl&&(k==='c'||k==='v'||k==='d'||k==='a'))return;
+    }
+    if(E.ro)return;
     if(ctrl&&k==='z'&&!ev.shiftKey){ev.preventDefault();desfazer();}
     else if((ctrl&&k==='y')||(ctrl&&ev.shiftKey&&k==='z')){ev.preventDefault();refazer();}
     else if(ctrl&&k==='c'){copiar();}
@@ -508,7 +584,7 @@
     else if(ctrl&&k==='a'){ev.preventDefault();selecionar(E.S.nos.map(function(n){return n.id;}));}
     else if(ev.key==='Delete'||ev.key==='Backspace'){if(E.sel.length||E.selLig){ev.preventDefault();tirarSel();}}
     else if(ev.key==='Escape'){selecionar([]);}
-    else if(/^Arrow/.test(ev.key)&&E.sel.length){
+    else if(/^Arrow/.test(ev.key)&&E.sel.length&&!ehMapa()){
       ev.preventDefault();guardar();var p=ev.shiftKey?GRADE*4:GRADE,dx=ev.key==='ArrowLeft'?-p:ev.key==='ArrowRight'?p:0,dy=ev.key==='ArrowUp'?-p:ev.key==='ArrowDown'?p:0;
       E.sel.forEach(function(id){var n=no(id);n.x+=dx;n.y+=dy;});desenhar();
     }
@@ -527,6 +603,7 @@
     if(!tit){toast('Dê um nome ao fluxograma (painel da direita, com nada selecionado).','error');return;}
     E.salvando=true;var b=$('fxSalvar');if(b){b.disabled=true;b.textContent='Salvando…';}
     var teseNova=d._tese!=null?d._tese:null;
+    if(ehMapa()){var pos=E.mapa.posicoes();E.S.nos.forEach(function(n){var p=pos[n.id];if(p){n.x=p.x;n.y=p.y;n.w=Math.max(40,p.w);n.h=Math.max(24,p.h);}});}
     var r=await _sb.rpc('fluxograma_salvar',{p_id:d.id,p_titulo:tit,p_conteudo:E.S,p_versao_base:d.versao,
       p_descricao:d._descricao!=null?d._descricao:null,p_nota:E.notaVersao||null,
       p_tese_id:teseNova?teseNova:null,p_modelo:d._modelo!=null?d._modelo:null,p_limpar_tese:teseNova==='' });
@@ -598,7 +675,7 @@
   function nomeArquivo(ext){return 'fluxograma_'+semAcento(E.doc.titulo).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60)+'.'+ext;}
   function pngDe(doc,escala){
     return new Promise(function(ok,falha){
-      var st=svgEstatico(doc,{pdf:true,fundo:'#ffffff'}),s=st.svg,w=st.lim.w+2*st.pad,h=st.lim.h+2*st.pad;
+      var st=ehMapa()?SagaFluxoMapa.estatico(doc,E.doc.titulo,{pdf:true,fundo:'#ffffff'}):svgEstatico(doc,{pdf:true,fundo:'#ffffff'}),s=st.svg,w=st.lim.w+2*st.pad,h=st.lim.h+2*st.pad;
       var k=Math.min(escala||2,4000/Math.max(w,h));
       s.setAttribute('width',w);s.setAttribute('height',h);
       var url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}));
