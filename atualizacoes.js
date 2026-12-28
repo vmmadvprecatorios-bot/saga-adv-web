@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-28',versao:'',itens:[
+{d:'2026-12-28',versao:'202612280302',itens:[
   'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.'
 ]},
 {d:'2026-12-27',versao:'202612280207',itens:[
