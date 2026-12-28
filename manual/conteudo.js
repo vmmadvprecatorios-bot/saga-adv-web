@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.95",
+  versao: "3.96",
   data: "28/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "3.95", data: "28/12/2026", mudou: "Fluxogramas abrem como **mapa mental na horizontal** (o **Desenho livre** continua como segunda opção): ramos que recolhem, Tab e Enter para criar caixas, arrastar para mudar de ramo. A caixa pode ter um **link** (selo no canto) que abre o documento ou a resposta. Treinamentos: o **treinamento do atendimento** (ANCREF, Sarmento, VMM e agentes de IA) organizado em perguntas e respostas, roteiros e índices, com 6 fluxogramas de atendimento e de objeções." },
+    { versao: "3.96", data: "28/12/2026", mudou: "Fluxogramas abrem como **mapa mental na horizontal** (o **Desenho livre** continua como segunda opção): ramos que recolhem, Tab e Enter para criar caixas, arrastar para mudar de ramo. A caixa pode ter um **link** (selo no canto) que abre o documento ou a resposta. Treinamentos: o **treinamento do atendimento** (ANCREF, Sarmento, VMM e agentes de IA) organizado em perguntas e respostas, roteiros e índices, com 6 fluxogramas de atendimento e de objeções." },
     { versao: "3.94", data: "28/12/2026", mudou: "Andamentos do CNJ: o administrador vê os números **fora da consulta automática**, com o motivo, e pode clicar em [[Pôr de volta]]." },
     { versao: "3.93", data: "27/12/2026", mudou: "Marketing > **Enviar e aprovar artes e vídeos**: cada campanha é **um cartão só**, com uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas e a legenda; decidir **a página ou o criativo inteiro**; trocar só uma página; abas **Em andamento**, **Rejeitados** e **Arquivados**; arquivar e desarquivar; arquivamento automático do rejeitado parado; arquivados por tese e mês. \"Recusar\" passou a se chamar **Rejeitar**." },
     { versao: "3.92", data: "27/12/2026", mudou: "Habilitações: o **edital de eliminação** (processo antigo já arquivado) aparece com aviso próprio e no fim da lista, sem se passar por requisitório expedido." },
