@@ -11,8 +11,10 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-28',versao:'202612280302',itens:[
-  'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.'
+{d:'2026-12-28',versao:'202612280329',itens:[
+  'Calendário dos campos de data: clicar no ícone do calendário agora abre o calendário na hora, com o ícone parado no lugar (antes ele descia ao ser apertado e às vezes o calendário não abria). Clicar no texto da data também abre, e continua dando para digitar a data.',
+  'Colaboradores: o administrador volta a conseguir excluir o acesso de quem saiu do escritório (antes aparecia um erro). O login some e o e-mail fica livre; o nome continua no histórico de processos, tarefas, comentários e ponto.',
+  'Colaboradores: quem saiu e teve o acesso excluído não aparece mais na lista. Para ver essas pessoas, use o filtro novo "Saíram", ao lado de "Inativos".'
 ]},
 {d:'2026-12-27',versao:'202612280207',itens:[
   'Marketing: cada campanha vira um cartão só, com a capa, quantas artes tem, quantas esperam análise e os comentários novos. Dentro dele, uma aba por criativo (Feed, Stories), a imagem grande, as miniaturas na ordem com setas e a legenda à vista.',
