@@ -51,12 +51,19 @@
 // Versão 3.10 (bloco 395, 22/11/2026, Dr. Victor pelo Diário 5): contestacoes (biblioteca das contestações da União por tese
 // e "tipo N", com as teses de defesa e a RÉPLICA do mesmo tipo); triagem_pendentes e pecas_pendentes trazem, quando o assunto
 // é réplica, as contestações da tese (contestacoes_para_replica): só consulta, ninguém decide sozinho.
+// Versão 3.41 (bloco 732, 29/12/2026, Dr. Victor: "todas as funções do sistema liberadas pelo meu conector"): enviar_arquivo_ao_saga e
+// confirmar_arquivo_no_saga: Word que vira modelo de petição (leitor da tela), Modelos > Arquivos (e nova versão) e os arquivos do timbrado.
 // Publicar com verify_jwt = false (este código confere a chave sozinho).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import PizZip from "npm:pizzip@3.1.6";
 // O gerador da tela (mesmo commit deste arquivo): import FIXO e relativo, para o empacotador da função levar junto
 // (import dinâmico com endereço montado em tempo de execução dá "Module not found" no servidor; achado na 1ª rodada da Renata, 20/11).
 import "../../../saga_timbrado.js";
+// Bloco 732 (29/12/2026): o leitor de Word da tela (Modelos > Importar), o MESMO arquivo, para importar modelo de petição
+// pelo conector. dom_antes/dom_depois só deixam o arquivo da tela carregar fora do navegador (ver os comentários neles).
+import "./dom_antes.js";
+import "../../../saga_modelos_editor.js";
+import "./dom_depois.js";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -95,6 +102,7 @@ const INSTRUCOES =
   "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso (evento repetido: uma data), responder_pedido_na_agenda, pessoas_da_tarefa, coluna_das_tarefas, tratar_intimacao (comentar, virar tarefa, dar vista), corrigir_comentario, avisar_colegas, pastas_e_documentos/pasta_do_cliente, documento_pessoal (pessoal e puxar para outra aba), localizacao_do_cliente/localizacao (parentes e contatos da Localização), contrato_das_partes, restaurar_cliente, alterar_varios_processos, distribuir_fichas_captacao, lotes_da_captacao, coluna_da_planilha, modelo_de_carta, opcao_de_menu, calculo_do_pss (ver, listar, conferir; a conta só na tela), modelo_de_peticao, planilha_ou_texto_do_saga, premio_gestao, ponto_pedidos (sem a batida), campanhas_do_marketing, sugestoes_de_melhoria, treinamentos, chat_da_equipe, whatsapp_da_equipe (só leitura), teses_parceiros_prateleira, para_aprovar/ver_entrega_das_agentes/decidir_entrega/decidir_pedidos_renata/ja_protocolei/retorno_do_caso/recado_para_agente/pedir_as_agentes (Para aprovar; só Dr. Victor e Hevelyn; aprovar petição e relatório ao cliente continua na tela), agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), contrato_da_ficha (o que o pacote de contratação leva e o link que abre 'Gerar contrato' na ficha; o contrato é gerado na tela), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing (artes e vídeos por campanha > criativo (aba) > página: materiais_do_marketing lista com os ids; decidir o criativo inteiro, renomear a aba, arquivar/desarquivar (só quem aprova), excluir/restaurar só o administrador; arte ou vídeo novo, carrossel e nova versão por preparar_envio_de_arte + confirmar_envio_de_arte, nunca base64) e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
   "EXCLUIR (excluir_cliente, excluir_processo, excluir_compromisso e outras 'excluir_'): só o ADMINISTRADOR; diga exatamente o que será excluído e só chame depois do OK EXPLÍCITO dele nesta conversa; para colaborador a ferramenta recusa (colaborador não apaga nada no SAGA). " +
   "Para escolher responsável, coluna da tarefa, situação, tipo de agenda, tipo de ação (tese), área, etapa ou opção de qualquer coluna do processo, use 'equipe_e_opcoes'. DADOS DO PROCESSO (o formulário 'Dados do processo' da ficha, inclusive o Tipo de ação/tese e a Data de início): 'mudar_campo_processo'; trocar o tipo de ação troca o código do processo para a sigla nova (o antigo continua na busca). Datas em AAAA-MM-DD, horas de Maceió. " +
+  "OUTROS ARQUIVOS (modelo de petição em Word, modelo de rol, planilha ou PDF de referência para Modelos > Arquivos, Word/PDF do papel timbrado): enviar_arquivo_ao_saga + confirmar_arquivo_no_saga, com o mesmo jeito do link e do PUT abaixo. " +
   "DOCUMENTOS (guardar na pasta do cliente o arquivo que a pessoa anexou na conversa): NÃO mande o arquivo em base64. Com o OK da pessoa, chame 'preparar_envio_de_arquivo' (processo, pasta opcional, nome do arquivo). " +
   "(1) Se você roda código e tem o arquivo de verdade (ex.: Claude Code no computador, ou ferramenta de código com o arquivo enviado), envie os bytes com o PUT de 'envio_por_codigo' e depois chame 'confirmar_envio_de_arquivo'. " +
   "(2) Se não (claude.ai, aplicativo do celular ou do computador: o anexo da conversa você só LÊ), mande à pessoa o 'link_para_a_pessoa' numa frase (\"Toque neste link e escolha o arquivo: ele vai direto para a pasta X do cliente Y\"); quando ela disser que enviou, chame 'confirmar_envio_de_arquivo'. " +
@@ -105,7 +113,7 @@ const INSTRUCOES =
   "dizendo o que recebeu e o que achou; não precisa pedir OK de novo para concluir o pedido que ela mesma acabou de atender, mas diga que concluiu.";
 
 type Args = Record<string, unknown>;
-type Ferramenta = { name: string; title: string; description: string; inputSchema: Record<string, unknown>; rpc: string; args: (a: Args) => Record<string, unknown>; muda?: boolean; especial?: "arquivo" | "posso" | "envio" | "confirmar_envio" | "peticao" | "autos_texto" | "chat_anexo" | "baixar" | "mkt_envio" | "mkt_confirmar" | "mkt_ver"; precisa?: string[]; admin?: boolean; exclui?: boolean };
+type Ferramenta = { name: string; title: string; description: string; inputSchema: Record<string, unknown>; rpc: string; args: (a: Args) => Record<string, unknown>; muda?: boolean; especial?: "arquivo" | "posso" | "envio" | "confirmar_envio" | "peticao" | "autos_texto" | "chat_anexo" | "baixar" | "mkt_envio" | "mkt_confirmar" | "mkt_ver" | "envio_geral" | "envio_geral_confirmar"; precisa?: string[]; admin?: boolean; exclui?: boolean };
 const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const MUDA = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 const EXCLUI = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
@@ -414,6 +422,34 @@ const FERRAMENTAS: Ferramenta[] = [
     description: "Confere o envio feito por preparar_envio_de_arquivo: diz se o arquivo já está na ficha do cliente (nome, tamanho, quando). No envio por código, é esta chamada que registra o arquivo nos Documentos (depois do PUT). Se ainda não chegou, diga à pessoa e ofereça o link de novo.",
     inputSchema: { type: "object", properties: { envio_id: { type: "string", description: "envio_id devolvido por preparar_envio_de_arquivo." } }, required: ["envio_id"], additionalProperties: false },
     rpc: "conector_envio_situacao", args: () => ({}),
+  },
+  // ----- bloco 732 (29/12/2026): enviar arquivo a QUALQUER lugar do SAGA que antes só a tela recebia -----
+  {
+    name: "enviar_arquivo_ao_saga", title: "Enviar arquivo ao SAGA (modelos, Modelos > Arquivos, timbrado)", muda: true, especial: "envio_geral",
+    precisa: ["modelos_documentos.gerenciar", "biblioteca.gerenciar"],
+    description: "MUDA O SAGA: prepara o envio de um arquivo que a pessoa tem (Word, PDF, Excel, imagem) para um lugar do SAGA que não é a ficha do cliente. destino: " +
+      "'modelo_peticao' = o Word (.docx) VIRA MODELO DE PETIÇÃO em Modelos > Petições e timbrados, lido pelo MESMO leitor da tela (endereçamento, autos, parágrafos, tópicos, pedidos, fecho; número do processo, CPF, CNPJ, nome do cliente e qualificação viram campos) e entra 'A revisar'; o Word não fica guardado, como na tela (dados: area, subpasta, titulo, tipo_peca; quem pode: o administrador ou quem gerencia os modelos); " +
+      "'biblioteca' = guarda o arquivo em Modelos > Arquivos (ex.: modelo de rol de documentos, planilha, PDF de referência; dados.pasta = nome ou caminho da pasta, ex. 'Contratos > Rol de documentos', e descricao opcional; sem pasta, a resposta lista as pastas); " +
+      "'biblioteca_versao' = nova versão de um arquivo de Modelos > Arquivos (dados.arquivo_id; a versão anterior fica no histórico); " +
+      "'timbrado' = troca o Word (.docx) e/ou o fundo em PDF de um papel timbrado (dados.timbrado = nome, chave ou id; dados.impressao true = a versão para impressão; só o administrador geral). " +
+      "Documento de CLIENTE vai para a ficha por preparar_envio_de_arquivo, e arte/vídeo do Marketing por preparar_envio_de_arte (não por esta). " +
+      "Devolve 'link_para_a_pessoa' (página do SAGA: a pessoa toca, escolhe o arquivo no celular ou no computador e ele vai direto para o lugar; vale 24 h, só para ela) e, para cada nome em 'arquivos', 'envio_por_codigo' (PUT assinado, ~2 h, só para quem roda código e tem o arquivo; NUNCA base64). " +
+      "Sem rodar código (claude.ai, aplicativo), mande o link à pessoa numa frase e, quando ela disser que enviou, chame confirmar_arquivo_no_saga. Com código: PUT de cada arquivo e depois confirmar_arquivo_no_saga." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      destino: { type: "string", enum: ["modelo_peticao", "biblioteca", "biblioteca_versao", "timbrado"] },
+      arquivos: { type: "array", items: { type: "string" }, description: "Nomes dos arquivos com a extensão (até 30). Obrigatório para o envio por código; no link, a pessoa escolhe os arquivos na hora." },
+      dados: { type: "object", description: "modelo_peticao: {area, subpasta, titulo (só com 1 arquivo), tipo_peca}. biblioteca: {pasta, descricao}. biblioteca_versao: {arquivo_id}. timbrado: {timbrado, impressao}.",
+        properties: { area: { type: "string" }, subpasta: { type: "string" }, titulo: { type: "string" }, tipo_peca: { type: "string" }, pasta: { type: "string" },
+          descricao: { type: "string" }, arquivo_id: { type: "string" }, timbrado: { type: "string" }, impressao: { type: "boolean" } }, additionalProperties: false } },
+      required: ["destino"], additionalProperties: false },
+    rpc: "conector_envio_geral_preparar", args: () => ({}),
+  },
+  {
+    name: "confirmar_arquivo_no_saga", title: "Conferir se o arquivo chegou ao SAGA", muda: true, especial: "envio_geral_confirmar",
+    precisa: ["modelos_documentos.gerenciar", "biblioteca.gerenciar"],
+    description: "MUDA O SAGA: confere o envio de enviar_arquivo_ao_saga e, quando os arquivos chegaram, grava como a tela grava: o modelo de petição (A revisar, com os avisos da leitura), o arquivo em Modelos > Arquivos (com o id), a nova versão ou a troca do timbrado. Repetida, devolve o mesmo resultado. Se ainda não chegou, diga à pessoa e ofereça o link de novo.",
+    inputSchema: { type: "object", properties: { envio_id: { type: "string", description: "envio_id devolvido por enviar_arquivo_ao_saga." } }, required: ["envio_id"], additionalProperties: false },
+    rpc: "conector_envio_geral_confirmar", args: () => ({}),
   },
   // ----- T182 lote 1 (bloco 191) -----
   {
@@ -1785,6 +1821,78 @@ async function mktMateriais(args: Args, cliente: ReturnType<typeof createClient>
   return { content: [{ type: "text", text: JSON.stringify(d) }] };
 }
 
+// bloco 732 (29/12/2026): enviar arquivo a outros lugares do SAGA (modelo de petição, Modelos > Arquivos, timbrado).
+// O endereço de PUT é criado com o LOGIN da pessoa: vale a mesma regra de segurança do lugar que a tela usa.
+async function envioGeralPreparar(args: Args, cliente: ReturnType<typeof createClient>) {
+  const destino = String(args.destino ?? "");
+  const lista = Array.isArray(args.arquivos) ? (args.arquivos as unknown[]).map((x) => String(x ?? "").trim()).filter(Boolean).map((n) => n.slice(0, 180)) : [];
+  const dados = args.dados && typeof args.dados === "object" ? args.dados : {};
+  const prep = await cliente.rpc("conector_envio_geral_preparar", { p_destino: destino, p_itens: lista, p_dados: dados });
+  if (prep.error) return falha(textoErro(prep.error.message || String(prep.error)));
+  const d = prep.data as Record<string, any>;
+  const envios: Record<string, unknown>[] = [];
+  for (const it of (d.itens || []) as Record<string, any>[]) {
+    const up = await cliente.storage.from(String(it.bucket)).createSignedUploadUrl(String(it.caminho));
+    if (up.error || !up.data) { envios.push({ nome_arquivo: it.nome_arquivo, erro: "Não consegui criar o endereço de envio por código: " + textoErro(up.error?.message || "sem resposta") + ". Use o link." }); continue; }
+    envios.push({ ordem: it.ordem, nome_arquivo: it.nome_arquivo, metodo: "PUT", url: up.data.signedUrl, cabecalhos: { "Content-Type": it.tipo, "x-upsert": "false" },
+      exemplo: `curl -X PUT -H "Content-Type: ${it.tipo}" -H "x-upsert: false" --data-binary @"${it.nome_arquivo}" "${up.data.signedUrl}"` });
+  }
+  const onde: Record<string, string> = { modelo_peticao: "Modelos > Petições e timbrados (vira modelo 'A revisar')", biblioteca: "Modelos > Arquivos" + (d.dados?.pasta ? " > " + d.dados.pasta : ""),
+    biblioteca_versao: "Modelos > Arquivos (nova versão de " + (d.dados?.arquivo || "arquivo") + ")", timbrado: "Papel timbrado " + (d.dados?.timbrado || "") };
+  const out: Record<string, unknown> = { envio_id: d.envio_id, destino: d.destino, vai_para: onde[d.destino] || d.destino, expira_em: d.expira_em, limite_mb: d.limite_mb,
+    link_para_a_pessoa: `${SITE}/enviar_arquivo.html?t=${d.token}`,
+    como_usar: "Mande este link à pessoa: ela toca, escolhe o arquivo (celular ou computador) e ele vai direto para " + (onde[d.destino] || "o SAGA") + ". Vale 24 h e só para ela. Depois chame confirmar_arquivo_no_saga." };
+  if (envios.length) { out.envio_por_codigo = envios; out.depois = "Envie cada arquivo com o seu PUT e chame confirmar_arquivo_no_saga com este envio_id. Nada é gravado antes da confirmação."; }
+  return { content: [{ type: "text", text: JSON.stringify(out) }] };
+}
+async function envioGeralConfirmar(args: Args, cliente: ReturnType<typeof createClient>) {
+  let id: string;
+  try { id = exigeUuid(args.envio_id, "o id do envio"); } catch (e) { if (e instanceof ErroArgs) return falha(e.message); throw e; }
+  const l = await cliente.rpc("conector_envio_geral_ler", { p_envio: id });
+  if (l.error) return falha(textoErro(l.error.message || String(l.error)));
+  const e = l.data as Record<string, any>;
+  if (e.concluido_em) return { content: [{ type: "text", text: JSON.stringify({ chegou: true, ja_confirmado: true, destino: e.destino, confirmado_em: e.concluido_em, resultado: e.resultado }) }] };
+  if (e.destino !== "modelo_peticao") {
+    const r = await cliente.rpc("conector_envio_geral_confirmar", { p_envio: id });
+    if (r.error) return falha(textoErro(r.error.message || String(r.error)));
+    return { content: [{ type: "text", text: JSON.stringify(r.data) }] };
+  }
+  // modelo de petição pelo envio por código: lê o Word aqui, com o MESMO leitor da tela, e tira o arquivo de trânsito
+  const L = (globalThis as any).SagaLeitorWordModelo;
+  if (!L || typeof L.blocosDoWord !== "function") return falha("O leitor de Word da tela (saga_modelos_editor.js) não carregou no servidor. Use o link do SAGA (a leitura é feita no navegador).");
+  const modelos: Record<string, unknown>[] = [], faltam: string[] = [], erros: Record<string, string>[] = [], lidos: string[] = [];
+  for (const it of (e.itens || []) as Record<string, any>[]) {
+    const b = await cliente.storage.from("conector-envios").download(String(it.caminho));
+    if (b.error || !b.data) { faltam.push(String(it.nome_arquivo)); continue; }
+    lidos.push(String(it.caminho));
+    try {
+      const zip = new PizZip(new Uint8Array(await b.data.arrayBuffer()));
+      const xml = zip.file("word/document.xml");
+      if (!xml) throw new Error("não é um Word válido");
+      const r = L.blocosDoWord(L.paragrafos(xml.asText()));
+      const avisos = (r.avisos || []).slice();
+      if ((r.blocos || []).length < 4) avisos.push("quase sem texto");
+      const nome = String(it.nome_arquivo);
+      modelos.push({ titulo: nome.replace(/\.(docx|doc)$/i, "").replace(/[_]+/g, " ").trim(), arquivo_origem: nome, blocos: r.blocos, campos: r.campos, avisos });
+    } catch (er) {
+      const m = er instanceof Error ? er.message : String(er);
+      erros.push({ arquivo: String(it.nome_arquivo), erro: "não consegui ler: " + m + (/encrypt|password|senha/i.test(m) ? " (Word com senha)" : "") });
+    }
+  }
+  if (!modelos.length) {
+    if (lidos.length) await cliente.storage.from("conector-envios").remove(lidos);
+    if (erros.length) return falha("Nenhum Word pôde ser lido: " + erros.map((x) => x.arquivo + ": " + x.erro).join("; "));
+    return { content: [{ type: "text", text: JSON.stringify({ chegou: false, faltam, expira_em: e.expira_em, expirado: e.expirado,
+      mensagem: e.expirado ? "O envio venceu (24 h). Prepare um envio novo." : "O Word ainda não chegou. Envie com o PUT (ou peça à pessoa para usar o link) e confirme de novo." }) }] };
+  }
+  const avisosPorModelo = modelos.map((m) => ({ titulo: m.titulo, avisos: m.avisos }));
+  const r = await cliente.rpc("conector_envio_geral_confirmar", { p_envio: id, p_modelos: modelos.map(({ avisos, ...resto }) => resto) });
+  if (r.error) return falha(textoErro(r.error.message || String(r.error)));
+  const rm = await cliente.storage.from("conector-envios").remove(lidos);
+  return { content: [{ type: "text", text: JSON.stringify({ ...(r.data as Record<string, unknown>), leitura: avisosPorModelo, nao_lidos: erros, faltaram: faltam,
+    arquivo_de_transito: rm.error ? "não consegui tirar o Word do lugar de trânsito: " + textoErro(rm.error.message) : "tirado (o Word não fica guardado, como na tela)" }) }] };
+}
+
 // baixar_documentos (11/12/2026): só o que a pessoa vê (RLS de documentos + processo/cliente visível); link assinado com o login dela
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s*[›>\/]\s*/g, " › ").replace(/\s+/g, " ").trim();
 async function baixarDocumentos(args: Args, cliente: ReturnType<typeof createClient>) {
@@ -2060,6 +2168,8 @@ async function chamarFerramenta(nome: string, args: Args, token: string, origem 
   if (f.especial === "mkt_envio") return await mktPrepararEnvio(args || {}, cliente);
   if (f.especial === "mkt_confirmar") return await mktConfirmarEnvio(args || {}, cliente);
   if (f.especial === "mkt_ver") return await mktMateriais(args || {}, cliente);
+  if (f.especial === "envio_geral") return await envioGeralPreparar(args || {}, cliente);
+  if (f.especial === "envio_geral_confirmar") return await envioGeralConfirmar(args || {}, cliente);
   let parametros: Record<string, unknown>;
   try { parametros = f.args(args || {}); } catch (e) {
     if (e instanceof ErroArgs) return { content: [{ type: "text", text: e.message }], isError: true };
@@ -2094,7 +2204,7 @@ async function tratar(msg: any, token: string, origem = ""): Promise<unknown | n
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.40" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.41" },
         instructions: INSTRUCOES,
       });
     }

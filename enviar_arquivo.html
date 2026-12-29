@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="saga_guard.js?v=516082343904" data-versao="202612281749"></script>
+<meta charset="UTF-8">
+<!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Aplicativo SAGA (08/12/2026, bloco 590): instalar no celular/computador e notificações -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="application-name" content="SAGA">
+<meta name="apple-mobile-web-app-title" content="SAGA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VMMADV | Enviar arquivo ao SAGA</title>
+<link rel="preload" href="vendor/fontes-google/cormorant-garamond-latin-abcaa8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fontes-google/montserrat-latin-49e242.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fontes-google/fontes.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy-2) 50%,var(--navy-3));color:var(--text);font-family:Montserrat,Arial,sans-serif;overflow-x:hidden}
+.app{display:flex;position:relative;z-index:1}
+.content{flex:1;padding:27px 28px 42px;min-width:0;min-height:calc(100vh - 64px)}
+.overlay{display:none}.overlay.aberto{display:block}
+.caixa{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}#area{display:flex;flex-direction:column;gap:12px}
+h1{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1.1}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.55}
+.cartao{border:1px solid var(--border-soft);border-radius:16px;background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.destino{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.destino dt{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding-top:2px}
+.destino dd{min-width:0;overflow-wrap:anywhere}
+.cod{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--gold-light)}
+label.rot{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
+select{height:40px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel-solid);padding:0 10px;font-size:13px;color:var(--text);width:100%}
+.solta{border:2px dashed var(--border);border-radius:16px;padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:border-color .24s cubic-bezier(.22,.78,.25,1),background .24s cubic-bezier(.22,.78,.25,1)}
+.solta.sobre{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.btn-grande{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 26px;border-radius:14px;font-size:15px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 14%,var(--panel));color:var(--text);transition:transform .2s cubic-bezier(.22,.78,.25,1)}
+.btn-grande:active{transform:scale(.97)}.btn-grande:disabled{opacity:.45;cursor:default}
+.ajuda{font-size:11.5px;color:var(--muted);line-height:1.5}
+.lista{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;font-size:12.5px}
+.item .nome{overflow-wrap:anywhere}
+.item .st{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.item .st.ok{color:var(--success,#2e9e6b)}.item .st.erro{color:var(--danger,#c0392b);white-space:normal;grid-column:1/-1}
+.barra{grid-column:1/-1;height:5px;border-radius:4px;background:var(--border-soft);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s cubic-bezier(.22,.78,.25,1)}
+.aviso-erro{border:1px solid color-mix(in srgb,var(--danger,#c0392b) 50%,transparent);background:color-mix(in srgb,var(--danger,#c0392b) 10%,transparent);color:var(--text);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5}
+.lnk{font-size:12px;color:var(--text);text-decoration:none;border:1px solid var(--border-soft);border-radius:9px;padding:7px 12px;align-self:flex-start}
+.lnk:hover{border-color:var(--gold)}
+html.sem-movimento .barra i,html.sem-movimento .solta,html.sem-movimento .btn-grande{transition:none}
+@media(max-width:760px){.content{padding:18px 14px 34px}h1{font-size:27px}.destino{grid-template-columns:1fr}.destino dt{padding-top:6px}}
+</style>
+<link rel="stylesheet" href="saga_tema.css?v=826864213769">
+</head>
+<body data-theme="dark">
+<header class="topbar" id="topbarSaga"></header>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+<div class="sidebar" id="sidebarSaga"></div>
+<main class="content">
+  <div class="caixa">
+    <div>
+      <h1>Enviar arquivo ao SAGA</h1>
+      <p class="sub">O Claude preparou este envio para você: escolha o arquivo e ele vai direto para o lugar do SAGA mostrado abaixo. O arquivo vai do seu aparelho para o SAGA (não passa pelo Claude).</p>
+    </div>
+    <div id="area"><div class="cartao"><p class="ajuda">Carregando…</p></div></div>
+  </div>
+</main>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="vendor/supabase-js-2.118.0.js"></script>
+<script>
+var SUPABASE_URL='https://fmoskdxgjulagedzjxxk.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtb3NrZHhnanVsYWdlZHpqeHhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NzIyOTEsImV4cCI6MjA5NzQ0ODI5MX0.HstSu8-hw9GC7k3wZPhybYi-gA3W4bmQpeeVcoGqYq8';
+var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window._sb=_sb;
+</script>
+<script src="saga_ui.js?v=795840498480"></script>
+<script src="vendor/pizzip-3.1.6/pizzip.min.js"></script>
+<script>
+/* =====================================================================
+   SAGA · Enviar arquivo ao SAGA (bloco 732; 29/12/2026, Dr. Victor: "todas as funções do sistema liberadas pelo meu conector")
+   Link criado pelo Claude (conector, enviar_arquivo_ao_saga): enviar_arquivo.html?t=<token>. Vale 24 h e só para quem pediu.
+   Faz o MESMO que a tela de cada lugar:
+   - modelo_peticao: lê o Word AQUI (o mesmo leitor de Modelos > Importar: saga_modelos_editor.js) e manda só o TEXTO;
+     o Word não sobe. Entra "A revisar".
+   - biblioteca / biblioteca_versao: sobe para biblioteca-arquivos/<pasta>/<sorteio>_<nome> e registra em Modelos > Arquivos.
+   - timbrado: sobe para timbrados/<chave>/<hora>_<campo>.<ext> e troca o arquivo do timbrado.
+   Depois a pessoa (ou o Claude, em confirmar_arquivo_no_saga) vê o resultado. Nada é apagado.
+   ===================================================================== */
+var E={token:null,d:null,modelos:[],arquivos:[],ocupado:false};
+var ONDE={modelo_peticao:'Modelos > Petições e timbrados (vira modelo de petição "A revisar")',biblioteca:'Modelos > Arquivos',biblioteca_versao:'Modelos > Arquivos (nova versão)',timbrado:'Papel timbrado'};
+var BUCKET={biblioteca:'biblioteca-arquivos',biblioteca_versao:'biblioteca-arquivos',timbrado:'timbrados'};
+function $(id){return document.getElementById(id);}
+function h(v){return window.sagaEsc(v==null?'':String(v));}
+function tam(b){b=Number(b)||0;return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';}
+function quando(iso){try{return new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Maceio',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function reduzido(){try{return localStorage.getItem('saga-movimento')==='reduzido';}catch(e){return false;}}
+function erroTela(t){$('area').innerHTML='<div class="aviso-erro"><b>Não foi possível abrir o envio.</b><br>'+h(t)+'</div>';}
+function eb(e){return window.sagaErroBanco?window.sagaErroBanco(e):((e&&e.message)||String(e));}
+function aceita(){var d=E.d.destino;return d==='modelo_peticao'?'.docx':d==='timbrado'?'.docx,.pdf':'';}
+function linhaDestino(){
+  var d=E.d,x=d.dados||{},l='<dt>Vai para</dt><dd>'+h(ONDE[d.destino]||d.destino)+'</dd>';
+  if(x.pasta)l+='<dt>Pasta</dt><dd>'+h(x.pasta)+'</dd>';
+  if(x.arquivo)l+='<dt>Arquivo</dt><dd>'+h(x.arquivo)+' · versão '+h(x.versao_atual||1)+' → '+h((x.versao_atual||1)+1)+'</dd>';
+  if(x.timbrado)l+='<dt>Timbrado</dt><dd>'+h(x.timbrado)+(x.impressao?' (versão para impressão)':'')+'</dd>';
+  if(x.area)l+='<dt>Área</dt><dd>'+h(x.area)+(x.subpasta?' / '+h(x.subpasta):'')+'</dd>';
+  if(x.titulo)l+='<dt>Título</dt><dd>'+h(x.titulo)+'</dd>';
+  return l;
+}
+function desenhar(){
+  var d=E.d,feito=!!d.concluido_em;
+  var ajuda=d.destino==='modelo_peticao'?'Escolha um ou mais Word (.docx). Ele é lido aqui no seu aparelho e só o texto vai para o SAGA (o arquivo não sobe), como em Modelos > Importar.':
+    d.destino==='timbrado'?'Escolha o Word do timbrado (.docx) e/ou o fundo em PDF (.pdf), até 20 MB cada.':
+    d.destino==='biblioteca_versao'?'Escolha o arquivo da nova versão (um só, até 50 MB).':'Escolha um ou mais arquivos (até 50 MB cada).';
+  $('area').innerHTML='<div class="cartao"><dl class="destino">'+linhaDestino()+'</dl><p class="ajuda">Vale até '+h(quando(d.expira_em))+' (24 h desde o pedido ao Claude).</p></div>'+
+    (feito?'<div class="cartao"><p><b>✓ Este envio já foi guardado</b> em '+h(quando(d.concluido_em))+'.</p>'+resumo(d.resultado)+'</div>':
+     d.expirado?'<div class="aviso-erro"><b>Este link de envio venceu.</b> Peça um link novo ao Claude.</div>':
+    '<div class="cartao solta" id="solta"><button class="btn-grande" type="button" id="btnEscolher">⬆ Escolher arquivo</button>'+
+      '<input type="file" id="arq" '+(d.destino==='biblioteca_versao'?'':'multiple ')+'hidden'+(aceita()?' accept="'+aceita()+'"':'')+'>'+
+      '<p class="ajuda">'+h(ajuda)+' No computador, pode arrastar para cá.</p></div>'+
+    '<div class="lista" id="lista"></div><div id="fim"></div>')+
+    '<a class="lnk" href="biblioteca_padrao_metalico_FINAL.html">Abrir Modelos ↗</a>';
+  var b=$('btnEscolher'),inp=$('arq'),zona=$('solta');
+  if(b){b.onclick=function(){inp.click();};inp.onchange=function(){receber(inp.files);inp.value='';};
+    ['dragenter','dragover'].forEach(function(t){zona.addEventListener(t,function(e){e.preventDefault();zona.classList.add('sobre');});});
+    ['dragleave','drop'].forEach(function(t){zona.addEventListener(t,function(e){e.preventDefault();zona.classList.remove('sobre');});});
+    zona.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)receber(e.dataTransfer.files);});}
+}
+function resumo(r){
+  if(!r)return '';
+  if(r.novos!=null)return '<p class="ajuda">'+h(r.novos)+' modelo(s) novo(s)'+(r.ja_existiam?' · '+h(r.ja_existiam)+' já estavam no SAGA':'')+'. Eles aparecem em Modelos > Petições e timbrados como "A revisar".</p>'+
+    ((r.erros||[]).length?'<p class="ajuda" style="color:var(--danger,#c0392b)">Com erro: '+r.erros.map(function(x){return h(x.arquivo)+': '+h(x.erro);}).join('; ')+'</p>':'');
+  return '<p class="ajuda">'+((r.arquivos||[]).map(function(x){return h(x.nome||x.timbrado||'')+(x.versao?' (versão '+h(x.versao)+')':'');}).join(', ')||'Guardado.')+'</p>';
+}
+function linha(nome){
+  var el=document.createElement('div');el.className='item';el.innerHTML='<span class="nome">'+h(nome)+'</span><span class="st">Lendo…</span><div class="barra"><i></i></div>';
+  $('lista').appendChild(el);
+  if(!reduzido()&&el.animate)el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.78,.25,1)'});
+  return {el:el,st:el.querySelector('.st'),bar:el.querySelector('.barra i'),
+    ok:function(t){var s=this;setTimeout(function(){if(s.bar.parentNode)s.bar.parentNode.remove();s.st.className='st ok';s.st.textContent=t;},300);},
+    erro:function(t){if(this.bar.parentNode)this.bar.parentNode.remove();this.st.className='st erro';this.st.textContent=t;}};
+}
+function carregarLeitor(){
+  if(window.SagaModelosEditor)return Promise.resolve(window.SagaModelosEditor);
+  return new Promise(function(ok,falha){var s=document.createElement('script');s.src='saga_modelos_editor.js?v='+encodeURIComponent(window.SAGA_VERSAO||'');
+    s.onload=function(){ok(window.SagaModelosEditor);};s.onerror=function(){falha(new Error('o leitor de Word (saga_modelos_editor.js) não carregou'));};document.head.appendChild(s);});
+}
+function bytes(f){return new Promise(function(ok,falha){var r=new FileReader();r.onload=function(){ok(new Uint8Array(r.result));};r.onerror=function(){falha(r.error);};r.readAsArrayBuffer(f);});}
+async function receber(lista){
+  if(E.ocupado)return;
+  var arr=Array.prototype.slice.call(lista||[]);if(!arr.length)return;
+  if(E.d.destino==='biblioteca_versao'&&arr.length>1)arr=arr.slice(0,1);
+  E.ocupado=true;
+  try{ if(E.d.destino==='modelo_peticao')await lerModelos(arr); else await subirArquivos(arr); }
+  finally{E.ocupado=false;}
+  desenharFim();
+}
+async function lerModelos(arr){
+  var M;
+  try{M=(await carregarLeitor())._interno;}catch(e){var l0=linha('Leitor de Word');l0.erro(eb(e));return;}
+  for(var i=0;i<arr.length;i++){
+    var f=arr[i],L=linha(f.name);
+    if(/\.doc$/i.test(f.name)){L.erro('Word antigo (.doc): abra no Word e "Salvar como" .docx.');continue;}
+    if(!/\.docx$/i.test(f.name)){L.erro('o modelo de petição vem de um Word .docx.');continue;}
+    try{
+      L.bar.style.width='50%';
+      var zip=new window.PizZip(await bytes(f)),xml=zip.file('word/document.xml');
+      if(!xml)throw new Error('não é um Word válido');
+      var r=M.blocosDoWord(M.paragrafos(xml.asText()));
+      var av=(r.avisos||[]).slice();if((r.blocos||[]).length<4)av.push('quase sem texto');
+      E.modelos.push({titulo:f.name.replace(/\.(docx|doc)$/i,'').replace(/[_]+/g,' ').trim(),arquivo_origem:f.name,tipo_peca:'Petição',blocos:r.blocos,campos:r.campos});
+      L.ok('✓ Lido · '+r.blocos.length+' blocos'+(av.length?' · atenção: '+av.join('; '):''));
+    }catch(e){var m=(e&&e.message)||String(e);L.erro('não consegui ler: '+m+(/encrypt|password|senha/i.test(m)?' (Word com senha)':''));}
+  }
+}
+async function subirArquivos(arr){
+  var d=E.d,x=d.dados||{},lim=Number(x.limite_bytes)||50*1048576,carimbo=new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
+  for(var i=0;i<arr.length;i++){
+    var f=arr[i],L=linha(f.name),ext=((f.name.match(/\.([A-Za-z0-9]{1,5})$/)||[])[1]||'').toLowerCase(),caminho,campo=null;
+    if(!f.size){L.erro('o arquivo está vazio.');continue;}
+    if(f.size>lim){L.erro('o arquivo tem '+tam(f.size)+'; o máximo é '+Math.round(lim/1048576)+' MB.');continue;}
+    if(d.destino==='timbrado'){
+      if(ext==='docx')campo=x.impressao?'arquivo_docx_impressao':'arquivo_docx';else if(ext==='pdf')campo=x.impressao?'fundo_pdf_impressao':'fundo_pdf';
+      else{L.erro('o timbrado aceita só o Word (.docx) e o fundo em PDF (.pdf).');continue;}
+      if(E.arquivos.some(function(a){return a.campo===campo;})){L.erro('já há um .'+ext+' neste envio.');continue;}
+      caminho=x.chave+'/'+carimbo+'_'+campo+'.'+ext;
+    }else caminho=String(x.categoria_id||'raiz')+'/'+crypto.randomUUID()+'_'+String(f.name).replace(/[^a-zA-Z0-9._-]/g,'_');
+    L.st.textContent='Enviando…';L.bar.style.width='40%';
+    var up=await _sb.storage.from(BUCKET[d.destino]).upload(caminho,f,{contentType:f.type||undefined,upsert:false});
+    if(up.error){L.erro('falha no envio do arquivo. '+eb(up.error)+'. Tente de novo.');continue;}
+    E.arquivos.push({nome_arquivo:f.name,caminho:caminho,campo:campo,bucket:BUCKET[d.destino],tamanho:f.size});
+    L.ok('✓ Enviado · '+tam(f.size)+' · falta guardar');
+  }
+}
+function desenharFim(){
+  var n=E.d.destino==='modelo_peticao'?E.modelos.length:E.arquivos.length,fim=$('fim');if(!fim)return;
+  fim.innerHTML=n?'<button class="btn-grande" type="button" id="btnGuardar">Guardar '+n+(E.d.destino==='modelo_peticao'?' modelo(s)':' arquivo(s)')+' no SAGA</button><div id="msgFim"></div>':'';
+  if(n)$('btnGuardar').onclick=guardar;
+}
+async function guardar(){
+  var b=$('btnGuardar'),msg=$('msgFim');b.disabled=true;b.textContent='Guardando…';
+  var p={p_envio:E.d.envio_id};
+  if(E.d.destino==='modelo_peticao')p.p_modelos=E.modelos;else p.p_arquivos=E.arquivos.map(function(a){return {nome_arquivo:a.nome_arquivo,caminho:a.caminho,campo:a.campo,bucket:a.bucket};});
+  var r=await _sb.rpc('conector_envio_geral_confirmar',p);
+  if(r.error||!r.data||r.data.ok===false){
+    var t=r.error?eb(r.error):((r.data&&r.data.mensagem)||'sem resposta');
+    if(E.arquivos.length){var porBucket={};E.arquivos.forEach(function(a){(porBucket[a.bucket]=porBucket[a.bucket]||[]).push(a.caminho);});
+      for(var k in porBucket){try{await _sb.storage.from(k).remove(porBucket[k]);}catch(e){}}E.arquivos=[];}
+    msg.innerHTML='<div class="aviso-erro"><b>Não foi guardado:</b> '+h(t)+'. Escolha o arquivo de novo.</div>';b.textContent='Não guardado';return;
+  }
+  var lido=await _sb.rpc('conector_envio_geral_ler',{p_token:E.token});
+  if(!lido.error&&lido.data){E.d=lido.data;}
+  E.modelos=[];E.arquivos=[];desenhar();
+  if(window.showToast)showToast('Guardado no SAGA.','sucesso');
+}
+async function init(){
+  try{E.token=new URLSearchParams(location.search).get('t');}catch(e){}
+  if(!E.token||!/^[0-9a-f-]{36}$/.test(E.token)){erroTela('O link está incompleto. Abra de novo o link que o Claude mandou.');return;}
+  var s=await _sb.auth.getSession();
+  if(!s.data||!s.data.session){location.href='login_padrao_metalico.html?voltar='+encodeURIComponent('enviar_arquivo.html?t='+E.token);return;}
+  try{if(reduzido())document.documentElement.classList.add('sem-movimento');}catch(e){}
+  await SagaUI.carregar('enviar_arquivo');
+  var r=await _sb.rpc('conector_envio_geral_ler',{p_token:E.token});
+  if(r.error)throw r.error;
+  E.d=r.data;desenhar();
+}
+init().catch(function(e){erroTela(eb(e)+'. Abra o link de novo. Se a falha continuar, peça um novo link ao Claude.');});
+</script>
+</body>
+</html>
