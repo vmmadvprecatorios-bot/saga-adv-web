@@ -96,6 +96,7 @@ window._sb=_sb;
 var E={token:null,d:null,modelos:[],arquivos:[],ocupado:false};
 var ONDE={modelo_peticao:'Modelos > Petições e timbrados (vira modelo de petição "A revisar")',biblioteca:'Modelos > Arquivos',biblioteca_versao:'Modelos > Arquivos (nova versão)',timbrado:'Papel timbrado'};
 var BUCKET={biblioteca:'biblioteca-arquivos',biblioteca_versao:'biblioteca-arquivos',timbrado:'timbrados'};
+function bucketDe(d){return d.destino==='lugar'?String((d.dados||{}).bucket||''):BUCKET[d.destino];}
 function $(id){return document.getElementById(id);}
 function h(v){return window.sagaEsc(v==null?'':String(v));}
 function tam(b){b=Number(b)||0;return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';}
@@ -105,7 +106,7 @@ function erroTela(t){$('area').innerHTML='<div class="aviso-erro"><b>Não foi po
 function eb(e){return window.sagaErroBanco?window.sagaErroBanco(e):((e&&e.message)||String(e));}
 function aceita(){var d=E.d.destino;return d==='modelo_peticao'?'.docx':d==='timbrado'?'.docx,.pdf':'';}
 function linhaDestino(){
-  var d=E.d,x=d.dados||{},l='<dt>Vai para</dt><dd>'+h(ONDE[d.destino]||d.destino)+'</dd>';
+  var d=E.d,x=d.dados||{},l='<dt>Vai para</dt><dd>'+h(d.destino==='lugar'?(x.o_que||'Lugar de arquivos do SAGA'):(ONDE[d.destino]||d.destino))+'</dd>';
   if(x.pasta)l+='<dt>Pasta</dt><dd>'+h(x.pasta)+'</dd>';
   if(x.arquivo)l+='<dt>Arquivo</dt><dd>'+h(x.arquivo)+' · versão '+h(x.versao_atual||1)+' → '+h((x.versao_atual||1)+1)+'</dd>';
   if(x.timbrado)l+='<dt>Timbrado</dt><dd>'+h(x.timbrado)+(x.impressao?' (versão para impressão)':'')+'</dd>';
@@ -119,7 +120,7 @@ function desenhar(){
     d.destino==='timbrado'?'Escolha o Word do timbrado (.docx) e/ou o fundo em PDF (.pdf), até 20 MB cada.':
     d.destino==='biblioteca_versao'?'Escolha o arquivo da nova versão (um só, até 50 MB).':'Escolha um ou mais arquivos (até 50 MB cada).';
   $('area').innerHTML='<div class="cartao"><dl class="destino">'+linhaDestino()+'</dl><p class="ajuda">Vale até '+h(quando(d.expira_em))+' (24 h desde o pedido ao Claude).</p></div>'+
-    (feito?'<div class="cartao"><p><b>✓ Este envio já foi guardado</b> em '+h(quando(d.concluido_em))+'.</p>'+resumo(d.resultado)+'</div>':
+    (feito?'<div class="cartao"><p><b>✓ Este envio já foi guardado</b> em '+h(quando(d.concluido_em))+'.</p>'+resumo(d.resultado)+(d.destino==='lugar'?'<p class="ajuda">Volte à conversa com o Claude: ele termina de ligar o arquivo à tela ('+h((d.dados||{}).o_que||'')+').</p>':'')+'</div>':
      d.expirado?'<div class="aviso-erro"><b>Este link de envio venceu.</b> Peça um link novo ao Claude.</div>':
     '<div class="cartao solta" id="solta"><button class="btn-grande" type="button" id="btnEscolher">⬆ Escolher arquivo</button>'+
       '<input type="file" id="arq" '+(d.destino==='biblioteca_versao'?'':'multiple ')+'hidden'+(aceita()?' accept="'+aceita()+'"':'')+'>'+
@@ -190,11 +191,13 @@ async function subirArquivos(arr){
       else{L.erro('o timbrado aceita só o Word (.docx) e o fundo em PDF (.pdf).');continue;}
       if(E.arquivos.some(function(a){return a.campo===campo;})){L.erro('já há um .'+ext+' neste envio.');continue;}
       caminho=x.chave+'/'+carimbo+'_'+campo+'.'+ext;
+    }else if(d.destino==='lugar'){
+      caminho=String(x.prefixo||'')+Date.now()+'_'+i+'_'+String(f.name).replace(/[^a-zA-Z0-9._-]/g,'_');
     }else caminho=String(x.categoria_id||'raiz')+'/'+crypto.randomUUID()+'_'+String(f.name).replace(/[^a-zA-Z0-9._-]/g,'_');
     L.st.textContent='Enviando…';L.bar.style.width='40%';
-    var up=await _sb.storage.from(BUCKET[d.destino]).upload(caminho,f,{contentType:f.type||undefined,upsert:false});
+    var up=await _sb.storage.from(bucketDe(d)).upload(caminho,f,{contentType:f.type||undefined,upsert:false});
     if(up.error){L.erro('falha no envio do arquivo. '+eb(up.error)+'. Tente de novo.');continue;}
-    E.arquivos.push({nome_arquivo:f.name,caminho:caminho,campo:campo,bucket:BUCKET[d.destino],tamanho:f.size});
+    E.arquivos.push({nome_arquivo:f.name,caminho:caminho,campo:campo,bucket:bucketDe(d),tamanho:f.size});
     L.ok('✓ Enviado · '+tam(f.size)+' · falta guardar');
   }
 }

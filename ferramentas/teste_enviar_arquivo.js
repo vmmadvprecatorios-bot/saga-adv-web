@@ -26,6 +26,7 @@ const TOKEN = '11111111-2222-4333-8444-555555555555';
 let DESTINO = 'modelo_peticao', CHAMADAS = [], SUBIDAS = [];
 function envio() {
   const d = DESTINO === 'modelo_peticao' ? { area: 'Previdenciário <img src=x onerror="window.__xss=1">', tipo_peca: 'Petição', limite_bytes: 52428800 }
+    : DESTINO === 'lugar' ? { bucket: 'tarefas-anexos', o_que: 'Anexo de uma <i>tarefa</i>', pasta: 't-123', prefixo: 't-123/', depois: 'gravar tarefas_anexos', limite_bytes: 52428800 }
     : { categoria_id: 'c1', pasta: 'Contratos > Rol <b>de</b> documentos', limite_bytes: 52428800 };
   return { envio_id: 'e1', destino: DESTINO, dados: d, itens: [], criado_em: new Date().toISOString(), expira_em: new Date(Date.now() + 86400000).toISOString(), expirado: false, concluido_em: null, resultado: null };
 }
@@ -115,6 +116,20 @@ function docx() {
     confere('confirma com o caminho subido', a.caminho && SUBIDAS[0] && SUBIDAS[0].endsWith(a.caminho) && a.bucket === 'biblioteca-arquivos', a);
     confere('sem erro na página', erros.length === 0, erros);
     if (PRINTS) await page.screenshot({ path: path.join(PRINTS, 'enviar_arquivo_' + nome + '.png') });
+    await ctx.close();
+
+    console.log(nome + ' · outro lugar das telas (anexo de tarefa):');
+    DESTINO = 'lugar'; CHAMADAS = []; SUBIDAS = [];
+    ({ ctx, page, erros } = await abrir(dev));
+    const t3 = await page.textContent('#area');
+    confere('mostra o lugar como texto', t3.includes('Anexo de uma <i>tarefa</i>'), t3.slice(0, 200));
+    await page.setInputFiles('#arq', { name: 'Comprovante.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 inventado') });
+    await page.waitForSelector('#btnGuardar', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500);
+    confere('sobe na pasta da tarefa (tarefas-anexos/t-123/...)', SUBIDAS.length === 1 && /^tarefas-anexos\/t-123\/\d+_0_Comprovante\.pdf$/.test(SUBIDAS[0]), SUBIDAS);
+    await page.click('#btnGuardar'); await page.waitForTimeout(900);
+    const l = ((CHAMADAS[0] || {}).p_arquivos || [])[0] || {};
+    confere('confirma com o lugar e o caminho', l.bucket === 'tarefas-anexos' && SUBIDAS[0] && SUBIDAS[0].endsWith(l.caminho), l);
+    confere('sem erro na página', erros.length === 0, erros);
     await ctx.close();
   }
   await nav.close(); srv.close();

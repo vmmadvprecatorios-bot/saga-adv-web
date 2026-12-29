@@ -51,6 +51,8 @@
 // Versão 3.10 (bloco 395, 22/11/2026, Dr. Victor pelo Diário 5): contestacoes (biblioteca das contestações da União por tese
 // e "tipo N", com as teses de defesa e a RÉPLICA do mesmo tipo); triagem_pendentes e pecas_pendentes trazem, quando o assunto
 // é réplica, as contestações da tese (contestacoes_para_replica): só consulta, ninguém decide sozinho.
+// Versão 3.42 (bloco 733, 29/12/2026, lote 2): funcoes_das_telas, fazer_como_na_tela e gravar_como_na_tela (lista fechada do que as telas fazem
+// sem ferramenta própria; com o login da pessoa; nunca apaga) e o destino 'lugar' do enviar_arquivo_ao_saga (outros lugares de arquivo das telas).
 // Versão 3.41 (bloco 732, 29/12/2026, Dr. Victor: "todas as funções do sistema liberadas pelo meu conector"): enviar_arquivo_ao_saga e
 // confirmar_arquivo_no_saga: Word que vira modelo de petição (leitor da tela), Modelos > Arquivos (e nova versão) e os arquivos do timbrado.
 // Publicar com verify_jwt = false (este código confere a chave sozinho).
@@ -102,6 +104,7 @@ const INSTRUCOES =
   "Outras mudanças: ver_financeiro_processo/mudar_financeiro_processo (valores, recebido, zerar expectativa), alterar_compromisso, concluir_compromisso (evento repetido: uma data), responder_pedido_na_agenda, pessoas_da_tarefa, coluna_das_tarefas, tratar_intimacao (comentar, virar tarefa, dar vista), corrigir_comentario, avisar_colegas, pastas_e_documentos/pasta_do_cliente, documento_pessoal (pessoal e puxar para outra aba), localizacao_do_cliente/localizacao (parentes e contatos da Localização), contrato_das_partes, restaurar_cliente, alterar_varios_processos, distribuir_fichas_captacao, lotes_da_captacao, coluna_da_planilha, modelo_de_carta, opcao_de_menu, calculo_do_pss (ver, listar, conferir; a conta só na tela), modelo_de_peticao, planilha_ou_texto_do_saga, premio_gestao, ponto_pedidos (sem a batida), campanhas_do_marketing, sugestoes_de_melhoria, treinamentos, chat_da_equipe, whatsapp_da_equipe (só leitura), teses_parceiros_prateleira, para_aprovar/ver_entrega_das_agentes/decidir_entrega/decidir_pedidos_renata/ja_protocolei/retorno_do_caso/recado_para_agente/pedir_as_agentes (Para aprovar; só Dr. Victor e Hevelyn; aprovar petição e relatório ao cliente continua na tela), agendar_retorno, etiqueta_processo, mudar_dados_cliente, contato_cliente, parte_do_processo, recurso_do_processo, mudar_fase_processo, criar_cliente (regra do cliente repetido), criar_processo, ver_pagamentos_cliente, combinar_pagamento, marcar_parcela, mudar_parcela, lancamento_financeiro, distribuicao_honorarios, extrato_dos_honorarios (extrato do saque dos honorários: achar o processo, preparar para aprovar ou lançar), etiqueta_tarefa, origem_do_cliente, checklist_processo, documento_do_cliente, nota, carta, incorporar_intimacao, pedido_de_busca (o PDF da consulta nunca passa pelo Claude), relatorio_do_cliente (quando foi o último relatório ao cliente; pedir, preparar, enviar), contrato_da_ficha (o que o pacote de contratação leva e o link que abre 'Gerar contrato' na ficha; o contrato é gerado na tela), horarios_de_atendimento, marcar_atendimento, responder_atendimento, material_marketing (artes e vídeos por campanha > criativo (aba) > página: materiais_do_marketing lista com os ids; decidir o criativo inteiro, renomear a aba, arquivar/desarquivar (só quem aprova), excluir/restaurar só o administrador; arte ou vídeo novo, carrossel e nova versão por preparar_envio_de_arte + confirmar_envio_de_arte, nunca base64) e disparo_de_email (fila de e-mails da Captação; mostre a prévia antes de pôr na fila). Cancelar tarefa ou compromisso sem ser administrador = concluir com o comentário \"Cancelado: motivo\". " +
   "EXCLUIR (excluir_cliente, excluir_processo, excluir_compromisso e outras 'excluir_'): só o ADMINISTRADOR; diga exatamente o que será excluído e só chame depois do OK EXPLÍCITO dele nesta conversa; para colaborador a ferramenta recusa (colaborador não apaga nada no SAGA). " +
   "Para escolher responsável, coluna da tarefa, situação, tipo de agenda, tipo de ação (tese), área, etapa ou opção de qualquer coluna do processo, use 'equipe_e_opcoes'. DADOS DO PROCESSO (o formulário 'Dados do processo' da ficha, inclusive o Tipo de ação/tese e a Data de início): 'mudar_campo_processo'; trocar o tipo de ação troca o código do processo para a sigla nova (o antigo continua na busca). Datas em AAAA-MM-DD, horas de Maceió. " +
+  "O QUE NÃO TEM FERRAMENTA PRÓPRIA: chame funcoes_das_telas e use fazer_como_na_tela (uma função da tela) ou gravar_como_na_tela (uma tabela da tela), com o OK da pessoa; arquivo de outro lugar das telas: enviar_arquivo_ao_saga com destino lugar. Ficam de fora: bater o ponto, senhas, permissões, sessões e apagar. " +
   "OUTROS ARQUIVOS (modelo de petição em Word, modelo de rol, planilha ou PDF de referência para Modelos > Arquivos, Word/PDF do papel timbrado): enviar_arquivo_ao_saga + confirmar_arquivo_no_saga, com o mesmo jeito do link e do PUT abaixo. " +
   "DOCUMENTOS (guardar na pasta do cliente o arquivo que a pessoa anexou na conversa): NÃO mande o arquivo em base64. Com o OK da pessoa, chame 'preparar_envio_de_arquivo' (processo, pasta opcional, nome do arquivo). " +
   "(1) Se você roda código e tem o arquivo de verdade (ex.: Claude Code no computador, ou ferramenta de código com o arquivo enviado), envie os bytes com o PUT de 'envio_por_codigo' e depois chame 'confirmar_envio_de_arquivo'. " +
@@ -431,16 +434,17 @@ const FERRAMENTAS: Ferramenta[] = [
       "'modelo_peticao' = o Word (.docx) VIRA MODELO DE PETIÇÃO em Modelos > Petições e timbrados, lido pelo MESMO leitor da tela (endereçamento, autos, parágrafos, tópicos, pedidos, fecho; número do processo, CPF, CNPJ, nome do cliente e qualificação viram campos) e entra 'A revisar'; o Word não fica guardado, como na tela (dados: area, subpasta, titulo, tipo_peca; quem pode: o administrador ou quem gerencia os modelos); " +
       "'biblioteca' = guarda o arquivo em Modelos > Arquivos (ex.: modelo de rol de documentos, planilha, PDF de referência; dados.pasta = nome ou caminho da pasta, ex. 'Contratos > Rol de documentos', e descricao opcional; sem pasta, a resposta lista as pastas); " +
       "'biblioteca_versao' = nova versão de um arquivo de Modelos > Arquivos (dados.arquivo_id; a versão anterior fica no histórico); " +
-      "'timbrado' = troca o Word (.docx) e/ou o fundo em PDF de um papel timbrado (dados.timbrado = nome, chave ou id; dados.impressao true = a versão para impressão; só o administrador geral). " +
+      "'timbrado' = troca o Word (.docx) e/ou o fundo em PDF de um papel timbrado (dados.timbrado = nome, chave ou id; dados.impressao true = a versão para impressão; só o administrador geral); " +
+      "'lugar' = qualquer outro lugar de arquivos das telas (dados.lugar = tarefas-anexos, produtos-arquivos, atestados, cartas-informativos, chat-anexos, contestacoes-modelos, disparos-marcas, calculos-avulsos, fundos-escritorio, sugestoes-imagens; dados.pasta = o id que a tela põe na 1ª pasta, ex.: o id da tarefa; a lista e o que gravar depois estão em funcoes_das_telas). Depois de confirmar, grave a linha com fazer_como_na_tela ou gravar_como_na_tela, como diz o campo 'falta'. " +
       "Documento de CLIENTE vai para a ficha por preparar_envio_de_arquivo, e arte/vídeo do Marketing por preparar_envio_de_arte (não por esta). " +
       "Devolve 'link_para_a_pessoa' (página do SAGA: a pessoa toca, escolhe o arquivo no celular ou no computador e ele vai direto para o lugar; vale 24 h, só para ela) e, para cada nome em 'arquivos', 'envio_por_codigo' (PUT assinado, ~2 h, só para quem roda código e tem o arquivo; NUNCA base64). " +
       "Sem rodar código (claude.ai, aplicativo), mande o link à pessoa numa frase e, quando ela disser que enviou, chame confirmar_arquivo_no_saga. Com código: PUT de cada arquivo e depois confirmar_arquivo_no_saga." + PEDIR_OK,
     inputSchema: { type: "object", properties: {
-      destino: { type: "string", enum: ["modelo_peticao", "biblioteca", "biblioteca_versao", "timbrado"] },
+      destino: { type: "string", enum: ["modelo_peticao", "biblioteca", "biblioteca_versao", "timbrado", "lugar"] },
       arquivos: { type: "array", items: { type: "string" }, description: "Nomes dos arquivos com a extensão (até 30). Obrigatório para o envio por código; no link, a pessoa escolhe os arquivos na hora." },
-      dados: { type: "object", description: "modelo_peticao: {area, subpasta, titulo (só com 1 arquivo), tipo_peca}. biblioteca: {pasta, descricao}. biblioteca_versao: {arquivo_id}. timbrado: {timbrado, impressao}.",
+      dados: { type: "object", description: "modelo_peticao: {area, subpasta, titulo (só com 1 arquivo), tipo_peca}. biblioteca: {pasta, descricao}. biblioteca_versao: {arquivo_id}. timbrado: {timbrado, impressao}. lugar: {lugar, pasta}.",
         properties: { area: { type: "string" }, subpasta: { type: "string" }, titulo: { type: "string" }, tipo_peca: { type: "string" }, pasta: { type: "string" },
-          descricao: { type: "string" }, arquivo_id: { type: "string" }, timbrado: { type: "string" }, impressao: { type: "boolean" } }, additionalProperties: false } },
+          descricao: { type: "string" }, arquivo_id: { type: "string" }, timbrado: { type: "string" }, impressao: { type: "boolean" }, lugar: { type: "string" } }, additionalProperties: false } },
       required: ["destino"], additionalProperties: false },
     rpc: "conector_envio_geral_preparar", args: () => ({}),
   },
@@ -450,6 +454,39 @@ const FERRAMENTAS: Ferramenta[] = [
     description: "MUDA O SAGA: confere o envio de enviar_arquivo_ao_saga e, quando os arquivos chegaram, grava como a tela grava: o modelo de petição (A revisar, com os avisos da leitura), o arquivo em Modelos > Arquivos (com o id), a nova versão ou a troca do timbrado. Repetida, devolve o mesmo resultado. Se ainda não chegou, diga à pessoa e ofereça o link de novo.",
     inputSchema: { type: "object", properties: { envio_id: { type: "string", description: "envio_id devolvido por enviar_arquivo_ao_saga." } }, required: ["envio_id"], additionalProperties: false },
     rpc: "conector_envio_geral_confirmar", args: () => ({}),
+  },
+  // ----- bloco 733 (29/12/2026, lote 2): o que a TELA faz e ainda não tinha ferramenta própria -----
+  {
+    name: "funcoes_das_telas", title: "O que mais as telas do SAGA fazem (lista para o conector)",
+    description: "Consulta a lista FECHADA do que as telas fazem e ainda não tem ferramenta própria aqui: as FUNÇÕES do banco (com os argumentos de cada uma), as TABELAS que as telas gravam direto (com a chave e as colunas) e os LUGARES DE ARQUIVO (o que vai na pasta e o que gravar depois). " +
+      "Use quando a pessoa pedir algo que nenhuma outra ferramenta faz: procure aqui (area ou busca, ex.: 'cartas', 'disparo', 'whatsapp', 'ponto', 'cores', 'sugestão') e depois use fazer_como_na_tela ou gravar_como_na_tela. " +
+      "Fica de fora de propósito: bater o ponto, senhas e chaves, permissões e papéis, sessões e login, e apagar (só pelas ferramentas excluir_* com o OK do Dr. Victor).",
+    inputSchema: { type: "object", properties: {
+      area: { type: "string", description: "Opcional: Agenda, Tarefas, Notas, Chat, Sugestões, Ficha, Pedidos de busca, Cálculos, Modelos, Fluxogramas, Configurações, Intimações, Autos para baixar, Agentes, Captação, Relatórios, Cartas, Disparos, Base única, Mapa dos servidores, Habilitações, Listagem de Alagoas, Teses, Prêmio, Marketing, Contatos do site, WhatsApp, Equipe, Ponto, Financeiro, LGPD, Desenvolvimento, Treinamentos, Sino." },
+      busca: { type: "string", description: "Opcional: palavra para procurar no nome e na explicação." } }, additionalProperties: false },
+    rpc: "conector_tela_catalogo", args: (a) => ({ p_area: a.area ?? null, p_busca: a.busca ?? null }),
+  },
+  {
+    name: "fazer_como_na_tela", title: "Fazer no SAGA o que a tela faz (uma função da lista)", muda: true,
+    description: "MUDA O SAGA: roda UMA função da lista de funcoes_das_telas com o login da pessoa, exatamente como o botão da tela (a própria função confere a permissão, as travas e os avisos; tudo vai para o Registro de atividades). " +
+      "argumentos = objeto com os nomes da função (ex.: {\"p_id\": \"...\", \"p_nome\": \"...\"}); listas vão como lista JSON; argumento que não mandar fica com o padrão da função. " +
+      "Itens marcados 'tira_da_lista' só com ok_exclusao = true, e SÓ depois do OK explícito do Dr. Victor na conversa." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      funcao: { type: "string", description: "Nome da função, como em funcoes_das_telas." },
+      argumentos: { type: "object", description: "Argumentos com os nomes da função (p_...)." },
+      ok_exclusao: { type: "boolean", description: "Só para itens 'tira_da_lista', depois do OK explícito do Dr. Victor." } }, required: ["funcao"], additionalProperties: false },
+    rpc: "conector_tela_executar", args: (a) => ({ p_funcao: a.funcao, p_args: a.argumentos ?? {}, p_ok_exclusao: a.ok_exclusao === true }),
+  },
+  {
+    name: "gravar_como_na_tela", title: "Gravar numa tabela que a tela grava (criar ou mudar)", muda: true,
+    description: "MUDA O SAGA: cria (insert) ou muda (update) UMA linha numa tabela da lista de funcoes_das_telas, como a tela grava: só as colunas mandadas, pela regra de segurança e pelos gatilhos de sempre (quem não pode, é recusado). Nunca apaga. " +
+      "Prefira a ferramenta própria quando existir (a lista diz 'prefira ...'). No update mande 'chave' com as colunas da chave da tabela (ex.: {\"id\": \"...\"}). Tirar da lista = mudar ativo para false, e isso só com o OK explícito do Dr. Victor." + PEDIR_OK,
+    inputSchema: { type: "object", properties: {
+      tabela: { type: "string", description: "Nome da tabela, como em funcoes_das_telas." },
+      acao: { type: "string", enum: ["insert", "update"] },
+      dados: { type: "object", description: "Colunas e valores a gravar." },
+      chave: { type: "object", description: "Só no update: a chave da linha (ex.: {\"id\": \"...\"})." } }, required: ["tabela", "acao", "dados"], additionalProperties: false },
+    rpc: "conector_tela_tabela", args: (a) => ({ p_tabela: a.tabela, p_acao: a.acao, p_dados: a.dados ?? {}, p_chave: a.chave ?? null }),
   },
   // ----- T182 lote 1 (bloco 191) -----
   {
@@ -1838,7 +1875,7 @@ async function envioGeralPreparar(args: Args, cliente: ReturnType<typeof createC
       exemplo: `curl -X PUT -H "Content-Type: ${it.tipo}" -H "x-upsert: false" --data-binary @"${it.nome_arquivo}" "${up.data.signedUrl}"` });
   }
   const onde: Record<string, string> = { modelo_peticao: "Modelos > Petições e timbrados (vira modelo 'A revisar')", biblioteca: "Modelos > Arquivos" + (d.dados?.pasta ? " > " + d.dados.pasta : ""),
-    biblioteca_versao: "Modelos > Arquivos (nova versão de " + (d.dados?.arquivo || "arquivo") + ")", timbrado: "Papel timbrado " + (d.dados?.timbrado || "") };
+    biblioteca_versao: "Modelos > Arquivos (nova versão de " + (d.dados?.arquivo || "arquivo") + ")", timbrado: "Papel timbrado " + (d.dados?.timbrado || ""), lugar: (d.dados?.o_que || "Lugar de arquivos") + (d.dados?.pasta ? " (" + d.dados.pasta + ")" : "") };
   const out: Record<string, unknown> = { envio_id: d.envio_id, destino: d.destino, vai_para: onde[d.destino] || d.destino, expira_em: d.expira_em, limite_mb: d.limite_mb,
     link_para_a_pessoa: `${SITE}/enviar_arquivo.html?t=${d.token}`,
     como_usar: "Mande este link à pessoa: ela toca, escolhe o arquivo (celular ou computador) e ele vai direto para " + (onde[d.destino] || "o SAGA") + ". Vale 24 h e só para ela. Depois chame confirmar_arquivo_no_saga." };
@@ -2204,7 +2241,7 @@ async function tratar(msg: any, token: string, origem = ""): Promise<unknown | n
       return resultado(id, {
         protocolVersion: VERSOES.includes(pedida) ? pedida : VERSOES[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.41" },
+        serverInfo: { name: "saga", title: "SAGA · Victor Morais Advocacia", version: "3.42" },
         instructions: INSTRUCOES,
       });
     }
