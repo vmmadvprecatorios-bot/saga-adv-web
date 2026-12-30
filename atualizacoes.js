@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-29',versao:'202612300157',itens:[
+{d:'2026-12-29',versao:'202612300240',itens:[
+  'Ficha do cliente: o menu "Organizar a ficha" ficou mais fino e compacto. As opções das colunas (As duas, Processo, Painel) cabem numa linha só, e o contorno grande que aparecia ao abrir o menu com o mouse saiu.',
   'SAGA no Claude: agora dá para mandar pelo Claude um arquivo de modelo de petição em Word, um arquivo para Modelos > Arquivos ou um papel timbrado. O arquivo é escolhido numa página do próprio SAGA, com o seu login.',
   'SAGA no Claude: o Claude passa a conseguir fazer pelas telas quase tudo o que ainda não tinha ferramenta própria (configurações, cartas, disparos, Base única, WhatsApp, Prêmio e outras), sempre com as permissões de quem está conectado e com tudo no Registro de atividades.',
   'SAGA no Claude: anexos de tarefa, arquivos de produto da Prateleira, atestados e outros lugares de arquivo das telas também podem ser enviados pelo Claude.',
