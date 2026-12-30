@@ -13,7 +13,8 @@
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-30',versao:'202612302035',itens:[
   'Ponto: começou o teste do Meu ponto novo, arrumado como o App da Vida. No centro fica o quadro Hoje, com as horas do dia e um anel que enche até a carga; um botão só já diz a próxima marcação; as batidas de hoje e o banco de horas ficam dos lados; a semana e o histórico do mês vêm embaixo.',
-  'Por enquanto só o Dr. Victor vê o Meu ponto novo. Quando ele liberar, toda a equipe passa a ver, sem precisar fazer nada. A batida, os avisos, o pedido de home office e a folha do mês continuam funcionando do mesmo jeito.'
+  'O Meu ponto novo foi liberado para toda a equipe. A batida, os avisos, o pedido de home office e a folha do mês continuam funcionando do mesmo jeito.',
+  'Manual do SAGA: o capítulo do Ponto foi atualizado com o Meu ponto novo, com prints novos.'
 ]},
 {d:'2026-12-29',versao:'202612300240',itens:[
   'Ficha do cliente: o menu "Organizar a ficha" ficou mais fino e compacto. As opções das colunas (As duas, Processo, Painel) cabem numa linha só, e o contorno grande que aparecia ao abrir o menu com o mouse saiu.',

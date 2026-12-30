@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.97",
-  data: "28/12/2026",
+  versao: "3.98",
+  data: "30/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.98", data: "30/12/2026", mudou: "Ponto: **Meu ponto novo**. No centro, o quadro **Hoje** com as horas do dia e um anel que enche até a carga; **um botão só** com a próxima marcação (e [[Outra marcação?]] para a exceção); **batidas de hoje** à esquerda e **banco de horas** à direita (na Diretoria, **horas do mês**); embaixo **Esta semana** e o **Histórico do mês** (resumo, folha e PDF), que abre e fecha. Prints novos." },
     { versao: "3.97", data: "28/12/2026", mudou: "Pedidos de busca: **Consulta automática** na Lemit, com a chave, o limite por dia e o custo à vista (só o administrador geral). Começa desligada." },
     { versao: "3.96", data: "28/12/2026", mudou: "Fluxogramas abrem como **mapa mental na horizontal** (o **Desenho livre** continua como segunda opção): ramos que recolhem, Tab e Enter para criar caixas, arrastar para mudar de ramo. A caixa pode ter um **link** (selo no canto) que abre o documento ou a resposta. Treinamentos: o **treinamento do atendimento** (ANCREF, Sarmento, VMM e agentes de IA) organizado em perguntas e respostas, roteiros e índices, com 6 fluxogramas de atendimento e de objeções." },
     { versao: "3.94", data: "28/12/2026", mudou: "Andamentos do CNJ: o administrador vê os números **fora da consulta automática**, com o motivo, e pode clicar em [[Pôr de volta]]." },
@@ -411,23 +412,25 @@ window.SAGA_MANUAL = {
           quando: "Ao chegar, ao sair para a pausa, ao voltar e ao ir embora.",
           passos: [
             "Abra **Ponto Eletrônico** (o SAGA já abre nele depois do login).",
-            "Clique em [[ENTRADA]] ao chegar, [[INÍCIO DA PAUSA]] ao sair para a pausa ou o almoço, [[FIM DA PAUSA]] ao voltar e [[SAÍDA]] ao ir embora. O botão da próxima marcação fica destacado.",
+            "No centro fica o quadro **Hoje**: as horas trabalhadas no dia, um anel que enche até a sua carga e o que está acontecendo agora (trabalhando, em pausa, dia encerrado).",
+            "Clique no **botão grande** do quadro: ele já diz a próxima marcação ([[Registrar a entrada]], início da pausa, fim da pausa, [[Registrar a saída]]). Para a exceção, use o link ao lado de **Outra marcação?** (ex.: [[Saída sem pausa]] ou [[Mais uma pausa]]).",
             "Se o navegador pedir a sua **localização**, permita: ela confirma de onde o ponto foi batido.",
-            "Confira as marcações de hoje logo abaixo dos botões e o **Resumo do mês** ao lado (horas, saldo, atrasos e faltas).",
+            "À esquerda ficam as **batidas de hoje** (com a saída prevista em cinza) e à direita o **banco de horas** (trazido do mês anterior e o saldo do mês). Embaixo, **Esta semana** mostra as horas de cada dia.",
+            "O **Histórico do mês** (embaixo) abre e fecha: lá estão o resumo do mês, os gráficos, a folha dia a dia, a troca de mês e o PDF.",
             "O ponto vale no SAGA desde **23/11/2026**. Dias antes disso aparecem como **Sem controle**: as batidas ficam à vista, mas não contam saldo, falta nem banco de horas."
           ],
           img: "ponto_colab",
-          marcas: ["ENTRADA: ao chegar.", "INÍCIO DA PAUSA: ao sair para a pausa ou o almoço.", "FIM DA PAUSA: ao voltar.", "SAÍDA: ao ir embora."],
+          marcas: ["Botão da próxima marcação.", "Outra marcação (exceção: saída sem pausa, mais uma pausa).", "Batidas de hoje.", "Banco de horas.", "Histórico do mês: resumo, folha e PDF."],
           atencao: ["Esqueceu de bater a saída? O SAGA avisa ao fechar a última aba do sistema, no [[Sair do sistema]] e no sino (alguns minutos depois do fim da sua jornada).", "Não bata o ponto por outra pessoa."]
         },
         { id: "diretoria", titulo: "Ponto da Diretoria (horário livre)",
           quando: "Para quem não tem horário fixo: cada período trabalhado é marcado à parte.",
           passos: [
-            "Clique em [[INICIAR]] ao começar um período e em [[ENCERRAR]] ao terminar. Pode haver vários períodos no mesmo dia.",
-            "O sistema soma as horas trabalhadas no mês."
+            "No quadro **Hoje**, clique em [[Iniciar o dia]] (ou [[Iniciar novo período]]) ao começar e em [[Encerrar o período]] ao parar. Pode haver vários períodos no mesmo dia.",
+            "À direita aparecem as **horas do mês**, os dias com registro e a média por dia: o sistema só soma as horas."
           ],
           img: "ponto",
-          marcas: ["INICIAR um período.", "ENCERRAR o período.", "Justificativas.", "Home office."]
+          marcas: ["Iniciar ou encerrar o período.", "Batidas de hoje.", "Horas do mês.", "Justificativas.", "Home office."]
         },
         { id: "justificar", titulo: "Justificar atraso, falta ou esquecimento",
           quando: "Quando o colaborador chegou atrasado, faltou, saiu mais cedo, esqueceu uma marcação ou tem atestado.",
