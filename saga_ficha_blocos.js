@@ -241,17 +241,30 @@
     '.fb-org-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--border);border-radius:10px;background:var(--sb-sec,color-mix(in srgb,var(--text) 5%,transparent));color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}'+
     '.fb-org-btn:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.fb-org-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}'+
     '.fb-org-btn .fb-org-seta{display:inline-block;transition:transform .24s cubic-bezier(.22,.78,.25,1)}.fb-org-btn[aria-expanded="true"] .fb-org-seta{transform:rotate(180deg)}'+
-    '.fb-org-menu{position:absolute;right:0;top:calc(100% + 6px);width:290px;max-width:calc(100vw - 32px);padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--panel-solid,var(--panel));box-shadow:0 18px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:4px;z-index:50}'+
-    '.fb-org-menu[hidden]{display:none}.fb-org-rot{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px 2px}'+
-    '.fb-org-it{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}'+
-    '.fb-org-it:hover,.fb-org-it:focus-visible{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:none}'+
-    '.fb-org-seg{display:flex;gap:2px;padding:2px;margin:2px 6px 4px;border:1px solid var(--border-soft);border-radius:999px}'+
-    '.fb-org-seg button{flex:1;padding:7px 4px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer}'+
-    '.fb-org-seg button.active{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--text)}'+
-    '.fb-org-sep{height:1px;background:var(--border-soft);margin:4px 6px}'+
-    '@media(max-width:760px){.fb-org-wrap{right:12px;top:12px}.fb-org-btn .fb-org-txt{display:none}.fb-org-btn{padding:9px 11px;min-height:40px}.fb-org-it,.fb-org-seg button{min-height:40px}}'+
+    /* 30/12/2026 (Dr. Victor: "esse menu está feinho, botão muito grande, tosco"): menu fino como os outros menus suspensos;
+       itens de 30 px com ícone pequeno, fundo leve só ao passar o mouse; contorno de foco só pelo teclado; colunas num grupo de
+       escolha de 26 px, cada opção numa linha, pílula fina da opção E e caixa concêntrica (raio 13 + 2 + 1 = 16 = pílula). */
+    '#fichaOrgMenu.fb-org-menu{position:absolute;right:0;top:calc(100% + 6px);width:244px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--panel-solid,var(--panel));box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:1px;z-index:50}'+
+    '#fichaOrgMenu.fb-org-menu[hidden]{display:none}'+
+    '#fichaOrgMenu .fb-org-rot{font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px 3px;line-height:1.2}'+
+    'html body #fichaOrgMenu .fb-org-it:not(#_a):not(#_b){display:flex;align-items:center;gap:8px;width:100%;min-height:30px;height:auto;padding:0 8px;margin:0;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--text);font:inherit;font-size:12.5px;font-weight:400;line-height:1.2;text-align:left;cursor:pointer;outline:none;transition:background-color .18s cubic-bezier(.22,.78,.25,1)}'+
+    'html body #fichaOrgMenu .fb-org-it:not(#_a):not(#_b):hover{background:color-mix(in srgb,var(--text) 8%,transparent)}'+
+    'html body #fichaOrgMenu .fb-org-it:not(#_a):not(#_b):not(#_c):not(#_d):focus-visible{background:color-mix(in srgb,var(--text) 8%,transparent);outline:none!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 60%,transparent)}'+
+    '#fichaOrgMenu .fb-org-it svg{flex:none;width:14px;height:14px;color:var(--muted)}'+
+    '#fichaOrgMenu .fb-org-sep{height:1px;background:var(--border-soft);margin:5px 4px}'+
+    'html body #fichaOrgMenu .fb-org-seg:not(#_a){display:flex;gap:2px;padding:2px;margin:2px 4px 4px;border:1px solid var(--border-soft);border-radius:999px;background:color-mix(in srgb,var(--text) 3%,transparent)}'+
+    'html body #fichaOrgMenu .fb-org-seg button:not(#_a):not(#_b):not(#_c){flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:26px;height:26px;padding:0 6px;margin:0;border:1px solid transparent;border-radius:999px;background:transparent;box-shadow:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:400;line-height:1;white-space:nowrap;cursor:pointer;outline:none;transition:background-color .2s cubic-bezier(.22,.78,.25,1),border-color .2s cubic-bezier(.22,.78,.25,1),color .2s}'+
+    'html body #fichaOrgMenu .fb-org-seg button:not(#_a):not(#_b):not(#_c):hover{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}'+
+    'html body #fichaOrgMenu .fb-org-seg button.active:not(#_a):not(#_b):not(#_c){border-color:color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--text);font-weight:500}'+
+    'html body #fichaOrgMenu .fb-org-seg button:not(#_a):not(#_b):not(#_c):focus-visible{outline:none!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 60%,transparent)}'+
+    '#fichaOrgMenu .fb-org-seg svg{flex:none;width:13px;height:13px}'+
+    '@media(max-width:760px),(pointer:coarse) and (max-height:500px){.fb-org-wrap{right:12px;top:12px}.fb-org-btn .fb-org-txt{display:none}.fb-org-btn{padding:9px 11px;min-height:40px}'+
+      'html body #fichaOrgMenu .fb-org-it:not(#_a):not(#_b){min-height:40px;font-size:13.5px}html body #fichaOrgMenu .fb-org-seg button:not(#_a):not(#_b):not(#_c){min-height:36px;height:36px;font-size:12.5px}}'+
     'html.saga-sem-movimento .fb-org-btn .fb-org-seta{transition:none}';
   var ICO_ORG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="6" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.6"/></svg>';
+  var ICO_ABRIR='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICO_RECOLHER='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 7l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function icoCol(m,l){return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="11" height="14" rx="2" stroke="currentColor" stroke-width="1.7"'+(m?'':' opacity=".35"')+'/><rect x="16" y="5" width="5" height="14" rx="1.5" stroke="currentColor" stroke-width="1.7"'+(l?'':' opacity=".35"')+'/></svg>';}
   var menuOrg=null,btnOrg=null;
   function montarBarra(){
     barra=document.getElementById('fichaBlocosBarra');if(barra){barra.hidden=true;barra.style.setProperty('display','none','important');}// a faixa antiga não aparece mais
@@ -263,13 +276,13 @@
       w.innerHTML='<button type="button" class="fb-org-btn" aria-haspopup="true" aria-expanded="false" aria-controls="fichaOrgMenu" title="Abrir ou recolher os blocos e escolher as colunas">'+ICO_ORG+'<span class="fb-org-txt">Organizar a ficha</span><span class="fb-org-seta" aria-hidden="true">▾</span></button>'+
         '<div class="fb-org-menu" id="fichaOrgMenu" role="menu" hidden>'+
         '<div class="fb-org-rot">Blocos</div>'+
-        '<button type="button" class="fb-org-it" role="menuitem" data-fb-acao="abrir">▾ Abrir todos os blocos</button>'+
-        '<button type="button" class="fb-org-it" role="menuitem" data-fb-acao="recolher">▸ Recolher todos os blocos</button>'+
+        '<button type="button" class="fb-org-it" role="menuitem" data-fb-acao="abrir">'+ICO_ABRIR+'<span>Abrir todos os blocos</span></button>'+
+        '<button type="button" class="fb-org-it" role="menuitem" data-fb-acao="recolher">'+ICO_RECOLHER+'<span>Recolher todos os blocos</span></button>'+
         '<div class="fb-org-sep"></div><div class="fb-org-rot">Colunas</div>'+
-        '<div class="fb-org-seg" role="group" aria-label="Colunas"><button type="button" data-fb-col="ambas">As duas</button><button type="button" data-fb-col="meio">Só a do meio</button><button type="button" data-fb-col="lado">Só a lateral</button></div>'+
+        '<div class="fb-org-seg" role="group" aria-label="Colunas"><button type="button" data-fb-col="ambas" title="As duas colunas: Processo e Painel lateral">'+icoCol(1,1)+'<span>As duas</span></button><button type="button" data-fb-col="meio" title="Só a coluna do meio (Processo)">'+icoCol(1,0)+'<span>Processo</span></button><button type="button" data-fb-col="lado" title="Só a coluna lateral (Painel lateral)">'+icoCol(0,1)+'<span>Painel</span></button></div>'+
         '</div>';
       cab.appendChild(w);btnOrg=w.querySelector('.fb-org-btn');menuOrg=w.querySelector('.fb-org-menu');
-      btnOrg.addEventListener('click',function(){menuAbrir(menuOrg.hidden);});
+      btnOrg.addEventListener('click',function(ev){menuAbrir(menuOrg.hidden,ev.detail===0);});
       menuOrg.addEventListener('click',function(ev){var x=ev.target.closest('[data-fb-acao],[data-fb-col]');if(!x)return;
         if(x.hasAttribute('data-fb-col')){mudarColunas(x.getAttribute('data-fb-col'));return;}
         var a=x.getAttribute('data-fb-acao');menuAbrir(false);if(a==='abrir')todos(true);else if(a==='recolher')todos(false);});
@@ -281,10 +294,10 @@
     trilho.innerHTML='<i aria-hidden="true">‹</i><span></span>';trilho.addEventListener('click',function(){mudarColunas('ambas');});
     corpoFicha.appendChild(trilho);
   }
-  function menuAbrir(abrir){if(!menuOrg)return;if(abrir===!menuOrg.hidden)return;btnOrg.setAttribute('aria-expanded',abrir?'true':'false');
+  function menuAbrir(abrir,teclado){if(!menuOrg)return;if(abrir===!menuOrg.hidden)return;btnOrg.setAttribute('aria-expanded',abrir?'true':'false');
     menuOrg.hidden=!abrir;// menu suspenso: o saga_guard faz a entrada e a saída suaves
-    if(abrir){var p=menuOrg.querySelector('.fb-org-it');if(p)try{p.focus({preventScroll:true});}catch(e){}}}
-  function organizar(){menuAbrir(true);}// compatibilidade: quem chamava "organizar" agora abre o menu
+    if(abrir&&teclado){var p=menuOrg.querySelector('.fb-org-it');if(p)try{p.focus({preventScroll:true});}catch(e){}}}// com o mouse o foco fica no botão (nada de contorno no 1º item)
+  function organizar(){menuAbrir(true,true);}// compatibilidade: quem chamava "organizar" agora abre o menu
 
   /* ---------- pedidos de fora: abrir um bloco (links com &foco=..., outras telas) ---------- */
   function abrir(k,rolar){var b=B[k];if(!b)return;b.el.classList.remove('fb-oculto');
