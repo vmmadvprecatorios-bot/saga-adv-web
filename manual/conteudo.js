@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.98",
+  versao: "3.99",
   data: "30/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "3.99", data: "30/12/2026", mudou: "Ponto: as outras abas no jeito do Meu ponto novo. **Equipe** (presentes no centro, pedidos para decidir à esquerda, linha do tempo do dia de cada pessoa), **Justificativas** (escolher o que aconteceu primeiro; os dias que faltam justificar com o botão que já preenche), **Home office** (calendário para tocar nos dias), **Banco de horas** (quem deve e quem tem horas), **Relatórios do ponto**, **Acessos** (entrou × bateu o ponto, maior diferença primeiro) e **Cadastro** (um quadro de cada vez). As tabelas de sempre ficam em blocos que abrem e fecham." },
     { versao: "3.98", data: "30/12/2026", mudou: "Ponto: **Meu ponto novo**. No centro, o quadro **Hoje** com as horas do dia e um anel que enche até a carga; **um botão só** com a próxima marcação (e [[Outra marcação?]] para a exceção); **batidas de hoje** à esquerda e **banco de horas** à direita (na Diretoria, **horas do mês**); embaixo **Esta semana** e o **Histórico do mês** (resumo, folha e PDF), que abre e fecha. Prints novos." },
     { versao: "3.97", data: "28/12/2026", mudou: "Pedidos de busca: **Consulta automática** na Lemit, com a chave, o limite por dia e o custo à vista (só o administrador geral). Começa desligada." },
     { versao: "3.96", data: "28/12/2026", mudou: "Fluxogramas abrem como **mapa mental na horizontal** (o **Desenho livre** continua como segunda opção): ramos que recolhem, Tab e Enter para criar caixas, arrastar para mudar de ramo. A caixa pode ter um **link** (selo no canto) que abre o documento ou a resposta. Treinamentos: o **treinamento do atendimento** (ANCREF, Sarmento, VMM e agentes de IA) organizado em perguntas e respostas, roteiros e índices, com 6 fluxogramas de atendimento e de objeções." },
@@ -435,16 +436,16 @@ window.SAGA_MANUAL = {
         { id: "justificar", titulo: "Justificar atraso, falta ou esquecimento",
           quando: "Quando o colaborador chegou atrasado, faltou, saiu mais cedo, esqueceu uma marcação ou tem atestado.",
           passos: [
-            "No Ponto, abra a aba **Justificativas**.",
-            "Escolha o dia e o tipo, escreva o motivo e, se tiver, anexe o atestado.",
+            "No Ponto, abra a aba **Justificativas**. À esquerda, em **Para justificar**, aparecem os dias do mês com falta ou marcação incompleta: o botão [[Justificar]] já preenche o dia e o motivo.",
+            "No quadro do centro, toque no que aconteceu (Esqueci de bater, Atraso, Falta, Atestado...), confira o dia, escreva o motivo e, se tiver, anexe o atestado.",
             "Clique em [[Enviar justificativa]]. O gestor aprova ou recusa e você recebe o aviso no sino."
           ]
         },
         { id: "homeoffice", titulo: "Pedir home office",
           quando: "Quando o colaborador precisa trabalhar de casa num dia combinado.",
           passos: [
-            "No Ponto, abra a aba **Home office** e clique em [[Pedir home office]].",
-            "Escolha o dia e escreva o motivo. Aprovado, o ponto pode ser batido de casa naquele dia."
+            "No Ponto, abra a aba **Home office**. No calendário do centro, toque no 1º dia e no último (ou só em um dia) e escreva o motivo.",
+            "Clique em [[Pedir home office]]. À esquerda ficam os seus dias do mês (aprovado, aguardando, recusado) e à direita os pedidos com a resposta. Aprovado, o ponto pode ser batido de casa nesses dias."
           ]
         },
         { id: "atividades", titulo: "Registrar as atividades do dia",
@@ -458,9 +459,10 @@ window.SAGA_MANUAL = {
         { id: "gestor", titulo: "Para o gestor: equipe, banco de horas e relatórios",
           quando: "Quando o gestor confere o ponto da equipe, aprova justificativas ou fecha o mês.",
           passos: [
-            "Abas **Equipe** (quem está trabalhando agora), **Banco de horas**, **Relatórios** e **Baixar PDF** (folha de ponto).",
+            "**Equipe**: no centro, quantos estão presentes e quem ainda não entrou; à esquerda, as justificativas e os pedidos de home office para [[Aprovar]] ou [[Recusar]]; embaixo, a linha do tempo do dia de cada pessoa (clique para ver o mês dela). A tabela completa fica em **Tabela completa do dia**.",
+            "**Banco de horas**: o saldo da equipe no centro, quem deve horas à esquerda e quem tem horas à direita, e o saldo de cada um embaixo. **Relatórios do ponto**: o dia, a semana ou o fechamento no centro, com [[Salvar em PDF]]; pontos de atenção e pendências dos lados. **Baixar PDF**: folha de ponto.",
             "Os relatórios chegam sozinhos por e-mail ao gestor: o **diário** às 20h dos dias úteis, o **semanal** na sexta e o de **fechamento** no dia 25.",
-            "Em **Cadastro** e nas configurações do Ponto ficam a jornada de cada um, os feriados e os horários dos lembretes."
+            "Em **Cadastro**, escolha o quadro (Colaboradores, Férias e licenças, Feriados, Folgas, Configurações, E-mails automáticos): abre um de cada vez. O que falta configurar aparece em amarelo."
           ]
         },
         { id: "ferias", titulo: "Para o gestor: lançar férias e licenças por período",
@@ -478,19 +480,19 @@ window.SAGA_MANUAL = {
           quando: "Para conferir a que horas cada colaborador entrou no SAGA e comparar com a hora em que bateu o ponto (por exemplo, com as câmeras do escritório). Só o administrador geral vê.",
           passos: [
             "Na **primeira entrada do dia** de cada colaborador, o sino avisa: \"Fulano entrou no sistema às 08:02 (ponto ainda não batido)\", com o aparelho. Clicar no aviso abre a aba **Acessos**.",
-            "No Ponto, abra a aba **Acessos**. Escolha [[Dia]] (com as setas ou o calendário) ou [[Últimos 7 dias]].",
-            "Para cada colaborador aparecem: a hora em que **entrou no sistema**, a hora em que **bateu o ponto** e a **diferença** (verde quando foram juntos; amarelo ou vermelho quando o ponto veio depois; azul quando veio antes).",
+            "No Ponto, abra a aba **Acessos**. Escolha [[Dia]] (com as setas ou o calendário) ou [[Últimos 7 dias]]. No centro, quantos entraram no sistema; à esquerda, **Entrou × bateu o ponto** com a maior diferença primeiro; à direita, o resumo das internets e computadores.",
+            "Em **Tabela de entradas**, para cada colaborador aparecem: a hora em que **entrou no sistema**, a hora em que **bateu o ponto** e a **diferença** (verde quando foram juntos; amarelo ou vermelho quando o ponto veio depois; azul quando veio antes).",
             "Ao lado: **como entrou** (login com senha, com o Google ou já estava logado), o **aparelho**, a **rede (IP)** e as outras entradas do dia. Tentativas barradas pelo controle de horário e local aparecem em vermelho embaixo do nome.",
             "A aba se atualiza sozinha a cada 30 segundos. Na aba **Equipe**, a coluna **Entrou no sistema** mostra a mesma hora ao lado das batidas."
           ],
           img: "ponto_acessos",
-          marcas: ["Aba Acessos (só o administrador vê).", "Escolher o dia ou os últimos 7 dias.", "Entrou no sistema, bateu o ponto e a diferença entre os dois.", "Como entrou, aparelho e rede (IP)."],
+          marcas: ["Aba Acessos (só o administrador vê).", "Escolher o dia ou os últimos 7 dias.", "Entrou × bateu o ponto, com a maior diferença primeiro.", "Tabela de entradas: como entrou, aparelho e rede (IP)."],
           atencao: ["Dias antes de 11/11/2026 mostram a hora do registro de acessos antigo, sem aparelho nem IP.", "O administrador não aparece na própria lista."]
         },
         { id: "internets", titulo: "Para o administrador: internets autorizadas e pedidos de entrada",
           quando: "Para liberar a internet do escritório (ou outra de confiança) para toda a equipe e responder quando alguém entra por uma internet nova. Só o administrador geral vê.",
           passos: [
-            "No Ponto, aba **Acessos**, desça até **Internets e computadores**. Em **Internets vistas (30 dias)**, clique em [[Autorizar IP]] na internet do escritório.",
+            "No Ponto, aba **Acessos**, abra o bloco **Internets e computadores**. Em **Internets vistas (30 dias)**, clique em [[Autorizar IP]] na internet do escritório.",
             "Internet autorizada fica **liberada de vez** para todo colaborador com login ativo: quem entra por ela não gera pedido nem aviso no sino, em qualquer computador.",
             "Quando alguém entra por uma internet **nova** (por exemplo, a do escritório caiu e usaram outra), o sino avisa. Se a chave \"Colaborador só entra pela internet do escritório\" estiver ligada, chega o **Pedido de entrada** com [[Autorizar esta internet]] e [[Recusar]].",
             "Ao autorizar, a internet entra na lista e **os outros pedidos da mesma internet se resolvem sozinhos**: não é preciso autorizar um por um.",
