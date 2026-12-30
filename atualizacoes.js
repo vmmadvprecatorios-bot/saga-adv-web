@@ -11,6 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-29',versao:'',itens:[
+  'SAGA no Claude: agora dá para mandar pelo Claude um arquivo de modelo de petição em Word, um arquivo para Modelos > Arquivos ou um papel timbrado. O arquivo é escolhido numa página do próprio SAGA, com o seu login.',
+  'SAGA no Claude: o Claude passa a conseguir fazer pelas telas quase tudo o que ainda não tinha ferramenta própria (configurações, cartas, disparos, Base única, WhatsApp, Prêmio e outras), sempre com as permissões de quem está conectado e com tudo no Registro de atividades.',
+  'SAGA no Claude: anexos de tarefa, arquivos de produto da Prateleira, atestados e outros lugares de arquivo das telas também podem ser enviados pelo Claude.',
+  'Continua só pela tela: bater o ponto, senhas, permissões e apagar (apagar pelo Claude só com o OK do Dr. Victor).'
+]},
 {d:'2026-12-28',versao:'202612281749',itens:[
   'Chat: quando a mesma pessoa manda várias mensagens seguidas, a foto e o nome aparecem só na primeira, e as outras ficam alinhadas e mais juntas, como no WhatsApp. A foto volta quando outra pessoa fala, quando passam mais de 5 minutos ou quando muda o dia.',
   'Fotos da equipe: onde a pessoa tem foto (barra de cima, Chat, Colaboradores, tarefas e as outras telas), aparece só a foto, sem as iniciais por cima (no Vidro claro as letras apareciam sobre a foto). Quem não tem foto, ou tem uma foto que não abre, continua com as iniciais.',
