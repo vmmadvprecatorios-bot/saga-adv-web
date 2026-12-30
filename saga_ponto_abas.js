@@ -60,7 +60,7 @@
     '.pa-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;margin:8px 0 2px;text-align:center}',
     '.pa-cal>span{font-size:11px;color:var(--muted);padding:2px 0}',
     '.pa-cal>i,.pa-cal>button:not(#_d){font:inherit;font-style:normal;min-height:34px;display:grid;place-items:center;border-radius:11px;font-size:13px;color:var(--text);font-variant-numeric:lining-nums tabular-nums;padding:0}',
-    '.pa-cal .fds,.pa-cal .pass{color:var(--muted)}.pa-cal .pass{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}.pa-cal .hj{outline:1px solid var(--text)}',
+    '.pa-cal .fds,.pa-cal .pass{color:var(--muted)}.pa-cal .hj{outline:1px solid var(--text)}',
     '#aba-cadastro .pa-grupo button.lnk{color:color-mix(in srgb,var(--gold) 45%,var(--text))}',
     '.pp-anel .pp-num.longo{font-size:30px}',
     '.pa-cal .ap{background:color-mix(in srgb,var(--success) 30%,transparent)}.pa-cal .ag{background:color-mix(in srgb,var(--warning) 30%,transparent)}.pa-cal .rj{background:color-mix(in srgb,var(--danger) 22%,transparent)}',
@@ -348,7 +348,8 @@
       recolhivel(pane, 'paHoTodos', 'Todos os meus pedidos', 'Com a resposta de cada um', [tit && !tit.classList.contains('pp-palco') ? tit : null, lista], p);
       vigiar(lista, desenharHoLados, 'ho');
     }
-    if (!HO.mes) HO.mes = (st().hoje || '').slice(0, 7);
+    // perto do fim do mês, o calendário já abre no mês seguinte (os dias de agora quase todos passaram)
+    if (!HO.mes) { var hj = st().hoje || ''; HO.mes = hj.slice(0, 7); if (hj && diasDoMes(HO.mes) - (+hj.slice(8, 10)) < 5) HO.mes = somaMes(HO.mes, 1); }
     calSel(); desenharHoLados();
   }
   function somaMes(k, n) { var p = k.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1 + n, 1)); return d.toISOString().slice(0, 7); }
