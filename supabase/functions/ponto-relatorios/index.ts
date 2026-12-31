@@ -264,23 +264,36 @@ function textoJust(lista: any[]) {
 }
 // Para cada pessoa: dias do periodo com falta ou marcacao incompleta SEM abono/justificativa aprovada (pendentes)
 // e dias abonados/justificados (resolvidos). dias = lista do calcularMes.
+// 30/12/2026 (Dr. Victor): os dias de cada pessoa ficam agrupados por TIPO e os dias seguidos viram período
+// ("Férias: 01/12 a 12/12", "Faltas justificadas: 09/12 e 11/12"). A MESMA regra está no saga_ponto_relatorios.js (tela): mudou lá, mudar aqui.
+function diaSeg(k: string) { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+function seguidos(a: string, b: string) { const x = diaSeg(a); if (x === b) return true; return new Date(a + "T12:00:00Z").getUTCDay() === 5 && diaSeg(diaSeg(x)) === b; }
+function periodosTxt(keys: string[]) {
+  const ks = [...keys].sort(), runs: string[][] = [];
+  for (const k of ks) { const r = runs[runs.length - 1]; if (r && seguidos(r[r.length - 1], k)) r.push(k); else runs.push([k]); }
+  const partes: string[] = [];
+  for (const r of runs) { if (r.length >= 3) partes.push(`${brCurto(r[0])} a ${brCurto(r[r.length - 1])}`); else for (const k of r) partes.push(brCurto(k)); }
+  return partes.length > 1 ? partes.slice(0, -1).join(", ") + " e " + partes[partes.length - 1] : partes[0] || "";
+}
+const PLURAL: Record<string, string> = { "falta": "Faltas", "marcação incompleta": "Marcações incompletas", "Atestado médico": "Atestados médicos", "Falta abonada": "Faltas abonadas", "Falta justificada": "Faltas justificadas", "Folga compensatória": "Folgas compensatórias", "Folga concedida": "Folgas concedidas", "Férias": "Férias", "Licença": "Licença", "Home office": "Home office", "abono": "Abonos de horas" };
+const SINGULAR: Record<string, string> = { "falta": "Falta", "marcação incompleta": "Marcação incompleta", "abono": "Abono de horas" };
+function rotTipo(t: string, n: number) { return n > 1 ? (PLURAL[t] || t) : (SINGULAR[t] || t); }
+function agrupado(m: Record<string, string[]>) { return Object.keys(m).map((t) => `${rotTipo(t, m[t].length)}: ${periodosTxt(m[t])}`).join(" · "); }
 // deno-lint-ignore no-explicit-any
 function pendencias(pessoas: { nome: string; id: string; dias: any[] }[], ini: string, fim: string, J: Record<string, any[]>) {
   const pend: string[] = [], resolv: string[] = [], aguard: string[] = [];
+  const junta = (m: Record<string, string[]>, t: string, k: string) => { (m[t] = m[t] || []).push(k); };
   for (const p of pessoas) {
-    const pp: string[] = [], rr: string[] = [], aa: string[] = [];
+    const pp: Record<string, string[]> = {}, rr: Record<string, string[]> = {}, aa: Record<string, string[]> = {};
     for (const x of p.dias) {
       if (x.key < ini || x.key > fim) continue;
       const js = justDe(J, p.id, x.key), aprov = js.some((j) => j.status === "aprovada"), espera = js.some((j) => j.status === "pendente");
-      if (SIT_ABONOS.includes(x.sit) || x.d.status === "Abonado" || x.abonoManual > 0) rr.push(`${brCurto(x.key)} ${x.d.status === "Abonado" || SIT_ABONOS.includes(x.sit) ? x.sit.toLowerCase() : "abono de " + PC.hhmm(x.abonoManual)}`);
-      else if ((x.d.falta || x.d.incompleta) && !aprov) {
-        const o = `${brCurto(x.key)} ${x.d.falta ? "falta" : "marcação incompleta"}`;
-        if (espera) aa.push(o); else pp.push(o);
-      }
+      if (SIT_ABONOS.includes(x.sit) || x.d.status === "Abonado" || x.abonoManual > 0) junta(rr, (x.d.status === "Abonado" || SIT_ABONOS.includes(x.sit)) ? x.sit : "abono", x.key);
+      else if ((x.d.falta || x.d.incompleta) && !aprov) junta(espera ? aa : pp, x.d.falta ? "falta" : "marcação incompleta", x.key);
     }
-    if (pp.length) pend.push(`${p.nome}: ${pp.join(", ")}`);
-    if (aa.length) aguard.push(`${p.nome}: ${aa.join(", ")}`);
-    if (rr.length) resolv.push(`${p.nome}: ${rr.join(", ")}`);
+    if (Object.keys(pp).length) pend.push(`${p.nome}: ${agrupado(pp)}`);
+    if (Object.keys(aa).length) aguard.push(`${p.nome}: ${agrupado(aa)}`);
+    if (Object.keys(rr).length) resolv.push(`${p.nome}: ${agrupado(rr)}`);
   }
   return { pend, aguard, resolv };
 }
@@ -288,7 +301,7 @@ function pendenciasHtml(titulo: string, r: { pend: string[]; aguard: string[]; r
   const item = (rot: string, cor: string, l: string[]) => l.length ? `<div style="margin:8px 0 10px"><span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${cor};font-size:11px;font-weight:700">${rot}</span>` +
     l.map((t) => { const i = t.indexOf(": "); return `<div style="margin:4px 0 0 4px;padding-left:10px;border-left:3px solid ${cor}"><b>${esc(t.slice(0, i))}</b>: ${esc(t.slice(i + 2))}</div>`; }).join("") + "</div>" : "";
   const corpo = item("SEM ABONO NEM JUSTIFICATIVA", "#FDE2E2", r.pend) + item("JUSTIFICATIVA AGUARDANDO APROVAÇÃO", "#FEF9C3", r.aguard) + item("ABONADOS / JUSTIFICADOS", "#DCFCE7", r.resolv);
-  return secao(titulo, "Faltas e marcações incompletas que ainda contam contra a pessoa, as que aguardam a sua aprovação e o que já foi abonado (atestado, abono, folga).") +
+  return secao(titulo, "Faltas e marcações incompletas que ainda contam contra a pessoa, as que aguardam a sua aprovação e o que já foi abonado (atestado, abono, folga, férias). Dias seguidos aparecem como período.") +
     `<div style="font-family:${FONTE};font-size:13px;color:${TINTA}">${corpo || `<span style="color:#065F46">✔ Nenhuma falta ou marcação incompleta no período.</span>`}</div>`;
 }
 function legendaCores() {
