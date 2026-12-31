@@ -1826,7 +1826,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       if(!r.data){
         var s=await global._sb.auth.getSession();
         if(!s.data||!s.data.session)return;
-        r=await global._sb.from('usuarios').select('id,nome_completo,email,eh_administrador,ativo,foto_url,preferencias,preferencias_notificacao,tema_cor_fixo,temas_modo').eq('auth_user_id',s.data.session.user.id).single();
+        r=await global._sb.from('usuarios').select('id,nome_completo,email,eh_administrador,ativo,foto_url,preferencias,preferencias_notificacao,tema_cor_fixo,temas_modo,temas_liberados').eq('auth_user_id',s.data.session.user.id).single();
       }
       if(r.error||!r.data)return;
       // Colaborador desligado (inativo) com sessao ainda aberta: sai na hora
