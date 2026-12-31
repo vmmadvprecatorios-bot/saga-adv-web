@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.04",
+  versao: "4.06",
   data: "31/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.06", data: "31/12/2026", mudou: "Notas: na **lista de verificação**, o item marcado **risca e some com movimento** e vai para a parte **Concluídos (N)**, embaixo da mesma lista, que abre e fecha com um clique. Desmarcar devolve o item para os abertos, no lugar dele. No cartão fechado aparecem só os itens que faltam e a linha **Concluídos (N)**." },
     { versao: "4.04", data: "31/12/2026", mudou: "Intimações no jeito novo: no alto, o quadro com as **abertas** (anel em cores: vencidas, vencendo e as demais), a **mais urgente**, as que **vencem em até 3 dias úteis** à esquerda, as que **chegaram hoje** à direita e as barras dos **prazos dos próximos 7 dias** (clicar filtra o quadro). Kanban por tribunal, Lista, filtros e botões continuam iguais. Começa só para o administrador, que libera para a equipe." },
     { versao: "4.03", data: "31/12/2026", mudou: "Agenda nova: no alto, o quadro **Agora** (quantos compromissos de hoje já passaram, o próximo e **+ Novo compromisso**), os de hoje à esquerda, os próximos dias à direita e as barras dos **próximos 7 dias**; o calendário ganhou os dias em relevo e a troca de mês ficou mais suave. Começa só para o administrador, que libera para a equipe." },
     { versao: "4.02", data: "31/12/2026", mudou: "Preferências > Equipe: quadro novo **Liberar cores, pessoa por pessoa** (um cartão por colaborador, [[+ Liberar cor]] grava na hora). Corrigido: a pessoa com cores liberadas só via o Azul nas Preferências." },
@@ -1469,6 +1470,8 @@ window.SAGA_MANUAL = {
             "Abra **Notas** e clique em [[+ Nova nota]]: escolha **Nota**, **Lista de verificação** ou **Senha / link**.",
             "Ligue a nota a um cliente ou processo quando for sobre ele (aparece na ficha).",
             "O cartão fechado é só para ver: clicar nele (inclusive nas caixinhas da lista) só abre a nota. Marcar itens, mudar o texto, Fixar no topo, Compartilhar, Arquivar, Apagar, copiar e WhatsApp ficam dentro da nota aberta.",
+            "**Lista de verificação**: com a nota aberta, marque a caixinha do item. O texto é riscado, o item some da lista e vai para **Concluídos (N)**, embaixo do campo Novo item. Clique em **Concluídos (N)** para ver ou esconder os itens feitos; desmarcar um deles devolve o item para os que faltam, no lugar onde estava. Clique em [[Salvar]] para gravar as marcas (Cancelar desfaz).",
+            "No cartão fechado aparecem só os itens que faltam e, embaixo, a linha **Concluídos (N)**.",
             "Veja **Todas**, **Minhas**, **Compartilhadas comigo** ou **Arquivadas**, em Cartões ou Lista."
           ],
           img: "notas",
