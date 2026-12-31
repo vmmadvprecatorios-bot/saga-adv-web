@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-31',versao:'202612310346',itens:[
+{d:'2026-12-31',versao:'202612311430',itens:[
   'Ponto: nos relatórios do ponto, as faltas e os abonos de cada pessoa ficam agrupados por tipo e em períodos (Férias: 01/12 a 30/12; Faltas: 09/12 e 11/12), com cada parte abrindo e fechando e um filtro por tipo. O e-mail do relatório segue o mesmo jeito.',
   'Cores de esportes: em Preferências > Cor do tema há um grupo novo, Esportes, com 8 cores: Verde-limão, Laranja vivo, Vermelho sprint, Ciano de raia, Amarelo pódio, Roxo elétrico, Multiesporte e Triatlo. Cada uma tem a versão Normal e a Vidro, no claro e no escuro.',
   'Nessas cores o fundo é preto ou grafite e a cor viva aparece só nos detalhes: anel, barras, número principal, ✓, botão principal e item ativo do menu. O texto continua preto ou branco, fácil de ler.',
