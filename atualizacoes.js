@@ -11,10 +11,11 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-30',versao:'202612302347',itens:[
+{d:'2026-12-30',versao:'202612310021',itens:[
   'Ponto: começou o teste do Meu ponto novo, arrumado como o App da Vida. No centro fica o quadro Hoje, com as horas do dia e um anel que enche até a carga; um botão só já diz a próxima marcação; as batidas de hoje e o banco de horas ficam dos lados; a semana e o histórico do mês vêm embaixo.',
   'O Meu ponto novo foi liberado para toda a equipe. A batida, os avisos, o pedido de home office e a folha do mês continuam funcionando do mesmo jeito.',
   'Manual do SAGA: o capítulo do Ponto foi atualizado com o Meu ponto novo, com prints novos.',
+  'Ponto: o mês inteiro voltou para o fim do Meu ponto, depois das Atividades de hoje, e já abre aberto. A folha dia a dia, com entradas, saídas, ocorrências e o relatório de cada dia, vem primeiro.',
   'Ponto: as outras abas ficaram no mesmo jeito do Meu ponto novo. Equipe mostra quem está presente e a linha do tempo do dia de cada pessoa; Justificativas começa pelo que aconteceu e lista os dias que faltam justificar; Home office tem um calendário para tocar nos dias; Banco de horas mostra quem deve e quem tem horas; Acessos compara a entrada no sistema com a batida; Cadastro abre um quadro de cada vez.'
 ]},
 {d:'2026-12-29',versao:'202612300240',itens:[

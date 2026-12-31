@@ -11,7 +11,7 @@
    para nascer certo antes da resposta do banco. */
 (function () {
   'use strict';
-  var CHAVE_REGRA = 'saga-ponto-palco', CHAVE_HIST = 'saga-ponto-historico-aberto';
+  var CHAVE_REGRA = 'saga-ponto-palco', CHAVE_HIST = 'saga-ponto-mes-aberto';
   var regraTodos = false;
   try { regraTodos = JSON.parse(localStorage.getItem(CHAVE_REGRA) || '{}').todos === true; } catch (e) {}
   var montado = false, ultimoCalc = null, anelMostrado = -1, anelRaf = 0, timerAgora = 0, timerBotao = 0;
@@ -126,7 +126,7 @@
     var admin = document.createElement('div'); admin.className = 'pp-admin'; admin.id = 'ppAdmin';
     var semana = document.createElement('div'); semana.innerHTML = '<div class="pp-q">Esta semana</div><div class="pp-semana" id="ppSemana"></div>';
     var hist = document.createElement('div'); hist.className = 'pp-rec'; hist.id = 'ppPalcoHist';
-    hist.innerHTML = '<button type="button" class="pp-rec-btn" id="ppHistBtn" aria-expanded="false" aria-controls="ppHistCorpo"><span style="color:var(--text);font-weight:600;font-size:14.5px">Histórico do mês</span><span>Resumo, folha e PDF <span class="s">▾</span></span></button>' +
+    hist.innerHTML = '<button type="button" class="pp-rec-btn" id="ppHistBtn" aria-expanded="false" aria-controls="ppHistCorpo"><span style="color:var(--text);font-weight:600;font-size:14.5px">Meu mês inteiro</span><span>Entradas, saídas, ocorrências, relatório e atividades de cada dia · PDF <span class="s">▾</span></span></button>' +
       '<div class="pp-rec-corpo" id="ppHistCorpo" hidden></div>';
 
     // os elementos de sempre mudam de lugar (mesmos ids, mesmos eventos)
@@ -139,11 +139,13 @@
     mc.insertBefore(hist, semana.nextSibling);
     var corpo = hist.querySelector('#ppHistCorpo');
     var resumoPanel = document.getElementById('resumoMes') && document.getElementById('resumoMes').closest('.panel');
-    [resumoPanel, document.getElementById('roscasMeuPonto'), document.getElementById('bancoMeu'),
-      mc.querySelector(':scope > .toolbar'), mc.querySelector(':scope > .tabela-wrap')].forEach(function (el) { if (el) corpo.appendChild(el); });
-    var ativ = document.getElementById('ativPanel'); if (ativ) mc.insertBefore(ativ, hist.nextSibling);
+    // a folha do mês (dia a dia, com o relatório de cada dia) vem primeiro; o resumo, os gráficos e o banco de horas depois
+    [mc.querySelector(':scope > .toolbar'), mc.querySelector(':scope > .tabela-wrap'), resumoPanel, document.getElementById('roscasMeuPonto'),
+      document.getElementById('bancoMeu')].forEach(function (el) { if (el) corpo.appendChild(el); });
+    // 30/12 (Dr. Victor): o mês inteiro fica no FIM, depois das Atividades de hoje, e começa ABERTO, como no ponto antigo
+    var ativ = document.getElementById('ativPanel'); if (ativ) mc.insertBefore(ativ, hist);
 
-    var aberto = false; try { aberto = localStorage.getItem(CHAVE_HIST) === '1'; } catch (er) {}
+    var aberto = true; try { aberto = localStorage.getItem(CHAVE_HIST) !== '0'; } catch (er) {}
     if (aberto) { corpo.hidden = false; hist.classList.add('aberto'); hist.querySelector('#ppHistBtn').setAttribute('aria-expanded', 'true'); }
     hist.querySelector('#ppHistBtn').addEventListener('click', function () {
       var abrir = !hist.classList.contains('aberto');
