@@ -1147,7 +1147,8 @@ async function init(){
   ligarEventos();
   var s=await _sb.auth.getSession();
   if(!s.data||!s.data.session){await SagaUI.carregar('financeiro');window.location.href='login_padrao_metalico.html';return;}
-  var eu=await _sb.from('usuarios').select('id').eq('auth_user_id',s.data.session.user.id).maybeSingle();
+  // velocidade (31/12): o próprio perfil já veio no saga_inicio; o pedido antigo fica só de reserva
+  var eu=(window.sagaPerfilRpc&&await window.sagaPerfilRpc(s.data.session.user.id))||await _sb.from('usuarios').select('id').eq('auth_user_id',s.data.session.user.id).maybeSingle();
   var meuId=eu.data&&eu.data.id;
   var perms=await Promise.all([
     (window.sagaPermissaoRpc?window.sagaPermissaoRpc(_sb,{p_usuario_id:meuId,p_modulo:'financeiro',p_acao:'visualizar'}):_sb.rpc('verificar_permissao',{p_usuario_id:meuId,p_modulo:'financeiro',p_acao:'visualizar'})),
