@@ -1268,8 +1268,12 @@
       var mudados=new Set(),novos=[];
       new MutationObserver(function(lista){
         lista.forEach(function(m){if(m.type==='childList')m.addedNodes.forEach(function(n){if(n.nodeType===1)novos.push(n);});else mudados.add(m.target);});
-        if(!pedido){pedido=true;requestAnimationFrame(function(){pedido=false;
-          var nv=novos;novos=[];nv.forEach(varrer);var md=mudados;mudados=new Set();md.forEach(olhar);conferir();});}
+        // 31/12/2026 (conversa de desempenho, pelo Diário 8: ~85 a 113 ms por troca de mês na Agenda com a CPU 4x): a leitura
+        // era feita no requestAnimationFrame, ANTES do desenho, e obrigava o navegador a recalcular o estilo e o lugar de tudo
+        // o que acabou de entrar fora de hora. Agora ela espera o desenho terminar (rAF + setTimeout 0), quando esse cálculo
+        // já foi feito e ler sai quase de graça (medido: 113 ms -> 18 ms por troca). A janela é notada um quadro depois.
+        if(!pedido){pedido=true;requestAnimationFrame(function(){setTimeout(function(){pedido=false;
+          var nv=novos;novos=[];nv.forEach(varrer);var md=mudados;mudados=new Set();md.forEach(olhar);conferir();},0);});}
       }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','open','aria-modal']});
       // a janela que abre pela transição do CSS só fica visível no fim dela
       // 03/12/2026: cada cartão que acende ao passar o mouse dispara transitionrun/transitionend; antes cada um pedia uma
