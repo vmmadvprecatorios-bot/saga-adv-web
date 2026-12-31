@@ -137,6 +137,15 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
 .item-ed input[type=text]{flex:1;height:34px;border:0;border-bottom:1px solid var(--border-soft);border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;outline:0}
 .item-ed input[type=text]:focus{border-bottom-color:var(--gold)}.item-ed.ok input[type=text]{text-decoration:line-through;color:var(--muted)}
 .item-ed button{color:var(--muted);width:24px;height:24px}
+/* 31/12 (Dr. Victor): item marcado risca, queima e vai para "Concluídos (N)", recolhido, embaixo da mesma lista */
+.item-ed .tx-risco{flex:1;min-width:0;height:34px;line-height:34px;padding:0 4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--border-soft)}
+.concl{margin-top:10px;border-top:1px solid var(--border-soft);padding-top:6px}
+.concl-cab{display:flex;align-items:center;gap:7px;width:100%;min-height:32px;padding:0 6px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted);text-align:left}
+.concl-cab:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+.concl-cab .seta{display:inline-block;width:12px;transition:transform 260ms cubic-bezier(.22,.78,.25,1)}.concl-cab[aria-expanded=true] .seta{transform:rotate(90deg)}
+.concl-itens{padding-top:4px}.concl-itens[hidden],.concl[hidden]{display:none}
+.nota .it-concl{margin-top:7px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent);font-size:11.5px;color:var(--muted)}
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){.concl-cab{min-height:40px}.item-ed input[type=checkbox]{width:20px;height:20px}}
 .cores{display:flex;gap:7px;flex-wrap:wrap}
 .cores button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;background:var(--c);transition:transform .15s}.cores button:hover{transform:scale(1.15)}.cores button.on{border-color:var(--text)}
 .cores button[data-cor=padrao]{background:var(--panel-solid);border:2px solid var(--border-soft)}.cores button[data-cor=padrao].on{border-color:var(--text)}
@@ -415,8 +424,9 @@ function cartao(n){
   if(n.tipo==='texto'){corpo=n.conteudo?'<div class="corpo'+(puro(n.conteudo).length>260?' corta':'')+'">'+SagaTexto.html(n.conteudo)+'</div>':'';}
   else if(n.tipo==='lista'){
     var it=(n.itens||[]),abertos=it.filter(function(i){return !i.ok;}),feitos=it.filter(function(i){return i.ok;});
-    var ordem=abertos.concat(feitos).slice(0,9);
-    corpo='<div class="corpo'+(it.length>9?' corta':'')+'">'+ordem.map(function(i){var idx=it.indexOf(i);return '<div class="it'+(i.ok?' ok':'')+'"><input type="checkbox" data-it="'+idx+'"'+(i.ok?' checked':'')+' tabindex="-1" inert aria-hidden="true"><span>'+(i.ok?'<span class="so-leitor">Feito: </span>':'')+esc(i.texto)+'</span></div>';}).join('')+(it.length>9?'<div class="it"><span style="color:var(--muted)">+ '+(it.length-9)+' itens</span></div>':'')+'</div>';
+    // 31/12 (Dr. Victor): os abertos em cima; os concluídos numa parte à parte, embaixo (no cartão, só a contagem)
+    var mostra=abertos.slice(0,9);
+    corpo='<div class="corpo'+(abertos.length>9?' corta':'')+'">'+mostra.map(function(i){var idx=it.indexOf(i);return '<div class="it"><input type="checkbox" data-it="'+idx+'" tabindex="-1" inert aria-hidden="true"><span>'+esc(i.texto)+'</span></div>';}).join('')+(abertos.length>9?'<div class="it"><span style="color:var(--muted)">+ '+(abertos.length-9)+' itens</span></div>':'')+(!abertos.length&&feitos.length?'<div class="it"><span style="color:var(--muted)">Tudo concluído</span></div>':'')+(feitos.length?'<div class="it-concl">✓ Concluídos ('+feitos.length+')</div>':'')+'</div>';
   }else if(n.tipo==='telefones'){
     var ts=n.itens||[],tm=ts.slice(0,6);
     corpo='<div class="corpo">'+tm.map(function(t,ix){var d=String(t.numero||'').replace(/\D/g,'');
@@ -876,7 +886,8 @@ function montarNota(e,n){
   m.dataset.cor=e.cor;m.style.maxWidth=(temCreds(e.tipo)||e.tipo==='telefones')?'680px':'';
   var corpo='';
   if(e.tipo==='texto')corpo='<div class="campo"><textarea id="edTexto" placeholder="Escreva sua nota..."></textarea></div>';
-  else if(e.tipo==='lista')corpo='<div class="campo"><div class="itens" id="edItens"></div><div class="item-ed" style="margin-top:6px"><span style="width:16px;text-align:center;color:var(--muted)">+</span><input type="text" id="edNovoItem" placeholder="Novo item (Enter para incluir)"'+(pode?'':' disabled')+'></div></div>';
+  else if(e.tipo==='lista')corpo='<div class="campo" id="edLista"><div class="itens" id="edItens"></div><div class="item-ed" style="margin-top:6px"><span style="width:16px;text-align:center;color:var(--muted)">+</span><input type="text" id="edNovoItem" placeholder="Novo item (Enter para incluir)"'+(pode?'':' disabled')+'></div>'+
+    '<div class="concl" id="edConcl" hidden><button type="button" class="concl-cab" id="edConclCab" aria-expanded="false" aria-controls="edConclItens"><span class="seta" aria-hidden="true">›</span><span id="edConclTit">Concluídos</span></button><div class="itens concl-itens" id="edConclItens" hidden></div></div></div>';
   else if(e.tipo==='telefones')corpo=
     '<div id="edTels" style="display:flex;flex-direction:column;gap:7px"></div>'+(pode?'<button class="btn" type="button" id="addTel">+ Adicionar telefone</button>':'')+
     '<div class="campo"><label for="edTexto">Observações (opcional)</label><textarea id="edTexto" placeholder="Ex.: chips da operadora, horário de atendimento..."></textarea></div>';
@@ -974,10 +985,43 @@ function desenharTels(){
       '<div class="acoes-q"><button class="ico" type="button" data-tcp="'+i+'" title="Copiar o número">'+ICO_COPIAR+'</button>'+(String(t.numero||'').replace(/\D/g,'').length>=10?'<button class="ico" type="button" data-twa="'+i+'" title="Abrir no WhatsApp">'+ICO_ABRIR+'</button>':'')+(e.pode?'<button class="ico" type="button" data-tsobe="'+i+'" title="Subir"'+(i?'':' disabled style="opacity:.3"')+'>▲</button><button class="ico" type="button" data-trm="'+i+'" title="Remover este número">✕</button>':'')+'</div></div>';
   }).join('')||'<div class="somente-leitura-aviso">Nenhum número cadastrado.</div>';
 }
+/* Lista da nota aberta (31/12, Dr. Victor): os ABERTOS em cima e, embaixo, a parte "Concluídos (N)", recolhida.
+   Marcar: o texto risca e o item queima (window.sagaRiscar) e vai para os concluídos, que acendem (sagaRiscar.pulsar).
+   Desmarcar: sai dos concluídos e volta para os abertos, no lugar dele, com movimento (sagaRecolher).
+   A marca vale ao Salvar a nota (como o resto da nota aberta); Cancelar descarta. */
+var CONCL_CHAVE='saga-notas-concluidos-abertos';
+function conclAberto(){try{return localStorage.getItem(CONCL_CHAVE)==='1';}catch(x){return false;}}
+function linhaItem(e,o){return '<div class="item-ed'+(o.i.ok?' ok':'')+'" data-linha="'+o.ix+'"><input type="checkbox" data-ix="'+o.ix+'"'+(o.i.ok?' checked':'')+(e.pode?'':' disabled')+' aria-label="'+(o.i.ok?'Desmarcar: ':'Marcar como concluído: ')+esc(o.i.texto)+'"><input type="text" data-tx="'+o.ix+'" value="'+esc(o.i.texto)+'"'+(e.pode?'':' readonly')+' aria-label="Texto do item">'+(e.pode?'<button type="button" data-rm="'+o.ix+'" aria-label="Remover item">✕</button>':'')+'</div>';}
 function desenharItens(){
   var e=S.ed,box=$('edItens');if(!box)return;
-  var ordem=e.itens.map(function(i,ix){return {i:i,ix:ix};}).sort(function(a,b){return (a.i.ok-b.i.ok)||(a.ix-b.ix);});
-  box.innerHTML=ordem.map(function(o){return '<div class="item-ed'+(o.i.ok?' ok':'')+'"><input type="checkbox" data-ix="'+o.ix+'"'+(o.i.ok?' checked':'')+(e.pode?'':' disabled')+'><input type="text" data-tx="'+o.ix+'" value="'+esc(o.i.texto)+'"'+(e.pode?'':' readonly')+'>'+(e.pode?'<button type="button" data-rm="'+o.ix+'" aria-label="Remover item">✕</button>':'')+'</div>';}).join('');
+  var todos=e.itens.map(function(i,ix){return {i:i,ix:ix};});
+  var ab=todos.filter(function(o){return !o.i.ok;}),fe=todos.filter(function(o){return o.i.ok;});
+  box.innerHTML=ab.map(function(o){return linhaItem(e,o);}).join('');
+  var sec=$('edConcl');if(!sec)return;
+  sec.hidden=!fe.length;
+  $('edConclTit').textContent='Concluídos ('+fe.length+')';
+  var lista=$('edConclItens'),aberto=fe.length&&conclAberto();
+  lista.innerHTML=fe.map(function(o){return linhaItem(e,o);}).join('');
+  lista.hidden=!aberto;$('edConclCab').setAttribute('aria-expanded',aberto?'true':'false');
+}
+function marcarItem(e,c){
+  var ix=+c.dataset.ix,it=e.itens[ix];if(!it)return;
+  var row=c.closest('.item-ed'),marcou=c.checked;
+  it.ok=marcou;alterouNota(e);
+  e.animando=(e.animando||0)+1;row.style.pointerEvents='none';
+  var fim=function(){if(S.ed!==e)return;e.animando--;if(e.animando>0)return;desenharItens();
+    if(marcou){var cab=$('edConclCab');if(cab&&window.sagaRiscar&&sagaRiscar.pulsar)sagaRiscar.pulsar(cab);}
+    else{var nova=$('edItens').querySelector('[data-linha="'+ix+'"]');if(nova&&window.sagaRecolher){nova.hidden=true;sagaRecolher(nova,false);if(window.sagaRiscar&&sagaRiscar.pulsar)sagaRiscar.pulsar(nova);}}};
+  if(marcou){
+    // o texto está num campo (não dá para riscar por dentro): um texto igual entra no lugar durante o risco
+    var tx=row.querySelector('input[data-tx]'),sp=document.createElement('span');
+    sp.className='tx-risco';sp.textContent=tx?tx.value:it.texto;
+    if(tx){tx.style.display='none';tx.after(sp);}
+    if(window.sagaRiscar)sagaRiscar(row,{texto:sp}).then(fim,fim);else fim();
+  }else{
+    row.classList.remove('ok');
+    if(window.sagaRecolher)sagaRecolher(row,true,fim);else fim();
+  }
 }
 function desenharEtqEd(){
   var e=S.ed,box=$('edEtq');if(!box)return;
@@ -1051,11 +1095,14 @@ function ligarJanela(){
     });
     if($('addTel'))$('addTel').onclick=function(){e.itens.push(novoTel());alterouNota(e);desenharTels();var qs=tels.querySelectorAll('[data-tf=numero]');if(qs.length)qs[qs.length-1].focus();};
   }
-  var itens=$('edItens');
+  var itens=$('edLista');
   if(itens){
-    itens.addEventListener('change',function(ev){var c=ev.target.closest('input[data-ix]');if(c){e.itens[+c.dataset.ix].ok=c.checked;alterouNota(e);desenharItens();}});
+    itens.addEventListener('change',function(ev){var c=ev.target.closest('input[data-ix]');if(c)marcarItem(e,c);});
     itens.addEventListener('input',function(ev){var t=ev.target.closest('input[data-tx]');if(t){e.itens[+t.dataset.tx].texto=t.value;alterouNota(e);}});
-    itens.addEventListener('click',function(ev){var b=ev.target.closest('[data-rm]');if(b){e.itens.splice(+b.dataset.rm,1);alterouNota(e);desenharItens();}});
+    itens.addEventListener('click',function(ev){
+      if(ev.target.closest('#edConclCab')){var l=$('edConclItens'),abrir=l.hidden;try{localStorage.setItem(CONCL_CHAVE,abrir?'1':'0');}catch(x){}
+        $('edConclCab').setAttribute('aria-expanded',abrir?'true':'false');if(window.sagaRecolher)sagaRecolher(l,!abrir);else l.hidden=!abrir;return;}
+      var b=ev.target.closest('[data-rm]');if(b&&!(e.animando>0)){e.itens.splice(+b.dataset.rm,1);alterouNota(e);desenharItens();}});
     $('edNovoItem').addEventListener('input',function(){e.novoItem=this.value;alterouNota(e);});
     $('edNovoItem').addEventListener('keydown',function(ev){if(ev.key!=='Enter')return;ev.preventDefault();var v=this.value.trim();if(!v)return;e.itens.push({texto:v,ok:false});this.value=e.novoItem='';alterouNota(e);desenharItens();});
   }
