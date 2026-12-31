@@ -23,7 +23,7 @@ const JWT = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: UID, role: 'aut
 const USUARIO = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'teste@exemplo.invalid', app_metadata: {}, user_metadata: {} };
 const SESSAO = { access_token: JWT, refresh_token: 'r', token_type: 'bearer', expires_in: 21600, expires_at: EXP, user: USUARIO };
 const EU = '33333333-3333-4333-8333-333333333333', ELA = '44444444-4444-4444-8444-444444444444';
-let ADMIN = true, ELA_COR = 'vidro-azul', CHAMADAS = [];
+let ADMIN = true, ELA_COR = 'vidro-azul', CHAMADAS = [], SALVAS = [];
 const perfil = () => ADMIN ? { id: EU, auth_user_id: UID, nome_completo: 'Pessoa de Teste', email: 'teste@exemplo.invalid', eh_administrador: true, ativo: true, preferencias: {} }
   : { id: ELA, auth_user_id: UID, nome_completo: 'Karina <b>Inventada</b>', email: 'teste@exemplo.invalid', eh_administrador: false, ativo: true, temas_modo: 'escolhidas', temas_liberados: ['azul', 'lavanda', 'vidro-lavanda'], preferencias: { cor: ELA_COR } };
 const ELA_ROW = () => ({ id: ELA, auth_user_id: 'a2', nome_completo: 'Karina <b>Inventada</b>', ativo: true, eh_administrador: false, tema_cor_fixo: null, temas_modo: 'escolhidas', temas_liberados: ['azul', 'lavanda', 'vidro-azul', 'vidro-lavanda'], preferencias: { cor: 'lavanda' } });
@@ -40,6 +40,7 @@ function rpc(nome, corpo) {
     case 'verificar_permissao': return true;
     case 'eh_admin_sistema': return ADMIN;
     case 'meu_perfil_id': return ADMIN ? EU : ELA;
+    case 'usuario_temas_salvar': SALVAS.push(corpo); return { ok: true, modo: corpo.p_modo, cores: corpo.p_cores };
     case 'usuario_cor_por_agora': CHAMADAS.push(corpo); return { ok: true, usuario: corpo.p_usuario, cor: corpo.p_cor, antes: 'lavanda' };
     default: return null;
   }
@@ -56,6 +57,7 @@ async function rotear(route) {
     const t = p.slice(9), unico = /vnd\.pgrst\.object/.test(req.headers()['accept'] || '');
     let l = [];
     if (t === 'usuarios') { const q = u.searchParams; l = /^eq\./.test(q.get('auth_user_id') || '') ? [perfil()] : (ADMIN ? [perfil(), ELA_ROW()] : [perfil()]); }
+    const sel = u.searchParams.get('select'); if (sel && sel !== '*') { const cols = sel.split(','); l = l.map(o => { const n = {}; cols.forEach(c => { if (c in o) n[c] = o[c]; }); return n; }); }
     if (unico) return l.length ? json(l[0]) : route.fulfill({ status: 406, headers: Object.assign({ 'Content-Type': 'application/json' }, cab), body: JSON.stringify({ code: 'PGRST116', message: 'sem linhas' }) });
     return json(l, { 'Content-Range': '0-' + Math.max(0, l.length - 1) + '/' + l.length });
   }
@@ -92,6 +94,9 @@ async function rodada(browser, base, nome, opc) {
     const r = await page.evaluate(() => ({ cor: document.documentElement.getAttribute('data-cor') || 'azul', perm: window.sagaTemasPermitidos(), equipe: !document.getElementById('painelCoresEquipe').hidden }));
     ok(r.cor === espera, 'colaboradora com a cor ' + cor + ' em uso: fica com ' + espera + ' (está com ' + r.cor + ')');
     if (cor === 'vidro-azul') {
+      // 31/12 (Dr. Victor: "liberei cores e na parte de alterar só fica o azul"): os cartões das cores LIBERADAS aparecem nas Preferências dela
+      const fams = await page.evaluate(() => [...document.querySelectorAll('#prCor [data-familia]')].map(b => b.dataset.familia));
+      ok(fams.indexOf('lavanda') >= 0 && fams.indexOf('azul') >= 0 && fams.indexOf('rubi') < 0, 'Preferências dela mostram as cores liberadas (Azul e Lavanda; rubi não): ' + fams.join(', '));
       ok(r.perm.indexOf('vidro-azul') >= 0 && r.perm.indexOf('azul') >= 0 && r.perm.indexOf('rubi') < 0, 'cores permitidas: Azul e Azul · vidro sempre; rubi não');
       ok(!r.equipe, 'colaboradora não vê o quadro Cores da equipe');
       if (PRINTS) await page.screenshot({ path: path.join(PRINTS, 'colaboradora_azul_vidro' + sufixo + '.png') });
@@ -99,6 +104,31 @@ async function rodada(browser, base, nome, opc) {
     ok(!erros.length, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
     await ctx.close();
   }
+  // 1b) 31/12: "Liberar cores, pessoa por pessoa": cartão da pessoa com as cores dela e "+ Liberar cor" que grava na hora
+  ADMIN = true; SALVAS = [];
+  { const { ctx, page, erros } = await abrir(browser, base, opc, 'configuracoes_padrao_metalico.html?aba=preferencias');
+    const bEq = page.locator('#prAbas [data-pr-ir="equipe"]'); await page.waitForTimeout(800); if (await bEq.isVisible()) await bEq.click();
+    await page.waitForSelector('#coresEquipeFacil .ce-cartao', { timeout: 20000 });
+    const c0 = await page.evaluate(() => { const c = document.querySelector('#coresEquipeFacil .ce-cartao'); return { nome: c.querySelector('.ce-nome').innerHTML, chips: [...c.querySelectorAll('.ce-chip')].map(x => x.textContent.replace('×', '').trim()) }; });
+    ok(/&lt;b&gt;/.test(c0.nome), 'cartão: nome com HTML aparece como texto');
+    ok(c0.chips.some(x => /^Azul/.test(x)) && c0.chips.some(x => /^Lavanda/.test(x)), 'cartão mostra o Azul (sempre) e a Lavanda liberada: ' + c0.chips.join(' | '));
+    if (PRINTS) await page.locator('#coresEquipeFacil').screenshot({ path: path.join(PRINTS, 'liberar_facil' + sufixo + '.png') });
+    await page.locator('#coresEquipeFacil [data-ce-mais]').first().click();
+    await page.waitForSelector('.ce-pop.aberto');
+    const esp = await page.evaluate(() => [...document.querySelectorAll('.ce-pop [data-ce-fam]')].some(i => /^esp-/.test(i.dataset.ceFam) && !i.checked));
+    ok(esp, 'cores de esportes aparecem para liberar, desmarcadas (nada é liberado sozinho)');
+    await page.fill('.ce-pop-busca', 'rubi'); await page.waitForTimeout(150);
+    if (PRINTS) await page.screenshot({ path: path.join(PRINTS, 'liberar_facil_lista' + sufixo + '.png') });
+    await page.locator('.ce-pop [data-ce-fam="rubi"]').check();
+    await page.waitForFunction(() => [...document.querySelectorAll('#coresEquipeFacil .ce-chip')].some(x => /Rubi/.test(x.textContent)), null, { timeout: 5000 }).catch(() => {});
+    ok(SALVAS.length === 1 && SALVAS[0].p_usuario === ELA && SALVAS[0].p_modo === 'escolhidas' && SALVAS[0].p_cores.indexOf('rubi') >= 0 && SALVAS[0].p_cores.indexOf('vidro-rubi') >= 0 && SALVAS[0].p_cores.indexOf('lavanda') >= 0,
+      'marcar Rubi grava na hora: usuario_temas_salvar(ela, escolhidas, Lavanda + Rubi normal e vidro) ' + JSON.stringify(SALVAS.map(x => x.p_cores)));
+    ok(await page.evaluate(() => [...document.querySelectorAll('#coresEquipeFacil .ce-chip')].some(x => /Rubi/.test(x.textContent))), 'o Rubi entra no cartão na hora');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    ok(!(await page.$('.ce-pop')), 'Esc fecha a lista');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sem rolar para o lado');
+    ok(!erros.length, 'sem erro de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
+    await ctx.close(); }
   // 2) o administrador: "Pôr agora"
   ADMIN = true; CHAMADAS = [];
   const { ctx, page, erros } = await abrir(browser, base, opc, 'configuracoes_padrao_metalico.html?aba=preferencias');

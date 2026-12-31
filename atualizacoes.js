@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-31',versao:'202612311829',itens:[
+{d:'2026-12-31',versao:'202612311858',itens:[
   'Agenda nova: no alto, o quadro Agora mostra quantos compromissos de hoje já passaram, o próximo compromisso e o botão Novo compromisso; os de hoje ficam à esquerda e os próximos dias à direita. Por enquanto só o administrador vê; ele libera para a equipe.',
   'Agenda: as barras dos próximos 7 dias mostram quantos compromissos há em cada dia, e o calendário ganhou os dias em relevo, com a troca de mês mais suave.',
   'Ponto: nos relatórios do ponto, as faltas e os abonos de cada pessoa ficam agrupados por tipo e em períodos (Férias: 01/12 a 30/12; Faltas: 09/12 e 11/12), com cada parte abrindo e fechando e um filtro por tipo. O e-mail do relatório segue o mesmo jeito.',
@@ -25,7 +25,8 @@ window.SAGA_ATUALIZACOES=[
   'Ponto: em Acessos, cada internet liberada aparece uma vez só; embaixo ficam só as que ainda não foram liberadas, e computador que entra por internet liberada não pede mais autorização.',
   'Ponto: na janela do mês de um colaborador, a roda do mouse em cima da tabela volta a rolar a janela.',
   'Manual do SAGA 4.01: capítulo do Ponto com os relatórios agrupados.',
-  'Cores da equipe: quem tem cores liberadas pelo Dr. Victor volta a ver essas cores nas Preferências para escolher (antes aparecia só o Azul).'
+  'Cores da equipe: quem tem cores liberadas pelo Dr. Victor volta a ver essas cores nas Preferências para escolher (antes aparecia só o Azul).',
+  'Ficou mais fácil liberar cores para cada colaborador: em Preferências > Equipe, um cartão por pessoa com o botão + Liberar cor (grava na hora; o × tira a cor).'
 ]},
 {d:'2026-12-30',versao:'202612310021',itens:[
   'Ponto: começou o teste do Meu ponto novo, arrumado como o App da Vida. No centro fica o quadro Hoje, com as horas do dia e um anel que enche até a carga; um botão só já diz a próxima marcação; as batidas de hoje e o banco de horas ficam dos lados; a semana e o histórico do mês vêm embaixo.',
