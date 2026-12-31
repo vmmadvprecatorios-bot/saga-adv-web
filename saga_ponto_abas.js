@@ -518,7 +518,7 @@
       var w1 = recolhivel(pane, 'paAcEntradas', 'Tabela de entradas', 'Como entrou, aparelho, IP e outras entradas do dia', antesTab1.concat([tabs[0]]), p);
       var depois = resto.slice(resto.indexOf(tabs[0]) + 1);
       recolhivel(pane, 'paAcRedes', 'Internets e computadores', 'Autorizar, tirar autorização, apelidos', depois, w1);
-      vigiar($('tbAcessos'), desenharAcessos, 'acessos'); vigiar($('tbApIps'), desenharAcessos, 'apips'); vigiar($('tbAparelhos'), desenharAcessos, 'aparelhos');
+      vigiar($('tbAcessos'), desenharAcessos, 'acessos'); vigiar($('tbApIps'), desenharAcessos, 'apips'); if ($('tbApLiberadas')) vigiar($('tbApLiberadas'), desenharAcessos, 'aplib'); vigiar($('tbAparelhos'), desenharAcessos, 'aparelhos');
     }
     desenharAcessos();
   }
@@ -551,9 +551,10 @@
     var ips = [].slice.call(document.querySelectorAll('#tbApIps tr')).filter(function (tr) { return tr.children.length > 2; });
     var aps = [].slice.call(document.querySelectorAll('#tbAparelhos tr')).filter(function (tr) { return tr.children.length > 2; });
     var auto = function (tr) { return !/não autoriz/i.test((tr.children[1] || {}).textContent || ''); };
+    var libs = [].slice.call(document.querySelectorAll('#tbApLiberadas tr')).filter(function (tr) { return tr.children.length > 2; }).length;
     var ipNovo = ips.filter(function (tr) { return !auto(tr); }).length, apNovo = aps.filter(function (tr) { return !auto(tr); }).length;
     parte(p, 'dir').innerHTML = '<span class="pp-rot">Internets e computadores</span><div class="pp-tit">' + (ipNovo || apNovo ? 'Há o que conferir' : 'Tudo autorizado') + '</div>' +
-      '<div class="pp-l"><span>Internets vistas (30 dias)</span><b>' + ips.length + '</b></div><div class="pp-l"><span>Internets sem autorização</span><b class="' + (ipNovo ? 'pa-neg' : '') + '">' + ipNovo + '</b></div>' +
+      '<div class="pp-l"><span>Internets liberadas</span><b>' + libs + '</b></div><div class="pp-l"><span>Internets ainda não liberadas</span><b class="' + (ipNovo ? 'pa-neg' : '') + '">' + ipNovo + '</b></div>' +
       '<div class="pp-l"><span>Computadores</span><b>' + aps.length + '</b></div><div class="pp-l"><span>Computadores sem autorização</span><b class="' + (apNovo ? 'pa-neg' : '') + '">' + apNovo + '</b></div>' +
       '<div class="pa-nota"><button type="button" class="pa-mini ok" data-pa-este>Autorizar este computador</button></div>';
     parte(p, 'dir').querySelector('[data-pa-este]').addEventListener('click', function () { apertar('apEste'); });

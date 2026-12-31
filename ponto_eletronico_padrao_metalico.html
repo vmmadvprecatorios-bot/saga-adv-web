@@ -395,7 +395,11 @@ tr.apagado td{color:var(--muted)}
     <!-- 12/11 (Dr. Victor; T162, bloco 176): internets (critério principal) e computadores autorizados -->
     <div class="secao-titulo" style="margin-top:22px">Internets e computadores</div>
     <p class="sub" style="margin:0 0 10px">A <b>internet</b> (IP) é o critério principal. Internet <b>autorizada fica liberada de vez</b> para toda a equipe com login ativo: quem entra por ela não gera pedido nem aviso, seja qual for o computador. Internet nova (ex.: a do escritório caiu e a equipe usou outra) avisa você no sino; ao autorizar, ela entra na lista e os outros pedidos da mesma internet se resolvem sozinhos. As suas próprias entradas nunca geram aviso. "Tirar autorização" só desativa (o histórico fica). O computador serve de apoio: mostra qual máquina e quem usou.</p>
-    <div class="toolbar" style="margin:0 0 8px"><b>Internets vistas (30 dias)</b><button class="btn-secondary btn-sm" id="apAtualizar" type="button" style="margin-left:auto">Atualizar</button></div>
+    <!-- 31/12/2026 (Dr. Victor: "se eu autorizei um IP, está autorizado; basta pôr os IPs liberados e listar"): cada internet liberada aparece UMA vez em cima;
+         embaixo, só as que ainda não foram liberadas -->
+    <div class="toolbar" style="margin:0 0 8px"><b>Internets liberadas</b><button class="btn-secondary btn-sm" id="apAtualizar" type="button" style="margin-left:auto">Atualizar</button></div>
+    <div class="tabela-wrap"><table><thead><tr><th>Internet (IP)</th><th>Nome</th><th>Liberada desde</th><th>Quem autorizou</th><th>Quem entrou por ela (30 dias)</th><th class="num">Entradas</th><th></th></tr></thead><tbody id="tbApLiberadas"></tbody></table></div>
+    <div class="toolbar" style="margin:16px 0 8px"><b>Internets ainda não liberadas (30 dias)</b></div>
     <div class="tabela-wrap"><table><thead><tr><th>Internet (IP)</th><th>Situação</th><th>Quem entrou por ela</th><th class="num">Entradas</th><th>Última vez</th><th></th></tr></thead><tbody id="tbApIps"></tbody></table></div>
     <div class="toolbar" style="margin:16px 0 8px"><b>Computadores</b><button class="btn-primary btn-sm" id="apEste" type="button" style="margin-left:auto" title="Use no computador que quer autorizar, mesmo que ninguém da equipe o use ainda">Autorizar este computador</button></div>
     <div class="tabela-wrap"><table><thead><tr><th>Computador</th><th>Situação</th><th>Quem usou</th><th>Internets vistas</th><th>Primeira / última vez</th><th></th></tr></thead><tbody id="tbAparelhos"></tbody></table></div>
@@ -1152,6 +1156,13 @@ async function carregarEquipe(){
 }
 /* ----- Acessos: entrada no sistema x ponto (só o administrador geral; bloco 157, T150) ----- */
 function durTxt(m){m=Math.round(Math.abs(m));return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?(' '+('0'+m%60).slice(-2)+'min'):'');}
+// 31/12/2026 (Dr. Victor: "vários registros do mesmo IP"): entradas iguais (mesmo jeito, aparelho e IP) viram UMA linha com as horas juntas
+function acOutrasAgrupadas(outras){
+  var g={},ordem=[];
+  outras.forEach(function(o){var k=[o.evento,o.aparelho||'',o.ip||''].join('|');if(!g[k]){g[k]={o:o,h:[]};ordem.push(k);}g[k].h.push(horaLocal(o.momento));});
+  return ordem.map(function(k){var x=g[k],o=x.o,h=x.h,ht=h.length>4?h.slice(0,3).join(', ')+' e mais '+(h.length-3):h.length>1?h.slice(0,-1).join(', ')+' e '+h[h.length-1]:h[0];
+    return (h.length>1?'<b>'+h.length+'×</b> ':'')+ht+' · '+esc(AC_EVENTO[o.evento]||o.evento)+(o.aparelho?' · '+esc(o.aparelho):'')+(o.ip?' · IP '+ipComLocal(o.ip):'');}).join('<br>');
+}
 function horaLocal(iso,seg){if(!iso)return '';return new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:seg?'2-digit':undefined,hourCycle:'h23'}).format(new Date(iso));}
 // Diferença entre a entrada no sistema e a entrada do ponto (minutos; positivo = ponto depois)
 function difEntradaPonto(entrou,ponto){
@@ -1209,7 +1220,7 @@ async function carregarAcessos(silencioso){
       '<td>'+(como||'<span class="ac-nao">-</span>')+'</td>'+
       '<td>'+esc(pri&&pri.aparelho||'')+'</td>'+
       '<td class="sub" style="margin:0">'+ipComLocal(pri&&pri.ip)+'</td>'+
-      '<td class="ac-outras">'+(outras.length?outras.map(function(o){return horaLocal(o.momento)+' · '+esc(AC_EVENTO[o.evento]||o.evento)+(o.aparelho?' · '+esc(o.aparelho):'')+(o.ip?' · IP '+ipComLocal(o.ip):'');}).join('<br>'):'-')+'</td></tr>');
+      '<td class="ac-outras">'+(outras.length?acOutrasAgrupadas(outras):'-')+'</td></tr>');
   });
   tb.innerHTML=html.join('')||'<tr><td colspan="8" class="vazio">Nenhum colaborador com acesso ao SAGA.</td></tr>';
   document.getElementById('acResumo').textContent=dataBR(acState.data)+' · '+entraram+' de '+total+' entraram no sistema'+(acState.data===state.hoje?' · atualizado às '+horaLocal(new Date().toISOString()):'');
@@ -1218,23 +1229,39 @@ async function carregarAcessos(silencioso){
 /* ----- Internets e computadores (12/11, Dr. Victor; T162, bloco 176; só o administrador geral) ----- */
 async function carregarAparelhos(){
   if(!state.pode.admin)return;
-  var ti=document.getElementById('tbApIps'),ta=document.getElementById('tbAparelhos');if(!ti||!ta)return;
-  var r=await _sb.rpc('aparelhos_painel');
-  if(r.error){ti.innerHTML='<tr><td colspan="6" class="vazio">'+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';ta.innerHTML='';return;}
-  var d=r.data||{},ips=d.ips||[],aps=d.aparelhos||[];
+  var ti=document.getElementById('tbApIps'),ta=document.getElementById('tbAparelhos'),tl=document.getElementById('tbApLiberadas');if(!ti||!ta)return;
+  var rs=await Promise.all([_sb.rpc('aparelhos_painel'),_sb.from('ponto_redes_escritorio').select('id,ip,nome,criado_em,criado_por_id').eq('ativo',true).order('criado_em'),window.sagaEquipe?window.sagaEquipe().catch(function(){return [];}):Promise.resolve([])]);
+  var r=rs[0],rl=rs[1];
+  if(r.error){ti.innerHTML='<tr><td colspan="6" class="vazio">'+esc((window.sagaErroBanco?window.sagaErroBanco(r.error):r.error.message))+'</td></tr>';ta.innerHTML='';if(tl)tl.innerHTML='';return;}
+  var d=r.data||{},ipsTodos=d.ips||[],aps=d.aparelhos||[];
+  // uma linha por internet liberada (mesmo IP com espaços ou repetido vira um só); embaixo, só as que ainda não foram liberadas
+  var limpa=function(ip){return String(ip||'').trim().toLowerCase();};
+  var lib={};(rl.error?[]:(rl.data||[])).forEach(function(n){var k=limpa(n.ip);if(!lib[k])lib[k]=n;});
+  var vistas={};ipsTodos.forEach(function(x){var k=limpa(x.ip),v=vistas[k];if(!v)vistas[k]={ip:x.ip,entradas:+x.entradas||0,pessoas:(x.pessoas||[]).slice(),ultima:x.ultima,autorizado:!!x.autorizado||!!lib[k]};else{v.entradas+=+x.entradas||0;(x.pessoas||[]).forEach(function(n){if(v.pessoas.indexOf(n)<0)v.pessoas.push(n);});if(x.ultima>v.ultima)v.ultima=x.ultima;}});
+  var ips=Object.keys(vistas).map(function(k){return vistas[k];}).filter(function(x){return !x.autorizado;});
+  if(tl){
+    var quem=function(id){var n=id&&window.sagaNomePessoa?window.sagaNomePessoa(id):null;return n?(window.sagaNomeExibicao?window.sagaNomeExibicao(n):n):'';};
+    var ks=Object.keys(lib);
+    tl.innerHTML=rl.error?'<tr><td colspan="7" class="vazio">Não deu para ler as internets liberadas: '+esc(window.sagaErroBanco?window.sagaErroBanco(rl.error):rl.error.message)+'</td></tr>':
+      ks.length?ks.map(function(k){var n=lib[k],v=vistas[k]||{entradas:0,pessoas:[]};
+        return '<tr><td><b>'+esc(n.ip)+'</b></td><td>'+esc(n.nome||'')+'</td><td>'+(n.criado_em?dataBR(dataLocalDe(n.criado_em)):'')+'</td><td>'+esc(quem(n.criado_por_id))+'</td><td>'+esc(v.pessoas.join(', ')||'ninguém nos últimos 30 dias')+'</td><td class="num">'+v.entradas+'</td>'+
+          '<td style="text-align:right"><button class="lnk" data-ap-ip-tirar="'+esc(n.ip)+'" type="button">Tirar autorização</button></td></tr>';}).join(''):'<tr><td colspan="7" class="vazio">Nenhuma internet liberada ainda.</td></tr>';
+  }
   var etq=function(ok,txtOk,txtNao){return '<span class="etq ip-local" style="--c:'+(ok?'var(--success)':'var(--warning)')+'">'+(ok?txtOk:txtNao)+'</span>';};
   var quando=function(x){return x?dataBR(dataLocalDe(x)).slice(0,5)+' '+horaDe(x):'';};
   ti.innerHTML=ips.length?ips.map(function(x){
-    return '<tr><td><b>'+esc(x.ip)+'</b></td><td>'+etq(x.autorizado,'liberada para a equipe','não autorizada')+'</td><td>'+esc((x.pessoas||[]).join(', '))+'</td><td class="num">'+x.entradas+'</td><td>'+quando(x.ultima)+'</td>'+
+    return '<tr><td><b>'+esc(x.ip)+'</b></td><td>'+etq(false,'','não autorizada')+'</td><td>'+esc((x.pessoas||[]).join(', '))+'</td><td class="num">'+x.entradas+'</td><td>'+quando(x.ultima)+'</td>'+
       '<td style="text-align:right">'+(x.autorizado?'<button class="lnk" data-ap-ip-tirar="'+esc(x.ip)+'" type="button">Tirar autorização</button>':'<button class="btn-secondary btn-sm" data-ap-ip="'+esc(x.ip)+'" type="button">Autorizar IP</button>')+'</td></tr>';
-  }).join(''):'<tr><td colspan="6" class="vazio">Nenhuma entrada nos últimos 30 dias.</td></tr>';
+  }).join(''):'<tr><td colspan="6" class="vazio">Nenhuma internet nova: todas as dos últimos 30 dias já estão liberadas.</td></tr>';
+  // computador que entrou por internet liberada já está liberado (o IP é o critério): não pede "Autorizar"; os que precisam de você vêm primeiro
+  aps=aps.slice().sort(function(a,b){var pa=a.ativo&&!a.autorizado&&!a.so_admin&&!a.ip_liberado?0:1,pb=b.ativo&&!b.autorizado&&!b.so_admin&&!b.ip_liberado?0:1;return pa-pb;});
   ta.innerHTML=aps.length?aps.map(function(a){
     var nome=a.apelido||a.nome_auto||'Computador';
     return '<tr'+(a.ativo?'':' style="opacity:.55"')+'><td><input class="ap-apelido" data-ap-apelido="'+a.id+'" value="'+esc(a.apelido||'')+'" placeholder="'+esc(a.nome_auto||'Apelido, ex.: Recepção 1')+'" maxlength="60" title="Apelido (ex.: Recepção 1); Enter grava"><div class="sub" style="margin:2px 0 0">'+esc(a.nome_auto||'')+'</div></td>'+
       '<td>'+(a.ativo?(a.autorizado?etq(true,'autorizado'):a.so_admin?'<span class="etq ip-local" style="--c:var(--muted)">seu (administrador)</span>':a.ip_liberado?etq(true,'pela internet liberada'):etq(false,'','não autorizado')):'<span class="etq ip-local" style="--c:var(--muted)">desativado</span>')+'</td>'+
       '<td>'+esc((a.usuarios||[]).join(', ')||'ninguém ainda')+'</td><td class="sub" style="margin:0">'+esc((a.ips||[]).slice(-4).join(', '))+'</td>'+
       '<td>'+quando(a.primeira_vez)+'<br>'+quando(a.ultima_vez)+'</td>'+
-      '<td style="text-align:right;white-space:nowrap">'+(a.ativo?'<button class="btn-secondary btn-sm" data-ap-aut="'+a.id+'" data-v="'+(a.autorizado?'0':'1')+'" type="button">'+(a.autorizado?'Tirar autorização':'Autorizar')+'</button> <button class="lnk" data-ap-desativar="'+a.id+'" type="button">Desativar</button>':'<button class="lnk" data-ap-reativar="'+a.id+'" type="button">Reativar</button>')+'</td></tr>';
+      '<td style="text-align:right;white-space:nowrap">'+(a.ativo?((a.autorizado||!(a.ip_liberado||a.so_admin))?'<button class="btn-secondary btn-sm" data-ap-aut="'+a.id+'" data-v="'+(a.autorizado?'0':'1')+'" type="button">'+(a.autorizado?'Tirar autorização':'Autorizar')+'</button> ':'')+'<button class="lnk" data-ap-desativar="'+a.id+'" type="button">Desativar</button>':'<button class="lnk" data-ap-reativar="'+a.id+'" type="button">Reativar</button>')+'</td></tr>';
   }).join(''):'<tr><td colspan="6" class="vazio">Nenhum computador registrado ainda. Eles aparecem aqui conforme a equipe entra no SAGA.</td></tr>';
   ti.querySelectorAll('[data-ap-ip]').forEach(function(b){b.addEventListener('click',async function(){
     if(!await (window.sagaConfirmar?sagaConfirmar('Autorizar a internet '+b.dataset.apIp+'?','Fica liberada de vez para toda a equipe com login ativo (entrada e ponto), sem pedido nem aviso no sino. Os pedidos abertos desta internet se resolvem sozinhos.','Autorizar',false):confirm('Autorizar a internet '+b.dataset.apIp+'?')))return;

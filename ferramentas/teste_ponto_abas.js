@@ -35,7 +35,7 @@ global.EQUIPE={HOJE,COLABS,FILTRAR};
 global.RPC_EXTRA=n=>{switch(n){case 'ponto_meu_colaborador':return 'c1';case 'ponto_ve_equipe':case 'ponto_aprova':case 'ponto_gerencia':case 'ponto_exporta':case 'eh_admin_sistema':return true;case 'ponto_palco_regra':return {todos:true};
  case 'relatorio_atividades_dias':return [];case 'relatorio_atividades':return [];case 'ponto_meu_ip':return '0.0.0.0';
  case 'acessos_entradas_dia':return COLABS.filter(c=>c.id!=='c6').map((c,i)=>({colaborador_id:c.id,entrou:HOJE+'T0'+(7+(i%2))+':5'+i+':00-03:00',ip:'200.0.0.'+(10+i),rede:'escritório'}));
- case 'ponto_gravar_fechamento':case 'ponto_gravar_transporte':return {ok:true};case 'acessos_painel':return {linhas:COLABS.map((c,i)=>({data:HOJE,nome:c.nome,colaborador_id:c.id,entrou:c.id==='c6'?null:HOJE+'T'+['07:50','07:51','12:52','08:53','07:54'][i]+':00-03:00',ponto_entrada:c.id==='c6'?null:HOJE+'T'+['08:02','07:58','12:52','09:03','08:19'][i]+':00-03:00',entradas:c.id==='c6'?[]:[{evento:'senha',aparelho:'Computador '+(i+1),ip:'200.0.0.10',momento:HOJE+'T08:00:00-03:00'}]}))};case 'aparelhos_painel':return {ips:[{ip:'200.0.0.10',autorizado:true,pessoas:['Ana'],entradas:30,ultima:HOJE+'T08:00:00-03:00'}],aparelhos:[]};default:return null;}};
+ case 'ponto_gravar_fechamento':case 'ponto_gravar_transporte':return {ok:true};case 'acessos_painel':return {linhas:COLABS.map((c,i)=>({data:HOJE,nome:c.nome,colaborador_id:c.id,entrou:c.id==='c6'?null:HOJE+'T'+['07:50','07:51','12:52','08:53','07:54'][i]+':00-03:00',ponto_entrada:c.id==='c6'?null:HOJE+'T'+['08:02','07:58','12:52','09:03','08:19'][i]+':00-03:00',entradas:c.id==='c6'?[]:[{evento:'senha',aparelho:'Computador '+(i+1),ip:'200.0.0.10',momento:HOJE+'T08:00:00-03:00'}]}))};case 'aparelhos_painel':return {ips:[{ip:'200.0.0.10',autorizado:true,pessoas:['Ana'],entradas:30,ultima:HOJE+'T08:00:00-03:00'},{ip:'200.0.0.10',autorizado:true,pessoas:['Diego'],entradas:4,ultima:HOJE+'T09:00:00-03:00'},{ip:'177.9.9.9',autorizado:false,pessoas:['Bruno'],entradas:2,ultima:HOJE+'T10:00:00-03:00'}],aparelhos:[{id:'ap1',nome_auto:'Chrome no Windows',autorizado:false,ativo:true,so_admin:false,ip_liberado:true,ips:['200.0.0.10'],usuarios:['Carla Exemplo']},{id:'ap2',nome_auto:'Safari no iPhone',autorizado:false,ativo:true,so_admin:false,ip_liberado:false,ips:['177.9.9.9'],usuarios:['Bruno Fictício']}]};default:return null;}};
 global.TABELA_EXTRA=t=>{
  if(t==='ponto_colaboradores')return COLABS;
  if(t==='ponto_regimes')return [{nome:'CLT',livre:false},{nome:'Estágio',livre:false},{nome:'Diretoria',livre:true}];
@@ -46,6 +46,7 @@ global.TABELA_EXTRA=t=>{
  if(t==='ponto_justificativas')return JUST;
  if(t==='solicitacoes_home_office')return HO;
  if(t==='ponto_dias')return [];
+ if(t==='ponto_redes_escritorio')return [{id:'r1',ip:'200.0.0.10',nome:'Escritório',criado_em:'2026-11-12T20:10:00Z',criado_por_id:null,ativo:true}];
  return null;};
 const P=require('./prints_aparencia.js');const {chromium,devices}=require('playwright');
 let falhas=0;const ok=(c,m)=>{console.log((c?'OK   ':'FALHA')+' '+m);if(!c)falhas++;};
@@ -107,6 +108,10 @@ async function abrir(b,base,aba,o={}){
  x=await abrir(b,base,'acessos');
  ok((await x.p.textContent('#paAcessos .pp-num')).trim()==='5 de 6','Acessos: 5 de 6 entraram');
  await x.p.click('#paAcessos [data-pa-modo]');await x.p.waitForTimeout(1200);ok(await x.p.evaluate(()=>!!document.querySelector('#acModo .pill.active[data-modo="7"]')),'Acessos: o botão do quadro muda para os últimos 7 dias');
+ const acs=await x.p.evaluate(()=>({lib:[...document.querySelectorAll('#tbApLiberadas tr')].map(t=>t.textContent),nao:[...document.querySelectorAll('#tbApIps tr')].map(t=>t.textContent),aps:[...document.querySelectorAll('#tbAparelhos tr')].map(t=>({t:t.textContent,aut:!!t.querySelector('[data-ap-aut]')}))}));
+ ok(acs.lib.length===1&&/200\.0\.0\.10/.test(acs.lib[0])&&/34/.test(acs.lib[0]),'Acessos: internet liberada aparece UMA vez, com as entradas somadas ('+acs.lib.join(' / ').slice(0,120)+')');
+ ok(acs.nao.length===1&&/177\.9\.9\.9/.test(acs.nao[0])&&!acs.nao.some(t=>/200\.0\.0\.10/.test(t)),'Acessos: embaixo só a internet ainda não liberada');
+ ok(acs.aps.length===2&&/iPhone/.test(acs.aps[0].t)&&acs.aps[0].aut&&!acs.aps[1].aut,'Acessos: computador que entrou por internet liberada não pede "Autorizar"; o que precisa vem primeiro');
  ok(!x.er.length,'Acessos: sem erro '+x.er.join('|'));await x.c.close();
  // CADASTRO
  x=await abrir(b,base,'cadastro');
