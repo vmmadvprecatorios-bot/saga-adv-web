@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.03",
+  versao: "4.04",
   data: "31/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.04", data: "31/12/2026", mudou: "Intimações no jeito novo: no alto, o quadro com as **abertas** (anel em cores: vencidas, vencendo e as demais), a **mais urgente**, as que **vencem em até 3 dias úteis** à esquerda, as que **chegaram hoje** à direita e as barras dos **prazos dos próximos 7 dias** (clicar filtra o quadro). Kanban por tribunal, Lista, filtros e botões continuam iguais. Começa só para o administrador, que libera para a equipe." },
     { versao: "4.03", data: "31/12/2026", mudou: "Agenda nova: no alto, o quadro **Agora** (quantos compromissos de hoje já passaram, o próximo e **+ Novo compromisso**), os de hoje à esquerda, os próximos dias à direita e as barras dos **próximos 7 dias**; o calendário ganhou os dias em relevo e a troca de mês ficou mais suave. Começa só para o administrador, que libera para a equipe." },
     { versao: "4.02", data: "31/12/2026", mudou: "Preferências > Equipe: quadro novo **Liberar cores, pessoa por pessoa** (um cartão por colaborador, [[+ Liberar cor]] grava na hora). Corrigido: a pessoa com cores liberadas só via o Azul nas Preferências." },
     { versao: "4.01", data: "31/12/2026", mudou: "Ponto, **Relatórios do ponto**: faltas e abonos de cada pessoa agrupados por tipo e em períodos (**Férias: 01/12 a 30/12**; **Faltas justificadas: 09/12 e 11/12**), cada parte abre e fecha e o menu **Mostrar** filtra por tipo. Na semana e no fechamento, o quadro **Ocorrências, dia a dia** traz os dias de cada falta, atraso, saída antes e pausa excedida de cada pessoa, do mesmo jeito. O e-mail do relatório segue igual. No **Banco de horas**, clicar no colaborador abre os dias de hora a mais e a menos. Em **Acessos**, cada internet liberada aparece uma vez só." },
@@ -959,6 +960,7 @@ window.SAGA_MANUAL = {
           quando: "Todo dia, ao começar e ao longo do dia.",
           passos: [
             "Abra **Intimações**. No alto: chegaram ou publicadas hoje, abertas, prazos vencidos, **Prazo vencendo (até 3 dias úteis)** e fora do SAGA. Clique num número para filtrar.",
+            "No jeito novo, esses números ficam no quadro do centro, com o anel das abertas (vermelho = vencidas, amarelo = vencendo, azul = as demais) e a **mais urgente** (clique para abrir). À esquerda ficam as vencidas e as que vencem em até 3 dias úteis; à direita, as que chegaram hoje. Nas barras **Prazos dos próximos 7 dias**, clique num dia para ver no quadro só as que vencem nele (clique de novo para tirar).",
             "No cartão, a linha **Triagem** (a classificação feita pelas agentes) diz o que é a intimação, o prazo em **dias úteis** e até quando, e quanto falta: **verde** mais de 3 dias úteis, **amarelo** de 1 a 3, **vermelho** vencendo ou vencido. **(sugestão)** quer dizer que a classificação ainda espera a aprovação do Dr. Victor em Para aprovar; o prazo posto pela equipe vale sobre o da triagem (aparece \"da equipe\").",
             "Veja em **Kanban** (uma coluna por tribunal) ou **Lista**. Use **Só as novas** para ver o que ainda não foi tratado.",
             "Na barra de cima da lista, a **primeira linha** traz as ações ([[Buscar agora]], [[Trazer para o SAGA em lote]], [[Andamentos do CNJ]], [[Links dos tribunais]], [[OABs monitoradas]]...). A **segunda linha** traz os filtros principais: busca, situação, abertas/concluídas, período e tribunal. Os outros filtros ficam em [[Mais filtros]]; [[Limpar filtros]] tira todos.",

@@ -11,7 +11,8 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-31',versao:'202612311858',itens:[
+{d:'2026-12-31',versao:'202612312014',itens:[
+  'Intimações no jeito novo: no alto, as abertas com o anel em cores (vencidas, vencendo e as demais), a mais urgente, as que vencem em até 3 dias úteis e as que chegaram hoje, com as barras dos prazos dos próximos 7 dias. O Kanban por tribunal, os filtros e todos os botões continuam iguais. Por enquanto só o administrador vê.',
   'Agenda nova: no alto, o quadro Agora mostra quantos compromissos de hoje já passaram, o próximo compromisso e o botão Novo compromisso; os de hoje ficam à esquerda e os próximos dias à direita. Por enquanto só o administrador vê; ele libera para a equipe.',
   'Agenda: as barras dos próximos 7 dias mostram quantos compromissos há em cada dia, e o calendário ganhou os dias em relevo, com a troca de mês mais suave.',
   'Ponto: nos relatórios do ponto, as faltas e os abonos de cada pessoa ficam agrupados por tipo e em períodos (Férias: 01/12 a 30/12; Faltas: 09/12 e 11/12), com cada parte abrindo e fechando e um filtro por tipo. O e-mail do relatório segue o mesmo jeito.',
