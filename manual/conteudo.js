@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.02",
+  versao: "4.03",
   data: "31/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.03", data: "31/12/2026", mudou: "Agenda nova: no alto, o quadro **Agora** (quantos compromissos de hoje já passaram, o próximo e **+ Novo compromisso**), os de hoje à esquerda, os próximos dias à direita e as barras dos **próximos 7 dias**; o calendário ganhou os dias em relevo e a troca de mês ficou mais suave. Começa só para o administrador, que libera para a equipe." },
     { versao: "4.02", data: "31/12/2026", mudou: "Preferências > Equipe: quadro novo **Liberar cores, pessoa por pessoa** (um cartão por colaborador, [[+ Liberar cor]] grava na hora). Corrigido: a pessoa com cores liberadas só via o Azul nas Preferências." },
     { versao: "4.01", data: "31/12/2026", mudou: "Ponto, **Relatórios do ponto**: faltas e abonos de cada pessoa agrupados por tipo e em períodos (**Férias: 01/12 a 30/12**; **Faltas justificadas: 09/12 e 11/12**), cada parte abre e fecha e o menu **Mostrar** filtra por tipo. Na semana e no fechamento, o quadro **Ocorrências, dia a dia** traz os dias de cada falta, atraso, saída antes e pausa excedida de cada pessoa, do mesmo jeito. O e-mail do relatório segue igual. No **Banco de horas**, clicar no colaborador abre os dias de hora a mais e a menos. Em **Acessos**, cada internet liberada aparece uma vez só." },
     { versao: "4.00", data: "31/12/2026", mudou: "Cores de **esportes**: grupo novo **Esportes** em Preferências > Cor do tema, com 8 cores (Verde-limão, Laranja vivo, Vermelho sprint, Ciano de raia, Amarelo pódio, Roxo elétrico, Multiesporte e Triatlo), cada uma Normal e Vidro, claro e escuro: fundo preto ou grafite e a cor viva só nos detalhes. Chavinha nova **Toque esporte**, que põe uma cor viva nos detalhes de qualquer outra cor." },
@@ -1305,8 +1306,11 @@ window.SAGA_MANUAL = {
           passos: [
             "Abra **Agenda**. Escolha **Minha agenda** ou **Agenda do escritório** e o jeito de ver: Mês, Semana, Dia ou Lista.",
             "Na Agenda do escritório, filtre por **perfil** (Jurídico, Captação...) e por **pessoa**.",
-            "As cores mostram o tipo (audiência, reunião, prazo, perícia, atendimento, retorno...)."
+            "As cores mostram o tipo (audiência, reunião, prazo, perícia, atendimento, retorno...).",
+            "No alto, o quadro **Agora** mostra quantos compromissos de hoje já passaram, o **próximo** (clique para abrir) e **+ Novo compromisso**. À esquerda ficam os de hoje (os que já passaram aparecem riscados) e à direita os **próximos dias**.",
+            "As barras de **Compromissos dos próximos 7 dias** mostram quantos há em cada dia; clique num dia para vê-lo no calendário."
           ],
+          dicas: ["O quadro Agora segue a agenda escolhida (Minha agenda ou Agenda do escritório) e o perfil e a pessoa da barra.", "Enquanto a Agenda nova não for liberada para a equipe, só o administrador vê o quadro Agora e o calendário em relevo; ele libera em **Liberar para a equipe**, no alto da tela."],
           img: "agenda",
           marcas: ["Novo compromisso.", "Marcar atendimento.", "Meus horários.", "Agenda do escritório."]
         },
