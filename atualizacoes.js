@@ -11,6 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2026-12-31',versao:'202612310346',itens:[
+  'Ponto: nos relatórios do ponto, as faltas e os abonos de cada pessoa ficam agrupados por tipo e em períodos (Férias: 01/12 a 30/12; Faltas: 09/12 e 11/12), com cada parte abrindo e fechando e um filtro por tipo. O e-mail do relatório segue o mesmo jeito.'
+]},
 {d:'2026-12-30',versao:'202612310021',itens:[
   'Ponto: começou o teste do Meu ponto novo, arrumado como o App da Vida. No centro fica o quadro Hoje, com as horas do dia e um anel que enche até a carga; um botão só já diz a próxima marcação; as batidas de hoje e o banco de horas ficam dos lados; a semana e o histórico do mês vêm embaixo.',
   'O Meu ponto novo foi liberado para toda a equipe. A batida, os avisos, o pedido de home office e a folha do mês continuam funcionando do mesmo jeito.',
