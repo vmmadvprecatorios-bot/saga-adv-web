@@ -105,6 +105,13 @@ async function abrir(b,base,aba,o={}){
  await x.p.click('#prModo [data-modo="mes"]');await x.p.waitForTimeout(1500);ok(await x.p.$$eval('#prConteudo .pa-palco',l=>l.length)===1,'Relatórios do ponto: Fechamento arrumado, sem palco repetido');
  ok(!x.er.length,'Relatórios do ponto: sem erro '+x.er.join('|'));await x.c.close();
  // ACESSOS
+ x=await abrir(b,base,'banco');
+ await x.p.click('#paBancoGraf [data-pa-bd]');await x.p.waitForTimeout(1800);
+ const bd=await x.p.evaluate(()=>({aberto:document.getElementById('paBdModal').classList.contains('open'),nums:document.getElementById('paBdNums').innerText,linhas:document.querySelectorAll('#paBdLista tbody tr').length}));
+ ok(bd.aberto&&/Saldo do período/.test(bd.nums)&&bd.linhas>0,'Banco de horas: clicar no colaborador abre os dias ('+bd.linhas+' dias)');
+ await x.p.click('#paBdTipo [data-t="neg"]');await x.p.waitForTimeout(300);
+ ok(await x.p.evaluate(()=>[...document.querySelectorAll('#paBdLista tbody tr td:nth-child(4)')].every(td=>/−/.test(td.textContent))),'Banco de horas: "Só negativos" mostra só dias com sinal −');
+ ok(!x.er.length,'Banco de horas (detalhe): sem erro '+x.er.join('|'));await x.c.close();
  x=await abrir(b,base,'acessos');
  ok((await x.p.textContent('#paAcessos .pp-num')).trim()==='5 de 6','Acessos: 5 de 6 entraram');
  await x.p.click('#paAcessos [data-pa-modo]');await x.p.waitForTimeout(1200);ok(await x.p.evaluate(()=>!!document.querySelector('#acModo .pill.active[data-modo="7"]')),'Acessos: o botão do quadro muda para os últimos 7 dias');

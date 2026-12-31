@@ -18,6 +18,14 @@
 
   var CSS = [
     '.pa-palco{margin-top:4px}',
+    '.pa-clica{cursor:pointer;border-radius:10px}.pa-clica:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}.pa-clica:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+    '#tbBanco tr{cursor:pointer}',
+    '.pa-bd-ov{align-items:flex-start!important}.pa-bd-ov>.modal{margin-top:24px}',
+    '.pa-bd-barra{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.pa-bd-barra label{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}.pa-bd-barra select{max-width:420px}',
+    '.pa-bd-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}.pa-bd-nums>div{border:1px solid var(--border-soft);border-radius:12px;padding:8px 12px;background:var(--panel)}',
+    '.pa-bd-nums span{display:block;font-size:11px;color:var(--muted)}.pa-bd-nums b{font-size:18px}.pa-bd-nums .forte{border-color:color-mix(in srgb,var(--gold) 45%,transparent)}',
+    '.pa-bd-tab{width:100%}.pa-bd-tab th,.pa-bd-tab td{padding:7px 10px;text-align:left}.pa-bd-tab .c{text-align:center}.pa-bd-sc td{color:var(--muted)}.pa-bd-nota{margin-top:8px;font-size:11.5px;color:var(--muted);text-align:left}',
+    '.pa-erro-bd{border:1px solid color-mix(in srgb,var(--danger,#e5484d) 55%,transparent);border-radius:12px;padding:10px 14px;color:var(--text)}',
     '.pa-esqdir{text-align:left;justify-content:flex-start!important;align-items:stretch!important}',
     '.pa-esqdir>.pp-rot,.pa-esqdir>.pp-tit{text-align:center}',
     '.pa-item{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border);font-size:13.2px;color:var(--text)}.pa-item:last-child{border-bottom:0}',
@@ -434,7 +442,7 @@
     });
     var total = lista.reduce(function (t, x) { return t + x.v; }, 0), deve = lista.filter(function (x) { return x.v < 0; }).sort(function (a, b) { return a.v - b.v; }), tem = lista.filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
     var rot = fechou ? 'saldo no fechamento' : 'trazido do mês anterior', fimMes = window.dataBR(window.fimKeyDe(k)).slice(0, 5);
-    var item = function (x, neg) { return '<div class="pa-item"><span class="pa-av">' + esc(iniciais(x.c.nome)) + '</span><div class="q">' + esc(x.c.nome) + '<small>' + (x.fech ? (neg ? 'Desconta na folha' : 'Compensar até ' + fimMes) : 'Trazido do mês anterior') + '</small></div><b class="v ' + (neg ? 'pa-neg' : 'pa-pos') + '">' + hmSinal(x.v) + '</b></div>'; };
+    var item = function (x, neg) { return '<div class="pa-item pa-clica" role="button" tabindex="0" data-pa-bd="' + esc(x.c.id) + '" title="Ver os dias de ' + esc(x.c.nome) + '"><span class="pa-av">' + esc(iniciais(x.c.nome)) + '</span><div class="q">' + esc(x.c.nome) + '<small>' + (x.fech ? (neg ? 'Desconta na folha' : 'Compensar até ' + fimMes) : 'Trazido do mês anterior') + '</small></div><b class="v ' + (neg ? 'pa-neg' : 'pa-pos') + '">' + hmSinal(x.v) + '</b></div>'; };
     var mx = Math.max(60, Math.max.apply(null, lista.map(function (x) { return Math.abs(x.v); }).concat([0])));
     var btnF = $('bhFechar'), podeF = btnF && btnF.style.display !== 'none';
     parte(p, 'esq').innerHTML = '<span class="pp-rot">Devem horas</span><div class="pp-tit">' + (deve.length ? deve.length + (deve.length === 1 ? ' pessoa' : ' pessoas') : 'Ninguém') + '</div>' + (deve.map(function (x) { return item(x, true); }).join('') || '<div class="pa-vazio">Ninguém com saldo negativo.</div>');
@@ -448,9 +456,112 @@
     frente.querySelector('[data-pa-pdf]').addEventListener('click', function () { apertar('pdfBanco'); }); fortes(frente);
     var f = frente.querySelector('[data-pa-fech]'); if (f) f.addEventListener('click', function () { apertar('bhFechar'); });
     $('paBancoGraf').innerHTML = lista.slice().sort(function (a, b) { return b.v - a.v; }).map(function (x) {
-      return '<div class="pa-div"><span>' + esc(x.c.nome) + '</span><span class="n">' + (x.v < 0 ? '<i style="width:' + (-x.v / mx * 100).toFixed(1) + '%"></i>' : '') + '</span><span class="p">' + (x.v > 0 ? '<i style="width:' + (x.v / mx * 100).toFixed(1) + '%"></i>' : '') + '</span><span class="v ' + (x.v < 0 ? 'pa-neg' : x.v > 0 ? 'pa-pos' : '') + '">' + hmSinal(x.v) + '</span></div>';
+      return '<div class="pa-div pa-clica" role="button" tabindex="0" data-pa-bd="' + esc(x.c.id) + '" title="Ver os dias de ' + esc(x.c.nome) + '"><span>' + esc(x.c.nome) + '</span><span class="n">' + (x.v < 0 ? '<i style="width:' + (-x.v / mx * 100).toFixed(1) + '%"></i>' : '') + '</span><span class="p">' + (x.v > 0 ? '<i style="width:' + (x.v / mx * 100).toFixed(1) + '%"></i>' : '') + '</span><span class="v ' + (x.v < 0 ? 'pa-neg' : x.v > 0 ? 'pa-pos' : '') + '">' + hmSinal(x.v) + '</span></div>';
     }).join('') || '<div class="pa-vazio">Ninguém com banco de horas.</div>';
+    // 31/12/2026 (Dr. Victor): clicar no colaborador abre os dias em que ele fez hora a mais ou a menos
+    [p, $('paBancoGraf')].forEach(function (raiz) {
+      if (!raiz) return;
+      raiz.querySelectorAll('[data-pa-bd]').forEach(function (el) {
+        var abrir = function () { var c = (s.colabsPonto || []).find(function (x) { return String(x.id) === el.dataset.paBd; }); if (c) BD.abrir(c, k); };
+        el.addEventListener('click', abrir); el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+      });
+    });
+    var tb = $('tbBanco');
+    if (tb && !tb._paBd) { tb._paBd = 1; tb.addEventListener('click', function (e) {
+      if (e.target.closest('button,a,input,select')) return; var tr = e.target.closest('tr'); if (!tr) return;
+      var nome = ((tr.children[0] || {}).textContent || '').trim(), s2 = st(), k2 = window.mesK(s2.bh.ano, s2.bh.mes);
+      var c = (s2.colabsPonto || []).find(function (x) { return nome && nome.indexOf(String(x.nome)) === 0; }); if (c) BD.abrir(c, k2);
+    }); }
   }
+
+  /* ---------- detalhe dos dias do banco de horas (janela de detalhe, presa no alto) ---------- */
+  var BD = { c: null, k: null, dias: null, periodo: 'fech', tipo: 'todos', zerados: false };
+  BD.abrir = async function (c, k) {
+    BD.c = c; BD.k = k; BD.dias = null; BD.periodo = 'fech'; BD.tipo = 'todos';
+    try { BD.zerados = localStorage.getItem('saga-ponto-bd-zerados') === '1'; } catch (e) {}
+    var m = $('paBdModal');
+    if (!m) {
+      m = document.createElement('div'); m.className = 'modal-overlay pa-bd-ov'; m.id = 'paBdModal';
+      m.innerHTML = '<div class="modal" style="max-width:1080px"><div class="modal-head"><div><h2 id="paBdNome"></h2><p id="paBdSub"></p></div><button class="modal-close" type="button" data-pa-bd-fechar aria-label="Fechar">✕</button></div>' +
+        '<div class="modal-body"><div class="pa-bd-barra"><label>Período <select id="paBdPer"></select></label>' +
+        '<div class="pills" id="paBdTipo" role="tablist" aria-label="Quais dias"><button class="pill active" data-t="todos" type="button">Todos</button><button class="pill" data-t="pos" type="button">Só positivos</button><button class="pill" data-t="neg" type="button">Só negativos</button></div>' +
+        '<label class="pa-bd-chk"><input type="checkbox" id="paBdZer"> Mostrar os dias zerados</label></div>' +
+        '<div id="paBdNums" class="pa-bd-nums"></div><div id="paBdLista"></div></div>' +
+        '<div class="modal-foot"><button class="btn-secondary" type="button" id="paBdPdf">Salvar em PDF</button><button class="btn-secondary" type="button" data-pa-bd-fechar>Fechar</button></div></div>';
+      document.body.appendChild(m);
+      m.querySelectorAll('[data-pa-bd-fechar]').forEach(function (b) { b.addEventListener('click', function () { window.fecharModal('paBdModal'); }); });
+      m.addEventListener('click', function (e) { if (e.target === m) window.fecharModal('paBdModal'); });
+      $('paBdPer').addEventListener('change', function () { BD.periodo = this.value; BD.desenhar(); });
+      m.querySelectorAll('#paBdTipo .pill').forEach(function (b) { b.addEventListener('click', function () { BD.tipo = b.dataset.t; m.querySelectorAll('#paBdTipo .pill').forEach(function (x) { x.classList.toggle('active', x === b); }); BD.desenhar(); }); });
+      $('paBdZer').addEventListener('change', function () { BD.zerados = this.checked; try { localStorage.setItem('saga-ponto-bd-zerados', this.checked ? '1' : '0'); } catch (e) {} BD.desenhar(); });
+      $('paBdPdf').addEventListener('click', function () { BD.pdf(); });
+    }
+    m.querySelectorAll('#paBdTipo .pill').forEach(function (x) { x.classList.toggle('active', x.dataset.t === 'todos'); });
+    $('paBdZer').checked = BD.zerados;
+    var a = +k.slice(0, 4), mm = +k.slice(5, 7), fech = window.fechKeyDe(k), fim = window.fimKeyDe(k);
+    var NM = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    $('paBdNome').textContent = c.nome;
+    $('paBdSub').textContent = 'Banco de horas · ' + NM[mm - 1] + ' de ' + a;
+    $('paBdPer').innerHTML = '<option value="fech">Fechamento: ' + window.dataBR(k + '-01').slice(0, 5) + ' a ' + window.dataBR(fech).slice(0, 5) + '</option>' +
+      (fech < fim ? '<option value="depois">Depois do fechamento: ' + window.dataBR(window.diaSeguinte(fech)).slice(0, 5) + ' a ' + window.dataBR(fim).slice(0, 5) + ' (vai para o mês seguinte)</option>' : '') +
+      '<option value="mes">Mês inteiro</option>';
+    $('paBdNums').innerHTML = ''; $('paBdLista').innerHTML = '<div class="pa-vazio">Carregando os dias…</div>';
+    window.abrirModal('paBdModal');
+    try { var calc = await window.dadosMes(c, a, mm); if (BD.c !== c) return; BD.dias = calc.dias || []; BD.desenhar(); }
+    catch (e) { $('paBdLista').innerHTML = '<div class="pa-erro-bd">Não deu para ler os dias: ' + esc((window.sagaErroBanco ? window.sagaErroBanco(e) : (e && e.message)) || 'erro') + '</div>'; }
+  };
+  BD.faixa = function () { var k = BD.k, fech = window.fechKeyDe(k), fim = window.fimKeyDe(k); return BD.periodo === 'depois' ? [window.diaSeguinte(fech), fim] : BD.periodo === 'mes' ? [k + '-01', fim] : [k + '-01', fech]; };
+  BD.motivo = function (x) {
+    var d = x.d, m = [];
+    if (x.sit === 'Sem controle') return 'Sem controle (antes do início da contagem)';
+    if (['Dia útil', 'Sábado', 'Domingo'].indexOf(x.sit) < 0 && x.sit) m.push(x.sit);
+    if (d.falta) m.push('Falta'); if (d.incompleta) m.push('Marcação incompleta');
+    (d.ocorr || []).forEach(function (o) { if (m.indexOf(o) < 0) m.push(o); });
+    if (d.status === 'Abonado' && m.indexOf('Abonado') < 0) m.push('Abonado');
+    if (!m.length && d.saldo > 0) m.push('Hora a mais');
+    if (!m.length && d.saldo < 0) m.push('Hora a menos');
+    if (x.observacao) m.push(x.observacao);
+    return m.join(' · ');
+  };
+  BD.linhas = function () {
+    var f = BD.faixa(), dias = (BD.dias || []).filter(function (x) { return x.key >= f[0] && x.key <= f[1] && x.key <= (st().hoje || '9999'); });
+    return dias.filter(function (x) {
+      var v = x.d.saldo || 0;
+      if (BD.tipo === 'pos' && !(v > 0)) return false; if (BD.tipo === 'neg' && !(v < 0)) return false;
+      if (!BD.zerados && !v && x.sit !== 'Sem controle') return false;
+      if (!BD.zerados && x.sit === 'Sem controle' && !x.d.trab) return false;
+      return true;
+    });
+  };
+  BD.desenhar = function () {
+    if (!BD.dias) return;
+    var PC = window.PontoCalculo, k = BD.k, f = BD.faixa(), c = BD.c;
+    var todos = BD.dias.filter(function (x) { return x.key >= f[0] && x.key <= f[1]; });
+    var pos = 0, neg = 0; todos.forEach(function (x) { var v = x.d.saldo || 0; if (v > 0) pos += v; else neg += v; });
+    var soma = PC.somarPeriodo(BD.dias, f[0], f[1]).saldo;
+    var ant = window.mesAnterior(k), b = window.mesConta(ant) ? window.bancoDe(c.id, ant) : null, trazido = b && b.transportar != null ? b.transportar : 0;
+    var num = function (r, v, cl) { return '<div class="' + (cl || '') + '"><span>' + r + '</span><b class="' + (v < 0 ? 'pa-neg' : v > 0 ? 'pa-pos' : '') + '">' + hmSinal(v) + '</b></div>'; };
+    $('paBdNums').innerHTML = (BD.periodo === 'fech' ? num('Trazido do mês anterior', trazido) : '') + num('Saldo do período', soma, 'forte') + num('Total positivo', pos) + num('Total negativo', neg) +
+      (BD.periodo === 'fech' ? num('Saldo total (anterior + período)', trazido + soma, 'forte') : '');
+    var ls = BD.linhas();
+    if (!ls.length) { $('paBdLista').innerHTML = '<div class="pa-vazio">' + (BD.tipo === 'pos' ? 'Nenhum dia com hora a mais neste período.' : BD.tipo === 'neg' ? 'Nenhum dia com hora a menos neste período.' : 'Nenhum dia com saldo neste período.') + '</div>'; return; }
+    var DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    $('paBdLista').innerHTML = '<div class="tabela-wrap"><table class="pa-bd-tab"><thead><tr><th>Dia</th><th class="c">Previsto</th><th class="c">Trabalhado</th><th class="c">Saldo do dia</th><th>Motivo</th><th>Batidas</th></tr></thead><tbody>' +
+      ls.map(function (x) {
+        var d = x.d, v = d.saldo || 0, mk = x.mk || [], bt = mk.filter(function (y) { return y !== null; }).map(function (y) { return PC.hhmmRelogio(y); }).join(' · ');
+        var sc = x.sit === 'Sem controle';
+        return '<tr' + (sc ? ' class="pa-bd-sc"' : '') + '><td><b>' + window.dataBR(x.key).slice(0, 5) + '</b> <span class="mini">' + DS[PC.diaSemana(x.key)] + '</span></td><td class="c">' + (d.carga ? PC.hhmm(d.carga) : '-') + '</td><td class="c">' + (d.trab ? PC.hhmm(d.trab) : '-') + '</td>' +
+          '<td class="c"><b class="' + (sc ? '' : v < 0 ? 'pa-neg' : v > 0 ? 'pa-pos' : '') + '">' + (sc ? 'não conta' : v ? hmSinal(v) : '0h00') + '</b></td><td>' + esc(BD.motivo(x)) + '</td><td class="mini">' + esc(bt || '-') + '</td></tr>';
+      }).join('') + '</tbody></table></div><div class="mini pa-bd-nota">Saldo do dia: o que passou ou faltou da carga prevista, pelo mesmo cálculo do banco de horas. Sinal + é hora a mais; − é hora a menos.</div>';
+  };
+  BD.pdf = function () {
+    if (!window.SagaPdf || !BD.dias) return;
+    var lista = $('paBdLista').innerHTML, nums = $('paBdNums').innerText.split('\n').filter(Boolean);
+    var per = $('paBdPer').options[$('paBdPer').selectedIndex].text, tipo = BD.tipo === 'pos' ? ' · só positivos' : BD.tipo === 'neg' ? ' · só negativos' : '';
+    var kp = []; for (var i = 0; i + 1 < nums.length; i += 2) kp.push('<div><span>' + esc(nums[i]) + '</span><b>' + esc(nums[i + 1]) + '</b></div>');
+    var tab = $('paBdLista').querySelector('table'); var t = tab ? tab.outerHTML.replace('class="pa-bd-tab"', 'class="tab"') : '<p>' + esc($('paBdLista').innerText) + '</p>';
+    window.SagaPdf.imprimir({ titulo: 'Banco de horas · ' + BD.c.nome, subtitulo: per + tipo, arquivo: 'Banco de horas - ' + BD.c.nome + ' - ' + BD.k, paginas: ['<div class="kpis">' + kp.join('') + '</div>' + t] });
+  };
 
   /* ================= RELATÓRIOS DO PONTO ================= */
   function montarRelPonto() {
