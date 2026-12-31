@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=516082343904" data-versao="202612310346"></script>
+<script src="saga_guard.js?v=213460744655" data-versao="202612311430"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -273,8 +273,9 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo>.panel{max-width:980px}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
 }
+.pr-toque{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pr-toque-cores{flex-wrap:wrap}.pr-toque-cores button{display:inline-flex;align-items:center;gap:6px}.pr-toque-cores small{font-size:10.5px;color:var(--muted)}.pr-toque-bola{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.pr-toque-cores button[disabled]{opacity:.55}
 </style>
-<link rel="stylesheet" href="saga_tema.css?v=826864213769">
+<link rel="stylesheet" href="saga_tema.css?v=162640001987">
 </head>
 <body data-theme="dark">
 <header class="topbar" id="topbarSaga"></header>
@@ -365,6 +366,12 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
       <div data-pr="aparencia" class="linha-opcao">
         <div><div class="t">Cor do tema</div><div class="s" id="prCorAjuda">A cor do sistema. O claro e o escuro de cada cor continuam no botão do sol e da lua.</div></div>
         <div><div class="saga-cores" id="prCor"></div><div class="pr-cor-salvar" id="prCorSalvarWrap" aria-hidden="true"><button type="button" class="btn-primary" id="prCorSalvar" tabindex="-1">Salvar cor do tema</button><button type="button" class="btn-secondary" id="prCorDesfazer" tabindex="-1">Cancelar</button><span class="pr-cor-previa">Prévia: a cor ainda não foi salva.</span></div></div>
+      </div>
+      <!-- 31/12/2026 (Dr. Victor): TOQUE ESPORTE: a cor viva só nos detalhes de qualquer cor; desligado por padrão -->
+      <div data-pr="aparencia" class="linha-opcao" id="prToqueLinha">
+        <div><div class="t">Toque esporte</div><div class="s" id="prToqueAjuda">A sua cor continua; só os detalhes ganham uma cor viva: anel, barras, número principal, ✓, botão principal e item ativo do menu. Vale na hora e acompanha a sua conta.</div></div>
+        <div class="pr-toque"><label class="switch"><input type="checkbox" id="prToque" aria-label="Ligar o toque esporte"><span></span></label>
+          <div class="seg pr-toque-cores" id="prToqueCores" role="group" aria-label="Cor viva do toque esporte"></div></div>
       </div>
       <!-- 12/11 (T151): opções do Vidro tecnológico (aparecem quando uma cor de vidro está escolhida) -->
       <div data-pr="vidro" class="linha-opcao pr-vidro" id="prVidro" hidden>
@@ -570,7 +577,7 @@ var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 var _sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window._sb=_sb;
 </script>
-<script src="saga_ui.js?v=253791304185"></script>
+<script src="saga_ui.js?v=854029710931"></script>
 <script src="saga_teses.js?v=712062864512"></script>
 <script>
 /* =====================================================================
@@ -923,7 +930,28 @@ var AMOSTRAS={rubi:['#2B0505','#670C0C','#F26A6D','#F8ABAE','#FCE2E4','#90161A']
   novembro:['#0B1B2C','#1C5C93','#3A9DE6','#A9CEEA','#D6E8F5','#0F5285'],rosa:['#1E1219','#8A2E5A','#E85A93','#EAA9C7','#F5D6E4','#861848'],natal:['#0E1D16','#1E5A3C','#DB444C','#B4DEC7','#DBF0E4','#A72027'],
   // 17/11: versões normais das cores de vidro e o Ônix (as versões vidro das cores normais vêm da semente: amostraCor)
   profundo:['#0A1522','#213C5A','#4C9BF0','#A9C7EA','#D6E4F5','#0C4D92'],ciano:['#091D23','#21525A','#4CDBF0','#A9DFEA','#D6F0F5','#095F6D'],ambar:['#1D150E','#5D371D','#FA8C42','#E9C9AA','#F5E6D6','#893F06'],aurora:['#0F0C1F','#281F5B','#8B77F8','#B8ADE6','#DDD7F4','#3819B3'],onix:['#0E0E0E','#2B2B2B','#D9D9D9','#C9C9C9','#E6E6E6','#2E2E2E'],pb:['#0E0E0E','#2B2B2B','#D9D9D9','#C9C9C9','#E6E6E6','#2E2E2E']};
-function amostraCor(id){var sem=window.SAGA_VIDRO_SEMENTES&&SAGA_VIDRO_SEMENTES[id];if(sem&&window.sagaVidroLivre){try{return sagaVidroLivre(sem.cor,sem).amostra;}catch(e){}}return AMOSTRAS[id]||AMOSTRAS.azul;}
+// 31/12/2026: ESPORTES (gerar_esportes.js): a amostra mostra a cor viva também na versão vidro (a semente do vidro é a do Ônix, sem cor)
+var AMOSTRAS_ESP={"esp-limao":["#050505","#171717","#B4F000","#ECECEC","#A9E100","#4B6403"],"vidro-esp-limao":["#050505","#171717","#B4F000","#ECECEC","#A9E100","#4B6403"],"esp-laranja":["#161616","#282828","#FF7A1F","#ECECEC","#FF7A1F","#9B4104"],"vidro-esp-laranja":["#161616","#282828","#FF7A1F","#ECECEC","#FF7A1F","#9B4104"],"esp-sprint":["#050505","#171717","#FF3D63","#ECECEC","#FF3D63","#B80528"],"vidro-esp-sprint":["#050505","#171717","#FF3D63","#ECECEC","#FF3D63","#B80528"],"esp-raia":["#161616","#282828","#1FD2F2","#ECECEC","#1FD2F2","#076576"],"vidro-esp-raia":["#161616","#282828","#1FD2F2","#ECECEC","#1FD2F2","#076576"],"esp-podio":["#050505","#171717","#FFD21F","#ECECEC","#FAC800","#6E5803"],"vidro-esp-podio":["#050505","#171717","#FFD21F","#ECECEC","#FAC800","#6E5803"],"esp-eletrico":["#161616","#282828","#B45CFF","#ECECEC","#B45CFF","#8106EA"],"vidro-esp-eletrico":["#161616","#282828","#B45CFF","#ECECEC","#B45CFF","#8106EA"],"esp-multi":["#050505","#8DF01E","#FF7A1F","#1FD2F2","#B45CFF","#386407"],"vidro-esp-multi":["#050505","#8DF01E","#FF7A1F","#1FD2F2","#B45CFF","#386407"],"esp-triatlo":["#161616","#FF5A52","#FFC91F","#2FD6B5","#4FA8FF","#B80D05"],"vidro-esp-triatlo":["#161616","#FF5A52","#FFC91F","#2FD6B5","#4FA8FF","#B80D05"]};
+function amostraCor(id){if(AMOSTRAS_ESP[id])return AMOSTRAS_ESP[id];var sem=window.SAGA_VIDRO_SEMENTES&&SAGA_VIDRO_SEMENTES[id];if(sem&&window.sagaVidroLivre){try{return sagaVidroLivre(sem.cor,sem).amostra;}catch(e){}}return AMOSTRAS[id]||AMOSTRAS.azul;}
+
+/* ----- Toque esporte (31/12/2026): saga-toque-esporte = limao|laranja|sprint|raia|podio|eletrico (vazio = desligado) ----- */
+var TOQUES=[['limao','Verde-limão','#B4F000'],['laranja','Laranja vivo','#FF7A1F'],['sprint','Vermelho sprint','#FF3D63'],['raia','Ciano de raia','#1FD2F2'],['podio','Amarelo pódio','#FFD21F'],['eletrico','Roxo elétrico','#B45CFF']];
+// cor sugerida pelo tema: a de matiz mais perto do destaque da cor escolhida (cinza = verde-limão)
+function toqueSugerido(cor){var am=amostraCor(cor||'azul'),hx=(am[2]||'#5AA9FF').replace('#',''),r=parseInt(hx.slice(0,2),16)/255,g=parseInt(hx.slice(2,4),16)/255,b=parseInt(hx.slice(4,6),16)/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return 'limao';var h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);h=(h+360)%360;
+  return h<15||h>=330?'sprint':h<42?'laranja':h<62?'podio':h<170?'limao':h<255?'raia':'eletrico';}
+function toqueAtual(){try{return localStorage.getItem('saga-toque-esporte')||'';}catch(e){return '';}}
+function montarToque(){var box=document.getElementById('prToqueCores'),chk=document.getElementById('prToque');if(!box||!chk)return;
+  var cor=corEscolhida||corAtual(),esp=/(^|-)esp-/.test(cor),k=toqueAtual(),sug=toqueSugerido(cor);
+  chk.checked=!!k;chk.disabled=esp;
+  box.innerHTML=TOQUES.map(function(t){var on=(k||sug)===t[0];return '<button type="button" data-toque="'+t[0]+'" class="'+(on?'active':'')+'" aria-pressed="'+on+'"'+(esp||!k?' disabled':'')+' title="'+esc(t[1])+(t[0]===sug?' (sugerida para a sua cor)':'')+'"><i class="pr-toque-bola" style="background:'+t[2]+'"></i>'+esc(t[1])+(t[0]===sug?' <small>sugerida</small>':'')+'</button>';}).join('');
+  var aj=document.getElementById('prToqueAjuda');if(aj)aj.textContent=esp?'As cores do grupo Esportes já têm a cor viva nos detalhes; o toque vale para as outras cores.':'A sua cor continua; só os detalhes ganham uma cor viva: anel, barras, número principal, ✓, botão principal e item ativo do menu. Vale na hora e acompanha a sua conta.';
+  if(!box.dataset.ligado){box.dataset.ligado='1';
+    box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-toque]');if(!b||b.disabled)return;gravarToque(b.dataset.toque);});
+    chk.addEventListener('change',function(){gravarToque(chk.checked?toqueSugerido(corEscolhida||corAtual()):'');});}}
+function gravarToque(k){try{if(k)localStorage.setItem('saga-toque-esporte',k);else localStorage.removeItem('saga-toque-esporte');}catch(e){}
+  if(window.sagaToqueAplicar)sagaToqueAplicar();montarToque();
+  showToast(k?'Toque esporte ligado: '+(TOQUES.find(function(t){return t[0]===k;})||['',''])[1]+' (neste e nos outros aparelhos).':'Toque esporte desligado.','success');}
 // 02/12: cor com oculto:true (parecida demais com outra) sai das listas, mas continua valendo para quem já usa
 function corNaLista(c,manter){return !c.oculto||(manter&&manter.indexOf(c.id)>=0);}
 function coresDisponiveis(){return window.SAGA_CORES||[{id:'azul',nome:'Azul',descricao:'Padrão do sistema'}];}
@@ -1029,6 +1057,7 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
 document.addEventListener('saga-foto-fundo-erro',function(e){var d=e.detail||{};showToast('A foto de fundo ficou só neste aparelho: não deu para guardar na sua conta ('+esc(d.motivo||'erro desconhecido')+'). Tente escolher a imagem de novo.','error');});
 function ehVidro(cor){var c=coresDisponiveis().find(function(x){return x.id===cor;});return !!(c&&c.vidro);}
 function mostrarVidro(cor){
+  try{montarToque();}catch(e){}
   var w=document.getElementById('prVidro');if(!w||!window.sagaVidro)return;
   var sim=ehVidro(cor);
   if(sim===!w.hidden){if(sim)montarVidro();return;}

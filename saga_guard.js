@@ -132,6 +132,7 @@
       if(tem(/^saga-vidro-/)){if(window.sagaVidro)window.sagaVidro.aplicar();else if(window.sagaVidroAnimar)window.sagaVidroAnimar();}
       if(tem(/^saga-menu-grupos$/)&&window.sagaMenuGruposAplicar)window.sagaMenuGruposAplicar();
       if(tem(/^saga-metal-cores$/)&&window.sagaMetalAplicar)window.sagaMetalAplicar();
+      if(tem(/^saga-toque-esporte$/)&&window.sagaToqueAplicar)window.sagaToqueAplicar();
       document.dispatchEvent(new CustomEvent('saga-preferencias-chegaram',{detail:{chaves:ks}}));
     }catch(e){}
   }
@@ -237,10 +238,18 @@
   try{var mcs=null;try{mcs=JSON.parse(localStorage.getItem('saga-metal-cores')||'null');}catch(e){}
     if(!mcs||typeof mcs!=='object'){mcs={};if(localStorage.getItem('saga-metal')==='1'){mcs[cor||'azul']=true;}localStorage.setItem('saga-metal-cores',JSON.stringify(mcs));}
     if(mcs[cor||'azul'])html.classList.add('saga-metal');}catch(e){}
+  // TOQUE ESPORTE (31/12/2026, Dr. Victor): a cor viva só nos detalhes de QUALQUER cor (anel, barras, número principal,
+  // ✓, botão principal, item ativo do menu); chavinha em Preferências, desligada por padrão. localStorage saga-toque-esporte =
+  // limao|laranja|sprint|raia|podio|eletrico (vazio = desligado; acompanha a conta). Antes da 1ª imagem, para não piscar.
+  window.sagaToqueAplicar=function(){try{var k=localStorage.getItem('saga-toque-esporte')||'',ok=/^(limao|laranja|sprint|raia|podio|eletrico)$/.test(k);
+    var cl=html.classList;Array.prototype.slice.call(cl).forEach(function(c){if(c.indexOf('toque-')===0)cl.remove(c);});
+    if(ok){cl.add('toque-esp');cl.add('toque-'+k);}}catch(e){}};
+  window.sagaToqueAplicar();
   // fundo de cada cor antes da 1ª imagem ([escuro, claro]; a mesma lista do SAGA_FUNDOS no saga_ui.js)
   var FUNDOS={azul:['#172234','#BCCFEB'],grafite:['#191714','#D9D5CF'],novembro:['#0B1B2C','#BAD7EE'],rosa:['#1E1219','#EEBAD2'],natal:['#0E1D16','#C3E5D1'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
     // 17/11 (Dr. Victor): cores em dobro (versão normal das cores de vidro) e o Ônix (preto e cinza)
     profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],pb:['#070707','#D4D4D4'],
+    'esp-limao':['#050505','#ECECEC'],'vidro-esp-limao':['#050505','#ECECEC'],'esp-laranja':['#161616','#ECECEC'],'vidro-esp-laranja':['#161616','#ECECEC'],'esp-sprint':['#050505','#ECECEC'],'vidro-esp-sprint':['#050505','#ECECEC'],'esp-raia':['#161616','#ECECEC'],'vidro-esp-raia':['#161616','#ECECEC'],'esp-podio':['#050505','#ECECEC'],'vidro-esp-podio':['#050505','#ECECEC'],'esp-eletrico':['#161616','#ECECEC'],'vidro-esp-eletrico':['#161616','#ECECEC'],'esp-multi':['#050505','#ECECEC'],'vidro-esp-multi':['#050505','#ECECEC'],'esp-triatlo':['#161616','#ECECEC'],'vidro-esp-triatlo':['#161616','#ECECEC'],
     rubi:['#2B0505','#F9BDC0'],bordo:['#1F080F','#E5A6B6'],ouro:['#261A00','#FFED8F'],lima:['#0E1F08','#CCF19D'],aco:['#06141B','#BAC2C2'],marsala:['#331015','#DCCCB8'],cafe:['#241A13','#F9F1E6'],mel:['#221C05','#FBE9BC'],cereja:['#2B010B','#FFBAC2'],glacial:['#091B3C','#D8EDFF'],pistache:['#0F200E','#E3F5CF'],lavanda:['#21143A','#ECE6FF'],agua:['#002121','#D0FBF5'],carmim:['#3C070D','#FFCFD5'],areia:['#261A13','#FBECD6'],eletrico:['#001F2E','#BFF7FF'],oliva:['#161E05','#EBF5CB'],pessego:['#32130C','#FFE9DF'],esmeralda:['#071D16','#ABE2CB'],rosaantigo:['#2C141F','#F1CFD8'],champanhe:['#2A1805','#FAEACB'],cobre:['#2C170B','#F5CFAF'],petroleo:['#0F1E1F','#C0E3E4'],terracota:['#261612','#EBD4CF'],ameixa:['#20181F','#DED0DB'],salvia:['#161D19','#E0E9E4']};
   html.style.background=(FUNDOS[cor]||FUNDOS.azul)[tema==='light'?1:0];
   html.style.colorScheme=tema==='light'?'light':'dark';
@@ -334,6 +343,8 @@
       // 19/11 (Dr. Victor): Ônix = preto e cinza NEUTROS (sem o brilho amarelado), fundo bem preto, brilho prata
       'vidro-onix':{cor:'#E8E8E8',satFundo:.0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.045},
       'vidro-pb':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#CCCCCC',luzFundo:.045},
+      // 31/12/2026: ESPORTES em vidro: a base é a do Vidro Ônix (preto ou grafite, sem cor); a cor viva vem do bloco ESPORTES do saga_tema.css
+      'vidro-esp-limao':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.045},'vidro-esp-laranja':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.085},'vidro-esp-sprint':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.045},'vidro-esp-raia':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.085},'vidro-esp-podio':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.045},'vidro-esp-eletrico':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.085},'vidro-esp-multi':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.045},'vidro-esp-triatlo':{cor:'#E8E8E8',satFundo:0,satDestaque:0,luzDestaque:.82,halo:'#C8CDD2',luzFundo:.085},
       // 19/11: paletas do Dr. Victor em vidro
       'vidro-rubi':{cor:'#C71F24'},'vidro-bordo':{cor:'#991D3C'},'vidro-ouro':{cor:'#D4A200'},'vidro-lima':{cor:'#76C52C'},'vidro-aco':{cor:'#4A5C6A',satFundo:.35},'vidro-marsala':{cor:'#6D2932',matizFundo:33,satFundo:.3},'vidro-cafe':{cor:'#B08968',satFundo:.35},'vidro-mel':{cor:'#CC961F'},
       // 01/12: as 14 paletas novas em vidro
