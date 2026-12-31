@@ -1550,6 +1550,8 @@ html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"],.toque-esp) body[data-theme=
 html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"]) body:not(#_x) .pp-frente{background:var(--panel)!important;border-color:color-mix(in srgb,var(--esp1) 55%,var(--border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 34px color-mix(in srgb,var(--esp1) 14%,transparent)!important}
 html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"]) body[data-theme="light"]:not(#_x) .pp-frente{box-shadow:0 14px 34px -22px rgba(0,0,0,.45)!important}
 html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"]) body:not(#_x) .pp-lado{border-color:var(--border)!important}
+/* botão principal do Meu ponto: a conversa do Ponto lê estas variáveis (31/12); definidas no #ppPalco para o Multiesporte/Triatlo usarem a cor do ponto */
+html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"],.toque-esp) body:not(#_x):not(#_y):not(#_z) #ppPalco{--pp-bater-fundo:var(--esp1);--pp-bater-borda:1px solid var(--esp1);--pp-bater-sombra:none;--pp-bater-letra:var(--esp1o)}
 html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"],.toque-esp) body:not(#_x):not(#_y):not(#_z) #ppPalco .pp-bater{background:var(--esp1)!important;border-color:var(--esp1)!important;color:var(--esp1o)!important;font-weight:700!important;box-shadow:none!important}
 html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"],.toque-esp) body:not(#_x):not(#_y):not(#_z) .pp-dia.hoje .b i{background:var(--esp1)!important}
 html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"],.toque-esp) body:not(#_x):not(#_y):not(#_z) .pp-dia .b i{background:color-mix(in srgb,var(--esp1) 40%,transparent)!important}
