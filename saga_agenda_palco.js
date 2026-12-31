@@ -11,7 +11,9 @@
   var CHAVE = 'saga-agenda-nova';
   var regraTodos = false, souAdmin = false, montado = false, timer = 0, pedido = 0, ultimo = null;
   try { regraTodos = JSON.parse(localStorage.getItem(CHAVE) || '{}').todos === true; } catch (e) {}
-  try { souAdmin = localStorage.getItem(CHAVE + '-adm') === '1'; } catch (e) {}
+  // a marca de administrador vale só para o MESMO login (computador usado por outra pessoa não nasce com a tela nova)
+  function meuUid() { try { var t = JSON.parse(localStorage.getItem('sb-fmoskdxgjulagedzjxxk-auth-token') || '{}'); return (t.user && t.user.id) || ''; } catch (e) { return ''; } }
+  try { var mA = localStorage.getItem(CHAVE + '-adm'); souAdmin = !!mA && mA === meuUid(); } catch (e) {}
 
   function ativo() { return souAdmin || regraTodos; }
   function sem() { try { return localStorage.getItem('saga-movimento') === 'reduzido'; } catch (e) { return false; } }
@@ -322,7 +324,7 @@
       var adm = !!(rs[0] && rs[0].eh_administrador), todos = !!(rs[1] && !rs[1].error && rs[1].data && rs[1].data.agenda === true);
       var antes = ativo();
       souAdmin = adm; regraTodos = todos;
-      try { localStorage.setItem(CHAVE, JSON.stringify({ todos: todos })); localStorage.setItem(CHAVE + '-adm', adm ? '1' : '0'); } catch (e) {}
+      try { localStorage.setItem(CHAVE, JSON.stringify({ todos: todos })); if (adm && meuUid()) localStorage.setItem(CHAVE + '-adm', meuUid()); else localStorage.removeItem(CHAVE + '-adm'); } catch (e) {}
       if (ativo() && !antes) { montar(); ler(); }
       if (!ativo() && antes && $('agPalco') && window.sagaRecarregar) window.sagaRecarregar();
       linhaAdm();
