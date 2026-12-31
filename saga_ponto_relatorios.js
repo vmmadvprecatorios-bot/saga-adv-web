@@ -127,6 +127,36 @@ window.SagaPontoRelatorios=(function(){
     return secao(titulo,'Faltas e marcações incompletas que ainda contam contra a pessoa, as que aguardam aprovação e o que já foi abonado (atestado, abono, folga, férias). Dias seguidos aparecem como período.')+
       (corpo?'<div class="pr-pend-bloco">'+filtro+corpo+'</div>':'<div class="obs pr-ok">✔ Nenhuma falta ou marcação incompleta no período.</div>');
   }
+  // 31/12/2026 (Dr. Victor: "faz os pontos de atenção"): na semana e no fechamento, cada pessoa com os DIAS de cada ocorrência agrupados
+  // por tipo e em períodos (Faltas: 03/12 a 05/12; Atrasos: 09/12 e 11/12), no mesmo desenho do quadro de abonados. Dia abonado não entra.
+  // A MESMA regra está na função ponto-relatorios (e-mail).
+  PLURAL['atraso']='Atrasos';SINGULAR['atraso']='Atraso';PLURAL['saída antes']='Saídas antes';SINGULAR['saída antes']='Saída antes';PLURAL['pausa excedida']='Pausas excedidas';SINGULAR['pausa excedida']='Pausa excedida';
+  function ocorrencias(pessoas,ini,fim){
+    var out=[];
+    pessoas.forEach(function(p){
+      var m={};var junta=function(t,k){(m[t]=m[t]||[]).push(k);};
+      p.dias.forEach(function(x){
+        if(x.key<ini||x.key>fim)return;
+        if(SIT_ABONOS.indexOf(x.sit)>=0||x.d.status==='Abonado')return;
+        if(x.d.falta)junta('falta',x.key);if(x.d.fAtraso)junta('atraso',x.key);if(x.d.fAntec)junta('saída antes',x.key);
+        if(x.d.fPausa)junta('pausa excedida',x.key);if(x.d.incompleta)junta('marcação incompleta',x.key);
+      });
+      var ordem=['falta','marcação incompleta','atraso','saída antes','pausa excedida'];
+      var l=ordem.filter(function(t){return m[t];}).map(function(t){return {t:t,dias:m[t]};});
+      if(l.length)out.push([p.nome,l,l.reduce(function(a,g){return a+g.dias.length;},0)]);
+    });
+    out.sort(function(a,b){return b[2]-a[2]||a[0].localeCompare(b[0],'pt-BR');});
+    return out;
+  }
+  function ocorrenciasHtml(titulo,lista){
+    if(!lista.length)return '';
+    var tipos={};lista.forEach(function(x){x[1].forEach(function(g){tipos[g.t]=1;});});
+    var nomes=Object.keys(tipos);
+    var filtro=nomes.length>1?'<div class="pr-filtro"><label>Mostrar <select data-pr-filtro><option value="">Todas as ocorrências</option>'+nomes.map(function(t){return '<option value="'+esc(t)+'">'+esc(rotTipo(t,2))+'</option>';}).join('')+'</select></label></div>':'';
+    return secao(titulo,'Os dias de cada ocorrência, agrupados por tipo; dias seguidos aparecem como período. Dias abonados não entram. Quem tem mais ocorrências aparece primeiro.')+
+      '<div class="pr-pend-bloco">'+filtro+'<div class="pr-pend ruim aberto"><button type="button" class="pr-pend-rot" aria-expanded="true">Ocorrências <span class="pr-qtd">('+lista.length+(lista.length===1?' pessoa':' pessoas')+')</span><span class="pr-seta" aria-hidden="true"> ▾</span></button>'+
+      '<div class="pr-pend-corpo">'+lista.map(function(x){return '<p data-tipos="'+esc(x[1].map(function(g){return g.t;}).join('|'))+'"><b>'+esc(x[0])+'</b>: '+pendLinha(x)+'</p>';}).join('')+'</div></div></div>';
+  }
   // menu que abre e fecha e o filtro por tipo (na tela; no PDF tudo sai aberto)
   function ligarPendencias(raiz){
     raiz.querySelectorAll('.pr-pend').forEach(function(b){
@@ -247,6 +277,7 @@ window.SagaPontoRelatorios=(function(){
     var corpo=numeros([['horas trabalhadas (equipe)',PC.hhmm(horas)||'00:00','forte'],['saldo da equipe',(saldoEq>0?'+':'')+(PC.hhmm(saldoEq)||'00:00'),saldoEq<0?'ruim':''],
       ['faltas',faltasEq,faltasEq?'ruim':''],['ocorrências',ocorrEq]]);
     corpo+=secao('Pontos de atenção')+atencao([['No limite de alerta ('+lim+' ocorrências) ou com falta',alerta],['Saldo negativo na semana',negativo]]);
+    corpo+=ocorrenciasHtml('Ocorrências da semana, dia a dia',ocorrencias(Object.keys(porId).map(function(id){return porId[id];}).filter(function(x){return !x.livre;}).map(function(x){return {nome:String(x.c.nome),id:x.c.id,dias:x.dias};}),iniKey,fimKey));
     if(grade.length)corpo+=secao('A semana dia a dia','Horas trabalhadas em cada dia; a cor segue a situação do dia.')+tabela(['Colaborador'].concat(diasSemana.map(function(dk){return DIAS_CURTOS[PC.diaSemana(dk)]+' '+brCurto(dk);})),grade);
     if(linhas.length)corpo+=secao('Totais da semana','Atrasos, saídas e pausas contam só acima da tolerância de '+esc(C.state.cfg.tolerancia_min)+' min.')+
       tabela(['Colaborador','Dias trabalhados','Carga','Trabalhadas','Abonadas','Saldo da semana','Atrasos','Saídas antes','Pausas excedidas','Faltas','Incompletas','Saldo do mês'],linhas);
@@ -291,6 +322,7 @@ window.SagaPontoRelatorios=(function(){
     var corpo=aviso+numeros([['colaboradores no fechamento',out.length,'forte'],['horas a descontar na folha',PC.hhmm(desc)||'00:00',desc?'ruim':''],['horas a compensar',PC.hhmm(comp)||'00:00'],['em alerta',alerta.length,alerta.length?'ruim':'']]);
     corpo+='<p class="pr-texto">Fechamento do período de <b>'+br(k+'-01')+'</b> a <b>'+br(fk)+'</b> para a folha de pagamento. O que acontecer de '+br(fk<fim?somaDias(fk,1):fim)+' até o fim do mês entra no saldo do mês seguinte.</p>';
     corpo+=secao('Pontos de atenção')+atencao([['Descontar na folha',descontar],['Em alerta (faltas ou ocorrências)',alerta]]);
+    corpo+=ocorrenciasHtml('Ocorrências do período, dia a dia',ocorrencias(out.map(function(o){return {nome:String(o.x.c.nome),id:o.x.c.id,dias:o.x.calc.dias};}),k+'-01',fk));
     if(equipe.length)corpo+=secao('Fechamento por colaborador')+tabela(['Colaborador','Carga','Trabalhadas','Abonadas','Saldo do período','Saldo anterior','Saldo total','Descontar na folha','Compensar até o fim do mês','Excedente desconsiderado','Faltas','Ocorrências','Perfil'],equipe);
     if(diretoria.length)corpo+=secao('Diretoria (horário livre)')+tabela(['Nome','Dias com registro','Horas no período'],diretoria);
     var J=await justificativas(k+'-01',fk);

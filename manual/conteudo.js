@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "3.99",
-  data: "30/12/2026",
+  versao: "4.00",
+  data: "31/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.00", data: "31/12/2026", mudou: "Ponto, **Relatórios do ponto**: faltas e abonos de cada pessoa agrupados por tipo e em períodos (**Férias: 01/12 a 30/12**; **Faltas justificadas: 09/12 e 11/12**), cada parte abre e fecha e o menu **Mostrar** filtra por tipo. Na semana e no fechamento, o quadro **Ocorrências, dia a dia** traz os dias de cada falta, atraso, saída antes e pausa excedida de cada pessoa, do mesmo jeito. O e-mail do relatório segue igual." },
     { versao: "3.99", data: "30/12/2026", mudou: "Ponto: as outras abas no jeito do Meu ponto novo. **Equipe** (presentes no centro, pedidos para decidir à esquerda, linha do tempo do dia de cada pessoa), **Justificativas** (escolher o que aconteceu primeiro; os dias que faltam justificar com o botão que já preenche), **Home office** (calendário para tocar nos dias), **Banco de horas** (quem deve e quem tem horas), **Relatórios do ponto**, **Acessos** (entrou × bateu o ponto, maior diferença primeiro) e **Cadastro** (um quadro de cada vez). As tabelas de sempre ficam em blocos que abrem e fecham. No Meu ponto, **Meu mês inteiro** foi para o fim da tela (depois das Atividades de hoje) e já abre aberto, com a folha dia a dia primeiro." },
     { versao: "3.98", data: "30/12/2026", mudou: "Ponto: **Meu ponto novo**. No centro, o quadro **Hoje** com as horas do dia e um anel que enche até a carga; **um botão só** com a próxima marcação (e [[Outra marcação?]] para a exceção); **batidas de hoje** à esquerda e **banco de horas** à direita (na Diretoria, **horas do mês**); embaixo **Esta semana** e, no fim, **Meu mês inteiro** (folha, relatórios e PDF). Prints novos." },
     { versao: "3.97", data: "28/12/2026", mudou: "Pedidos de busca: **Consulta automática** na Lemit, com a chave, o limite por dia e o custo à vista (só o administrador geral). Começa desligada." },
@@ -460,7 +461,7 @@ window.SAGA_MANUAL = {
           quando: "Quando o gestor confere o ponto da equipe, aprova justificativas ou fecha o mês.",
           passos: [
             "**Equipe**: no centro, quantos estão presentes e quem ainda não entrou; à esquerda, as justificativas e os pedidos de home office para [[Aprovar]] ou [[Recusar]]; embaixo, a linha do tempo do dia de cada pessoa (clique para ver o mês dela). A tabela completa fica em **Tabela completa do dia**.",
-            "**Banco de horas**: o saldo da equipe no centro, quem deve horas à esquerda e quem tem horas à direita, e o saldo de cada um embaixo. **Relatórios do ponto**: o dia, a semana ou o fechamento no centro, com [[Salvar em PDF]]; pontos de atenção e pendências dos lados. **Baixar PDF**: folha de ponto.",
+            "**Banco de horas**: o saldo da equipe no centro, quem deve horas à esquerda e quem tem horas à direita, e o saldo de cada um embaixo. **Relatórios do ponto**: o dia, a semana ou o fechamento no centro, com [[Salvar em PDF]]; pontos de atenção e pendências dos lados. Nas pendências, os dias de cada pessoa ficam agrupados por tipo e em períodos (ex.: **Férias: 01/12 a 30/12**; **Faltas: 09/12 e 11/12**); clique no título de cada parte para abrir ou fechar e use o menu **Mostrar** para ver só um tipo. Na semana e no fechamento, **Ocorrências, dia a dia** mostra os dias de cada falta, atraso, saída antes e pausa excedida, quem tem mais primeiro. O e-mail do relatório traz o mesmo agrupamento. **Baixar PDF**: folha de ponto.",
             "Os relatórios chegam sozinhos por e-mail ao gestor: o **diário** às 20h dos dias úteis, o **semanal** na sexta e o de **fechamento** no dia 25.",
             "Em **Cadastro**, escolha o quadro (Colaboradores, Férias e licenças, Feriados, Folgas, Configurações, E-mails automáticos): abre um de cada vez. O que falta configurar aparece em amarelo."
           ]

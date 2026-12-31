@@ -12,6 +12,9 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2026-12-31',versao:'202612310346',itens:[
+  'Ponto: o botão principal do Meu ponto passa a aceitar a cor do tema (nas cores de sempre ele continua igual).',
+  'Ponto: na semana e no fechamento do relatório do ponto, o quadro "Ocorrências, dia a dia" mostra os dias de cada falta, atraso, saída antes e pausa excedida de cada pessoa, agrupados por tipo e em períodos. O e-mail do relatório segue igual.',
+  'Manual do SAGA 4.00: capítulo do Ponto com os relatórios agrupados.',
   'Ponto: nos relatórios do ponto, as faltas e os abonos de cada pessoa ficam agrupados por tipo e em períodos (Férias: 01/12 a 30/12; Faltas: 09/12 e 11/12), com cada parte abrindo e fechando e um filtro por tipo. O e-mail do relatório segue o mesmo jeito.'
 ]},
 {d:'2026-12-30',versao:'202612310021',itens:[

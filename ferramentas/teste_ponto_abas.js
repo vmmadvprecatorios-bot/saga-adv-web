@@ -69,7 +69,7 @@ async function abrir(b,base,aba,o={}){
  // EQUIPE
  x=await abrir(b,base,'equipe');
  ok(await x.p.isVisible('#paEquipe'),'Equipe: palco à vista');
- ok((await x.p.textContent('#paEquipe .pp-num')).trim()==='4 de 5','Equipe: presentes 4 de 5 ('+(await x.p.textContent('#paEquipe .pp-num')).trim()+')');
+ ok((await x.p.textContent('#paEquipe .pp-num')).trim().match(/^[34] de 5$/),'Equipe: presentes 3 ou 4 de 5, conforme a hora (Carla entra depois do meio-dia) ('+(await x.p.textContent('#paEquipe .pp-num')).trim()+')');
  ok(await x.p.$$eval('#paEqLinhas .pa-lin',l=>l.length)===6,'Equipe: uma linha do tempo por pessoa');
  ok((await x.p.textContent('#paEqPedTit')).includes('4'),'Equipe: 4 pedidos à esquerda');
  await x.p.click('#paEquipe [data-decidir="aprovar"]');await x.p.waitForTimeout(600);ok(x.pedidos.some(r=>/decidir_justificativa/.test(r)),'Equipe: Aprovar usa a decisão de sempre');

@@ -476,7 +476,7 @@
         if (el.classList.contains('secao')) { atual = { t: el.textContent.trim(), tit: el, els: [] }; secoes.push(atual); }
         else if (atual) atual.els.push(el);
       });
-      var at = secoes.find(function (x) { return /aten/i.test(x.t); }), pend = secoes.find(function (x) { return /pend/i.test(x.t); });
+      var at = secoes.find(function (x) { return /aten/i.test(x.t); }), pend = secoes.find(function (x) { return /pend|sem abono/i.test(x.t); }); // no fechamento o quadro se chama "Dias do período sem abono"
       var p = document.createElement('div'); p.className = 'pp-palco pa-palco';
       p.innerHTML = '<div class="pp-lado pp-esq pa-esqdir"></div><section class="pp-frente"></section><div class="pp-lado pp-dir pa-esqdir"></div>';
       var k0 = ks[0] || { r: '', v: '' }, m = /^(\d+)\s*de\s*(\d+)$/.exec(k0.v.trim());
@@ -489,7 +489,7 @@
       esq.innerHTML = '<span class="pp-rot">Pontos de atenção</span>';
       if (at) at.els.forEach(function (e) { esq.appendChild(e); }); else esq.insertAdjacentHTML('beforeend', '<div class="pa-vazio">Nada fora do normal.</div>');
       dir.innerHTML = '<span class="pp-rot">' + esc(pend ? pend.t.charAt(0) + pend.t.slice(1).toLowerCase() : 'Pendências') + '</span>';
-      if (pend) pend.els.forEach(function (e) { dir.appendChild(e); }); else dir.insertAdjacentHTML('beforeend', '<div class="pa-vazio">Nenhuma pendência neste período.</div>');
+      if (pend) pend.els.forEach(function (e) { if (!e.matches('p.pr-texto, .pr-texto')) dir.appendChild(e); }); // o texto de regras fica embaixo, com os outros avisos else dir.insertAdjacentHTML('beforeend', '<div class="pa-vazio">Nenhuma pendência neste período.</div>');
       [at, pend].forEach(function (x) { if (x) x.tit.remove(); });
       kpis.style.display = 'none';
       c.insertBefore(p, c.firstChild); c.classList.add('pa-feito');

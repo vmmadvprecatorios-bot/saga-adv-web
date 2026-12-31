@@ -297,6 +297,35 @@ function pendencias(pessoas: { nome: string; id: string; dias: any[] }[], ini: s
   }
   return { pend, aguard, resolv };
 }
+// 31/12/2026: ocorrências de cada pessoa (semana e fechamento) com os dias agrupados por tipo e em períodos.
+// A MESMA regra está no saga_ponto_relatorios.js (tela): mudou lá, mudar aqui.
+Object.assign(PLURAL, { "atraso": "Atrasos", "saída antes": "Saídas antes", "pausa excedida": "Pausas excedidas" });
+Object.assign(SINGULAR, { "atraso": "Atraso", "saída antes": "Saída antes", "pausa excedida": "Pausa excedida" });
+// deno-lint-ignore no-explicit-any
+function ocorrencias(pessoas: { nome: string; id: string; dias: any[] }[], ini: string, fim: string) {
+  const out: [string, string, number][] = [];
+  for (const p of pessoas) {
+    const m: Record<string, string[]> = {};
+    const junta = (t: string, k: string) => { (m[t] = m[t] || []).push(k); };
+    for (const x of p.dias) {
+      if (x.key < ini || x.key > fim) continue;
+      if (SIT_ABONOS.includes(x.sit) || x.d.status === "Abonado") continue;
+      if (x.d.falta) junta("falta", x.key); if (x.d.fAtraso) junta("atraso", x.key); if (x.d.fAntec) junta("saída antes", x.key);
+      if (x.d.fPausa) junta("pausa excedida", x.key); if (x.d.incompleta) junta("marcação incompleta", x.key);
+    }
+    const ordem = ["falta", "marcação incompleta", "atraso", "saída antes", "pausa excedida"].filter((t) => m[t]);
+    if (!ordem.length) continue;
+    const mm: Record<string, string[]> = {}; for (const t of ordem) mm[t] = m[t];
+    out.push([p.nome, agrupado(mm), ordem.reduce((a, t) => a + m[t].length, 0)]);
+  }
+  out.sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0], "pt-BR"));
+  return out;
+}
+function ocorrenciasHtml(titulo: string, l: [string, string, number][]) {
+  if (!l.length) return "";
+  return secao(titulo, "Os dias de cada ocorrência, agrupados por tipo; dias seguidos aparecem como período. Dias abonados não entram.") +
+    `<div style="font-family:${FONTE};font-size:13px;color:${TINTA}">` + l.map((x) => `<div style="margin:4px 0 0 4px;padding-left:10px;border-left:3px solid #FDE2E2"><b>${esc(x[0])}</b>: ${esc(x[1])}</div>`).join("") + "</div>";
+}
 function pendenciasHtml(titulo: string, r: { pend: string[]; aguard: string[]; resolv: string[] }) {
   const item = (rot: string, cor: string, l: string[]) => l.length ? `<div style="margin:8px 0 10px"><span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${cor};font-size:11px;font-weight:700">${rot}</span>` +
     l.map((t) => { const i = t.indexOf(": "); return `<div style="margin:4px 0 0 4px;padding-left:10px;border-left:3px solid ${cor}"><b>${esc(t.slice(0, i))}</b>: ${esc(t.slice(i + 2))}</div>`; }).join("") + "</div>" : "";
@@ -436,6 +465,8 @@ async function relatorioSemanal(b: Base, fimKey: string, hoje: string, previa?: 
   let corpo = numeros([["horas trabalhadas (equipe)", PC.hhmm(horas) || "00:00", AZUL2], ["saldo da equipe", (saldoEq > 0 ? "+" : "") + (PC.hhmm(saldoEq) || "00:00"), saldoEq < 0 ? "#B91C1C" : "#047857"],
     ["faltas", faltasEq, faltasEq ? "#B91C1C" : "#94A3B8"], ["ocorrências", ocorrEq, ocorrEq ? "#C2410C" : "#94A3B8"]]);
   corpo += secao("Pontos de atenção") + atencao([[`No limite de alerta (${b.cfg.limite_alerta} ocorrências) ou com falta`, alerta], ["Saldo negativo na semana", negativo]]);
+  // deno-lint-ignore no-explicit-any
+  corpo += ocorrenciasHtml("Ocorrências da semana, dia a dia", ocorrencias(Object.keys(porId).map((id) => porId[id]).filter((x: any) => !x.livre).map((x: any) => ({ nome: String(x.c.nome), id: x.c.id, dias: x.dias })), iniKey, fimKey));
   if (grade.length) corpo += secao("A semana dia a dia", "Horas trabalhadas em cada dia; a cor segue a situação do dia.") +
     tabela(["Colaborador"].concat(diasSemana.map((k) => `${DIAS_CURTOS[PC.diaSemana(k)]} ${brCurto(k)}`)), grade);
   if (linhas.length) corpo += secao("Totais da semana", `Atrasos, saídas e pausas contam só acima da tolerância de ${esc(b.cfg.tolerancia_min)} min.`) +
@@ -478,6 +509,8 @@ async function fechamentoMensal(b: Base, k: string, hoje: string) {
   corpo += `<p style="font-family:${FONTE};font-size:13px;color:${TINTA};margin:16px 0 0">Fechamento do período de <b>${br(`${k}-01`)}</b> a <b>${br(fechKey)}</b> para a folha de pagamento. ` +
     `O que acontecer de ${br(fechKey < fim ? somaDias(fechKey, 1) : fim)} até o fim do mês entra no saldo do mês seguinte.</p>`;
   corpo += secao("Pontos de atenção") + atencao([["Descontar na folha", descontar], ["Em alerta (faltas ou ocorrências)", alerta]]);
+  // deno-lint-ignore no-explicit-any
+  corpo += ocorrenciasHtml("Ocorrências do período, dia a dia", ocorrencias(out.map(({ x }: any) => ({ nome: String(x.c.nome), id: x.c.id, dias: x.calc.dias })), `${k}-01`, fechKey));
   if (equipe.length) corpo += secao("Fechamento por colaborador") + tabela(["Colaborador", "Carga", "Trabalhadas", "Abonadas", "Saldo do período", "Saldo anterior", "Saldo total", "Descontar na folha", "Compensar até o fim do mês", "Excedente desconsiderado", "Faltas", "Ocorrências", "Perfil"], equipe);
   if (diretoria.length) corpo += secao("Diretoria (horário livre)") + tabela(["Nome", "Dias com registro", "Horas no período"], diretoria);
   const J = await justificativas(`${k}-01`, fechKey);
