@@ -101,6 +101,12 @@ const resultados = []; const ok = (c, m) => { resultados.push((c ? 'OK   ' : 'FA
     const txtMc = await pg.evaluate(k => { const b = document.querySelector('#mcTb [data-rel="' + k + '"]'); return b ? b.textContent : null; }, ULTIMO);
     ok(txtMc && /\d+ atividades/.test(txtMc), caso.id + ': painel do mês da Ana, dia ' + ULTIMO + ' mostra "' + txtMc + '"');
     await pg.screenshot({ path: path.join(PASTA, 'ponto-' + caso.id + '-1-painel-mes.png') });
+    // 31/12/2026 (Dr. Victor: "em cima da tabela do mês a roda não rola a janela"): a roda vertical em cima da tabela (que só corre para o lado) rola a janela
+    const rodaAntes = await pg.evaluate(() => document.getElementById('modalColab').scrollTop);
+    const bx = await (await pg.$('#mcTb')).boundingBox(); await pg.mouse.move(bx.x + 150, Math.min(bx.y + 40, 600)); await pg.mouse.wheel(0, 300); await pg.waitForTimeout(400);
+    const rodaDepois = await pg.evaluate(() => { const o = document.getElementById('modalColab'); return { top: o.scrollTop, max: o.scrollHeight - o.clientHeight }; });
+    ok(rodaDepois.max <= 0 || rodaDepois.top > rodaAntes, caso.id + ': roda em cima da tabela do mês rola a janela (' + rodaAntes + ' → ' + rodaDepois.top + ' de ' + rodaDepois.max + ')');
+    await pg.evaluate(() => { document.getElementById('modalColab').scrollTop = 0; });
     await pg.evaluate(k => { const b = document.querySelector('#mcTb [data-rel="' + k + '"]'); b.scrollIntoView({ block: 'center' }); b.click(); }, ULTIMO);
     await pg.waitForTimeout(1500);
     const frente = await pg.evaluate(() => {
