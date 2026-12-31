@@ -22,7 +22,8 @@ window.SAGA_ATUALIZACOES=[
   'Ponto: no Banco de horas, clicar no colaborador abre os dias em que ele fez hora a mais ou a menos, com os totais, filtros e PDF.',
   'Ponto: em Acessos, cada internet liberada aparece uma vez só; embaixo ficam só as que ainda não foram liberadas, e computador que entra por internet liberada não pede mais autorização.',
   'Ponto: na janela do mês de um colaborador, a roda do mouse em cima da tabela volta a rolar a janela.',
-  'Manual do SAGA 4.01: capítulo do Ponto com os relatórios agrupados.'
+  'Manual do SAGA 4.01: capítulo do Ponto com os relatórios agrupados.',
+  'Cores da equipe: quem tem cores liberadas pelo Dr. Victor volta a ver essas cores nas Preferências para escolher (antes aparecia só o Azul). E ficou mais fácil liberar: em Preferências > Equipe, um cartão por colaborador com o botão + Liberar cor.'
 ]},
 {d:'2026-12-30',versao:'202612310021',itens:[
   'Ponto: começou o teste do Meu ponto novo, arrumado como o App da Vida. No centro fica o quadro Hoje, com as horas do dia e um anel que enche até a carga; um botão só já diz a próxima marcação; as batidas de hoje e o banco de horas ficam dos lados; a semana e o histórico do mês vêm embaixo.',

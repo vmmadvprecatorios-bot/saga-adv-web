@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.01",
+  versao: "4.02",
   data: "31/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "4.01", data: "31/12/2026", mudou: "Preferências > Equipe: quadro novo **Liberar cores, pessoa por pessoa** (um cartão por colaborador, [[+ Liberar cor]] grava na hora). Corrigido: a pessoa com cores liberadas só via o Azul nas Preferências." },
+    { versao: "4.02", data: "31/12/2026", mudou: "Preferências > Equipe: quadro novo **Liberar cores, pessoa por pessoa** (um cartão por colaborador, [[+ Liberar cor]] grava na hora). Corrigido: a pessoa com cores liberadas só via o Azul nas Preferências." },
     { versao: "4.01", data: "31/12/2026", mudou: "Ponto, **Relatórios do ponto**: faltas e abonos de cada pessoa agrupados por tipo e em períodos (**Férias: 01/12 a 30/12**; **Faltas justificadas: 09/12 e 11/12**), cada parte abre e fecha e o menu **Mostrar** filtra por tipo. Na semana e no fechamento, o quadro **Ocorrências, dia a dia** traz os dias de cada falta, atraso, saída antes e pausa excedida de cada pessoa, do mesmo jeito. O e-mail do relatório segue igual. No **Banco de horas**, clicar no colaborador abre os dias de hora a mais e a menos. Em **Acessos**, cada internet liberada aparece uma vez só." },
     { versao: "4.00", data: "31/12/2026", mudou: "Cores de **esportes**: grupo novo **Esportes** em Preferências > Cor do tema, com 8 cores (Verde-limão, Laranja vivo, Vermelho sprint, Ciano de raia, Amarelo pódio, Roxo elétrico, Multiesporte e Triatlo), cada uma Normal e Vidro, claro e escuro: fundo preto ou grafite e a cor viva só nos detalhes. Chavinha nova **Toque esporte**, que põe uma cor viva nos detalhes de qualquer outra cor." },
     { versao: "3.99", data: "30/12/2026", mudou: "Ponto: as outras abas no jeito do Meu ponto novo. **Equipe** (presentes no centro, pedidos para decidir à esquerda, linha do tempo do dia de cada pessoa), **Justificativas** (escolher o que aconteceu primeiro; os dias que faltam justificar com o botão que já preenche), **Home office** (calendário para tocar nos dias), **Banco de horas** (quem deve e quem tem horas), **Relatórios do ponto**, **Acessos** (entrou × bateu o ponto, maior diferença primeiro) e **Cadastro** (um quadro de cada vez). As tabelas de sempre ficam em blocos que abrem e fecham. No Meu ponto, **Meu mês inteiro** foi para o fim da tela (depois das Atividades de hoje) e já abre aberto, com a folha dia a dia primeiro." },
