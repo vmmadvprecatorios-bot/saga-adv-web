@@ -428,6 +428,8 @@
   function triDe(i){return (S.tri&&S.tri[i.id])||null;}
   function diasUteisTxt(n){return n<0?'vencido há '+(-n)+(n===-1?' dia útil':' dias úteis'):n===0?'vence hoje':'falta'+(n===1?' 1 dia útil':'m '+n+' dias úteis');}
   function corDias(n){return n==null?'var(--muted)':n<=0?'#e5484d':n<=3?'#d99a1e':'#2fae7a';}
+  // 31/12 (Intimações no jeito novo): o prazo que vale = o da equipe, senão o da triagem, senão o sugerido pelo texto
+  function prazoEfetivo(i){var t=triDe(i);return i.prazo||(t&&t.prazo)||(i._sug&&i._sug.vencimento)||'';}
   function vencendo(i){var t=triDe(i);return !i.concluida&&!!t&&t.dias_uteis!=null&&t.dias_uteis>=0&&t.dias_uteis<=3;}
   var ACAO_LUISA={tarefa:'criar a tarefa',concluir_intimacao:'só ciência (concluir a intimação)',nada:'nada a fazer'};
   var PECA_LUISA={impulso:'impulso processual',manifestacao:'manifestação',inicial_pss:'inicial do PSS',cumprimento:'cumprimento de sentença',recurso:'recurso ou resposta a recurso',outra:'petição'};
@@ -535,6 +537,7 @@
         if(faixa==='vencidas'&&(i.concluida||!i.prazo||i.prazo>=hoje))return false;
         if(faixa==='vencendo'&&!vencendo(i))return false;
         if(faixa==='fora'&&(i.concluida||i.processo_id))return false;
+        if(faixa.indexOf('dia:')===0&&(i.concluida||prazoEfetivo(i)!==faixa.slice(4)))return false; // 31/12: barra do dia (Intimações no jeito novo)
       }else{
         if(!semConclusao&&f.conclusao==='abertas'&&i.concluida)return false;
         if(!semConclusao&&f.conclusao==='concluidas'&&!i.concluida)return false;
@@ -1947,6 +1950,8 @@
   function voltarFiltros(f){if(!f||typeof f!=='object')return;Object.keys(S.f).forEach(function(k){if(f[k]!==undefined)S.f[k]=f[k];});guardarFiltros();}
   global.SagaIntimacoes={temDadosGraficos:function(){return dadosGraficos().some(function(g){return g.itens.some(function(x){return x.n>0;});});},estadoFiltros:estadoFiltros,voltarFiltros:voltarFiltros,escondidasPorFiltro:escondidasPorFiltro,limparTodosFiltros:limparTodosFiltros,novasDesdeCarga:novasDesdeCarga,iniciar:iniciar,carregar:carregar,montarFiltros:montarFiltros,renderQuadro:renderQuadro,renderLista:renderLista,renderGraficos:renderGraficos,
     injetarNoKanbanTarefas:injetarNoKanbanTarefas,abrir:abrir,contagens:contagens,justicaDe:justicaDe,
-    faixa:function(){return S.f.faixa||'';},definirFaixa:function(k){S.f.faixa=S.f.faixa===k?'':(k||'');mudou();},
+    faixa:function(){return S.f.faixa||'';},
+    // 31/12 (Intimações no jeito novo, saga_intimacoes_palco.js): só leitura, para o quadro do alto
+    palcoItens:function(){var h=hojeISO();return (S.itens||[]).map(function(i){var t=triDe(i),j=justicaDe(i);return {id:i.id,concluida:!!i.concluida,prazo:prazoEfetivo(i),sugerido:!i.prazo&&!(t&&t.prazo)&&!!(i._sug&&i._sug.vencimento),dias_uteis:t&&t.dias_uteis!=null?t.dias_uteis:null,vencendo:vencendo(i),hoje:ehDeHoje(i,h),chegou:i.capturado_em||'',nova:situacaoDe(i).chave==='nova',sigla:siglaExibida(j.sigla),cnj:cnj(i),cliente:clienteDe(i)||partesAtivas(i)||'',ato:resumoCurto(i.resumo||i.tipo_documento||i.tipo_comunicacao||'Intimação'),fora:!i.processo_id};});},definirFaixa:function(k){S.f.faixa=S.f.faixa===k?'':(k||'');mudou();},
     filtrarProcesso:function(id){S.f.processo=id||null;},filtrarTribunal:function(t){S.f.tribunal=t||'';},pronto:function(){return S.carregado;},erroLeitura:function(){return S.erroLeitura;}};
 })(window);
