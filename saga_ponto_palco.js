@@ -155,9 +155,11 @@
     });
     // o bloco "BOTÕES, OPÇÃO E" do tema tira fundo e contorno de todo botão com !important: a ação principal do palco é a exceção aprovada
     (function (b) {
-      [['background', 'color-mix(in srgb,var(--gold) 26%,transparent)'], ['border', '1px solid color-mix(in srgb,var(--gold) 78%,transparent)'],
-        ['box-shadow', '0 0 16px color-mix(in srgb,var(--gold) 30%,transparent)'], ['border-radius', '999px'], ['min-height', '48px'], ['padding', '0 32px'],
-        ['font-weight', '600'], ['font-size', '15.5px'], ['color', 'var(--text)']].forEach(function (x) { b.style.setProperty(x[0], x[1], 'important'); });
+      // 31/12: cada parte vem de uma variável com o desenho de sempre como padrão; um tema pinta o botão pondo --pp-bater-fundo,
+      // --pp-bater-borda, --pp-bater-sombra e --pp-bater-letra no html (ex.: html[data-cor="..."]{--pp-bater-fundo:...}), sem mexer aqui
+      [['background', 'var(--pp-bater-fundo,color-mix(in srgb,var(--gold) 26%,transparent))'], ['border', 'var(--pp-bater-borda,1px solid color-mix(in srgb,var(--gold) 78%,transparent))'],
+        ['box-shadow', 'var(--pp-bater-sombra,0 0 16px color-mix(in srgb,var(--gold) 30%,transparent))'], ['border-radius', '999px'], ['min-height', '48px'], ['padding', '0 32px'],
+        ['font-weight', '600'], ['font-size', '15.5px'], ['color', 'var(--pp-bater-letra,var(--text))']].forEach(function (x) { b.style.setProperty(x[0], x[1], 'important'); });
     })(palco.querySelector('#ppBater'));
     palco.querySelector('#ppBater').addEventListener('click', function () { apertar(this.dataset.botao); });
     palco.querySelector('#ppOutra').addEventListener('click', function (ev) { var b = ev.target.closest('[data-pp-botao]'); if (b) apertar(b.dataset.ppBotao); });
