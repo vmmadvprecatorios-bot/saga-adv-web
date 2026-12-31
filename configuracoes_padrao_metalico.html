@@ -120,6 +120,10 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
   .tab-pane.ativo>.panel:only-child{grid-column:1/-1}
   #aba-preferencias>.panel:first-child{order:1}#aba-preferencias>.panel:last-child{order:2}
   #painelCoresEquipe{order:3;grid-column:1/-1}
+  /* 31/12/2026 (Dr. Victor: "a organização dos temas dá para estender para a tela inteira"): na aba Aparência o quadro
+     ocupa a largura toda e a grade das cores enche a linha (cartões do mesmo tamanho; as colunas crescem com a tela) */
+  #aba-preferencias[data-pr-aba="aparencia"] .linha-opcao>div:has(>#prCor){flex:1 1 100%;max-width:none}
+  #aba-preferencias[data-pr-aba="aparencia"] #prCor{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
   #listaCoresEquipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));column-gap:28px}
   /* Aparência e Avisos no sino com a mesma altura: a lista de avisos rola dentro do quadro */
   #aba-preferencias>.panel:last-child{display:flex;flex-direction:column;align-self:stretch}
@@ -272,6 +276,7 @@ html.saga-sem-movimento #aba-preferencias .pr-entra{animation:none}
   #aba-preferencias.ativo>.pr-abas{grid-column:1/-1;order:0}
   #aba-preferencias.ativo>.panel{max-width:980px}
   #aba-preferencias.ativo[data-pr-aba="avisos"]>.panel{max-width:none}
+  #aba-preferencias.ativo[data-pr-aba="aparencia"]>.panel{max-width:none}
 }
 .pr-toque{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.pr-toque-cores{flex-wrap:wrap}.pr-toque-cores button{display:inline-flex;align-items:center;gap:6px}.pr-toque-cores small{font-size:10.5px;color:var(--muted)}.pr-toque-bola{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.pr-toque-cores button[disabled]{opacity:.55}
 .ce-titulo{font-size:13px;font-weight:600;color:var(--text);margin:14px 0 4px}.ce-dica{font-size:11.5px;color:var(--muted);margin:0 0 10px;max-width:760px}
