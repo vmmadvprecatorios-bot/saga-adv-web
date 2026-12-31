@@ -192,7 +192,7 @@ const VIGIA = () => {
     });
     reg.push({ abs: Date.now(), t: Math.round(performance.now() - t0), vt: !!document.activeViewTransition, classes: h.className, sb: ef(sb), tb: ef(tb), itens: window.__sagaItensBarra(),
       portao: !!(portao && parseFloat(getComputedStyle(portao).opacity) > 0.05), cobre, body: document.body ? +getComputedStyle(document.body).opacity : null,
-      tema: document.body ? document.body.getAttribute('data-theme') : null, esquema: h.style.colorScheme || null, metal: h.classList.contains('saga-metal'), fundo: h.getAttribute('data-vidro-fundo'), veu: h.getAttribute('data-vidro-veu'), filtro: getComputedStyle(h).filter,
+      tema: document.body ? document.body.getAttribute('data-theme') : null, esquema: h.style.colorScheme || null, metal: h.classList.contains('saga-metal'), fundo: h.getAttribute('data-vidro-fundo'), veu: h.getAttribute('data-vidro-veu'), filtro: getComputedStyle(h).filter, cor: h.getAttribute('data-cor'), toque: h.classList.contains('toque-esp'),
       num: (() => { const b = document.getElementById('navBadgeTarefas'); return b ? (b.style.display === 'none' || b.textContent !== '3' ? 'errado:' + b.style.display + '/' + b.textContent : 'ok') : null; })(),
       parte: (() => { const m = document.getElementById('navMinhaParte'); return m ? (m.hidden || !m.offsetHeight ? 'oculto' : 'visivel') : null; })(),
       // 05/12 (Dr. Victor: "aparece rápido o layout antigo do Para aprovar e depois troca para o novo"): no Para aprovar
@@ -213,7 +213,7 @@ const VIGIA = () => {
 
 function sessaoNoNavegador(opc) {
   const agora = Date.now();
-  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, foto, fixo, parte, veu, agora: ag }) => {
+  return ({ chave, sessao, uid, letra, cor, mov, recolhido, situacao, metal, claro, foto, fixo, parte, veu, toque, agora: ag }) => {
     try {
       if (sessionStorage.getItem('__sagaSemente')) return; // só na primeira tela de cada rodada
       sessionStorage.setItem('__sagaSemente', '1');
@@ -231,6 +231,8 @@ function sessaoNoNavegador(opc) {
       if (foto) { localStorage.setItem('saga-vidro-fundo', 'imagem'); localStorage.setItem('saga-vidro-imagem', foto); }
       // 08/12 (FOTO NATURAL): "Véu da foto" escolhido (sem escolha = nenhum: a foto como ela é)
       if (veu) localStorage.setItem('saga-vidro-veu', veu);
+      // 31/12 (ESPORTES): toque esporte ligado (a cor viva só nos detalhes de qualquer cor)
+      if (toque) localStorage.setItem('saga-toque-esporte', toque);
       // 03/12: papel de parede FIXADO pelo escritório (cópia no aparelho); a escolha da pessoa é outra (montanhas)
       // 03/12: "Meus honorários" lembrado neste navegador (o menu nasce com o item; antes sumia e voltava a cada troca)
       if (parte) { localStorage.setItem('saga-tenho-parte', JSON.stringify({ uid: uid, v: true })); localStorage.setItem('saga-numeros', JSON.stringify({ _uid: uid, navBadgeTarefas: { t: '3', o: false, a: false } })); }
@@ -246,7 +248,7 @@ async function rodada(navegador, base, cfg) {
   await ctx.route(SUPA + '/**', rotearBanco);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!fmoskdxgjulagedzjxxk)/, r => r.fulfill({ status: 204, body: '' }));
-  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!(cfg.metal || process.env.METAL), claro: !!(cfg.claro || process.env.CLARO), foto: cfg.foto ? FOTO : null, fixo: cfg.fixo ? FOTO : null, parte: !!cfg.parte, veu: cfg.veu || null, agora: Date.now() });
+  await ctx.addInitScript(sessaoNoNavegador(), { chave: 'sb-fmoskdxgjulagedzjxxk-auth-token', sessao: SESSAO, uid: UID, letra: cfg.letra, cor: cfg.cor, mov: process.env.MOV || null, recolhido: !!cfg.recolhido, situacao: cfg.situacao || process.env.SITUACAO || null, metal: !!(cfg.metal || process.env.METAL), claro: !!(cfg.claro || process.env.CLARO), foto: cfg.foto ? FOTO : null, fixo: cfg.fixo ? FOTO : null, parte: !!cfg.parte, veu: cfg.veu || null, toque: cfg.toque || null, agora: Date.now() });
   await ctx.addInitScript(VIGIA);
   const page = await ctx.newPage();
   const erros = [];
@@ -328,6 +330,9 @@ async function rodada(navegador, base, cfg) {
     if (cfg.fixo && v.fundo && v.fundo !== 'imagem') falhas.push(`tela nova ${v.t} ms: o PAPEL DE PAREDE FIXADO sumiu (fundo ${v.fundo})`);
     // 08/12 (FOTO NATURAL): o véu da foto vale desde o 1º quadro (sem véu a foto aparece natural; com véu ela não pode piscar sem)
     // 08/12 (PRETO E BRANCO): o filtro que tira a cor vale desde o 1º quadro (a tela não pode aparecer colorida e depois cinza)
+    // 31/12 (ESPORTES): a cor de esportes e o toque esporte valem desde o 1º quadro (nada de aparecer em outra cor e trocar)
+    if (cfg.esp && v.cor !== cfg.cor) falhas.push(`tela nova ${v.t} ms: a cor de ESPORTES não estava valendo (data-cor ${v.cor}, devia ser ${cfg.cor}): a cor pisca`);
+    if (cfg.toque && !v.toque) falhas.push(`tela nova ${v.t} ms: o TOQUE ESPORTE não estava valendo: os detalhes piscam sem a cor viva`);
     if (cfg.pb && !/grayscale/.test(v.filtro || '')) falhas.push(`tela nova ${v.t} ms: o PRETO E BRANCO não estava valendo (filtro ${v.filtro}): a cor pisca`);
     if ((cfg.foto || cfg.fixo) && v.fundo && v.veu !== (cfg.veu || 'nenhum')) falhas.push(`tela nova ${v.t} ms: VÉU DA FOTO errado (${v.veu}, devia ser ${cfg.veu || 'nenhum'}): a foto pisca`);
   });
@@ -423,6 +428,13 @@ async function rodada(navegador, base, cfg) {
     const vs = { v: 'Preto e branco · vidro CLARO com FOTO', cor: 'vidro-pb', letra: null };
     if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, foto: true, pb: true });
     if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, foto: true, pb: true, versaoNova: true });
+  });
+  // 31/12 (ESPORTES): Multiesporte · vidro ESCURO e Azul CLARO com o TOQUE ESPORTE; no rápido, as trocas com versão nova no meio
+  trocas.filter(t => !RAPIDO || t[4]).forEach(([n, de, para, como, comVersao]) => {
+    for (const vs of [{ v: 'Esportes · Multiesporte vidro ESCURO', cor: 'vidro-esp-multi', esp: true }, { v: 'Esportes · Verde-limão CLARO', cor: 'esp-limao', esp: true, claro: true }, { v: 'Azul CLARO com o TOQUE ESPORTE', cor: null, claro: true, toque: 'raia' }]) {
+      if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: null, claro: !!vs.claro, esp: vs.esp, toque: vs.toque });
+      if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: null, claro: !!vs.claro, esp: vs.esp, toque: vs.toque, versaoNova: true });
+    }
   });
   // 03/12 (REGRA SUPREMA): pessoa com parte nos honorários ("Meus honorários" no menu); no rápido, as trocas com versão nova
   trocas.filter(t => !RAPIDO || t[4]).forEach(([n, de, para, como, comVersao]) => {

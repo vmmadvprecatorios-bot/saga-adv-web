@@ -87,7 +87,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   // 17/11 (Dr. Victor): CORES EM DOBRO. Cada cor tem a versão NORMAL e a versão VIDRO (familia = a mesma cor; par = a
   // outra versão). Em Configurações > Preferências cada cor é UM cartão com a escolha "Normal / Vidro" dentro.
   // Grupos: Clássicos (Azul, Grafite, Ônix), Tecnológicos (Azul profundo, Ciano, Âmbar, Aurora, A sua cor) e Campanhas.
-  global.SAGA_GRUPOS_CORES=[{id:'classicos',nome:'Clássicos'},{id:'vidro',nome:'Tecnológicos'},{id:'paletas',nome:'Paletas'},{id:'campanhas',nome:'Campanhas'}];
+  global.SAGA_GRUPOS_CORES=[{id:'classicos',nome:'Clássicos'},{id:'vidro',nome:'Tecnológicos'},{id:'paletas',nome:'Paletas'},{id:'esportes',nome:'Esportes'},{id:'campanhas',nome:'Campanhas'}];
   global.SAGA_CORES=[{id:'azul',nome:'Azul',descricao:'Padrão do sistema',escuro:'Azul Marinho',claro:'Azul Porcelana',grupo:'classicos',padrao:true,familia:'azul'},
     {id:'vidro-azul',nome:'Azul',descricao:'O Azul do sistema em vidro',escuro:'Vidro Azul Marinho',claro:'Vidro Azul Porcelana',vidro:true,grupo:'classicos',familia:'azul'},
     {id:'grafite',nome:'Grafite',descricao:'Grafite com detalhes em champanhe',escuro:'Grafite Noturno',claro:'Grafite Linho',grupo:'classicos',familia:'grafite'},
@@ -158,6 +158,23 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     {id:'vidro-esmeralda',nome:'Esmeralda',descricao:'Paleta verde esmeralda em vidro',escuro:'Vidro Esmeralda Noite',claro:'Vidro Esmeralda Dia',vidro:true,grupo:'paletas',familia:'esmeralda'},
     {id:'salvia',nome:'Sálvia',descricao:'Paleta verde sálvia',escuro:'Sálvia Noite',claro:'Sálvia Dia',grupo:'paletas',familia:'salvia'},
     {id:'vidro-salvia',nome:'Sálvia',descricao:'Paleta verde sálvia em vidro',escuro:'Vidro Sálvia Noite',claro:'Vidro Sálvia Dia',vidro:true,grupo:'paletas',familia:'salvia'},
+    // 31/12/2026 (Dr. Victor): ESPORTES: base preta ou grafite, a cor viva só nos detalhes (ferramentas/gerar_esportes.js)
+    {id:'esp-limao',nome:'Verde-limão',descricao:'Esportes: verde-limão sobre preto',escuro:'Verde-limão Noite',claro:'Verde-limão Dia',grupo:'esportes',familia:'esp-limao'},
+    {id:'vidro-esp-limao',nome:'Verde-limão',descricao:'Esportes: verde-limão sobre preto, em vidro',escuro:'Vidro Verde-limão Noite',claro:'Vidro Verde-limão Dia',vidro:true,grupo:'esportes',familia:'esp-limao'},
+    {id:'esp-laranja',nome:'Laranja vivo',descricao:'Esportes: laranja vivo sobre grafite',escuro:'Laranja vivo Noite',claro:'Laranja vivo Dia',grupo:'esportes',familia:'esp-laranja'},
+    {id:'vidro-esp-laranja',nome:'Laranja vivo',descricao:'Esportes: laranja vivo sobre grafite, em vidro',escuro:'Vidro Laranja vivo Noite',claro:'Vidro Laranja vivo Dia',vidro:true,grupo:'esportes',familia:'esp-laranja'},
+    {id:'esp-sprint',nome:'Vermelho sprint',descricao:'Esportes: vermelho sprint sobre preto',escuro:'Vermelho sprint Noite',claro:'Vermelho sprint Dia',grupo:'esportes',familia:'esp-sprint'},
+    {id:'vidro-esp-sprint',nome:'Vermelho sprint',descricao:'Esportes: vermelho sprint sobre preto, em vidro',escuro:'Vidro Vermelho sprint Noite',claro:'Vidro Vermelho sprint Dia',vidro:true,grupo:'esportes',familia:'esp-sprint'},
+    {id:'esp-raia',nome:'Ciano de raia',descricao:'Esportes: ciano de raia sobre grafite',escuro:'Ciano de raia Noite',claro:'Ciano de raia Dia',grupo:'esportes',familia:'esp-raia'},
+    {id:'vidro-esp-raia',nome:'Ciano de raia',descricao:'Esportes: ciano de raia sobre grafite, em vidro',escuro:'Vidro Ciano de raia Noite',claro:'Vidro Ciano de raia Dia',vidro:true,grupo:'esportes',familia:'esp-raia'},
+    {id:'esp-podio',nome:'Amarelo pódio',descricao:'Esportes: amarelo pódio sobre preto',escuro:'Amarelo pódio Noite',claro:'Amarelo pódio Dia',grupo:'esportes',familia:'esp-podio'},
+    {id:'vidro-esp-podio',nome:'Amarelo pódio',descricao:'Esportes: amarelo pódio sobre preto, em vidro',escuro:'Vidro Amarelo pódio Noite',claro:'Vidro Amarelo pódio Dia',vidro:true,grupo:'esportes',familia:'esp-podio'},
+    {id:'esp-eletrico',nome:'Roxo elétrico',descricao:'Esportes: roxo elétrico sobre grafite',escuro:'Roxo elétrico Noite',claro:'Roxo elétrico Dia',grupo:'esportes',familia:'esp-eletrico'},
+    {id:'vidro-esp-eletrico',nome:'Roxo elétrico',descricao:'Esportes: roxo elétrico sobre grafite, em vidro',escuro:'Vidro Roxo elétrico Noite',claro:'Vidro Roxo elétrico Dia',vidro:true,grupo:'esportes',familia:'esp-eletrico'},
+    {id:'esp-multi',nome:'Multiesporte',descricao:'Esportes: verde, laranja, ciano e roxo sobre preto (uma cor para cada assunto)',escuro:'Multiesporte Noite',claro:'Multiesporte Dia',grupo:'esportes',familia:'esp-multi'},
+    {id:'vidro-esp-multi',nome:'Multiesporte',descricao:'Esportes: verde, laranja, ciano e roxo sobre preto (uma cor para cada assunto), em vidro',escuro:'Vidro Multiesporte Noite',claro:'Vidro Multiesporte Dia',vidro:true,grupo:'esportes',familia:'esp-multi'},
+    {id:'esp-triatlo',nome:'Triatlo',descricao:'Esportes: vermelho, amarelo, verde-água e azul sobre grafite (uma cor para cada assunto)',escuro:'Triatlo Noite',claro:'Triatlo Dia',grupo:'esportes',familia:'esp-triatlo'},
+    {id:'vidro-esp-triatlo',nome:'Triatlo',descricao:'Esportes: vermelho, amarelo, verde-água e azul sobre grafite (uma cor para cada assunto), em vidro',escuro:'Vidro Triatlo Noite',claro:'Vidro Triatlo Dia',vidro:true,grupo:'esportes',familia:'esp-triatlo'},
     {id:'petroleo',nome:'Petróleo',descricao:'Paleta azul petróleo',escuro:'Petróleo Noite',claro:'Petróleo Dia',grupo:'paletas',familia:'petroleo'},
     {id:'vidro-petroleo',nome:'Petróleo',descricao:'Paleta azul petróleo em vidro',escuro:'Vidro Petróleo Noite',claro:'Vidro Petróleo Dia',vidro:true,grupo:'paletas',familia:'petroleo'},
     {id:'aco',nome:'Aço',descricao:'Paleta azul aço e cinza',escuro:'Aço Noite',claro:'Aço Dia',grupo:'paletas',familia:'aco'},
@@ -179,6 +196,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   // (as versões vidro das cores normais e o Vidro Ônix saem da semente, SAGA_VIDRO_SEMENTES no saga_guard.js)
   global.SAGA_FUNDOS={azul:['#172234','#BCCFEB'],grafite:['#191714','#D9D5CF'],novembro:['#0B1B2C','#BAD7EE'],rosa:['#1E1219','#EEBAD2'],natal:['#0E1D16','#C3E5D1'],vidro:['#0A1B2E','#E1E8F0'],'vidro-ciano':['#04161C','#DDF3F3'],'vidro-ambar':['#120D08','#F6ECDD'],'vidro-aurora':['#0E0A1F','#ECE8FA'],'vidro-livre':['#0A1B2E','#E1E8F0'],
     profundo:['#0A1B2E','#BAD2EE'],ciano:['#06181E','#BAE5EE'],ambar:['#140F0A','#EDD4BA'],aurora:['#100C22','#C6BCEB'],onix:['#070707','#D4D4D4'],pb:['#070707','#D4D4D4'],
+    'esp-limao':['#050505','#ECECEC'],'vidro-esp-limao':['#050505','#ECECEC'],'esp-laranja':['#161616','#ECECEC'],'vidro-esp-laranja':['#161616','#ECECEC'],'esp-sprint':['#050505','#ECECEC'],'vidro-esp-sprint':['#050505','#ECECEC'],'esp-raia':['#161616','#ECECEC'],'vidro-esp-raia':['#161616','#ECECEC'],'esp-podio':['#050505','#ECECEC'],'vidro-esp-podio':['#050505','#ECECEC'],'esp-eletrico':['#161616','#ECECEC'],'vidro-esp-eletrico':['#161616','#ECECEC'],'esp-multi':['#050505','#ECECEC'],'vidro-esp-multi':['#050505','#ECECEC'],'esp-triatlo':['#161616','#ECECEC'],'vidro-esp-triatlo':['#161616','#ECECEC'],
     rubi:['#2B0505','#F9BDC0'],bordo:['#1F080F','#E5A6B6'],ouro:['#261A00','#FFED8F'],lima:['#0E1F08','#CCF19D'],aco:['#06141B','#BAC2C2'],marsala:['#331015','#DCCCB8'],cafe:['#241A13','#F9F1E6'],mel:['#221C05','#FBE9BC'],cereja:['#2B010B','#FFBAC2'],glacial:['#091B3C','#D8EDFF'],pistache:['#0F200E','#E3F5CF'],lavanda:['#21143A','#ECE6FF'],agua:['#002121','#D0FBF5'],carmim:['#3C070D','#FFCFD5'],areia:['#261A13','#FBECD6'],eletrico:['#001F2E','#BFF7FF'],oliva:['#161E05','#EBF5CB'],pessego:['#32130C','#FFE9DF'],esmeralda:['#071D16','#ABE2CB'],rosaantigo:['#2C141F','#F1CFD8'],champanhe:['#2A1805','#FAEACB'],cobre:['#2C170B','#F5CFAF'],petroleo:['#0F1E1F','#C0E3E4'],terracota:['#261612','#EBD4CF'],ameixa:['#20181F','#DED0DB'],salvia:['#161D19','#E0E9E4']};
   global.sagaFundoCor=function(cor,claro){var sem=global.SAGA_VIDRO_SEMENTES&&global.SAGA_VIDRO_SEMENTES[cor];
     if(sem&&global.sagaVidroLivre){try{var vs=global.sagaVidroLivre(sem.cor,sem);return claro?vs.c.fundo:vs.e.fundo;}catch(e){}}
@@ -374,6 +392,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     try{
       if(e.key&&e.key.indexOf('saga-vidro-')===0&&global.sagaVidro)global.sagaVidro.aplicar();
       if(e.key==='saga-metal-cores')global.sagaMetalAplicar();
+      if(e.key==='saga-toque-esporte'&&global.sagaToqueAplicar)global.sagaToqueAplicar();
       if(e.key==='saga-cor-salva'&&e.newValue&&e.newValue!==(document.documentElement.getAttribute('data-cor')||'azul')&&global.SAGA_CORES.some(function(c){return c.id===e.newValue;}))global.sagaAplicarCor(e.newValue,{deOutraAba:true});
       if(e.key==='saga-tema'&&e.newValue&&document.body&&document.body.getAttribute('data-theme')!==e.newValue){document.body.setAttribute('data-theme',e.newValue);if(global.sagaAplicarCor)global.sagaAplicarCor(document.documentElement.getAttribute('data-cor')||'azul',{deOutraAba:true});}
     }catch(x){}
