@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.09",
+  versao: "4.10",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "4.09", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
+    { versao: "4.10", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
     { versao: "4.07", data: "31/12/2026", mudou: "Gráficos de rosca com desenho novo em todo o sistema: título em cima, rosca maior com o total no meio e a legenda embaixo com o nome inteiro, a quantidade, a **porcentagem** e uma barrinha de cada parte. Passar o mouse numa linha da legenda acende a fatia; clicar continua filtrando. Agenda nova mais leve: trocar de mês não lê de novo o quadro Agora." },
     { versao: "4.06", data: "31/12/2026", mudou: "Notas: na **lista de verificação**, o item marcado **risca e some com movimento** e vai para a parte **Concluídos (N)**, embaixo da mesma lista, que abre e fecha com um clique. Desmarcar devolve o item para os abertos, no lugar dele. No cartão fechado aparecem só os itens que faltam e a linha **Concluídos (N)**." },
     { versao: "4.04", data: "31/12/2026", mudou: "Intimações no jeito novo: no alto, o quadro com as **abertas** (anel em cores: vencidas, vencendo e as demais), a **mais urgente**, as que **vencem em até 3 dias úteis** à esquerda, as que **chegaram hoje** à direita e as barras dos **prazos dos próximos 7 dias** (clicar filtra o quadro). Kanban por tribunal, Lista, filtros e botões continuam iguais. Começa só para o administrador, que libera para a equipe." },
