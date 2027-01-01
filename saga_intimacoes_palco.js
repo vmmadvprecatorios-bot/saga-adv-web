@@ -31,6 +31,11 @@
     "  box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 12%,transparent),0 18px 40px -18px color-mix(in srgb,var(--gold) 45%,transparent)}",
     ".ip-lado{display:flex;flex-direction:column;align-items:stretch;padding:16px 16px 12px;border-radius:20px;background:var(--panel);border:1px solid var(--border);min-width:0}",
     ".ip-esq{grid-area:esq}.ip-dir{grid-area:dir}",
+    // cartões do lado com a altura do cartão do meio; a lista que passar rola por dentro (Dr. Victor, 01/01/2027)
+    "html.ip-novo .ip-lado{height:0;min-height:100%;overflow:hidden}",
+    ".ip-rola{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;margin:0 -8px;padding:0 8px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gold) 45%,transparent) transparent}",
+    ".ip-rola::-webkit-scrollbar{width:6px}.ip-rola::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px}.ip-rola::-webkit-scrollbar-track{background:transparent}",
+    ".ip-rola:has(>.ip-vazio:only-child){display:flex;flex-direction:column;justify-content:center}",
     ".ip-rot{font-size:11.5px;color:color-mix(in srgb,var(--muted) 72%,var(--text));font-weight:500;text-transform:uppercase;letter-spacing:.06em;text-align:center}",
     ".ip-tit{font-family:\"Cormorant Garamond\",serif;font-weight:600;font-size:22px;line-height:1.15;margin:2px 0 6px;color:var(--text);text-align:center}",
     ".ip-frente .ip-tit{font-size:24px}",
@@ -66,8 +71,8 @@
     "  border:1px solid var(--pp-bater-borda-c,color-mix(in srgb,var(--gold) 78%,transparent));background:var(--pp-bater-fundo,color-mix(in srgb,var(--gold) 26%,transparent));",
     "  color:var(--pp-bater-letra,var(--text));box-shadow:var(--pp-bater-sombra,0 0 16px color-mix(in srgb,var(--gold) 30%,transparent))}",
     ".ip-adm{font-size:12px;color:color-mix(in srgb,var(--muted) 72%,var(--text));text-align:center;margin:0 0 4px}.ip-adm button:not(#_d){font:inherit;font-size:12px;background:none;border:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}",
-    "@media(max-width:1100px){html.ip-novo .ip-palco{grid-template:\"frente frente\" auto \"esq dir\" auto/minmax(0,1fr) minmax(0,1fr)}}",
-    "@media(max-width:760px),(pointer:coarse) and (max-height:500px){html.ip-novo .ip-palco{grid-template:\"frente\" auto \"esq\" auto \"dir\" auto/minmax(0,1fr)}.ip-semana{gap:4px;padding:8px}.ip-sd{font-size:11px}.ip-it,.ip-sd,.ip-prox,.ip-outra button{min-height:40px}}",
+    "@media(max-width:1100px){html.ip-novo .ip-palco{grid-template:\"frente frente\" auto \"esq dir\" auto/minmax(0,1fr) minmax(0,1fr)}html.ip-novo .ip-lado{height:380px;min-height:0}}",
+    "@media(max-width:760px),(pointer:coarse) and (max-height:500px){html.ip-novo .ip-palco{grid-template:\"frente\" auto \"esq\" auto \"dir\" auto/minmax(0,1fr)}html.ip-novo .ip-lado{height:auto;max-height:360px;min-height:0}.ip-semana{gap:4px;padding:8px}.ip-sd{font-size:11px}.ip-it,.ip-sd,.ip-prox,.ip-outra button{min-height:40px}}",
     "  background:linear-gradient(165deg,color-mix(in srgb,var(--text) 6%,var(--panel-solid,var(--panel))) 0%,var(--panel-solid,var(--panel)) 55%,color-mix(in srgb,#000 14%,var(--panel-solid,var(--panel))) 100%);",
     "  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 12%,transparent),inset 0 -2px 0 color-mix(in srgb,#000 18%,transparent),0 8px 16px -10px rgba(0,0,0,.55);",
     "  transition:transform .26s cubic-bezier(.22,.78,.25,1),box-shadow .26s cubic-bezier(.22,.78,.25,1),border-color .26s;}",
@@ -166,16 +171,16 @@
     $('ipAtalhos').innerHTML = at.map(function (k) { return '<button type="button" data-ip-acao="' + k[0] + '">' + k[1] + '</button>'; }).join('·');
     // esquerda: vencidas e vencendo
     var esq = venc.concat(vcd).sort(function (a, b) { return (a.prazo || '9') < (b.prazo || '9') ? -1 : 1; });
-    var mostra = esq.slice(0, 7);
-    $('ipEsq').innerHTML = '<span class="ip-rot">Prazo vencendo</span><div class="ip-tit">' + (esq.length ? (venc.length ? venc.length + (venc.length === 1 ? ' vencida' : ' vencidas') + (vcd.length ? ' e ' : '') : '') + (vcd.length ? vcd.length + ' em até 3 dias úteis' : '') : 'Nada vencendo') + '</div>' +
+    var mostra = esq.slice(0, 60);
+    $('ipEsq').innerHTML = '<span class="ip-rot">Prazo vencendo</span><div class="ip-tit">' + (esq.length ? (venc.length ? venc.length + (venc.length === 1 ? ' vencida' : ' vencidas') + (vcd.length ? ' e ' : '') : '') + (vcd.length ? vcd.length + ' em até 3 dias úteis' : '') : 'Nada vencendo') + '</div><div class="ip-rola">' +
       (mostra.map(function (x) { return itHtml(x, quandoPrazo(x, hk, amanha), x.prazo < hk ? COR.vencida : COR.vencendo); }).join('') || '<div class="ip-vazio">Nenhum prazo vencido ou vencendo nos próximos 3 dias úteis.</div>') +
-      (esq.length > mostra.length ? '<div class="ip-mais"><button type="button" class="ip-n" data-ip-faixa="vencendo">e mais ' + (esq.length - mostra.length) + ' · ver no quadro</button></div>' : '');
+      (esq.length > mostra.length ? '<div class="ip-mais"><button type="button" class="ip-n" data-ip-faixa="vencendo">e mais ' + (esq.length - mostra.length) + ' · ver no quadro</button></div>' : '') + '</div>';
     // direita: chegaram hoje
-    var hj = hoje.slice().sort(function (a, b) { return a.chegou < b.chegou ? 1 : -1; }), mh = hj.slice(0, 7);
+    var hj = hoje.slice().sort(function (a, b) { return a.chegou < b.chegou ? 1 : -1; }), mh = hj.slice(0, 60);
     var hhmm = function (s) { if (!s) return ''; var d = new Date(s); return isNaN(d) ? '' : dois(d.getHours()) + ':' + dois(d.getMinutes()); };
-    $('ipDir').innerHTML = '<span class="ip-rot">Chegaram hoje</span><div class="ip-tit">' + (hj.length ? hj.length + (hj.length === 1 ? ' intimação' : ' intimações') : 'Nada chegou hoje') + '</div>' +
+    $('ipDir').innerHTML = '<span class="ip-rot">Chegaram hoje</span><div class="ip-tit">' + (hj.length ? hj.length + (hj.length === 1 ? ' intimação' : ' intimações') : 'Nada chegou hoje') + '</div><div class="ip-rola">' +
       (mh.map(function (x) { return itHtml(x, hhmm(x.chegou) || 'Hoje', x.concluida ? COR.demais : COR.hoje); }).join('') || '<div class="ip-vazio">Nenhuma intimação chegou hoje.</div>') +
-      (hj.length > mh.length ? '<div class="ip-mais"><button type="button" class="ip-n" data-ip-faixa="hoje">e mais ' + (hj.length - mh.length) + ' · ver no quadro</button></div>' : '');
+      (hj.length > mh.length ? '<div class="ip-mais"><button type="button" class="ip-n" data-ip-faixa="hoje">e mais ' + (hj.length - mh.length) + ' · ver no quadro</button></div>' : '') + '</div>';
     // barras: prazos dos próximos 7 dias (a 1ª também leva as vencidas, em vermelho)
     var dias = [], mx = 1;
     for (var i = 0; i < 7; i++) { var d = new Date(agora); d.setDate(d.getDate() + i); var k = iso(d), n = ab.filter(function (x) { return x.prazo === k; }).length; dias.push({ d: d, k: k, n: n }); if (n > mx) mx = n; }
