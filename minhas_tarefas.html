@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=338382551802" data-versao="202701011826"></script>
+<script src="saga_guard.js?v=107653101988" data-versao="202701011940"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -588,6 +588,8 @@
     /* 02/12 (lentidão): cartão fora da tela não é calculado nem desenhado até chegar perto (o Ctrl+F continua achando) */
     content-visibility:auto; contain-intrinsic-size:auto 150px;
   }
+  .btn-mais-cartoes{ align-self:center; font-size:11.5px; font-weight:500; color:var(--muted); padding:6px 12px; border-radius:999px; }
+  .btn-mais-cartoes:hover{ color:var(--text); }
   .card-tarefa:hover{ border-color:color-mix(in srgb,var(--gold) 35%,transparent); }
   .card-tarefa.arrastando{ opacity:0.4; }
   .card-tarefa.concluida{ opacity:0.55; }
@@ -1926,6 +1928,74 @@ html.saga-sem-movimento .tf-mais-seta{transition:none}
   .card-tarefa .saga-trib-uf,.card-tarefa .selo-pedido-claude,.card-tarefa .badge-prioridade-pill{font-size:10.5px}
   .badge-resumo-atrasadas{font-size:11px}
 }
+  /* 01/01/2027 (Dr. Victor aprovou o protótipo): JANELA DA TAREFA MAIS LIMPA. O título grande no alto, o processo numa
+     linha (Trocar processo traz a busca), detalhes em linhas compactas (rótulo e valor lado a lado), atalhos de prazo
+     num botão, barra de formatação da descrição só com o campo em uso (embaixo do texto, para ele não pular). */
+  #modalTarefa .modal-tf-sub{ display:none; }
+  #modalTarefa #tituloModalTarefa{ font-family:inherit; font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  #modalTarefa label[for="inputTituloTarefa"]{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #modalTarefa #inputTituloTarefa{ font-family:'Cormorant Garamond',Georgia,serif; font-size:25px; font-weight:600; line-height:1.2; height:auto; padding:2px 0 4px; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; box-shadow:none; }
+  #modalTarefa #inputTituloTarefa:hover{ border-bottom-color:var(--border-soft); }
+  #modalTarefa #inputTituloTarefa:focus{ border-bottom-color:var(--gold); outline:none; }
+  #modalTarefa #avisoOrigemIntimacao{ padding:0; border:0; background:none; font-size:12px; color:var(--muted); margin:0 0 8px; }
+  #modalTarefa .toggle-tipo-tarefa.com-processo{ display:none; }
+  #modalTarefa .campo-tf.tf-tipo-com-processo > label{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyTribunal{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo.ro-tribunal{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyTribAtalho .saga-copiar{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero,#modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero .num-cnj{ font-size:13px; font-weight:700; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo:not(.trocando) > .campo-tf{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado{ }
+  #modalTarefa .btn-trocar-processo-tf{ display:none; border:0; background:none; padding:4px 0; font:inherit; font-size:12px; color:var(--muted); cursor:pointer; }
+  #modalTarefa .btn-trocar-processo-tf:hover{ color:var(--text); }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo:not(.trocando) .btn-trocar-processo-tf{ display:inline-block; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb,var(--gold) 7%,transparent); border:1px solid color-mix(in srgb,var(--gold) 16%,transparent); }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .processo-selecionado-readonly{ display:flex !important; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:0; padding:0; border:0; background:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo{ display:flex; align-items:center; gap:5px; min-width:0; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo > span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo strong{ font-size:12.5px; display:flex; align-items:center; gap:4px; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero .num-cnj{ font-variant-numeric:lining-nums tabular-nums; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #atalhosLigacaoModal{ margin:0; }
+  #modalTarefa #subsecaoProcessoVinculado:not(.com-processo) #readonlyNumeroBox{ display:none; }
+  #modalTarefa .saga-editor{ display:flex; flex-direction:column; }
+  #modalTarefa .saga-editor .saga-editor-barra{ order:2; }
+  #modalTarefa .saga-editor:not(:focus-within) .saga-editor-barra{ display:none; }
+  #modalTarefa .tf-lateral .campo-tf{ display:grid; grid-template-columns:108px minmax(0,1fr); align-items:center; column-gap:10px; margin-bottom:0; padding:7px 0; border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent); }
+  #modalTarefa .tf-lateral .campo-tf > label{ grid-column:1; margin:0; font-size:10.5px; letter-spacing:.3px; color:var(--muted); }
+  #modalTarefa .tf-lateral .campo-tf > :not(label){ grid-column:2; min-width:0; }
+  #modalTarefa .tf-lateral .campo-tf.tf-empilha{ grid-template-columns:1fr; row-gap:6px; }
+  #modalTarefa .tf-lateral .campo-tf.tf-empilha > *{ grid-column:1; }
+  #modalTarefa .tf-prazo .atalhos-data-rapida,#modalTarefa .tf-prazo .sp-prazos{ display:none; }
+  #modalTarefa .tf-prazo.atalhos-abertos .atalhos-data-rapida,#modalTarefa .tf-prazo.atalhos-abertos .sp-prazos{ display:flex; }
+  #modalTarefa .btn-atalhos-prazo{ justify-self:start; border:0; background:none; padding:4px 0 0; font:inherit; font-size:11.5px; color:var(--muted); cursor:pointer; }
+  #modalTarefa .btn-atalhos-prazo:hover{ color:var(--text); }
+  #modalTarefa .tf-prazo.atalhos-abertos .btn-atalhos-prazo span{ display:inline-block; transform:rotate(180deg); }
+
+  /* 01/01/2027 (Dr. Victor aprovou o protótipo): CARTÃO MAIS LIMPO. Uma linha de sinais no alto, título, cliente e
+     número do processo com um selo só do tribunal, e o rodapé com concluir, situação, lista, data e responsáveis. */
+  .card-tarefa{ padding:12px 12px 10px; display:flex; flex-direction:column; gap:7px; }
+  .card-tarefa .ct-sinais{ display:flex; align-items:center; flex-wrap:wrap; gap:5px 6px; }
+  .card-tarefa .ct-sinais .situacao-prazo{ margin-left:auto; padding:2px 8px; border-radius:999px; font-size:10.5px; }
+  .card-tarefa .ct-sinais .se-tag{ max-width:100%; white-space:normal; }
+  .card-tarefa .ct-sinais .selo-pedido-claude{ margin:0; }
+  .card-tarefa .ct-prio{ font-size:10.5px; font-weight:700; }
+  .card-tarefa .ct-prio.ct-prio-alta{ color:color-mix(in srgb,#8b5cf6 60%,var(--text)); }
+  .card-tarefa .ct-prio.ct-prio-urgente{ color:color-mix(in srgb,var(--danger) 75%,var(--text)); }
+  .card-tarefa .titulo-card-tarefa{ margin:0; font-size:13px; }
+  .card-tarefa .selo-concluida-card{ margin:0; }
+  .card-tarefa .ct-proc{ display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:var(--muted); min-width:0; }
+  .card-tarefa .ct-cli{ display:flex; align-items:center; gap:4px; min-width:0; overflow-wrap:anywhere; }
+  .card-tarefa .numero-processo-card.ct-num{ margin:0; display:flex; align-items:center; flex-wrap:wrap; gap:3px 5px; font-size:11.5px; font-weight:600; color:var(--text); }
+  .card-tarefa .ct-trib.saga-trib{ margin-left:2px; height:auto; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:600; gap:3px; }
+  .card-tarefa .ct-trib.saga-trib svg{ width:9px; height:9px; }
+  .card-tarefa .ct-rodape{ display:flex; align-items:center; gap:8px; margin:2px 0 0; padding-top:8px; border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent); font-size:11px; color:var(--muted); }
+  .card-tarefa .ct-rodape .linha-status-card{ margin:0; }
+  .card-tarefa .ct-rodape .btn-status-tarefa{ height:auto; padding:2px 4px; border:0; background:none; font-size:11px; font-weight:600; color:color-mix(in srgb,var(--c-st,#8b93a8) 60%,var(--text)); }
+  .card-tarefa .ct-rodape .btn-status-tarefa:not(:disabled):hover{ background:color-mix(in srgb,var(--c-st,#8b93a8) 14%,transparent); }
+  .card-tarefa .ct-rodape .btn-status-tarefa .seta-status{ opacity:.6; }
+  .card-tarefa .ct-sub,.card-tarefa .ct-comp{ white-space:nowrap; }
+  .card-tarefa .ct-fim{ margin-left:auto; display:flex; align-items:center; gap:7px; }
+  .card-tarefa .ct-data{ font-size:11px; }
 </style>
 <link rel="stylesheet" href="saga_tema.css?v=162640001987">
 <script>/* modo embutido: a ficha do cliente abre esta tela dentro de uma janela, só com o formulário de nova tarefa */
@@ -2264,12 +2334,14 @@ html.saga-embed #modalTarefa{background:transparent}
               <div class="resultado-autocomplete" id="resultadoAutocompleteProcesso"></div>
             </div>
             <div class="processo-selecionado-readonly" id="processoSelecionadoReadonly" style="display:none;">
+              <div class="campo-readonly-processo" id="readonlyNumeroBox"><span>Número</span><strong id="readonlyNumero">-</strong></div>
               <div class="campo-readonly-processo"><span>Cliente</span><strong id="readonlyCliente">-</strong></div>
-              <div class="campo-readonly-processo"><span>Tribunal</span><strong id="readonlyTribunal">-</strong></div>
+              <div class="campo-readonly-processo ro-tribunal"><span>Tribunal</span><strong id="readonlyTribunal">-</strong></div>
               <div class="campo-readonly-processo"><span>Fase processual</span><strong id="readonlyFase">-</strong></div>
               <div class="campo-readonly-processo" id="readonlyTribAtalhoBox" style="display:none;"><span>Site do tribunal</span><div id="readonlyTribAtalho"></div></div>
             </div>
             <div id="atalhosLigacaoModal"></div>
+            <button type="button" class="btn-trocar-processo-tf" id="btnTrocarProcessoTarefa">Trocar processo</button>
           </div>
         </div>
 
@@ -2328,6 +2400,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <div class="campo-tf">
             <label for="inputDataPrazoTarefa">Data do prazo</label>
             <input type="date" id="inputDataPrazoTarefa">
+            <button type="button" class="btn-atalhos-prazo" id="btnAtalhosPrazo" aria-expanded="false">Atalhos de prazo <span aria-hidden="true">⌄</span></button>
             <div class="atalhos-data-rapida">
               <div class="atalho-data-pill" data-atalho="hoje">Hoje</div>
               <div class="atalho-data-pill" data-atalho="amanha">Amanhã</div>
@@ -2359,7 +2432,7 @@ html.saga-embed #modalTarefa{background:transparent}
             </div>
             <select id="selectColunaTarefa" class="select-nativo-oculto" aria-hidden="true" tabindex="-1"></select>
           </div>
-        <div class="campo-tf">
+        <div class="campo-tf tf-empilha">
           <label>Situação</label>
           <div class="pills-prioridade" id="pillsStatusTarefa">
             <div class="pill-prioridade-opcao pill-status-tarefa selecionada" data-status="pendente">Nova</div>
@@ -2368,7 +2441,7 @@ html.saga-embed #modalTarefa{background:transparent}
           </div>
         </div>
 
-        <div class="campo-tf">
+        <div class="campo-tf tf-empilha">
           <label>Prioridade</label>
           <div class="pills-prioridade">
             <div class="pill-prioridade-opcao" data-prioridade="baixa">Baixa</div>
@@ -2378,13 +2451,13 @@ html.saga-embed #modalTarefa{background:transparent}
           </div>
         </div>
 
-        <div class="campo-tf" id="campoOutrosResponsaveis">
+        <div class="campo-tf tf-empilha" id="campoOutrosResponsaveis">
           <label for="selectAddResponsavelExtra">Outros responsáveis <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(todos editam e concluem)</span></label>
           <div class="extras-resp-chips" id="chipsOutrosResponsaveis"></div>
           <select id="selectAddResponsavelExtra" class="input-select-simples-tf" aria-label="Adicionar outro responsável"></select>
         </div>
 
-        <div class="campo-tf" id="campoCompartilharTarefa">
+        <div class="campo-tf tf-empilha" id="campoCompartilharTarefa">
           <label for="btnCompartilharTarefa">Compartilhar com <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(veem e comentam, não editam)</span></label>
           <div class="chips-compartilhar" id="chipsCompartilharTarefa"></div>
           <div class="compartilhar-tarefa" id="seletorCompartilharTarefa">
@@ -2487,7 +2560,7 @@ html.saga-embed #modalTarefa{background:transparent}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="saga_ui.js?v=288414751684"></script>
+<script src="saga_ui.js?v=497180574810"></script>
 <script src="saga_paginacao.js?v=939784626057"></script>
 <script src="saga_passo.js?v=145466863221"></script>
 <script src="saga_etiquetas.js?v=379602227360"></script>
@@ -2917,6 +2990,12 @@ function htmlPrazoTarefa(tarefa, situacao){
   return '<span class="prazo-info"><span class="situacao-prazo">' + escaparHtml(situacao.texto) + '</span>' + data + '</span>';
 }
 
+// Data do cartão: dd/mm no ano corrente, dd/mm/aa nos outros (e a hora, se houver)
+function dataCurtaTarefa(tarefa){
+  if(!tarefa.dataPrazo) return '';
+  var p = tarefa.dataPrazo.split('-'), txt = p[2] + '/' + p[1] + (p[0] !== String(new Date().getFullYear()) ? '/' + p[0].slice(2) : '');
+  return txt + (tarefa.horaPrazo ? ' ' + tarefa.horaPrazo : '');
+}
 function textoPrazoFormatado(tarefa){
   if(!tarefa.dataPrazo) return 'Sem prazo';
   var txt = formatarDataBr(tarefa.dataPrazo);
@@ -3155,10 +3234,26 @@ document.querySelectorAll('#visaoTarefas [data-visao]').forEach(function(b){
     aplicarFiltrosERenderizar();
   });
 });
-document.getElementById('campoBuscaTextual').addEventListener('input', function(){
-  filtrosAtivos.busca = this.value.trim().toLowerCase();
+// 01/01/2027 (Dr. Victor: "Minhas Tarefas lenta com muitos cartões"): a busca espera a pessoa parar de digitar
+// (250 ms) antes de refazer o quadro. Antes, cada letra refazia os ~1.000 cartões (5 letras = ~10 s no computador lento).
+// Enter refaz na hora; apagar tudo também.
+var buscaTarefasTimer = 0;
+function aplicarBuscaTarefas(campo){
+  clearTimeout(buscaTarefasTimer); buscaTarefasTimer = 0;
+  var v = campo.value.trim().toLowerCase();
+  if(v === filtrosAtivos.busca) return;
+  filtrosAtivos.busca = v;
   paginaAtualLista = 1;
   aplicarFiltrosERenderizar();
+}
+document.getElementById('campoBuscaTextual').addEventListener('input', function(){
+  var campo = this;
+  clearTimeout(buscaTarefasTimer);
+  if(!campo.value.trim()){ aplicarBuscaTarefas(campo); return; }
+  buscaTarefasTimer = setTimeout(function(){ aplicarBuscaTarefas(campo); }, 250);
+});
+document.getElementById('campoBuscaTextual').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') aplicarBuscaTarefas(this);
 });
 
 // T183: "Mais filtros" (Tipo, Status, Prioridade, Tribunal e Fase) abre e fecha com o movimento do sistema
@@ -4211,6 +4306,28 @@ function htmlStatusTarefa(t, podeMexer){
 // Tarefa minha que eu compartilhei com alguém: ganha um azul claro discreto no cartão e na linha
 function euCompartilhei(t){ return (t.criadoPorId === usuarioLogadoId || t.responsavelId === usuarioLogadoId) && (t.compartilhadaCom || []).length > 0; }
 
+// 01/01/2027 (Dr. Victor aprovou: "pode fazer assim"): cada coluna desenha 30 cartões; os próximos 30 entram sozinhos quando
+// a pessoa rola até perto do fim da coluna (ou pelo "Mostrar mais"), sem redesenhar o quadro. O número da coluna continua
+// sendo o total. Quantos cada coluna já mostrou fica lembrado até trocar de tela (o quadro redesenhado não volta a 30).
+var CARTOES_POR_VEZ = 30, cartoesMostrados = {};
+function cartoesEmPartes(lista, tarefas, chave){
+  var i = 0, obs = null, lim = Math.max(CARTOES_POR_VEZ, cartoesMostrados[chave] || 0);
+  function lote(ate){ var f = document.createDocumentFragment(); for(; i < Math.min(ate, tarefas.length); i++) f.appendChild(criarCardTarefaEl(tarefas[i])); return f; }
+  lista.appendChild(lote(lim));
+  if(i >= tarefas.length) return;
+  var mais = document.createElement('button');
+  mais.type = 'button'; mais.className = 'btn-mais-cartoes';
+  function rotulo(){ var r = tarefas.length - i; mais.textContent = 'Mostrar mais ' + Math.min(CARTOES_POR_VEZ, r) + ' de ' + r; }
+  function proximo(){
+    lista.insertBefore(lote(i + CARTOES_POR_VEZ), mais); cartoesMostrados[chave] = i;
+    if(i >= tarefas.length){ if(obs) obs.disconnect(); mais.remove(); return; }
+    rotulo(); if(obs){ obs.unobserve(mais); obs.observe(mais); }
+  }
+  rotulo(); lista.appendChild(mais);
+  mais.addEventListener('click', function(e){ e.stopPropagation(); proximo(); });
+  if('IntersectionObserver' in window){ obs = new IntersectionObserver(function(es){ if(es[es.length-1].isIntersecting) proximo(); }, { rootMargin:'300px 0px' }); obs.observe(mais); }
+}
+
 function criarCardTarefaEl(tarefa){
   var resp = getColaborador(tarefa.responsavelId);
   var situacao = situacaoPrazoTarefa(tarefa);
@@ -4226,59 +4343,45 @@ function criarCardTarefaEl(tarefa){
   card.setAttribute('draggable', tarefa.status === 'concluida' || !podeMexer ? 'false' : 'true');
   card.setAttribute('data-tarefa-id', tarefa.id);
 
-  var badgeTipoHtml = tarefa.tipo === 'pessoal'
-    ? '<div class="badge-tipo-tarefa tipo-pessoal"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5" stroke="currentColor" stroke-width="1.8"/></svg>Pessoal</div>'
-    : '<div class="badge-tipo-tarefa tipo-processo"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>Processo</div>';
-
-  var etiquetaHtml = seloEtiquetaTarefa(tarefa) || (tarefa.corEtiqueta ? '<div class="etiqueta-cor-card" style="background:' + SagaEtiquetas.cor(tarefa.corEtiqueta) + ';"></div>' : '');
-
-  var numeroProcessoHtml = '';
-  var metaProcessoHtml = '';
-  if(tarefa.processoVinculado){
-    numeroProcessoHtml =
-      '<div class="numero-processo-card" title="Processo: ' + escaparHtml(tarefa.processoVinculado.numero) + '">' +
-        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>' +
-        '<span class="num-cnj">' + escaparHtml(tarefa.processoVinculado.numero) + '</span>' +
-        (window.SagaTribunais ? SagaTribunais.selo(tarefa.processoVinculado.numero) + SagaTribunais.icone(tarefa.processoVinculado.numero,{copiar:true}) : '') +
-      '</div>';
-    metaProcessoHtml = '<div class="meta-processo-card icone-processo-tooltip">' +
-      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" stroke="#8b93a8" stroke-width="1.4"/></svg>' +
-      escaparHtml(tarefa.processoVinculado.cliente) + (window.sagaIconeCopiar && tarefa.processoVinculado.cliente ? sagaIconeCopiar(tarefa.processoVinculado.cliente, 'Nome') : '') +
-      '<div class="tooltip-processo">Processo: ' + escaparHtml(tarefa.processoVinculado.numero) + '<br>Tribunal: ' + escaparHtml(tarefa.processoVinculado.tribunal) + '<br>Fase: ' + escaparHtml(rotuloFaseTarefa(tarefa.processoVinculado.fase)) + '</div>' +
-      '</div>';
+  // 01/01/2027 (Dr. Victor aprovou o protótipo "cartões e janelas de Tarefas e Intimações"): cartão mais limpo, com
+  // ~20 peças de tela no lugar de ~50. No alto, numa linha: etiqueta, pedido do Saga IA, prioridade (só alta/urgente) e a
+  // situação do prazo, à direita. Depois o título, o cliente e o NÚMERO DO PROCESSO (sempre à vista, texto de verdade que
+  // o Ctrl+F acha, com copiar) e um selo só do tribunal ("TRF-5 · AL", que abre a consulta). No rodapé: concluir, a
+  // situação (texto discreto que continua trocando a situação), a lista, a data e os responsáveis. Saíram as peças que
+  // ninguém via (o bloco escondido com tipo, De/Para e atalhos, e a dica de passar o mouse): isso está na janela.
+  var etiquetaHtml = seloEtiquetaTarefa(tarefa) || (tarefa.corEtiqueta ? '<span class="etiqueta-cor-card" style="background:' + SagaEtiquetas.cor(tarefa.corEtiqueta) + ';"></span>' : '');
+  var prioridadeHtml = (tarefa.prioridade === 'alta' || tarefa.prioridade === 'urgente') ? '<span class="ct-prio ct-prio-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span>' : '';
+  var seloPedidoHtml = tarefaPedidoClaude(tarefa) ? '<span class="selo-pedido-claude" title="Envie o que o Saga IA pediu na conversa. Ele marca a tarefa como concluída.">Pedido do Saga IA</span>' : '';
+  var prazoHtml = (situacao && tarefa.status !== 'concluida') ? '<span class="situacao-prazo" title="Prazo: ' + escaparHtml(textoPrazoFormatado(tarefa)) + '">' + escaparHtml(situacao.texto) + '</span>' : '';
+  var procHtml = '';
+  var pv = tarefa.processoVinculado;
+  if(pv){
+    var tribHtml = '';
+    if(window.SagaTribunais){
+      var ti = SagaTribunais.tribunal(pv.numero);
+      if(ti) tribHtml = SagaTribunais.icone(pv.numero, { rotulo: ti.sigla + (ti.secao && ti.uf ? ' · ' + ti.uf : ''), classe: 'ct-trib' });
+    }
+    procHtml = '<div class="ct-proc">' +
+      (pv.cliente ? '<div class="ct-cli"><span>' + escaparHtml(pv.cliente) + '</span>' + (window.sagaIconeCopiar ? sagaIconeCopiar(pv.cliente, 'Nome') : '') + '</div>' : '') +
+      (pv.numero ? '<div class="numero-processo-card ct-num" title="Tribunal: ' + escaparHtml(pv.tribunal || '') + ' · Fase: ' + escaparHtml(rotuloFaseTarefa(pv.fase)) + '"><span class="num-cnj">' + escaparHtml(pv.numero) + '</span>' +
+        (window.sagaIconeCopiar ? sagaIconeCopiar(pv.numero, 'Número do processo') : '') + tribHtml + '</div>' : '') +
+    '</div>';
   }
-
-  var barraSubHtml = totalSub > 0
-    ? '<div class="barra-progresso-subtarefas"><div class="barra-progresso-subtarefas-fill" style="width:' + percentualSub + '%;"></div></div>'
-    : '';
-
-  var badgePrazoHtml = tarefa.dataPrazo ? htmlPrazoTarefa(tarefa, situacao) : '';
-
-  // T183 (14/11, Dr. Victor: "muita informação"): à vista só o essencial (etiqueta, título, cliente, subtarefas,
-  // responsável e prazo; desde 14/11 também o NÚMERO DO PROCESSO; prioridade só quando é alta ou urgente); o resto (status, quem passou, compartilhada,
-  // atalhos Ficha/Intimações) fica só na janela (17/11: o cartão não expande ao passar o mouse).
-  var prioridadeHtml = (tarefa.prioridade === 'alta' || tarefa.prioridade === 'urgente') ? '<span class="badge-prioridade-pill prioridade-' + tarefa.prioridade + '">' + escaparHtml(rotuloPrioridadeTarefa(tarefa.prioridade)) + '</span>' : '';
-  var seloPedidoHtml = tarefaPedidoClaude(tarefa) ? '<div class="selo-pedido-claude" title="Envie o que o Saga IA pediu na conversa. Ele marca a tarefa como concluída.">Pedido do Saga IA</div>' : '';
-  var compartilhadaHtml = !podeMexer ? '<div class="selo-compartilhada-card"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>Compartilhada com você</div>' : ((tarefa.compartilhadaCom || []).length ? '<div class="selo-compartilhada-card"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="2"/></svg>Compartilhada com ' + tarefa.compartilhadaCom.length + '</div>' : '');
-  // 14/11 (Dr. Victor: "bater o olho e SEMPRE ver o número do processo"): o número fica À VISTA no cartão, como texto
-  // de verdade (o Ctrl+F do navegador acha), com o botão do tribunal; não vai para o .card-extra.
-  var extraHtml = badgeTipoHtml + htmlDeParaTarefa(tarefa) + compartilhadaHtml + htmlAtalhosLigacao(tarefa.processoVinculado);
+  var totalSubTxt = totalSub > 0 ? '<span class="ct-sub" title="Lista de verificação">lista ' + concluidasSub + '/' + totalSub + '</span>' : '';
+  var compTxt = !podeMexer ? '<span class="ct-comp" title="Compartilhada com você: só quem é dono dela pode concluir">compartilhada</span>'
+    : ((tarefa.compartilhadaCom || []).length ? '<span class="ct-comp" title="Você compartilhou esta tarefa">compartilhada com ' + tarefa.compartilhadaCom.length + '</span>' : '');
+  var dataTxt = tarefa.dataPrazo ? '<span class="ct-data prazo-data-neutra">' + escaparHtml(dataCurtaTarefa(tarefa)) + '</span>' : '';
   card.innerHTML =
-    '<div class="topo-card-tarefa">' +
-      '<div class="topo-card-tarefa-esquerda">' + criarCheckboxConclusaoCard(tarefa) + (etiquetaHtml || '') + seloPedidoHtml + '</div>' +
-      prioridadeHtml +
-    '</div>' +
+    ((etiquetaHtml || seloPedidoHtml || prioridadeHtml || prazoHtml) ? '<div class="ct-sinais">' + etiquetaHtml + seloPedidoHtml + prioridadeHtml + prazoHtml + '</div>' : '') +
     '<div class="titulo-card-tarefa">' + escaparHtml(tarefa.titulo) + '</div>' +
-    htmlStatusTarefa(tarefa, podeMexer) +
     (tarefa.status === 'concluida' ? '<div class="selo-concluida-card">Concluída e arquivada</div>' : '') +
-    metaProcessoHtml +
-    numeroProcessoHtml +
-    barraSubHtml +
-    '<div class="rodape-card-tarefa">' +
-      avataresResponsaveisHtml(tarefa) +
-      '<div class="prazo-rodape-card">' + badgePrazoHtml + '</div>' +
-    '</div>' +
-    '<div class="card-extra"><div><div class="card-extra-dentro">' + extraHtml + '</div></div></div>';
+    procHtml +
+    '<div class="rodape-card-tarefa ct-rodape">' +
+      criarCheckboxConclusaoCard(tarefa) +
+      htmlStatusTarefa(tarefa, podeMexer) +
+      totalSubTxt + compTxt +
+      '<span class="ct-fim">' + dataTxt + avataresResponsaveisHtml(tarefa) + '</span>' +
+    '</div>';
 
   card.addEventListener('click', function(e){ if(e.target.closest('.atalho-lig')) return; abrirModalTarefa(tarefa.id); });
   var btnSt = card.querySelector('.btn-status-tarefa');
@@ -4352,7 +4455,7 @@ function criarArquivoConcluidasColuna(colunaId, tarefasConcluidas){
   lista.className = 'lista-arquivadas-coluna';
   // 02/12 (lentidão): as concluídas só viram cartão com o arquivo da coluna ABERTO (fechado, eram ~40% dos cartões
   // desenhados à toa a cada filtro); abrir o arquivo já redesenha o quadro.
-  if(abrirConcl) tarefasConcluidas.forEach(function(t){ lista.appendChild(criarCardTarefaEl(t)); });
+  if(abrirConcl) cartoesEmPartes(lista, tarefasConcluidas, 'concl:' + colunaId);
   arquivo.appendChild(lista);
 
   return arquivo;
@@ -4478,7 +4581,7 @@ function renderizarKanban(tarefasFiltradas){
       '<div class="btn-add-card-coluna"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Nova tarefa</div>';
 
     var listaCards = colunaEl.querySelector('.lista-cards-coluna');
-    tarefasAtivas.forEach(function(t){ listaCards.appendChild(criarCardTarefaEl(t)); });
+    cartoesEmPartes(listaCards, tarefasAtivas, coluna.id);
     var arquivo = criarArquivoConcluidasColuna(coluna.id, tarefasConcluidas);
     if(arquivo) listaCards.appendChild(arquivo);
 
@@ -5050,6 +5153,8 @@ function resetarFormularioTarefa(){
   document.getElementById('inputHoraPrazoTarefa').disabled = true;
   document.getElementById('inputBuscaProcesso').value = '';
   document.getElementById('processoSelecionadoReadonly').style.display = 'none';
+  document.getElementById('subsecaoProcessoVinculado').classList.remove('com-processo','trocando');
+  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo'); document.querySelector('#modalTarefa .toggle-tipo-tarefa').parentNode.classList.remove('tf-tipo-com-processo');
   document.getElementById('atalhosLigacaoModal').innerHTML = '';
   document.getElementById('subsecaoProcessoVinculado').classList.remove('visivel');
   document.querySelectorAll('.opcao-tipo-tarefa').forEach(function(o){ o.classList.toggle('ativa', o.getAttribute('data-tipo') === 'pessoal'); });
@@ -5318,6 +5423,8 @@ document.querySelectorAll('.opcao-tipo-tarefa').forEach(function(opcao){
     if(tipo === 'pessoal'){
       estadoModalTarefa.processoVinculado = null;
       document.getElementById('processoSelecionadoReadonly').style.display = 'none';
+      document.getElementById('subsecaoProcessoVinculado').classList.remove('com-processo','trocando');
+      document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo'); document.querySelector('#modalTarefa .toggle-tipo-tarefa').parentNode.classList.remove('tf-tipo-com-processo');
       document.getElementById('inputBuscaProcesso').value = '';
       document.getElementById('atalhosLigacaoModal').innerHTML = '';
     }
@@ -5342,9 +5449,23 @@ function selecionarProcessoNoModal(processo){
   if(boxTrib){ document.getElementById('readonlyTribAtalho').innerHTML = atalhoTrib; boxTrib.style.display = atalhoTrib ? '' : 'none'; }
   document.getElementById('processoSelecionadoReadonly').style.display = 'flex';
   document.getElementById('atalhosLigacaoModal').innerHTML = htmlAtalhosLigacao(processo, {tarefas:true});
+  // 01/01/2027 (protótipo aprovado): com o processo escolhido, a janela mostra só a linha compacta do processo;
+  // "Trocar processo" traz a busca de volta
+  var numRO = document.getElementById('readonlyNumero');
+  if(numRO) numRO.innerHTML = '<span class="num-cnj">' + escaparHtml(processo.numero || '') + '</span>' + (window.sagaIconeCopiar && processo.numero ? sagaIconeCopiar(processo.numero, 'Número do processo') : '');
+  var sub = document.getElementById('subsecaoProcessoVinculado'); sub.classList.add('com-processo'); sub.classList.remove('trocando');
+  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.add('com-processo'); document.querySelector('#modalTarefa .toggle-tipo-tarefa').parentNode.classList.add('tf-tipo-com-processo');
   document.getElementById('resultadoAutocompleteProcesso').classList.remove('visivel');
 }
 
+document.getElementById('btnAtalhosPrazo').addEventListener('click', function(){
+  var box = this.closest('.tf-prazo'), ab = !box.classList.contains('atalhos-abertos');
+  box.classList.toggle('atalhos-abertos', ab); this.setAttribute('aria-expanded', ab ? 'true' : 'false');
+});
+document.getElementById('btnTrocarProcessoTarefa').addEventListener('click', function(){
+  var sub = document.getElementById('subsecaoProcessoVinculado'); sub.classList.add('trocando');
+  var inp = document.getElementById('inputBuscaProcesso'); inp.focus(); inp.select();
+});
 var _timerBuscaProcesso = null;
 document.getElementById('inputBuscaProcesso').addEventListener('input', function(){
   var termo = this.value.trim();
