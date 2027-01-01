@@ -353,6 +353,26 @@
   '.si-mover:hover{color:var(--gold);border-color:var(--border)}'+
   '.si-menu .tit{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:6px 10px 3px}'+
   '.si-menu button.atual{color:var(--gold);font-weight:700}'+
+  // 01/01/2027 (protótipo aprovado): janela da intimação mais limpa
+  '.si-jan{display:flex;flex-direction:column;max-height:100%}.si-jan .si-mb{overflow-y:auto;min-height:0;overscroll-behavior:contain}.si-jan .si-mh,.si-jan .si-mf{flex-shrink:0}'+
+  '.si-jan .si-mh{align-items:flex-start;flex-wrap:wrap}.si-mh-txt{min-width:0;flex:1 1 320px}.si-mh-acoes{display:flex;align-items:center;gap:4px;flex-wrap:wrap}'+
+  '.si-jan .si-mh h2{font-size:21px;overflow-wrap:anywhere}'+
+  '.si-jan .si-mh{position:relative;padding-right:60px}.si-jan .si-mh .si-x{position:absolute;top:14px;right:18px}'+
+  '.si-jan-esq>#siProcesso:not(:empty){margin-bottom:6px}.si-jan-esq>.si-sec:first-of-type{margin-top:8px}'+
+  '.si-quefazer{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 6%,transparent);border:1px solid color-mix(in srgb,var(--gold) 16%,transparent)}'+
+  '.si-quefazer #siLuisaBox .si-agente{margin:0 0 8px}.si-quefazer #siTriagem:not(:empty){margin-top:8px}'+
+  '.si-detalhes{margin-top:12px}'+
+  '.si-det{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;column-gap:10px;margin:0;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent)}'+
+  '.si-det>label{margin:0!important}.si-det-v{min-width:0}.si-det-et{display:flex;align-items:center;gap:6px}.si-det-et>#siEtiquetaCampo{flex:1;min-width:0}'+
+  '#siCor{flex:0 0 auto;width:28px;height:28px;padding:2px;border-radius:999px;cursor:pointer}'+
+  '.si-grava{margin:8px 0 0;font-size:11px}.si-grava.erro{color:var(--danger)}'+
+  '.si-dados-box{margin-top:12px}.si-dados-box>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.si-dados-box>summary::-webkit-details-marker{display:none}.si-dados-box>summary::after{content:"⌄";font-size:13px}.si-dados-box[open]>summary::after{transform:rotate(180deg)}'+
+  'body.si-so-leitura #siCor{pointer-events:none;opacity:.6}'+
+  '.si-jan .si-proc-box.ok{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 12px}.si-jan .si-proc-box.ok>div{margin:0!important}.si-jan .si-proc-box.ok>.si-acoes{margin-left:auto!important}'+
+  '.si-jan #siAgente>h5{cursor:pointer;display:flex;align-items:center;gap:6px;margin:0}.si-jan #siAgente>h5::after{content:"⌄";margin-left:auto;font-size:13px;transition:transform .25s cubic-bezier(.22,.78,.25,1)}.si-jan #siAgente.aberto>h5::after{transform:rotate(180deg)}'+
+  '.si-jan #siAgente:not(.aberto)>:not(h5):not(.si-ag-aviso){display:none}.si-jan #siAgente.aberto>h5{margin-bottom:6px}'+
+  '.si-porque>summary{cursor:pointer;font-size:11.5px;color:var(--muted);list-style:none;margin:2px 0}.si-porque>summary::-webkit-details-marker{display:none}.si-porque>summary::after{content:" ⌄"}.si-porque[open]>summary{color:var(--text)}'+
+  '#siJanela .saga-editor{display:flex;flex-direction:column}#siJanela .saga-editor .saga-editor-barra{order:2}#siJanela .saga-editor:not(:focus-within) .saga-editor-barra{display:none}'+
   // 01/01/2027 (protótipo aprovado): cartão mais limpo (selo do tribunal, prazo à direita, rodapé com o menu "⋯")
   '.si-card .si-topo{gap:6px;font-size:10.5px;font-weight:600}.si-card .si-topo .data{font-weight:500}'+
   '.si-card .si-topo .si-prazo{margin-left:auto}'+
@@ -1095,7 +1115,7 @@
         return nome?{id:e&&e.id,nome:nome,cor:document.getElementById('siCor').value}:null;
       },
       podeEditar:function(){return S.pode.editar;},
-      escolher:function(e){definirEtiqueta(e?e.nome:'',e?e.cor:null);},
+      escolher:function(e){definirEtiqueta(e?e.nome:'',e?e.cor:null);if(S.gravarEtiqueta)S.gravarEtiqueta();},
       alterou:function(anterior,p){
         if(anterior&&document.getElementById('siEtiqueta').value===anterior.nome)definirEtiqueta(p.p_nome,p.p_cor);
       }
@@ -1119,32 +1139,36 @@
     if(document.getElementById('siJanela'))return;
     var w=document.createElement('div');
     w.innerHTML=
-    '<div class="si-ov" id="siJanela"><div class="si-modal">'+
-      '<div class="si-mh"><div><h2 id="siTitulo">Intimação</h2><p id="siSub"></p></div><button class="si-x" type="button" data-fechar>✕</button></div>'+
+    // 01/01/2027 (Dr. Victor aprovou o protótipo): janela mais limpa. No alto o título com o número, o tribunal, o
+    // documento e copiar. À esquerda: o processo no SAGA numa linha, o texto da intimação e os comentários. À direita:
+    // "O que fazer" (classificação da triagem + prazo sugerido + criar tarefa / dar vista) e os detalhes, que GRAVAM NA
+    // HORA (situação, prazo, etiqueta com a cor ao lado). Embaixo, Fechar e Concluir intimação. Os ids não mudaram.
+    '<div class="si-ov" id="siJanela"><div class="si-modal si-jan">'+
+      '<div class="si-mh"><div class="si-mh-txt"><h2 id="siTitulo">Intimação</h2><p id="siSub"></p></div>'+
+        '<div class="si-mh-acoes"><button class="si-btn" type="button" id="siTribunal">Abrir processo no tribunal</button><a class="si-btn" id="siDoc" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Documento ↗</a><button class="si-btn" type="button" id="siCopiarNum">Copiar número</button><button class="si-x" type="button" data-fechar aria-label="Fechar a intimação">✕</button></div></div>'+
       '<div class="si-mb"><div class="si-grid">'+
-        '<div>'+
-          '<div class="si-acoes" style="margin-bottom:10px"><button class="si-btn" type="button" id="siTribunal">Abrir processo no tribunal</button><a class="si-btn" id="siDoc" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Abrir documento</a><button class="si-btn" type="button" id="siCopiarNum">Copiar número</button></div>'+
+        '<div class="si-jan-esq">'+
+          '<div id="siProcesso"></div>'+
+          '<div class="si-sec">Texto da intimação</div>'+
           '<div class="si-texto" id="siTexto"></div>'+
           '<div class="si-sec">Comentários e histórico</div>'+
           '<div class="si-hist" id="siHist"></div>'+
           '<div class="si-campo"><textarea id="siComent" placeholder="Escreva um comentário... use @ para marcar um colega"></textarea></div>'+
           '<div class="si-acoes" style="align-items:center"><button class="si-btn pri" type="button" id="siComentar">Comentar</button><span class="si-sub" style="margin:0">e marcar como</span><select id="siMoverCom" style="height:34px;padding:0 9px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2,var(--panel));color:var(--text);font:inherit;font-size:11.5px"></select></div>'+
         '</div>'+
-        '<div>'+
-          '<div class="si-sec" style="margin-top:0">Triagem</div><div id="siTriagem"></div>'+
-          '<div class="si-acoes" style="margin:12px 0 14px;justify-content:flex-end"><button class="si-btn sm" type="button" id="siConcluir">Concluir</button></div>'+
-          '<div id="siSugPrazo"></div>'+
-          '<div class="si-g2"><div class="si-campo"><label for="siColuna">Situação</label><select id="siColuna"></select></div>'+
-          '<div class="si-campo"><label for="siPrazo">Prazo</label><input id="siPrazo" type="date"></div></div>'+
-          '<div class="si-g2 si-etiqueta-linha"><div class="si-campo"><label>Etiqueta (o que fazer)</label><input id="siEtiqueta" type="hidden"><div id="siEtiquetaCampo"></div></div>'+
-          '<div class="si-campo"><label for="siCor">Cor da etiqueta</label><input id="siCor" type="color" style="padding:3px">'+
-          '<div class="si-sub">A cor aparece no selo da etiqueta no cartão.</div></div></div>'+
-          '<div class="si-acoes"><button class="si-btn" type="button" id="siSalvarPrazo">Salvar prazo e etiqueta</button></div>'+
-          '<div id="siLuisaBox"></div>'+
-          '<div class="si-sec">Processo no SAGA</div><div id="siProcesso"></div>'+
-          '<div class="si-sec">Dados</div><div class="si-dados" id="siDados"></div>'+
+        '<div class="si-jan-dir">'+
+          '<div class="si-quefazer"><div class="si-sec" style="margin-top:0">O que fazer</div><div id="siLuisaBox"></div><div id="siSugPrazo"></div><div id="siTriagem"></div></div>'+
+          '<div class="si-detalhes">'+
+            '<div class="si-campo si-det"><label for="siColuna">Situação</label><select id="siColuna"></select></div>'+
+            '<div class="si-campo si-det"><label for="siPrazo">Prazo</label><div class="si-det-v"><input id="siPrazo" type="date"></div></div>'+
+            '<div class="si-campo si-det si-etiqueta-linha"><label>Etiqueta</label><div class="si-det-v si-det-et"><input id="siEtiqueta" type="hidden"><div id="siEtiquetaCampo"></div><input id="siCor" type="color" title="Cor da etiqueta (aparece no selo do cartão)" aria-label="Cor da etiqueta"></div></div>'+
+            '<div class="si-sub si-grava" id="siGrava" role="status" aria-live="polite">Cada escolha grava na hora.</div>'+
+            '<button class="si-btn" type="button" id="siSalvarPrazo" hidden>Salvar prazo e etiqueta</button>'+
+          '</div>'+
+          '<details class="si-dados-box"><summary class="si-sec">Dados da publicação</summary><div class="si-dados" id="siDados"></div></details>'+
         '</div>'+
       '</div></div>'+
+      '<div class="si-mf"><button class="si-btn" type="button" data-fechar>Fechar</button><button class="si-btn pri" type="button" id="siConcluir">Concluir intimação</button></div>'+
     '</div></div>'+
     '<div class="si-ov" id="siOabs"><div class="si-modal peq">'+
       '<div class="si-mh"><div><h2>OABs monitoradas</h2><p>Cada OAB fica ligada a um advogado. Para as OABs suplementares, inclua o mesmo advogado de novo com o número e a UF da suplementar. Advogado parceiro sem acesso ao SAGA: escolha "Outro advogado" e escreva o nome.</p></div><button class="si-x" type="button" data-fechar>✕</button></div>'+
@@ -1187,6 +1211,28 @@
       var ok=await atualizar(i.id,{prazo:document.getElementById('siPrazo').value||null,etiqueta:et||null,etiqueta_cor:et?document.getElementById('siCor').value:null});
       if(ok)toast('Prazo e etiqueta salvos'+(i.processo_id?'; aparecem também na ficha do cliente.':'.'),'sucesso');
     });
+    // 01/01/2027 (protótipo aprovado): prazo, etiqueta e cor GRAVAM NA HORA (sem "Salvar prazo e etiqueta"); o aviso
+    // fica na própria janela (#siGrava): "Gravado." ou o motivo da recusa em vermelho, e o valor volta ao de antes
+    function gravarNaHora(campos,rotulo){
+      var i=aberta();if(!i||!S.pode.editar)return;
+      var muda=Object.keys(campos).some(function(k){return (i[k]||null)!==(campos[k]||null);});if(!muda)return;
+      var gv=document.getElementById('siGrava');if(gv){gv.classList.remove('erro');gv.textContent='Gravando '+rotulo+'…';}
+      atualizar(i.id,campos).then(function(ok){
+        if(S.aberta!==i.id||!gv)return;
+        if(ok){var fem=/^a /.test(rotulo),nm=rotulo.replace(/^(o|a) /,'');gv.textContent=nm.charAt(0).toUpperCase()+nm.slice(1)+' gravad'+(fem?'a':'o')+(i.processo_id?'; aparece também na ficha do cliente.':'.');}
+        else{gv.classList.add('erro');gv.textContent='Não foi possível gravar '+rotulo+': o banco recusou (o motivo está no aviso). O valor voltou ao de antes.';
+          document.getElementById('siPrazo').value=i.prazo||'';definirEtiqueta(i.etiqueta||'',i.etiqueta_cor||(i.etiqueta?corEtiqueta(i.etiqueta):'#e5484d'));}
+      });
+    }
+    document.getElementById('siProcesso').addEventListener('click',function(ev){var h=ev.target.closest('#siAgente>h5');if(!h)return;var b=h.parentNode,ab=!b.classList.contains('aberto');b.classList.toggle('aberto',ab);h.setAttribute('aria-expanded',String(ab));});
+    var _tPrazo=null;
+    document.getElementById('siPrazo').addEventListener('change',function(){
+      clearTimeout(_tPrazo);var v=this.value||null;_tPrazo=setTimeout(function(){gravarNaHora({prazo:v},'o prazo');},350);
+    });
+    document.getElementById('siCor').addEventListener('change',function(){
+      var et=document.getElementById('siEtiqueta').value.trim();if(et)gravarNaHora({etiqueta_cor:this.value},'a cor da etiqueta');
+    });
+    S.gravarEtiqueta=function(){var et=document.getElementById('siEtiqueta').value.trim();gravarNaHora({etiqueta:et||null,etiqueta_cor:et?document.getElementById('siCor').value:null},'a etiqueta');};
     document.getElementById('siComentar').addEventListener('click',async function(){
       var i=aberta(),t=document.getElementById('siComent');if(!i||!t.value.trim()||this.disabled)return;
       var texto=t.value,ids=SagaMencoes.marcados(t),mv=document.getElementById('siMoverCom').value,button=this;
@@ -1232,14 +1278,14 @@
     S.sugestao=Object.assign({id:i.id},g);mostrarSugProv(i);
     w.innerHTML='<div class="si-sug-prazo" role="status"><div class="si-sug-tit">Prazo sugerido pelo SAGA</div>'+
       '<div class="si-sug-data">Vence '+esc(SagaPrazos.dataBR(g.vencimento))+' · '+g.dias+(g.dias===1?' dia útil':' dias úteis')+'</div>'+
-      '<div class="si-sub" style="margin:0">Motivo: '+esc(g.motivo)+'. '+(i.data_disponibilizacao?'Disponibilizada em '+dataBR(i.data_disponibilizacao)+', publicada em ':'Data de disponibilização não informada. Publicada em ')+esc(SagaPrazos.dataBR(g.publicacao))+'; contagem sem sábados, domingos, feriados do escritório e recesso (20/12 a 20/01). Confira feriados e suspensões do tribunal.</div>'+
+      '<details class="si-porque"><summary>Por que esta data?</summary><div class="si-sub" style="margin:0">Motivo: '+esc(g.motivo)+'. '+(i.data_disponibilizacao?'Disponibilizada em '+dataBR(i.data_disponibilizacao)+', publicada em ':'Data de disponibilização não informada. Publicada em ')+esc(SagaPrazos.dataBR(g.publicacao))+'; contagem sem sábados, domingos, feriados do escritório e recesso (20/12 a 20/01). Confira feriados e suspensões do tribunal.</div></details>'+
       (S.pode.editar?'<div class="si-acoes"><button class="si-btn pri sm" type="button" data-sug="ok">Confirmar prazo</button><button class="si-btn sm" type="button" data-sug="mudar">Ajustar prazo</button></div>':'')+'</div>';
     if(window.sagaRecolher){w.firstElementChild.hidden=true;window.sagaRecolher(w.firstElementChild,false);}
     w.onclick=async function(e){
       var b=e.target.closest('[data-sug]');if(!b||b.disabled)return;
       var at=aberta();if(!at||!S.sugestao||S.sugestao.id!==at.id)return;
       var campo=document.getElementById('siPrazo');
-      if(b.dataset.sug==='mudar'){campo.value=S.sugestao.vencimento;campo.dispatchEvent(new Event('change',{bubbles:true}));fechar();campo.focus();toast('Ajuste a data (ou use os atalhos) e clique em "Salvar prazo e etiqueta".');return;}
+      if(b.dataset.sug==='mudar'){campo.value=S.sugestao.vencimento;campo.dispatchEvent(new Event('change',{bubbles:true}));fechar();campo.focus();toast('Ajuste a data (ou use os atalhos): ela grava sozinha.');return;}
       b.disabled=true;
       var ok=await atualizar(at.id,{prazo:S.sugestao.vencimento});
       if(ok){campo.value=S.sugestao.vencimento;campo.dispatchEvent(new Event('change',{bubbles:true}));fechar();toast('Prazo confirmado: '+SagaPrazos.dataBR(at.prazo)+'.','sucesso');carregarHistorico(at.id);}
@@ -1295,8 +1341,9 @@
     // 04/12: o botão não fica mais apagado sem explicação: sem link, o clique diz o motivo e onde cadastrar
     bt.disabled=false;bt.classList.toggle('si-sem-link',!l.length);bt.textContent=l.length>1?'Abrir processo no tribunal ▾':'Abrir processo no tribunal';
     bt.title=j.sigla==='—'?siglaExibida(j.sigla):(l.length?'Copia o número e abre a consulta do '+j.sigla:'Link do '+j.sigla+' ainda não cadastrado ('+(S.pode.gerenciar?'cadastre em "Links dos tribunais"':'peça ao administrador')+')');
-    document.getElementById('siConcluir').textContent=i.concluida?'Reabrir':'Concluir';
-    document.getElementById('siConcluir').className='si-btn sm';
+    document.getElementById('siConcluir').textContent=i.concluida?'Reabrir a intimação':'Concluir intimação';
+    document.getElementById('siConcluir').className='si-btn pri';
+    S.gravaEt=null;var gv=document.getElementById('siGrava');if(gv){gv.textContent='Cada escolha grava na hora.';gv.classList.remove('erro');}
     document.getElementById('siMoverCom').innerHTML='<option value="">mesma situação</option>'+opcoesSituacao(situacaoDe(i).chave,true);
     document.getElementById('siColuna').innerHTML=opcoesSituacao(situacaoDe(i).chave);
     document.getElementById('siColuna').disabled=!S.pode.editar;
@@ -1600,7 +1647,7 @@
     if(i.processo_id){
       var pts=(S.partes||{})[i.processo_id]||[];
       var quem=pts.length>1?pts.map(function(x){return '<a class="si-cli" style="display:block;color:inherit" href="ficha_cliente_padrao_metalico_FINAL.html?pessoa_id='+esc(x.pessoa_id)+'&processo_id='+esc(i.processo_id)+'">'+esc(x.nome==='—'?'Nome não informado':x.nome)+(x.principal?' <small>(titular)</small>':'')+'</a>';}).join(''):'<span class="si-cli">'+esc(p&&p.pessoa?p.pessoa.nome_completo:'Cliente')+'</span>';
-      w.innerHTML='<div class="si-proc-box ok"><b>✓ Processo já cadastrado no SAGA'+(pts.length>1?' · '+pts.length+' clientes':'')+'</b><div style="margin-top:4px">'+quem+'</div>'+
+      w.innerHTML='<div class="si-proc-box ok"><b title="Processo já cadastrado no SAGA">✓ No SAGA'+(pts.length>1?' · '+pts.length+' clientes':'')+'</b><div style="margin-top:4px">'+quem+'</div>'+
         '<div class="si-acoes" style="margin-top:8px"><a class="si-btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+esc(i.processo_id)+'">Abrir ficha do cliente</a>'+
         (S.pode.verTarefas?'<a class="si-btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="minhas_tarefas.html?processo='+esc(i.processo_id)+'" title="Ver as tarefas deste processo (Ctrl+clique abre em outra aba)">Tarefas do processo</a>':'')+
         (podePedirAgente()?'<button class="si-btn sm" type="button" id="siPedirAgente">Pedir ao agente</button>':'')+'</div></div>'+

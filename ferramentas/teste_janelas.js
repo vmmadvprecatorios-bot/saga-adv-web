@@ -58,7 +58,7 @@ async function caso(nav, base, t, v) {
     }
     if (t.id === 'tarefa') {
       const h = '#inputHoraPrazoTarefa', val = () => p.evaluate(h => { const e = document.querySelector(h); return [e.value, Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').get.call(e), e.classList.contains('saga-data-invalida')]; }, h);
-      ok(await p.isDisabled(h), nome + 'sem data, a hora fica desligada'); await p.locator('.atalho-data-pill[data-atalho="amanha"]').click(); await p.waitForTimeout(200);
+      ok(await p.isDisabled(h), nome + 'sem data, a hora fica desligada'); if (await p.isVisible('#btnAtalhosPrazo')) await p.locator('#btnAtalhosPrazo').click(); /* 01/01/2027: atalhos de prazo num botão */ await p.locator('.atalho-data-pill[data-atalho="amanha"]').click(); await p.waitForTimeout(200);
       ok(await p.isEnabled(h), nome + 'com data, a hora liga');
       const digitar = async (x, sair) => { await p.evaluate(h => { document.querySelector(h).value = ''; }, h); await p.focus(h); await p.keyboard.type(x); if (sair) await p.evaluate(h => document.querySelector(h).blur(), h); return val(); };
       let x = await digitar('1430'); ok(x[0] === '14:30' && x[1] === '14:30', nome + 'hora 1430 vira 14:30', x);

@@ -1928,6 +1928,51 @@ html.saga-sem-movimento .tf-mais-seta{transition:none}
   .card-tarefa .saga-trib-uf,.card-tarefa .selo-pedido-claude,.card-tarefa .badge-prioridade-pill{font-size:10.5px}
   .badge-resumo-atrasadas{font-size:11px}
 }
+  /* 01/01/2027 (Dr. Victor aprovou o protótipo): JANELA DA TAREFA MAIS LIMPA. O título grande no alto, o processo numa
+     linha (Trocar processo traz a busca), detalhes em linhas compactas (rótulo e valor lado a lado), atalhos de prazo
+     num botão, barra de formatação da descrição só com o campo em uso (embaixo do texto, para ele não pular). */
+  #modalTarefa .modal-tf-sub{ display:none; }
+  #modalTarefa #tituloModalTarefa{ font-family:inherit; font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  #modalTarefa label[for="inputTituloTarefa"]{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #modalTarefa #inputTituloTarefa{ font-family:'Cormorant Garamond',Georgia,serif; font-size:25px; font-weight:600; line-height:1.2; height:auto; padding:2px 0 4px; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; box-shadow:none; }
+  #modalTarefa #inputTituloTarefa:hover{ border-bottom-color:var(--border-soft); }
+  #modalTarefa #inputTituloTarefa:focus{ border-bottom-color:var(--gold); outline:none; }
+  #modalTarefa #avisoOrigemIntimacao{ padding:0; border:0; background:none; font-size:12px; color:var(--muted); margin:0 0 8px; }
+  #modalTarefa .toggle-tipo-tarefa.com-processo{ display:none; }
+  #modalTarefa .campo-tf:has(> .toggle-tipo-tarefa.com-processo) > label{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyTribunal{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo:has(#readonlyTribunal){ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyTribAtalho .saga-copiar{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero,#modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero .num-cnj{ font-size:13px; font-weight:700; }
+  #modalTarefa #tfMaisDir .campo-tf:not(:has(#selectColunaTarefa)){ grid-template-columns:1fr; row-gap:6px; }
+  #modalTarefa #tfMaisDir .campo-tf:not(:has(#selectColunaTarefa)) > *{ grid-column:1; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo:not(.trocando) > .campo-tf{ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado{ }
+  #modalTarefa .btn-trocar-processo-tf{ display:none; border:0; background:none; padding:4px 0; font:inherit; font-size:12px; color:var(--muted); cursor:pointer; }
+  #modalTarefa .btn-trocar-processo-tf:hover{ color:var(--text); }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo:not(.trocando) .btn-trocar-processo-tf{ display:inline-block; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb,var(--gold) 7%,transparent); border:1px solid color-mix(in srgb,var(--gold) 16%,transparent); }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .processo-selecionado-readonly{ display:flex !important; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:0; padding:0; border:0; background:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo{ display:flex; align-items:center; gap:5px; min-width:0; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo > span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo strong{ font-size:12.5px; display:flex; align-items:center; gap:4px; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero .num-cnj{ font-variant-numeric:lining-nums tabular-nums; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo #atalhosLigacaoModal{ margin:0; }
+  #modalTarefa #subsecaoProcessoVinculado:not(.com-processo) #readonlyNumeroBox{ display:none; }
+  #modalTarefa .saga-editor{ display:flex; flex-direction:column; }
+  #modalTarefa .saga-editor .saga-editor-barra{ order:2; }
+  #modalTarefa .saga-editor:not(:focus-within) .saga-editor-barra{ display:none; }
+  #modalTarefa .tf-lateral .campo-tf{ display:grid; grid-template-columns:108px minmax(0,1fr); align-items:center; column-gap:10px; margin-bottom:0; padding:7px 0; border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent); }
+  #modalTarefa .tf-lateral .campo-tf > label{ grid-column:1; margin:0; font-size:10.5px; letter-spacing:.3px; color:var(--muted); }
+  #modalTarefa .tf-lateral .campo-tf > :not(label){ grid-column:2; min-width:0; }
+  #modalTarefa .tf-lateral .campo-tf:has(.pills-prioridade){ grid-template-columns:1fr; row-gap:6px; }
+  #modalTarefa .tf-lateral .campo-tf:has(.pills-prioridade) > *{ grid-column:1; }
+  #modalTarefa .tf-prazo .atalhos-data-rapida,#modalTarefa .tf-prazo .sp-prazos{ display:none; }
+  #modalTarefa .tf-prazo.atalhos-abertos .atalhos-data-rapida,#modalTarefa .tf-prazo.atalhos-abertos .sp-prazos{ display:flex; }
+  #modalTarefa .btn-atalhos-prazo{ justify-self:start; border:0; background:none; padding:4px 0 0; font:inherit; font-size:11.5px; color:var(--muted); cursor:pointer; }
+  #modalTarefa .btn-atalhos-prazo:hover{ color:var(--text); }
+  #modalTarefa .tf-prazo.atalhos-abertos .btn-atalhos-prazo span{ display:inline-block; transform:rotate(180deg); }
+
   /* 01/01/2027 (Dr. Victor aprovou o protótipo): CARTÃO MAIS LIMPO. Uma linha de sinais no alto, título, cliente e
      número do processo com um selo só do tribunal, e o rodapé com concluir, situação, lista, data e responsáveis. */
   .card-tarefa{ padding:12px 12px 10px; display:flex; flex-direction:column; gap:7px; }
@@ -2291,12 +2336,14 @@ html.saga-embed #modalTarefa{background:transparent}
               <div class="resultado-autocomplete" id="resultadoAutocompleteProcesso"></div>
             </div>
             <div class="processo-selecionado-readonly" id="processoSelecionadoReadonly" style="display:none;">
+              <div class="campo-readonly-processo" id="readonlyNumeroBox"><span>Número</span><strong id="readonlyNumero">-</strong></div>
               <div class="campo-readonly-processo"><span>Cliente</span><strong id="readonlyCliente">-</strong></div>
               <div class="campo-readonly-processo"><span>Tribunal</span><strong id="readonlyTribunal">-</strong></div>
               <div class="campo-readonly-processo"><span>Fase processual</span><strong id="readonlyFase">-</strong></div>
               <div class="campo-readonly-processo" id="readonlyTribAtalhoBox" style="display:none;"><span>Site do tribunal</span><div id="readonlyTribAtalho"></div></div>
             </div>
             <div id="atalhosLigacaoModal"></div>
+            <button type="button" class="btn-trocar-processo-tf" id="btnTrocarProcessoTarefa">Trocar processo</button>
           </div>
         </div>
 
@@ -2355,6 +2402,7 @@ html.saga-embed #modalTarefa{background:transparent}
           <div class="campo-tf">
             <label for="inputDataPrazoTarefa">Data do prazo</label>
             <input type="date" id="inputDataPrazoTarefa">
+            <button type="button" class="btn-atalhos-prazo" id="btnAtalhosPrazo" aria-expanded="false">Atalhos de prazo <span aria-hidden="true">⌄</span></button>
             <div class="atalhos-data-rapida">
               <div class="atalho-data-pill" data-atalho="hoje">Hoje</div>
               <div class="atalho-data-pill" data-atalho="amanha">Amanhã</div>
@@ -5107,6 +5155,8 @@ function resetarFormularioTarefa(){
   document.getElementById('inputHoraPrazoTarefa').disabled = true;
   document.getElementById('inputBuscaProcesso').value = '';
   document.getElementById('processoSelecionadoReadonly').style.display = 'none';
+  document.getElementById('subsecaoProcessoVinculado').classList.remove('com-processo','trocando');
+  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo');
   document.getElementById('atalhosLigacaoModal').innerHTML = '';
   document.getElementById('subsecaoProcessoVinculado').classList.remove('visivel');
   document.querySelectorAll('.opcao-tipo-tarefa').forEach(function(o){ o.classList.toggle('ativa', o.getAttribute('data-tipo') === 'pessoal'); });
@@ -5375,6 +5425,8 @@ document.querySelectorAll('.opcao-tipo-tarefa').forEach(function(opcao){
     if(tipo === 'pessoal'){
       estadoModalTarefa.processoVinculado = null;
       document.getElementById('processoSelecionadoReadonly').style.display = 'none';
+      document.getElementById('subsecaoProcessoVinculado').classList.remove('com-processo','trocando');
+      document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo');
       document.getElementById('inputBuscaProcesso').value = '';
       document.getElementById('atalhosLigacaoModal').innerHTML = '';
     }
@@ -5399,9 +5451,23 @@ function selecionarProcessoNoModal(processo){
   if(boxTrib){ document.getElementById('readonlyTribAtalho').innerHTML = atalhoTrib; boxTrib.style.display = atalhoTrib ? '' : 'none'; }
   document.getElementById('processoSelecionadoReadonly').style.display = 'flex';
   document.getElementById('atalhosLigacaoModal').innerHTML = htmlAtalhosLigacao(processo, {tarefas:true});
+  // 01/01/2027 (protótipo aprovado): com o processo escolhido, a janela mostra só a linha compacta do processo;
+  // "Trocar processo" traz a busca de volta
+  var numRO = document.getElementById('readonlyNumero');
+  if(numRO) numRO.innerHTML = '<span class="num-cnj">' + escaparHtml(processo.numero || '') + '</span>' + (window.sagaIconeCopiar && processo.numero ? sagaIconeCopiar(processo.numero, 'Número do processo') : '');
+  var sub = document.getElementById('subsecaoProcessoVinculado'); sub.classList.add('com-processo'); sub.classList.remove('trocando');
+  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.add('com-processo');
   document.getElementById('resultadoAutocompleteProcesso').classList.remove('visivel');
 }
 
+document.getElementById('btnAtalhosPrazo').addEventListener('click', function(){
+  var box = this.closest('.tf-prazo'), ab = !box.classList.contains('atalhos-abertos');
+  box.classList.toggle('atalhos-abertos', ab); this.setAttribute('aria-expanded', ab ? 'true' : 'false');
+});
+document.getElementById('btnTrocarProcessoTarefa').addEventListener('click', function(){
+  var sub = document.getElementById('subsecaoProcessoVinculado'); sub.classList.add('trocando');
+  var inp = document.getElementById('inputBuscaProcesso'); inp.focus(); inp.select();
+});
 var _timerBuscaProcesso = null;
 document.getElementById('inputBuscaProcesso').addEventListener('input', function(){
   var termo = this.value.trim();
