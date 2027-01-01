@@ -12,6 +12,11 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2027-01-01',versao:'202701011918',itens:[
+  'Minhas Tarefas e Intimações bem mais rápidas com muitos cartões: cada coluna mostra 30 cartões e traz os próximos sozinha quando você rola (ou em Mostrar mais). A busca de Minhas Tarefas filtra um instante depois da última letra.',
+  'Cartões novos, mais limpos: na tarefa, a etiqueta, a prioridade e o prazo ficam numa linha no alto, e o número do processo tem o botão de copiar e um selo só do tribunal (ex.: TRF-5 · AL). Na intimação, o tribunal com o estado e o prazo ficam no alto, e Ficha, Tarefas do processo e Abrir no tribunal estão no botão ⋯ do rodapé.',
+  'Janela da tarefa: o processo aparece numa linha só (Trocar processo traz a busca de volta) e os atalhos de prazo ficam no botão Atalhos de prazo.',
+  'Janela da intimação: à direita, o quadro O que fazer junta a classificação da triagem, o prazo sugerido (com Por que esta data?) e Criar tarefa ou Vista. Situação, prazo e etiqueta gravam na hora, sem o botão Salvar prazo e etiqueta; se o banco recusar, o aviso aparece na própria janela.',
+  'Os números do menu e do sino e o Financeiro abrem mais rápido, com menos pedidos ao banco.',
   'Preferências > Cor do tema: ao tocar numa cor, aparece na hora, presa embaixo da tela, a barra "Prévia: a cor ainda não foi salva" com Cancelar e Salvar cor do tema. Antes esses botões ficavam lá no fim da lista de cores.',
   'Agenda nova: clicar num dia abre o painel ao lado com a linha do tempo do dia (prazos em cima, compromissos pela hora, a linha do agora e as horas livres). Clicar num compromisso mostra os detalhes no mesmo painel, com Voltar, Concluir e Editar, sem abrir janela por cima. Por enquanto só o administrador vê.',
   'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
