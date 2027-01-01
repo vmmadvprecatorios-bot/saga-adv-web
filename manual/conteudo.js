@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.13",
+  versao: "4.14",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.14", data: "01/01/2027", mudou: "Intimações no jeito novo: os cartões **Prazo vencendo** e **Chegaram hoje** ficam com a mesma altura do cartão do meio; a lista que passar **rola por dentro** do cartão (no celular, cada um com altura máxima)." },
     { versao: "4.13", data: "01/01/2027", mudou: "Efeito **cascata** no sistema inteiro: ao abrir uma tela, filtrar, buscar, trocar de página ou de aba, ou quando chega um item novo, os itens das listas, dos cartões e das grades entram **um depois do outro**, como na troca de mês da Agenda. Só os itens novos se mexem; menu lateral, barra de cima, botões e menus ficam parados. Com **Efeitos de movimento** desligado, tudo aparece na hora." },
     { versao: "4.12", data: "01/01/2027", mudou: "Minhas Tarefas e Intimações: **cartões e janelas mais limpos e mais rápidos**. Cada coluna mostra 30 cartões e traz os próximos ao rolar. Cartão da tarefa com a linha de sinais no alto, o número com copiar e um selo só do tribunal; cartão da intimação com o tribunal e o estado, o prazo à direita e o menu [[⋯]] (ficha, tarefas do processo, tribunal, situação). Janela da tarefa com o processo numa linha e [[Atalhos de prazo]]; janela da intimação com o quadro **O que fazer**, e situação, prazo e etiqueta que **gravam na hora** (sem [[Salvar prazo e etiqueta]])." },
     { versao: "4.11", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
