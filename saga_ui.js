@@ -1777,6 +1777,16 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       (document.head||document.documentElement).appendChild(sc);
     }catch(e){_calFalhou=true;}
   })();
+  // 31/12/2026 (Dr. Victor: "Aprovo as roscas"): saga_roscas_novo.js (mesma versão deste arquivo) dá o desenho novo a
+  // TODAS as roscas do sistema (título, rosca maior, legenda embaixo com porcentagem e barrinha). Nenhuma tela precisa de <script>.
+  (function(){
+    try{
+      var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';
+      var sc=document.createElement('script');sc.src=base+'saga_roscas_novo.js'+(vm?'?v='+vm[1]:'');
+      sc.onerror=function(){console.warn('[SAGA] o desenho novo das roscas (saga_roscas_novo.js) não carregou: as roscas ficam no desenho de antes');};
+      (document.head||document.documentElement).appendChild(sc);
+    }catch(e){}
+  })();
   global.sagaCampoData=function(inp){
     if(global.SagaCalendario)return global.SagaCalendario.preparar(inp);
     if(_calFalhou)return campoDataSimples(inp);
