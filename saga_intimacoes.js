@@ -189,7 +189,9 @@
     if(p<h){cls='atrasado';txt=(sug?'Sugerido · venceu ':'Atrasado · ')+dataBR(p);}
     else if(p===h){cls='hoje';txt=sug?'Sugerido · vence hoje':'Vence hoje';}
     else{var d=(new Date(p+'T12:00:00')-new Date(h+'T12:00:00'))/86400000;cls=d<=3?'perto':'longe';txt=(sug?'Sugerido · ':'Prazo ')+dataBR(p);}
-    return {cls:cls+(sug?' sug':''),txt:txt,titulo:sug?'Prazo sugerido pelo SAGA ('+i._sug.dias+(i._sug.dias===1?' dia útil: ':' dias úteis: ')+i._sug.motivo+'). Abra a intimação para confirmar.':''};
+    // curto: o texto do cartão (01/01/2027); o tracejado diz que é sugestão e o title explica
+    var dc=dataBR(p).slice(0,5),curto=p<h?'Venceu '+dc:p===h?'Vence hoje':'Prazo '+dc;
+    return {cls:cls+(sug?' sug':''),txt:txt,curto:curto,titulo:sug?'Prazo sugerido pelo SAGA ('+i._sug.dias+(i._sug.dias===1?' dia útil: ':' dias úteis: ')+i._sug.motivo+'). Abra a intimação para confirmar.':txt};
   }
   var ICO_COPIAR='<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5a2 2 0 012-2h10" stroke="currentColor" stroke-width="1.8"/></svg>';
 
@@ -351,6 +353,16 @@
   '.si-mover:hover{color:var(--gold);border-color:var(--border)}'+
   '.si-menu .tit{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:6px 10px 3px}'+
   '.si-menu button.atual{color:var(--gold);font-weight:700}'+
+  // 01/01/2027 (protótipo aprovado): cartão mais limpo (selo do tribunal, prazo à direita, rodapé com o menu "⋯")
+  '.si-card .si-topo{gap:6px;font-size:10.5px;font-weight:600}.si-card .si-topo .data{font-weight:500}'+
+  '.si-card .si-topo .si-prazo{margin-left:auto}'+
+  '.si-card .si-tribchip.saga-trib{height:auto;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:600;gap:3px}.si-card .si-tribchip.saga-trib svg{width:9px;height:9px}'+
+  '.si-card .si-proc{margin-top:6px}.si-card .si-doc b{font-weight:600;color:var(--text)}'+
+  '.si-card .si-rod{padding-top:8px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}'+
+  '.si-rod-fim{margin-left:auto;display:inline-flex;align-items:center;gap:6px}'+
+  '.si-mais-acoes{border:0;background:none;padding:0 6px;height:22px;border-radius:999px;font:inherit;font-size:16px;line-height:1;color:var(--muted);cursor:pointer}.si-mais-acoes:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}'+
+  '@media (pointer:coarse){.si-mais-acoes{min-width:40px;height:32px}}'+
+  '.si-menu a{display:block;padding:8px 10px;border-radius:7px;font-size:11.5px;color:var(--text);text-decoration:none}.si-menu a:hover{background:color-mix(in srgb,var(--gold) 9%,transparent)}'+
   '.si-link{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,2fr) auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-soft)}'+
   '.si-link input,.si-link select{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2,var(--panel));color:var(--text);font:inherit;font-size:11.5px;min-width:0}'+
   '.si-link.falta{background:color-mix(in srgb,var(--warning) 7%,transparent);border-radius:8px;padding:6px}'+
@@ -665,6 +677,23 @@
     var txt=nomes.length<=2?nomes.join(' + '):nomes.slice(0,2).join(' + ')+' + '+(nomes.length-2);
     return '<div class="si-advs"><span class="si-av">'+av+'</span><span title="'+esc(ids.map(nomeUsuario).join(', '))+'">'+esc(txt)+'</span></div>';
   }
+  // 01/01/2027 (Dr. Victor aprovou o protótipo "cartões e janelas de Tarefas e Intimações"): cartão mais limpo. No alto
+  // uma linha só: o selo do tribunal com a seção ("TRF-5 · AL", que abre a consulta), a data e o PRAZO à direita
+  // (tracejado quando é só a sugestão do SAGA). Depois a classificação da triagem, o NÚMERO DO PROCESSO e o cliente
+  // (sempre à vista, cada um com copiar), o ato e a vara numa linha e o resumo. No rodapé: concluir, situação, virou
+  // tarefa/vista, etiqueta, responsáveis e o menu "⋯" (Ficha, Tarefas do processo, tribunal, situação e concluir).
+  // Saiu "Justiça Federal de Alagoas" (repetia o tribunal; fica no título do selo).
+  function avsCompactos(i){
+    var ids=advogadosDe(i);if(!ids.length)return '';
+    var cores=['#3b6fd8','#c2185b','#2fae7a','#e0a93b','#7c3aed','#0ea5e9'];
+    return '<span class="si-av" title="'+esc(ids.map(nomeUsuario).join(', '))+'">'+ids.slice(0,3).map(function(id){var k=S.usuarios.map(function(u){return u.id;}).indexOf(id);return '<i data-saga-usuario="'+esc(id)+'" style="--c:'+cores[(k<0?0:k)%cores.length]+'">'+esc(iniciais(nomeUsuario(id)))+'</i>';}).join('')+'</span>';
+  }
+  function seloTribunalCartao(i,j){
+    var num=i.numero_processo||cnj(i),ti=window.SagaTribunais&&SagaTribunais.tribunal&&SagaTribunais.tribunal(num);
+    var rot=siglaExibida(j.sigla)+(j.ramo==='federal'&&j.uf?' · '+j.uf:'');
+    if(ti&&SagaTribunais.icone)return SagaTribunais.icone(num,{rotulo:rot,classe:'si-tribchip'});
+    return '<span class="si-trib" title="'+esc(j.rotulo)+'">'+esc(rot)+'</span>';
+  }
   function cartao(i,opc){
     opc=opc||{};
     var j=justicaDe(i),cor=corSituacao(situacaoDe(i)),u=urgencia(i),cli=clienteDe(i);
@@ -672,26 +701,47 @@
     el.className='si-card'+(i.concluida?' concluida':'');
     el.style.setProperty('--c',i.concluida?'var(--muted)':cor);
     el.dataset.int=i.id;
-    el.innerHTML='<div class="si-topo"><button class="si-chk'+(i.concluida?' on':'')+'" type="button" data-chk title="'+(i.concluida?'Reabrir':'Concluir')+'">'+(i.concluida?'✓':'')+'</button>'+
-        '<span class="si-trib">'+esc(siglaExibida(j.sigla))+'</span>'+(j.ramo==='federal'&&j.uf?'<span class="si-uf" title="'+esc(j.rotulo)+'">'+esc(j.uf)+'</span>':'')+'<span>'+esc(i.fonte==='email'?'E-mail':'Intimação')+'</span><span class="data">'+dataBR(i.data_disponibilizacao,'Sem data')+'</span>'+
-        '<button class="si-mover" type="button" data-mover title="Alterar situação ou concluir">⇄</button></div>'+
-      '<div class="si-just">'+esc(j.rotulo)+'</div>'+
-      htmlAdvogados(i)+
-      '<div class="si-proc"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar o número do processo">'+ICO_COPIAR+'</button>'+(window.SagaTribunais&&SagaTribunais.icone?SagaTribunais.icone(i.numero_processo||cnj(i)):'')+'</div>'+
+    el.innerHTML='<div class="si-topo">'+seloTribunalCartao(i,j)+
+        '<span class="data" title="'+esc(j.rotulo+' · '+(i.fonte==='email'?'veio por e-mail':'veio pelo CNJ')+' · '+dataBR(i.data_disponibilizacao,'sem data'))+'">'+dataBR(i.data_disponibilizacao,'Sem data').slice(0,5)+'</span>'+(u?seloPrazo({cls:u.cls,txt:u.curto,titulo:u.titulo}):'')+'</div>'+
+      htmlLuisa(i)+
+      '<div class="si-proc"><span>'+esc(cnj(i))+'</span><button class="si-copiar" type="button" data-copiar="'+esc(cnj(i))+'" title="Copiar o número do processo" aria-label="Copiar o número do processo">'+ICO_COPIAR+'</button></div>'+
       htmlRecurso(i)+
       '<div class="si-cli">'+esc(cli||partesAtivas(i)||'Parte não identificada')+(cli&&window.sagaIconeCopiar?sagaIconeCopiar(cli,'Nome'):'')+'</div>'+
-      '<div class="si-doc">'+esc([i.tipo_documento,i.orgao].filter(Boolean).join(' · '))+'</div>'+
-      htmlLuisa(i)+
+      '<div class="si-doc">'+(i.tipo_documento?'<b>'+esc(i.tipo_documento)+'</b>':'')+(i.tipo_documento&&i.orgao?' · ':'')+esc(i.orgao||'')+'</div>'+
       (i.resumo&&!opc.compacto?'<div class="si-res">'+esc(resumoCurto(i.resumo))+'</div>':'')+
-      '<div class="si-rod">'+etiquetaSituacao(i)+
+      '<div class="si-rod"><button class="si-chk'+(i.concluida?' on':'')+'" type="button" data-chk title="'+(i.concluida?'Reabrir':'Concluir')+'" aria-label="'+(i.concluida?'Reabrir a intimação':'Concluir a intimação')+'">'+(i.concluida?'✓':'')+'</button>'+
+        etiquetaSituacao(i)+
         (i.triagem==='tarefa'?(i.tarefa_id&&S.pode.verTarefas?'<a class="si-tag si-lig" data-lig style="--c:#4b8af5" href="minhas_tarefas.html?tarefa='+encodeURIComponent(i.tarefa_id)+'" title="Abre a tarefa criada desta intimação numa aba nova">Virou tarefa ↗</a>':'<span class="si-tag" style="--c:#4b8af5">Virou tarefa</span>'):i.triagem==='vista'?'<span class="si-tag" style="--c:#8a94a8">Vista</span>':'')+
         (i.etiqueta?'<span class="si-tag" style="--c:'+esc(i.etiqueta_cor||corEtiqueta(i.etiqueta))+'">'+esc(i.etiqueta)+'</span>':'')+
-        seloPrazo(u)+
-        (i.processo_id?(S.pode.verFicha?'<a class="si-tag si-lig" data-lig style="--c:#2fae7a" href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(i.processo_id)+'" title="Abrir a ficha do cliente (Ctrl+clique abre em outra aba)">Ficha ↗</a>':'<span class="si-tag" style="--c:#2fae7a">Na ficha do cliente</span>')+
-          (S.pode.verTarefas?'<a class="si-tag si-lig" data-lig style="--c:#4b8af5" href="minhas_tarefas.html?processo='+encodeURIComponent(i.processo_id)+'" title="Ver as tarefas deste processo (Ctrl+clique abre em outra aba)">Tarefas do processo ↗</a>':'')
-          :'<span class="si-tag" style="--c:#8b5cf6" title="Sem processo ligado: abra a intimação para incorporar ou ligar a um processo">Fora do SAGA</span>')+
+        (i.processo_id?'':'<span class="si-tag" style="--c:#8b5cf6" title="Sem processo ligado: abra a intimação para incorporar ou ligar a um processo">Fora do SAGA</span>')+
+        '<span class="si-rod-fim">'+avsCompactos(i)+'<button class="si-mais-acoes" type="button" data-mais title="Mais ações" aria-label="Mais ações desta intimação">⋯</button></span>'+
       '</div>';
     return el;
+  }
+  // Menu "⋯" do cartão: atalhos do processo (para todos que veem) e, para quem edita, a situação e o concluir
+  function menuCartao(btn,id){
+    fecharMenus();var i=S.itens.filter(function(x){return x.id===id;})[0];if(!i)return;
+    var num=i.numero_processo||cnj(i),ti=window.SagaTribunais&&SagaTribunais.tribunal&&SagaTribunais.tribunal(num),h='';
+    if(i.processo_id){
+      if(S.pode.verFicha)h+='<a data-lig href="ficha_cliente_padrao_metalico_FINAL.html?processo_id='+encodeURIComponent(i.processo_id)+'">Abrir a ficha ↗</a>';
+      if(S.pode.verTarefas)h+='<a data-lig href="minhas_tarefas.html?processo='+encodeURIComponent(i.processo_id)+'">Tarefas do processo ↗</a>';
+    }
+    if(ti)h+='<a href="#" data-trib-num="'+esc(String(num).replace(/\D/g,''))+'">Abrir no '+esc(ti.sigla)+' ↗</a>';
+    if(S.pode.editar){
+      h+='<div class="tit">Marcar situação</div>'+SITUACOES.map(function(s){var atual=s.chave===situacaoDe(i).chave;return '<button type="button" data-situacao="'+s.chave+'" class="'+(atual?'atual':'')+'"'+(!colunaDaSituacao(s.chave)?' disabled':'')+'>'+(atual?'✓ ':'')+esc(s.nome)+'</button>';}).join('')+
+        '<div class="tit">Conclusão</div><button type="button" data-k>'+(i.concluida?'Reabrir':'Concluir')+'</button>';
+    }
+    if(!h)h='<div class="tit">Nada a fazer aqui: abra a intimação</div>';
+    var m=document.createElement('div');m.className='si-menu si-menu-cartao';m.setAttribute('role','menu');m.innerHTML=h;
+    abrirMenuEm(m,btn);
+    m.addEventListener('click',function(e){
+      if(e.target.closest('[data-lig]')){setTimeout(fecharMenus,0);return;}
+      if(e.target.closest('[data-trib-num]')){setTimeout(fecharMenus,0);return;}
+      var b=e.target.closest('[data-situacao]'),k=e.target.closest('[data-k]');if(!b&&!k)return;fecharMenus();
+      if(k){alternarConcluida(id);return;}
+      if(b.dataset.situacao===situacaoDe(i).chave)return;
+      marcarSituacao(id,b.dataset.situacao).then(function(ok){if(ok)toast('Situação atualizada.','sucesso');});
+    });
   }
   // 10/11 (bloco 142): "Agravo de instrumento do processo 0000000-00..." embaixo do número do recurso
   function htmlRecurso(i){
@@ -708,6 +758,7 @@
       if(e.target.closest('[data-lig]')){e.stopPropagation();return;}
       var cp=e.target.closest('[data-copiar]');if(cp){e.stopPropagation();copiar(cp.dataset.copiar);return;}
       var mv=e.target.closest('[data-mover]');if(mv){e.stopPropagation();var cm=mv.closest('[data-int]');if(cm)menuMover(mv,cm.dataset.int);return;}
+      var mx=e.target.closest('[data-mais]');if(mx){e.stopPropagation();var cx=mx.closest('[data-int]');if(cx)menuCartao(mx,cx.dataset.int);return;}
       var ck=e.target.closest('[data-chk]');if(ck){e.stopPropagation();var c=ck.closest('[data-int]');if(c)alternarConcluida(c.dataset.int);return;}
       var s=window.getSelection&&String(window.getSelection()).trim();if(s)return;
       var card=e.target.closest('[data-int]');if(card&&raiz.contains(card)){e.stopPropagation();abrir(card.dataset.int);}
