@@ -55,6 +55,11 @@
     '.ag-dia{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 72%,var(--text));margin:10px 0 2px;text-align:left}',
     '.ag-vazio{color:color-mix(in srgb,var(--muted) 72%,var(--text));font-size:13px;text-align:center;padding:14px 4px}',
     '.ag-erro{color:var(--text);font-size:12.5px;border:1px solid color-mix(in srgb,var(--danger,#e5484d) 55%,transparent);border-radius:12px;padding:8px 12px;margin:6px 0}',
+    // cartões do lado com a altura do cartão do meio; a lista que passar rola por dentro (Dr. Victor, 01/01/2027)
+    'html.ag-novo .ag-lado{height:0;min-height:100%;overflow:hidden}',
+    '.ag-rola{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;margin:0 -8px;padding:0 8px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gold) 45%,transparent) transparent}',
+    '.ag-rola::-webkit-scrollbar{width:6px}.ag-rola::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px}.ag-rola::-webkit-scrollbar-track{background:transparent}',
+    '.ag-rola:has(>.ag-vazio:only-child),.ag-rola:has(>.ag-erro:only-child){display:flex;flex-direction:column;justify-content:center}',
     '.ag-mais{font-size:12px;color:color-mix(in srgb,var(--muted) 72%,var(--text));text-align:center;padding:6px 0 0}',
     '.ag-q{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;margin:14px 0 8px;color:var(--text)}',
     '.ag-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px;border-radius:18px;border:1px solid var(--border);background:var(--panel);margin:0 0 14px}',
@@ -67,8 +72,8 @@
     '  border:1px solid var(--pp-bater-borda-c,color-mix(in srgb,var(--gold) 78%,transparent));background:var(--pp-bater-fundo,color-mix(in srgb,var(--gold) 26%,transparent));',
     '  color:var(--pp-bater-letra,var(--text));box-shadow:var(--pp-bater-sombra,0 0 16px color-mix(in srgb,var(--gold) 30%,transparent))}',
     '.ag-adm{font-size:12px;color:color-mix(in srgb,var(--muted) 72%,var(--text));text-align:center;margin:0 0 4px}.ag-adm button:not(#_d){font:inherit;font-size:12px;background:none;border:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}',
-    '@media(max-width:1100px){html.ag-novo .ag-palco{grid-template:"frente frente" auto "esq dir" auto/minmax(0,1fr) minmax(0,1fr)}}',
-    '@media(max-width:760px),(pointer:coarse) and (max-height:500px){html.ag-novo .ag-palco{grid-template:"frente" auto "esq" auto "dir" auto/minmax(0,1fr)}.ag-semana{gap:4px;padding:8px}.ag-sd{font-size:11px}.ag-it,.ag-sd,.ag-prox,.ag-outra button{min-height:40px}}',
+    '@media(max-width:1100px){html.ag-novo .ag-palco{grid-template:"frente frente" auto "esq dir" auto/minmax(0,1fr) minmax(0,1fr)}html.ag-novo .ag-lado{height:380px;min-height:0}}',
+    '@media(max-width:760px),(pointer:coarse) and (max-height:500px){html.ag-novo .ag-palco{grid-template:"frente" auto "esq" auto "dir" auto/minmax(0,1fr)}html.ag-novo .ag-lado{height:auto;max-height:360px;min-height:0}.ag-semana{gap:4px;padding:8px}.ag-sd{font-size:11px}.ag-it,.ag-sd,.ag-prox,.ag-outra button{min-height:40px}}',
 
     /* o calendário em relevo ("aspecto meio 3D"): cada dia é uma peça com luz em cima e sombra embaixo; só fundo e sombra
        mudam ao passar o mouse (a peça sobe 2 px com transform: nada muda de tamanho nem de lugar na grade) */
@@ -271,8 +276,8 @@
     } else { pb.className = 'ag-prox vazio'; pb.removeAttribute('data-ag-i'); pb.onclick = null; pb.innerHTML = '<small>Nada marcado nos próximos 7 dias</small>'; }
     // esquerda: hoje
     var listaHoje = tarHoje.map(function (t) { return itemHtml({ t: 'tar', o: t }); }).concat(deHoje.map(function (c) { return itemHtml({ t: 'comp', o: c }, passou(c, agora)); }));
-    $('agEsq').innerHTML = '<span class="ag-rot">Hoje, ' + DS[agora.getDay()] + ' ' + dois(agora.getDate()) + '/' + dois(agora.getMonth() + 1) + '</span><div class="ag-tit">' + (total + tarHoje.length ? (total + tarHoje.length) + ((total + tarHoje.length) === 1 ? ' compromisso' : ' compromissos') : 'Dia livre') + '</div>' +
-      (d.erro ? '<div class="ag-erro">Não deu para ler: ' + esc(window.sagaErroBanco ? window.sagaErroBanco(d.erro) : (d.erro.message || 'erro')) + '</div>' : (listaHoje.join('') || '<div class="ag-vazio">Nada marcado para hoje.</div>'));
+    $('agEsq').innerHTML = '<span class="ag-rot">Hoje, ' + DS[agora.getDay()] + ' ' + dois(agora.getDate()) + '/' + dois(agora.getMonth() + 1) + '</span><div class="ag-tit">' + (total + tarHoje.length ? (total + tarHoje.length) + ((total + tarHoje.length) === 1 ? ' compromisso' : ' compromissos') : 'Dia livre') + '</div><div class="ag-rola">' +
+      (d.erro ? '<div class="ag-erro">Não deu para ler: ' + esc(window.sagaErroBanco ? window.sagaErroBanco(d.erro) : (d.erro.message || 'erro')) + '</div>' : (listaHoje.join('') || '<div class="ag-vazio">Nada marcado para hoje.</div>')) + '</div>';
     // direita: próximos dias
     var grupos = {}, ordem = [], n = 0, mostrados = 0;
     d.comps.concat(d.tars.map(function (t) { return { _tar: t, data_hora_inicio: String(t.data_prazo).slice(0, 10) + 'T23:59:00' }; })).forEach(function (c) {
@@ -281,12 +286,12 @@
     });
     ordem.sort();
     var html = ordem.map(function (k) {
-      if (mostrados >= 8) return '';
-      var dd = new Date(k + 'T12:00:00'), it = grupos[k].sort(function (a, b) { return String(a.data_hora_inicio).localeCompare(String(b.data_hora_inicio)); }).filter(function () { return mostrados++ < 8; });
+      if (mostrados >= 60) return '';
+      var dd = new Date(k + 'T12:00:00'), it = grupos[k].sort(function (a, b) { return String(a.data_hora_inicio).localeCompare(String(b.data_hora_inicio)); }).filter(function () { return mostrados++ < 60; });
       return '<div class="ag-dia">' + DS[dd.getDay()] + ' ' + dois(dd.getDate()) + '/' + dois(dd.getMonth() + 1) + '</div>' + it.map(function (c) { return c._tar ? itemHtml({ t: 'tar', o: c._tar }) : itemHtml({ t: 'comp', o: c }); }).join('');
     }).join('');
-    $('agDir').innerHTML = '<span class="ag-rot">Próximos dias</span><div class="ag-tit">' + (n ? n + (n === 1 ? ' compromisso' : ' compromissos') : 'Nada marcado') + '</div>' +
-      (d.erro ? '' : (html || '<div class="ag-vazio">Nada marcado para os próximos 7 dias.</div>')) + (n > mostrados ? '<div class="ag-mais">e mais ' + (n - mostrados) + ' no calendário</div>' : '');
+    $('agDir').innerHTML = '<span class="ag-rot">Próximos dias</span><div class="ag-tit">' + (n ? n + (n === 1 ? ' compromisso' : ' compromissos') : 'Nada marcado') + '</div><div class="ag-rola">' +
+      (d.erro ? '' : (html || '<div class="ag-vazio">Nada marcado para os próximos 7 dias.</div>')) + (n > mostrados ? '<div class="ag-mais">e mais ' + (n - mostrados) + ' no calendário</div>' : '') + '</div>';
     // barras dos próximos 7 dias
     var cont = [], mx = 1;
     for (var i = 0; i < 7; i++) {
