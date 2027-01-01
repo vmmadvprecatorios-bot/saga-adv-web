@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2027-01-01',versao:'202701011801',itens:[
+{d:'2027-01-01',versao:'202701011826',itens:[
   'Agenda nova: clicar num dia abre o painel ao lado com a linha do tempo do dia (prazos em cima, compromissos pela hora, a linha do agora e as horas livres). Clicar num compromisso mostra os detalhes no mesmo painel, com Voltar, Concluir e Editar, sem abrir janela por cima. Por enquanto só o administrador vê.',
   'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
   'Notas: os filtros ficaram em três menus ao lado da busca: Mostrar (todas, minhas, compartilhadas comigo, arquivadas), Etiqueta (com quantas notas tem cada uma) e Ordem. O botão Limpar filtros volta tudo ao começo, e a tela volta com os filtros como estavam.'
