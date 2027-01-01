@@ -10,7 +10,7 @@
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
   versao: "4.08",
-  data: "31/12/2026",
+  data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
