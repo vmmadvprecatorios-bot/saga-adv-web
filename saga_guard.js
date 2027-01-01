@@ -931,8 +931,20 @@
     return r.width>=60&&r.height>=36&&r.bottom>0&&r.top<innerHeight;
   }
   var displayAberto=new WeakMap();
+  // 01/01/2027 (Dr. Victor: "Minhas Tarefas e Intimações lentas com muitos cartões"): antes lia o estilo de TODO elemento
+  // da página (querySelectorAll('body *')), inclusive o miolo dos cartões com content-visibility, e obrigava o navegador a
+  // calcular o que ele ia pular (~50 mil pedaços em Minhas Tarefas). Agora percorre a árvore como o varrer() da "Janela
+  // aberta": pula as mesmas tags de antes e NÃO entra num bloco com content-visibility (ele contém o que tem dentro: uma
+  // camada fixa lá dentro não cobre a tela). O bloco em si continua sendo conferido.
+  var NAO_JANELA=/^(SCRIPT|STYLE|LINK|svg|path|INPUT|SELECT|OPTION|TEXTAREA|IMG|BR)$/i;
   function registrarJanelas(){
-    document.querySelectorAll('body *').forEach(function(el){if(ehJanela(el)){var v=estaVisivel(el);visivelAntes.set(el,v);if(v)displayAberto.set(el,getComputedStyle(el).display);}});
+    if(!document.body)return;
+    var w=document.createTreeWalker(document.body,1,{acceptNode:function(el){
+      if(NAO_JANELA.test(el.tagName))return 3;
+      if(ehJanela(el)){var v=estaVisivel(el);visivelAntes.set(el,v);if(v)displayAberto.set(el,getComputedStyle(el).display);}
+      try{var cv=getComputedStyle(el).contentVisibility;if(cv==='auto'||cv==='hidden')return 2;}catch(e){}
+      return 3;}});
+    while(w.nextNode()){}
   }
   // Ao fechar: uma copia da janela, no mesmo lugar, encolhe e some (a janela de verdade ja fechou)
   function fecharJanela(el){

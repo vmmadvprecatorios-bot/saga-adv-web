@@ -3155,10 +3155,26 @@ document.querySelectorAll('#visaoTarefas [data-visao]').forEach(function(b){
     aplicarFiltrosERenderizar();
   });
 });
-document.getElementById('campoBuscaTextual').addEventListener('input', function(){
-  filtrosAtivos.busca = this.value.trim().toLowerCase();
+// 01/01/2027 (Dr. Victor: "Minhas Tarefas lenta com muitos cartões"): a busca espera a pessoa parar de digitar
+// (250 ms) antes de refazer o quadro. Antes, cada letra refazia os ~1.000 cartões (5 letras = ~10 s no computador lento).
+// Enter refaz na hora; apagar tudo também.
+var buscaTarefasTimer = 0;
+function aplicarBuscaTarefas(campo){
+  clearTimeout(buscaTarefasTimer); buscaTarefasTimer = 0;
+  var v = campo.value.trim().toLowerCase();
+  if(v === filtrosAtivos.busca) return;
+  filtrosAtivos.busca = v;
   paginaAtualLista = 1;
   aplicarFiltrosERenderizar();
+}
+document.getElementById('campoBuscaTextual').addEventListener('input', function(){
+  var campo = this;
+  clearTimeout(buscaTarefasTimer);
+  if(!campo.value.trim()){ aplicarBuscaTarefas(campo); return; }
+  buscaTarefasTimer = setTimeout(function(){ aplicarBuscaTarefas(campo); }, 250);
+});
+document.getElementById('campoBuscaTextual').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') aplicarBuscaTarefas(this);
 });
 
 // T183: "Mais filtros" (Tipo, Status, Prioridade, Tribunal e Fase) abre e fecha com o movimento do sistema

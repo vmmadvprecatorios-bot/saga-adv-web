@@ -236,6 +236,9 @@
   '.si-arquivo>button{width:100%;text-align:left;font-size:10.5px;font-weight:700;color:var(--muted);border:0;background:none;cursor:pointer;padding:4px 2px}'+
   '.si-arquivo .lista{display:none;flex-direction:column;gap:8px;margin-top:6px}.si-arquivo.aberto .lista{display:flex}'+
   '.si-card{position:relative;border:1px solid var(--border-soft);border-left:3px solid var(--c,#8a94a8);border-radius:12px;padding:10px 11px;background:color-mix(in srgb,var(--text) 5%,transparent);cursor:pointer;transition:border-color .15s,transform .15s}'+
+  // 01/01/2027 (lentidão com muitas intimações): cartão fora da tela não é calculado nem desenhado até chegar perto,
+  // como em Minhas Tarefas (o Ctrl+F continua achando). Nada do cartão passa da borda dele.
+  '.si-quadro .si-card{content-visibility:auto;contain-intrinsic-size:auto 150px}'+
   '.si-card:hover{border-color:var(--gold);transform:translateY(-1px)}'+
   '.si-desfazer{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:calc(100vw - 32px);padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel-solid,var(--panel));color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:12.5px;animation:siDesfazerIn .28s cubic-bezier(.34,1.45,.64,1)}'+
   '.si-desfazer button{flex:0 0 auto;border:0;background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}'+
@@ -404,6 +407,10 @@
   var LUISA='Triagem'; /* 15/12/2026: a triagem passou da Luísa para a Renata; o cartão diz só "Triagem" */
   function erroTriagem(e){var t=(e&&(e.code||'')+' '+(e.message||''))||'';
     return /PGRST202|Could not find the function|42883/i.test(t)?'a classificação da '+LUISA+' ainda não foi ligada no banco (bloco 356)':'erro ao ler a classificação da '+LUISA+' ('+(window.sagaErroBanco?window.sagaErroBanco(e):((e&&e.code)||'banco')+': '+((e&&e.message)||'sem detalhe'))+')';}
+  // 01/01/2027 (lentidão): a classificação da triagem e as sugestões de prazo chegam sozinhas logo depois de abrir e cada
+  // uma refazia o quadro inteiro. Agora as que chegam juntas (até 150 ms uma da outra) fazem UM redesenho só.
+  var mudouSozinhoT=0;
+  function mudouSozinho(){clearTimeout(mudouSozinhoT);mudouSozinhoT=setTimeout(function(){mudouSozinhoT=0;if(S.aoMudar)S.aoMudar();},150);}
   function carregarTriagem(){
     if(!S.sb)return;
     var h=hojeISO(),ids=S.itens.filter(function(i){return !i.concluida||ehDeHoje(i,h);}).map(function(i){return i.id;});
@@ -421,7 +428,7 @@
       if(meu!==S.triPedido)return;
       S.tri=novo;S.triErro=erro;S.triHora=new Date();
       if(erro&&S.triAvisado!==erro){S.triAvisado=erro;toast(esc('Intimações: '+erro+'. Use Atualizar no alto da tela para tentar novamente. O resto da tela funciona normalmente.'),'error');}
-      if(S.aoMudar)S.aoMudar();
+      mudouSozinho();
       var aberta=document.getElementById('siLuisaBox');if(aberta&&aberta.dataset.int){var ia=S.itens.find(function(x){return x.id===aberta.dataset.int;});if(ia)renderLuisa(ia);}
     })();
   }
@@ -516,7 +523,7 @@
           lote.forEach(function(i){i._sug=SagaPrazos.sugerir({texto:tx[i.id]||i.resumo||'',tipo:i.tipo_documento||i.tipo_comunicacao,orgao:i.orgao,disponibilizacao:i.data_disponibilizacao});});
         }
       }catch(e){}
-      if(S.aoMudar)S.aoMudar();
+      mudouSozinho();
     })();
   }
   function prazoOuSugerido(i){return i.prazo||(semPrazoAberta(i)&&i._sug?i._sug.vencimento:'');}
