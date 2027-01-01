@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2027-01-01',versao:'202701012004',itens:[
+{d:'2027-01-01',versao:'202701012047',itens:[
   'Intimações no jeito novo: os cartões de prazos e das que chegaram hoje ficam do mesmo tamanho, e a lista que passar rola por dentro do cartão.',
   'Efeito cascata no sistema inteiro: ao abrir uma tela, filtrar, buscar, trocar de página ou quando chega um item novo, os itens das listas e dos cartões entram um depois do outro, como na troca de mês da Agenda. Só os itens novos se mexem; o menu e a barra de cima ficam parados. Com Efeitos de movimento desligado, tudo aparece na hora.',
   'Minhas Tarefas e Intimações bem mais rápidas com muitos cartões: cada coluna mostra 30 cartões e traz os próximos sozinha quando você rola (ou em Mostrar mais). A busca de Minhas Tarefas filtra um instante depois da última letra.',
