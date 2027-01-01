@@ -11,7 +11,7 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2027-01-01',versao:'202701011918',itens:[
+{d:'2027-01-01',versao:'202701011940',itens:[
   'Minhas Tarefas e Intimações bem mais rápidas com muitos cartões: cada coluna mostra 30 cartões e traz os próximos sozinha quando você rola (ou em Mostrar mais). A busca de Minhas Tarefas filtra um instante depois da última letra.',
   'Cartões novos, mais limpos: na tarefa, a etiqueta, a prioridade e o prazo ficam numa linha no alto, e o número do processo tem o botão de copiar e um selo só do tribunal (ex.: TRF-5 · AL). Na intimação, o tribunal com o estado e o prazo ficam no alto, e Ficha, Tarefas do processo e Abrir no tribunal estão no botão ⋯ do rodapé.',
   'Janela da tarefa: o processo aparece numa linha só (Trocar processo traz a busca de volta) e os atalhos de prazo ficam no botão Atalhos de prazo.',
