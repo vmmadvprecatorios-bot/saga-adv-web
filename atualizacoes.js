@@ -11,11 +11,12 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2027-01-01',versao:'202701011826',itens:[
+{d:'2027-01-01',versao:'202701011852',itens:[
   'Preferências > Cor do tema: ao tocar numa cor, aparece na hora, presa embaixo da tela, a barra "Prévia: a cor ainda não foi salva" com Cancelar e Salvar cor do tema. Antes esses botões ficavam lá no fim da lista de cores.',
   'Agenda nova: clicar num dia abre o painel ao lado com a linha do tempo do dia (prazos em cima, compromissos pela hora, a linha do agora e as horas livres). Clicar num compromisso mostra os detalhes no mesmo painel, com Voltar, Concluir e Editar, sem abrir janela por cima. Por enquanto só o administrador vê.',
   'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
-  'Notas: os filtros ficaram em três menus ao lado da busca: Mostrar (todas, minhas, compartilhadas comigo, arquivadas), Etiqueta (com quantas notas tem cada uma) e Ordem. O botão Limpar filtros volta tudo ao começo, e a tela volta com os filtros como estavam.'
+  'Notas: os filtros ficaram em três menus ao lado da busca: Mostrar (todas, minhas, compartilhadas comigo, arquivadas), Etiqueta (com quantas notas tem cada uma) e Ordem. O botão Limpar filtros volta tudo ao começo, e a tela volta com os filtros como estavam.',
+  'Notas: na janela da nota, as etiquetas ficaram num menu suspenso. As escolhidas aparecem como selos com um × para tirar; o menu mostra as etiquetas já usadas, deixa marcar várias, procurar pelo nome e criar uma nova.'
 ]},
 {d:'2026-12-31',versao:'202701010110',itens:[
   'Janelas com tabela larga (Ponto, Financeiro, Para aprovar, Mapa dos servidores, Relatórios e outras): com o mouse em cima da tabela, a roda do mouse volta a rolar a janela. Shift + roda continua correndo a tabela para o lado, e no celular o dedo também rola.',
