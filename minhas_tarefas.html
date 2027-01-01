@@ -1939,13 +1939,11 @@ html.saga-sem-movimento .tf-mais-seta{transition:none}
   #modalTarefa #inputTituloTarefa:focus{ border-bottom-color:var(--gold); outline:none; }
   #modalTarefa #avisoOrigemIntimacao{ padding:0; border:0; background:none; font-size:12px; color:var(--muted); margin:0 0 8px; }
   #modalTarefa .toggle-tipo-tarefa.com-processo{ display:none; }
-  #modalTarefa .campo-tf:has(> .toggle-tipo-tarefa.com-processo) > label{ display:none; }
+  #modalTarefa .campo-tf.tf-tipo-com-processo > label{ display:none; }
   #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyTribunal{ display:none; }
-  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo:has(#readonlyTribunal){ display:none; }
+  #modalTarefa #subsecaoProcessoVinculado.com-processo .campo-readonly-processo.ro-tribunal{ display:none; }
   #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyTribAtalho .saga-copiar{ display:none; }
   #modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero,#modalTarefa #subsecaoProcessoVinculado.com-processo #readonlyNumero .num-cnj{ font-size:13px; font-weight:700; }
-  #modalTarefa #tfMaisDir .campo-tf:not(:has(#selectColunaTarefa)){ grid-template-columns:1fr; row-gap:6px; }
-  #modalTarefa #tfMaisDir .campo-tf:not(:has(#selectColunaTarefa)) > *{ grid-column:1; }
   #modalTarefa #subsecaoProcessoVinculado.com-processo:not(.trocando) > .campo-tf{ display:none; }
   #modalTarefa #subsecaoProcessoVinculado{ }
   #modalTarefa .btn-trocar-processo-tf{ display:none; border:0; background:none; padding:4px 0; font:inherit; font-size:12px; color:var(--muted); cursor:pointer; }
@@ -1965,8 +1963,8 @@ html.saga-sem-movimento .tf-mais-seta{transition:none}
   #modalTarefa .tf-lateral .campo-tf{ display:grid; grid-template-columns:108px minmax(0,1fr); align-items:center; column-gap:10px; margin-bottom:0; padding:7px 0; border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent); }
   #modalTarefa .tf-lateral .campo-tf > label{ grid-column:1; margin:0; font-size:10.5px; letter-spacing:.3px; color:var(--muted); }
   #modalTarefa .tf-lateral .campo-tf > :not(label){ grid-column:2; min-width:0; }
-  #modalTarefa .tf-lateral .campo-tf:has(.pills-prioridade){ grid-template-columns:1fr; row-gap:6px; }
-  #modalTarefa .tf-lateral .campo-tf:has(.pills-prioridade) > *{ grid-column:1; }
+  #modalTarefa .tf-lateral .campo-tf.tf-empilha{ grid-template-columns:1fr; row-gap:6px; }
+  #modalTarefa .tf-lateral .campo-tf.tf-empilha > *{ grid-column:1; }
   #modalTarefa .tf-prazo .atalhos-data-rapida,#modalTarefa .tf-prazo .sp-prazos{ display:none; }
   #modalTarefa .tf-prazo.atalhos-abertos .atalhos-data-rapida,#modalTarefa .tf-prazo.atalhos-abertos .sp-prazos{ display:flex; }
   #modalTarefa .btn-atalhos-prazo{ justify-self:start; border:0; background:none; padding:4px 0 0; font:inherit; font-size:11.5px; color:var(--muted); cursor:pointer; }
@@ -2338,7 +2336,7 @@ html.saga-embed #modalTarefa{background:transparent}
             <div class="processo-selecionado-readonly" id="processoSelecionadoReadonly" style="display:none;">
               <div class="campo-readonly-processo" id="readonlyNumeroBox"><span>Número</span><strong id="readonlyNumero">-</strong></div>
               <div class="campo-readonly-processo"><span>Cliente</span><strong id="readonlyCliente">-</strong></div>
-              <div class="campo-readonly-processo"><span>Tribunal</span><strong id="readonlyTribunal">-</strong></div>
+              <div class="campo-readonly-processo ro-tribunal"><span>Tribunal</span><strong id="readonlyTribunal">-</strong></div>
               <div class="campo-readonly-processo"><span>Fase processual</span><strong id="readonlyFase">-</strong></div>
               <div class="campo-readonly-processo" id="readonlyTribAtalhoBox" style="display:none;"><span>Site do tribunal</span><div id="readonlyTribAtalho"></div></div>
             </div>
@@ -2434,7 +2432,7 @@ html.saga-embed #modalTarefa{background:transparent}
             </div>
             <select id="selectColunaTarefa" class="select-nativo-oculto" aria-hidden="true" tabindex="-1"></select>
           </div>
-        <div class="campo-tf">
+        <div class="campo-tf tf-empilha">
           <label>Situação</label>
           <div class="pills-prioridade" id="pillsStatusTarefa">
             <div class="pill-prioridade-opcao pill-status-tarefa selecionada" data-status="pendente">Nova</div>
@@ -2443,7 +2441,7 @@ html.saga-embed #modalTarefa{background:transparent}
           </div>
         </div>
 
-        <div class="campo-tf">
+        <div class="campo-tf tf-empilha">
           <label>Prioridade</label>
           <div class="pills-prioridade">
             <div class="pill-prioridade-opcao" data-prioridade="baixa">Baixa</div>
@@ -2453,13 +2451,13 @@ html.saga-embed #modalTarefa{background:transparent}
           </div>
         </div>
 
-        <div class="campo-tf" id="campoOutrosResponsaveis">
+        <div class="campo-tf tf-empilha" id="campoOutrosResponsaveis">
           <label for="selectAddResponsavelExtra">Outros responsáveis <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(todos editam e concluem)</span></label>
           <div class="extras-resp-chips" id="chipsOutrosResponsaveis"></div>
           <select id="selectAddResponsavelExtra" class="input-select-simples-tf" aria-label="Adicionar outro responsável"></select>
         </div>
 
-        <div class="campo-tf" id="campoCompartilharTarefa">
+        <div class="campo-tf tf-empilha" id="campoCompartilharTarefa">
           <label for="btnCompartilharTarefa">Compartilhar com <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(veem e comentam, não editam)</span></label>
           <div class="chips-compartilhar" id="chipsCompartilharTarefa"></div>
           <div class="compartilhar-tarefa" id="seletorCompartilharTarefa">
@@ -5156,7 +5154,7 @@ function resetarFormularioTarefa(){
   document.getElementById('inputBuscaProcesso').value = '';
   document.getElementById('processoSelecionadoReadonly').style.display = 'none';
   document.getElementById('subsecaoProcessoVinculado').classList.remove('com-processo','trocando');
-  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo');
+  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo'); document.querySelector('#modalTarefa .toggle-tipo-tarefa').parentNode.classList.remove('tf-tipo-com-processo');
   document.getElementById('atalhosLigacaoModal').innerHTML = '';
   document.getElementById('subsecaoProcessoVinculado').classList.remove('visivel');
   document.querySelectorAll('.opcao-tipo-tarefa').forEach(function(o){ o.classList.toggle('ativa', o.getAttribute('data-tipo') === 'pessoal'); });
@@ -5426,7 +5424,7 @@ document.querySelectorAll('.opcao-tipo-tarefa').forEach(function(opcao){
       estadoModalTarefa.processoVinculado = null;
       document.getElementById('processoSelecionadoReadonly').style.display = 'none';
       document.getElementById('subsecaoProcessoVinculado').classList.remove('com-processo','trocando');
-      document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo');
+      document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.remove('com-processo'); document.querySelector('#modalTarefa .toggle-tipo-tarefa').parentNode.classList.remove('tf-tipo-com-processo');
       document.getElementById('inputBuscaProcesso').value = '';
       document.getElementById('atalhosLigacaoModal').innerHTML = '';
     }
@@ -5456,7 +5454,7 @@ function selecionarProcessoNoModal(processo){
   var numRO = document.getElementById('readonlyNumero');
   if(numRO) numRO.innerHTML = '<span class="num-cnj">' + escaparHtml(processo.numero || '') + '</span>' + (window.sagaIconeCopiar && processo.numero ? sagaIconeCopiar(processo.numero, 'Número do processo') : '');
   var sub = document.getElementById('subsecaoProcessoVinculado'); sub.classList.add('com-processo'); sub.classList.remove('trocando');
-  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.add('com-processo');
+  document.querySelector('#modalTarefa .toggle-tipo-tarefa').classList.add('com-processo'); document.querySelector('#modalTarefa .toggle-tipo-tarefa').parentNode.classList.add('tf-tipo-com-processo');
   document.getElementById('resultadoAutocompleteProcesso').classList.remove('visivel');
 }
 
