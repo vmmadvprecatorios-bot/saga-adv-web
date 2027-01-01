@@ -1524,6 +1524,40 @@ function invalidarBaseProcessos(){state.cacheProcessos=null;cacheProvidencias=nu
 // 09/11: a Captação passa de 17 mil linhas. Cada tela baixa só os processos da sua área (Jurídico ou Captação,
 // filtro feito no banco) e em partes de 1.000, quatro ao mesmo tempo (antes: tudo, uma parte depois da outra).
 var LEITURA_LOTE=1000,LEITURA_PARALELO=4;
+// 01/01/2027 (bloco 737): a mesma base da consulta direta, em listas posicionais (cada chave de "campos" e cada
+// status/tese/responsável vai uma vez por parte). Remonta aqui os MESMOS objetos que a consulta direta devolvia.
+var COMPACTA_LOTE=2000;
+var COMPACTA_COLS=['id','codigo','codigos_antigos','area_direito_id','origem_id','campanha_origem_id','numero_processo_cnj','tipo_acao','valor_causa','data_inicio','data_prazo','sigilo','responsavel_id','pessoa_id','status_id','tese_id','campos','captador_id','situacao_acao_id','ultima_movimentacao_em','valor_precatorio_origem','criado_em','atualizado_em','providencia_atual','providencia_prazo'];
+var COMPACTA_PESSOA=['id','nome_completo','cpf','uf','telefone_whatsapp','email','situacao_vital','codigo','perfil_cargo','perfil_situacao','perfil_orgao','perfil_portal','data_falecimento','perfil_apos','perfil_fal'];
+function abrirParteCompacta(d){
+  var ch=d.chaves||[],te=d.teses||{},st=d.status||{},re=d.responsaveis||{};
+  return (d.linhas||[]).map(function(a){
+    var p={},i;
+    for(i=0;i<COMPACTA_COLS.length;i++)p[COMPACTA_COLS[i]]=a[i];
+    var c=p.campos;if(c&&typeof c==='object'&&!Array.isArray(c)){var cc={};for(var k in c)cc[ch[+k]]=c[k];p.campos=cc;}
+    var pa=a[COMPACTA_COLS.length];
+    if(pa){var pe={};for(i=0;i<COMPACTA_PESSOA.length;i++)pe[COMPACTA_PESSOA[i]]=pa[i];p.pessoa=pe;}else p.pessoa=null;
+    var t=p.tese_id&&te[p.tese_id];p.tese=t?{id:p.tese_id,nome:t[0],cor:t[1]}:null;
+    var s=p.status_id&&st[p.status_id];p.status=s?{id:p.status_id,nome:s[0],cor:s[1],fase:s[2],ordem:s[3],etapa:s[4]}:null;
+    p.responsavel=p.responsavel_id&&re[p.responsavel_id]!=null?{id:p.responsavel_id,nome_completo:re[p.responsavel_id]}:null;
+    return p;
+  });
+}
+async function lerBaseCompacta(f){
+  var pedir=function(off){return _sb.rpc('lista_base_compacta',{p_fase:FASE_FIXA||null,p_area:f.area==='*'?'*':(f.area||''),p_tese:f.tese||null,p_de:f.de||null,p_ate:f.ate||null,p_offset:off,p_limite:COMPACTA_LOTE});};
+  var r=await pedir(0);if(r.error)throw r.error;
+  var d=r.data||{};if(d.v!==1)throw new Error('lista_base_compacta: formato desconhecido');
+  var linhas=abrirParteCompacta(d),total=typeof d.total==='number'?d.total:linhas.length;
+  var passo=Math.max(1,Math.min(COMPACTA_LOTE,linhas.length||COMPACTA_LOTE)),inicios=[];
+  for(var i=linhas.length;linhas.length&&i<total;i+=passo)inicios.push(i);
+  var partes=new Array(inicios.length),prox=0;
+  var trabalhar=async function(){while(prox<inicios.length){var k=prox++;var rr=await pedir(inicios[k]);if(rr.error)throw rr.error;partes[k]=abrirParteCompacta(rr.data||{});}};
+  var equipe=[];for(var j=0;j<Math.min(LEITURA_PARALELO,inicios.length);j++)equipe.push(trabalhar());
+  await Promise.all(equipe);
+  partes.forEach(function(p){Array.prototype.push.apply(linhas,p);});
+  var vistos=new Set();
+  return linhas.filter(function(p){if(vistos.has(p.id))return false;vistos.add(p.id);return true;});
+}
 async function lerBaseProcessos(f){
   var chave=JSON.stringify(f)+'|'+FASE_FIXA;
   if(state.cacheProcessos&&state.cacheProcessos.chave===chave)return state.cacheProcessos.promessa;
@@ -1555,6 +1589,13 @@ async function lerBaseProcessos(f){
       }
       return q.order('criado_em',{ascending:false}).order('id').range(inicio,inicio+passo-1);
     };
+    // 01/01/2027 (bloco 737): sem busca, a base vem COMPACTA pela lista_base_compacta (mesmos dados, menos da metade do tamanho);
+    // sem a função no banco ou com erro dela, segue pelo caminho de sempre logo abaixo
+    if(!f.busca&&window._temBaseCompacta!==false){
+      try{var comp=await lerBaseCompacta(f);if(comp)return comp;}
+      catch(e){if(/lista_base_compacta|PGRST202|42883|schema cache/i.test(String((e&&(e.code+' '+e.message))||'')))window._temBaseCompacta=false;
+        try{console.warn('[SAGA] base compacta falhou, lendo pelo caminho de sempre:',window.sagaErroBanco?sagaErroBanco(e):e);}catch(x){}}
+    }
     var r=await consulta(0,LEITURA_LOTE,true);
     // bloco 118 ainda não aplicado: a coluna providencia_* não existe; lê sem ela
     if(r.error&&window._temProvidencia!==false&&/providencia/i.test(r.error.message||'')){window._temProvidencia=false;r=await consulta(0,LEITURA_LOTE,true);}
