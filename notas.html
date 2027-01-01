@@ -169,10 +169,33 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
 .cor-menu button{display:flex;align-items:center;gap:9px;height:28px;padding:0 9px;border-radius:7px;font-size:11.5px;text-align:left;color:var(--text)}
 .cor-menu button:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}.cor-menu button.on{font-weight:700;background:color-mix(in srgb,var(--gold) 16%,transparent)}
 .cor-menu .bola{width:11px;height:11px}
-.etq-ed{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.etq-ed .chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:10px;padding:2px 4px 2px 10px;background:color-mix(in srgb,var(--text) 9%,transparent)}.etq-ed .chip button{width:18px;height:18px;color:var(--muted)}
-.etq-ed input{flex:1;min-width:130px;height:30px;border:0;border-bottom:1px solid var(--border-soft);background:transparent;font-size:12px;outline:0}
-.sug-etq{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--muted)}.etq-ed .mini{height:30px}
+/* 01/01/2027 (Dr. Victor: "colocar as etiquetas em menu suspenso"): campo com os selos + menu de várias escolhas */
+.etq-ed{position:relative}
+.etq-campo{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-height:38px;padding:4px 30px 4px 6px;border:1px solid var(--border-soft);border-radius:10px;background:color-mix(in srgb,var(--panel-solid) 70%,transparent);cursor:text;position:relative;transition:border-color .2s cubic-bezier(.22,.78,.25,1)}
+.etq-campo:hover{border-color:color-mix(in srgb,var(--gold) 40%,var(--border-soft))}
+.etq-ed.aberto .etq-campo,.etq-campo:focus-within{border-color:var(--gold)}
+html body .etq-campo .chevron-dd{position:absolute;right:12px;top:50%;margin:-4px 0 0;pointer-events:none}
+html body .etq-ed.aberto .etq-campo .chevron-dd{transform:translateY(1px) rotate(-135deg)}
+.etq-ed .chip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:500;border-radius:10px;padding:2px 2px 2px 10px;color:var(--text);background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 26%,transparent)}
+.etq-ed .chip button{width:20px;height:20px;border-radius:50%;color:var(--muted);font-size:10px;display:inline-flex;align-items:center;justify-content:center}
+.etq-ed .chip button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
+html body #edEtqCampo #edNovaEtq{flex:1 1 120px;min-width:120px;height:28px;min-height:0;border:0;border-radius:0;background:transparent;font-size:12.5px;outline:0;padding:0 4px;box-shadow:none}
+.etq-painel{margin-top:6px;border:1px solid var(--border);border-radius:12px;background:var(--panel-solid);box-shadow:0 10px 28px rgba(0,0,0,.22);padding:5px;display:flex;flex-direction:column}
+.etq-painel[hidden]{display:none}
+.etq-lista{max-height:220px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:1px}
+.etq-op,.etq-criar{display:flex;align-items:center;gap:9px;width:100%;min-height:32px;padding:5px 9px;border-radius:8px;font-size:12.5px;text-align:left;color:var(--text);cursor:pointer}
+.etq-op .cx{width:15px;height:15px;flex:0 0 auto;border-radius:4px;border:1.5px solid color-mix(in srgb,var(--text) 40%,transparent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:transparent;transition:background-color .18s,border-color .18s,color .18s}
+.etq-op[aria-selected=true] .cx{background:var(--gold);border-color:var(--gold);color:var(--t-letra-botao,#fff)}
+.etq-op span.nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.etq-op small{color:var(--muted);font-size:11px;font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.etq-op:hover,.etq-criar:hover,.etq-op.foco,.etq-criar.foco{background:color-mix(in srgb,var(--gold) 11%,transparent)}
+.etq-criar{border:1px dashed color-mix(in srgb,var(--gold) 50%,var(--border-soft));margin-bottom:4px}
+.etq-criar b{font-weight:600;overflow-wrap:anywhere}
+.etq-vazio{padding:9px;font-size:11.5px;color:var(--muted)}
+.etq-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border-soft);margin-top:5px;padding:5px 4px 1px;font-size:11px;color:var(--muted)}
+.etq-pe button{font-size:11.5px;padding:4px 10px;border-radius:999px;color:var(--text)}
+.etq-pe button:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){.etq-campo{min-height:44px}html body #edEtqCampo #edNovaEtq{font-size:16px;height:34px}.etq-op,.etq-criar,.etq-pe button{min-height:40px}.etq-ed .chip button{width:28px;height:28px}}
 .ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-width:26px;border-radius:7px;border:1px solid transparent;color:var(--muted);transition:border-color .15s,color .15s,background .15s}
 .ico:hover{color:var(--gold-light);border-color:var(--border-soft);background:color-mix(in srgb,var(--gold) 10%,transparent)}.ico:active{transform:scale(.92)}.ico svg{width:14px;height:14px}
 .ico.travado{color:var(--gold-light);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent)}
@@ -1074,23 +1097,66 @@ function marcarItem(e,c){
     if(window.sagaRecolher)sagaRecolher(row,true,fim);else fim();
   }
 }
+// etiquetas da nota: campo com os selos (× tira) + menu suspenso com busca, várias escolhas e "+ Criar etiqueta"
 function desenharEtqEd(){
   var e=S.ed,box=$('edEtq');if(!box)return;
-  var sug=todasEtiquetas().filter(function(x){return e.etiquetas.indexOf(x)<0;});
-  box.innerHTML=e.etiquetas.map(function(x,i){return '<span class="chip">'+esc(x)+'<button type="button" data-rmetq="'+i+'" aria-label="Tirar etiqueta">✕</button></span>';}).join('')+
-    '<input type="text" id="edNovaEtq" placeholder="Nova etiqueta (ex.: trabalho)" maxlength="40" autocomplete="off"><button type="button" class="mini" id="edAddEtq">Adicionar</button>'+
-    (sug.length?'<div class="sug-etq" style="flex-basis:100%"><span>Já usadas:</span>'+sug.map(function(x){return '<button type="button" class="etq" data-sugetq="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'');
+  box.innerHTML='<div class="etq-campo" id="edEtqCampo"><span id="edEtqChips" style="display:contents"></span>'+
+    '<input type="text" id="edNovaEtq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="edEtqLista" aria-label="Escolher ou criar etiqueta" placeholder="Escolher ou criar etiqueta" maxlength="40" autocomplete="off">'+
+    '<span class="chevron-dd" aria-hidden="true"></span></div>'+
+    '<div class="etq-painel" id="edEtqPainel" hidden><div class="etq-lista" id="edEtqLista" role="listbox" aria-multiselectable="true" aria-label="Etiquetas"></div>'+
+    '<div class="etq-pe"><span id="edEtqConta"></span><button type="button" id="edEtqPronto">Pronto</button></div></div>';
   $('edNovaEtq').value=e.novaEtiqueta;
+  pintarEtqEd();
+}
+function etqNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function pintarEtqEd(){
+  var e=S.ed,chips=$('edEtqChips');if(!e||!chips)return;
+  chips.innerHTML=e.etiquetas.map(function(x,i){return '<span class="chip">'+esc(x)+'<button type="button" data-rmetq="'+i+'" aria-label="Tirar a etiqueta '+esc(x)+'" title="Tirar">✕</button></span>';}).join('');
+  $('edNovaEtq').placeholder=e.etiquetas.length?'Mais uma etiqueta':'Escolher ou criar etiqueta';
+  $('edEtqConta').textContent=e.etiquetas.length?(e.etiquetas.length===1?'1 escolhida':e.etiquetas.length+' escolhidas')+' de até 12':'Até 12 por nota';
+  if(!$('edEtqPainel').hidden)pintarEtqOpcoes();
+}
+function pintarEtqOpcoes(){
+  var e=S.ed,lista=$('edEtqLista');if(!e||!lista)return;
+  var txt=String($('edNovaEtq').value||'').replace(/,/g,' ').replace(/\s+/g,' ').trim(),f=etqNorm(txt);
+  var conta={};S.notas.filter(ehMinha).forEach(function(n){(n.etiquetas||[]).forEach(function(x){conta[x]=(conta[x]||0)+1;});});
+  var todas=todasEtiquetas().slice();
+  e.etiquetas.forEach(function(x){if(todas.indexOf(x)<0)todas.push(x);});
+  todas.sort(function(a,b){return a.localeCompare(b,'pt-BR');});
+  var vis=todas.filter(function(x){return !f||etqNorm(x).indexOf(f)>=0;});
+  if(f)vis.sort(function(a,b){return (etqNorm(a).indexOf(f)===0?0:1)-(etqNorm(b).indexOf(f)===0?0:1);});
+  var existe=todas.some(function(x){return etqNorm(x)===f;});
+  var h=(txt&&!existe)?'<button type="button" class="etq-criar" role="option" aria-selected="false" data-criaretq="'+esc(txt)+'">+ Criar etiqueta <b>«'+esc(txt)+'»</b></button>':'';
+  h+=vis.map(function(x){var sel=e.etiquetas.indexOf(x)>=0;return '<div class="etq-op" role="option" aria-selected="'+sel+'" data-etq="'+esc(x)+'"><span class="cx" aria-hidden="true">✓</span><span class="nm">'+esc(x)+'</span>'+(conta[x]?'<small>'+conta[x]+'</small>':'')+'</div>';}).join('');
+  if(!h)h='<div class="etq-vazio">'+(todas.length?'Nenhuma etiqueta com esse nome.':'Você ainda não tem etiquetas. Digite um nome para criar a primeira.')+'</div>';
+  lista.innerHTML=h;
+  var primeira=lista.querySelector('.etq-criar,.etq-op');if(txt&&primeira)primeira.classList.add('foco');
+}
+function abrirEtqPainel(sim){
+  var p=$('edEtqPainel'),box=$('edEtq');if(!p)return;
+  if(box.classList.contains('aberto')===sim&&(sim?!p.hidden:true))return;
+  box.classList.toggle('aberto',sim);$('edNovaEtq').setAttribute('aria-expanded',String(sim));
+  if(sim){p.hidden=false;pintarEtqOpcoes();if(window.sagaRecolher)sagaRecolher(p,false);setTimeout(function(){if(!p.hidden)p.scrollIntoView({block:'nearest',behavior:'smooth'});},60);}
+  else{var fim=function(){if(!box.classList.contains('aberto'))p.hidden=true;};if(window.sagaRecolher)sagaRecolher(p,true,fim);else fim();}
+}
+function alternarEtiqueta(v){
+  var e=S.ed;if(!e)return;var i=e.etiquetas.indexOf(v);
+  if(i>=0){e.etiquetas.splice(i,1);alterouNota(e);pintarEtqEd();return;}
+  juntarEtiqueta(v);
 }
 function juntarEtiqueta(v){
-  var e=S.ed;if(!e)return false;v=String(v||'').trim();if(!v)return true;
-  if(e.etiquetas.some(function(x){return x.toLowerCase()===v.toLowerCase();}))return true;
+  var e=S.ed;if(!e)return false;v=String(v||'').replace(/,/g,' ').replace(/\s+/g,' ').trim();if(!v)return true;
+  // mesma etiqueta escrita de outro jeito (maiúscula, acento): usa a que já existe
+  var igual=todasEtiquetas().concat(e.etiquetas).filter(function(x){return etqNorm(x)===etqNorm(v);})[0];if(igual)v=igual;
+  if(e.etiquetas.indexOf(v)>=0){limparTextoEtq();return true;}
   if(e.etiquetas.length>=12){mostrarErroNota('Sua nota já tem 12 etiquetas. Tire uma etiqueta antes de adicionar outra.');return false;}
-  e.etiquetas.push(v);if(e.novaEtiqueta.trim()===v)e.novaEtiqueta='';alterouNota(e);desenharEtqEd();return true;
+  mostrarErroNota('');
+  e.etiquetas.push(v);limparTextoEtq();alterouNota(e);pintarEtqEd();return true;
 }
+function limparTextoEtq(){var e=S.ed,i=$('edNovaEtq');if(e)e.novaEtiqueta='';if(i)i.value='';}
 function ligarJanela(){
   var e=S.ed,m=$('mdNota');
-  m.onclick=null;
+  m.onclick=null;m.onmousedown=null;
   $('edTitulo').addEventListener('input',function(){e.titulo=this.value;alterouNota(e);});
   var ta=$('edTexto');
   if(ta){
@@ -1170,15 +1236,36 @@ function ligarJanela(){
   }
   var etq=$('edEtq');
   if(etq){
-    etq.addEventListener('input',function(ev){if(ev.target.id==='edNovaEtq'){e.novaEtiqueta=ev.target.value;alterouNota(e);}});
+    var campo=$('edEtqCampo'),inp=$('edNovaEtq');
+    campo.addEventListener('mousedown',function(ev){if(ev.target.closest('[data-rmetq]')||ev.target===inp)return;ev.preventDefault();if(document.activeElement!==inp)inp.focus();else abrirEtqPainel(!etq.classList.contains('aberto'));});
+    inp.addEventListener('focus',function(){abrirEtqPainel(true);});
+    inp.addEventListener('click',function(){abrirEtqPainel(true);});
+    inp.addEventListener('input',function(){e.novaEtiqueta=inp.value;alterouNota(e);abrirEtqPainel(true);pintarEtqOpcoes();});
+    etq.addEventListener('mousedown',function(ev){if(ev.target.closest('#edEtqPainel'))ev.preventDefault();});
     etq.addEventListener('click',function(ev){
-      var b=ev.target.closest('[data-rmetq]');if(b){e.etiquetas.splice(+b.dataset.rmetq,1);alterouNota(e);desenharEtqEd();return;}
-      var sg=ev.target.closest('[data-sugetq]');if(sg){juntarEtiqueta(sg.dataset.sugetq);return;}
-      if(ev.target.closest('#edAddEtq')){juntarEtiqueta($('edNovaEtq').value);}
+      var b=ev.target.closest('[data-rmetq]');if(b){ev.stopPropagation();e.etiquetas.splice(+b.dataset.rmetq,1);alterouNota(e);pintarEtqEd();return;}
+      var c=ev.target.closest('[data-criaretq]');if(c){juntarEtiqueta(c.dataset.criaretq);pintarEtqOpcoes();inp.focus();return;}
+      var o=ev.target.closest('[data-etq]');if(o){alternarEtiqueta(o.dataset.etq);pintarEtqOpcoes();return;}
+      if(ev.target.closest('#edEtqPronto')){abrirEtqPainel(false);}
     });
-    etq.addEventListener('keydown',function(ev){
-      if(ev.key!=='Enter'&&ev.key!==',')return;var t=ev.target;if(t.id!=='edNovaEtq')return;ev.preventDefault();juntarEtiqueta(t.value);var nn=$('edNovaEtq');if(nn)nn.focus();
+    inp.addEventListener('keydown',function(ev){
+      var lista=$('edEtqLista'),ops=[].slice.call(lista.querySelectorAll('.etq-criar,.etq-op')),at=lista.querySelector('.foco'),ix=ops.indexOf(at);
+      if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+        ev.preventDefault();abrirEtqPainel(true);if(!ops.length)return;
+        ix=ev.key==='ArrowDown'?Math.min(ops.length-1,ix+1):Math.max(0,ix-1);
+        ops.forEach(function(x){x.classList.remove('foco');});ops[ix].classList.add('foco');ops[ix].scrollIntoView({block:'nearest'});
+      }else if(ev.key==='Enter'||ev.key===','){
+        ev.preventDefault();
+        if(at&&(ev.key==='Enter'||at.classList.contains('etq-criar'))){at.click();}else juntarEtiqueta(inp.value);
+        pintarEtqOpcoes();
+      }else if(ev.key==='Backspace'&&!inp.value&&e.etiquetas.length){
+        e.etiquetas.pop();alterouNota(e);pintarEtqEd();
+      }else if(ev.key==='Escape'&&!$('edEtqPainel').hidden){
+        ev.preventDefault();ev.stopPropagation();abrirEtqPainel(false);
+      }else if(ev.key==='Tab'){abrirEtqPainel(false);}
     });
+    // clique fora do campo e do menu fecha o menu (a janela continua aberta)
+    m.onmousedown=function(ev){if(!ev.target.closest('#edEtq'))abrirEtqPainel(false);};
   }
   var vinc=$('edVinc');
   if(vinc){
