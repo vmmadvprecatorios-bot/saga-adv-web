@@ -1602,6 +1602,13 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     if(!_inicioDados||_inicioUsado[parte]||!(parte in _inicioDados))return null;
     _inicioUsado[parte]=1;return _inicioDados[parte];
   }
+  // 31/12 (desempenho, bloco 736): a resposta da saga_numeros() da rodada de minuto em minuto; cada parte é usada uma vez.
+  // Sem ela (ou parte com erro, que não vem), vale o saga_inicio e, sem ele, os pedidos de antes.
+  var _numerosVez=null;
+  function usarPronto(parte){
+    if(_numerosVez&&(parte in _numerosVez)){var v=_numerosVez[parte];delete _numerosVez[parte];return v;}
+    return usarDoInicio(parte);
+  }
   global.sagaPerfil=function(){return global.sagaInicio().then(function(d){return d&&d.perfil||null;});};
   // sagaPode(chave) -> Promise<boolean>; chave 'modulo.acao' (mesma regra do verificar_permissao do banco)
   global.sagaPode=async function(chave){
@@ -1784,6 +1791,16 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';
       var sc=document.createElement('script');sc.src=base+'saga_roscas_novo.js'+(vm?'?v='+vm[1]:'');
       sc.onerror=function(){console.warn('[SAGA] o desenho novo das roscas (saga_roscas_novo.js) não carregou: as roscas ficam no desenho de antes');};
+      (document.head||document.documentElement).appendChild(sc);
+    }catch(e){}
+  })();
+  // 01/01/2027 (Dr. Victor: "Pode fazer o efeito cascata no sistema inteiro"): saga_cascata.js (mesma versão deste arquivo)
+  // faz os itens NOVOS de listas, cartões e grades entrarem um depois do outro, como na troca de mês da Agenda nova.
+  (function(){
+    try{
+      var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';
+      var sc=document.createElement('script');sc.src=base+'saga_cascata.js'+(vm?'?v='+vm[1]:'');
+      sc.onerror=function(){console.warn('[SAGA] o efeito cascata (saga_cascata.js) não carregou: as listas aparecem sem o movimento');};
       (document.head||document.documentElement).appendChild(sc);
     }catch(e){}
   })();
@@ -2838,7 +2855,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   async function contarNaoLidas(){
     if(!global._sb||!_perfilAtual)return;
     try{
-      var r=usarDoInicio('notificacoes');
+      var r=usarPronto('notificacoes');
       if(r)r={data:r};
       else{
         // 25/12/2026 (velocidade, bloco 702): só a contagem por tipo, não a lista crua (que parava em 1.000 avisos)
@@ -3254,7 +3271,8 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   async function contarChat(){
     if(!global._sb||!_perfilAtual)return;
     try{
-      var r=await global._sb.rpc('chat_nao_lidas');
+      var pc=_numerosVez&&Array.isArray(_numerosVez.chat)?_numerosVez.chat:null;if(pc)delete _numerosVez.chat;
+      var r=pc?{data:pc}:await global._sb.rpc('chat_nao_lidas');
       if(r.error||!Array.isArray(r.data))return;
       var total=r.data.reduce(function(s,x){return s+(x.qtd||0);},0);
       var b=document.getElementById('navBadgeChat');
@@ -3264,6 +3282,27 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       document.dispatchEvent(new CustomEvent('saga-chat-nao-lidas',{detail:{total:total,porConversa:r.data||[]}}));
     }catch(e){}
   }
+  // 31/12 (desempenho, bloco 736): os números do menu e do sino numa chamada só (antes 7 a 8 pedidos por minuto em cada aba).
+  // Erro (função ainda não aplicada, sem internet, recusa): o motivo vai ao console e a rodada usa os pedidos de antes.
+  // Função que não existe (PGRST202) não é pedida de novo nesta tela.
+  var _numerosOk=true;
+  async function contarNumeros(){
+    if(!global._sb||!_perfilAtual)return;
+    if(_numerosOk){
+      var r;try{r=await global._sb.rpc('saga_numeros');}catch(e){r={error:e};}
+      var d=r&&!r.error&&r.data&&typeof r.data==='object'?r.data:null;
+      if(d&&d.erros)console.warn('[SAGA] números do menu (saga_numeros): partes com erro, pedidas do jeito de antes: '+JSON.stringify(d.erros));
+      if(d&&!(d.erros&&d.erros.perfil)){
+        _numerosVez=d;
+        try{await Promise.all([contarChat(),contarDia(),contarNaoLidas()]);}finally{_numerosVez=null;}
+        return;
+      }
+      var er=r&&r.error;
+      if(er&&String(er.code)==='PGRST202')_numerosOk=false;
+      if(er)console.warn('[SAGA] números do menu (saga_numeros): '+(global.sagaErroBanco?global.sagaErroBanco(er):(er.message||er.code))+' · usando os pedidos de antes');
+    }
+    contarChat();contarDia();contarNaoLidas();
+  }
   // Itens do dia no menu lateral: compromissos de hoje (Agenda) e tarefas de hoje + atrasadas (Minhas Tarefas)
   async function contarDia(){
     if(!global._sb||!_perfilAtual)return;
@@ -3271,9 +3310,16 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       var bb=document.getElementById('navBadgeBuscas'),bp=document.getElementById('navBadgePedidosClaude'),mp=document.getElementById('navMinhaParte');
       var podeBuscas=bb&&_minhasPermissoes&&_minhasPermissoes.indexOf('buscas.atender')>=0;
       var podePedidos=bp&&_minhasPermissoes&&_minhasPermissoes.indexOf('conector_claude.usar')>=0;
-      var ini=usarDoInicio('dia');
+      var I=_numerosVez&&('dia' in _numerosVez)?_numerosVez:_inicioDados||{};
+      var ini=I===_numerosVez?usarPronto('dia'):usarDoInicio('dia');
       var res;
-      if(ini){var I=_inicioDados||{};res=[{data:ini},podeBuscas?{count:+I.buscas_a_fazer||0}:null,podePedidos&&('pedidos_claude' in I)?{data:I.pedidos_claude}:null,mp&&('minha_parte' in I)?{data:I.minha_parte}:null,I.menu?{data:I.menu}:null];}
+      // parte que não veio (erro dela ou sem permissão) é pedida do jeito de antes, só ela
+      if(ini){res=await Promise.all([{data:ini},
+          podeBuscas?('buscas_a_fazer' in I?{count:+I.buscas_a_fazer||0}:global._sb.from('pedidos_busca').select('id',{count:'exact',head:true}).eq('situacao','a_fazer')):null,
+          podePedidos?('pedidos_claude' in I?{data:I.pedidos_claude}:global._sb.rpc('pedidos_claude_contar')):null,
+          mp?('minha_parte' in I?{data:I.minha_parte}:global._sb.rpc('distribuicao_tenho_parte')):null,
+          I.menu?{data:I.menu}:null]);
+        if(I===_numerosVez){delete I.buscas_a_fazer;delete I.pedidos_claude;delete I.minha_parte;delete I.menu;}}
       else{
         // 21/11 (check-up): os números do menu saem juntos, não um depois do outro
         res=await Promise.all([global._sb.rpc('resumo_do_dia'),
@@ -3325,7 +3371,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_mensagens'},function(p){agendarContagemChat();try{somMensagemChat(p&&p.new);}catch(e){}})
         .subscribe();
     }
-    document.addEventListener('visibilitychange',function(){if(!document.hidden){agendarContagemChat();contarDia();contarNaoLidas();}});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)contarNumeros();});
     // Avisos do dia (tarefas de hoje, atrasadas, compromissos) entram no sino uma vez por dia
     // 21/11 (check-up): não precisa rodar a cada tela; uma vez a cada 3 h neste navegador (a função do banco não repete aviso)
     var chAv='saga-avisos-dia',hojeAv=(_perfilAtual&&_perfilAtual.id)+'|'+new Date().toLocaleDateString('sv-SE',{timeZone:'America/Maceio'}),feitoAv=null;
@@ -3336,7 +3382,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
     contarDia();
     // 26/12 (velocidade): aba escondida não pergunta os números do menu; ao voltar para ela, confere na hora (acima).
     // Mensagem nova do Chat continua chegando na aba escondida (tempo real): som e número no título
-    setInterval(function(){if(document.hidden)return;contarChat();contarDia();contarNaoLidas();},60000);
+    setInterval(function(){if(document.hidden)return;contarNumeros();},60000);
   }
 
 

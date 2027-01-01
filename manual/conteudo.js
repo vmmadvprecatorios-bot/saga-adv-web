@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.10",
+  versao: "4.14",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,11 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "4.10", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
+    { versao: "4.14", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
+    { versao: "4.13", data: "01/01/2027", mudou: "Efeito **cascata** no sistema inteiro: ao abrir uma tela, filtrar, buscar, trocar de página ou de aba, ou quando chega um item novo, os itens das listas, dos cartões e das grades entram **um depois do outro**, como na troca de mês da Agenda. Só os itens novos se mexem; menu lateral, barra de cima, botões e menus ficam parados. Com **Efeitos de movimento** desligado, tudo aparece na hora." },
+    { versao: "4.12", data: "01/01/2027", mudou: "Minhas Tarefas e Intimações: **cartões e janelas mais limpos e mais rápidos**. Cada coluna mostra 30 cartões e traz os próximos ao rolar. Cartão da tarefa com a linha de sinais no alto, o número com copiar e um selo só do tribunal; cartão da intimação com o tribunal e o estado, o prazo à direita e o menu [[⋯]] (ficha, tarefas do processo, tribunal, situação). Janela da tarefa com o processo numa linha e [[Atalhos de prazo]]; janela da intimação com o quadro **O que fazer**, e situação, prazo e etiqueta que **gravam na hora** (sem [[Salvar prazo e etiqueta]])." },
+    { versao: "4.11", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
+    { versao: "4.10", data: "01/01/2027", mudou: "Notas: as **etiquetas** da janela da nota ficaram num **menu suspenso**: as escolhidas aparecem como selos com **×** para tirar; clicar no campo abre a lista das etiquetas já usadas (com quantas notas tem cada uma), dá para marcar várias, digitar para procurar e **+ Criar etiqueta** quando o nome ainda não existe." },
     { versao: "4.09", data: "01/01/2027", mudou: "Agenda nova: clicar num dia abre o painel ao lado com a **linha do tempo** do dia (prazos em cima, compromissos pela hora, a linha vermelha do **agora** e as horas livres). Clicar num compromisso, no painel ou no calendário, mostra os detalhes **no mesmo painel**, com **Voltar** para o dia, **Concluir** e **Editar**; a janela de sempre abre só para editar ou para a conversa do atendimento." },
     { versao: "4.08", data: "01/01/2027", mudou: "Notas: os filtros ficaram em **três menus suspensos** ao lado da busca: **Mostrar** (Todas, Minhas, Compartilhadas comigo, Arquivadas), **Etiqueta** (com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes, A–Z). As etiquetas soltas embaixo da busca saíram. [[Limpar filtros]] volta tudo ao começo, e a tela volta com os filtros como estavam." },
     { versao: "4.07", data: "31/12/2026", mudou: "Gráficos de rosca com desenho novo em todo o sistema: título em cima, rosca maior com o total no meio e a legenda embaixo com o nome inteiro, a quantidade, a **porcentagem** e uma barrinha de cada parte. Passar o mouse numa linha da legenda acende a fatia; clicar continua filtrando. Agenda nova mais leve: trocar de mês não lê de novo o quadro Agora." },
@@ -322,7 +326,7 @@ window.SAGA_MANUAL = {
             "As Preferências ficam em **abas** no alto: **Aparência** (tema, cor e tamanho da letra), **Vidro** (aparece só quando uma cor de vidro está escolhida), **Tela** (efeitos de movimento, cadeado, tela inicial e as escolhas que acompanham a conta), **Avisos e sons** (sons e avisos no sino) e, só para o administrador, **Equipe** (cores da equipe). O SAGA lembra a última aba aberta.",
             "**Tema**: Claro ou Escuro (também pelo botão sol/lua no alto).",
             "**Cor do tema**: um cartão por cor, em grupos: **Clássicos** (Azul, que é o padrão, Grafite, **Ônix**, preto e cinza, e **Preto e branco**, que tira a cor de tudo, inclusive da foto de fundo), **Tecnológicos** (Azul profundo, Ciano holográfico, Âmbar de reator e Aurora violeta), **Paletas** (vermelhos, rosas, laranjas e terrosos, dourados, verdes, azuis e roxos: Rubi, Rubi intenso, Bordô, Marsala, Rosa antigo, Pêssego, Cobre, Café, Ouro, Mel, Champanhe, Lima, Oliva, Esmeralda, Aço, Azul glacial, Água tropical, Ciano elétrico, Lavanda, Petróleo, Terracota, Ameixa, Sálvia...), **Esportes** (fundo preto ou grafite e uma cor viva só nos detalhes: Verde-limão, Laranja vivo, Vermelho sprint, Ciano de raia, Amarelo pódio, Roxo elétrico e, com uma cor para cada assunto, **Multiesporte** e **Triatlo**: prazos, tarefas, intimações e ponto) e **Campanhas** (Novembro Azul, Rosa e Natal). Cada cor tem claro e escuro. (A opção \"Vidro: A sua cor\" saiu em 01/12: quem usava passou para o Azul · vidro.)",
-            "Em cada cartão escolha a versão: **Normal** (telas lisas) ou **Vidro** (placas de vidro sobre um fundo). Clique no cartão ou em Normal/Vidro para ver como fica; a cor só vale para todas as telas quando você clica em [[Salvar cor do tema]] ([[Cancelar]] volta para a anterior).",
+            "Em cada cartão escolha a versão: **Normal** (telas lisas) ou **Vidro** (placas de vidro sobre um fundo). Clique no cartão ou em Normal/Vidro para ver como fica; na hora aparece, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.**; a cor só vale para todas as telas quando você clica em [[Salvar cor do tema]] nessa barra ([[Cancelar]] volta para a anterior; tocar de novo na cor salva também fecha a barra).",
             "**Efeitos de movimento**: Ligados (janelas abrem e fecham suaves) ou Desligados (troca na hora).",
             "**Cadeado contra voltar sem querer**: Automático (trava sozinho depois de alguns segundos na tela; você escolhe quantos, padrão 20), Manual (só trava quando você clica no cadeado) ou Desligado. A escolha vale neste e nos outros computadores.",
             "**Sons**: Ligados ou Desligados e, um por um, **Mensagem nova no chat**, **Alguém marcou você no chat**, **Intimação nova chegou** e **Aviso urgente no sino** (prazo de tarefa; para o administrador, erro de robô), com o **volume** (Baixo, Médio, Alto) e o botão ▶ para ouvir. Começam ligados só os do chat. O navegador só toca depois que você clicar uma vez na página e, com várias abas abertas, só uma toca. A escolha vale em qualquer computador.",
@@ -967,14 +971,15 @@ window.SAGA_MANUAL = {
             "Abra **Intimações**. No alto: chegaram ou publicadas hoje, abertas, prazos vencidos, **Prazo vencendo (até 3 dias úteis)** e fora do SAGA. Clique num número para filtrar.",
             "No jeito novo, esses números ficam no quadro do centro, com o anel das abertas (vermelho = vencidas, amarelo = vencendo, azul = as demais) e a **mais urgente** (clique para abrir). À esquerda ficam as vencidas e as que vencem em até 3 dias úteis; à direita, as que chegaram hoje. Nas barras **Prazos dos próximos 7 dias**, clique num dia para ver no quadro só as que vencem nele (clique de novo para tirar).",
             "No cartão, a linha **Triagem** (a classificação feita pelas agentes) diz o que é a intimação, o prazo em **dias úteis** e até quando, e quanto falta: **verde** mais de 3 dias úteis, **amarelo** de 1 a 3, **vermelho** vencendo ou vencido. **(sugestão)** quer dizer que a classificação ainda espera a aprovação do Dr. Victor em Para aprovar; o prazo posto pela equipe vale sobre o da triagem (aparece \"da equipe\").",
-            "Veja em **Kanban** (uma coluna por tribunal) ou **Lista**. Use **Só as novas** para ver o que ainda não foi tratado.",
+            "**O cartão** (desde 01/01/2027): no alto, o selo do **tribunal com o estado** (ex.: **TRF-5 · AL**, que copia o número e abre a consulta), a data e o **prazo** à direita (tracejado = prazo sugerido pelo SAGA, ainda não confirmado). Depois a linha Triagem, o **número do processo** e o **cliente** (cada um com copiar), o ato e a vara numa linha e o resumo. No rodapé: o quadradinho de **concluir**, a situação, **Virou tarefa**, a etiqueta, **Fora do SAGA** e os advogados do escritório. O botão [[⋯]] abre o menu com **Abrir a ficha**, **Tarefas do processo**, **Abrir no tribunal**, a situação e Concluir.",
+            "Veja em **Kanban** (uma coluna por tribunal) ou **Lista**. Cada coluna mostra **30 cartões** e traz os próximos 30 sozinha ao rolar (ou [[Mostrar mais]]). Use **Só as novas** para ver o que ainda não foi tratado.",
             "Na barra de cima da lista, a **primeira linha** traz as ações ([[Buscar agora]], [[Trazer para o SAGA em lote]], [[Andamentos do CNJ]], [[Links dos tribunais]], [[OABs monitoradas]]...). A **segunda linha** traz os filtros principais: busca, situação, abertas/concluídas, período e tribunal. Os outros filtros ficam em [[Mais filtros]]; [[Limpar filtros]] tira todos.",
             "A **Justiça Federal** fica na coluna do **TRF** da região, com a **etiqueta do estado** no cartão (ex.: no TRF-2, **RJ** ou **ES**). Tribunal sem intimação aberta fica **oculto** (veja a parte seguinte).",
             "Filtros: situação, período, tribunal, OAB, triagem e a busca (processo, parte, vara, etiqueta ou texto).",
             "[[Trazer para o SAGA em lote]]: cadastra de uma vez os processos das intimações que estão fora do SAGA (um por número)."
           ],
           img: "intimacoes",
-          marcas: ["Prazo vencendo (até 3 dias úteis): clique para filtrar.", "Linha Triagem: o que é, prazo em dias úteis, até quando e quanto falta (verde, amarelo ou vermelho). (sugestão) = ainda espera a aprovação do Dr. Victor.", "Trazer para o SAGA em lote."]
+          marcas: ["Tribunal e estado: copia o número e abre a consulta.", "Prazo (tracejado = sugerido pelo SAGA, ainda não confirmado).", "Número do processo com copiar.", "Menu ⋯: ficha, tarefas do processo, tribunal, situação e concluir."]
         },
         { id: "colunas", titulo: "Tribunais, estados e colunas ocultas",
           quando: "Para achar rápido as intimações de cada tribunal e saber de qual estado elas vêm.",
@@ -992,14 +997,14 @@ window.SAGA_MANUAL = {
           passos: [
             "Clique no cartão. Leia o texto: o SAGA **organiza o texto do tribunal** só na tela (cabeçalho com um rótulo por linha e em negrito, o título do ato destacado, itens e seções como RELATÓRIO, FUNDAMENTAÇÃO e DISPOSITIVO em parágrafos próprios, o fecho com local, data e juiz no fim) e destaca o prazo e o \"intime-se\". O cartão mostra só o ato, sem o cabeçalho. O mesmo vale na janela da intimação dentro da ficha. O quadro **Classificação da triagem** mostra o que foi entendido: o que é, o que fazer, o prazo em dias úteis e, se for o caso, a petição pedida à Renata.",
             "A mesma intimação pode chegar duas vezes: pelo **e-mail do tribunal** e pelo **CNJ (Diário eletrônico)**. A do CNJ que repete uma do e-mail não vira outro cartão: fica ligada à do e-mail, em **Também chegou pelo CNJ** (com o link do documento oficial), sem tarefa nem aviso novo.",
-            "**Triagem**: tem algo a fazer? Clique em [[Criar tarefa]]. Não exige nada? Clique em [[Vista (nada a fazer)]].",
-            "**Prazo**: o SAGA sugere pelo texto (ex.: 15 dias) e conta em **dias úteis** (sem sábados, domingos, feriados do escritório e o recesso de 20/12 a 20/01). Use os atalhos 5, 10, 15, 30 ou escolha a data.",
-            "**Etiqueta** (o que fazer) e a cor; depois [[Salvar prazo e etiqueta]].",
-            "Comente para a equipe e, quando terminar, clique em [[Concluir]].",
+            "A janela (desde 01/01/2027): no alto, [[Abrir processo no tribunal]], [[Documento ↗]] e [[Copiar número]]. À esquerda, o processo no SAGA **numa linha** (✓ No SAGA, cliente, [[Abrir ficha do cliente]] e [[Tarefas do processo]]), o **Resumo do agente** recolhido (clique no título para abrir), o texto e os comentários. À direita, o quadro **O que fazer** e os detalhes.",
+            "**O que fazer**: a classificação da triagem, o **prazo sugerido** ([[Por que esta data?]] mostra a conta) com [[Confirmar prazo]] e [[Ajustar prazo]], e a decisão: tem algo a fazer? Clique em [[Criar tarefa]]. Não exige nada? Clique em [[Vista (nada a fazer)]].",
+            "**Situação, prazo e etiqueta gravam na hora**, sem botão de salvar. O prazo conta em **dias úteis** (sem sábados, domingos, feriados do escritório e o recesso de 20/12 a 20/01): use os atalhos 5, 10, 15, 30 ou escolha a data. A etiqueta é o que fazer; a bolinha ao lado dela escolhe a cor. Embaixo aparece **Prazo gravado** (ou o motivo em vermelho, se o banco recusar, e o valor volta ao de antes).",
+            "Comente para a equipe e, quando terminar, clique em [[Concluir intimação]] (embaixo, à direita). **Dados da publicação** (partes, advogados, origem) fica recolhido no fim da coluna da direita.",
             "[[Abrir processo no tribunal]] copia o número e abre a consulta. No processo de 1º grau da Justiça Federal, o primeiro link é o da **seção do estado** (ex.: e-Proc da JFRJ) e o segundo, o do TRF (2º grau). **Abrir ficha do cliente** leva ao processo no SAGA."
           ],
           img: "intimacao_texto",
-          marcas: ["O texto do tribunal organizado (cabeçalho, ato, seções e prazo destacado).", "Abrir processo no tribunal.", "Criar tarefa.", "Prazo (dias úteis).", "Salvar prazo e etiqueta.", "Comentar."]
+          marcas: ["O processo no SAGA numa linha e o Resumo do agente (recolhido).", "Abrir processo no tribunal.", "O que fazer: prazo sugerido e Criar tarefa / Vista.", "Situação, prazo e etiqueta (gravam na hora).", "Concluir intimação.", "Comentar."]
         },
         { id: "andamentos", titulo: "Andamentos do CNJ (todos os processos)",
           quando: "Para ver de uma vez o que andou nos processos do escritório.",
@@ -1237,14 +1242,16 @@ window.SAGA_MANUAL = {
             "[[Mostrar resumo]] abre os números (total, novas, em andamento, atrasadas e concluídas hoje; clique para filtrar), os gráficos e o calendário dos prazos. [[Esconder resumo]] recolhe. O SAGA lembra a sua escolha neste computador.",
             "Logo abaixo fica a **barra de filtros**: busca, [[Etiqueta]], responsável e prazo. Os outros (tipo, situação, prioridade, tribunal e fase) ficam em [[Mais filtros]]; o número no botão mostra quantos estão ligados lá dentro. Cada filtro ligado aparece como uma etiqueta clicável embaixo (o × tira) e [[Limpar filtros]] tira todos.",            "Sem nenhuma tarefa na tela (lista vazia ou filtros que não acham nada), o quadro diz o motivo e traz [[+ Nova tarefa]] ali mesmo.",
 
-            "No cartão aparece só o essencial: etiqueta, título, situação (Nova, Em andamento...), cliente, **número do processo** (sempre à vista, com o botão do tribunal; o Ctrl+F do navegador acha o processo pelo número), subtarefas, responsável e prazo (a prioridade só quando é alta ou urgente). Passar o mouse não aumenta o cartão (ele fica sempre do mesmo tamanho): o resto (tipo, quem passou a tarefa, compartilhamento e os atalhos [[Ficha]] e [[Intimações]]) aparece ao clicar no cartão, na janela da tarefa.",
+            "**O cartão** (desde 01/01/2027): no alto, numa linha, a **etiqueta**, o pedido do Saga IA, a **prioridade** (só alta ou urgente) e o **prazo** à direita (Vence hoje, Atrasada...). Depois o **título**, o **cliente** e o **número do processo** (sempre à vista, com pontos e traço, o botão de copiar e um selo só do tribunal, ex.: **TRF-5 · AL**, que copia o número e abre a consulta). No rodapé: o quadradinho de **concluir**, a **situação** (clique nela para trocar), a **lista** (ex.: lista 1/3), se é **compartilhada**, a **data** e os **responsáveis**. Tipo, quem passou a tarefa e os atalhos Ficha e Intimações ficam na janela da tarefa.",
+            "**Colunas com muitas tarefas**: cada coluna mostra **30 cartões** e traz os próximos 30 sozinha quando você rola perto do fim (ou clique em [[Mostrar mais]]). As concluídas da coluna também aparecem de 30 em 30. A busca filtra um instante depois da última letra digitada; [[Enter]] filtra na hora.",
+
             "As tarefas de **dar impulso processual** (que o SAGA cria nos processos parados) têm a **etiqueta** \"Dar impulso processual\": escolha no menu [[Etiqueta]] como qualquer outra. Os **Pedidos do Saga IA** ficam como atalho no alto do mesmo menu. No filtro **Tipo** (em Mais filtros) há também **Sem as de impulso**.",
             "**Manutenção: completar dados (N)**: tarefa que a manutenção do SAGA cria todo dia às 6h40 para cada responsável, com a lista do que falta completar nos processos dele (cliente sem CPF, processo protocolado sem número, número com dígito errado). Completou tudo? Ela se conclui sozinha no dia seguinte.",
             "**No celular**, os filtros ficam guardados no botão [[Filtros]] ao lado da busca (assim os cartões aparecem logo). Um ponto no botão avisa que há filtro ligado.",
             "No Kanban, cada tarefa de processo fica na **coluna do tribunal** daquele processo (veja a parte seguinte)."
           ],
           img: "tarefas",
-          marcas: ["Nova Tarefa.", "Mostrar resumo (números, gráficos e calendário); o número vermelho são as atrasadas.", "Etiqueta: o menu de etiquetas.", "Mais filtros: tipo, situação, prioridade, tribunal e fase.", "Tarefa da Manutenção: a lista do que falta completar nos seus processos."]
+          marcas: ["Nova tarefa.", "Mostrar resumo (números, gráficos e calendário); o número vermelho são as atrasadas.", "Etiqueta: o menu de etiquetas.", "Mais filtros: tipo, situação, prioridade, tribunal e fase.", "Número do processo com copiar e o selo do tribunal (TRF-5 · AL), que abre a consulta.", "Rodapé do cartão: concluir, situação, lista, data e responsáveis."]
         },
         { id: "celular", titulo: "Minhas Tarefas no celular",
           quando: "Quando você abre as tarefas pelo celular.",
@@ -1291,14 +1298,15 @@ window.SAGA_MANUAL = {
             "Clique em [[Nova Tarefa]] (ou crie pela intimação, pela ficha ou pelo cartão).",
             "Escreva o **título** do que precisa ser feito (ex.: Protocolar petição de cumprimento de sentença).",
             "**Pessoal** ou **Vinculada a processo** (escolha o processo). Descrição, se precisar.",
-            "A janela tem duas partes: à esquerda, **o que fazer** (tipo, processo, descrição, **Subtarefas / Lista de verificação**, anexos e comentários); à direita, **os detalhes** (coluna, responsável, prazo, status, prioridade, etiqueta, outros responsáveis e compartilhar). No celular, os detalhes vêm logo depois do título.",
+            "A janela tem duas partes: à esquerda, **o que fazer** (o processo, a descrição, a **lista de verificação**, os anexos e os comentários); à direita, **os detalhes** em linhas curtas (responsável, prazo, hora e etiqueta; em [[Mais opções]] ficam coluna, situação, prioridade, outros responsáveis e compartilhar). Com o processo escolhido, ele aparece **numa linha só** (número com copiar, cliente, tribunal e os atalhos); [[Trocar processo]] traz a busca de volta. A barra de formatação (negrito, lista...) aparece embaixo da descrição só enquanto você escreve nela. No celular, os detalhes vêm logo depois do título.",
+
             "**Coluna**: deixe **Automática (tribunal do processo)** ou escolha uma (as colunas ocultas também aparecem na lista). Tarefa pessoal precisa de uma coluna escolhida.",
             "**Responsável**, outros responsáveis e com quem compartilhar.",
-            "**Prazo**: Hoje, Amanhã, Esta semana ou a data (o SAGA mostra o prazo em dias úteis).",
+            "**Prazo**: digite a data ou use o calendário; [[Atalhos de prazo]] abre Hoje, Amanhã, Esta semana, Sem data e o prazo em dias úteis (5, 10, 15, 30).",
             "Clique em [[Salvar Tarefa]]. O responsável recebe o aviso no sino."
           ],
           img: "nova_tarefa",
-          marcas: ["Título da tarefa.", "Pessoal ou vinculada a processo.", "Coluna: Automática (tribunal do processo).", "Prazo.", "Salvar Tarefa."],
+          marcas: ["Título da tarefa.", "O processo numa linha (Trocar processo traz a busca).", "Mais opções: coluna (Automática = tribunal do processo), situação, prioridade, outros responsáveis e compartilhar.", "Prazo e Atalhos de prazo.", "Salvar tarefa."],
           dicas: ["Tarefa ligada a processo, quando concluída, atualiza a providência do processo."]
         }
       ]
@@ -1478,6 +1486,7 @@ window.SAGA_MANUAL = {
             "O cartão fechado é só para ver: clicar nele (inclusive nas caixinhas da lista) só abre a nota. Marcar itens, mudar o texto, Fixar no topo, Compartilhar, Arquivar, Apagar, copiar e WhatsApp ficam dentro da nota aberta.",
             "**Lista de verificação**: com a nota aberta, marque a caixinha do item. O texto é riscado, o item some da lista e vai para **Concluídos (N)**, embaixo do campo Novo item. Clique em **Concluídos (N)** para ver ou esconder os itens feitos; desmarcar um deles devolve o item para os que faltam, no lugar onde estava. Clique em [[Salvar]] para gravar as marcas (Cancelar desfaz).",
             "No cartão fechado aparecem só os itens que faltam e, embaixo, a linha **Concluídos (N)**.",
+            "**Etiquetas** (na nota aberta): as escolhidas aparecem como selos; o **×** tira. Clique no campo para abrir o menu com as etiquetas que você já usa (marque várias) ou digite um nome: se ainda não existir, escolha **+ Criar etiqueta**. As etiquetas são gravadas ao clicar em [[Salvar]].",
             "Ao lado da busca ficam [[Cartões]] / [[Lista]] e três menus: **Mostrar** (Todas, Minhas, Compartilhadas comigo ou Arquivadas), **Etiqueta** (uma etiqueta, com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes ou A–Z). O menu com um filtro escolhido fica destacado e [[Limpar filtros]] volta tudo ao começo."
           ],
           img: "notas",
