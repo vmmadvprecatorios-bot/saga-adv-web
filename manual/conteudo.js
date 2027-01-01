@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.08",
+  versao: "4.09",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.09", data: "01/01/2027", mudou: "Agenda nova: clicar num dia abre o painel ao lado com a **linha do tempo** do dia (prazos em cima, compromissos pela hora, a linha vermelha do **agora** e as horas livres). Clicar num compromisso, no painel ou no calendário, mostra os detalhes **no mesmo painel**, com **Voltar** para o dia, **Concluir** e **Editar**; a janela de sempre abre só para editar ou para a conversa do atendimento." },
     { versao: "4.08", data: "01/01/2027", mudou: "Notas: os filtros ficaram em **três menus suspensos** ao lado da busca: **Mostrar** (Todas, Minhas, Compartilhadas comigo, Arquivadas), **Etiqueta** (com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes, A–Z). As etiquetas soltas embaixo da busca saíram. [[Limpar filtros]] volta tudo ao começo, e a tela volta com os filtros como estavam." },
     { versao: "4.07", data: "31/12/2026", mudou: "Gráficos de rosca com desenho novo em todo o sistema: título em cima, rosca maior com o total no meio e a legenda embaixo com o nome inteiro, a quantidade, a **porcentagem** e uma barrinha de cada parte. Passar o mouse numa linha da legenda acende a fatia; clicar continua filtrando. Agenda nova mais leve: trocar de mês não lê de novo o quadro Agora." },
     { versao: "4.06", data: "31/12/2026", mudou: "Notas: na **lista de verificação**, o item marcado **risca e some com movimento** e vai para a parte **Concluídos (N)**, embaixo da mesma lista, que abre e fecha com um clique. Desmarcar devolve o item para os abertos, no lugar dele. No cartão fechado aparecem só os itens que faltam e a linha **Concluídos (N)**." },
@@ -1313,9 +1314,11 @@ window.SAGA_MANUAL = {
             "Na Agenda do escritório, filtre por **perfil** (Jurídico, Captação...) e por **pessoa**.",
             "As cores mostram o tipo (audiência, reunião, prazo, perícia, atendimento, retorno...).",
             "No alto, o quadro **Agora** mostra quantos compromissos de hoje já passaram, o **próximo** (clique para abrir) e **+ Novo compromisso**. À esquerda ficam os de hoje (os que já passaram aparecem riscados) e à direita os **próximos dias**.",
-            "As barras de **Compromissos dos próximos 7 dias** mostram quantos há em cada dia; clique num dia para vê-lo no calendário."
+            "As barras de **Compromissos dos próximos 7 dias** mostram quantos há em cada dia; clique num dia para vê-lo no calendário.",
+            "Clique num **dia** para abrir o painel ao lado com a **linha do tempo**: os prazos em cima, os compromissos pela hora, a linha vermelha do **agora** (no dia de hoje) e as horas livres entre um e outro.",
+            "Clique num **compromisso** (no painel, no calendário ou no quadro Agora) para ver os detalhes **no mesmo painel**: tipo, dia e hora, de quem é a agenda, quem vê, processo, local ou link e observação. Dali: **Concluir** (ou Confirmar/Recusar um pedido de atendimento), **Editar** e a seta **Voltar para o dia**."
           ],
-          dicas: ["O quadro Agora segue a agenda escolhida (Minha agenda ou Agenda do escritório) e o perfil e a pessoa da barra.", "Enquanto a Agenda nova não for liberada para a equipe, só o administrador vê o quadro Agora e o calendário em relevo; ele libera em **Liberar para a equipe**, no alto da tela."],
+          dicas: ["O quadro Agora segue a agenda escolhida (Minha agenda ou Agenda do escritório) e o perfil e a pessoa da barra.", "A janela de sempre abre só em **Editar** (mudar, excluir) e em **Abrir o atendimento** (a conversa do atendimento).", "Enquanto a Agenda nova não for liberada para a equipe, só o administrador vê o quadro Agora e o calendário em relevo; ele libera em **Liberar para a equipe**, no alto da tela."],
           img: "agenda",
           marcas: ["Novo compromisso.", "Marcar atendimento.", "Meus horários.", "Agenda do escritório."]
         },
