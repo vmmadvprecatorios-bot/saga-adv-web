@@ -588,6 +588,8 @@
     /* 02/12 (lentidão): cartão fora da tela não é calculado nem desenhado até chegar perto (o Ctrl+F continua achando) */
     content-visibility:auto; contain-intrinsic-size:auto 150px;
   }
+  .btn-mais-cartoes{ align-self:center; font-size:11.5px; font-weight:500; color:var(--muted); padding:6px 12px; border-radius:999px; }
+  .btn-mais-cartoes:hover{ color:var(--text); }
   .card-tarefa:hover{ border-color:color-mix(in srgb,var(--gold) 35%,transparent); }
   .card-tarefa.arrastando{ opacity:0.4; }
   .card-tarefa.concluida{ opacity:0.55; }
@@ -4227,6 +4229,28 @@ function htmlStatusTarefa(t, podeMexer){
 // Tarefa minha que eu compartilhei com alguém: ganha um azul claro discreto no cartão e na linha
 function euCompartilhei(t){ return (t.criadoPorId === usuarioLogadoId || t.responsavelId === usuarioLogadoId) && (t.compartilhadaCom || []).length > 0; }
 
+// 01/01/2027 (Dr. Victor aprovou: "pode fazer assim"): cada coluna desenha 30 cartões; os próximos 30 entram sozinhos quando
+// a pessoa rola até perto do fim da coluna (ou pelo "Mostrar mais"), sem redesenhar o quadro. O número da coluna continua
+// sendo o total. Quantos cada coluna já mostrou fica lembrado até trocar de tela (o quadro redesenhado não volta a 30).
+var CARTOES_POR_VEZ = 30, cartoesMostrados = {};
+function cartoesEmPartes(lista, tarefas, chave){
+  var i = 0, obs = null, lim = Math.max(CARTOES_POR_VEZ, cartoesMostrados[chave] || 0);
+  function lote(ate){ var f = document.createDocumentFragment(); for(; i < Math.min(ate, tarefas.length); i++) f.appendChild(criarCardTarefaEl(tarefas[i])); return f; }
+  lista.appendChild(lote(lim));
+  if(i >= tarefas.length) return;
+  var mais = document.createElement('button');
+  mais.type = 'button'; mais.className = 'btn-mais-cartoes';
+  function rotulo(){ var r = tarefas.length - i; mais.textContent = 'Mostrar mais ' + Math.min(CARTOES_POR_VEZ, r) + ' de ' + r; }
+  function proximo(){
+    lista.insertBefore(lote(i + CARTOES_POR_VEZ), mais); cartoesMostrados[chave] = i;
+    if(i >= tarefas.length){ if(obs) obs.disconnect(); mais.remove(); return; }
+    rotulo(); if(obs){ obs.unobserve(mais); obs.observe(mais); }
+  }
+  rotulo(); lista.appendChild(mais);
+  mais.addEventListener('click', function(e){ e.stopPropagation(); proximo(); });
+  if('IntersectionObserver' in window){ obs = new IntersectionObserver(function(es){ if(es[es.length-1].isIntersecting) proximo(); }, { rootMargin:'300px 0px' }); obs.observe(mais); }
+}
+
 function criarCardTarefaEl(tarefa){
   var resp = getColaborador(tarefa.responsavelId);
   var situacao = situacaoPrazoTarefa(tarefa);
@@ -4368,7 +4392,7 @@ function criarArquivoConcluidasColuna(colunaId, tarefasConcluidas){
   lista.className = 'lista-arquivadas-coluna';
   // 02/12 (lentidão): as concluídas só viram cartão com o arquivo da coluna ABERTO (fechado, eram ~40% dos cartões
   // desenhados à toa a cada filtro); abrir o arquivo já redesenha o quadro.
-  if(abrirConcl) tarefasConcluidas.forEach(function(t){ lista.appendChild(criarCardTarefaEl(t)); });
+  if(abrirConcl) cartoesEmPartes(lista, tarefasConcluidas, 'concl:' + colunaId);
   arquivo.appendChild(lista);
 
   return arquivo;
@@ -4494,7 +4518,7 @@ function renderizarKanban(tarefasFiltradas){
       '<div class="btn-add-card-coluna"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Nova tarefa</div>';
 
     var listaCards = colunaEl.querySelector('.lista-cards-coluna');
-    tarefasAtivas.forEach(function(t){ listaCards.appendChild(criarCardTarefaEl(t)); });
+    cartoesEmPartes(listaCards, tarefasAtivas, coluna.id);
     var arquivo = criarArquivoConcluidasColuna(coluna.id, tarefasConcluidas);
     if(arquivo) listaCards.appendChild(arquivo);
 

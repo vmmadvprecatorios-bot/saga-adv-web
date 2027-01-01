@@ -238,7 +238,7 @@
   '.si-card{position:relative;border:1px solid var(--border-soft);border-left:3px solid var(--c,#8a94a8);border-radius:12px;padding:10px 11px;background:color-mix(in srgb,var(--text) 5%,transparent);cursor:pointer;transition:border-color .15s,transform .15s}'+
   // 01/01/2027 (lentidão com muitas intimações): cartão fora da tela não é calculado nem desenhado até chegar perto,
   // como em Minhas Tarefas (o Ctrl+F continua achando). Nada do cartão passa da borda dele.
-  '.si-quadro .si-card{content-visibility:auto;contain-intrinsic-size:auto 150px}'+
+  '.si-quadro .si-card{content-visibility:auto;contain-intrinsic-size:auto 150px;flex-shrink:0}'+
   '.si-card:hover{border-color:var(--gold);transform:translateY(-1px)}'+
   '.si-desfazer{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:calc(100vw - 32px);padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel-solid,var(--panel));color:var(--text);box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:12.5px;animation:siDesfazerIn .28s cubic-bezier(.34,1.45,.64,1)}'+
   '.si-desfazer button{flex:0 0 auto;border:0;background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}'+
@@ -748,7 +748,26 @@
     });
   }
   /* ---------- quadro (só intimações) ---------- */
-  var POR_COL=40;
+  // 01/01/2027 (Dr. Victor aprovou: "pode fazer assim"): cada coluna desenha 30 cartões; os próximos 30 entram sozinhos
+  // quando a pessoa rola até perto do fim da coluna (ou pelo "Mostrar mais"), SEM redesenhar o quadro. As concluídas só são
+  // montadas com "Ver concluídas" aberto (antes as ~500 ficavam montadas por baixo, escondidas: 20 mil pedaços de tela).
+  var POR_COL=30;
+  function emPartes(alvo,itens,lim,lembrar){
+    var i=0;
+    function lote(ate){var f=document.createDocumentFragment();for(;i<Math.min(ate,itens.length);i++)f.appendChild(cartao(itens[i]));return f;}
+    alvo.appendChild(lote(lim));
+    if(i>=itens.length)return;
+    var m=document.createElement('button'),obs=null;m.type='button';m.className='si-mais';
+    function rot(){var r=itens.length-i;m.textContent='Mostrar mais '+Math.min(POR_COL,r)+' de '+r;}
+    function mais(){
+      alvo.insertBefore(lote(i+POR_COL),m);if(lembrar)lembrar(i);
+      if(i>=itens.length){if(obs)obs.disconnect();m.remove();return;}
+      rot();if(obs){obs.unobserve(m);obs.observe(m);}
+    }
+    rot();alvo.appendChild(m);
+    m.addEventListener('click',function(e){e.stopPropagation();mais();});
+    if('IntersectionObserver' in window){obs=new IntersectionObserver(function(es){if(es[es.length-1].isIntersecting)mais();},{rootMargin:'300px 0px'});obs.observe(m);}
+  }
   /* Ordem padrão dos tribunais: STF, STJ, TST/TSE/STM, Turmas Recursais, TNU, TRF-1..6, TRT, TRE, TJ por estado, outros */
   function semAcento(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
   function colunaEspecial(i){
@@ -844,13 +863,12 @@
         (g.sub?'<div class="si-col-sub">'+esc(g.sub)+'</div>':'')+'<div class="si-cards"></div>';
       var cards=c.querySelector('.si-cards');
       c.querySelector('[data-novas-tribunal]').addEventListener('click',function(e){e.stopPropagation();S.novasTribunais[g.chave]=!S.novasTribunais[g.chave];mudou();});
-      abertas.slice(0,lim).forEach(function(i){cards.appendChild(cartao(i));});
-      if(abertas.length>lim){var m=document.createElement('button');m.type='button';m.className='si-mais';m.textContent='Mostrar mais '+Math.min(POR_COL,abertas.length-lim)+' de '+(abertas.length-lim);m.addEventListener('click',function(e){e.stopPropagation();S.limite[g.id]=lim+POR_COL;renderQuadro(el);});cards.appendChild(m);}
+      emPartes(cards,abertas,lim,function(n){S.limite[g.id]=n;});
       if(!abertas.length&&!concl.length)cards.innerHTML='<div class="si-vazio">Nenhuma intimação</div>';
       if(concl.length){
         var arq=document.createElement('div');arq.className='si-arquivo'+(abreConcl(g.id)?' aberto':'');
         arq.innerHTML='<button type="button">'+(abreConcl(g.id)?'Ocultar':'Ver')+' concluídas ('+concl.length+')</button><div class="lista"></div>';
-        concl.forEach(function(i){arq.querySelector('.lista').appendChild(cartao(i));});
+        if(abreConcl(g.id))emPartes(arq.querySelector('.lista'),concl,POR_COL);
         arq.firstChild.addEventListener('click',function(e){e.stopPropagation();S.concluidasAbertas[g.id]=!S.concluidasAbertas[g.id];S.foco=S.concluidasAbertas[g.id]?g.id:null;renderQuadro(el);});
         cards.appendChild(arq);
       }
