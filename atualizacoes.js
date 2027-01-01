@@ -11,6 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
+{d:'2027-01-01',versao:'202701011739',itens:[
+  'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.'
+]},
 {d:'2026-12-31',versao:'202701010110',itens:[
   'Janelas com tabela larga (Ponto, Financeiro, Para aprovar, Mapa dos servidores, Relatórios e outras): com o mouse em cima da tabela, a roda do mouse volta a rolar a janela. Shift + roda continua correndo a tabela para o lado, e no celular o dedo também rola.',
   'Telas que redesenham listas (como a troca de mês da Agenda) ficaram mais leves.',
