@@ -149,8 +149,10 @@
   }
 
   /* ---------- dados: hoje e os próximos 7 dias (independe do mês aberto no calendário) ---------- */
+  var ultimaChave = null, ultimaLeitura = 0;
   async function ler() {
     var v = ++pedido, agora = new Date();
+    ultimaChave = [window.escopoAgenda, window.filtroPessoaAg || '', window.filtroPerfilAg || ''].join('|'); ultimaLeitura = Date.now();
     var ini = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()), fim = new Date(ini); fim.setDate(fim.getDate() + 7); fim.setMilliseconds(-1);
     var sb = window._sb, escrit = window.escopoAgenda === 'escritorio', eu = window.meuPerfilId;
     if (!sb || !eu) return;
@@ -308,7 +310,15 @@
     // depois de cada leitura da agenda (troca de agenda, filtro de perfil/pessoa, gravar um compromisso) o palco lê de novo
     var orig = window.carregarEventos;
     if (typeof orig === 'function' && !orig._agNovo) {
-      var embrulho = function () { var r = orig.apply(this, arguments); Promise.resolve(r).then(function () { if (ativo()) { clearTimeout(timer); timer = setTimeout(ler, 150); } }); return r; };
+      // 31/12 (lentidão): trocar de mês, semana ou visão NÃO lê de novo (o quadro é sempre de hoje a +7 dias); lê de novo
+      // só ao gravar/atualizar (chamada sem argumento), ao trocar Minha agenda/Escritório, perfil ou pessoa, ou depois de 5 min
+      var embrulho = function (transicao) {
+        var r = orig.apply(this, arguments);
+        var chave = [window.escopoAgenda, window.filtroPessoaAg || '', window.filtroPerfilAg || ''].join('|');
+        var precisa = transicao == null || chave !== ultimaChave || (Date.now() - ultimaLeitura) > 300000;
+        if (precisa) Promise.resolve(r).then(function () { if (ativo()) { clearTimeout(timer); timer = setTimeout(ler, 150); } });
+        return r;
+      };
       embrulho._agNovo = true; window.carregarEventos = embrulho;
     }
     trocarTransicao();
