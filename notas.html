@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script src="saga_guard.js?v=338382551802" data-versao="202701011739"></script>
+<script src="saga_guard.js?v=338382551802" data-versao="202701011801"></script>
 <meta charset="UTF-8">
 <!-- Segurança (22/11, laudo): limita de onde vem código e para onde a página manda dados -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob: data:; connect-src 'self' https://fmoskdxgjulagedzjxxk.supabase.co wss://fmoskdxgjulagedzjxxk.supabase.co https://nominatim.openstreetmap.org https://api.bcb.gov.br blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' blob: data: https://fmoskdxgjulagedzjxxk.supabase.co https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -50,6 +50,17 @@ body{min-height:100vh;background:linear-gradient(160deg,var(--navy-1),var(--navy
 /* versão fina e discreta (pedido de 08/11); vence a regra geral do saga_tema.css só nesta tela */
 html body main.content .barra .pills button.pill.active{background:color-mix(in srgb,var(--gold) 16%,transparent)!important;color:var(--text)!important;font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 42%,transparent)!important}
 html body main.content .barra .pills button.pill.active svg{color:var(--text)!important}
+.dd{position:relative;display:inline-flex}.dd[hidden]{display:none}
+.dd-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);font-size:11.5px;color:var(--text);white-space:nowrap;transition:border-color .25s cubic-bezier(.22,.78,.25,1)}
+.dd-btn:hover,.dd.aberto .dd-btn{border-color:var(--gold)}.dd-btn .dd-rot{color:var(--muted);font-weight:500}.dd-btn .dd-val{font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.dd.filtrando .dd-btn{border-color:color-mix(in srgb,var(--gold) 55%,var(--border-soft));background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.dd .chevron-dd{display:inline-block;width:5px;height:5px;margin:0 2px 0 4px;border-right:1.6px solid var(--text);border-bottom:1.6px solid var(--text);transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.22,.78,.25,1)}.dd.aberto .chevron-dd{transform:translateY(1px) rotate(-135deg)}
+.dd-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;min-width:100%;width:max-content;max-width:300px;padding:5px;border:1px solid var(--border-soft);border-radius:12px;background:var(--panel-solid,var(--panel));box-shadow:0 16px 38px rgba(0,0,0,.3);display:none;flex-direction:column;gap:1px;transform-origin:top left}
+.dd.aberto .dd-menu{display:flex}.dd-menu.dd-rola{max-height:min(360px,60vh);overflow-y:auto;overscroll-behavior:contain}
+.dd-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;width:100%;padding:0 10px;border-radius:8px;text-align:left;font-size:12px;color:var(--text);transition:background .2s cubic-bezier(.22,.78,.25,1)}
+.dd-menu button:hover,.dd-menu button:focus-visible{background:color-mix(in srgb,var(--gold) 11%,transparent);outline:0}
+html body main.content .dd-menu button.active{background:color-mix(in srgb,var(--gold) 16%,transparent)!important;font-weight:600;box-shadow:none!important;border:0!important}
+.dd-menu button small{color:var(--muted);font-size:10.5px;font-weight:500}
 .etqs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .etq{height:26px;padding:0 11px;border-radius:13px;font-size:11px;font-weight:600;border:1px solid var(--border-soft);color:var(--muted);background:transparent;transition:border-color .15s,color .15s}
 .etq:hover{border-color:var(--gold);color:var(--text)}.etq.ativa{border-color:var(--gold);color:var(--gold-light);background:color-mix(in srgb,var(--gold) 12%,transparent)}
@@ -208,7 +219,8 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
   .barra{gap:8px;margin-bottom:10px}.barra .busca{flex:1 1 100%;min-width:0}
   .barra-opcoes{display:flex;flex-wrap:wrap;gap:8px;width:100%}
   .barra-opcoes .pills{flex:0 1 auto;max-width:100%}.barra-opcoes .pill{white-space:nowrap}
-  .etqs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px}.etqs::-webkit-scrollbar{display:none}.etqs>*{flex:0 0 auto}
+  .barra-opcoes .dd{flex:1 1 auto;min-width:0}.barra-opcoes .dd-btn{width:100%;height:40px;padding:0 8px;gap:4px;justify-content:space-between}.barra-opcoes .dd-btn .dd-val{flex:1;min-width:0;max-width:none}.barra-opcoes .dd-btn .dd-rot{display:none}
+  .barra-opcoes #pillsVisao{flex:1 1 100%;display:flex}.barra-opcoes #pillsVisao .pill{flex:1;height:34px}.dd-menu button{min-height:40px}.dd:last-child .dd-menu{left:auto;right:0;transform-origin:top right}
   .dica-arrastar{display:none}}
 /* nota ligada a cliente/processo (09/11) */
 .nota .chip.cli,.nota-lin .chip.cli,.vinc-ed .chip.cli{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold-light,var(--gold));text-decoration:none;font-weight:600;transition:background-color .2s cubic-bezier(.22,.78,.25,1)}
@@ -253,20 +265,31 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
       <button class="pill active" data-v="cartoes" type="button">▦ Cartões</button>
       <button class="pill" data-v="lista" type="button">☰ Lista</button>
     </div>
-    <div class="pills" id="pillsModo" title="Ordem das notas">
-      <button class="pill active" data-m="minha" type="button">Minha ordem</button>
-      <button class="pill" data-m="recentes" type="button">Recentes</button>
-      <button class="pill" data-m="titulo" type="button">A–Z</button>
+    <!-- 01/01/2027 (Dr. Victor: "tem muita opção solta"): mostrar, etiqueta e ordem em menus suspensos -->
+    <div class="dd" id="ddFiltro" data-chave="f">
+      <button class="dd-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Quais notas mostrar"><span class="dd-rot">Mostrar</span><b class="dd-val">Todas</b><span class="chevron-dd" aria-hidden="true"></span></button>
+      <div class="dd-menu" role="menu">
+        <button type="button" role="menuitemradio" class="active" data-f="todas">Todas</button>
+        <button type="button" role="menuitemradio" data-f="minhas">Minhas</button>
+        <button type="button" role="menuitemradio" data-f="comp">Compartilhadas comigo</button>
+        <button type="button" role="menuitemradio" data-f="arq">Arquivadas</button>
+      </div>
     </div>
-    <div class="pills" id="pillsFiltro">
-      <button class="pill active" data-f="todas" type="button">Todas</button>
-      <button class="pill" data-f="minhas" type="button">Minhas</button>
-      <button class="pill" data-f="comp" type="button">Compartilhadas comigo</button>
-      <button class="pill" data-f="arq" type="button">Arquivadas</button>
+    <div class="dd" id="ddEtq" data-chave="e" hidden>
+      <button class="dd-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Mostrar só as notas de uma etiqueta"><span class="dd-rot">Etiqueta</span><b class="dd-val">Todas</b><span class="chevron-dd" aria-hidden="true"></span></button>
+      <div class="dd-menu dd-rola" role="menu" id="etqs"></div>
     </div>
+    <div class="dd" id="ddModo" data-chave="m">
+      <button class="dd-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Ordem das notas"><span class="dd-rot">Ordem</span><b class="dd-val">Minha ordem</b><span class="chevron-dd" aria-hidden="true"></span></button>
+      <div class="dd-menu" role="menu">
+        <button type="button" role="menuitemradio" class="active" data-m="minha">Minha ordem</button>
+        <button type="button" role="menuitemradio" data-m="recentes">Recentes</button>
+        <button type="button" role="menuitemradio" data-m="titulo">A–Z</button>
+      </div>
+    </div>
+    <button type="button" class="btn-limpar-filtros" id="limparFiltros" hidden>Limpar filtros</button>
     </div>
   </div>
-  <div class="etqs" id="etqs"></div>
   <div class="dica-arrastar" id="dicaArrastar">Arraste uma nota para reorganizar. Segure um instante no celular.</div>
   <div id="quadro"></div>
 </main>
@@ -399,7 +422,22 @@ function passa(n){
 function desenharEtiquetas(){
   var l=todasEtiquetas(),box=$('etqs');
   if(S.etq&&l.indexOf(S.etq)<0)S.etq='';
-  box.innerHTML=l.map(function(e){return '<button type="button" class="etq'+(S.etq===e?' ativa':'')+'" data-e="'+esc(e)+'">'+esc(e)+'</button>';}).join('');
+  var conta={};S.notas.forEach(function(n){if(!ehArquivoVisivel(n))return;(n.etiquetas||[]).forEach(function(e){conta[e]=(conta[e]||0)+1;});});
+  box.innerHTML='<button type="button" role="menuitemradio" data-e=""'+(S.etq?'':' class="active"')+'>Todas as etiquetas</button>'+
+    l.map(function(e){return '<button type="button" role="menuitemradio" data-e="'+esc(e)+'"'+(S.etq===e?' class="active"':'')+'><span>'+esc(e)+'</span>'+(conta[e]?'<small>'+conta[e]+'</small>':'')+'</button>';}).join('');
+  $('ddEtq').hidden=!l.length;pintarDd();
+}
+function ehArquivoVisivel(n){return S.filtro==='arq'?!!n.arquivada:!n.arquivada;}
+function pintarDd(){
+  [['ddFiltro','f',S.filtro],['ddModo','m',S.modo],['ddEtq','e',S.etq||'']].forEach(function(x){
+    var dd=$(x[0]);if(!dd)return;var val=dd.querySelector('.dd-val'),escolhido=null;
+    dd.querySelectorAll('.dd-menu [data-'+x[1]+']').forEach(function(b){var on=b.dataset[x[1]]===x[2];b.classList.toggle('active',on);b.setAttribute('aria-checked',on?'true':'false');if(on)escolhido=b;});
+    var t=escolhido?(escolhido.querySelector('span')||escolhido).textContent:'';
+    var cel=window.sagaCelular?sagaCelular():innerWidth<=760;
+    val.textContent=x[1]==='e'?(x[2]?t:(cel?'Etiquetas':'Todas')):t;
+    dd.classList.toggle('filtrando',(x[1]==='f'&&x[2]!=='todas')||(x[1]==='e'&&!!x[2]));
+  });
+  var lf=$('limparFiltros');if(lf)lf.hidden=!(S.filtro!=='todas'||S.etq||(S.busca||'').trim());
 }
 function previaNota(n){
   if(n.tipo==='texto')return puro(n.conteudo).slice(0,140);
@@ -545,17 +583,30 @@ $('quadro').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target
   document.addEventListener('mousedown',function(e){if(!e.target.closest('.novas'))fechar();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&btn.getAttribute('aria-expanded')==='true'){fechar();btn.focus();}});
 })();
-$('pillsFiltro').addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;S.filtro=b.dataset.f;document.querySelectorAll('#pillsFiltro .pill').forEach(function(p){p.classList.toggle('active',p===b);});desenhar();});
+// menus suspensos de Mostrar, Etiqueta e Ordem (um aberto por vez; clique fora ou Esc fecha)
+function fecharDd(menos){document.querySelectorAll('.dd.aberto').forEach(function(d){if(d===menos)return;d.classList.remove('aberto');d.querySelector('.dd-btn').setAttribute('aria-expanded','false');});}
+document.querySelectorAll('.dd').forEach(function(dd){
+  var btn=dd.querySelector('.dd-btn'),ch=dd.dataset.chave;
+  btn.addEventListener('click',function(e){e.stopPropagation();var abrir=!dd.classList.contains('aberto');fecharDd(dd);dd.classList.toggle('aberto',abrir);btn.setAttribute('aria-expanded',abrir?'true':'false');
+    if(abrir){var a=dd.querySelector('.dd-menu button.active')||dd.querySelector('.dd-menu button');if(a)a.focus({preventScroll:true});}});
+  dd.querySelector('.dd-menu').addEventListener('click',function(e){var b=e.target.closest('[data-'+ch+']');if(!b)return;var v=b.dataset[ch];fecharDd();btn.focus({preventScroll:true});
+    if(ch==='f'){S.filtro=v;pintarDd();desenhar();}
+    else if(ch==='e'){S.etq=v;pintarDd();desenhar();}
+    else{S.modo=v;try{localStorage.setItem('saga-notas-modo',S.modo);}catch(x){}pintarDd();desenharAnimado();}});
+  dd.querySelector('.dd-menu').addEventListener('keydown',function(e){if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();var bs=[].slice.call(dd.querySelectorAll('.dd-menu button')),i=bs.indexOf(document.activeElement);i=(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs[i].focus();});
+});
+document.addEventListener('mousedown',function(e){if(!e.target.closest('.dd'))fecharDd();});
+var _ddCel=null;addEventListener('resize',function(){var c=window.sagaCelular?sagaCelular():innerWidth<=760;if(c!==_ddCel){_ddCel=c;pintarDd();}});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var d=document.querySelector('.dd.aberto');if(d){fecharDd();d.querySelector('.dd-btn').focus({preventScroll:true});}});
 function pintarPills(){
   document.querySelectorAll('#pillsVisao .pill').forEach(function(b){b.classList.toggle('active',b.dataset.v===S.visao);});
-  document.querySelectorAll('#pillsModo .pill').forEach(function(b){b.classList.toggle('active',b.dataset.m===S.modo);});
+  pintarDd();
 }
 $('pillsVisao').addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;S.visao=b.dataset.v;try{localStorage.setItem('saga-notas-visao',S.visao);}catch(x){}pintarPills();S.vistos={};desenhar();});
-$('pillsModo').addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;S.modo=b.dataset.m;try{localStorage.setItem('saga-notas-modo',S.modo);}catch(x){}pintarPills();desenharAnimado();});
 try{var _v=localStorage.getItem('saga-notas-visao'),_m=localStorage.getItem('saga-notas-modo');if(_v==='lista'||_v==='cartoes')S.visao=_v;if(_m==='minha'||_m==='recentes'||_m==='titulo')S.modo=_m;}catch(x){}
 pintarPills();
-$('etqs').addEventListener('click',function(e){var b=e.target.closest('.etq');if(!b)return;S.etq=S.etq===b.dataset.e?'':b.dataset.e;desenhar();});
 var _tb=null;$('busca').addEventListener('input',function(){clearTimeout(_tb);var v=this.value;_tb=setTimeout(function(){S.busca=v;desenhar();},150);});
+$('limparFiltros').addEventListener('click',function(){S.filtro='todas';S.etq='';S.busca='';$('busca').value='';pintarDd();desenhar();});
 
 /* ---------- arrastar para reorganizar (mouse e toque) ----------
    Enquanto você segura a nota, as outras abrem espaço e deslizam para o lado (como no Google Keep). */
@@ -1304,6 +1355,8 @@ async function init(){
   var pp=await _sb.from('usuarios').select('id,nome_completo,ativo');(pp.data||[]).forEach(function(p){S.pessoas[p.id]=p;});
   if(!(await carregar()))return;
   desenhar();
+  // voltar (seta, menu, F5) com os filtros como estavam
+  try{if(window.SagaVolta&&SagaVolta.registrar)SagaVolta.registrar('notas',{ler:function(){return {filtro:S.filtro,etq:S.etq,busca:S.busca||''};},aplicar:function(o){if(!o)return;S.filtro=o.filtro||'todas';S.etq=o.etq||'';S.busca=o.busca||'';$('busca').value=S.busca;pintarDd();desenhar();},rolagem:[]});}catch(x){}
   var qs=new URLSearchParams(location.search),nova=qs.get('nova');
   if(nova&&Object.prototype.hasOwnProperty.call(TIPO_NOME,nova)){
     var vp=qs.get('pessoa_id'),vpr=qs.get('processo_id');
@@ -1313,7 +1366,7 @@ async function init(){
     return;
   }
   var id=qs.get('nota');
-  if(id){var n=S.notas.find(function(x){return x.id===id;});if(n){if(n.arquivada){S.filtro='arq';document.querySelectorAll('#pillsFiltro .pill').forEach(function(p){p.classList.toggle('active',p.dataset.f==='arq');});desenhar();}await abrirNota(n);}else toast('Nota não encontrada (ou você não tem acesso).','erro');}
+  if(id){var n=S.notas.find(function(x){return x.id===id;});if(n){if(n.arquivada){S.filtro='arq';pintarDd();desenhar();}await abrirNota(n);}else toast('Nota não encontrada (ou você não tem acesso).','erro');}
 }
 sagaSituacao.carregando($('quadro').parentNode,{texto:'Carregando as notas…',antes:$('quadro')});
 init().catch(function(e){situacaoNotas('Não foi possível abrir as notas',e);});

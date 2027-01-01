@@ -11,8 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2027-01-01',versao:'202701011739',itens:[
-  'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.'
+{d:'2027-01-01',versao:'202701011801',itens:[
+  'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
+  'Notas: os filtros ficaram em três menus ao lado da busca: Mostrar (todas, minhas, compartilhadas comigo, arquivadas), Etiqueta (com quantas notas tem cada uma) e Ordem. O botão Limpar filtros volta tudo ao começo, e a tela volta com os filtros como estavam.'
 ]},
 {d:'2026-12-31',versao:'202701010110',itens:[
   'Janelas com tabela larga (Ponto, Financeiro, Para aprovar, Mapa dos servidores, Relatórios e outras): com o mouse em cima da tabela, a roda do mouse volta a rolar a janela. Shift + roda continua correndo a tabela para o lado, e no celular o dedo também rola.',
