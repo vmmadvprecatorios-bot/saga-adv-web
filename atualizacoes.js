@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2027-01-01',versao:'202701011801',itens:[
+  'Preferências > Cor do tema: ao tocar numa cor, aparece na hora, presa embaixo da tela, a barra "Prévia: a cor ainda não foi salva" com Cancelar e Salvar cor do tema. Antes esses botões ficavam lá no fim da lista de cores.',
   'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
   'Notas: os filtros ficaram em três menus ao lado da busca: Mostrar (todas, minhas, compartilhadas comigo, arquivadas), Etiqueta (com quantas notas tem cada uma) e Ordem. O botão Limpar filtros volta tudo ao começo, e a tela volta com os filtros como estavam.'
 ]},
