@@ -9,8 +9,8 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.07",
-  data: "31/12/2026",
+  versao: "4.09",
+  data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
   escritorio: "Victor Morais Advocacia (VMMADV)",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.09", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
     { versao: "4.07", data: "31/12/2026", mudou: "Gráficos de rosca com desenho novo em todo o sistema: título em cima, rosca maior com o total no meio e a legenda embaixo com o nome inteiro, a quantidade, a **porcentagem** e uma barrinha de cada parte. Passar o mouse numa linha da legenda acende a fatia; clicar continua filtrando. Agenda nova mais leve: trocar de mês não lê de novo o quadro Agora." },
     { versao: "4.06", data: "31/12/2026", mudou: "Notas: na **lista de verificação**, o item marcado **risca e some com movimento** e vai para a parte **Concluídos (N)**, embaixo da mesma lista, que abre e fecha com um clique. Desmarcar devolve o item para os abertos, no lugar dele. No cartão fechado aparecem só os itens que faltam e a linha **Concluídos (N)**." },
     { versao: "4.04", data: "31/12/2026", mudou: "Intimações no jeito novo: no alto, o quadro com as **abertas** (anel em cores: vencidas, vencendo e as demais), a **mais urgente**, as que **vencem em até 3 dias úteis** à esquerda, as que **chegaram hoje** à direita e as barras dos **prazos dos próximos 7 dias** (clicar filtra o quadro). Kanban por tribunal, Lista, filtros e botões continuam iguais. Começa só para o administrador, que libera para a equipe." },
@@ -319,7 +320,7 @@ window.SAGA_MANUAL = {
             "As Preferências ficam em **abas** no alto: **Aparência** (tema, cor e tamanho da letra), **Vidro** (aparece só quando uma cor de vidro está escolhida), **Tela** (efeitos de movimento, cadeado, tela inicial e as escolhas que acompanham a conta), **Avisos e sons** (sons e avisos no sino) e, só para o administrador, **Equipe** (cores da equipe). O SAGA lembra a última aba aberta.",
             "**Tema**: Claro ou Escuro (também pelo botão sol/lua no alto).",
             "**Cor do tema**: um cartão por cor, em grupos: **Clássicos** (Azul, que é o padrão, Grafite, **Ônix**, preto e cinza, e **Preto e branco**, que tira a cor de tudo, inclusive da foto de fundo), **Tecnológicos** (Azul profundo, Ciano holográfico, Âmbar de reator e Aurora violeta), **Paletas** (vermelhos, rosas, laranjas e terrosos, dourados, verdes, azuis e roxos: Rubi, Rubi intenso, Bordô, Marsala, Rosa antigo, Pêssego, Cobre, Café, Ouro, Mel, Champanhe, Lima, Oliva, Esmeralda, Aço, Azul glacial, Água tropical, Ciano elétrico, Lavanda, Petróleo, Terracota, Ameixa, Sálvia...), **Esportes** (fundo preto ou grafite e uma cor viva só nos detalhes: Verde-limão, Laranja vivo, Vermelho sprint, Ciano de raia, Amarelo pódio, Roxo elétrico e, com uma cor para cada assunto, **Multiesporte** e **Triatlo**: prazos, tarefas, intimações e ponto) e **Campanhas** (Novembro Azul, Rosa e Natal). Cada cor tem claro e escuro. (A opção \"Vidro: A sua cor\" saiu em 01/12: quem usava passou para o Azul · vidro.)",
-            "Em cada cartão escolha a versão: **Normal** (telas lisas) ou **Vidro** (placas de vidro sobre um fundo). Clique no cartão ou em Normal/Vidro para ver como fica; a cor só vale para todas as telas quando você clica em [[Salvar cor do tema]] ([[Cancelar]] volta para a anterior).",
+            "Em cada cartão escolha a versão: **Normal** (telas lisas) ou **Vidro** (placas de vidro sobre um fundo). Clique no cartão ou em Normal/Vidro para ver como fica; na hora aparece, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.**; a cor só vale para todas as telas quando você clica em [[Salvar cor do tema]] nessa barra ([[Cancelar]] volta para a anterior; tocar de novo na cor salva também fecha a barra).",
             "**Efeitos de movimento**: Ligados (janelas abrem e fecham suaves) ou Desligados (troca na hora).",
             "**Cadeado contra voltar sem querer**: Automático (trava sozinho depois de alguns segundos na tela; você escolhe quantos, padrão 20), Manual (só trava quando você clica no cadeado) ou Desligado. A escolha vale neste e nos outros computadores.",
             "**Sons**: Ligados ou Desligados e, um por um, **Mensagem nova no chat**, **Alguém marcou você no chat**, **Intimação nova chegou** e **Aviso urgente no sino** (prazo de tarefa; para o administrador, erro de robô), com o **volume** (Baixo, Médio, Alto) e o botão ▶ para ouvir. Começam ligados só os do chat. O navegador só toca depois que você clicar uma vez na página e, com várias abas abertas, só uma toca. A escolha vale em qualquer computador.",
