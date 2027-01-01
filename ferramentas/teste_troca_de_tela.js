@@ -334,7 +334,7 @@ async function rodada(navegador, base, cfg) {
     if (cfg.esp && v.cor !== cfg.cor) falhas.push(`tela nova ${v.t} ms: a cor de ESPORTES não estava valendo (data-cor ${v.cor}, devia ser ${cfg.cor}): a cor pisca`);
     if (cfg.toque && !v.toque) falhas.push(`tela nova ${v.t} ms: o TOQUE ESPORTE não estava valendo: os detalhes piscam sem a cor viva`);
     if (cfg.pb && !/grayscale/.test(v.filtro || '')) falhas.push(`tela nova ${v.t} ms: o PRETO E BRANCO não estava valendo (filtro ${v.filtro}): a cor pisca`);
-    if ((cfg.foto || cfg.fixo) && v.fundo && v.veu !== (cfg.veu || 'nenhum')) falhas.push(`tela nova ${v.t} ms: VÉU DA FOTO errado (${v.veu}, devia ser ${cfg.veu || 'nenhum'}): a foto pisca`);
+    if ((cfg.foto || cfg.fixo) && v.fundo && v.veu !== (cfg.veu || 'suave')) falhas.push(`tela nova ${v.t} ms: VÉU DA FOTO errado (${v.veu}, devia ser ${cfg.veu || 'suave'}): a foto pisca`);
   });
   vigia.forEach(v => {
     // durante a passagem do navegador (view transition) o que aparece é a imagem segura do menu e da barra;
@@ -422,6 +422,13 @@ async function rodada(navegador, base, cfg) {
     const vs = { v: 'Vidro CLARO com FOTO e véu Forte', cor: 'vidro-azul', letra: null };
     if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, foto: true, veu: 'forte' });
     if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, foto: true, veu: 'forte', versaoNova: true });
+  });
+  // 01/01/2027 (VÉU SUAVE): Vidro ESCURO com FOTO no véu padrão (Suave) e Vidro CLARO com FOTO e véu Nenhum ('sem'); no rápido, as trocas com versão nova no meio
+  trocas.filter(t => !RAPIDO || t[4]).forEach(([n, de, para, como, comVersao]) => {
+    const vs = { v: 'Vidro ESCURO com FOTO e véu Suave (padrão)', cor: 'vidro-azul', letra: null };
+    if (!RAPIDO) casos.push({ nome: `${n} · ${vs.v}`, de, para, como, cor: vs.cor, letra: vs.letra, foto: true });
+    if (comVersao) casos.push({ nome: `${n} · ${vs.v} · COM VERSÃO NOVA no meio`, de, para, como, cor: vs.cor, letra: vs.letra, foto: true, versaoNova: true });
+    if (!RAPIDO) casos.push({ nome: `${n} · Vidro CLARO com FOTO e véu Nenhum`, de, para, como, cor: vs.cor, letra: vs.letra, claro: true, foto: true, veu: 'sem' });
   });
   // 08/12 (PRETO E BRANCO): Vidro preto e branco, claro, com foto; no rápido, as trocas com versão nova no meio
   trocas.filter(t => !RAPIDO || t[4]).forEach(([n, de, para, como, comVersao]) => {

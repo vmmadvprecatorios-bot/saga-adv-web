@@ -12,6 +12,7 @@
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
 {d:'2027-01-01',versao:'202701011826',itens:[
+  'Foto de fundo do Vidro: voltou a sombra por cima da foto, agora mais leve e calibrada para cada modo (escurece um pouco no escuro e clareia bem pouco no claro, sem deixar a foto esbranquiçada). Em Preferências > Vidro, o Véu da foto tem Nenhum, Suave (padrão) e Forte, e no Suave cada um escolhe a cor e a intensidade da sombra.',
   'Agenda nova: clicar num dia abre o painel ao lado com a linha do tempo do dia (prazos em cima, compromissos pela hora, a linha do agora e as horas livres). Clicar num compromisso mostra os detalhes no mesmo painel, com Voltar, Concluir e Editar, sem abrir janela por cima. Por enquanto só o administrador vê.',
   'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
   'Notas: os filtros ficaram em três menus ao lado da busca: Mostrar (todas, minhas, compartilhadas comigo, arquivadas), Etiqueta (com quantas notas tem cada uma) e Ordem. O botão Limpar filtros volta tudo ao começo, e a tela volta com os filtros como estavam.'

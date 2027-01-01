@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.09",
+  versao: "4.10",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.10", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
     { versao: "4.09", data: "01/01/2027", mudou: "Agenda nova: clicar num dia abre o painel ao lado com a **linha do tempo** do dia (prazos em cima, compromissos pela hora, a linha vermelha do **agora** e as horas livres). Clicar num compromisso, no painel ou no calendário, mostra os detalhes **no mesmo painel**, com **Voltar** para o dia, **Concluir** e **Editar**; a janela de sempre abre só para editar ou para a conversa do atendimento." },
     { versao: "4.08", data: "01/01/2027", mudou: "Notas: os filtros ficaram em **três menus suspensos** ao lado da busca: **Mostrar** (Todas, Minhas, Compartilhadas comigo, Arquivadas), **Etiqueta** (com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes, A–Z). As etiquetas soltas embaixo da busca saíram. [[Limpar filtros]] volta tudo ao começo, e a tela volta com os filtros como estavam." },
     { versao: "4.07", data: "31/12/2026", mudou: "Gráficos de rosca com desenho novo em todo o sistema: título em cima, rosca maior com o total no meio e a legenda embaixo com o nome inteiro, a quantidade, a **porcentagem** e uma barrinha de cada parte. Passar o mouse numa linha da legenda acende a fatia; clicar continua filtrando. Agenda nova mais leve: trocar de mês não lê de novo o quadro Agora." },
@@ -344,7 +345,7 @@ window.SAGA_MANUAL = {
             "**Fundo**: **Limpo** (só a cor do tema, sem desenho nem imagem), Montanhas à noite, Cidade, Grade técnica ou **Imagem**.",
             "**Papéis de parede guardados no SAGA** (com Imagem escolhido): em **Minhas imagens** fica a sua galeria (até 20; só você vê). [[Subir imagens]] (várias de uma vez, ou solte as imagens no quadro, ou Ctrl+V) e clique numa imagem para usar na hora; o ✕ tira da galeria. Embaixo, **Do escritório**: as imagens que o administrador escolheu para a equipe; clique para usar. Tudo acompanha a sua conta (celular e outros computadores).",
             "**Vidro normal** ou **Vidro mais fosco** (mais fosco = menos do fundo aparece através das placas).",
-            "**Véu da foto** (aparece com Imagem): **Nenhum** (padrão: a foto aparece como ela é, com as cores originais, no claro e no escuro), **Leve** ou **Forte** (cobrem a foto com a cor do tema). Com Nenhum ou Leve, o título, os botões e os textos que ficam soltos sobre a foto ganham sozinhos uma placa de vidro, para continuar legíveis.",
+            "**Véu da foto** (aparece com Imagem): **Suave** (padrão: uma sombra leve que escurece um pouco a foto no escuro e clareia bem pouco no claro, sem tirar as cores dela), **Nenhum** (a foto aparece como ela é) ou **Forte** (cobre mais a foto com a cor do tema). Com o Suave aparecem **Intensidade** (de 0 a 100; 35 é o padrão) e **Cor** (Cor do tema, Preto, Branco ou **Outra cor**), que valem na hora; **Voltar ao padrão** desfaz. Com Suave ou Nenhum, o título, os botões e os textos que ficam soltos sobre a foto ganham sozinhos uma placa de vidro, para continuar legíveis.",
             "**Fundo animado**: Parado, **Brasas de neon** (partículas subindo), **Rede de dados** (pontos ligados por linhas), **Circuito de luz** (pulsos de luz correndo por linhas), **Chuva de código** (caracteres descendo em colunas), **Viagem pelas estrelas** (estrelas vindo na sua direção), **Galáxia** (espiral girando devagar) ou **Constelações** (estrelas que se ligam e mostram um nome), sempre na cor do tema.",
             "**Intensidade** (Leve, Média, Forte) e **Velocidade** (Lenta, Normal, Rápida). Vale na hora."
           ],

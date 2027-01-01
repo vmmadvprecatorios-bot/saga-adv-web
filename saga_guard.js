@@ -364,8 +364,15 @@
     var vf=vfx?'imagem':(localStorage.getItem('saga-vidro-fundo')||'montanhas'),vi=vfx||(vf==='imagem'?localStorage.getItem('saga-vidro-imagem'):null);
     if(vf==='imagem'&&!vi)vf='montanhas';if(['montanhas','cidade','grade','imagem','limpo'].indexOf(vf)<0)vf='montanhas';html.setAttribute('data-vidro-fundo',vf);
     if(localStorage.getItem('saga-vidro-fosco')==='1')html.classList.add('vidro-fosco');
-    // 08/12 (Dr. Victor): FOTO NATURAL: "Véu da foto" nenhum (padrão) | leve | forte, antes da 1ª imagem (saga_tema.css, FOTO NATURAL)
-    var vv=localStorage.getItem('saga-vidro-veu');html.setAttribute('data-vidro-veu',vv==='leve'||vv==='forte'?vv:'nenhum');
+    // 08/12 (Dr. Victor): FOTO NATURAL: "Véu da foto" antes da 1ª imagem (saga_tema.css, FOTO NATURAL)
+    // 01/01/2027 (Dr. Victor): VÉU SUAVE = padrão; 'nenhum'/'leve' antigos viram suave; sem = Nenhum. COR e INTENSIDADE escolhidas pela pessoa
+    // (saga-vidro-veu-int 0..100, padrão 35; saga-vidro-veu-cor #rrggbb, sem ela = cor do tema): variáveis --saga-veu-* no html (saga_tema.css, FOTO NATURAL).
+    window.sagaVeuAplicar=function(h){h=h||document.documentElement;var v=null,n=35,c=null;try{v=localStorage.getItem('saga-vidro-veu');n=parseInt(localStorage.getItem('saga-vidro-veu-int'),10);c=localStorage.getItem('saga-vidro-veu-cor');}catch(e){}
+      if(!(n>=0&&n<=100))n=35;v=v==='forte'||v==='sem'?v:'suave';h.setAttribute('data-vidro-veu',v);
+      var p=function(x,m){return Math.round(Math.min(m,x)*10)/10+'%';};
+      h.style.setProperty('--saga-veu-e1',p(n*32/35,95));h.style.setProperty('--saga-veu-e2',p(n*52/35,95));h.style.setProperty('--saga-veu-c1',p(n*18/35,92));h.style.setProperty('--saga-veu-c2',p(n*30/35,92));
+      if(c&&/^#[0-9a-f]{6}$/i.test(c))h.style.setProperty('--saga-veu-cor',c);else h.style.removeProperty('--saga-veu-cor');return {veu:v,int:n,cor:c&&/^#[0-9a-f]{6}$/i.test(c)?c:null};};
+    window.sagaVeuAplicar(html);
     if(vi)html.style.setProperty('--vidro-img','url("'+vi+'")');}catch(e){}
   // coringa: monta as cores da pessoa antes da 1ª imagem (a cor fica em saga-vidro-cor)
   try{var vlc=localStorage.getItem('saga-vidro-cor')||'#5AA9FF',sem=window.SAGA_VIDRO_SEMENTES[cor];

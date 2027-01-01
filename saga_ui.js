@@ -232,11 +232,11 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   // própria, guardada só aqui, diminuída) e "Vidro mais fosco". O saga_guard.js aplica antes da 1ª imagem da tela.
   // 17/11: + fundo animado (efeito, intensidade 1..3, velocidade 1..3), desenhado pelo saga_guard.js (sagaVidroAnimar)
   global.sagaVidro={
-    opcoes:function(){var o={fundo:'montanhas',fosco:false,veu:'nenhum',imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:1,velocidade:1};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.veu=localStorage.getItem('saga-vidro-veu');o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
+    opcoes:function(){var o={fundo:'montanhas',fosco:false,veu:'suave',imagem:null,cor:'#5AA9FF',efeito:'nenhum',intensidade:1,velocidade:1};try{o.fundo=localStorage.getItem('saga-vidro-fundo')||'montanhas';o.fosco=localStorage.getItem('saga-vidro-fosco')==='1';o.veu=localStorage.getItem('saga-vidro-veu');o.imagem=localStorage.getItem('saga-vidro-imagem');o.cor=localStorage.getItem('saga-vidro-cor')||'#5AA9FF';
       o.efeito=localStorage.getItem('saga-vidro-efeito')||'nenhum';o.intensidade=+localStorage.getItem('saga-vidro-intensidade')||1;o.velocidade=+localStorage.getItem('saga-vidro-velocidade')||1;
       // 03/12 (blocos 525-527): papel de parede fixado pelo escritório vence a escolha da pessoa
-      var fx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;if(fx){o.fixo=true;o.fundo='imagem';o.imagemPropria=o.imagem;o.imagem=fx;}}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';if(o.veu!=='leve'&&o.veu!=='forte')o.veu='nenhum';return o;},
-    aplicar:function(){var h=document.documentElement,o=global.sagaVidro.opcoes();h.setAttribute('data-vidro-fundo',o.fundo);h.classList.toggle('vidro-fosco',o.fosco);h.setAttribute('data-vidro-veu',o.veu);
+      var fx=localStorage.getItem('saga-fundo-fixo')?localStorage.getItem('saga-fundo-fixo-img'):null;if(fx){o.fixo=true;o.fundo='imagem';o.imagemPropria=o.imagem;o.imagem=fx;}}catch(e){}if(o.fundo==='imagem'&&!o.imagem)o.fundo='montanhas';if(o.veu!=='sem'&&o.veu!=='forte')o.veu='suave';return o;},
+    aplicar:function(){var h=document.documentElement,o=global.sagaVidro.opcoes();h.setAttribute('data-vidro-fundo',o.fundo);h.classList.toggle('vidro-fosco',o.fosco);if(global.sagaVeuAplicar)global.sagaVeuAplicar(h);else h.setAttribute('data-vidro-veu',o.veu);
       var sem=global.SAGA_VIDRO_SEMENTES&&global.SAGA_VIDRO_SEMENTES[h.getAttribute('data-cor')||''];
       var vcl=!sem&&global.SAGA_VIDRO_CLARO&&global.SAGA_VIDRO_CLARO[h.getAttribute('data-cor')||''];
       if(global.sagaVidroAplicarLivre){if(sem)global.sagaVidroAplicarLivre(sem.cor,sem);else if(vcl)global.sagaVidroAplicarLivre(vcl.cor,vcl);else global.sagaVidroAplicarLivre(o.cor);}
@@ -245,7 +245,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       if(global.sagaVidroAnimar)global.sagaVidroAnimar();if(global.sagaPlacas)global.sagaPlacas();},
     definir:function(chave,valor){try{if(valor===null||valor===undefined||valor===false)localStorage.removeItem('saga-vidro-'+chave);else localStorage.setItem('saga-vidro-'+chave,valor===true?'1':String(valor));}catch(e){return false;}global.sagaVidro.aplicar();return true;}
   };
-  // 08/12 (Dr. Victor): FOTO NATURAL. Com foto de fundo e "Véu da foto" Nenhum ou Leve, o texto que fica SOLTO direto sobre a foto
+  // 08/12 (Dr. Victor): FOTO NATURAL. Com foto de fundo e "Véu da foto" que não é o Forte (Suave, o padrão, ou Nenhum), o texto que fica SOLTO direto sobre a foto
   // (título e subtítulo da tela, barra de botões, contadores) ganha uma PLACA de vidro na cor dos painéis (html[data-saga-placa], regra
   // no saga_tema.css, FOTO NATURAL): a foto continua natural no resto. Medido: sem a placa, letra escura sobre foto escura no claro
   // ficava com contraste ~1,1 (ilegível) só com o halo. A placa é o maior bloco solto em volta do texto (até 30% da altura da tela),
