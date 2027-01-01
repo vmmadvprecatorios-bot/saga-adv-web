@@ -287,6 +287,7 @@ html.saga-sem-movimento :is(#moNota,.nota-escolha, #moNota>.md,.nota-escolha>.md
         <button type="button" role="menuitemradio" data-m="titulo">A–Z</button>
       </div>
     </div>
+    <button type="button" class="btn-limpar-filtros" id="limparFiltros" hidden>Limpar filtros</button>
     </div>
   </div>
   <div class="dica-arrastar" id="dicaArrastar">Arraste uma nota para reorganizar. Segure um instante no celular.</div>
@@ -436,6 +437,7 @@ function pintarDd(){
     val.textContent=x[1]==='e'?(x[2]?t:(cel?'Etiquetas':'Todas')):t;
     dd.classList.toggle('filtrando',(x[1]==='f'&&x[2]!=='todas')||(x[1]==='e'&&!!x[2]));
   });
+  var lf=$('limparFiltros');if(lf)lf.hidden=!(S.filtro!=='todas'||S.etq||(S.busca||'').trim());
 }
 function previaNota(n){
   if(n.tipo==='texto')return puro(n.conteudo).slice(0,140);
@@ -604,6 +606,7 @@ $('pillsVisao').addEventListener('click',function(e){var b=e.target.closest('.pi
 try{var _v=localStorage.getItem('saga-notas-visao'),_m=localStorage.getItem('saga-notas-modo');if(_v==='lista'||_v==='cartoes')S.visao=_v;if(_m==='minha'||_m==='recentes'||_m==='titulo')S.modo=_m;}catch(x){}
 pintarPills();
 var _tb=null;$('busca').addEventListener('input',function(){clearTimeout(_tb);var v=this.value;_tb=setTimeout(function(){S.busca=v;desenhar();},150);});
+$('limparFiltros').addEventListener('click',function(){S.filtro='todas';S.etq='';S.busca='';$('busca').value='';pintarDd();desenhar();});
 
 /* ---------- arrastar para reorganizar (mouse e toque) ----------
    Enquanto você segura a nota, as outras abrem espaço e deslizam para o lado (como no Google Keep). */
@@ -1352,6 +1355,8 @@ async function init(){
   var pp=await _sb.from('usuarios').select('id,nome_completo,ativo');(pp.data||[]).forEach(function(p){S.pessoas[p.id]=p;});
   if(!(await carregar()))return;
   desenhar();
+  // voltar (seta, menu, F5) com os filtros como estavam
+  try{if(window.SagaVolta&&SagaVolta.registrar)SagaVolta.registrar('notas',{ler:function(){return {filtro:S.filtro,etq:S.etq,busca:S.busca||''};},aplicar:function(o){if(!o)return;S.filtro=o.filtro||'todas';S.etq=o.etq||'';S.busca=o.busca||'';$('busca').value=S.busca;pintarDd();desenhar();},rolagem:[]});}catch(x){}
   var qs=new URLSearchParams(location.search),nova=qs.get('nova');
   if(nova&&Object.prototype.hasOwnProperty.call(TIPO_NOME,nova)){
     var vp=qs.get('pessoa_id'),vpr=qs.get('processo_id');

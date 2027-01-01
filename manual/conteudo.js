@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.07",
+  versao: "4.08",
   data: "31/12/2026",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "4.07", data: "31/12/2026", mudou: "Notas: os filtros ficaram em **três menus suspensos** ao lado da busca: **Mostrar** (Todas, Minhas, Compartilhadas comigo, Arquivadas), **Etiqueta** (com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes, A–Z). As etiquetas soltas embaixo da busca saíram." },
+    { versao: "4.08", data: "01/01/2027", mudou: "Notas: os filtros ficaram em **três menus suspensos** ao lado da busca: **Mostrar** (Todas, Minhas, Compartilhadas comigo, Arquivadas), **Etiqueta** (com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes, A–Z). As etiquetas soltas embaixo da busca saíram. [[Limpar filtros]] volta tudo ao começo, e a tela volta com os filtros como estavam." },
     { versao: "4.06", data: "31/12/2026", mudou: "Notas: na **lista de verificação**, o item marcado **risca e some com movimento** e vai para a parte **Concluídos (N)**, embaixo da mesma lista, que abre e fecha com um clique. Desmarcar devolve o item para os abertos, no lugar dele. No cartão fechado aparecem só os itens que faltam e a linha **Concluídos (N)**." },
     { versao: "4.04", data: "31/12/2026", mudou: "Intimações no jeito novo: no alto, o quadro com as **abertas** (anel em cores: vencidas, vencendo e as demais), a **mais urgente**, as que **vencem em até 3 dias úteis** à esquerda, as que **chegaram hoje** à direita e as barras dos **prazos dos próximos 7 dias** (clicar filtra o quadro). Kanban por tribunal, Lista, filtros e botões continuam iguais. Começa só para o administrador, que libera para a equipe." },
     { versao: "4.03", data: "31/12/2026", mudou: "Agenda nova: no alto, o quadro **Agora** (quantos compromissos de hoje já passaram, o próximo e **+ Novo compromisso**), os de hoje à esquerda, os próximos dias à direita e as barras dos **próximos 7 dias**; o calendário ganhou os dias em relevo e a troca de mês ficou mais suave. Começa só para o administrador, que libera para a equipe." },
@@ -1473,7 +1473,7 @@ window.SAGA_MANUAL = {
             "O cartão fechado é só para ver: clicar nele (inclusive nas caixinhas da lista) só abre a nota. Marcar itens, mudar o texto, Fixar no topo, Compartilhar, Arquivar, Apagar, copiar e WhatsApp ficam dentro da nota aberta.",
             "**Lista de verificação**: com a nota aberta, marque a caixinha do item. O texto é riscado, o item some da lista e vai para **Concluídos (N)**, embaixo do campo Novo item. Clique em **Concluídos (N)** para ver ou esconder os itens feitos; desmarcar um deles devolve o item para os que faltam, no lugar onde estava. Clique em [[Salvar]] para gravar as marcas (Cancelar desfaz).",
             "No cartão fechado aparecem só os itens que faltam e, embaixo, a linha **Concluídos (N)**.",
-            "Ao lado da busca ficam [[Cartões]] / [[Lista]] e três menus: **Mostrar** (Todas, Minhas, Compartilhadas comigo ou Arquivadas), **Etiqueta** (uma etiqueta, com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes ou A–Z). O menu com um filtro escolhido fica destacado."
+            "Ao lado da busca ficam [[Cartões]] / [[Lista]] e três menus: **Mostrar** (Todas, Minhas, Compartilhadas comigo ou Arquivadas), **Etiqueta** (uma etiqueta, com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes ou A–Z). O menu com um filtro escolhido fica destacado e [[Limpar filtros]] volta tudo ao começo."
           ],
           img: "notas",
           marcas: ["Nova nota (nota, lista de verificação, senha / link, e-mails funcionais ou telefones).", "Cartões ou lista.", "Notas compartilhadas com você."],
