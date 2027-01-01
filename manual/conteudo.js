@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.10",
+  versao: "4.11",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,7 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
-    { versao: "4.10", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
+    { versao: "4.11", data: "01/01/2027", mudou: "Preferências > Cor do tema: ao tocar numa cor (ou em Normal/Vidro), aparece na hora, presa embaixo da tela, a barra **Prévia: a cor ainda não foi salva.** com [[Cancelar]] e [[Salvar cor do tema]]; antes os botões ficavam lá no fim da lista de cores." },
     { versao: "4.09", data: "01/01/2027", mudou: "Agenda nova: clicar num dia abre o painel ao lado com a **linha do tempo** do dia (prazos em cima, compromissos pela hora, a linha vermelha do **agora** e as horas livres). Clicar num compromisso, no painel ou no calendário, mostra os detalhes **no mesmo painel**, com **Voltar** para o dia, **Concluir** e **Editar**; a janela de sempre abre só para editar ou para a conversa do atendimento." },
     { versao: "4.08", data: "01/01/2027", mudou: "Notas: os filtros ficaram em **três menus suspensos** ao lado da busca: **Mostrar** (Todas, Minhas, Compartilhadas comigo, Arquivadas), **Etiqueta** (com quantas notas tem cada uma) e **Ordem** (Minha ordem, Recentes, A–Z). As etiquetas soltas embaixo da busca saíram. [[Limpar filtros]] volta tudo ao começo, e a tela volta com os filtros como estavam." },
     { versao: "4.07", data: "31/12/2026", mudou: "Gráficos de rosca com desenho novo em todo o sistema: título em cima, rosca maior com o total no meio e a legenda embaixo com o nome inteiro, a quantidade, a **porcentagem** e uma barrinha de cada parte. Passar o mouse numa linha da legenda acende a fatia; clicar continua filtrando. Agenda nova mais leve: trocar de mês não lê de novo o quadro Agora." },
