@@ -1246,7 +1246,8 @@
       if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;
       if(!podeRolar(t,j,dx,dy)&&ev.cancelable)ev.preventDefault();
     }
-    document.addEventListener('wheel',function(ev){if(ev.ctrlKey)return;decidir(ev,ev.deltaX,ev.deltaY);},{capture:true,passive:false});
+    // 31/12/2026: Shift + roda (o navegador que manda o deltaY com o Shift apertado) vale para o LADO, como no quadro.
+    document.addEventListener('wheel',function(ev){if(ev.ctrlKey)return;var dx=ev.deltaX,dy=ev.deltaY;if(ev.shiftKey&&!dx){dx=dy;dy=0;}decidir(ev,dx,dy);},{capture:true,passive:false});
     var tx=0,ty=0;
     document.addEventListener('touchstart',function(ev){var p=ev.touches&&ev.touches[0];if(p){tx=p.clientX;ty=p.clientY;}},{capture:true,passive:true});
     document.addEventListener('touchmove',function(ev){if(!travado||!ev.touches||ev.touches.length!==1)return;var p=ev.touches[0];decidir(ev,tx-p.clientX,ty-p.clientY);tx=p.clientX;ty=p.clientY;},{capture:true,passive:false});
@@ -1267,8 +1268,12 @@
       var mudados=new Set(),novos=[];
       new MutationObserver(function(lista){
         lista.forEach(function(m){if(m.type==='childList')m.addedNodes.forEach(function(n){if(n.nodeType===1)novos.push(n);});else mudados.add(m.target);});
-        if(!pedido){pedido=true;requestAnimationFrame(function(){pedido=false;
-          var nv=novos;novos=[];nv.forEach(varrer);var md=mudados;mudados=new Set();md.forEach(olhar);conferir();});}
+        // 31/12/2026 (conversa de desempenho, pelo Diário 8: ~85 a 113 ms por troca de mês na Agenda com a CPU 4x): a leitura
+        // era feita no requestAnimationFrame, ANTES do desenho, e obrigava o navegador a recalcular o estilo e o lugar de tudo
+        // o que acabou de entrar fora de hora. Agora ela espera o desenho terminar (rAF + setTimeout 0), quando esse cálculo
+        // já foi feito e ler sai quase de graça (medido: 113 ms -> 18 ms por troca). A janela é notada um quadro depois.
+        if(!pedido){pedido=true;requestAnimationFrame(function(){setTimeout(function(){pedido=false;
+          var nv=novos;novos=[];nv.forEach(varrer);var md=mudados;mudados=new Set();md.forEach(olhar);conferir();},0);});}
       }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','open','aria-modal']});
       // a janela que abre pela transição do CSS só fica visível no fim dela
       // 03/12/2026: cada cartão que acende ao passar o mouse dispara transitionrun/transitionend; antes cada um pedia uma
@@ -1603,9 +1608,69 @@
     var p=ev.touches[0],dy=toque.y-p.clientY,dx=toque.x-p.clientX;
     if(Math.abs(dy)>=Math.abs(dx))travarRolagem(ev,dy,0);else travarRolagem(ev,0,dx);
   },{passive:false,capture:true});
-  // Listas dentro de janelas e menus suspensos: ao chegar ao fim, não passam a rolagem para a tela
+  // Listas dentro de janelas e menus suspensos: ao chegar ao fim, não passam a rolagem para a tela.
+  // 31/12/2026 (Dr. Victor, Ponto > Equipe: "em cima da tabela do mês a roda não rola a janela; tenho de tirar o mouse
+  // de cima"): esta regra punha o contain em TUDO dentro de janela ([class*=modal] *, dialog *, .mo *, .si-ov *, visor *),
+  // e uma tabela que rola só para o LADO virava uma caixa que segurava a roda vertical (o navegador não passa a roda
+  // adiante de uma caixa com contain, mesmo que ela não tenha o que rolar naquele sentido). Agora SÓ A JANELA leva o
+  // contain; o que acontece com a roda dentro dela quem decide é o decidir() do bloco "Janela aberta" (o 1º bloco que
+  // rola NAQUELA direção; no fim, para ali). Menus suspensos e popovers continuam com o contain por dentro.
   (document.head||html).appendChild(Object.assign(document.createElement('style'),{textContent:
-    '[class*="modal"],[class*="modal"] *,[class*="popover"],[class*="popover"] *,[class*="dropdown"],[class*="dropdown"] *,[class*="pop-"],dialog,dialog *,.mo,.mo *,.si-ov,.si-ov *,[class*="visor"],[class*="visor"] *{overscroll-behavior:contain;}'}));
+    '[class*="modal"],[class*="popover"],[class*="popover"] *,[class*="dropdown"],[class*="dropdown"] *,[class*="pop-"],dialog,.mo,.si-ov,[class*="visor"]{overscroll-behavior:contain;}'+
+    // RODA NO EIXO CERTO (abaixo): caixa que rola só num sentido solta o OUTRO sentido
+    '[data-saga-rola-eixo="x"]{overscroll-behavior-y:auto !important;}[data-saga-rola-eixo="y"]{overscroll-behavior-x:auto !important;}'}));
+
+  // ===== RODA NO EIXO CERTO (31/12/2026, Dr. Victor) =====
+  // Em TODO o sistema (com ou sem janela): caixa que rola só num sentido NUNCA segura a roda nem o dedo do OUTRO sentido.
+  // Ex.: tabela larga (só para o lado) com overscroll-behavior:contain vindo de alguma regra da tela: a roda vertical em
+  // cima dela tem de rolar a janela/página; lista de cartões (só para baixo) com contain: a roda inclinada e o Shift + roda
+  // em cima dela têm de correr o quadro para o lado. A caixa ganha data-saga-rola-eixo="x" (rola só para o lado) ou "y"
+  // (só para baixo) e a regra acima solta o outro sentido; a marca só entra quando o CSS da caixa segura o outro sentido e
+  // sai sozinha quando a caixa passa a rolar nos dois (ou em nenhum). Conferido ao passar o mouse, ao tocar e a cada roda
+  // (o navegador escolhe para onde vai a roda no começo do giro: se a marca entrou agora, este giro rola por aqui).
+  var EIXO_PULA=/^(TD|TH|TR|TBODY|THEAD|TFOOT|SPAN|A|B|I|EM|STRONG|SMALL|LABEL|IMG|BR|svg|path|g|circle|rect|line|text|use|INPUT|BUTTON|OPTION)$/i,EIXO_ROLA=/(auto|scroll|overlay)/;
+  function eixoAcertar(el){
+    var cs=getComputedStyle(el),marca=el.getAttribute('data-saga-rola-eixo')||'',quer='';
+    if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){
+      var rx=EIXO_ROLA.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1,ry=EIXO_ROLA.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1;
+      quer=rx&&!ry?'x':(ry&&!rx?'y':'');
+      if(quer&&quer!==marca&&(quer==='x'?cs.overscrollBehaviorY:cs.overscrollBehaviorX)==='auto')quer=''; // o CSS já solta: nada a marcar
+    }
+    if(quer===marca)return false;
+    if(quer)el.setAttribute('data-saga-rola-eixo',quer);else el.removeAttribute('data-saga-rola-eixo');
+    return true;
+  }
+  function eixosAcertar(t){
+    var mudou=false;
+    for(var el=t&&t.nodeType===1?t:(t&&t.parentElement);el&&el!==document.body&&el!==html;el=el.parentElement){
+      if(EIXO_PULA.test(el.tagName))continue;
+      try{if(eixoAcertar(el))mudou=true;}catch(e){}
+    }
+    return mudou;
+  }
+  var eixoAlvo=null,eixoPedido=false;
+  window.addEventListener('pointerover',function(ev){eixoAlvo=ev.target;if(eixoPedido)return;eixoPedido=true;
+    requestAnimationFrame(function(){eixoPedido=false;var t=eixoAlvo;eixoAlvo=null;if(t&&t.isConnected)eixosAcertar(t);});},{capture:true,passive:true});
+  window.addEventListener('touchstart',function(ev){eixosAcertar(ev.target);},{capture:true,passive:true});
+  // A roda: se a marca entrou AGORA (a janela abriu embaixo do mouse parado, a tabela cresceu), este giro já foi
+  // decidido pelo navegador com o CSS de antes: rola aqui mesmo o 1º bloco que rola naquela direção (dentro da janela
+  // da frente, se houver uma; no fim, para ali, como o decidir()); os próximos giros vão sozinhos.
+  window.addEventListener('wheel',function(ev){
+    if(ev.ctrlKey||!eixosAcertar(ev.target))return;
+    var dx=ev.deltaX,dy=ev.deltaY;if(ev.shiftKey&&!dx){dx=dy;dy=0;}
+    if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;
+    var f=ev.deltaMode===1?40:(ev.deltaMode===2?innerHeight*0.9:1),eixo=dy?'y':'x',d=(dy||dx)*f;if(!d)return;
+    var t=ev.target&&ev.target.nodeType===1?ev.target:(ev.target&&ev.target.parentElement);
+    var jan=t&&t.closest?t.closest('[data-saga-janela-ativa]'):null;
+    if(html.classList.contains('saga-janela-aberta')&&!jan)return; // fora da janela: o bloco "Janela aberta" segura
+    for(var el=t;el&&el.nodeType===1&&el!==document.body&&el!==html;el=el.parentElement){
+      var cs=getComputedStyle(el);
+      var rola=eixo==='y'?(EIXO_ROLA.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1):(EIXO_ROLA.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1);
+      if(rola){if(ev.cancelable)ev.preventDefault();if(eixo==='y')el.scrollTop+=d;else el.scrollLeft+=d;return;}
+      if(el===jan)break;
+    }
+    if(!jan){var r=document.scrollingElement||html;if(ev.cancelable)ev.preventDefault();if(eixo==='y')r.scrollTop+=d;else r.scrollLeft+=d;}
+  },{capture:true,passive:false});
 })();
 
 /* =====================================================================

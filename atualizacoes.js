@@ -11,7 +11,9 @@
    no começo; nunca reordenar nem apagar uma antiga.
    ===================================================================== */
 window.SAGA_ATUALIZACOES=[
-{d:'2026-12-31',versao:'202612312334',itens:[
+{d:'2026-12-31',versao:'202701010110',itens:[
+  'Janelas com tabela larga (Ponto, Financeiro, Para aprovar, Mapa dos servidores, Relatórios e outras): com o mouse em cima da tabela, a roda do mouse volta a rolar a janela. Shift + roda continua correndo a tabela para o lado, e no celular o dedo também rola.',
+  'Telas que redesenham listas (como a troca de mês da Agenda) ficaram mais leves.',
   'Gráficos de rosca com desenho novo em todo o sistema: a legenda fica embaixo da rosca, com o nome inteiro, a quantidade, a porcentagem e uma barrinha de cada parte. Passar o mouse numa linha acende a fatia; clicar continua filtrando.',
   'Agenda nova mais leve: trocar de mês não pede de novo ao banco o quadro Agora.',
   'Notas: na lista de verificação, o item marcado é riscado com movimento e vai para a parte Concluídos, embaixo da mesma lista, que abre e fecha com um clique. Desmarcar devolve o item para os que faltam. No cartão fechado aparecem só os itens que faltam.',
