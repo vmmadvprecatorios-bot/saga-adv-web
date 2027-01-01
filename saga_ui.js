@@ -1787,6 +1787,16 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       (document.head||document.documentElement).appendChild(sc);
     }catch(e){}
   })();
+  // 01/01/2027 (Dr. Victor: "Pode fazer o efeito cascata no sistema inteiro"): saga_cascata.js (mesma versão deste arquivo)
+  // faz os itens NOVOS de listas, cartões e grades entrarem um depois do outro, como na troca de mês da Agenda nova.
+  (function(){
+    try{
+      var cs=document.currentScript&&document.currentScript.src||'',vm=cs.match(/[?&]v=(\d+)/),base=cs?cs.replace(/[^\/?#]*(\?.*)?$/,''):'';
+      var sc=document.createElement('script');sc.src=base+'saga_cascata.js'+(vm?'?v='+vm[1]:'');
+      sc.onerror=function(){console.warn('[SAGA] o efeito cascata (saga_cascata.js) não carregou: as listas aparecem sem o movimento');};
+      (document.head||document.documentElement).appendChild(sc);
+    }catch(e){}
+  })();
   global.sagaCampoData=function(inp){
     if(global.SagaCalendario)return global.SagaCalendario.preparar(inp);
     if(_calFalhou)return campoDataSimples(inp);
