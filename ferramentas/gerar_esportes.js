@@ -110,8 +110,8 @@ ${D} :is(#topbarSaga .avatar,#avatarTop){background:var(--esp1)!important;color:
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body #sidebarSaga .nav-item.active[data-tela="tarefas"]{--esp1:var(--esp2);--esp1t:var(--esp2t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body #sidebarSaga .nav-item.active[data-tela="monitoramento"]{--esp1:var(--esp3);--esp1t:var(--esp3t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body #sidebarSaga .nav-item.active[data-tela="ponto"]{--esp1:var(--esp4);--esp1t:var(--esp4t)}
-html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body:has(#sidebarSaga .nav-item.active[data-tela="tarefas"]) > :not(#sidebarSaga):not(#topbarSaga){--esp1:var(--esp2);--esp1a:var(--esp2a);--esp1t:var(--esp2t);--esp1o:var(--esp2o);--gold:var(--esp2t)}
-html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body:has(#sidebarSaga .nav-item.active[data-tela="ponto"]) :is(.main-content,main,#ppPalco,.page-head,.ponto-abas,.container,.conteudo){--esp1:var(--esp4);--esp1a:var(--esp4a);--esp1t:var(--esp4t);--esp1o:var(--esp4o);--gold:var(--esp4t)}
+html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"])[data-tela-ativa="tarefas"] body > :not(#sidebarSaga):not(#topbarSaga){--esp1:var(--esp2);--esp1a:var(--esp2a);--esp1t:var(--esp2t);--esp1o:var(--esp2o);--gold:var(--esp2t)}
+html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"])[data-tela-ativa="ponto"] body :is(.main-content,main,#ppPalco,.page-head,.ponto-abas,.container,.conteudo){--esp1:var(--esp4);--esp1a:var(--esp4a);--esp1t:var(--esp4t);--esp1o:var(--esp4o);--gold:var(--esp4t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body .pg-cartao:has(h3 a[href^="ponto"]){--esp1:var(--esp2);--esp1a:var(--esp2a);--esp1t:var(--esp2t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body .pg-cartao:has(h3 a[href^="monitoramento"]){--esp1:var(--esp3);--esp1a:var(--esp3a);--esp1t:var(--esp3t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body .pg-cartao:has(h3 a[href*="captacao"]){--esp1:var(--esp4);--esp1a:var(--esp4a);--esp1t:var(--esp4t)}

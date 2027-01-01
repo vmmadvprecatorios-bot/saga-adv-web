@@ -1634,8 +1634,12 @@
   // adiante de uma caixa com contain, mesmo que ela não tenha o que rolar naquele sentido). Agora SÓ A JANELA leva o
   // contain; o que acontece com a roda dentro dela quem decide é o decidir() do bloco "Janela aberta" (o 1º bloco que
   // rola NAQUELA direção; no fim, para ali). Menus suspensos e popovers continuam com o contain por dentro.
+  // 01/01/2027 (velocidade das planilhas): o "por dentro" era [class*="popover"] * e [class*="dropdown"] *; seletor de classe
+  // "contém" seguido de * faz o navegador refazer a tela INTEIRA a cada classe que muda em qualquer elemento (~2 s por vez
+  // numa planilha de 50 linhas, CPU 4x). Agora a caixa que rola dentro de um menu suspenso ou popover ganha data-saga-contem
+  // quando o mouse passa, o dedo toca ou a roda gira (eixosAcertar, abaixo), antes de o navegador decidir para onde vai a roda.
   (document.head||html).appendChild(Object.assign(document.createElement('style'),{textContent:
-    '[class*="modal"],[class*="popover"],[class*="popover"] *,[class*="dropdown"],[class*="dropdown"] *,[class*="pop-"],dialog,.mo,.si-ov,[class*="visor"]{overscroll-behavior:contain;}'+
+    '[class*="modal"],[class*="popover"],[class*="dropdown"],[data-saga-contem],[class*="pop-"],dialog,.mo,.si-ov,[class*="visor"]{overscroll-behavior:contain;}'+
     // RODA NO EIXO CERTO (abaixo): caixa que rola só num sentido solta o OUTRO sentido
     '[data-saga-rola-eixo="x"]{overscroll-behavior-y:auto !important;}[data-saga-rola-eixo="y"]{overscroll-behavior-x:auto !important;}'}));
 
@@ -1648,14 +1652,22 @@
   // sai sozinha quando a caixa passa a rolar nos dois (ou em nenhum). Conferido ao passar o mouse, ao tocar e a cada roda
   // (o navegador escolhe para onde vai a roda no começo do giro: se a marca entrou agora, este giro rola por aqui).
   var EIXO_PULA=/^(TD|TH|TR|TBODY|THEAD|TFOOT|SPAN|A|B|I|EM|STRONG|SMALL|LABEL|IMG|BR|svg|path|g|circle|rect|line|text|use|INPUT|BUTTON|OPTION)$/i,EIXO_ROLA=/(auto|scroll|overlay)/;
+  var CONTEM_SEL='[class*="popover"],[class*="dropdown"]';
+  function contemAcertar(el){
+    if(el.hasAttribute('data-saga-contem'))return false;
+    var p=el.parentElement;if(!p||!p.closest(CONTEM_SEL))return false;
+    var cs=getComputedStyle(el);if(cs.overflowX==='visible'&&cs.overflowY==='visible')return false;
+    el.setAttribute('data-saga-contem','');return true;
+  }
   function eixoAcertar(el){
+    var novo=false;try{novo=contemAcertar(el);}catch(e){}
     var cs=getComputedStyle(el),marca=el.getAttribute('data-saga-rola-eixo')||'',quer='';
     if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){
       var rx=EIXO_ROLA.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1,ry=EIXO_ROLA.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1;
       quer=rx&&!ry?'x':(ry&&!rx?'y':'');
       if(quer&&quer!==marca&&(quer==='x'?cs.overscrollBehaviorY:cs.overscrollBehaviorX)==='auto')quer=''; // o CSS já solta: nada a marcar
     }
-    if(quer===marca)return false;
+    if(quer===marca)return novo;
     if(quer)el.setAttribute('data-saga-rola-eixo',quer);else el.removeAttribute('data-saga-rola-eixo');
     return true;
   }

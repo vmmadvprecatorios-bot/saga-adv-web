@@ -717,12 +717,18 @@ select:not([multiple]):not([size]){
 :where(select):disabled{opacity:.55;cursor:not-allowed}
 
 /* campos de texto sem desenho próprio (as caixas de busca sem borda, dentro de um contorno da tela, ficam como estão) */
-:where(input:not([type]),input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="search"],input[type="password"],input[type="url"],input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"],textarea):where(:not([class*="busca"] > *,[class*="search"] > *,.quantidade-custom-wrap > *,.page-size > *)){
+:where(input:not([type]),input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="search"],input[type="password"],input[type="url"],input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"],textarea){
   font-family:inherit;color:var(--text);
   padding:5px 9px;border:1px solid var(--border);border-radius:8px;
   background:color-mix(in srgb,var(--text) 4%,var(--panel-solid));
   transition:border-color .22s cubic-bezier(.22,.78,.25,1),box-shadow .22s cubic-bezier(.22,.78,.25,1);
 }
+/* 01/01/2027 (velocidade das planilhas): a exceção das caixas de busca era um :not([class*="busca"] > *) na regra acima;
+   seletor de classe "contém" com > * dentro de :not faz o navegador refazer a tela INTEIRA a cada classe que muda em
+   qualquer lugar (medido: ~2 s por vez numa planilha de 50 linhas, CPU 4x). Agora a regra vale para todos e estas
+   caixas voltam ao que eram (revert = como se a regra acima não existisse para elas; padding 0 = o *{padding:0} que toda tela
+   do sistema tem e que o revert também desfaria). */
+:where([class*="busca"],[class*="search"],.quantidade-custom-wrap,.page-size)>:where(input:not([type]),input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="search"],input[type="password"],input[type="url"],input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"],textarea){font-family:revert;color:revert;padding:0;border:revert;border-radius:revert;background:revert;transition:revert}
 :where(input,textarea)::placeholder{color:var(--muted);opacity:1}
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),select,textarea):focus-visible{
   outline:0;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent);
@@ -1396,12 +1402,12 @@ body:not([data-theme="light"]) .mn-indice a.atual .mn-ind-n{color:var(--panel-so
    da barrinha a janela que abre. A barra de status do app continua preta (a barra de cima é escura em todos os temas).
    ===================================================================== */
 /* o fim da tela rola acima da barrinha */
-body:has(#topbarSaga){padding-bottom:env(safe-area-inset-bottom,0px)}
+html.saga-com-barra body{padding-bottom:env(safe-area-inset-bottom,0px)}
 /* deitado: nada embaixo do entalhe (lados) */
-@media (orientation:landscape){body:has(#topbarSaga){padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}
+@media (orientation:landscape){html.saga-com-barra body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}
 /* avisos que sobem do canto de baixo ficam acima da barrinha (margem embaixo: só empurra o aviso preso ao pé da tela;
    o que fica no alto, com bottom:auto, não muda) */
-html body:has(#topbarSaga) :is(.toast-wrap,.sr-toast-wrap,.toast-container,.and-toast,#toast-container,#sagaAvisos){margin-bottom:env(safe-area-inset-bottom,0px)}
+html.saga-com-barra body :is(.toast-wrap,.sr-toast-wrap,.toast-container,.and-toast,#toast-container,#sagaAvisos){margin-bottom:env(safe-area-inset-bottom,0px)}
 @media (max-width:760px){
   /* janela que vira folha de baixo no celular: rodapé acima da barrinha */
   html.saga-barrinha body .cc-menu{max-height:calc(var(--saga-vv-h,100vh) - 24px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
@@ -1539,8 +1545,8 @@ html:is([data-cor^="esp-"],[data-cor^="vidro-esp-"],.toque-esp) body:not(#_x):no
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body #sidebarSaga .nav-item.active[data-tela="tarefas"]{--esp1:var(--esp2);--esp1t:var(--esp2t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body #sidebarSaga .nav-item.active[data-tela="monitoramento"]{--esp1:var(--esp3);--esp1t:var(--esp3t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body #sidebarSaga .nav-item.active[data-tela="ponto"]{--esp1:var(--esp4);--esp1t:var(--esp4t)}
-html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body:has(#sidebarSaga .nav-item.active[data-tela="tarefas"]) > :not(#sidebarSaga):not(#topbarSaga){--esp1:var(--esp2);--esp1a:var(--esp2a);--esp1t:var(--esp2t);--esp1o:var(--esp2o);--gold:var(--esp2t)}
-html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body:has(#sidebarSaga .nav-item.active[data-tela="ponto"]) :is(.main-content,main,#ppPalco,.page-head,.ponto-abas,.container,.conteudo){--esp1:var(--esp4);--esp1a:var(--esp4a);--esp1t:var(--esp4t);--esp1o:var(--esp4o);--gold:var(--esp4t)}
+html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"])[data-tela-ativa="tarefas"] body > :not(#sidebarSaga):not(#topbarSaga){--esp1:var(--esp2);--esp1a:var(--esp2a);--esp1t:var(--esp2t);--esp1o:var(--esp2o);--gold:var(--esp2t)}
+html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"])[data-tela-ativa="ponto"] body :is(.main-content,main,#ppPalco,.page-head,.ponto-abas,.container,.conteudo){--esp1:var(--esp4);--esp1a:var(--esp4a);--esp1t:var(--esp4t);--esp1o:var(--esp4o);--gold:var(--esp4t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body .pg-cartao:has(h3 a[href^="ponto"]){--esp1:var(--esp2);--esp1a:var(--esp2a);--esp1t:var(--esp2t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body .pg-cartao:has(h3 a[href^="monitoramento"]){--esp1:var(--esp3);--esp1a:var(--esp3a);--esp1t:var(--esp3t)}
 html:is([data-cor$="esp-multi"],[data-cor$="esp-triatlo"]) body .pg-cartao:has(h3 a[href*="captacao"]){--esp1:var(--esp4);--esp1a:var(--esp4a);--esp1t:var(--esp4t)}

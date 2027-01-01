@@ -3918,6 +3918,10 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
       var alvo=document.querySelector('#sidebarSaga [data-tela="'+tela+'"]');
       if(alvo)alvo.classList.add('active');
     }
+    // 01/01/2027 (velocidade): marcas no <html> no lugar de body:has(#topbarSaga) e body:has(#sidebarSaga .nav-item.active...)
+    // do saga_tema.css; :has com descendente no body fazia o navegador refazer a tela inteira a cada elemento posto
+    try{var hh=document.documentElement;if(tb&&!hh.classList.contains('saga-com-barra'))hh.classList.add('saga-com-barra');
+      if(tela&&hh.getAttribute('data-tela-ativa')!==tela)hh.setAttribute('data-tela-ativa',tela);}catch(e){}
     marcarConteudo();
     document.dispatchEvent(new CustomEvent('saga-ui-moldura'));
   }

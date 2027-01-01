@@ -20,6 +20,7 @@ window.SAGA_ATUALIZACOES=[
   'Janela da tarefa: o processo aparece numa linha só (Trocar processo traz a busca de volta) e os atalhos de prazo ficam no botão Atalhos de prazo.',
   'Janela da intimação: à direita, o quadro O que fazer junta a classificação da triagem, o prazo sugerido (com Por que esta data?) e Criar tarefa ou Vista. Situação, prazo e etiqueta gravam na hora, sem o botão Salvar prazo e etiqueta; se o banco recusar, o aviso aparece na própria janela.',
   'Os números do menu e do sino e o Financeiro abrem mais rápido, com menos pedidos ao banco.',
+  'Planilhas do Jurídico e da Captação, Minhas Tarefas e Intimações abrem mais rápido: o navegador deixou de redesenhar a tela inteira a cada pequena mudança (a aparência não mudou).',
   'Preferências > Cor do tema: ao tocar numa cor, aparece na hora, presa embaixo da tela, a barra "Prévia: a cor ainda não foi salva" com Cancelar e Salvar cor do tema. Antes esses botões ficavam lá no fim da lista de cores.',
   'Agenda nova: clicar num dia abre o painel ao lado com a linha do tempo do dia (prazos em cima, compromissos pela hora, a linha do agora e as horas livres). Clicar num compromisso mostra os detalhes no mesmo painel, com Voltar, Concluir e Editar, sem abrir janela por cima. Por enquanto só o administrador vê.',
   'Agenda mais leve: algumas partes (menu da Agenda, botões Mês/Semana/Dia/Lista, setas, grade e a faixa dos dias da Semana) deixaram de usar o efeito de vidro embaçado, que pesava sobretudo com foto de fundo. Continuam translúcidas.',
