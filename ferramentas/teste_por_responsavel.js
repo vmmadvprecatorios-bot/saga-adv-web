@@ -52,6 +52,10 @@ async function banco(route) {
   if (u.pathname === '/rest/v1/rpc/saga_inicio') {
     return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ perfil: B.PERFIL, permissoes: PERMS, equipe: EQ.map(e => ({ id: e[0], nome_completo: e[1], ativo: e[2], tem_login: true })), cores: null, marca: null }) });
   }
+  if (u.pathname === '/rest/v1/rpc/processos_atribuir') {
+    const b = JSON.parse(route.request().postData() || '{}'); global.ATRIB = b;
+    return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, feitos: b.p_ids.length - 1, pulados: [{ id: b.p_ids[0], motivo: 'já tem responsável' }] }) });
+  }
   return B.banco(route);
 }
 let falhas = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALHOU  ') + m); if (!c) falhas++; };
@@ -95,7 +99,25 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALHOU  ')
       ok(await pg.evaluate(() => !!document.querySelector('#spLote [data-pr-pegar]')), 'com "Sem ninguém", a barra dos marcados tem "Atribuir a mim"');
       ok(await pg.evaluate(() => !!document.querySelector('#spLote [data-pr-atribuir]')), 'e, para o administrador, "Atribuir a…"');
       if (PR && modo === 'escuro') await pg.screenshot({ path: path.join(PR, f + '_filtrado_sem_ninguem.png') });
-      await pg.click('#chkTodos'); await pg.waitForTimeout(300);
+      if (modo === 'escuro') {
+        global.ATRIB = null;
+        await pg.click('#spLote [data-pr-pegar]'); await pg.waitForTimeout(300);
+        await pg.click('#sagaConfirma [data-r="1"]'); await pg.waitForTimeout(1200);
+        const esperado = f === 'juridico' ? 8 : 21;
+        ok(global.ATRIB && global.ATRIB.p_ids.length === esperado && global.ATRIB.p_para === null && global.ATRIB.p_devolver === false, 'Atribuir a mim chama processos_atribuir com os ' + esperado + ' marcados');
+        const l2 = await ler(), meus2 = l2[0][1], sem2 = (l2.find(l => /^Sem ninguém/.test(l[0])) || [])[1];
+        ok(meus2 === String((f === 'juridico' ? 16 : 10) + esperado - 1), 'o quadro conta de novo: Meus ' + meus2 + ', Sem ninguém ' + sem2 + ' (1 ficou como estava)');
+        await pg.click('#prResp button.pr-rn.active').catch(() => {}); await pg.waitForTimeout(600);
+        // admin com uma pessoa filtrada: Atribuir a… e Devolver
+        await pg.click('#prResp tr.pr-resp-eu button[data-pr-col=""]'); await pg.waitForTimeout(800);
+        await pg.click('#chkTodos'); await pg.waitForTimeout(400);
+        ok(await pg.evaluate(() => !!document.querySelector('#spLote [data-pr-devolver]') && !document.querySelector('#spLote [data-pr-pegar]')), 'com uma pessoa filtrada, o administrador vê "Devolver para sem ninguém"');
+        await pg.click('#spLote [data-pr-atribuir]'); await pg.waitForTimeout(300);
+        ok(await pg.evaluate(() => document.querySelectorAll('.saga-perg select option').length > 2), 'Atribuir a… abre a escolha da pessoa');
+        if (PR) await pg.screenshot({ path: path.join(PR, f + '_atribuir_a.png') });
+        await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
+      }
+      await pg.click('#chkTodos').catch(() => {}); await pg.waitForTimeout(300);
     }
     await pg.click('#prResp button.pr-rn.active'); await pg.waitForTimeout(900);
     const n2 = await pg.evaluate(() => document.querySelectorAll('#tbodyPrincipal tr[data-sp-proc]').length);

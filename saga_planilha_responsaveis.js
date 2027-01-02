@@ -196,26 +196,77 @@
     if(lista&&lista.scrollIntoView&&!igual){var y=lista.getBoundingClientRect().top;if(y>window.innerHeight*.7)lista.scrollIntoView({behavior:'smooth',block:'start'});}
   }
 
-  // ---------- "Pegar para mim" (protótipo: a gravação entra depois da decisão do Dr. Victor) ----------
+  // ---------- "Atribuir a mim", "Atribuir a…" e "Devolver" (bloco 738: processos_atribuir) ----------
+  // Decisões do Dr. Victor (02/01/2027): Captação = captador; Jurídico = responsável (a trava do Jurídico deixa a equipe
+  // do Jurídico pegar para si só o processo SEM responsável); só o administrador atribui a outra pessoa e devolve.
   function ligarLote(){
+    function botao(bar,attr,texto,cls,fn,depois){var b=document.createElement('button');b.type='button';b.className=cls+' sp-btn';b.setAttribute(attr,'');b.textContent=texto;b.onclick=fn;if(depois)depois.after(b);else{var ref=bar.querySelector('[data-lote-alterar],[data-lote-exportar]');if(ref)bar.insertBefore(b,ref);else bar.appendChild(b);}return b;}
     var vigia=new MutationObserver(function(){
-      var bar=document.getElementById('spLote');if(!bar||bar.classList.contains('sp-lote-fora'))return;
-      var f=filtroPessoa(),sem=!!(f&&f.sem);
-      var ja=bar.querySelector('[data-pr-pegar]');
-      if(!sem||!ativo()){if(ja)ja.remove();var ja2=bar.querySelector('[data-pr-atribuir]');if(ja2)ja2.remove();return;}
-      if(ja)return;
-      var ref=bar.querySelector('[data-lote-alterar],[data-lote-exportar]');
-      var b=document.createElement('button');b.type='button';b.className='btn-primary sp-btn';b.setAttribute('data-pr-pegar','');b.textContent='Atribuir a mim';
-      b.onclick=function(){pegar(false);};
-      if(ref)bar.insertBefore(b,ref);else bar.appendChild(b);
-      if(souAdmin){var a=document.createElement('button');a.type='button';a.className='btn-secondary sp-btn';a.setAttribute('data-pr-atribuir','');a.textContent='Atribuir a…';a.onclick=function(){pegar(true);};b.after(a);}
+      var bar=document.getElementById('spLote');if(!bar)return;
+      var tirar=function(){['data-pr-pegar','data-pr-atribuir','data-pr-devolver'].forEach(function(a){var x=bar.querySelector('['+a+']');if(x)x.remove();});};
+      if(bar.classList.contains('sp-lote-fora')||!ativo()||!state.permissoes||!state.permissoes.editar){tirar();return;}
+      var f=filtroPessoa(),sem=!!(f&&f.sem),pessoa=!!(f&&!f.sem&&!f.ids&&f.id);
+      var quer=sem?['data-pr-pegar'].concat(souAdmin?['data-pr-atribuir']:[]):pessoa&&souAdmin?['data-pr-atribuir','data-pr-devolver']:[];
+      var tem=['data-pr-pegar','data-pr-atribuir','data-pr-devolver'].filter(function(a){return bar.querySelector('['+a+']');});
+      if(tem.join()===quer.join())return;
+      tirar();var ult=null;
+      if(quer.indexOf('data-pr-pegar')!==-1)ult=botao(bar,'data-pr-pegar','Atribuir a mim','btn-primary',function(){atribuir('eu');});
+      if(quer.indexOf('data-pr-atribuir')!==-1)ult=botao(bar,'data-pr-atribuir','Atribuir a…','btn-secondary',function(){atribuir('outro');},ult);
+      if(quer.indexOf('data-pr-devolver')!==-1)botao(bar,'data-pr-devolver','Devolver para sem ninguém','btn-secondary',function(){atribuir('devolver');},ult);
     });
     function olhar(){var bar=document.getElementById('spLote');if(bar){vigia.observe(bar,{childList:true,attributes:true,attributeFilter:['class']});return true;}return false;}
     if(!olhar()){var t=setInterval(function(){if(olhar())clearInterval(t);},800);}
   }
-  function pegar(outro){
-    var msg='Protótipo: a gravação de "'+(outro?'Atribuir a…':'Atribuir a mim')+'" entra depois da decisão do Dr. Victor sobre '+(CAP?'o campo da Captação (captador ou responsável)':'a trava do Jurídico')+'.';
-    if(window.sagaAviso)sagaAviso(msg);else if(window.showToast)showToast(msg);
+  // os marcados: as caixinhas da página ou, com "Marcar todos os N do filtro", todos os do filtro
+  function marcados(){
+    var bar=document.getElementById('spLote'),n=bar?parseInt((bar.querySelector('b')||{}).textContent,10)||0:0;
+    var naTela=[].slice.call(document.querySelectorAll('#listaView .chk-linha:checked')).map(function(c){return c.value;});
+    if(n>naTela.length&&typeof processoNoEscopo==='function'){var todos=(state.baseProcessos||[]).filter(function(p){return processoNoEscopo(p);}).map(function(p){return String(p.id);});if(todos.length===n)return todos;}
+    return naTela;
+  }
+  function escolherPessoa(titulo,texto){
+    return new Promise(function(ok){
+      var d=document.createElement('div');d.className='saga-perg';
+      var eq=(state.responsaveis||[]).slice().sort(function(a,b){return String(a.nome_completo).localeCompare(String(b.nome_completo),'pt-BR');});
+      d.innerHTML='<form class="saga-perg-cx" role="dialog" aria-modal="true" aria-labelledby="prRespPesTit" novalidate><h3 id="prRespPesTit"></h3><p></p><label for="prRespPes">Para quem</label>'+
+        '<select id="prRespPes"><option value="" selected disabled>Escolha a pessoa…</option>'+eq.map(function(u){return '<option value="'+h(u.id)+'">'+h(u.nome_completo)+'</option>';}).join('')+'</select>'+
+        '<div class="saga-perg-erro" role="alert"></div><div class="saga-perg-rod"><button type="button" class="btn btn-secondary" data-r="0">Cancelar</button><button type="submit" class="btn btn-primary" data-r="1">Atribuir</button></div></form>';
+      var f=d.firstChild,sel=f.querySelector('select');f.querySelector('h3').textContent=titulo;f.querySelector('p').textContent=texto;
+      function fim(v){document.removeEventListener('keydown',tecla,true);d.remove();ok(v);}
+      function tecla(e){if(e.key==='Escape'){e.preventDefault();fim(null);}}
+      f.addEventListener('submit',function(e){e.preventDefault();if(!sel.value){f.querySelector('.saga-perg-erro').textContent='Escolha a pessoa.';return;}fim(sel.value);});
+      d.addEventListener('click',function(e){if(e.target.closest('[data-r="0"]')||e.target===d)fim(null);});
+      document.addEventListener('keydown',tecla,true);document.body.appendChild(d);setTimeout(function(){sel.focus();},30);
+    });
+  }
+  async function atribuir(modo){
+    var ids=marcados(),n=ids.length;if(!n)return;
+    var rot=fmt(n)+(n===1?' processo':' processos'),quem=CAP?'captador':'responsável',para=null;
+    if(modo==='eu'){
+      if(!(await sagaConfirmar('Atribuir '+rot+' a você?','Você passa a ser o '+quem+'. Só os que estão sem ninguém mudam; cada um fica no Registro de atividades.','Atribuir a mim',false)))return;
+    }else if(modo==='outro'){
+      para=await escolherPessoa('Atribuir '+rot,'A pessoa escolhida passa a ser o '+quem+' '+(n===1?'dele':'deles')+'. Cada um fica no Registro de atividades.');if(!para)return;
+    }else{
+      if(!(await sagaConfirmar('Devolver '+rot+' para "sem ninguém"?','Eles ficam sem '+quem+' e aparecem em "Sem ninguém" para a equipe pegar. Cada um fica no Registro de atividades.','Devolver',true)))return;
+    }
+    var feitos=0,pulados=[],erro=null;
+    for(var i=0;i<ids.length;i+=500){
+      try{var r=await _sb.rpc('processos_atribuir',{p_ids:ids.slice(i,i+500),p_para:para,p_devolver:modo==='devolver'});if(r.error)throw r.error;
+        feitos+=Number(r.data&&r.data.feitos||0);pulados=pulados.concat((r.data&&r.data.pulados)||[]);}
+      catch(e){erro=window.sagaErroBanco?sagaErroBanco(e):(e&&e.message)||'erro';break;}
+    }
+    // a lista na tela acompanha sem baixar tudo de novo; o banco é lido de novo na próxima abertura
+    if(feitos){var fora={};pulados.forEach(function(x){fora[String(x.id)]=1;});var alvo=modo==='devolver'?null:(para||state.meuInternoId);
+      var ok={};ids.forEach(function(id){if(!fora[id])ok[id]=1;});
+      (state.baseProcessos||[]).forEach(function(p){if(ok[String(p.id)]){p[CAMPO]=alvo;if(!CAP)p.responsavel=alvo?{id:alvo,nome_completo:nomePessoa(alvo)}:null;}});
+      }
+    var lp=document.querySelector('#spLote [data-lote-limpar]');if(lp)lp.click();
+    if(typeof aplicarFiltros==='function')aplicarFiltros();
+    var motivos={};pulados.forEach(function(x){motivos[x.motivo]=(motivos[x.motivo]||0)+1;});
+    var txt=(feitos?fmt(feitos)+(feitos===1?' processo atribuído':' processos atribuídos').replace('atribuído',modo==='devolver'?'devolvido':'atribuído'):'Nenhum processo mudou')+
+      (pulados.length?'. Ficaram como estavam: '+Object.keys(motivos).map(function(m){return motivos[m]+' ('+m+')';}).join('; '):'')+(erro?'. Erro: '+erro:'');
+    if(erro||(!feitos&&pulados.length))await sagaConfirmar(feitos?'Parte não mudou':'Não foi possível atribuir',txt,'Entendi',false);
+    else if(window.showToast)showToast(h(txt),'success');else if(window.sagaAviso)sagaAviso(txt);
   }
 
   // ---------- tela nova: primeiro só o administrador ----------
