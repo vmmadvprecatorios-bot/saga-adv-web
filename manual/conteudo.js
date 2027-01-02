@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.15",
+  versao: "4.16",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.16", data: "01/01/2027", mudou: "**Painel geral no jeito novo** (primeiro só o administrador; depois quando ele liberar para a equipe): no alto, os cartões **Prazos** (fatal em 5 dias, atrasados e para hoje), **Meu dia** (o anel com os prazos e os números que abrem a lista) e **Precisa de atenção** (só o que tem número); embaixo, os cartões de sempre com **o mesmo tamanho** e o que passar rolando por dentro. Na **Agenda** e no **Ponto** novos, os cartões do alto também ficam com a mesma altura e a lista rola por dentro." },
     { versao: "4.15", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
     { versao: "4.14", data: "01/01/2027", mudou: "Intimações no jeito novo: os cartões **Prazo vencendo** e **Chegaram hoje** ficam com a mesma altura do cartão do meio; a lista que passar **rola por dentro** do cartão (no celular, cada um com altura máxima)." },
     { versao: "4.13", data: "01/01/2027", mudou: "Efeito **cascata** no sistema inteiro: ao abrir uma tela, filtrar, buscar, trocar de página ou de aba, ou quando chega um item novo, os itens das listas, dos cartões e das grades entram **um depois do outro**, como na troca de mês da Agenda. Só os itens novos se mexem; menu lateral, barra de cima, botões e menus ficam parados. Com **Efeitos de movimento** desligado, tudo aparece na hora." },

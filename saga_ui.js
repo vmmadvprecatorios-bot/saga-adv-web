@@ -253,7 +253,7 @@ window.sagaCelular=window.sagaCelular||function(){try{return window.innerWidth<=
   // Bloco que não deve ganhar placa: data-saga-sem-placa.
   (function(){
     var vez=0,obs=null,LIM=20000;
-    function ativo(){var h=document.documentElement;return (h.getAttribute('data-cor')||'').indexOf('vidro')===0&&h.getAttribute('data-vidro-fundo')==='imagem'&&h.getAttribute('data-vidro-veu')!=='forte'&&!h.classList.contains('saga-embed');}
+    function ativo(){var h=document.documentElement;return (h.getAttribute('data-cor')||'').indexOf('vidro')===0&&h.getAttribute('data-vidro-fundo')==='imagem'&&!h.classList.contains('saga-embed');}
     function alfa(c){if(!c||c==='transparent')return 0;var m=c.match(/[\d.]+/g);if(!m)return 1;if(/^color\(/.test(c))return m.length>3?+m[3]:1;return m.length>3?+m[3]:1;}
     function solido(cs,el){if(el&&el.hasAttribute('data-saga-placa'))return false;return alfa(cs.backgroundColor)>=.5||(cs.backgroundImage&&cs.backgroundImage!=='none')||(cs.backdropFilter&&cs.backdropFilter!=='none');}
     function umFilho(p,alvo){for(var c=p.firstElementChild;c;c=c.nextElementSibling){if(c===alvo||PULA[c.tagName])continue;if(c.getClientRects().length)return false;}return true;}
