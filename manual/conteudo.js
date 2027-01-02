@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.16",
+  versao: "4.17",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.17", data: "01/01/2027", mudou: "**Para aprovar no jeito novo** (primeiro só o administrador; depois quando ele liberar para a equipe): no alto, os cartões **Esperando você**, o anel de **onde estão os casos** e **Com a Renata e para protocolar**, todos do mesmo tamanho e com a lista rolando por dentro. Os casos, os botões e as formas de ver continuam iguais." },
     { versao: "4.16", data: "01/01/2027", mudou: "**Painel geral no jeito novo** (primeiro só o administrador; depois quando ele liberar para a equipe): no alto, os cartões **Prazos** (fatal em 5 dias, atrasados e para hoje), **Meu dia** (o anel com os prazos e os números que abrem a lista) e **Precisa de atenção** (só o que tem número); embaixo, os cartões de sempre com **o mesmo tamanho** e o que passar rolando por dentro. Na **Agenda** e no **Ponto** novos, os cartões do alto também ficam com a mesma altura e a lista rola por dentro." },
     { versao: "4.15", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
     { versao: "4.14", data: "01/01/2027", mudou: "Intimações no jeito novo: os cartões **Prazo vencendo** e **Chegaram hoje** ficam com a mesma altura do cartão do meio; a lista que passar **rola por dentro** do cartão (no celular, cada um com altura máxima)." },
@@ -1040,6 +1041,7 @@ window.SAGA_MANUAL = {
           quando: "Todo dia, e sempre que o número aparecer ao lado de Para aprovar no menu (vermelho = prazo em até 2 dias ou urgente).",
           passos: [
             "Abra **Meu dia > Para aprovar**. A tela mostra **casos**: cada processo é um cartão só, com tudo o que as agentes fizeram nele (classificação da intimação, análise dos autos, petição, relatório ao cliente).",
+            "**Jeito novo** (primeiro só o administrador; depois, quando ele liberar para a equipe): no alto ficam três cartões do mesmo tamanho. À esquerda, **Esperando você** (os casos que pedem a sua decisão, os urgentes e de prazo mais curto primeiro); no meio, o **anel** com onde estão os casos (esperando você, com a Renata, para protocolar, sem processo), os números que levam à lista e o botão [[Pedir às agentes]]; à direita, **Com a Renata e para protocolar**. O que passar rola por dentro do cartão. Clicar num caso abre o cartão dele na lista.",
             "No alto, escolha o que ver: **Esperando você** (o que precisa da sua decisão; abre aqui), **Com as agentes** (fazendo agora ou na fila), **Para protocolar** (pasta pronta, falta você protocolar) ou **Sem processo** (levantamentos, conferência do sistema e recados gerais). O número grande mostra quantos casos há em cada um.",
             "Escolha a forma de ver: **Por caso** (cartões), **Lista** (tabela compacta) ou **Quadro** (colunas Esperando você, Com a Renata e Para protocolar). O SAGA lembra a sua escolha. [[Mostrar gráficos]] mostra as roscas **Com quem está** e **Em que etapa**: clicar numa fatia filtra os casos.",
             "A **busca** acha o caso pelo nome do cliente, pelo código VMM ou pelo número do processo. No cartão, ao lado do nome e do número, ficam o botão de **copiar** e o botão do **tribunal**.",
