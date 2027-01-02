@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.14",
+  versao: "4.15",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.15", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
     { versao: "4.14", data: "01/01/2027", mudou: "Intimações no jeito novo: os cartões **Prazo vencendo** e **Chegaram hoje** ficam com a mesma altura do cartão do meio; a lista que passar **rola por dentro** do cartão (no celular, cada um com altura máxima)." },
     { versao: "4.13", data: "01/01/2027", mudou: "Efeito **cascata** no sistema inteiro: ao abrir uma tela, filtrar, buscar, trocar de página ou de aba, ou quando chega um item novo, os itens das listas, dos cartões e das grades entram **um depois do outro**, como na troca de mês da Agenda. Só os itens novos se mexem; menu lateral, barra de cima, botões e menus ficam parados. Com **Efeitos de movimento** desligado, tudo aparece na hora." },
     { versao: "4.12", data: "01/01/2027", mudou: "Minhas Tarefas e Intimações: **cartões e janelas mais limpos e mais rápidos**. Cada coluna mostra 30 cartões e traz os próximos ao rolar. Cartão da tarefa com a linha de sinais no alto, o número com copiar e um selo só do tribunal; cartão da intimação com o tribunal e o estado, o prazo à direita e o menu [[⋯]] (ficha, tarefas do processo, tribunal, situação). Janela da tarefa com o processo numa linha e [[Atalhos de prazo]]; janela da intimação com o quadro **O que fazer**, e situação, prazo e etiqueta que **gravam na hora** (sem [[Salvar prazo e etiqueta]])." },
@@ -349,7 +350,7 @@ window.SAGA_MANUAL = {
             "**Fundo**: **Limpo** (só a cor do tema, sem desenho nem imagem), Montanhas à noite, Cidade, Grade técnica ou **Imagem**.",
             "**Papéis de parede guardados no SAGA** (com Imagem escolhido): em **Minhas imagens** fica a sua galeria (até 20; só você vê). [[Subir imagens]] (várias de uma vez, ou solte as imagens no quadro, ou Ctrl+V) e clique numa imagem para usar na hora; o ✕ tira da galeria. Embaixo, **Do escritório**: as imagens que o administrador escolheu para a equipe; clique para usar. Tudo acompanha a sua conta (celular e outros computadores).",
             "**Vidro normal** ou **Vidro mais fosco** (mais fosco = menos do fundo aparece através das placas).",
-            "**Véu da foto** (aparece com Imagem): **Nenhum** (padrão: a foto aparece como ela é, com as cores originais, no claro e no escuro), **Leve** ou **Forte** (cobrem a foto com a cor do tema). Com Nenhum ou Leve, o título, os botões e os textos que ficam soltos sobre a foto ganham sozinhos uma placa de vidro, para continuar legíveis.",
+            "**Véu da foto** (aparece com Imagem): **Suave** (padrão: uma sombra leve que escurece um pouco a foto no escuro e clareia bem pouco no claro, sem tirar as cores dela), **Nenhum** (a foto aparece como ela é) ou **Forte** (cobre mais a foto com a cor do tema). Com o Suave aparecem **Intensidade** (de 0 a 100; 35 é o padrão) e **Cor** (Cor do tema, Preto, Branco ou **Outra cor**), que valem na hora; **Voltar ao padrão** desfaz. Com Suave ou Nenhum, o título, os botões e os textos que ficam soltos sobre a foto ganham sozinhos uma placa de vidro, para continuar legíveis.",
             "**Fundo animado**: Parado, **Brasas de neon** (partículas subindo), **Rede de dados** (pontos ligados por linhas), **Circuito de luz** (pulsos de luz correndo por linhas), **Chuva de código** (caracteres descendo em colunas), **Viagem pelas estrelas** (estrelas vindo na sua direção), **Galáxia** (espiral girando devagar) ou **Constelações** (estrelas que se ligam e mostram um nome), sempre na cor do tema.",
             "**Intensidade** (Leve, Média, Forte) e **Velocidade** (Lenta, Normal, Rápida). Vale na hora."
           ],

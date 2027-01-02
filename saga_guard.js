@@ -364,8 +364,15 @@
     var vf=vfx?'imagem':(localStorage.getItem('saga-vidro-fundo')||'montanhas'),vi=vfx||(vf==='imagem'?localStorage.getItem('saga-vidro-imagem'):null);
     if(vf==='imagem'&&!vi)vf='montanhas';if(['montanhas','cidade','grade','imagem','limpo'].indexOf(vf)<0)vf='montanhas';html.setAttribute('data-vidro-fundo',vf);
     if(localStorage.getItem('saga-vidro-fosco')==='1')html.classList.add('vidro-fosco');
-    // 08/12 (Dr. Victor): FOTO NATURAL: "Véu da foto" nenhum (padrão) | leve | forte, antes da 1ª imagem (saga_tema.css, FOTO NATURAL)
-    var vv=localStorage.getItem('saga-vidro-veu');html.setAttribute('data-vidro-veu',vv==='leve'||vv==='forte'?vv:'nenhum');
+    // 08/12 (Dr. Victor): FOTO NATURAL: "Véu da foto" antes da 1ª imagem (saga_tema.css, FOTO NATURAL)
+    // 01/01/2027 (Dr. Victor): VÉU SUAVE = padrão; 'nenhum'/'leve' antigos viram suave; sem = Nenhum. COR e INTENSIDADE escolhidas pela pessoa
+    // (saga-vidro-veu-int 0..100, padrão 35; saga-vidro-veu-cor #rrggbb, sem ela = cor do tema): variáveis --saga-veu-* no html (saga_tema.css, FOTO NATURAL).
+    window.sagaVeuAplicar=function(h){h=h||document.documentElement;var v=null,n=35,c=null;try{v=localStorage.getItem('saga-vidro-veu');n=parseInt(localStorage.getItem('saga-vidro-veu-int'),10);c=localStorage.getItem('saga-vidro-veu-cor');}catch(e){}
+      if(!(n>=0&&n<=100))n=35;v=v==='forte'||v==='sem'?v:'suave';h.setAttribute('data-vidro-veu',v);
+      var p=function(x,m){return Math.round(Math.min(m,x)*10)/10+'%';};
+      h.style.setProperty('--saga-veu-e1',p(n*32/35,95));h.style.setProperty('--saga-veu-e2',p(n*52/35,95));h.style.setProperty('--saga-veu-c1',p(n*18/35,92));h.style.setProperty('--saga-veu-c2',p(n*30/35,92));
+      if(c&&/^#[0-9a-f]{6}$/i.test(c))h.style.setProperty('--saga-veu-cor',c);else h.style.removeProperty('--saga-veu-cor');return {veu:v,int:n,cor:c&&/^#[0-9a-f]{6}$/i.test(c)?c:null};};
+    window.sagaVeuAplicar(html);
     if(vi)html.style.setProperty('--vidro-img','url("'+vi+'")');}catch(e){}
   // coringa: monta as cores da pessoa antes da 1ª imagem (a cor fica em saga-vidro-cor)
   try{var vlc=localStorage.getItem('saga-vidro-cor')||'#5AA9FF',sem=window.SAGA_VIDRO_SEMENTES[cor];
@@ -1627,8 +1634,12 @@
   // adiante de uma caixa com contain, mesmo que ela não tenha o que rolar naquele sentido). Agora SÓ A JANELA leva o
   // contain; o que acontece com a roda dentro dela quem decide é o decidir() do bloco "Janela aberta" (o 1º bloco que
   // rola NAQUELA direção; no fim, para ali). Menus suspensos e popovers continuam com o contain por dentro.
+  // 01/01/2027 (velocidade das planilhas): o "por dentro" era [class*="popover"] * e [class*="dropdown"] *; seletor de classe
+  // "contém" seguido de * faz o navegador refazer a tela INTEIRA a cada classe que muda em qualquer elemento (~2 s por vez
+  // numa planilha de 50 linhas, CPU 4x). Agora a caixa que rola dentro de um menu suspenso ou popover ganha data-saga-contem
+  // quando o mouse passa, o dedo toca ou a roda gira (eixosAcertar, abaixo), antes de o navegador decidir para onde vai a roda.
   (document.head||html).appendChild(Object.assign(document.createElement('style'),{textContent:
-    '[class*="modal"],[class*="popover"],[class*="popover"] *,[class*="dropdown"],[class*="dropdown"] *,[class*="pop-"],dialog,.mo,.si-ov,[class*="visor"]{overscroll-behavior:contain;}'+
+    '[class*="modal"],[class*="popover"],[class*="dropdown"],[data-saga-contem],[class*="pop-"],dialog,.mo,.si-ov,[class*="visor"]{overscroll-behavior:contain;}'+
     // RODA NO EIXO CERTO (abaixo): caixa que rola só num sentido solta o OUTRO sentido
     '[data-saga-rola-eixo="x"]{overscroll-behavior-y:auto !important;}[data-saga-rola-eixo="y"]{overscroll-behavior-x:auto !important;}'}));
 
@@ -1641,14 +1652,22 @@
   // sai sozinha quando a caixa passa a rolar nos dois (ou em nenhum). Conferido ao passar o mouse, ao tocar e a cada roda
   // (o navegador escolhe para onde vai a roda no começo do giro: se a marca entrou agora, este giro rola por aqui).
   var EIXO_PULA=/^(TD|TH|TR|TBODY|THEAD|TFOOT|SPAN|A|B|I|EM|STRONG|SMALL|LABEL|IMG|BR|svg|path|g|circle|rect|line|text|use|INPUT|BUTTON|OPTION)$/i,EIXO_ROLA=/(auto|scroll|overlay)/;
+  var CONTEM_SEL='[class*="popover"],[class*="dropdown"]';
+  function contemAcertar(el){
+    if(el.hasAttribute('data-saga-contem'))return false;
+    var p=el.parentElement;if(!p||!p.closest(CONTEM_SEL))return false;
+    var cs=getComputedStyle(el);if(cs.overflowX==='visible'&&cs.overflowY==='visible')return false;
+    el.setAttribute('data-saga-contem','');return true;
+  }
   function eixoAcertar(el){
+    var novo=false;try{novo=contemAcertar(el);}catch(e){}
     var cs=getComputedStyle(el),marca=el.getAttribute('data-saga-rola-eixo')||'',quer='';
     if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){
       var rx=EIXO_ROLA.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1,ry=EIXO_ROLA.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1;
       quer=rx&&!ry?'x':(ry&&!rx?'y':'');
       if(quer&&quer!==marca&&(quer==='x'?cs.overscrollBehaviorY:cs.overscrollBehaviorX)==='auto')quer=''; // o CSS já solta: nada a marcar
     }
-    if(quer===marca)return false;
+    if(quer===marca)return novo;
     if(quer)el.setAttribute('data-saga-rola-eixo',quer);else el.removeAttribute('data-saga-rola-eixo');
     return true;
   }
