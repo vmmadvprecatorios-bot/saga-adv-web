@@ -32,6 +32,9 @@ const C = [].concat(
   Array(12).fill(['u3', 'c1']), Array(6).fill(['u3', 'c2']), Array(4).fill(['u3', 'c4']), Array(3).fill(['u3', 'c6']), Array(2).fill(['u3', 'c7']),
   Array(8).fill(['u4', 'c1']), Array(5).fill(['u4', 'c3']), Array(2).fill(['u4', 'c5']), Array(1).fill(['u5', 'c2']),
   Array(21).fill([null, 'c1']), Array(4).fill([null, 'c2']), Array(2).fill([null, 'c7']));
+// --medir N: só a Captação com N cartões (CPU 4x), mede o tempo das contas e do desenho do quadro
+const MEDIR = process.argv.includes('--medir') ? +process.argv[process.argv.indexOf('--medir') + 1] || 18000 : 0;
+if (MEDIR) { const base = C.slice(); C.length = 0; for (let i = 0; i < MEDIR; i++) C.push(base[i % base.length]); }
 const procs = () => (fase === 'juridico' ? J : C).map((x, i) => {
   const nome = NOMES[i % 20] + ' Inventad' + (i % 2 ? 'o' : 'a') + ' ' + (i + 1);
   const p = { id: 'pr' + i, codigo: 'VMM-' + String(100 + i).padStart(5, '0') + (fase === 'juridico' ? '-PSS' : ''), pessoa_id: 'c' + i, fase, campos: {}, criado_em: '2026-01-01', atualizado_em: '2026-01-01', sigilo: false,
@@ -62,6 +65,17 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : '  FALHOU  ')
 (async () => {
   const srv = await B.servidor(), base = 'http://127.0.0.1:' + srv.address().port + '/', nav = await chromium.launch();
   const casos = [['juridico', 'escuro', false], ['juridico', 'claro', false], ['juridico', 'escuro', true], ['captacao', 'escuro', false], ['captacao', 'claro', false], ['captacao', 'claro', true]];
+  if (MEDIR) {
+    fase = 'captacao'; const ctx = await nav.newContext({ viewport: { width: 1500, height: 950 } });
+    await ctx.route('https://fmoskdxgjulagedzjxxk.supabase.co/**', banco);
+    await ctx.addInitScript(B.preparo(), { sessao: B.SESSAO, uid: B.UID, cor: null, claro: false, foto: null, letra: null, agora: Date.now() });
+    const pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await pg.goto(base + 'lista_processos_padrao_metalico.html?fase=captacao', { waitUntil: 'load' });
+    await pg.waitForFunction(() => document.querySelectorAll('#prResp tbody tr').length > 0, null, { timeout: 120000 });
+    const r = await pg.evaluate(() => { const m = []; for (let i = 0; i < 5; i++) { const a = performance.now(); SagaPorResponsavel.contar(); const b = performance.now(); SagaPorResponsavel.desenhar(); const c = performance.now(); m.push([b - a, c - b]); } return { n: state.baseProcessos.length, m }; });
+    console.log('cartões na base:', r.n); r.m.forEach((x, i) => console.log('  rodada ' + (i + 1) + ': contas ' + x[0].toFixed(1) + ' ms, desenho inteiro ' + x[1].toFixed(1) + ' ms'));
+    await ctx.close(); await nav.close(); srv.close(); process.exit(0);
+  }
   for (const [f, modo, cel] of casos) {
     fase = f; console.log(f + ' · ' + modo + (cel ? ' · iPhone' : ' · computador'));
     const ctx = await nav.newContext(cel ? Object.assign({}, devices['iPhone 13']) : { viewport: { width: 1500, height: 950 }, deviceScaleFactor: PR ? 2 : 1 });

@@ -9,7 +9,7 @@
    ===================================================================== */
 window.SAGA_MANUAL = {
   codigo: "POP-SAGA-001",
-  versao: "4.16",
+  versao: "4.17",
   data: "01/01/2027",
   titulo: "Manual do SAGA",
   subtitulo: "Procedimento Operacional Padrão de uso do sistema do escritório",
@@ -18,6 +18,7 @@ window.SAGA_MANUAL = {
   pdf: "manual/POP_SAGA_ADV.pdf",
 
   revisoes: [
+    { versao: "4.17", data: "01/01/2027", mudou: "Planilhas do **Jurídico** e da **Captação**: quadro **Por responsável** (na Captação, **Por captador**) no alto, com quantos processos estão com você, com cada colega e **sem ninguém**, e a divisão por situação ou etapa. Clicar num número filtra a planilha; com os processos sem ninguém marcados, [[Atribuir a mim]] passa para você. O administrador também tem [[Atribuir a…]] e [[Devolver para sem ninguém]]." },
     { versao: "4.16", data: "01/01/2027", mudou: "**Painel geral no jeito novo** (primeiro só o administrador; depois quando ele liberar para a equipe): no alto, os cartões **Prazos** (fatal em 5 dias, atrasados e para hoje), **Meu dia** (o anel com os prazos e os números que abrem a lista) e **Precisa de atenção** (só o que tem número); embaixo, os cartões de sempre com **o mesmo tamanho** e o que passar rolando por dentro. Na **Agenda** e no **Ponto** novos, os cartões do alto também ficam com a mesma altura e a lista rola por dentro." },
     { versao: "4.15", data: "01/01/2027", mudou: "**Véu da foto** no Vidro: o padrão agora é **Suave**, uma sombra leve e calibrada para cada modo (escurece um pouco a foto no escuro e clareia bem pouco no claro). As opções ficam **Nenhum**, **Suave** e **Forte**; no Suave dá para escolher a **cor** e a **intensidade** do véu." },
     { versao: "4.14", data: "01/01/2027", mudou: "Intimações no jeito novo: os cartões **Prazo vencendo** e **Chegaram hoje** ficam com a mesma altura do cartão do meio; a lista que passar **rola por dentro** do cartão (no celular, cada um com altura máxima)." },
@@ -559,6 +560,7 @@ window.SAGA_MANUAL = {
             "**Exportar Excel**: baixa a lista como está na tela.",
             "**Marcar linhas** (caixinha à esquerda; a do **cabeçalho** marca todas as da página): a barra de baixo traz [[Alterar…]] (põe o mesmo valor numa coluna em todas as marcadas; só quem edita processos), [[Exportar marcados]] (Excel só delas) e, para o administrador, Excluir marcados. No Alterar… o valor começa sem escolha; **deixar vazio** é uma opção à parte e pede confirmação. Se algum não puder ser alterado, a janela fica aberta com a lista (cliente, código e o motivo).",
             "**Captador**: [[Sem captador]] mostra os cartões sem captador com login no SAGA (o captador conta no prêmio e não é distribuído sozinho): o Dr. Victor ou a Hevelyn escolhem o captador na própria célula ou em Distribuir fichas, e o cartão sai da lista. O nome que vinha da planilha antiga fica na coluna **Captador anterior (planilha)**.",
+            "**Por captador** (quadro no alto): quantos cartões estão com você, com cada colega e sem captador, por etapa; clicar num número filtra e [[Atribuir a mim]] pega os cartões sem captador. Veja o capítulo Jurídico, parte \"Quem cuida de cada processo\".",
             "**Gráficos** acima da lista: na Captação, **Por etapa** e **Por captador** (clicar numa fatia filtra a lista, com a etiqueta \"Captador: ...\"). [[Ocultar gráficos]] fica lembrado nesta tela.",
             "**Abrir a ficha**: clique no nome do cliente; ela abre numa aba nova. O número do processo aparece sempre inteiro, nunca cortado."
           ],
@@ -668,6 +670,18 @@ window.SAGA_MANUAL = {
           img: "juridico",
           marcas: ["Protocolados.", "Não protocolados.", "Encerrados.", "Sacados.", "Cabeçalho das colunas: fica fixo ao rolar a lista."],
           dicas: ["Etiqueta **Requisitório OK** põe sozinha **Processo finalizado** e a situação **Encerrada**."]
+        },
+        { id: "porresp", titulo: "Quem cuida de cada processo (Por responsável)",
+          quando: "Para ver quantos processos estão com você, com cada colega e sem ninguém, e pegar os que estão sem ninguém.",
+          passos: [
+            "No alto da planilha do **Jurídico** (e da **Captação**), o quadro **Por responsável** (na Captação, **Por captador**) mostra uma linha para você (**Meus**, em cima), uma para cada colega e a linha **Sem ninguém**. Quem saiu do escritório só aparece com \"(saiu)\" se ainda tiver processos.",
+            "As colunas mostram o total e a divisão: no Jurídico, **Protocolados**, **Não protocolados**, **Encerrados** e **Sacados**; na Captação, as etapas do funil.",
+            "**Clique num número** para ver só aqueles processos na planilha (a pessoa e a situação). Clique de novo, ou em [[Limpar filtros]], para voltar a ver todos.",
+            "**Pegar processos sem ninguém**: clique num número da linha **Sem ninguém**, marque os processos (a caixinha do cabeçalho marca todos) e clique em [[Atribuir a mim]] na barra de baixo. Você passa a ser o responsável (na Captação, o captador). Cada um fica no Registro de atividades.",
+            "O administrador também tem [[Atribuir a…]] (escolhe a pessoa) e [[Devolver para sem ninguém]].",
+            "[[Ocultar resumo]] recolhe o quadro; a escolha fica lembrada."
+          ],
+          atencao: ["Só dá para **pegar para si** processo que está **sem ninguém**; tirar de um colega, atribuir a outra pessoa ou devolver para sem ninguém é só com o administrador.", "No Jurídico, pegar para si vale para quem é do Jurídico; mudar os outros dados do processo continua com a regra de sempre."]
         },
         { id: "fase", titulo: "Passar um processo da Captação para o Jurídico",
           quando: "Quando o cliente fechou com o escritório e a ação vai ser preparada.",
